@@ -170,10 +170,10 @@ test("styleForAi's output passes the server check whole, for every template", ()
 });
 
 test('every Ask and plan-day call site sends the active style', () => {
-  for (const f of ['../src/browse/ask/AskTurn.jsx', '../src/browse/useAsk.js']) {
+  for (const f of ['../src/browse/ask/useAnswer.js']) {
     const src = read(f);
     assert.match(src, /useAiStyle\(\)/, f);
-    assert.match(src, /buildPack\(\{.*style: aiStyle/, f);
+    assert.match(src, /buildPack\(\{[\s\S]*?style: aiStyle/, f);
   }
   for (const f of ['../src/planner/DayPlannerTab.jsx', '../src/planner/days/useDayChatAi.js']) {
     const src = read(f);

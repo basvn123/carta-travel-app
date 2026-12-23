@@ -76,11 +76,11 @@ test('Explore: no note line on the list, the rails or a card; the notes live in 
   assert.doesNotMatch(src('browse/explore/PlaceRow.jsx'), /export function ListHead/);
 });
 
-test('Ask card: the stay section carries the notes from the destination cost row', async () => {
+test('Ask Viantra: the trip answer carries the notes from the destination cost row', async () => {
   const m = await load();
   const out = html(m, m.React.createElement(m.PriceNotes, { row: rowWith(m, 2), className: 'ac-trip-notes' }));
   assert.match(out, /ac-trip-notes/);
-  assert.match(src('browse/ask/AskTripCard.jsx'), /<PriceNotes row=\{cost\}/);
+  assert.match(src('browse/ask/TripMore.jsx'), /<PriceNotes row=\{cost\}/);
 });
 
 test('Plan receipt: the day receipt draws the notes of the stop row the figures come from', async () => {

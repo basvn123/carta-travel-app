@@ -33,13 +33,13 @@ test('Browse, Recent and Places; on a phone Filters and Ask are their own group 
   for (const l of LANGS) for (const k of ['search.browse', 'search.moreWays', 'band.filters', 'band.filtersOn']) assert.ok(has(l, k), `${l} ${k}`);
 });
 
-test('Ask opens a side panel on a desktop and a sheet on a phone, and leaves animated', () => {
+test('Ask grows out of the guide: the whole screen on a phone, a panel beside the page from 700 px', () => {
   const chat = read('src/browse/ask/AskChat.jsx');
-  assert.match(chat, /className=\{`ac-scrim\$\{leaving \? ' is-leaving' : ''\}`\}/);
-  const css = read('src/styles/76-ask-chat.css');
-  assert.match(css, /\.ac\.is-phone \{[^}]*top: calc\(env\(safe-area-inset-top, 0px\) \+ var\(--space-7\)\)/);
-  assert.doesNotMatch(css, /\.ac\.is-phone \{[^}]*height: 100dvh/);
-  assert.match(read('src/browse/ask/AskChatButton.jsx'), /leaving=\{leaving\}/);
+  assert.match(chat, /role=\{isPhone \? 'dialog' : 'complementary'\}/);
+  assert.match(chat, /placeSpot\(el\)/);
+  const css = read('src/styles/99-explore-c-chat.css');
+  assert.match(css, /\.xc \{[^}]*position: fixed/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
 test('the desktop tab row closes with the List | Map switch; tabs take their word width', () => {

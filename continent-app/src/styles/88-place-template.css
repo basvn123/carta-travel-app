@@ -171,20 +171,6 @@ a.pgal-all-credit { text-decoration: underline; text-underline-offset: 2px; }
 .pt-main { min-width: 0; display: grid; }
 
 .pt-side { position: sticky; top: var(--space-4); }
-@media (min-width: 1024px) {
-  .destp-v5 .pt-body { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-7); padding-top: 0; }
-  .destp-v5 .pt-side {
-    top: var(--space-3);
-    display: grid;
-    gap: var(--space-2);
-    max-height: calc(100dvh - 96px);
-    margin-top: var(--space-3);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    border-radius: var(--radius-panel);
-  }
-}
 
 /* ── The head (T1024): the name, one line of where and how it rates, the
    standing as small tags, then the intro: its first sentence leads. ── */
@@ -214,8 +200,6 @@ a.pgal-all-credit { text-decoration: underline; text-underline-offset: 2px; }
   font-weight: 600;
   color: var(--text-2);
 }
-.pt-score { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-control); background: none; font: inherit; color: inherit; text-decoration: none; cursor: pointer; }
-.pt-score:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* G1: the standing wraps (a scrolling row was a focus trap for keyboards, axe). */
 .pt-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pt-tags::-webkit-scrollbar { display: none; }
@@ -835,7 +819,6 @@ p.pcard-note { margin: 0; font-size: var(--text-caption); line-height: var(--lea
    its line. */
 .tcard-lines .costrow dd { flex-direction: column; align-items: flex-end; gap: 2px; }
 .tcard-thin { display: block; max-width: 14ch; font-size: var(--text-caption); font-weight: 500; line-height: var(--leading-ui); color: var(--text-2); text-align: right; white-space: normal; }
-.tcard-line.is-rounding dd { font-weight: 500; color: var(--text-2); }
 .tcard-flights { margin-top: var(--space-1); }
 
 .dpc-flights { display: grid; gap: var(--space-2); }
@@ -890,9 +873,6 @@ p.pcard-note { margin: 0; font-size: var(--text-caption); line-height: var(--lea
    both rise back once the post scrolls away, as on the outdoor pages. */
 .pt-dock.is-post-in-view .pt-dock-price,
 .pt-dock.is-post-in-view .pt-dock-inputs { display: none; }
-.destp-v5 .pt-dock:not(.is-post-in-view) .pt-dock-price,
-.destp-v5 .pt-dock:not(.is-post-in-view) .pt-dock-inputs { animation: pt-rise var(--dur-2) var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .pt-dock .pt-dock-price, .pt-dock .pt-dock-inputs { animation: none; } }
 .pt-dock-fig { font-size: var(--text-figure); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .pt-dock-unit { font-size: var(--text-label); color: var(--text-2); }
 .btn.pt-dock-inputs {

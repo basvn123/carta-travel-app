@@ -89,7 +89,7 @@ const ACTIONS = [
     await page.waitForTimeout(1200);
   }],
   ['close Settings', async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(1200); }],
-  ['open Ask', async (page) => { await visible(page, '.band-ask').click(); await page.waitForTimeout(1500); }],
+  ['open Ask', async (page) => { await visible(page, '.xc-gd').click(); await page.waitForTimeout(1500); }],
   ['close Ask', async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(1500); }],
 ];
 

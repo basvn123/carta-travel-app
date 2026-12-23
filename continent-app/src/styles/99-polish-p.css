@@ -130,13 +130,9 @@ button.ptk-cell:active { scale: var(--press-scale); background-color: var(--sele
 .ptk .ptk-arc { height: 26px; min-width: 0; margin: 0 2px; }
 .ptk .ptk-arc::after { background: var(--r2-tile); box-shadow: var(--shadow-ptk-ring); }
 
-/* Stijl: the row is the style. One backdrop, one picture width (--ptk-cw)
-   and one lift (--ptk-cy) per cover, so nothing in it is cut. */
+/* Stijl: the row is the style, its cover's own ground and its clay figures
+   (99-explore-covers.css), whole, left of the chevron. */
 .ptk-style {
-  --ptk-cv: var(--ptk-cv-solo);
-  --ptk-cv-k: var(--ptk-cv-ink);
-  --ptk-cw: 150px;
-  --ptk-cy: -56%;
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -146,36 +142,20 @@ button.ptk-cell:active { scale: var(--press-scale); background-color: var(--sele
   overflow: hidden;
   border: 0;
   border-top: 2px dotted var(--ptk-perf);
-  background: var(--ptk-cv);
+  background: var(--r2-tile);
   color: inherit;
   font-family: var(--font);
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.ptk-style.is-couple { --ptk-cv: var(--ptk-cv-couple); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 154px; --ptk-cy: -59%; }
-.ptk-style.is-family { --ptk-cv: var(--ptk-cv-family); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 136px; --ptk-cy: -50%; }
-.ptk-style.is-friends { --ptk-cv: var(--ptk-cv-friends); --ptk-cw: 146px; --ptk-cy: -52%; }
-.ptk-style.is-group { --ptk-cv: var(--ptk-cv-group); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 108px; --ptk-cy: -51%; }
 span.ptk-style { cursor: default; }
 .ptk-cover { position: absolute; inset: 0; }
-.ptk-cover .scv { background: none; }
-.ptk-cover .scv-img {
-  position: absolute;
-  top: 50%;
-  right: 34px;
-  width: var(--ptk-cw);
-  height: auto;
-  max-width: none;
-  transform: translateY(var(--ptk-cy));
-  -webkit-mask-image: var(--ptk-cv-melt);
-  mask-image: var(--ptk-cv-melt);
-  transition: transform var(--dur-pop) var(--ease-pop);
-}
-button.ptk-style:active .scv-img { transform: translateY(calc(var(--ptk-cy) - 4%)) rotate(-3deg) scale(1.06); }
-@media (hover: hover) { button.ptk-style:hover .scv-img { transform: translateY(calc(var(--ptk-cy) - 2%)) scale(1.03); } }
+.ptk-cover .scv-img { left: auto; right: 42px; bottom: 11px; width: 116px; height: calc(100% - 20px); transform-origin: 50% 100%; transition: transform var(--dur-pop) var(--ease-pop); }
+button.ptk-style:active .scv-img { transform: rotate(-3deg) scale(1.06); }
+@media (hover: hover) { button.ptk-style:hover .scv-img { transform: scale(1.04); } }
 .ptk-style-txt { position: relative; z-index: 1; display: block; min-width: 0; width: calc(100% - 150px); }
-.ptk-style .ptk-k { color: var(--ptk-cv-k); }
+.ptk-style .ptk-k { color: var(--ptk-cv-ink); }
 .ptk-v { display: block; font-size: var(--text-face); font-weight: 900; line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: break-word; }
 .ptk-chev { position: absolute; top: 50%; right: 14px; z-index: 1; margin-top: -11px; stroke-width: 2.6; }
 
@@ -447,6 +427,6 @@ button.ptk-style:active .scv-img { transform: translateY(calc(var(--ptk-cy) - 4%
 @media (prefers-reduced-motion: reduce) {
   .ptk-big.is-pop { animation: none; }
   .ptk-cover .scv-img, .pqt-img, .ptk-go-disc, .ptr-draft-go { transition: none; }
-  button.ptk-style:active .scv-img, button.ptk-style:hover .scv-img { transform: translateY(var(--ptk-cy)); }
+  button.ptk-style:active .scv-img, button.ptk-style:hover .scv-img { transform: none; }
   .pqt:active .pqt-img { transform: none; }
 }

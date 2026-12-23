@@ -39,8 +39,8 @@ test('the row is the grid: the formation and the save sit in its areas, beside t
   assert.match(css, /\.xrow-hs > \.xrow-hit \{[^}]*grid-template-columns: subgrid;/);
   assert.match(css, /\.xrow-hs > \.xform \{ display: contents; \}/);
   assert.match(css, /\.xrow-hs > \.xrow-save \{ grid-area: save;/);
-  // Every row template (Explore, map column, Ask) names the save column.
-  for (const f of ['62-v6-explore.css', '75-ask.css']) {
+  // Every row template (Explore, map column) names the save column.
+  for (const f of ['62-v6-explore.css']) {
     const areas = read(`src/styles/${f}`).match(/grid-template-areas:[^;]*;/g).filter((a) => a.includes('media'));
     for (const a of areas) for (const line of a.match(/"[^"]+"/g)) assert.match(line, /save"$/, `${f}: ${line}`);
   }

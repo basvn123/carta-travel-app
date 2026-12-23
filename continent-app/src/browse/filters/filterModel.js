@@ -4,11 +4,9 @@
  * label a filter wears everywhere. Pure, so the node tests hold the rules
  * without rendering the tab.
  *
- * Every option reads a field the lite boot record already carries, so a
- * filter never waits for a country file:
+ * The pane itself is kindDefs.js and kindFilters.js (K1, the final round);
+ * here is what a pick reads, the orders and the shortcuts:
  *
- *   Average day high   taste.tmax_by_month (NASA POWER mean day highs; all
- *                      3,855 places carry it, measured 2026-11-19)
  *   By the sea         the `coast` category outside a landlocked country
  *   By a lake          the `lake` category, or a `coast` tag in a landlocked
  *                      country (Balaton's shore is tagged coast)
@@ -24,39 +22,6 @@
  */
 import { vibeScore, VIBE_MIN } from '../../lib/guidedSearch.js';
 
-/** The day-high bands, in °C: [lo, hi), the last open-ended. */
-export const TEMP_BANDS = Object.freeze([
-  { id: '15', lo: 15, hi: 20 },
-  { id: '20', lo: 20, hi: 25 },
-  { id: '25', lo: 25, hi: 30 },
-  { id: '30', lo: 30, hi: null },
-]);
-const BAND_IDS = new Set(TEMP_BANDS.map((b) => b.id));
-
-/** A place's mean day high in a month (1 to 12), or null without a figure. */
-export function tempOf(p, month) {
-  const v = p?.taste?.tmax_by_month?.[month - 1];
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
-}
-
-/** True when the place's day high falls in any chosen band. A place with no
- *  figure never matches: the sheet says how many have none. */
-export function tempOk(p, month, temps) {
-  const v = tempOf(p, month);
-  if (v == null) return false;
-  return temps.some((id) => {
-    const b = TEMP_BANDS.find((x) => x.id === id);
-    return !!b && v >= b.lo && (b.hi == null || v < b.hi);
-  });
-}
-
-/** How many rows have no day high for the month. */
-export function countNoTemp(rows, month) {
-  let n = 0;
-  for (const p of rows || []) if (tempOf(p, month) == null) n += 1;
-  return n;
-}
-
 // A coast tag in these countries is a lake shore.
 const LANDLOCKED = new Set(['AD', 'AT', 'BY', 'CH', 'CZ', 'HU', 'LI', 'LU', 'MD', 'MK', 'RS', 'SK', 'SM', 'VA', 'XK']);
 const hasCat = (p, cats) => (p.categories || []).some((c) => cats.includes(c));
@@ -68,44 +33,25 @@ const vibeOk = (p, guided, vibe) => vibeScore(guided, p.id, vibe) >= VIBE_MIN;
 const TOWN_CATS = ['town', 'village', 'city', 'historic', 'oldtown'];
 export const castleOnly = (p) => hasCat(p, ['castle', 'fortress']) && !hasCat(p, TOWN_CATS);
 
-/**
- * The picks, by group. Inside a group the options combine as `mode` says
- * ('any': one of them is enough, 'all': each must hold); groups combine with
- * AND. Walking is 'all' because each option is a property the traveller
- * wants on top of the others; a size or a water is one of a kind.
- */
-export const PICK_GROUPS = Object.freeze({
-  water: 'any',
-  walk: 'all',
-  size: 'any',
-  feel: 'any',
-});
-
+/** What a kind of place is read from. The filter pane's lists (kindDefs.js),
+ *  the shortcuts and the map's rows ask the same tests. */
 export const PICKS = Object.freeze({
-  sea: { group: 'water', labelKey: 'filters.sea', rank: 'beach',
+  sea: { labelKey: 'filters.sea', rank: 'beach',
     test: (p) => hasCat(p, ['coast']) && !LANDLOCKED.has(p.iso2) },
-  lake: { group: 'water', labelKey: 'filters.lake', rank: 'lake',
+  lake: { labelKey: 'filters.lake', rank: 'lake',
     test: (p) => hasCat(p, ['lake', 'lakes']) || (hasCat(p, ['coast']) && LANDLOCKED.has(p.iso2)) },
-  hiking: { group: 'walk', labelKey: 'filters.hiking', rank: 'hiking',
+  hiking: { labelKey: 'filters.hiking', rank: 'hiking',
     test: (p, guided) => vibeOk(p, guided, 'hiking') },
-  oldtown: { group: 'walk', labelKey: 'filters.oldtown', rank: 'oldtown',
+  oldtown: { labelKey: 'filters.oldtown', rank: 'oldtown',
     test: (p, guided) => vibeOk(p, guided, 'oldtown') && !castleOnly(p) },
-  city: { group: 'size', labelKey: 'filters.city',
+  city: { labelKey: 'filters.city',
     test: (p) => p.place?.class === 'metro' || p.place?.class === 'city' },
-  town: { group: 'size', labelKey: 'filters.town', test: (p) => p.place?.class === 'town' },
-  village: { group: 'size', labelKey: 'filters.village', test: (p) => p.place?.class === 'village' },
-  island: { group: 'feel', labelKey: 'filters.island', rank: 'island',
+  town: { labelKey: 'filters.town', test: (p) => p.place?.class === 'town' },
+  village: { labelKey: 'filters.village', test: (p) => p.place?.class === 'village' },
+  island: { labelKey: 'filters.island', rank: 'island',
     test: (p, guided) => hasCat(p, ['island', 'islands']) || vibeOk(p, guided, 'island') },
-  mountains: { group: 'feel', labelKey: 'filters.mountains', rank: 'mountain',
+  mountains: { labelKey: 'filters.mountains', rank: 'mountain',
     test: (p, guided) => hasCat(p, ['mountains', 'alps']) || vibeOk(p, guided, 'mountain') },
-});
-
-/** Every pick in the sheet's order, per group. */
-export const GROUP_PICKS = Object.freeze({
-  water: ['sea', 'lake'],
-  walk: ['hiking', 'oldtown'],
-  size: ['city', 'town', 'village'],
-  feel: ['island', 'mountains'],
 });
 
 /** Known ids only, in a stable order, without repeats (a URL may carry
@@ -114,23 +60,6 @@ export function parsePicks(list) {
   const want = new Set((list || []).filter((id) => Object.hasOwn(PICKS, id)));
   return Object.keys(PICKS).filter((id) => want.has(id));
 }
-export function parseTemps(list) {
-  const want = new Set((list || []).filter((id) => BAND_IDS.has(id)));
-  return TEMP_BANDS.map((b) => b.id).filter((id) => want.has(id));
-}
-
-/** True when the place passes every chosen pick (see PICK_GROUPS). */
-export function picksOk(p, picks, guided) {
-  if (!picks || !picks.length) return true;
-  for (const [group, mode] of Object.entries(PICK_GROUPS)) {
-    const on = picks.filter((id) => PICKS[id]?.group === group);
-    if (!on.length) continue;
-    const pass = (id) => PICKS[id].test(p, guided);
-    if (mode === 'all' ? !on.every(pass) : !on.some(pass)) return false;
-  }
-  return true;
-}
-
 /** The vibe that orders a list under "Best match" while picks are on and no
  *  typed question does: the first pick that has a vibe to rank by. */
 export function rankVibe(picks) {
@@ -140,11 +69,7 @@ export function rankVibe(picks) {
   return null;
 }
 
-/** A day, a person: fixed steps (not data-derived), so the chosen step
- *  never relabels itself when another filter or a price changes. */
-export const BUDGET_STEPS = Object.freeze([50, 75, 100, 150]);
-
-/** The sort choices the sheet and the desktop row offer (decision.md). G12
+/** The sort choices of the places list (decision.md). G12
  *  map view round 2 adds price high to low, distance from the From place
  *  and hidden gems first; A to Z stays last, after a rule (`rule`). The
  *  distance choice shows only while a From place is known (`needsHome`). */
@@ -157,27 +82,6 @@ export const SORT_OPTIONS = Object.freeze([
   { key: 'gemsFirst', labelKey: 'filters.sortGems' },
   { key: 'name', labelKey: 'filters.sortAz', rule: true },
 ]);
-
-/** The minimum Score the "Score 8+" chip and the sheet's Score steps set. */
-export const SCORE_STEPS = Object.freeze([7, 8]);
-/** A place passes a minimum Score when it has one at least that high; an
- *  unrated place never passes (honest: no Score is not a high Score). */
-export function scoreOk(p, min) {
-  if (!min) return true;
-  const s = p?.rating?.score;
-  return typeof s === 'number' && Number.isFinite(s) && s >= min;
-}
-
-/** The match the "Match 70%+" chip asks for (a share, 0 to 1). */
-export const MATCH_MIN = 0.7;
-/** A place passes a minimum match when its fit (lib/match.js) reaches it;
- *  without a taste the filter holds nothing back (the chip is not offered). */
-export function matchOk(p, min, fitOf) {
-  if (!min || typeof fitOf !== 'function') return true;
-  const f = fitOf(p);
-  if (!f) return false;
-  return f.F >= min;
-}
 
 const scoreOf = (p) => (p?.rating?.score ?? p?.beauty?.score ?? -Infinity);
 const dayOf = (p) => (Number.isFinite(p?.cost?.dayEur) ? p.cost.dayEur : null);
@@ -229,61 +133,6 @@ export function sortExtra(rows, key, { home = null } = {}) {
 /** The keys sortExtra orders (the catalogue sorts them as Best match first). */
 export const EXTRA_SORTS = Object.freeze(['costDesc', 'distance', 'gemsFirst']);
 
-/**
- * The quick chips of the map (G12 map view round 2, decision.md: row 3 on a
- * phone, the map's top edge on a desktop). Each is one filter the sheet also
- * holds; `when` says when it is offered:
- *   score8   Score 8+                 xf.minScore = 8
- *   budget   Up to €100 in the basis  xf.budget = 100
- *   warm     20 °C+ in the When month xf.temps 20, 25 and 30 (a month only)
- *   water    By the water             the sea or a lake (picks sea + lake)
- *   hiking   Hiking base              the hiking pick
- *   gems     Hidden gems              gemOnly
- *   match    Match 70%+               xf.minMatch = 0.7 (a taste only)
- *   saved    Saved                    showFavOnly
- */
-export const QUICK = Object.freeze(['score8', 'budget', 'warm', 'water', 'hiking', 'gems', 'match', 'saved']);
-export const QUICK_BUDGET = 100;
-export const WARM = Object.freeze(['20', '25', '30']);
-
-/** Whether a quick chip is on, from { xf, gemOnly, showFavOnly }. */
-export function quickOn(id, { xf, gemOnly = false, showFavOnly = false }) {
-  if (id === 'score8') return xf?.minScore === 8;
-  if (id === 'budget') return xf?.budget === QUICK_BUDGET;
-  if (id === 'warm') return WARM.every((b) => xf?.temps?.includes(b)) && !xf?.temps?.includes('15');
-  if (id === 'water') return !!xf?.picks?.includes('sea') && !!xf?.picks?.includes('lake');
-  if (id === 'hiking') return !!xf?.picks?.includes('hiking');
-  if (id === 'gems') return !!gemOnly;
-  if (id === 'match') return xf?.minMatch === MATCH_MIN;
-  if (id === 'saved') return !!showFavOnly;
-  return false;
-}
-
-/** The state change a quick chip makes: { xf?, gemOnly?, showFavOnly? }. */
-export function quickPatch(id, on, xf) {
-  const picks = (add, ids) => {
-    const rest = (xf?.picks || []).filter((x) => !ids.includes(x));
-    return parsePicks(add ? [...rest, ...ids] : rest);
-  };
-  if (id === 'score8') return { xf: { minScore: on ? 8 : null } };
-  if (id === 'budget') return { xf: { budget: on ? QUICK_BUDGET : null } };
-  if (id === 'warm') return { xf: { temps: on ? [...WARM] : (xf?.temps || []).filter((x) => !WARM.includes(x)) } };
-  if (id === 'water') return { xf: { picks: picks(on, ['sea', 'lake']) } };
-  if (id === 'hiking') return { xf: { picks: picks(on, ['hiking']) } };
-  if (id === 'gems') return { gemOnly: !!on };
-  if (id === 'match') return { xf: { minMatch: on ? MATCH_MIN : null } };
-  if (id === 'saved') return { showFavOnly: !!on };
-  return {};
-}
-
-/** The quick chips to draw: the offered ones, an active chip moved to the
- *  front (in its own order), each { id, on }. */
-export function quickChips({ xf, gemOnly, showFavOnly, hasMonth, hasTaste }) {
-  const offered = QUICK.filter((id) => (id !== 'warm' || hasMonth) && (id !== 'match' || hasTaste));
-  const state = { xf, gemOnly, showFavOnly };
-  const all = offered.map((id) => ({ id, on: quickOn(id, state) }));
-  return [...all.filter((c) => c.on), ...all.filter((c) => !c.on)];
-}
 /** "For you" (T765, lib/match.js: the rating moved by the active style's
  *  explore half) leads the choices once the traveller has a taste. Best
  *  match does not read the taste while config/rating.json
@@ -350,14 +199,3 @@ export function labelForApplied(key, t, { verdicts } = {}) {
   if (key.startsWith('p:') && Object.hasOwn(PICKS, key.slice(2))) return t(PICKS[key.slice(2)].labelKey);
   return null;
 }
-
-/** A band's words: "20 to 25 °C", "Over 30 °C". */
-export function bandLabel(id, t) {
-  const b = TEMP_BANDS.find((x) => x.id === id);
-  if (!b) return id;
-  return b.hi == null ? t('filters.tempOver', { lo: b.lo }) : t('filters.tempBand', { lo: b.lo, hi: b.hi });
-}
-
-/** The chips the applied row draws: the search text is in the field, so its
- *  chip is not drawn twice. */
-export const appliedChips = (chips) => chips.filter((c) => c.key !== 'q');

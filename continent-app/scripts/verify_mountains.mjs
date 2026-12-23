@@ -527,7 +527,7 @@ const mtnMap = await page.waitForSelector('.dsk-map canvas', { timeout: 15000 })
 check('the summit is drawn on a map', Boolean(mtnMap));
 await page.screenshot({ path: 'shots/mountains-page.png', fullPage: true });
 
-await page.locator('.tpage-back').click();
+await page.locator('.xp-back').click();
 await page.waitForTimeout(600);
 check('back returns to the list', await page.locator('.places-mcard').first().isVisible());
 

@@ -196,8 +196,10 @@ export const GRADES = [
   { key: 'alpine', labelKey: 'trails.gradeAlpine' },
 ];
 
-export const tripGrade = (tr) => tr?.f?.g ?? null;
 export const gradeIsDerived = (tr) => (tr?.f?.gs ?? null) === 'derived';
+/** "Alpine" speaks of the ground, so it stands only where a mapper wrote it;
+ *  our own reading of length and climb tops out at very hard. */
+export const tripGrade = (tr) => (tr?.f?.g === 'alpine' && gradeIsDerived(tr) ? 'very_hard' : tr?.f?.g ?? null);
 
 /**
  * Waymarked and the walking season, as the key facts band reads them (T386).

@@ -43,7 +43,7 @@ export function readMemory() {
 export function readUrlBrowse() {
   try {
     const p = new URLSearchParams(window.location.search);
-    const cat = p.get('dc');
+    const cat = p.get('dc') || p.get('cat');
     const cc = (p.get('dn') || '').toUpperCase();
     return { cat: cat || null, country: /^[A-Z]{2}$/.test(cc) ? cc : '', q: browseQueryFrom(window.location.search) };
   } catch {

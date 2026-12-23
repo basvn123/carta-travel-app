@@ -413,19 +413,20 @@ try {
   const rowDay = (await page.locator('.xrows .xrow').first().locator('.money').first().innerText().catch(() => '')).trim();
   await page.locator('.xrow-hit').first().click();
   // The page first, then its dossier: on a cold server both take a while.
-  await page.locator('.destp .pt-title').waitFor({ timeout: 30000 }).catch(() => {});
-  await page.waitForFunction(() => !document.querySelector('.destp-wait'), null, { timeout: 30000 }).catch(() => {});
+  await page.locator('.destp .xp-head h1').waitFor({ timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('.destp .xp-sk'), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1000);
   const panel = page.locator('.destp');
   check('destination page opens', await panel.isVisible());
   check('opening a place names it in the address and the history',
     page.url().includes('#dest=') && await page.evaluate(() => history.length) === histBefore + 1);
-  // T1089: the page is one long template (pt-*) since T1019: sections are
-  // always open, the jump bar names them, the folds are the Practical rows.
+  // K1: the page is tabs in the one frame; a part stands once its tab was opened.
+  const tabNames = await panel.locator('[role="tab"]').evaluateAll((x) => x.map((e) => e.dataset.tab));
+  check('page has when-to-go', tabNames.includes('when'), tabNames.join('|'));
+  for (const name of tabNames) { await panel.locator(`[data-tab="${name}"]`).click(); await page.waitForTimeout(500); }
   check('the page opens its sections', await panel.locator('.pt-sec').count() >= 3,
     `${await panel.locator('.pt-sec').count()} sections`);
-  const jumpNames = (await panel.locator('.pt-jump-link').allInnerTexts()).map((x) => x.trim());
-  check('page has when-to-go', jumpNames.includes('When to go'), jumpNames.join('|'));
+  await panel.locator('[data-tab="getting"]').click();
   // One cost truth (T429): the page's day figure is the row's.
   const pageDay = (await panel.locator('.tcard-each .money').last().innerText().catch(() => '')).trim();
   check('the page prints the row\'s day figure', !!rowDay && rowDay === pageDay, `${rowDay} / ${pageDay}`);
@@ -433,7 +434,8 @@ try {
   check('price card totals the stay in euros', /€\d/.test(await panel.locator('.tcard-total .money').innerText().catch(() => '')));
   check('at most five rows fold', await panel.locator('.pt-fold').count() <= 5,
     `${await panel.locator('.pt-fold').count()} folds`);
-  check('page has explore-further (Practical)', /explore .* further|places like this/i.test(await panel.innerText()));
+  check('page has explore-further (Practical)', /explore .* further|places like this/i.test(await panel.textContent()));
+  await panel.locator('[data-tab="see"]').click();
   await panel.locator('#pt-see').scrollIntoViewIfNeeded();
   await page.waitForTimeout(4000);
   check('page pins the place on a real map', await panel.locator('canvas').count() >= 1);

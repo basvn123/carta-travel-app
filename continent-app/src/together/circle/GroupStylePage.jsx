@@ -153,7 +153,7 @@ export function GroupStylePage({ c, me, plan, win, lead, placeName = '', destina
 
   const band = (
     <div className="f4g-band">
-      <StyleCover tone={plan.style?.tone || 'mist'} mark={false} />
+      <StyleCover kind="group" />
       <span className="f4g-band-scrim" aria-hidden="true" />
       <ul className="f4g-faces" aria-label={t('f4g.whoGoes')}>
         {joined.slice(0, 6).map((m) => (

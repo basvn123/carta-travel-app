@@ -18,7 +18,7 @@
 .r2-smk-c3 { background: var(--r2-mark-back); transform: rotate(-14deg) translate(-7px, 2px); }
 .r2-smk-c2 { background: var(--r2-mark-mid); transform: rotate(11deg) translate(7px, 1px); }
 .r2-smk .r2-smk-c1 { display: grid; place-items: center; overflow: hidden; background: var(--plan-cream); color: var(--action); box-shadow: var(--shadow-r2-mark); }
-.r2-smk-c1 img { width: 100%; height: 100%; object-fit: cover; }
+.r2-smk-c1 > img { width: 100%; height: 100%; object-fit: cover; }
 .r2-smk.is-on .r2-smk-c1 { box-shadow: var(--shadow-r2-mark-on); }
 
 /* the ticket */

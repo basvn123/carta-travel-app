@@ -339,16 +339,16 @@ async function run(browser, vp) {
   await page.fill('#hv-ask', 'A beach in May for two under 900 euros');
   const t0 = Date.now();
   await page.press('#hv-ask', 'Enter');
-  await page.waitForSelector('.ac .ac-q', { timeout: 30000 }).catch(() => {});
+  await page.waitForSelector('.xc .xc-me', { timeout: 30000 }).catch(() => {});
   const opened = Date.now() - t0;
   await page.waitForTimeout(2500);
   const asked = await page.evaluate(() => ({
-    qs: document.querySelectorAll('.ac .ac-q').length,
+    qs: document.querySelectorAll('.xc .xc-me').length,
     film: document.documentElement.dataset.homeFilm || null,
     bar: getComputedStyle(document.querySelector('.top-bar')).backgroundColor,
   }));
   const ring = await page.evaluate(() => {
-    const h = document.querySelector('.ac-title');
+    const h = document.querySelector('.xc-h');
     return h && document.activeElement === h ? getComputedStyle(h).outlineStyle : 'n/a';
   });
   check(k, 'ask', asked.qs === 1 && !asked.film && (ring === 'none' || ring === 'n/a'), `chat open in ${opened} ms, ${asked.qs} question(s) asked, header ${asked.bar}, title ring ${ring}`);

@@ -451,19 +451,23 @@ if (firstCountry) {
 // T1089: the lake page was rebuilt on the pt- page system (class lpage-v2,
 // sections #ox-swim, #ox-shore, #ox-getting, #ox-near, #ox-why). The checks
 // keep what each one guarded and read it off the new markup.
-await page.locator('.places-lcard').first().click();
-await page.waitForTimeout(2500);
+// K1: the page is tabs in the one frame (browse/frame/PlaceFrame.jsx); a part
+// stands once its tab was opened, so every tab is opened before the reading.
+await page.goto('about:blank');
+await page.goto(`${URL.split('?')[0].split('#')[0]}?tab=explore#lake=si-lake-bled-Q648902&lc=SI`, { waitUntil: 'domcontentloaded', timeout: 60000 });
 const LP = '.lpage-v2';
+await page.waitForSelector(`${LP} [role="tab"]`, { timeout: 60000 }).catch(() => {});
 check('the lake page opens', await page.locator(LP).isVisible());
+const lakeTabs = await page.locator(`${LP} [role="tab"]`).evaluateAll((x) => x.map((e) => e.dataset.tab));
+for (const name of lakeTabs) { await page.locator(`${LP} [data-tab="${name}"]`).click(); await page.waitForTimeout(500); }
 
 check('the page opens on a photo gallery, not a strip',
-  await page.locator(`${LP} .pmos`).count() === 1
+  await page.locator(`${LP} .xp-hero`).count() === 1
     && await page.locator('.jstrip-cell').count() === 0);
-check('getting there is on the page and never folded',
-  await page.locator('#ox-getting').isVisible().catch(() => false)
-    && await page.locator('#ox-getting').evaluate((e) => !e.closest('[hidden]')).catch(() => false));
+check('getting there has its own tab and is never folded', lakeTabs.includes('getting')
+    && await page.locator('#ox-getting').evaluate((e) => !e.closest('details:not([open])')).catch(() => false));
 
-const where = await page.locator(`${LP} .pt-where`).first().innerText().catch(() => '');
+const where = await page.locator(`${LP} .xp-where`).first().innerText().catch(() => '');
 check('the page opens with the location', where.trim().length > 1, where.replace(/\n/g, ' '));
 const mapsHref = await page.locator(`${LP} a[href*="google.com/maps"]`).first().getAttribute('href').catch(() => '');
 check('the directions link opens a map by coordinate', /google\.com\/maps.*destination=-?\d/.test(mapsHref || ''),
@@ -476,25 +480,18 @@ check('the page carries the swimming verdict', await verdict.count() === 1);
 const verdictText = await page.locator('#ox-swim .ox-chk-text, #ox-swim .dsk-kf-value').first().innerText().catch(() => '');
 check('the verdict is a sentence, not a code', verdictText.trim().length > 3,
   verdictText.replace(/\n/g, ' ').slice(0, 90));
-const order = await page.evaluate(() => {
-  const swim = document.getElementById('ox-swim');
-  const shore = document.getElementById('ox-shore');
-  const getting = document.getElementById('ox-getting');
-  if (!swim || !shore || !getting) return 'missing';
-  if (swim.closest('[hidden]')) return 'folded';
-  const ahead = (other) => swim.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING;
-  return ahead(shore) && ahead(getting) ? 'before' : 'after';
-});
-check('the verdict is never folded and comes before the shore and the map', order === 'before', String(order));
+check('the swimming tab comes before the shore and the way there',
+  lakeTabs.indexOf('swim') > 0 && lakeTabs.indexOf('swim') < lakeTabs.indexOf('shore')
+    && lakeTabs.indexOf('shore') < lakeTabs.indexOf('getting'), lakeTabs.join('|'));
 
 // The photographs are the gallery at the top. A photograph that fails to
 // load leaves the gallery (the sandbox cannot reach Commons), so the checks
 // read what the browser could draw.
-const slides = await page.locator(`${LP} .pmos img`).count();
-const shot = await page.locator(`${LP} .pmos img`).first().getAttribute('src').catch(() => '');
+const slides = await page.locator(`${LP} .xp-gal img`).count();
+const shot = await page.locator(`${LP} .xp-gal img`).first().getAttribute('src').catch(() => '');
 check('the page shows a large photograph (or its placeholder when Commons is unreachable)',
-  slides === 0 ? await page.locator(`${LP} .pmos.is-blank, ${LP} .pmos .hero-blank`).count() >= 1 : /^https:\/\/upload\.wikimedia\.org/.test(shot || ''));
-check('the photographs carry no tab roles', await page.locator(`${LP} [role="tab"], ${LP} [role="tablist"]`).count() === 0);
+  slides === 0 ? await page.locator(`${LP} .xp-blank`).count() >= 1 : /^https:\/\/upload\.wikimedia\.org/.test(shot || ''));
+check('the photographs carry no tab roles', await page.locator(`${LP} .xp-hero [role="tab"], ${LP} .xp-hero [role="tablist"]`).count() === 0);
 
 // The sub scores, on their own: one blended number hides the choice.
 const subs = await page.locator('.lpage-subs li').count();
@@ -537,7 +534,7 @@ const lakeMap = await page.waitForSelector(`${LP} .ox-route-map .maplibregl-canv
 check('the lake is drawn on a map', Boolean(lakeMap));
 await page.screenshot({ path: 'shots/lakes-page.png', fullPage: true });
 
-await page.locator('.tpage-back').click();
+await page.locator('.xp-back').click();
 await page.waitForTimeout(600);
 check('back returns to the list', await page.locator('.places-lcard').first().isVisible());
 
@@ -603,8 +600,6 @@ await desk.close();
   await edge('lake: a record with no point never opens with an empty map box', (r) => { r.lat = null; r.lon = null; }, async (p, label) => {
     check(label, await p.locator('.lpage-v2 .ox-route-map').count() === 0);
   }, { optional: true });
-  // T1089: fails today on a real app bug, not a selector: .pt-title has no
-  // overflow-wrap, so one very long word runs past the viewport (open row).
   await edge('lake: a 100 character name wraps inside the column', (r) => { r.name = 'Donaudampfschifffahrtsgesellschaftskapitaensmuetze und Grossglocknerhochalpenstrasse Nationalpark'; }, async (p, label) => {
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const h1 = await p.evaluate(() => { const e = document.querySelector('.lpage-v2 h1'); const r = e.getBoundingClientRect(); return [r.left, r.right, e.textContent]; });

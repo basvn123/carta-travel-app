@@ -106,15 +106,15 @@ def base_name(city):
 
 
 def load_geonames_index():
-    """(by_name, grid): folded name -> row, plus 0.2-degree buckets.
+    """The cities500 rows in 0.2-degree buckets.
 
     One pass over cities500; each row is (name, lat, lon, population). The
     grid serves the distance top-up: an island area whose Wikidata box held
     no typed settlements still has real villages with coordinates here.
     """
-    by_name, grid = {}, {}
+    grid = {}
     if not GEONAMES.exists():
-        return by_name, grid
+        return grid
     with GEONAMES.open(encoding="utf-8") as f:
         for row in csv.reader(f, delimiter="\t"):
             if len(row) < 15:
@@ -123,9 +123,8 @@ def load_geonames_index():
                 rec = (row[1], float(row[4]), float(row[5]), int(row[14] or 0))
             except ValueError:
                 continue
-            by_name.setdefault(fold(rec[0]), rec)
             grid.setdefault((int(rec[1] / 0.2), int(rec[2] / 0.2)), []).append(rec)
-    return by_name, grid
+    return grid
 
 
 def geonames_near(grid, lat, lon, km=15.0):
@@ -147,6 +146,25 @@ def geonames_near(grid, lat, lon, km=15.0):
                     out.append((pop, name, la, lo))
     out.sort(reverse=True)
     return out
+
+
+MEMBER_MAX_KM = 60.0
+
+
+def required_near(req, grid, lat, lon):
+    """The cities500 row for a named village, looked for AROUND its parent.
+
+    The name alone picked the first Monterosso in the file, which is on
+    Sicily, 851 km from the Cinque Terre (and a Pinhao in Brazil for the
+    Douro). The exact name wins, then a longer official one ("Monterosso al
+    Mare"); none within MEMBER_MAX_KM means no point, never a far one.
+    """
+    if lat is None or lon is None:
+        return None
+    key = fold(req)
+    near = [(name, la, lo) for _pop, name, la, lo in geonames_near(grid, lat, lon, km=MEMBER_MAX_KM)]
+    return (next((r for r in near if fold(r[0]) == key), None)
+            or next((r for r in near if fold(r[0]).startswith(key + " ")), None))
 
 
 def candidates_for(did, lm, taken_names):
@@ -174,7 +192,7 @@ def candidates_for(did, lm, taken_names):
 
 def build_members(dests):
     lm = json.loads(LM_CACHE.read_text(encoding="utf-8"))
-    geo, geo_grid = load_geonames_index()
+    geo_grid = load_geonames_index()
 
     # a member may not shadow a real destination of the same country
     dest_names = {}
@@ -218,15 +236,18 @@ def build_members(dests):
             used.add(key)
             members.append({**m, "visit_h": VILLAGE_VISIT_H, "parent_id": did})
 
+        lat = d.get("city_lat") if d.get("city_lat") is not None else d.get("lat")
+        lon = d.get("city_lon") if d.get("city_lon") is not None else d.get("lon")
         # required first: the parenthesised name, then the seeded set
         for req in ([inner] if inner else []) + SEEDS.get(did, []):
             hit = by_fold.get(fold(req))
             if hit:
                 add(hit)
-            elif fold(req) in geo:
-                name, lat, lon, _pop = geo[fold(req)]
-                add({"name": req, "lat": round(lat, 5), "lon": round(lon, 5),
-                     "sitelinks": 0})
+            else:
+                row = required_near(req, geo_grid, lat, lon)
+                if row:
+                    add({"name": req, "lat": round(row[1], 5),
+                         "lon": round(row[2], 5), "sitelinks": 0})
         for c in cands:
             if len(members) >= MAX_MEMBERS:
                 break
@@ -235,8 +256,6 @@ def build_members(dests):
         # first - a real settlement with coordinates, shipped without a
         # description rather than with an invented one.
         if len(members) < MIN_MEMBERS:
-            lat = d.get("city_lat") if d.get("city_lat") is not None else d.get("lat")
-            lon = d.get("city_lon") if d.get("city_lon") is not None else d.get("lon")
             if lat is not None and lon is not None:
                 # 30 km for the top-up: a rift valley or a cape has no village
                 # at 15, and a member half an hour away still orients the
