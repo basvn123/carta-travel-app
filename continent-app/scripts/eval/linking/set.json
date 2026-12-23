@@ -1971,9 +1971,9 @@
   {
    "id": "l196",
    "split": "test",
-   "mention": "stari br",
+   "mention": "eisenah",
    "gold": [
-    "gem:stari-bar"
+    "gem:eisenach"
    ],
    "src": "typo",
    "slip": "drop"
@@ -1981,9 +1981,9 @@
   {
    "id": "l197",
    "split": "dev",
-   "mention": "yprres",
+   "mention": "taorrmina",
    "gold": [
-    "gem:ypres"
+    "gem:taormina"
    ],
    "src": "typo",
    "slip": "double"
@@ -1991,9 +1991,9 @@
   {
    "id": "l198",
    "split": "test",
-   "mention": "le crosiic",
+   "mention": "armacao d epera",
    "gold": [
-    "gem:le-croisic"
+    "gem:armacao-de-pera"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2001,9 +2001,9 @@
   {
    "id": "l199",
    "split": "dev",
-   "mention": "bad gasteun",
+   "mention": "camogki",
    "gold": [
-    "gem:bad-gastein"
+    "gem:camogli"
    ],
    "src": "typo",
    "slip": "key"
@@ -2011,9 +2011,9 @@
   {
    "id": "l200",
    "split": "test",
-   "mention": "rosasza",
+   "mention": "viso",
    "gold": [
-    "gem:rosazza"
+    "gem:visso"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2021,9 +2021,9 @@
   {
    "id": "l201",
    "split": "dev",
-   "mention": "lepuy en velay",
+   "mention": "saintdie des vosges",
    "gold": [
-    "gem:le-puy-en-velay"
+    "gem:saint-die-des-vosges"
    ],
    "src": "typo",
    "slip": "space"
@@ -2031,9 +2031,9 @@
   {
    "id": "l202",
    "split": "test",
-   "mention": "wurzbug",
+   "mention": "prthcurno",
    "gold": [
-    "gem:wurzburg"
+    "gem:porthcurno"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2041,9 +2041,9 @@
   {
    "id": "l203",
    "split": "dev",
-   "mention": "glen ccoe",
+   "mention": "folegaandros",
    "gold": [
-    "gem:glencoe"
+    "gem:folegandros"
    ],
    "src": "typo",
    "slip": "double"
@@ -2051,9 +2051,9 @@
   {
    "id": "l204",
    "split": "test",
-   "mention": "iibza",
+   "mention": "saxon switzeralnd",
    "gold": [
-    "IBZ"
+    "gem:dresden-saxon"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2061,9 +2061,9 @@
   {
    "id": "l205",
    "split": "dev",
-   "mention": "toleso",
+   "mention": "otrabto",
    "gold": [
-    "gem:toledo"
+    "gem:otranto"
    ],
    "src": "typo",
    "slip": "key"
@@ -2071,9 +2071,9 @@
   {
    "id": "l206",
    "split": "test",
-   "mention": "montalkino",
+   "mention": "ibisa",
    "gold": [
-    "gem:montalcino"
+    "IBZ"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2081,9 +2081,9 @@
   {
    "id": "l207",
    "split": "dev",
-   "mention": "galwaycliffs of moher",
+   "mention": "pueblade sanabria",
    "gold": [
-    "gem:galway-cliffs"
+    "gem:puebla-de-sanabria"
    ],
    "src": "typo",
    "slip": "space"
@@ -2091,9 +2091,9 @@
   {
    "id": "l208",
    "split": "test",
-   "mention": "morano calaro",
+   "mention": "chisnau",
    "gold": [
-    "gem:morano-calabro"
+    "KIV"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2101,9 +2101,9 @@
   {
    "id": "l209",
    "split": "dev",
-   "mention": "locronnan",
+   "mention": "zakopanne",
    "gold": [
-    "gem:locronan"
+    "gem:zakopane"
    ],
    "src": "typo",
    "slip": "double"
@@ -2111,9 +2111,9 @@
   {
    "id": "l210",
    "split": "test",
-   "mention": "sant aagta",
+   "mention": "fredreicia",
    "gold": [
-    "gem:sant-agata"
+    "gem:fredericia"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2121,9 +2121,9 @@
   {
    "id": "l211",
    "split": "dev",
-   "mention": "cascata selle marmore",
+   "mention": "tenbo",
    "gold": [
-    "gem:cascata-delle-marmore"
+    "gem:tenno"
    ],
    "src": "typo",
    "slip": "key"
@@ -2131,9 +2131,9 @@
   {
    "id": "l212",
    "split": "test",
-   "mention": "acureyri",
+   "mention": "rokca calascio",
    "gold": [
-    "AEY"
+    "gem:rocca-calascio"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2141,9 +2141,9 @@
   {
    "id": "l213",
    "split": "dev",
-   "mention": "campoligure",
+   "mention": "marianskelazne",
    "gold": [
-    "gem:campo-ligure"
+    "gem:marianske-lazne"
    ],
    "src": "typo",
    "slip": "space"
@@ -2151,9 +2151,9 @@
   {
    "id": "l214",
    "split": "test",
-   "mention": "podgoryn",
+   "mention": "palana",
    "gold": [
-    "gem:podgorzyn"
+    "PLQ"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2161,9 +2161,9 @@
   {
    "id": "l215",
    "split": "dev",
-   "mention": "hawees",
+   "mention": "levooca",
    "gold": [
-    "gem:hawes"
+    "gem:levoca"
    ],
    "src": "typo",
    "slip": "double"
@@ -2171,9 +2171,9 @@
   {
    "id": "l216",
    "split": "test",
-   "mention": "sopleto",
+   "mention": "aotsa",
    "gold": [
-    "gem:spoleto"
+    "gem:aosta"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2181,9 +2181,9 @@
   {
    "id": "l217",
    "split": "dev",
-   "mention": "psklenica",
+   "mention": "csserta",
    "gold": [
-    "gem:paklenica"
+    "gem:reggia-di-caserta"
    ],
    "src": "typo",
    "slip": "key"
@@ -2191,9 +2191,9 @@
   {
    "id": "l218",
    "split": "test",
-   "mention": "seven sisters kliffs",
+   "mention": "lace koman",
    "gold": [
-    "gem:seven-sisters"
+    "gem:lake-koman"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2201,9 +2201,9 @@
   {
    "id": "l219",
    "split": "dev",
-   "mention": "villefranchesur mer",
+   "mention": "glenveaghnational park",
    "gold": [
-    "gem:nice-villefranche"
+    "gem:glenveagh"
    ],
    "src": "typo",
    "slip": "space"
@@ -2211,9 +2211,9 @@
   {
    "id": "l220",
    "split": "test",
-   "mention": "croone",
+   "mention": "albaracin",
    "gold": [
-    "CRV"
+    "gem:albarracin"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2221,9 +2221,9 @@
   {
    "id": "l221",
    "split": "dev",
-   "mention": "fabriaano",
+   "mention": "troopea",
    "gold": [
-    "gem:fabriano"
+    "gem:tropea"
    ],
    "src": "typo",
    "slip": "double"
@@ -2231,9 +2231,9 @@
   {
    "id": "l222",
    "split": "test",
-   "mention": "trolsltigen",
+   "mention": "bnaja luka",
    "gold": [
-    "gem:trollstigen"
+    "BNX"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2241,9 +2241,9 @@
   {
    "id": "l223",
    "split": "dev",
-   "mention": "jeraey",
+   "mention": "ludkow",
    "gold": [
-    "JER"
+    "gem:ludlow"
    ],
    "src": "typo",
    "slip": "key"
@@ -2251,9 +2251,9 @@
   {
    "id": "l224",
    "split": "test",
-   "mention": "snovdonia",
+   "mention": "isle of scye",
    "gold": [
-    "gem:snowdonia"
+    "gem:isle-of-skye"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2261,9 +2261,9 @@
   {
    "id": "l225",
    "split": "dev",
-   "mention": "viseude sus",
+   "mention": "capodi ponte",
    "gold": [
-    "gem:viseu-de-sus"
+    "gem:capo-di-ponte"
    ],
    "src": "typo",
    "slip": "space"
@@ -2271,9 +2271,9 @@
   {
    "id": "l226",
    "split": "test",
-   "mention": "pieniy",
+   "mention": "landmanalaugar",
    "gold": [
-    "gem:dunajec-gorge"
+    "gem:landmannalaugar"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2281,9 +2281,9 @@
   {
    "id": "l227",
    "split": "dev",
-   "mention": "veronna",
+   "mention": "isle off man",
    "gold": [
-    "VRN"
+    "IOM"
    ],
    "src": "typo",
    "slip": "double"
@@ -2291,9 +2291,9 @@
   {
    "id": "l228",
    "split": "test",
-   "mention": "roods",
+   "mention": "ordesam onte perdido",
    "gold": [
-    "gem:rodos"
+    "gem:ordesa"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2301,9 +2301,9 @@
   {
    "id": "l229",
    "split": "dev",
-   "mention": "laguaedia",
+   "mention": "geboa",
    "gold": [
-    "gem:laguardia"
+    "GOA"
    ],
    "src": "typo",
    "slip": "key"
@@ -2311,9 +2311,9 @@
   {
    "id": "l230",
    "split": "test",
-   "mention": "nevgrange",
+   "mention": "monkhique",
    "gold": [
-    "gem:bru-na-boinne"
+    "gem:monchique"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2321,9 +2321,9 @@
   {
    "id": "l231",
    "split": "dev",
-   "mention": "letouquet paris plage",
+   "mention": "picdu midi de bigorre",
    "gold": [
-    "gem:le-touquet-paris-plage"
+    "gem:pic-du-midi"
    ],
    "src": "typo",
    "slip": "space"
@@ -2331,9 +2331,9 @@
   {
    "id": "l232",
    "split": "test",
-   "mention": "hoter",
+   "mention": "peraallada",
    "gold": [
-    "gem:hoxter"
+    "gem:peratallada"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2341,9 +2341,9 @@
   {
    "id": "l233",
    "split": "dev",
-   "mention": "turrin",
+   "mention": "maaikammer",
    "gold": [
-    "TRN"
+    "gem:maikammer"
    ],
    "src": "typo",
    "slip": "double"
@@ -2351,9 +2351,9 @@
   {
    "id": "l234",
    "split": "test",
-   "mention": "nouro",
+   "mention": "montperyoux",
    "gold": [
-    "gem:nuoro"
+    "gem:montpeyroux"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2361,9 +2361,9 @@
   {
    "id": "l235",
    "split": "dev",
-   "mention": "tsrgu mures",
+   "mention": "saint ceran",
    "gold": [
-    "TGM"
+    "gem:saint-veran"
    ],
    "src": "typo",
    "slip": "key"
@@ -2371,9 +2371,9 @@
   {
    "id": "l236",
    "split": "test",
-   "mention": "piko island",
+   "mention": "kopaonic",
    "gold": [
-    "gem:pico-azores"
+    "gem:kopaonik"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2381,9 +2381,9 @@
   {
    "id": "l237",
    "split": "dev",
-   "mention": "lapalma",
+   "mention": "estellalizarra",
    "gold": [
-    "SPC"
+    "gem:estella-lizarra"
    ],
    "src": "typo",
    "slip": "space"
@@ -2391,9 +2391,9 @@
   {
    "id": "l238",
    "split": "test",
-   "mention": "saint remyde provence",
+   "mention": "chchester",
    "gold": [
-    "gem:saint-remy-de-provence"
+    "gem:chichester"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2401,9 +2401,9 @@
   {
    "id": "l239",
    "split": "dev",
-   "mention": "rhossilli",
+   "mention": "vaarna",
    "gold": [
-    "gem:rhossili"
+    "VAR"
    ],
    "src": "typo",
    "slip": "double"
@@ -2411,9 +2411,9 @@
   {
    "id": "l240",
    "split": "test",
-   "mention": "svenbdorg",
+   "mention": "lujbljana",
    "gold": [
-    "gem:svendborg"
+    "LJU"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2421,9 +2421,9 @@
   {
    "id": "l241",
    "split": "dev",
-   "mention": "friedrichahafen",
+   "mention": "heidekberg",
    "gold": [
-    "FDH"
+    "gem:heidelberg"
    ],
    "src": "typo",
    "slip": "key"
@@ -2431,9 +2431,9 @@
   {
    "id": "l242",
    "split": "test",
-   "mention": "albarrakin",
+   "mention": "rabakal",
    "gold": [
-    "gem:albarracin"
+    "gem:rabacal-25-fontes"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2441,9 +2441,9 @@
   {
    "id": "l243",
    "split": "dev",
-   "mention": "praiadas catedrais",
+   "mention": "elhierro",
    "gold": [
-    "gem:as-catedrais"
+    "VDE"
    ],
    "src": "typo",
    "slip": "space"
@@ -2451,9 +2451,9 @@
   {
    "id": "l244",
    "split": "test",
-   "mention": "ars e re",
+   "mention": "solohurn",
    "gold": [
-    "gem:ars-en-re"
+    "gem:solothurn"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2461,9 +2461,9 @@
   {
    "id": "l245",
    "split": "dev",
-   "mention": "rovvinj",
+   "mention": "pelister national  park",
    "gold": [
-    "gem:rovinj"
+    "gem:pelister"
    ],
    "src": "typo",
    "slip": "double"
@@ -2471,9 +2471,9 @@
   {
    "id": "l246",
    "split": "test",
-   "mention": "beavgna",
+   "mention": "makren",
    "gold": [
-    "gem:bevagna"
+    "gem:marken"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2481,9 +2481,9 @@
   {
    "id": "l247",
    "split": "dev",
-   "mention": "sistwron",
+   "mention": "gothenvurg",
    "gold": [
-    "gem:sisteron"
+    "GOT"
    ],
    "src": "typo",
    "slip": "key"
@@ -2491,9 +2491,9 @@
   {
    "id": "l248",
    "split": "test",
-   "mention": "winkhester",
+   "mention": "casorla",
    "gold": [
-    "gem:winchester"
+    "gem:cazorla"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2501,9 +2501,9 @@
   {
    "id": "l249",
    "split": "dev",
-   "mention": "vaisonla romaine",
+   "mention": "puymary",
    "gold": [
-    "gem:vaison-la-romaine"
+    "gem:puy-mary"
    ],
    "src": "typo",
    "slip": "space"
@@ -2511,9 +2511,9 @@
   {
    "id": "l250",
    "split": "test",
-   "mention": "gerande",
+   "mention": "antequea",
    "gold": [
-    "gem:guerande"
+    "gem:antequera"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2521,9 +2521,9 @@
   {
    "id": "l251",
    "split": "dev",
-   "mention": "saalerno",
+   "mention": "hadriian s wall",
    "gold": [
-    "QSR"
+    "gem:hadrians-wall"
    ],
    "src": "typo",
    "slip": "double"
@@ -2531,9 +2531,9 @@
   {
    "id": "l252",
    "split": "test",
-   "mention": "sasa fee",
+   "mention": "transfagaraasn",
    "gold": [
-    "gem:saas-fee"
+    "gem:transfagarasan"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2541,9 +2541,9 @@
   {
    "id": "l253",
    "split": "dev",
-   "mention": "levica",
+   "mention": "belle ile enpmer",
    "gold": [
-    "gem:levoca"
+    "gem:belle-ile"
    ],
    "src": "typo",
    "slip": "key"
@@ -2551,9 +2551,9 @@
   {
    "id": "l254",
    "split": "test",
-   "mention": "white kliffs of dover",
+   "mention": "lokh ness",
    "gold": [
-    "gem:white-cliffs-dover"
+    "gem:loch-ness"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2561,9 +2561,9 @@
   {
    "id": "l255",
    "split": "dev",
-   "mention": "islesof scilly",
+   "mention": "hansur lesse",
    "gold": [
-    "gem:isles-of-scilly"
+    "gem:han-sur-lesse"
    ],
    "src": "typo",
    "slip": "space"
@@ -2571,9 +2571,9 @@
   {
    "id": "l256",
    "split": "test",
-   "mention": "zeaitija np",
+   "mention": "leizig",
    "gold": [
-    "gem:zemaitija"
+    "LEJ"
    ],
    "src": "typo",
    "slip": "drop"
@@ -2581,9 +2581,9 @@
   {
    "id": "l257",
    "split": "dev",
-   "mention": "perrth",
+   "mention": "skkiathos",
    "gold": [
-    "gem:perth"
+    "gem:skiathos"
    ],
    "src": "typo",
    "slip": "double"
@@ -2591,9 +2591,9 @@
   {
    "id": "l258",
    "split": "test",
-   "mention": "schwabicsh hall",
+   "mention": "lsibon",
    "gold": [
-    "gem:schwabisch-hall"
+    "LIS"
    ],
    "src": "typo",
    "slip": "swap"
@@ -2601,9 +2601,9 @@
   {
    "id": "l259",
    "split": "dev",
-   "mention": "zarec",
+   "mention": "aiguilkes de bavella",
    "gold": [
-    "gem:zatec"
+    "gem:aiguilles-de-bavella"
    ],
    "src": "typo",
    "slip": "key"
@@ -2611,15 +2611,255 @@
   {
    "id": "l260",
    "split": "test",
-   "mention": "santilana del mar",
+   "mention": "castellukcio",
    "gold": [
-    "gem:santillana-del-mar"
+    "gem:castelluccio-di-norcia"
    ],
    "src": "typo",
    "slip": "sound"
   },
   {
    "id": "l261",
+   "split": "dev",
+   "mention": "achillisland",
+   "gold": [
+    "gem:achill-island"
+   ],
+   "src": "typo",
+   "slip": "space"
+  },
+  {
+   "id": "l262",
+   "split": "test",
+   "mention": "portrsh",
+   "gold": [
+    "gem:portrush"
+   ],
+   "src": "typo",
+   "slip": "drop"
+  },
+  {
+   "id": "l263",
+   "split": "dev",
+   "mention": "rhosssili",
+   "gold": [
+    "gem:rhossili"
+   ],
+   "src": "typo",
+   "slip": "double"
+  },
+  {
+   "id": "l264",
+   "split": "test",
+   "mention": "karlovy avry",
+   "gold": [
+    "gem:karlovy-vary"
+   ],
+   "src": "typo",
+   "slip": "swap"
+  },
+  {
+   "id": "l265",
+   "split": "dev",
+   "mention": "llangolken",
+   "gold": [
+    "gem:llangollen"
+   ],
+   "src": "typo",
+   "slip": "key"
+  },
+  {
+   "id": "l266",
+   "split": "test",
+   "mention": "tiwoli",
+   "gold": [
+    "gem:tivoli"
+   ],
+   "src": "typo",
+   "slip": "sound"
+  },
+  {
+   "id": "l267",
+   "split": "dev",
+   "mention": "lednicevaltice",
+   "gold": [
+    "gem:lednice-valtice"
+   ],
+   "src": "typo",
+   "slip": "space"
+  },
+  {
+   "id": "l268",
+   "split": "test",
+   "mention": "agrgento",
+   "gold": [
+    "gem:agrigento-valle-dei-templi"
+   ],
+   "src": "typo",
+   "slip": "drop"
+  },
+  {
+   "id": "l269",
+   "split": "dev",
+   "mention": "lucerrne",
+   "gold": [
+    "gem:lucerne"
+   ],
+   "src": "typo",
+   "slip": "double"
+  },
+  {
+   "id": "l270",
+   "split": "test",
+   "mention": "hoendelroo",
+   "gold": [
+    "gem:hoenderloo"
+   ],
+   "src": "typo",
+   "slip": "swap"
+  },
+  {
+   "id": "l271",
+   "split": "dev",
+   "mention": "mokra gors tara",
+   "gold": [
+    "gem:mokra-gora"
+   ],
+   "src": "typo",
+   "slip": "key"
+  },
+  {
+   "id": "l272",
+   "split": "test",
+   "mention": "saint amand de koly",
+   "gold": [
+    "gem:saint-amand-de-coly"
+   ],
+   "src": "typo",
+   "slip": "sound"
+  },
+  {
+   "id": "l273",
+   "split": "dev",
+   "mention": "retezatnational park",
+   "gold": [
+    "gem:retezat"
+   ],
+   "src": "typo",
+   "slip": "space"
+  },
+  {
+   "id": "l274",
+   "split": "test",
+   "mention": "ragsa",
+   "gold": [
+    "gem:ragusa"
+   ],
+   "src": "typo",
+   "slip": "drop"
+  },
+  {
+   "id": "l275",
+   "split": "dev",
+   "mention": "spplit",
+   "gold": [
+    "SPU"
+   ],
+   "src": "typo",
+   "slip": "double"
+  },
+  {
+   "id": "l276",
+   "split": "test",
+   "mention": "mulhuose",
+   "gold": [
+    "gem:mulhouse"
+   ],
+   "src": "typo",
+   "slip": "swap"
+  },
+  {
+   "id": "l277",
+   "split": "dev",
+   "mention": "cap dw formentor",
+   "gold": [
+    "gem:cap-de-formentor"
+   ],
+   "src": "typo",
+   "slip": "key"
+  },
+  {
+   "id": "l278",
+   "split": "test",
+   "mention": "st mikhael s mount",
+   "gold": [
+    "gem:st-michaels-mount"
+   ],
+   "src": "typo",
+   "slip": "sound"
+  },
+  {
+   "id": "l279",
+   "split": "dev",
+   "mention": "bardenasreales",
+   "gold": [
+    "gem:bardenas-reales"
+   ],
+   "src": "typo",
+   "slip": "space"
+  },
+  {
+   "id": "l280",
+   "split": "test",
+   "mention": "gaea",
+   "gold": [
+    "gem:gaeta"
+   ],
+   "src": "typo",
+   "slip": "drop"
+  },
+  {
+   "id": "l281",
+   "split": "dev",
+   "mention": "haallstatt",
+   "gold": [
+    "gem:hallstatt"
+   ],
+   "src": "typo",
+   "slip": "double"
+  },
+  {
+   "id": "l282",
+   "split": "test",
+   "mention": "luagno",
+   "gold": [
+    "gem:lugano"
+   ],
+   "src": "typo",
+   "slip": "swap"
+  },
+  {
+   "id": "l283",
+   "split": "dev",
+   "mention": "jokuksarlon",
+   "gold": [
+    "gem:jokulsarlon"
+   ],
+   "src": "typo",
+   "slip": "key"
+  },
+  {
+   "id": "l284",
+   "split": "test",
+   "mention": "rethimno",
+   "gold": [
+    "gem:rethymno"
+   ],
+   "src": "typo",
+   "slip": "sound"
+  },
+  {
+   "id": "l285",
    "split": "dev",
    "mention": "lakemyvatn",
    "gold": [
@@ -2629,237 +2869,57 @@
    "slip": "space"
   },
   {
-   "id": "l262",
+   "id": "l286",
    "split": "test",
-   "mention": "cueca",
+   "mention": "taifa",
    "gold": [
-    "gem:cuenca"
+    "gem:tarifa"
    ],
    "src": "typo",
    "slip": "drop"
   },
   {
-   "id": "l263",
+   "id": "l287",
    "split": "dev",
-   "mention": "civvita",
+   "mention": "limogges",
    "gold": [
-    "gem:civita"
+    "LIG"
    ],
    "src": "typo",
    "slip": "double"
   },
   {
-   "id": "l264",
+   "id": "l288",
    "split": "test",
-   "mention": "bratilsava",
+   "mention": "borgov alsugana",
    "gold": [
-    "BTS"
+    "gem:borgo-valsugana"
    ],
    "src": "typo",
    "slip": "swap"
   },
   {
-   "id": "l265",
+   "id": "l289",
    "split": "dev",
-   "mention": "kitzvuhel",
+   "mention": "dunan",
    "gold": [
-    "gem:kitzbuhel"
+    "gem:dinan"
    ],
    "src": "typo",
    "slip": "key"
   },
   {
-   "id": "l266",
+   "id": "l290",
    "split": "test",
-   "mention": "terskhelling",
+   "mention": "zurikh",
    "gold": [
-    "gem:terschelling"
+    "ZRH"
    ],
    "src": "typo",
    "slip": "sound"
   },
   {
-   "id": "l267",
-   "split": "dev",
-   "mention": "fortwilliam",
-   "gold": [
-    "gem:fort-william"
-   ],
-   "src": "typo",
-   "slip": "space"
-  },
-  {
-   "id": "l268",
-   "split": "test",
-   "mention": "bondne",
-   "gold": [
-    "gem:bondone"
-   ],
-   "src": "typo",
-   "slip": "drop"
-  },
-  {
-   "id": "l269",
-   "split": "dev",
-   "mention": "porto errcole",
-   "gold": [
-    "gem:porto-ercole"
-   ],
-   "src": "typo",
-   "slip": "double"
-  },
-  {
-   "id": "l270",
-   "split": "test",
-   "mention": "brugh",
-   "gold": [
-    "gem:burgh"
-   ],
-   "src": "typo",
-   "slip": "swap"
-  },
-  {
-   "id": "l271",
-   "split": "dev",
-   "mention": "eiswnach",
-   "gold": [
-    "gem:eisenach"
-   ],
-   "src": "typo",
-   "slip": "key"
-  },
-  {
-   "id": "l272",
-   "split": "test",
-   "mention": "westfyords",
-   "gold": [
-    "gem:westfjords"
-   ],
-   "src": "typo",
-   "slip": "sound"
-  },
-  {
-   "id": "l273",
-   "split": "dev",
-   "mention": "sacalobra",
-   "gold": [
-    "gem:sa-calobra"
-   ],
-   "src": "typo",
-   "slip": "space"
-  },
-  {
-   "id": "l274",
-   "split": "test",
-   "mention": "kazanak",
-   "gold": [
-    "gem:kazanlak"
-   ],
-   "src": "typo",
-   "slip": "drop"
-  },
-  {
-   "id": "l275",
-   "split": "dev",
-   "mention": "esssen",
-   "gold": [
-    "gem:essen"
-   ],
-   "src": "typo",
-   "slip": "double"
-  },
-  {
-   "id": "l276",
-   "split": "test",
-   "mention": "tmapere",
-   "gold": [
-    "TMP"
-   ],
-   "src": "typo",
-   "slip": "swap"
-  },
-  {
-   "id": "l277",
-   "split": "dev",
-   "mention": "sieolo",
-   "gold": [
-    "gem:sirolo-conero"
-   ],
-   "src": "typo",
-   "slip": "key"
-  },
-  {
-   "id": "l278",
-   "split": "test",
-   "mention": "gjogw",
-   "gold": [
-    "gem:gjogv"
-   ],
-   "src": "typo",
-   "slip": "sound"
-  },
-  {
-   "id": "l279",
-   "split": "dev",
-   "mention": "sarmizegetusaregia",
-   "gold": [
-    "gem:sarmizegetusa-regia"
-   ],
-   "src": "typo",
-   "slip": "space"
-  },
-  {
-   "id": "l280",
-   "split": "test",
-   "mention": "folina",
-   "gold": [
-    "gem:follina"
-   ],
-   "src": "typo",
-   "slip": "drop"
-  },
-  {
-   "id": "l281",
-   "split": "dev",
-   "mention": "colllioure",
-   "gold": [
-    "gem:collioure"
-   ],
-   "src": "typo",
-   "slip": "double"
-  },
-  {
-   "id": "l282",
-   "split": "test",
-   "mention": "lilelhammer",
-   "gold": [
-    "gem:lillehammer"
-   ],
-   "src": "typo",
-   "slip": "swap"
-  },
-  {
-   "id": "l283",
-   "split": "dev",
-   "mention": "kefalonua",
-   "gold": [
-    "EFL"
-   ],
-   "src": "typo",
-   "slip": "key"
-  },
-  {
-   "id": "l284",
-   "split": "test",
-   "mention": "pafos",
-   "gold": [
-    "PFO"
-   ],
-   "src": "typo",
-   "slip": "sound"
-  },
-  {
-   "id": "l285",
+   "id": "l291",
    "split": "dev",
    "mention": "grancanaria",
    "gold": [
@@ -2869,27 +2929,27 @@
    "slip": "space"
   },
   {
-   "id": "l286",
+   "id": "l292",
    "split": "test",
-   "mention": "grossglockner hig alpine road",
+   "mention": "hall intirol",
    "gold": [
-    "gem:grossglockner-road"
+    "gem:hall-in-tirol"
    ],
    "src": "typo",
    "slip": "drop"
   },
   {
-   "id": "l287",
+   "id": "l293",
    "split": "dev",
-   "mention": "estaaing",
+   "mention": "flavigny surr ozerain",
    "gold": [
-    "gem:estaing"
+    "gem:flavigny-sur-ozerain"
    ],
    "src": "typo",
    "slip": "double"
   },
   {
-   "id": "l288",
+   "id": "l294",
    "split": "test",
    "mention": "pacinao",
    "gold": [
@@ -2899,71 +2959,11 @@
    "slip": "swap"
   },
   {
-   "id": "l289",
-   "split": "dev",
-   "mention": "paestym",
-   "gold": [
-    "gem:paestum"
-   ],
-   "src": "typo",
-   "slip": "key"
-  },
-  {
-   "id": "l290",
-   "split": "test",
-   "mention": "glendalugh",
-   "gold": [
-    "gem:glendalough"
-   ],
-   "src": "typo",
-   "slip": "sound"
-  },
-  {
-   "id": "l291",
-   "split": "dev",
-   "mention": "barafundlebay",
-   "gold": [
-    "gem:barafundle-bay"
-   ],
-   "src": "typo",
-   "slip": "space"
-  },
-  {
-   "id": "l292",
-   "split": "test",
-   "mention": "britol",
-   "gold": [
-    "BRS"
-   ],
-   "src": "typo",
-   "slip": "drop"
-  },
-  {
-   "id": "l293",
-   "split": "dev",
-   "mention": "carrapaateira",
-   "gold": [
-    "gem:carrapateira"
-   ],
-   "src": "typo",
-   "slip": "double"
-  },
-  {
-   "id": "l294",
-   "split": "test",
-   "mention": "krkaow",
-   "gold": [
-    "KRK"
-   ],
-   "src": "typo",
-   "slip": "swap"
-  },
-  {
    "id": "l295",
    "split": "dev",
-   "mention": "montwfalco",
+   "mention": "scilka",
    "gold": [
-    "gem:montefalco"
+    "gem:scilla"
    ],
    "src": "typo",
    "slip": "key"
@@ -2971,9 +2971,9 @@
   {
    "id": "l296",
    "split": "test",
-   "mention": "dawolja varos",
+   "mention": "marwao",
    "gold": [
-    "gem:djavolja-varos"
+    "gem:marvao"
    ],
    "src": "typo",
    "slip": "sound"
@@ -2981,9 +2981,9 @@
   {
    "id": "l297",
    "split": "dev",
-   "mention": "castiglionedel lago",
+   "mention": "vilanova de foz coa",
    "gold": [
-    "gem:castiglione-del-lago"
+    "gem:foz-coa"
    ],
    "src": "typo",
    "slip": "space"
@@ -2991,9 +2991,9 @@
   {
    "id": "l298",
    "split": "test",
-   "mention": "san lorenz dorsino",
+   "mention": "cural das freiras",
    "gold": [
-    "gem:san-lorenzo-dorsino"
+    "gem:curral-das-freiras"
    ],
    "src": "typo",
    "slip": "drop"
@@ -3001,9 +3001,9 @@
   {
    "id": "l299",
    "split": "dev",
-   "mention": "lagrassse",
+   "mention": "saint cirq lappopie",
    "gold": [
-    "gem:lagrasse"
+    "gem:saint-cirq-lapopie"
    ],
    "src": "typo",
    "slip": "double"
@@ -3011,9 +3011,9 @@
   {
    "id": "l300",
    "split": "test",
-   "mention": "kingston uopn thames",
+   "mention": "gorges duv erdon",
    "gold": [
-    "gem:kingston-upon-thames"
+    "gem:gorges-du-verdon"
    ],
    "src": "typo",
    "slip": "swap"

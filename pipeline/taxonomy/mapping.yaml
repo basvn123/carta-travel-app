@@ -214,11 +214,14 @@ sources:
     where: continent-app/public/app_data.json destinations[].designations[].kind
     map:
       beautiful_village: [set.village, vibe.fairytale]
+      # Protected landscapes with their own UNESCO programme, not World Heritage.
+      biosphere_reserve: [set.protected-area]
       capital_of_culture: [act.sightseeing]
       heritage_town: [set.old-town]
       market_town: [set.market-town]
       national_park: [set.national-park]
       spa_town: [set.spa-town]
+      unesco_geopark: [set.protected-area]
       unesco_tentative: [set.heritage]
       unesco_whc: [set.unesco]
 
