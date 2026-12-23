@@ -1,35 +1,30 @@
 import React from 'react';
-import solo from '../../assets/styles/solo.webp';
-import couple from '../../assets/styles/couple.webp';
-import family from '../../assets/styles/family.webp';
-import friends from '../../assets/styles/friends.webp';
-import group from '../../assets/styles/group.webp';
+import { clay } from '../../components/ui/clay.js';
 import { coverOf } from './studioSteps.js';
+import '../../styles/99-explore-covers.css';
 
 /**
- * The covers of the travel styles (K1 round 4, comp v9, owner note 65):
- * five clay still lifes of travel objects, one by the style's party (solo,
- * couple, family, friends, a group's style; studioSteps.js coverKind). The
- * objects stand on the right, so a card's words sit on the empty left and
- * never cross them. Sources: src/assets/styles/README.md (generated
- * objects, no places, no people). Decorative: the empty alt and
+ * The covers of the travel styles (K1, Explore's final round, owner notes 97
+ * to 100): the clay figures of who comes along (solo, couple, family,
+ * friends, a big group; studioSteps.js coverKind) on that style's gradient,
+ * the same on Explore, in the studio, in Plan and in Vrienden. On a wide card
+ * they stand on the right, so the words keep the empty left; on a square
+ * they stand in the middle. Sources: src/assets/clay2/README.md (generated
+ * figures, no places, no real people). Decorative: the empty alt and
  * aria-hidden, the card around it says what the style is.
  *
  *   <StyleCover style={style} />     fills its positioned parent
  *   <StyleCover kind="group" />      a named cover
  *   <StyleCover tone="mist" />       no style at hand: the tone's template
- *
- * `mark` is kept for the callers of the drawn covers (comp v8) and has no
- * effect now.
+ *   <StyleCover fit="thumb" />       the figures in the middle on a wide box too
  */
-const COVERS = { solo, couple, family, friends, group };
+const KINDS = new Set(['solo', 'couple', 'family', 'friends', 'group']);
 
-// eslint-disable-next-line no-unused-vars -- `mark` stays in the props for its callers
-export function StyleCover({ style = null, kind = '', tone = 'umber', mark = true, className = '' }) {
-  const k = (COVERS[kind] && kind) || coverOf(style, tone);
+export function StyleCover({ style = null, kind = '', tone = 'umber', fit = 'auto', className = '' }) {
+  const k = KINDS.has(kind) ? kind : coverOf(style, tone);
   return (
-    <span className={`scv is-${k}${className ? ` ${className}` : ''}`} aria-hidden="true">
-      <img className="scv-img" src={COVERS[k]} alt="" width="960" height="640" decoding="async" draggable="false" />
+    <span className={`scv xs-${k}${fit === 'thumb' ? ' is-thumb' : ''}${className ? ` ${className}` : ''}`} aria-hidden="true">
+      <img className="scv-img" src={clay(k)} alt="" decoding="async" draggable="false" />
     </span>
   );
 }
@@ -41,10 +36,10 @@ export function StyleCover({ style = null, kind = '', tone = 'umber', mark = tru
 export function StyleFan() {
   return (
     <span className="sst-fan" aria-hidden="true">
-      <span className="sst-fan-card is-back"><StyleCover kind="friends" /></span>
-      <span className="sst-fan-card is-mid"><StyleCover kind="couple" /></span>
+      <span className="sst-fan-card is-back"><StyleCover kind="friends" fit="thumb" /></span>
+      <span className="sst-fan-card is-mid"><StyleCover kind="couple" fit="thumb" /></span>
       <span className="sst-fan-card is-front">
-        <StyleCover kind="solo" />
+        <StyleCover kind="solo" fit="thumb" />
         <svg className="sst-fan-tag" viewBox="0 0 58 84" focusable="false">
           <path className="sst-tag-string" d="M29 2 C 18 2, 16 14, 26 18" />
           <path className="sst-tag-body" d="M8 18h42v58a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" />

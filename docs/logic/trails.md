@@ -177,8 +177,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-022 Grade step T1 to T6
 - Decides: the six-square grade card on the trail page.
-- Rule: the mapper's SAC tag as its T step (hiking 1 to difficult_alpine_hiking 6); otherwise Carta's grade as easy 1, moderate 2, hard 3, very_hard 4, alpine 5, marked estimated. A city day shows no step.
-- Constant: `GRADE_STEP` in `continent-app/src/browse/TrailPage.jsx:107`
+- Rule: the mapper's SAC tag as its T step (hiking 1 to difficult_alpine_hiking 6). Without that tag no step shows, only the grade's word: the grade weighs length and climb and says nothing about the ground (K1, 2026-12-22: a flat 40 km coast path read "T4, alpine"). A city day shows no step.
 - Constant: `SAC_STEP` in `continent-app/src/browse/OutdoorParts.jsx:487`
 - Test: no test
 

@@ -4,7 +4,7 @@
  * the node tests hold the rules without a DOM.
  */
 
-import { ANSWERED_LISTS, STUDIO_STEPS } from '../../lib/travelStyles.js';
+import { ANSWERED_LISTS, STUDIO_STEPS, kindOfCounts } from '../../lib/travelStyles.js';
 
 /** The ten steps in order (the store's own list, so a door's step and the
  *  wizard agree): four for how you stay, six for how you explore. */
@@ -41,15 +41,13 @@ export function screenOf(step, screens = SCREENS) {
  * K1 round 4, comp v9 (note 65): which clay cover a style shows, by its
  * party. A group's style (who.kind 'group', the group page's) is 'group';
  * any child or baby is 'family'; then one adult 'solo', two 'couple', three
- * or more 'friends'. Null with no style (the cover falls back on its tone).
+ * to five 'friends', more a 'group' (kindOfCounts, as Explore's cards). Null with no style (the cover falls back on its tone).
  */
 export function coverKind(style) {
   const w = style?.who;
   if (!w) return null;
   if (w.kind === 'group') return 'group';
-  if ((Number(w.kids) || 0) + (Number(w.babies) || 0) > 0) return 'family';
-  const adults = Number(w.adults) || 1;
-  return adults <= 1 ? 'solo' : adults === 2 ? 'couple' : 'friends';
+  return kindOfCounts(Number(w.adults) || 1, Number(w.kids) || 0, Number(w.babies) || 0);
 }
 
 /** A tone's template (lib/travelStyles.js TEMPLATES), for a style that names no party. */

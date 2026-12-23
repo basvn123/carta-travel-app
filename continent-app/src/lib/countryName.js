@@ -7,6 +7,7 @@
  * catalogue's own name.
  */
 import { activeLocale } from './localeState.js';
+import { toIso2 } from './iso3.js';
 
 const cache = new Map();
 
@@ -22,7 +23,11 @@ function displayNames(locale) {
 /** countryName('DE', 'Germany') -> 'Deutschland' on a German screen. */
 export function countryName(iso2, fallback = '', locale = activeLocale()) {
   if (!iso2) return fallback;
-  const code = String(iso2).toUpperCase();
-  const name = displayNames(locale)?.of(code);
+  // A three-letter code (the mountain ranges' own) reads as its two-letter
+  // one; `of` throws on anything that is no region code, so a code it does
+  // not know falls back instead of taking the page down.
+  const code = toIso2(iso2) || String(iso2).toUpperCase();
+  let name = '';
+  try { name = displayNames(locale)?.of(code) || ''; } catch { /* not a region code */ }
   return name && name !== code ? name : (fallback || code);
 }

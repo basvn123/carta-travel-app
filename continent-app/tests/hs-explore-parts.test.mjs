@@ -39,8 +39,8 @@ test('the row is the grid: the formation and the save sit in its areas, beside t
   assert.match(css, /\.xrow-hs > \.xrow-hit \{[^}]*grid-template-columns: subgrid;/);
   assert.match(css, /\.xrow-hs > \.xform \{ display: contents; \}/);
   assert.match(css, /\.xrow-hs > \.xrow-save \{ grid-area: save;/);
-  // Every row template (Explore, map column, Ask) names the save column.
-  for (const f of ['62-v6-explore.css', '75-ask.css']) {
+  // Every row template (Explore, map column) names the save column.
+  for (const f of ['62-v6-explore.css']) {
     const areas = read(`src/styles/${f}`).match(/grid-template-areas:[^;]*;/g).filter((a) => a.includes('media'));
     for (const a of areas) for (const line of a.match(/"[^"]+"/g)) assert.match(line, /save"$/, `${f}: ${line}`);
   }
@@ -61,15 +61,13 @@ test('rails are the house rail and keep See all and the arrows', () => {
   assert.match(rails, /className="hs-rcard-link"/);
 });
 
-test('the overview top has no photo under text; Ask and search live in the band', () => {
-  const hero = read('src/browse/explore/OverviewHero.jsx');
-  assert.doesNotMatch(hero, /xov-photo/);
-  // G12 (Explore top): the band in the top bar holds the search and Ask.
-  const band = read('src/browse/band/ExploreBand.jsx');
-  // Round 2: Ask stands beside the field and never opens on its own.
-  assert.match(band, /openAsk\(e\.currentTarget\)/);
-  assert.match(band, /role="search"/);
-  assert.doesNotMatch(band, /isQuestion\(text\)\) openAskChat/);
+test('the search opens its own screen; a question goes on to the guide', () => {
+  // Explore's final round (K1): the guide's button took the bar's Ask door.
+  assert.match(read('src/browse/band/ExploreBand.jsx'), /onClick=\{openFind\}/);
+  const find = read('src/browse/search/FindScreen.jsx');
+  assert.match(find, /role="search"/);
+  assert.match(find, /const ask = \(\) => leave\(\(\) => openAskChat\(null, \{ text: typed \}\)\);/);
+  assert.match(find, /if \(question \|\| !rows\.length\) \{ ask\(\); return; \}/);
 });
 
 test('the chosen pin is the umber mark with its name, drawn by the map', () => {
@@ -122,9 +120,8 @@ test('save wears the bookmark with one fixed name; the ticket is My trips', () =
   assert.match(cards, /if \(!fav\) bumpTripsOnce\(\)/);
   assert.match(read('src/components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', dockLabelKey: 'nav\.dockTrips', Icon: HouseIcon\.dockTrips/);
   for (const f of ['src/components/AppHeader.jsx', 'src/components/BottomNav.jsx']) assert.match(read(f), /data-nav=\{key\}/, f);
-  // G12 round 2: Saved is the applied row's toggle (filters/AppliedRow.jsx).
-  const bar = read('src/browse/filters/AppliedRow.jsx');
-  assert.match(bar, /iconStart=\{<HouseIcon\.bookmark size=\{16\} \/>\} aria-pressed=\{on\}/);
+  // Explore's final round (K1): Saved is an option of the filter.
+  assert.match(read('src/browse/filters/kindDefs.js'), /o\('saved', 'kf\.o\.saved', \(p, ctx\) => !!ctx\.saved\?\.has\?\.\(p\.id\)/);
   const css = read('src/styles/62-v6-explore.css');
   assert.match(css, /\.xsave\[aria-pressed="true"\] \.bm-fill \{ fill: var\(--select-ink\); \}/);
   // The visible word from 1100 px rides inside the same button, so the

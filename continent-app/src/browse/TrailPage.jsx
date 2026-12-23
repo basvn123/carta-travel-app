@@ -8,10 +8,10 @@ import { loadTrail, loadTrails, loadTreks } from '../lib/trails.js';
 import { trekCountry, trekOfRow } from '../lib/treks.js';
 import {
   haversineKm, stopNameFromRef, trailRating,
-  tripGrade, gradeIsDerived, tripHighlights, ROUTE_TYPES, tripRouteType,
+  tripGrade, tripHighlights, ROUTE_TYPES, tripRouteType,
   trailWaymarked, trailSeason,
 } from '../lib/trailCards.js';
-import { trailStory, trailReasons, trailPlace, isLongWalk, trailDays } from '../lib/trailStory.js';
+import { GRADE_LABEL_KEY, trailStory, trailReasons, trailPlace, isLongWalk, trailDays } from '../lib/trailStory.js';
 import {
   routePoints, routeLength, nearestOnRoute, sliceRoute, remainingRelief,
   hikeTimeMin, isLoopRoute, basesAlong,
@@ -52,9 +52,12 @@ import { useItemPdf } from '../hooks/useItemPdf.js';
 import { installMapGestures } from '../lib/mapGestures.js';
 import { MapShell } from './MapShell.jsx';
 import {
-  OutdoorPage, PSection, StayLine, RouteBlock, HeightProfile, GradeCard, CheckRows,
+  PSection, StayLine, RouteBlock, HeightProfile, GradeCard, CheckRows,
   SafetyBlock, AlongCards, OtherNearby, OxLinkButton, SAC_STEP, plainName, outdoorPdfModel,
 } from './OutdoorParts.jsx';
+import { OutdoorPage } from './OutdoorPage.jsx';
+import { countryName } from '../lib/countryName.js';
+import { clockText, splitRouteName } from '../lib/placeFrameFacts.js';
 import { houseBasemap } from '../map/houseBasemap.js';
 
 /**
@@ -110,8 +113,6 @@ const duration = (min) => {
 };
 
 const ROUTE_LABEL = Object.fromEntries(ROUTE_TYPES.map(({ key, labelKey }) => [key, labelKey]));
-/** Viantra's grade where no mapper tagged an SAC scale: its T step, estimated. */
-const GRADE_STEP = { easy: 1, moderate: 2, hard: 3, very_hard: 4, alpine: 5 };
 const MONTH_CODES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const TRANSIT_ICON = { bus: BusIcon, train: TrainIcon, tram: TrainIcon, ferry: FerryIcon };
 
@@ -536,6 +537,9 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return undefined;
+    // On a phone the still map answers no finger and a tap opens it full
+    // screen; while following it already is, so it moves under the finger.
+    map._gestures?.setInteractive(follow || !map._gestures.coarse);
     const timer = setTimeout(() => map.resize(), 60);
     return () => clearTimeout(timer);
   }, [follow]);
@@ -596,7 +600,6 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
   /* ── Render ──────────────────────────────────────────────────────────── */
 
   const grade = tripGrade(src) || tripGrade(tr);
-  const derivedGrade = gradeIsDerived(src) || gradeIsDerived(tr);
   const highlightCodes = tripHighlights(src).length ? tripHighlights(src) : tripHighlights(tr);
   const family = detail?.family || tr.fam || null;
   const stops = detail?.stops;
@@ -611,17 +614,19 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
   // The name without its OSM route number; the number becomes a badge.
   const named = plainName(tr.name, tr.f?.ref || detail?.waymark_ref || null);
 
-  // The grade as a T step: the mapper's SAC tag when the route carries one,
-  // Viantra's own grade otherwise (then marked as estimated).
+  const ends = splitRouteName(named.name);
+
+  // The T step only from the mapper's own SAC tag: Viantra's grade weighs the
+  // day's length and climb, so it is a word for effort and says nothing about
+  // the ground (a 40 km coast path is very hard, never "T4, alpine").
   const sacTag = SAC_STEP[src.sac_scale] || SAC_STEP[tr.sac_scale] || 0;
-  const gradeStep = isCityDay ? 0 : (sacTag || GRADE_STEP[grade] || 0);
-  const gradeEst = !sacTag && (derivedGrade || !grade);
+  const gradeStep = isCityDay ? 0 : sacTag;
   // T1092 (D7): a multi-day walk on easy ground reads "Long, 14 days"
   // where Viantra's own grade would stand. A mapper's SAC tag still wins.
   const longDays = !isCityDay && !sacTag && (isLongWalk(src) || isLongWalk(tr))
     ? (trailDays(src) || trailDays(tr)) : null;
   const gradeWord = longDays ? t('trails.gradeLongDays', { n: longDays })
-    : gradeStep ? t('ox.gradeShort', { n: gradeStep, word: t(`ox.grade.t${gradeStep}`) }) : '';
+    : gradeStep ? t('ox.gradeShort', { n: gradeStep, word: t(`ox.grade.t${gradeStep}`) }) : (!isCityDay && GRADE_LABEL_KEY[grade] ? t(GRADE_LABEL_KEY[grade]) : '');
   // T1092: the name as the source wrote it, when it differs from the title.
   const srcName = detail?.src_name || tr.src_name || '';
 
@@ -932,19 +937,25 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
     </>
   ) : null;
 
-  const jumps = [
-    { key: 'route', id: 'ox-route', label: t('ox.jump.route') },
-    { key: 'before', id: 'ox-before', label: t('go.head') },
-    { key: 'getting', id: 'ox-getting', label: t('detail.gettingThere') },
-    { key: 'along', id: 'ox-along', label: t('ox.jump.along') },
-    { key: 'near', id: 'ox-near', label: t('ox.jump.nearby') },
+  const sfPath = sfKnown >= 0.5 && isNum(detail.sf.path) ? Math.round(detail.sf.path * 100) : 0;
+  const four = isCityDay ? [
+    { key: 'dist', icon: 'length', value: lengthText, label: t('xp.f.length'), of: ['dist'] },
+    { key: 'time', icon: 'clock', value: clockText(Number(src.duration_min), t), label: t('xp.f.walking'), of: ['time'] },
+  ] : [
+    { key: 'dist', icon: 'length', value: lengthText, label: t('xp.f.length'), of: ['dist'] },
+    { key: 'time', icon: 'clock', value: clockText(Number(src.duration_min), t), label: t('xp.f.walking'), of: ['time'] },
+    { key: 'climb', icon: 'climb', value: climbText, label: t('xp.f.climb') },
+    sfPath >= 10
+      ? { key: 'path', icon: 'boot', value: `${sfPath}%`, label: t('xp.f.path') }
+      : { key: 'high', icon: 'mountain', value: isNum(highM) ? `${nf(highM)} m` : '', label: t('xp.f.highest'), of: ['high'] },
   ];
 
-  const hasAlong = sights.length > 0 || hasStages || Boolean(trek) || bases.length > 0 || hasStops || hasFamily;
-  const climbLine = isNum(ascent) ? t('ox.climbM', { m: nf(ascent) }) : '';
+  const hasStageTab = hasStages || Boolean(trek) || bases.length > 0 || hasStops || hasFamily;
 
   return (
     <OutdoorPage
+      kind="trails"
+      cc={tr.country || tr.cc}
       onPdf={onPdf}
       pdfBusy={pdfBusy}
       pdfModel={pdfModel}
@@ -962,18 +973,26 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
       photos={galleryPhotos}
       photoFallback={{ city: named.name, iso2: tr.country || tr.cc }}
       head={{
-        title: named.name,
+        title: ends?.name || named.name,
         sub: srcName ? t('trails.alsoCalled', { name: srcName }) : '',
         iso2: tr.country || tr.cc,
-        where: place ? [place.country, place.city].filter(Boolean).join(', ') : '',
+        where: place ? [countryName(tr.country || tr.cc, place.country), place.city].filter(Boolean).join(', ') : '',
         rating: isCityDay ? (assoc.dest?.rating || null) : (rating || null),
         rank: rankLine,
         badges: [named.ref ? t('ox.routeRef', { ref: named.ref }) : null],
-        lead: hook,
+        lead: ends ? t('xp.fromTo', { from: ends.from, to: ends.to }) : hook,
+        more: ends ? hook : '',
       }}
-      factsLead={<RouteRainWarning lat={start?.lat} lon={start?.lon} sac={src.sac_scale} highlights={highlightCodes} />}
+      warn={<RouteRainWarning lat={start?.lat} lon={start?.lon} sac={src.sac_scale} highlights={highlightCodes} />}
+      four={four}
       facts={keyFacts}
-      jumps={jumps}
+      tabs={[
+        ['overview', ['ox-route', 'ox-before']],
+        ['stages', ['ox-stages']],
+        ['along', ['ox-along']],
+        ['getting', ['ox-getting']],
+        ['around', ['ox-near']],
+      ]}
       card={{
         title: t(isCityDay ? 'ox.card.day' : 'ox.card.walk'),
         rows: isCityDay ? [] : [
@@ -994,11 +1013,7 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
           <StayLine destId={assoc.destId} city={assoc.dest.city} km={startKm ?? assoc.km} onOpen={onSelectDest} />
         ) : null,
       }}
-      dock={{
-        fig: [lengthText, timeText].filter(Boolean).join(', ') || named.name,
-        note: gradeStep ? `T${gradeStep}` : '',
-        sub: [climbLine, shapeWord && shapeWord.toLocaleLowerCase(lang)].filter(Boolean).join(', '),
-      }}
+      side={{ key: 'gpx', label: t('xp.gpx'), icon: 'dl', onClick: onGpx }}
       sources={sources}
       sourcesExtra={(
         <>
@@ -1027,7 +1042,7 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
 
       {(gradeStep > 0 || beforeRows.some(Boolean)) && (
         <PSection id="ox-before" title={t('go.head')}>
-          <GradeCard level={gradeStep} est={gradeEst} />
+          <GradeCard level={gradeStep} />
           <CheckRows rows={beforeRows} />
           {!isCityDay && <SafetyBlock />}
         </PSection>
@@ -1042,9 +1057,14 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
         </PSection>
       )}
 
-      {hasAlong && (
+      {sights.length > 0 && (
         <PSection id="ox-along" title={t('ox.jump.along')}>
           <AlongCards items={sights} />
+        </PSection>
+      )}
+
+      {hasStageTab && (
+        <PSection id="ox-stages" title={t('xp.tab.stages')}>
           {trek && (
             <TrekStages
               trek={trek}

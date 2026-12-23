@@ -31,7 +31,7 @@ test('a page scroller never slides sideways', () => {
   for (const [file, sel] of [
     ['23-places-pages.css', '.places-tab'], ['23-places-pages.css', '.tpage-scroll'],
     ['24-destination-workspace.css', '.explore-tab'], ['24-destination-workspace.css', '.destp-scroll'],
-    ['25-feature-pages.css', '.rgnp-scroll'], ['14-filters-panels.css', '.panel'], ['72-pricing.css', '.prc-scroll'],
+    ['99-explore-p.css', '.xp-page > .xp-scroll'], ['14-filters-panels.css', '.panel'], ['72-pricing.css', '.prc-scroll'],
   ]) assert.match(rule(css(file), sel), /overflow-x: hidden/, `${sel} in ${file}`);
 });
 

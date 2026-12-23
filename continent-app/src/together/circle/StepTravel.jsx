@@ -207,7 +207,7 @@ export function StepTravel({ c, me, top, win, name, destinations, costs, fares, 
           const inner = (
             <>
               {plan.style
-                ? <span className="fv-fact-ic f4g-pic" aria-hidden="true"><StyleCover tone={plan.style.tone} /></span>
+                ? <span className="fv-fact-ic f4g-pic" aria-hidden="true"><StyleCover kind="group" /></span>
                 : <span className="fv-fact-ic" aria-hidden="true"><HouseIcon.star size={20} /></span>}
               <span className="fv-fact-t"><b>{t('f5h.styleHead')}</b><small>{styleName || t('f4.styleNone')}</small>
                 {chooser && (

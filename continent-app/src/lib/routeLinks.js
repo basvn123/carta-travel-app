@@ -39,3 +39,25 @@ export function trailHash(hash, tr) {
   const out = params.toString();
   return out ? `#${out}` : '';
 }
+
+/** The hash keys of every outdoor page: its own, and its country's. */
+const PAGE_KEYS = { trail: ['trail', 'tc'], beach: ['beach', 'bc'], lake: ['lake', 'lc'], mountain: ['mtn', 'mc'], cycle: ['cycle', 'cc'], tour: ['tour', null] };
+
+/**
+ * The address of an open outdoor page of any kind (K1), so a reload keeps it
+ * and a copied link opens it: "#lake=si-lake-bled-Q207302&lc=SI", the shapes
+ * App reads at startup. `page` is { layer, id, cc } or null, which takes
+ * every page's keys off. Whatever else the hash carries stays.
+ */
+export function pageHash(hash, page) {
+  const params = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  for (const [key, land] of Object.values(PAGE_KEYS)) { params.delete(key); if (land) params.delete(land); }
+  const keys = page && PAGE_KEYS[page.layer];
+  if (keys && page.id != null && page.id !== '') {
+    const cc = String(page.cc || '').toUpperCase();
+    params.set(keys[0], String(page.id));
+    if (keys[1] && CC_RE.test(cc)) params.set(keys[1], cc);
+  }
+  const out = params.toString();
+  return out ? `#${out}` : '';
+}

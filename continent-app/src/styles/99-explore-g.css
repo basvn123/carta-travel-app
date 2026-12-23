@@ -1,0 +1,145 @@
+/* Explore's filter pane and the chips above the list (K1, the final round, the approved comp).
+   browse/filters/KindFilterSheet.jsx and FilterChips.jsx; the tokens are lane G's block in 01-tokens.css. */
+
+.xg-scrim { position: fixed; inset: 0; z-index: var(--z-page); background: var(--x-scrim); touch-action: none; animation: xg-dim var(--dur-3) var(--ease-out); }
+.xg-scrim.is-leaving { opacity: 0; pointer-events: none; transition: opacity var(--dur-3) var(--ease-out); }
+.xg-sheet {
+  --xg-pull: 1;
+  --xg-side: 20px;
+  position: absolute;
+  inset: auto 0 0;
+  height: 94%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-x-pane) var(--radius-x-pane) 0 0;
+  background: var(--xg-cream);
+  color: var(--text);
+  font-weight: 500;
+  transition: transform var(--dur-3) var(--ease-xg-settle);
+  animation: xg-rise var(--dur-xg-sheet) var(--ease-xg-settle);
+}
+.xg-sheet.is-pulled { transition: none; }
+.is-leaving > .xg-sheet { animation: xg-sink var(--dur-xg-sheet) var(--ease-xg-settle) forwards; }
+@keyframes xg-dim { from { opacity: 0; } }
+@keyframes xg-rise { from { transform: translateY(105%); } }
+@keyframes xg-sink { to { transform: translateY(105%); } }
+
+.xg-sheet button { margin: 0; border: 0; color: inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xg-sheet button:focus-visible, .xg-tag:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.xg-sheet h2, .xg-sheet h3 { margin: 0; }
+
+.xg-head { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 30px 14px 12px var(--xg-side); touch-action: none; }
+.xg-head::after { content: ""; position: absolute; inset: 100% 0 auto; z-index: 1; height: 14px; background: linear-gradient(var(--xg-cream), var(--xg-cream-0)); pointer-events: none; }
+.xg-head h2 { font-size: var(--text-xg-title); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.xg-grip { position: absolute; left: 50%; top: 0; width: 88px; height: 26px; margin-left: -44px; cursor: grab; }
+.xg-grip::before { content: ""; position: absolute; inset: 10px 24px auto; height: 5px; border-radius: var(--radius-pill); background: var(--xg-grip); }
+.xg-sheet .xg-close { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--xg-tile); }
+
+.xg-body { flex: 1; min-height: 0; display: grid; align-content: start; gap: 34px; padding: 8px var(--xg-side) 34px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.xg-body::-webkit-scrollbar { display: none; }
+.xg-block { min-width: 0; }
+.xg-h { font-size: var(--text-xg-head); font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
+.xg-sheet .xg-h.is-over { margin-bottom: 14px; }
+
+/* Every tile paints itself when it is chosen and gives a little under the finger. */
+.xg-body button { background: var(--xg-tile); transition: background-color var(--dur-paint), color var(--dur-paint), opacity var(--dur-paint), transform var(--dur-tick) var(--ease-xg-spring); }
+.xg-body button:active { transform: scale(0.96); }
+.xg-body button[aria-pressed="true"] { background: var(--action); color: var(--xg-cream); }
+.xg-body button.is-none { opacity: 0.36; cursor: default; }
+
+/* A range: the shape of all there is, and two handles on it */
+.xg-range { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.xg-range-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.xg-value { color: var(--xg-sub); font-size: var(--text-xg-head); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xg-range.is-set .xg-value { color: var(--umber-700); font-size: var(--text-xg-value); font-weight: 800; line-height: 1; letter-spacing: -0.025em; }
+.xg-bars { display: block; width: calc(100% - 28px); height: 76px; margin: 16px 14px 0; cursor: pointer; }
+.xg-track { position: relative; height: 44px; margin: -20px 14px -10px; cursor: pointer; touch-action: none; }
+.xg-track::before { content: ""; position: absolute; inset: 20px -14px auto; height: 4px; border-radius: var(--radius-pill); background: var(--xg-rail); }
+.xg-track u { position: absolute; top: 20px; height: 4px; border-radius: var(--radius-pill); background: var(--action); }
+.xg-body .xg-knob { position: absolute; top: 0; width: 44px; height: 44px; margin-left: -22px; padding: 0; background: none; touch-action: none; }
+.xg-body .xg-knob:active { transform: none; }
+.xg-knob::before { content: ""; position: absolute; inset: 7px; box-sizing: border-box; border: 3px solid var(--action); border-radius: 50%; background: var(--xg-cream); box-shadow: var(--shadow-xg-knob); transition: transform var(--dur-paint) var(--ease-xg-spring); }
+.xg-knob.is-held::before { transform: scale(1.2); }
+.xg-body .xg-knob:focus-visible { z-index: 1; outline-color: transparent; }
+.xg-knob:focus-visible::before { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+
+/* Drawn and photo tiles */
+.xg-drawn { display: grid; grid-template-columns: repeat(var(--xg-n), minmax(0, 1fr)); gap: 8px; }
+.xg-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.xg-body .xg-drawn-tile, .xg-body .xg-photos-tile { position: relative; height: 106px; padding: 0; overflow: hidden; border-radius: var(--radius-xg-tile); }
+.xg-drawn-tile svg { position: absolute; inset: 9px 0 auto; width: 100%; height: 58px; color: var(--xg-draw); transition: color var(--dur-paint); }
+.xg-drawn-tile[aria-pressed="true"] svg { color: var(--xg-draw-on); }
+.xg-drawn-tile span { position: absolute; inset: auto 0 0; height: 39px; box-sizing: border-box; padding-top: 1px; display: grid; place-items: center; background: var(--xg-tile); font-size: var(--text-xg-drawn); font-weight: 700; letter-spacing: -0.01em; transition: background-color var(--dur-paint); }
+.xg-drawn-tile[aria-pressed="true"] span { background: var(--action); }
+.xg-photos-tile img { position: absolute; inset: 0 0 auto; width: 100%; height: 84px; object-fit: cover; -webkit-mask: var(--mask-xg-photo); mask: var(--mask-xg-photo); }
+.xg-photos-tile span { position: absolute; inset: auto 0 10px; font-size: var(--text-xg-tile); font-weight: 700; text-align: center; }
+
+.xg-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.xg-body .xg-month { height: 46px; padding: 1px 0 0; border-radius: var(--radius-xg-month); font-size: var(--text-xg-tile); font-weight: 700; text-align: center; }
+.xg-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-xg-fold) var(--ease-xg-settle), margin var(--dur-xg-fold) var(--ease-xg-settle); }
+.xg-fold > div { min-height: 0; margin: 0 calc(var(--xg-side) * -1); padding: 0 var(--xg-side); overflow: hidden; }
+.xg-fold.is-open { grid-template-rows: 1fr; margin-top: 22px; }
+.xg-fold .xg-track { margin-bottom: 0; }
+
+/* Facts and countries */
+.xg-facts, .xg-lands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.xg-body .xg-fact { min-width: 0; height: 54px; padding: 1px 10px 0 14px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-xg-fact); font-size: var(--text-xg-tile); font-weight: 700; line-height: 1.1; text-align: left; }
+.xg-fact svg { flex: none; }
+.xg-facts .xg-fact svg { color: var(--action); transition: color var(--dur-paint); }
+.xg-facts .xg-fact[aria-pressed="true"] svg { color: inherit; }
+.xg-facts .xg-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.xg-fact span { overflow-wrap: anywhere; }
+.xg-land .country-flag { width: 24px; height: 16px; border-radius: var(--radius-xg-flag); box-shadow: none; }
+.xg-body .xg-all { color: var(--umber-700); }
+
+.xg-body .xg-more-door { width: 100%; padding: 1px 16px 0; }
+.xg-more-door span { flex: 1; }
+.xg-more-door svg { color: var(--umber-700); transition: transform var(--dur-tick) var(--ease-xg-settle); }
+.xg-more-door[aria-expanded="true"] svg { transform: rotate(180deg); }
+.xg-more-in { display: grid; gap: 34px; padding-bottom: 10px; }
+
+/* The foot */
+.xg-foot { position: relative; flex: none; display: flex; padding: 6px var(--xg-side) max(28px, env(safe-area-inset-bottom)); background: var(--xg-cream); }
+.xg-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 34px; background: linear-gradient(var(--xg-cream-0), var(--xg-cream)); pointer-events: none; }
+.xg-foot button { height: 56px; border-radius: var(--radius-pill); }
+.xg-sheet .xg-clear { width: 0; padding: 0; overflow: hidden; background: var(--xg-tile); font-size: var(--text-xg-fix); font-weight: 700; text-align: center; opacity: 0; visibility: hidden; transition: width var(--dur-xg-clear) var(--ease-xg-settle), margin var(--dur-xg-clear) var(--ease-xg-settle), opacity var(--dur-paint), transform var(--dur-tick) var(--ease-xg-spring); }
+.has-some .xg-clear { width: 84px; margin-right: 10px; opacity: 1; visibility: visible; }
+.xg-sheet .xg-show { flex: 1; min-width: 0; padding: 2px 24px 0; display: inline-flex; align-items: center; justify-content: center; background: var(--action); color: var(--xg-cream); font-size: var(--text-xg-head); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; transition: transform var(--dur-tick) var(--ease-xg-spring); }
+.xg-foot button:active { transform: scale(0.97); }
+.xg-sheet .xg-show.is-fix { display: grid; justify-items: center; align-content: center; gap: 3px; padding-inline: 12px; background: var(--text); }
+.xg-sheet .xg-show[aria-disabled="true"] { cursor: default; }
+.is-fix > span { font-size: var(--text-xg-fine); font-weight: 500; line-height: 1.1; }
+.is-fix > b { max-width: 100%; overflow: hidden; font-size: var(--text-xg-fix); font-weight: 700; line-height: 1.15; text-overflow: ellipsis; }
+
+/* The chips above the list. The row bleeds to the edges of a list with --xg-gutter of side room. */
+.xg-tags { display: flex; gap: 7px; margin: 18px calc(var(--xg-gutter, 16px) * -1) -8px; padding: 0 var(--xg-gutter, 16px); overflow-x: auto; scrollbar-width: none; }
+.xg-tags::-webkit-scrollbar { display: none; }
+.xg-tag { flex: none; height: 44px; margin: 0; padding: 1px 13px 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-pill); background: var(--xg-tile); color: var(--text); font-family: inherit; font-size: var(--text-xg-tile); font-weight: 700; cursor: pointer; transition: transform var(--dur-tick) var(--ease-xg-spring); -webkit-tap-highlight-color: transparent; }
+.xg-tag:active { transform: scale(0.96); }
+.xg-tag:focus-visible { outline-offset: -3px; }
+.xg-tag svg { flex: none; color: var(--umber-700); }
+
+@media (max-width: 379px) { .xg-photos-tile span { font-size: var(--text-xg-fine); } }
+
+/* From a tablet up: a panel in the middle, two columns */
+@media (min-width: 768px) {
+  .xg-sheet { --xg-pull: 0; --xg-side: 26px; inset: 24px 0; width: min(880px, 100vw - 48px); height: auto; max-height: 1000px; margin: auto; border-radius: var(--radius-xg-panel); animation-name: xg-open; }
+  .is-leaving > .xg-sheet { animation: xg-shut var(--dur-paint) var(--ease-out) forwards; }
+  .xg-grip { display: none; }
+  .xg-head { padding-top: 20px; cursor: default; touch-action: auto; }
+  .xg-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 40px; }
+  .xg-more { grid-column: 1 / -1; }
+  .xg-more-in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 40px; }
+  .xg-foot { justify-content: flex-end; padding-inline: 20px; }
+  .xg-sheet .xg-show { flex: none; min-width: 300px; }
+}
+@keyframes xg-open { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+@keyframes xg-shut { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@media (hover: hover) {
+  .xg-body button:not([aria-pressed="true"], .is-none, .xg-knob):hover, .xg-sheet .xg-close:hover, .xg-sheet .xg-clear:hover, .xg-tag:hover { background: var(--xg-rail); }
+  .xg-drawn-tile:not([aria-pressed="true"], .is-none):hover span { background: var(--xg-rail); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xg-scrim, .xg-scrim *, .xg-scrim *::before, .xg-tag { animation: none !important; transition: none !important; }
+}

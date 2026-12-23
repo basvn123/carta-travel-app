@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { CountryPage, RegionPage, TogetherSheet, SavedTripsPanel, GuidesPanel, TogetherPage, AdminPage } from './lazyScreens.js';
 import { countryName as localCountryName } from '../lib/countryName.js';
 import { prefetchTripPlan } from '../auth/tripPlanStorage.js';
@@ -12,6 +12,8 @@ import { TabFallback } from './TabFallback.jsx';
 import { PlanHereChoice } from './PlanHereChoice.jsx';
 import { AccountPanel } from '../auth/AccountPanel.jsx';
 import { askTripsAt } from '../auth/mytrips/openAt.js';
+import { StyleSheetHost } from '../browse/styles/StyleSheet.jsx';
+import { GuideButton } from '../browse/ask/GuideButton.jsx';
 
 export function AppOverlays({
   accountEntry, accountOpen, accountView, adminOpen, authConfigured, authModalMode,
@@ -30,6 +32,23 @@ export function AppOverlays({
   // S15 (G12 B2): a "Plan a trip here" answered while a trip is open closes
   // the page it was asked on only once the traveller picks.
   const leavePlace = () => { setSelectedId(null); leaveRegionPage(); leaveCountryPage(); };
+  // What the guide's chat opens (browse/ask/): the same doors the pages use,
+  // read when they are pressed, so the chat is handed one steady object.
+  const now = useRef({});
+  now.current = { countryPage, pendingRegion, leavePlace, openFeature, openFeatureFrom, openExploreSection, isFavorite, setSelectedId };
+  const guideDoors = useMemo(() => ({
+    feature: (layer, ref) => {
+      const o = now.current;
+      if (o.pendingRegion) o.openFeatureFrom({ kind: 'region', id: o.pendingRegion.id, label: null }, layer, ref);
+      else if (o.countryPage) o.openFeatureFrom({ kind: 'country', id: o.countryPage, label: localCountryName(o.countryPage) }, layer, ref);
+      else { o.setSelectedId(null); o.openFeature(layer, ref); }
+    },
+    leave: () => now.current.leavePlace(),
+    section: (layer, cc) => now.current.openExploreSection(layer, cc),
+    isFavorite: (id, kind, cc) => now.current.isFavorite(id, kind, cc),
+    toggleFav,
+    favorites,
+  }), [toggleFav, favorites]);
   return (
     <>
     {countryPage && (
@@ -278,6 +297,10 @@ export function AppOverlays({
         onClose={() => resolvePlanChoice(null)}
       />
     )}
+    {/* The style sheet: any price or style card opens it (openStyleSheet), over any page. */}
+    <StyleSheetHost />
+    {/* The guide: bottom right on Explore and on every page about somewhere. */}
+    <GuideButton place={place} doors={guideDoors} />
     </>
   );
 }

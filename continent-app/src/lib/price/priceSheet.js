@@ -21,7 +21,8 @@ const cents = (v) => Math.round(v * 100) / 100;
  *             estimated: a ground estimate for a way with no fare (the
  *             price chain, lib/settings/prices.js); the receipt names each
  *   sum       the total again, in cents, for the receipt's Total line
- *   rounding  what the printed cent lines miss of sum (null when nothing)
+ *             (the lines add up to it: the cents the rounding leaves stand on
+ *             the largest line, owner 2026-12-22, no "Rounding" line)
  *   notKnown  part of the trip has no figure yet (the way)
  */
 export function receiptLines(row, model) {
@@ -43,15 +44,18 @@ export function receiptLines(row, model) {
     .filter((l) => (l.key === 'souvenirs' || l.key === 'margin') && l.status === 'included' && l.eur != null)
     .map((l) => ({ key: l.key, eur: cents(l.eur * times) }));
   const sum = f.eur;
-  let rounding = null;
   if (sum != null && bed.eur != null && food.eur != null) {
-    const printed = bed.eur + food.eur + extras.reduce((s, x) => s + x.eur, 0) + (trip && way.eur != null ? way.eur : 0);
-    const d = cents(sum - printed);
-    if (Math.abs(d) >= 0.01) rounding = d;
+    const lines = [bed, food, ...extras, ...(trip && way.eur != null ? [way] : [])];
+    const left = cents(sum - lines.reduce((s, x) => s + x.eur, 0));
+    // A gap wider than rounding is left alone, never hidden in a line.
+    if (left && Math.abs(left) < 1) {
+      const big = lines.reduce((a, x) => (x.eur > a.eur ? x : a));
+      big.eur = cents(big.eur + left);
+    }
   }
   return {
     total: f.eur, basis: f.basis, span: f.span, group: f.group, n: g.n, nights: g.nights,
-    bed, food, extras, way, sum, rounding, notKnown: f.notKnown,
+    bed, food, extras, way, sum, notKnown: f.notKnown,
   };
 }
 

@@ -126,14 +126,13 @@ const badWidths = await page.locator('.xrow img.xpc-img').evaluateAll((els, lega
 check('every card photo asks for a renderable width', badWidths.length === 0, badWidths.join(', '));
 
 await page.evaluate((id) => { window.location.hash = `dest=${id}`; }, targetId);
-await page.locator('.destp .pt-title').waitFor({ timeout: 60000 }).catch(() => {});
+await page.locator('.destp .xp-head h1').waitFor({ timeout: 60000 }).catch(() => {});
 const opened = await page.locator('.destp').count() > 0;
 check(`${targetDest.city} opens as a place page`, opened);
 if (opened) {
   await page.waitForTimeout(2500);
-  // T1089: the page draws its photographs as a mosaic (.pmos, T1019); the
-  // hero is its first photograph. With no photograph it is a typographic blank.
-  const hero = page.locator('.pmos img').first();
+  // K1: the photographs swipe at the top of the frame; the hero is the first. With no photograph it is a typographic blank.
+  const hero = page.locator('.destp .xp-gal img').first();
   const hasHero = await hero.count() === 1;
   netCheck(`panel hero is an img with a srcset or a src (${targetDest.city})`,
     hasHero && !!((await hero.getAttribute('srcset')) || (await hero.getAttribute('src'))));

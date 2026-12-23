@@ -72,7 +72,7 @@
   "raw-button|src/browse/DestinationsTab.jsx|<button key={d.id} className=\"places-sugg-item\" onClick={() => pickDest(d)}>": 1,
   "raw-button|src/browse/DestNearby.jsx|<button type=\"button\" className=\"spot-hit\" onClick={onPick} onFocus={onEnter} onBlur={onLeave} aria-label={pickLabel}>{name}</button>": 1,
   "raw-button|src/browse/DestNearby.jsx|<button type=\"button\" className={`ar-tile${shot ? ' has-photo' : ''}`} aria-haspopup=\"dialog\"": 1,
-  "raw-button|src/browse/DestPriceCard.jsx|<button type=\"button\" className={pill(datesOpen)} ref={datesBtnRef}": 1,
+  "raw-button|src/browse/DestPriceCard.jsx|<button type=\"button\" className={pill(datesOpen)}": 1,
   "raw-button|src/browse/DestPriceCard.jsx|<button type=\"button\" className={pill(partyOpen)}": 1,
   "raw-button|src/browse/DestPriceCard.jsx|<button type=\"button\" className=\"tcard-line-btn\" aria-haspopup=\"dialog\" onClick={onOpenStyleSpend}>": 1,
   "raw-button|src/browse/DestWhen.jsx|<button type=\"button\" key={m} className={`when-pb${v == null ? ' is-gap' : ''}${cheap ? ' is-cheap' : ''}${m === month ? ' is-on' : ''}`}": 1,

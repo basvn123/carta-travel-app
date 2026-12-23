@@ -49,7 +49,7 @@ function GroupCards({ t, onOpen, onStartGroup }) {
   if (!circles.length) {
     return (
       <div className="psw-empty">
-        <span className="psw-empty-art" aria-hidden="true"><StyleCover kind="group" /></span>
+        <span className="psw-empty-art" aria-hidden="true"><StyleCover kind="group" fit="thumb" /></span>
         <p className="psw-empty-title">{t('s5.groupsEmptyTitle')}</p>
         <Pressable className="psw-btn is-main" haptic="tick" onClick={onStartGroup}>
           <HouseIcon.people size={20} />{t('s5.groupsEmptyGo')}

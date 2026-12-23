@@ -81,6 +81,7 @@ test('K1 round 4, comp v9: the cover follows the party', () => {
   assert.equal(coverKind({ who: { adults: 1 } }), 'solo');
   assert.equal(coverKind({ who: { adults: 2 } }), 'couple');
   assert.equal(coverKind({ who: { adults: 4 } }), 'friends');
+  assert.equal(coverKind({ who: { adults: 6 } }), 'group', 'the same picture as on Explore');
   assert.equal(coverKind({ who: { adults: 2, kids: 2 } }), 'family');
   assert.equal(coverKind({ who: { adults: 2, babies: 1 } }), 'family');
   assert.equal(coverKind({ who: { kind: 'group', adults: 6 } }), 'group', 'a group style takes the group cover');

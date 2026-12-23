@@ -68,7 +68,7 @@ Seven weighted components, each 0 to 1 (`WEIGHTS`, sum 1.00): scenery 0.24, acce
 
 ## Tests and verify scripts
 
-- DOM check: `continent-app/scripts/verify_mountains.mjs`.
+- Data check: `continent-app/scripts/verify_mountains.mjs` (reads the wire off disk). List and page: `KINDS=mountains node scripts/verify_explore_kinds.mjs`, with the app running.
 - Python: `tests/test_nature_tiers.py` (shared ladder). No test file exercises `pipeline/mountains/` by name or by import (searched `tests/`).
 - App: `continent-app/tests/outdoorV3.test.mjs` touches the shared outdoor pattern; whether it covers mountains specifically is not verified.
 - The export's own `validate` is the main gate.

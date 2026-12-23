@@ -24,8 +24,10 @@ test('the Stijl row wears one cover per style: its party, else its tone, and a g
   assert.equal(coverOf({ who: { adults: 4 } }), 'friends');
   assert.equal(coverOf({ who: { kind: 'group' } }), 'group');
   assert.equal(coverOf({ tone: 'sea' }), 'family');
-  const css = read('src/styles/99-polish-p.css');
-  for (const k of ['couple', 'family', 'friends', 'group']) assert.match(css, new RegExp(`\\.ptk-style\\.is-${k} \\{ --ptk-cv: var\\(--ptk-cv-${k}\\);`));
+  // The ground comes with the cover (99-explore-base.css), so every screen wears the same one.
+  const base = read('src/styles/99-explore-base.css');
+  for (const k of ['solo', 'couple', 'family', 'friends', 'group']) assert.ok(base.includes(`.xs-${k} { --c1: var(--x-${k}-a);`), k);
+  assert.ok(read('src/browse/styles/StyleCover.jsx').includes('className={`scv xs-${k}'));
 });
 
 test('the ticket: Van, Naar, Stijl and the stub, each a door only with its callback', () => {

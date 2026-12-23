@@ -8,7 +8,8 @@
  *                 when the place's day is 10% or more off the usual day
  *   the chips     the style and the settings that produce it: the heart opens
  *                 the Style Studio, the rest open Settings at their step; the
- *                 receipt steps aside and comes back with the new figures
+ *                 receipt steps aside and comes back with the new figures.
+ *                 Opened from the style sheet, the heart goes back to it
  *   the rows      Bed, Food and drink, the way there; each opens in place to
  *                 its lever (beds, eating styles, ways, at this place's own
  *                 prices). A pick is for this trip: the style is held.
@@ -54,6 +55,9 @@ import NotYet from '../NotYet.jsx';
 import { openSettings, useSettingsSheet } from '../../browse/settings/settingsSheetStore.js';
 import { useSettings } from '../SettingsLine.jsx';
 import { openStudio } from '../../browse/styles/studioDoors.js';
+import { closeStyleSheet, styleSheetState } from '../../browse/styles/styleSheetStore.js';
+import { bedClay, eatClay } from '../../browse/styles/sheet/styleWords.jsx';
+import { clay } from '../ui/clay.js';
 import {
   closePriceSheet, showPriceView, stepAway, stepBack, usePriceSheet,
 } from './priceSheetStore.js';
@@ -66,7 +70,7 @@ const POP_W = 400;
 const GUTTER = 16;
 const GAP = 8;
 
-const WAY_ICON = { plane: HouseIcon.flight, train: HouseIcon.train, bus: HouseIcon.bus, car: HouseIcon.car };
+const WAY_CLAY = new Set(['plane', 'train', 'bus', 'car']);
 
 // Explore rows carry the place's name as `city`.
 const placeName = (p) => p?.name || p?.city || '';
@@ -204,6 +208,7 @@ function Receipt({ s, data, onPlan, t }) {
   const plan = () => {
     const p = s.place;
     closePriceSheet();
+    closeStyleSheet();   // the receipt may stand over it; the planner takes its place
     if (p && onPlan) requestAnimationFrame(() => onPlan(p));
   };
 
@@ -231,17 +236,13 @@ function Receipt({ s, data, onPlan, t }) {
         <FoodRow s={s} r={r} data={data} ctx={ctx} open={open === 'food'} onToggle={() => toggle('food')} t={t} />
         {/* K1 round 4: the style's own extras, each its own line (the traveller's figures). */}
         {(r.extras || []).map((x) => (
-          <li key={x.key} className="rcp-line is-extra"><span>{t(`price.item.${x.key}`)}</span><Money value={x.eur} precision="cents" /></li>
+          <li key={x.key} className="rcp-line is-extra"><img className="rcp-pic" src={clay(x.key === 'souvenirs' ? 'gift' : 'pack')} alt="" /><span className="rcp-label">{t(`price.item.${x.key}`)}</span><Money value={x.eur} precision="cents" /></li>
         ))}
         {r.way.inTotal && wayRow}
-        {r.rounding != null && (
-          <li className="rcp-line is-rounding"><span>{t('place.rounding')}</span><Money value={r.rounding} precision="cents" /></li>
-        )}
         <li className="rcp-line is-sum">
           <span>{t('price.total')}</span>
           {r.sum == null ? <NotYet /> : <Money value={r.sum} precision="cents" />}
         </li>
-        {!r.way.inTotal && wayRow && <li className="rcp-apart" aria-hidden="true" />}
         {!r.way.inTotal && wayRow}
       </ul>
       {onPlan && s.place?.iso2 && (
@@ -262,6 +263,8 @@ function BasisChips({ t }) {
   const ts = useSettings()?.travelStyles;
   if (!items.length) return null;
   const go = (it) => {
+    // Over the style sheet, the style stands right behind the receipt.
+    if (it.key === 'style' && styleSheetState().open) { closePriceSheet(); return; }
     stepAway();
     requestAnimationFrame(() => (it.key === 'style' ? openStudio(ts) : openSettings({ step: it.step || 'overview' })));
   };
@@ -274,8 +277,7 @@ function BasisChips({ t }) {
             data-step={it.key === 'style' ? 'style' : it.step || 'overview'}
             aria-label={t('band.chipAria', { text: it.text })} onClick={() => go(it)}>
             {Ico && <span className="rcp-chip-ic" aria-hidden="true"><Ico size={15} /></span>}
-            <span className="rcp-chip-text">{it.text}</span>
-            <HouseIcon.next size={13} className="rcp-chip-go" />
+            <span>{it.text}</span>
           </Pressable>
         );
       })}
@@ -284,16 +286,16 @@ function BasisChips({ t }) {
 }
 
 /**
- * One receipt row: its glyph, what it is (and the choice behind it), the
+ * One receipt row: its clay picture, what it is (and the choice behind it), the
  * amount (and a night or a day under it on a trip), and a chevron. A press
  * opens its lever under it.
  */
-function Row({ kind, Icon, title, sub, amount, each, mark = null, open, onToggle, children, t }) {
+function Row({ kind, pic, title, sub, amount, each, mark = null, open, onToggle, children, t }) {
   const id = useId();
   return (
     <li className={`rcp-row is-${kind}${open ? ' is-open' : ''}`} data-row={kind}>
       <Pressable className="rcp-rowbtn" aria-expanded={open} aria-controls={`${id}-lever`} onClick={onToggle}>
-        <span className={`rcp-ic is-${kind}`} aria-hidden="true"><Icon size={18} /></span>
+        <img className="rcp-pic" src={pic} alt="" decoding="async" draggable="false" />
         <span className="rcp-what">
           <span className="rcp-label">{title}</span>
           {sub && <span className="rcp-sub">{sub}</span>}
@@ -356,7 +358,7 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
     }).filter((o) => o.eur != null || o.tier === tier);
   }, [open, dest, tiers, view.request, data, r.group, r.n, tier]);
   return (
-    <Row kind="bed" Icon={HouseIcon.bed} title={t('price.item.bed')} sub={t(`stay.${tier}`)}
+    <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')} sub={t(`stay.${tier}`)}
       amount={cents(r.bed.eur) ?? <NotYet />}
       each={r.bed.each != null ? t('price.perNight', { price: formatMoney(r.bed.each) }) : null}
       mark={thin ? <span className="rcp-thin" role="img" aria-label={t('price.bedThin')} title={t('price.bedThin')} /> : null}
@@ -382,7 +384,7 @@ function FoodRow({ s, r, data, ctx, open, onToggle, t }) {
     });
   }, [open, dest, view.request, data, r.group, r.n]);
   return (
-    <Row kind="food" Icon={HouseIcon.food} title={t('price.item.food')}
+    <Row kind="food" pic={eatClay(ctx?.choices?.lifestyle || DEFAULT_LIFESTYLE)} title={t('price.item.food')}
       sub={profile ? t(PROFILE_LABEL_KEYS[profile]) : t('lifestyle.custom')}
       amount={cents(r.food.eur) ?? <NotYet />}
       each={r.food.each != null ? t('price.perDay', { price: formatMoney(r.food.each) }) : null}
@@ -397,7 +399,7 @@ function FoodRow({ s, r, data, ctx, open, onToggle, t }) {
 
 const wayTitle = (t, mode) => {
   if (mode === 'plane') return t('price.item.flight');
-  if (WAY_ICON[mode]) return t('price.item.way', { mode: t(`way.${mode}`) });
+  if (WAY_CLAY.has(mode)) return t('price.item.way', { mode: t(`way.${mode}`) });
   return t('way.label');
 };
 const hoursOf = (w) => (Number.isFinite(w?.hours) ? minutesText(Math.round(w.hours * 60))
@@ -408,7 +410,6 @@ function WayRow({ s, r, data, open, onToggle, t }) {
   const settings = useSettings();
   const way = s.cost?.way || null;
   const mode = r.way.mode || way?.mode || 'any';
-  const Icon = WAY_ICON[mode] || HouseIcon.route;
   const dest = destOf(data, s);
   // Every way the models price for this place from the traveller's start
   // (browse/placeWays.js, what the place page shows), for the view's people.
@@ -436,7 +437,7 @@ function WayRow({ s, r, data, open, onToggle, t }) {
     if (m === 'plane') showPriceView('flights');
   };
   return (
-    <Row kind="way" Icon={Icon} title={wayTitle(t, mode)} sub={sub}
+    <Row kind="way" pic={clay(WAY_CLAY.has(mode) ? mode : 'map')} title={wayTitle(t, mode)} sub={sub}
       amount={r.way.eur == null ? <NotYet /> : cents(r.way.eur)}
       mark={typical ? <span className="rcp-info" role="img" aria-label={typical} title={typical}><HouseIcon.bulb size={14} /></span> : null}
       open={open} onToggle={onToggle} t={t}>

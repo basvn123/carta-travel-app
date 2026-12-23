@@ -10,9 +10,6 @@ import { tripDayEur } from '../../together/circle/groupPricer.js';
 import '../../styles/79-style-page.css';
 import '../../styles/94-friends-r4-style.css';
 import '../../styles/99-plan-r2-sheet.css';
-import solo from '../../assets/styles/solo.webp';
-import couple from '../../assets/styles/couple.webp';
-import friends from '../../assets/styles/friends.webp';
 
 /**
  * The trip's travel style as a small card in Trip settings (K1, Friends
@@ -62,9 +59,7 @@ export function TripStyleCard({ style = null, group = null, onOpen = null, desti
         <p className="f4g-plan-cap" aria-hidden="true">{cap}</p>
         <div className="ps2-style-empty">
           <span className="ps2-fan" aria-hidden="true">
-            <img src={friends} alt="" decoding="async" draggable="false" />
-            <img src={couple} alt="" decoding="async" draggable="false" />
-            <img src={solo} alt="" decoding="async" draggable="false" />
+            {['friends', 'couple', 'solo'].map((k) => <span key={k}><StyleCover kind={k} /></span>)}
           </span>
           <span className="ps2-style-t">
             <b id="ps2-style-none">{t('ps.r2.styleNone')}</b>
@@ -77,7 +72,7 @@ export function TripStyleCard({ style = null, group = null, onOpen = null, desti
   }
   const body = (
     <>
-      <span className="f4g-plan-pic">{shown ? <StyleCover tone={shown.tone} /> : null}</span>
+      <span className="f4g-plan-pic">{shown ? <StyleCover style={shown} tone={shown.tone} /> : null}</span>
       <span className="f4g-plan-t">
         <span className="f4g-plan-name">{shown ? styleName(t, shown) : t('pf.style.none')}</span>
         {shown && destinations ? <DayFigure draft={shown} destinations={destinations} compact dayEur={dayEur} /> : null}

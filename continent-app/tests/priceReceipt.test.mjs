@@ -52,12 +52,19 @@ test('the four cells: amounts, basis keys and where the way sits', () => {
   assert.equal(tripGroup.food.each, 124.02);
 });
 
-test('the printed lines and the rounding line add up to the total', () => {
+test('the printed lines add up to the total, no rounding line', () => {
   for (const [span, view] of CELLS) {
     const r = receiptLines(row, cell(span, view));
-    const printed = r.bed.eur + r.food.eur + (r.way.inTotal ? r.way.eur : 0) + (r.rounding || 0);
+    const printed = r.bed.eur + r.food.eur + (r.way.inTotal ? r.way.eur : 0);
     assert.equal(cents(printed), r.sum, `${span}/${view}`);
+    assert.equal('rounding' in r, false);
   }
+  // A cent the parts miss stands on the largest line; the total is untouched.
+  const off = receiptLines({ cost: { dayEur: 137.74, stayEur: 75.71, foodEur: 62.01 } }, cell('day', 'pp'));
+  assert.equal(off.total, 137.74);
+  assert.deepEqual([off.bed.eur, off.food.eur], [75.73, 62.01]);
+  // A gap that is no rounding is never hidden in a line.
+  assert.equal(receiptLines({ cost: { dayEur: 150, stayEur: 75.71, foodEur: 62.01 } }, cell('day', 'pp')).bed.eur, 75.71);
 });
 
 test('a trip whose way has no figure says so and still totals the stay', () => {

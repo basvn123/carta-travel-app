@@ -1,12 +1,12 @@
 // Headless verify for the trail page (.tpage-v2) since G12 (Explore top,
-// 2026-11-18): the page a trail card opens, its measured facts, the GPX, the
+// 2026-11-18) on the one page frame since K1: its measured facts, the GPX, the
 // share link, live following, Back, a shared link, and the desktop columns.
 //
 //   node scripts/verify_trail_page.mjs [url]   (default http://localhost:$CARTA_PORT or 4173)
 //   CARTA_DATA_MIRROR=".../continent-app/public" fills a sparse worktree's data.
 //
 // Phone first (that is where a walker uses this), then a desktop pass. The
-// trail is the first card of Albania's list; its route comes from its own
+// walk is TRAIL (an address, `#trail=<id>&tc=<cc>`); its route comes from its own
 // GPX, so the run needs no wire file on disk. The KML door, the city-day
 // stops and the Trips tab's sort chips left before or with G12 (T1089, T431),
 // so their checks went. Screenshots to shots/trail-*.png.
@@ -56,45 +56,38 @@ const watch = (page, tag) => {
 };
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-// ── Phone: from Albania's list to the page ───────────────────────────────
+// ── Phone: the page ───────────────────────────────
 const context = await newContext({ width: 390, height: 844 }, { latitude: 41.3, longitude: 19.8, accuracy: 12 });
 const page = await context.newPage();
 watch(page, 'phone');
-await page.goto(`${BASE}?tab=places&dc=trails&dn=AL`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-await page.waitForSelector('.band-input', { timeout: 120000 });
-await page.waitForTimeout(3500);
-
-const cards = await page.locator('.places-tcard').count();
-check('trail cards render for Albania', cards >= 3, `${cards} cards`);
-check('trail cards carry no price', await page.locator('.places-tcard .places-card-price').count() === 0);
-const cardText = await page.locator('.places-tcard').first().innerText();
-check('a card is facts, not the wire summary', !/route in AL/i.test(cardText), cardText.replace(/\n/g, ' ').slice(0, 70));
-await page.screenshot({ path: 'shots/trail-list.png' });
-
-const cardName = (await page.locator('.places-tcard .places-card-name').first().innerText()).trim();
-await page.locator('.places-tcard .card-open').first().click();
-await page.locator('.tpage-v2').waitFor({ timeout: 30000 }).catch(() => {});
+// The page opens by its own address (K1): the front's rows are not this
+// script's subject, and a card's press is read by the flight checks.
+const TRAIL = process.env.TRAIL || '#trail=194720&tc=IT';
+const TCC = TRAIL.match(/tc=(\w+)/)[1];
+await page.goto(`${BASE}?tab=explore${TRAIL}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await page.locator('.tpage-v2 .tpage-follow').waitFor({ timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(3500);
 check('trail page opens full screen', await page.locator('.tpage-v2').isVisible());
 const box = await page.locator('.tpage-v2').boundingBox();
 check('page covers the viewport', box && box.height > 800, box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'none');
-const title = (await page.locator('.pt-title').first().innerText().catch(() => '')).trim();
-check('page names the trail as its heading', title === cardName, `${cardName} -> ${title}`);
-check('page carries the rating', /^\d/.test((await page.locator('.pt-score').first().innerText().catch(() => '')).trim()));
-const facts = await page.locator('.pt-facts').first().innerText().catch(() => '');
+const title = (await page.locator('.xp-head h1').first().innerText().catch(() => '')).trim();
+check('page names the trail as its heading', title.length > 3, title);
+const cardName = title;
+check('page carries the rating', /^\d/.test((await page.locator('.xp-lead .xs-arch').first().innerText().catch(() => '')).trim()));
+const facts = await page.locator('.xp-facts').first().innerText().catch(() => '');
 check('the facts carry the measured numbers', /km/.test(facts) && /\bh\b/.test(facts), facts.replace(/\n/g, ' ').slice(0, 120));
 check('page draws the route on a real map', await page.locator('.tpage-map canvas').count() > 0);
 check('elevation profile renders', await page.locator('.tpage-elev-svg').count() > 0);
-const text = await page.locator('.tpage-scroll').innerText().catch(() => '');
+const text = await page.locator('.xp-scroll').innerText().catch(() => '');
 check('the GPX apps paragraph stays gone', !/Komoot, AllTrails, OsmAnd|mymaps\.google\.com/i.test(text));
 check('the following-works paragraph stays gone', !/It stops when the phone locks/i.test(text));
-check('explanation leaks no ISO2 country code', !/\bin AL\b|\broute in AL\b/.test(text));
+check('explanation leaks no ISO2 country code', !new RegExp(`\\bin ${TCC}\\b`).test(text));
 check('phone: the page fits the screen', await sideways(page) <= 1, `${await sideways(page)} px`);
 await page.screenshot({ path: 'shots/trail-page.png' });
 
 // ── GPX ───────────────────────────────────────────────────────────────────
 const gpxP = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
-await page.locator('.ox-gpx').first().click();
+await page.locator('.xp-foot .xp-side').first().click();
 const gpxDl = await gpxP;
 const gpx = gpxDl ? readFileSync(await gpxDl.path(), 'utf8') : '';
 check('GPX downloads with a route filename, no paywall', !!gpxDl && /\.gpx$/.test(gpxDl.suggestedFilename())
@@ -106,10 +99,10 @@ check('GPX marks the start', /<wpt /.test(gpx));
 const line = [...gpx.matchAll(/<trkpt lat="([-\d.]+)" lon="([-\d.]+)"/g)].map((m) => [parseFloat(m[1]), parseFloat(m[2])]);
 
 // ── Share link ────────────────────────────────────────────────────────────
-await page.locator('.tpage-bar-act[aria-label="Share"]').first().click();
+await page.locator('.xp-act').first().click();
 await page.waitForTimeout(700);
 const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-check('share copies a reopenable link', /#trail=\d+&tc=AL/.test(copied), copied.slice(-40));
+check('share copies a reopenable link', new RegExp(`#trail=\\d+&tc=${TCC}`).test(copied), copied.slice(-40));
 check('a toast confirms the copy', /copied/i.test(await page.locator('.tpage-toast').innerText().catch(() => '')));
 
 // ── Following ─────────────────────────────────────────────────────────────
@@ -135,29 +128,22 @@ check('wandering off the line warns with a distance', /\d+\s*m off the route/.te
 await page.locator('.tpage-hud-close').click();
 await page.waitForTimeout(800);
 check('stopping following returns to the page', await page.locator('.tpage.following').count() === 0);
-// Following leaves the map full screen over the page bar; its own button
-// closes it (the same on main before G12).
-const closeMap = page.locator('.map-expand[aria-label="Close the full screen map"]').first();
-await closeMap.waitFor({ timeout: 4000 }).catch(() => {});
-if (await closeMap.count()) {
-  await closeMap.click();
-  await page.waitForTimeout(800);
-}
-await page.locator('.tpage-back').first().click();
+check('stopping leaves no full-screen map behind', await page.locator('.map-shell.is-expanded').count() === 0);
+await page.locator('.xp-back').first().click();
 await page.waitForTimeout(800);
-check('Back closes the page onto the list', await page.locator('.tpage').count() === 0
-  && await page.locator('.places-tcard').count() >= 3);
+check('Back closes the page', await page.locator('.tpage').count() === 0);
 
 // ── A shared link opens the trail ─────────────────────────────────────────
-const link = (copied.match(/#trail=\d+&tc=AL/) || [''])[0];
+const link = (copied.match(/#trail=\d+&tc=\w+/) || [''])[0];
 const deep = await context.newPage();
 watch(deep, 'deeplink');
 await deep.goto(`${ORIGIN}/${link}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await deep.locator('.tpage-v2').waitFor({ timeout: 60000 }).catch(() => {});
 await deep.waitForTimeout(2500);
 check('shared link opens the trail page', await deep.locator('.tpage-v2').isVisible().catch(() => false));
-check('shared link opens the right trail', (await deep.locator('.pt-title').first().innerText().catch(() => '')).trim() === cardName);
-check('shared link is stripped from the address bar', !deep.url().includes('trail='), deep.url());
+check('shared link opens the right trail', (await deep.locator('.xp-head h1').first().innerText().catch(() => '')).trim() === cardName);
+// K1: the page's address stays, so a reload opens the same page.
+check('the page keeps its address', deep.url().includes(link), deep.url());
 await deep.close();
 await context.close();
 
@@ -171,8 +157,8 @@ await desk.locator('.tpage-v2').waitFor({ timeout: 60000 }).catch(() => {});
 await desk.waitForTimeout(3500);
 check('desktop: shared link opens the page', await desk.locator('.tpage-v2').isVisible().catch(() => false));
 const cols = await desk.evaluate(() => {
-  const main = document.querySelector('.pt-main');
-  const side = document.querySelector('.pt-side');
+  const main = document.querySelector('.xp-main');
+  const side = document.querySelector('.xp-card');
   if (!main || !side) return null;
   const m = main.getBoundingClientRect();
   return { mainW: Math.round(m.width), beside: side.getBoundingClientRect().left >= m.right, sticky: getComputedStyle(side).position };

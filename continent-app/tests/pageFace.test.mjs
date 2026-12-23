@@ -31,9 +31,9 @@ test('a guest keeps both doors: the person disc to Account and Sign in', () => {
   assert.doesNotMatch(css, /^\.app-header \.(acct-split|hdr-pill)/m);
 });
 
-test('mounted in the head of the five root pages, and nowhere on Account', () => {
+test('mounted in the head of Plan, Friends, Home and Reizen, and nowhere on Account', () => {
   const mounts = {
-    'src/browse/band/ExploreBand.jsx': /<PageFace \/>\s*<\/div>\s*<\/div>\s*<\/div>/,
+    // Explore's bar carries no face since its final round (the approved comp, owner notes 90 to 100).
     // K1 Plan round 1 (comp v5): the face alone on Plan home's photo, in PlaceTop (the plate moved onto the ticket).
     'src/planner/flow/PlaceTop.jsx': /<div className="pfx-head pfa"[^>]*>\s*<PageFace \/>\s*<\/div>/,
     // K1 (checkpoint E): Friends' home wears My trips' head through FriendsHead;

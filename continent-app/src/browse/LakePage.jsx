@@ -29,9 +29,10 @@ import {
 import { lakeShore } from '../lib/derivedModules.js';
 
 import {
-  OutdoorPage, PSection, StayLine, RouteBlock, CheckRows, Facilities, WaterClass, MonthStrip,
+  PSection, StayLine, RouteBlock, CheckRows, Facilities, WaterClass, MonthStrip,
   OtherNearby, OxLinkButton, outdoorPdfModel, monthIndex, useMonthWords, accessRows, pointRow,
 } from './OutdoorParts.jsx';
+import { OutdoorPage } from './OutdoorPage.jsx';
 
 /**
  * The lake page: one published water body, and the argument for going there.
@@ -225,12 +226,15 @@ export function LakePage({ lake, countryName, onClose, onSelectDest, onOpenNeigh
   const subs = SUB_ORDER.filter((key) => lake.sub?.[key] != null);
   const comps = COMPONENT_ORDER.filter((key) => lake.comp?.[key] != null);
 
-  const jumps = [
-    { key: 'swim', id: 'ox-swim', label: t('ox.jump.swim') },
-    { key: 'shore', id: 'ox-shore', label: t('ox.jump.shore') },
-    { key: 'getting', id: 'ox-getting', label: t('detail.gettingThere') },
-    { key: 'near', id: 'ox-near', label: t('ox.jump.nearby') },
-  ];
+  const depthM = Number(size.depthM);
+  const four = [
+    canSwim && peakMonth && { key: 'peak', icon: 'swim', value: `${nf(temps[peakMonth - 1])}°`, label: t('xp.f.inMonth', { month: months.long(peakMonth) }) },
+    { key: 'depth', icon: 'drop', value: Number.isFinite(depthM) && depthM > 0 ? `${nf(depthM)} m` : '', label: t('xp.f.depth') },
+    { key: 'elev', icon: 'mountain', value: altM != null ? `${nf(altM)} m` : '', label: t('xp.f.height'), of: ['elev'] },
+    { key: 'water', icon: 'wave', value: waterWord, label: t('xp.f.water'), of: ['water'] },
+    { key: 'walk', icon: 'boot', value: shoreText, label: t('ox.shorePath').toLocaleLowerCase(lang), of: ['walk'] },
+    { key: 'area', icon: 'length', value: size.areaKm2 ? `${size.areaKm2.toLocaleString(lang)} km²` : '', label: t('lake.factArea').toLocaleLowerCase(lang), of: ['area'] },
+  ].filter(Boolean);
 
   const map = Number.isFinite(lake.lat) && Number.isFinite(lake.lon)
     ? <PlaceMap lat={lake.lat} lon={lake.lon} label={t('detail.mapOf', { name: lake.name })} name={lake.name} />
@@ -274,6 +278,8 @@ export function LakePage({ lake, countryName, onClose, onSelectDest, onOpenNeigh
 
   return (
     <OutdoorPage
+      kind="lakes"
+      cc={lake.cc}
       onPdf={onPdf}
       pdfBusy={pdfBusy}
       pdfModel={pdfModel}
@@ -300,7 +306,16 @@ export function LakePage({ lake, countryName, onClose, onSelectDest, onOpenNeigh
         lead: hook,
       }}
       facts={keyFacts}
-      jumps={jumps}
+      // Not allowed or limited is said on the pane, before anything else.
+      warn={swim.rule === 'no' || swim.rule === 'limited' ? <p className="xp-warn"><AlertIcon size={18} />{swim.label}</p> : null}
+      four={four}
+      tabs={[
+        ['overview', []],
+        ['swim', ['ox-swim']],
+        ['shore', ['ox-shore']],
+        ['getting', ['ox-getting']],
+        ['around', ['ox-near']],
+      ]}
       whyRates={whyRates}
       card={{
         title: t('ox.card.lake'),
@@ -318,12 +333,7 @@ export function LakePage({ lake, countryName, onClose, onSelectDest, onOpenNeigh
           <StayLine destId={lake.base.id} city={lake.base.city} km={lake.base.km} onOpen={onSelectDest} />
         ) : null,
       }}
-      dock={{
-        fig: canSwim && warmText ? t('ox.swimMonths', { months: warmText }) : swim.label,
-        note: canSwim && Number.isFinite(peakC) ? `${nf(peakC)}°` : '',
-        sub: [waterWord ? t('ox.dockWater', { word: waterWord }) : '', shoreText ? t('ox.shoreShort', { km: shoreText }) : '']
-          .filter(Boolean).join(', '),
-      }}
+      side={{ key: 'dir', label: t('xp.route'), icon: 'pin', href: mapsUrl }}
       sources={sources}
       sourcesExtra={<ReportProblem item={{ layer: 'lake', id: lake.id, cc: lake.cc, name: lake.name }} />}
     >

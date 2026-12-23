@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  TEMP_BANDS, BUDGET_STEPS, SHORTCUTS, SORT_OPTIONS, appliedChips, bandLabel, countNoTemp, labelForApplied,
-  parsePicks, parseTemps, picksOk, rankVibe, shortcutOn, shortcutPatch, sortOptionsFor, sortShown, tempOk,
+  PICKS, SHORTCUTS, SORT_OPTIONS, labelForApplied, parsePicks, rankVibe, shortcutOn, shortcutPatch, sortOptionsFor, sortShown,
 } from '../src/browse/filters/filterModel.js';
 import {
   applyShortcut, closeFilters, filtersState, openFilters, publishFilters, setFilterHandlers,
@@ -13,43 +12,24 @@ import {
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const t = (k, v = {}) => `${k}${Object.keys(v).length ? JSON.stringify(v) : ''}`;
-const highs = (june) => ({ taste: { tmax_by_month: [5, 6, 10, 15, 19, june, 24, 23, 20, 15, 10, 6] } });
 
-test('the day high: bands are [lo, hi), several bands add up, no figure never matches', () => {
-  assert.deepEqual(TEMP_BANDS.map((b) => b.id), ['15', '20', '25', '30']);
-  assert.ok(tempOk(highs(20), 6, ['20']));
-  assert.ok(!tempOk(highs(20), 6, ['15']));
-  assert.ok(tempOk(highs(19), 6, ['15', '20']));
-  assert.ok(tempOk(highs(34), 6, ['30']));
-  assert.ok(!tempOk(highs(14), 6, ['15', '20', '25', '30']));
-  assert.ok(!tempOk({ taste: null }, 6, ['20']));
-  assert.equal(countNoTemp([highs(20), {}, { taste: { tmax_by_month: [] } }], 6), 2);
-  assert.equal(bandLabel('20', t), 'filters.tempBand{"lo":20,"hi":25}');
-  assert.equal(bandLabel('30', t), 'filters.tempOver{"lo":30}');
-  assert.deepEqual(parseTemps(['30', 'x', '15', '15']), ['15', '30']);
-});
-
-test('the picks: any inside water, size and feel; all inside walking; AND between groups', () => {
+test('the picks read the place itself, and the guided search for a feel', () => {
   const guided = { d: { a: { v: { hiking: 70, oldtown: 60 } }, b: { v: { hiking: 70 } } } };
   const coast = { id: 'a', iso2: 'IT', categories: ['coast'], place: { class: 'town' } };
   const balaton = { id: 'c', iso2: 'HU', categories: ['coast'], place: { class: 'village' } };
-  assert.ok(picksOk(coast, ['sea'], guided));
-  assert.ok(!picksOk(balaton, ['sea'], guided), 'a landlocked coast is a lake shore');
-  assert.ok(picksOk(balaton, ['lake'], guided));
-  assert.ok(picksOk(coast, ['sea', 'lake'], guided), 'water is any');
-  assert.ok(picksOk(coast, ['hiking', 'oldtown'], guided), 'walking is all');
-  assert.ok(!picksOk({ id: 'b', categories: [] }, ['hiking', 'oldtown'], guided));
-  assert.ok(picksOk(coast, ['city', 'town'], guided), 'size is any');
-  assert.ok(!picksOk(coast, ['sea', 'village'], guided), 'groups are AND');
-  assert.ok(picksOk({ id: 'm', place: { class: 'metro' } }, ['city'], guided), 'a metro is a city');
-  assert.ok(!picksOk(coast, ['hiking'], null), 'a vibe pick waits for the guided data');
+  assert.ok(PICKS.sea.test(coast, guided) && !PICKS.lake.test(coast, guided));
+  assert.ok(!PICKS.sea.test(balaton, guided), 'a landlocked coast is a lake shore');
+  assert.ok(PICKS.lake.test(balaton, guided));
+  assert.ok(PICKS.hiking.test(coast, guided) && PICKS.oldtown.test(coast, guided));
+  assert.ok(!PICKS.oldtown.test({ id: 'b', categories: [] }, guided));
+  assert.ok(PICKS.city.test({ id: 'm', place: { class: 'metro' } }, guided), 'a metro is a city');
+  assert.ok(!PICKS.hiking.test(coast, null), 'a vibe pick waits for the guided data');
   assert.deepEqual(parsePicks(['beach', 'island', 'city', 'island']), ['city', 'island']);
   assert.equal(rankVibe(['city', 'hiking']), 'hiking');
   assert.equal(rankVibe(['city']), null);
 });
 
-test('budget steps are fixed and the sort is the seven of round 2 (G12 map view)', () => {
-  assert.deepEqual([...BUDGET_STEPS], [50, 75, 100, 150]);
+test('the sort is the seven of round 2 (G12 map view)', () => {
   assert.deepEqual(SORT_OPTIONS.map((o) => o.key), ['beauty', 'rating', 'cost', 'costDesc', 'distance', 'gemsFirst', 'name']);
   assert.equal(sortShown('country'), 'beauty');
   assert.equal(sortShown('cost'), 'cost');
@@ -78,7 +58,6 @@ test('a shortcut sets one filter and its chip wears the shortcut words', () => {
     assert.equal(labelForApplied(key, t, { verdicts: ['excellent'] }), s.labelKey, s.id);
   }
   assert.equal(labelForApplied('rating', t, { verdicts: ['very_good'] }), null);
-  assert.deepEqual(appliedChips([{ key: 'q' }, { key: 'p:sea' }]).map((c) => c.key), ['p:sea']);
 });
 
 test('the store: open, publish and applyShortcut reach the tab', () => {
@@ -91,36 +70,26 @@ test('the store: open, publish and applyShortcut reach the tab', () => {
   const a = filtersState();
   publishFilters({ count: 2, total: 46, shortcuts: [{ id: 'sea', label: 'By the sea', on: true }] });
   assert.equal(filtersState(), a, 'no change, no new state');
-  openFilters({ group: 'water' });
+  openFilters();
   assert.equal(filtersState().isOpen, true);
-  assert.equal(filtersState().group, 'water');
   closeFilters();
   assert.equal(filtersState().isOpen, false);
 });
 
-test('the tab: URL keys, every filter cleared, the sheet mounted, the phone shortcut row gone', () => {
+test('the tab: one engine for the address, the list, the chips and the pane (K1, the final round)', () => {
   const tab = read('src/browse/ExploreTab.jsx');
-  assert.match(tab, /setOrDrop\('xk', xf\.picks\.join\(','\)\)/);
-  assert.match(tab, /setOrDrop\('xt', xf\.temps\.join\(','\)\)/);
-  assert.match(tab, /temps: parseTemps\(list\('xt'\)\),\s*picks: parsePicks\(list\('xk'\)\)/);
-  assert.match(tab, /<FilterSheet desktop=\{isDesktop\}/);
-  assert.match(tab, /setFilterHandlers\(\{ applyShortcut \}\)/);
-  assert.doesNotMatch(tab, /xsub--rails|FilterChips|explore\.regionFilter/);
-  const chips = read('src/browse/explore/useExploreChips.js');
-  assert.match(chips, /temps: \[\], picks: \[\], minScore: null, minMatch: null \}\)/);
-  assert.match(chips, /setXf\(\{ \.\.\.XF_EMPTY \}\)/);
-  assert.match(read('src/browse/explore/useExploreLens.js'), /'xk', 'xt'/);
-  const rows = read('src/browse/explore/useExploreRows.js');
-  // One predicate (keepFor) for the list and the sheet's instant count.
-  assert.match(rows, /f\.temps\.length && travelMonth && !tempOk\(p, travelMonth, f\.temps\)/);
-  assert.match(rows, /f\.picks\.length && !picksOk\(p, f\.picks, guided\)/);
-  assert.match(rows, /rows\.filter\(keepFor\(dxf, quietWhen\)\)/);
+  assert.match(tab, /readAddress\('places', q\)/);
+  assert.match(tab, /writeAddress\('places', state, q\)/);
+  assert.match(tab, /<FilterChips kind="places" state=\{state\}/);
+  assert.match(tab, /<FilterSheet kind="places" rows=\{base\} ctx=\{ctx\} state=\{state\}/);
+  assert.match(tab, /setFilterHandlers\(\{ applyShortcut/);
+  assert.match(read('src/browse/explore/useExploreRows.js'), /applyFilters\(base, 'places', dstate, ctx\)/);
 });
 
 test('every filters key exists in all six languages, without dashes', () => {
   const en = read('src/i18n/en.js');
-  const keys = [...en.matchAll(/"(filters\.[a-zA-Z]+)":/g)].map((m) => m[1]);
-  assert.ok(keys.length >= 40);
+  const keys = [...en.matchAll(/"((?:filters|kf)\.[\w.]+)":/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 100);
   for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
     const cat = read(`src/i18n/${lang}.js`);
     for (const k of keys) {

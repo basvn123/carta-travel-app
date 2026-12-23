@@ -135,7 +135,6 @@ import { loadEmailPrefs } from './auth/account/emailPrefs.js';
 import { ExploreBand } from './browse/band/ExploreBand.jsx';
 // G12: the Settings sheet loads on its first open.
 const SettingsSheet = React.lazy(() => import('./browse/settings/SettingsSheet.jsx').then((m) => ({ default: m.SettingsSheet })));
-import { requestShowAll } from './browse/searchDockStore.js';
 import { TabFallback } from './shell/TabFallback.jsx';
 import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab, screenReady, warmScreens, whenScreen } from './shell/lazyScreens.js';
 import { AppOverlays } from './shell/AppOverlays.jsx';
@@ -1780,7 +1779,6 @@ function TravelApp() {
     if (kind === 'places') {
       openExploreSection('places');
       setLocationQuery(q);
-      if (!q) requestShowAll();
       return;
     }
     openExploreSection(kind, undefined, q);
@@ -1925,7 +1923,7 @@ function TravelApp() {
             never scrolls away. */}
         {settingsParts === undefined ? (
           <ExploreBand head={appHeader} places={activeTab === 'map'} onSearch={dockSearch}
-            onPickCategory={openExploreSection} />
+            onPickCategory={openExploreSection} onOpenPlace={openDetail} />
         ) : appHeader}
       </header>
 
@@ -2055,11 +2053,11 @@ function TravelApp() {
           <StyleStudio onClose={() => travelStyles.setOpen(false)} />
         </Suspense>
       )}
-      {/* G12: the style disc, the travel style's corner door on Explore,
-          Destinations and My trips; a tap opens the studio. Plan's bar owns the bottom there, and a
+      {/* G12: the style disc, the travel style's corner door on My
+          trips (Explore has its style cards); a tap opens the studio. Plan's bar owns the bottom there, and a
           full page (a place, a country, a region, the account) has its own
           foot, so the corner stays empty on those. */}
-      <StyleDock hidden={!(place === 'explore' || (place === 'trips' && !inTripsLayer)) || !!selectedDest || !!countryPage || !!pendingRegion} />
+      <StyleDock hidden={!(place === 'trips' && !inTripsLayer) || !!selectedDest || !!countryPage || !!pendingRegion} />
       {/* G12 (Explore top): Settings, mounted once so every door (the band's
           button and chips, the search's "You search as" rows) reaches it. */}
       <Suspense fallback={null}>
