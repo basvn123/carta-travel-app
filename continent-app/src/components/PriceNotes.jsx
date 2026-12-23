@@ -27,19 +27,6 @@ export function ThinBedNote({ className = '' }) {
   return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-thin">{t('price.bedThin')}</small>;
 }
 
-/** REQ-data-2: beside a bed figure that is modelled, not measured; the figure stays. */
-export function ModelledBedNote({ className = '' }) {
-  const { t } = useI18n();
-  return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-modelled">{t('price.noteBedModelled')}</small>;
-}
-
-/** E3: a bed priced at another tier because the town lacks the one asked for, the tier named. */
-export function BedFallbackNote({ fallback, className = '' }) {
-  const { t } = useI18n();
-  if (!fallback) return null;
-  return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-fallback">{t('price.noteBedFallback', { asked: t(`tf.opt.stay.${fallback.asked}`), tier: t(`tf.opt.stay.${fallback.tier}`) })}</small>;
-}
-
 export function NotMeasuredValue({ className = '' }) {
   const { t } = useI18n();
   return (

@@ -112,3 +112,14 @@ test('the note strings exist in the six catalogues', () => {
     assert.match(text, /"price\.noteMissing": "[^"]*\{part\}[^"]*"/, l);
   }
 });
+
+test('the bed notes of E3 stay off every card while the flag is old (owner note 97)', async () => {
+  const m = await load();
+  const { withFlags } = await vite.ssrLoadModule('/src/lib/flags.js');
+  const row = { lines: [{ key: 'bed', status: 'included', eur: 50, modelled: true, basis: { tier: 'private', tierAsked: 'dorm', tierFallback: true } }] };
+  const old = withFlags({ E3: 'old' }, () => m.priceNotes(row));
+  assert.deepEqual(old, { thinBed: false, unmeasured: [] });
+  const next = withFlags({ E3: 'new' }, () => m.priceNotes(row));
+  assert.equal(next.modelledBed, true);
+  assert.deepEqual(next.fallback, { asked: 'dorm', tier: 'private' });
+});

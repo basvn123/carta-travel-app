@@ -5,6 +5,7 @@
 // receipt) asks this function and draws the answer with components/
 // PriceNotes.jsx; none keeps a rule of its own. The notes never move a number.
 import { bedIsThin, bedIsModelled, bedFallback, unmeasuredParts } from './display.js';
+import { isOn } from '../flags.js';
 
 /**
  * @param {object|object[]|null} source one engine row (priceDay output, with
@@ -17,9 +18,11 @@ export function priceNotes(source) {
   const rows = (Array.isArray(source) ? source : [source]).filter((r) => r && Array.isArray(r.lines));
   const unmeasured = [];
   for (const r of rows) for (const k of unmeasuredParts(r)) if (!unmeasured.includes(k)) unmeasured.push(k);
-  // modelledBed (REQ-data-2) and fallback (E3) are keys only when there is something to say.
-  const fallback = rows.map(bedFallback).find(Boolean);
-  return { thinBed: rows.some(bedIsThin), unmeasured, ...(rows.some(bedIsModelled) ? { modelledBed: true } : {}), ...(fallback ? { fallback } : {}) };
+  // modelledBed (REQ-data-2) and fallback are keys only with E3 on and something to say: the owner wants no such line
+  // on a card (note 97), so before E3 flips they move into the price receipt.
+  const e3 = isOn('E3');
+  const fallback = e3 ? rows.map(bedFallback).find(Boolean) : null;
+  return { thinBed: rows.some(bedIsThin), unmeasured, ...(e3 && rows.some(bedIsModelled) ? { modelledBed: true } : {}), ...(fallback ? { fallback } : {}) };
 }
 
 /** True when there is anything to say. */
