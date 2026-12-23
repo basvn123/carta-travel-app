@@ -10,7 +10,7 @@ import { isFullRatingRange, clampRatingRange, rangeFromMinTier } from './rating.
 import { readFavList, writeFavList } from './favorites.js';
 import { decodeTaste, encodeTaste, isEmptyTaste } from './taste.js';
 import { HOME_POINT_DP, roundHomePoint } from './shareKeys.js';
-import { ownUrlKeys, settingUrlKeys, stripUrlKeys, legacyFilterKeys } from './stateKeys.js';
+import { ownUrlKeys, settingUrlKeys, stripUrlKeys, legacyFilterKeys, viewFilterKeys } from './stateKeys.js';
 import { isOn } from './flags.js';
 import { rule } from './price/config.js';
 
@@ -464,6 +464,10 @@ const LINK_VIEW_GROUPS = [
   ['countryFilter', 'countryNot'],
   ['departDate', 'returnDate', 'dateFlex', 'date_mode', 'when_month', 'trip_nights', 'price_span'],
 ];
+// What narrows or orders Explore. A link that names any of it shows the sender's view, so the
+// device's stored filters go as a whole: one left on would give a shorter list than was sent.
+const VIEW_FILTERS = ['countryFilter', 'countryNot', 'tripKinds', 'sortKey', 'gemOnly', 'unescoOnly', 'reachHours',
+  'ratingRange', 'topBeachOnly', 'bigOnly', 'topPick', 'showFavOnly'];
 // The person's own groups: the device wins, and a link fills a group only
 // when the device holds none of it. T764 started this with the taste.
 const PERSON_GROUPS = [
@@ -471,7 +475,7 @@ const PERSON_GROUPS = [
   ['origin', 'origins', 'airport_hours', 'origin_kind', 'origin_country', 'here_town'],
   ['lifestyle'],
   ['taste'],
-  ['favorites', 'showFavOnly'],
+  ['favorites'],
   ['transport_mode', 'stay_tier', 'baggage_key'],
 ];
 const hasAny = (obj, keys) => keys.some((k) => obj[k] !== undefined);
@@ -481,11 +485,13 @@ const isSet = (k, v) => v !== undefined && !(k === 'taste' && isEmptyTaste(v));
  * The boot state from a decoded link and the decoded mirror (both may be
  * null). Pure. The home point (`drive_home`) never comes from a link, and
  * the view (`activeTab`) never from the mirror: the address names it.
+ * `filters`: the address names a filter decodeState does not read (Explore's own x keys).
  */
-export function mergeLinkOverMirror(linkState, mirror) {
+export function mergeLinkOverMirror(linkState, mirror, { filters = false } = {}) {
   const link = linkState || {};
   const out = { ...(mirror || {}) };
   delete out.activeTab;
+  if (filters || hasAny(link, VIEW_FILTERS)) for (const k of VIEW_FILTERS) delete out[k];
   const personal = new Set(PERSON_GROUPS.flat());
   const grouped = new Set(LINK_VIEW_GROUPS.flat());
   for (const group of LINK_VIEW_GROUPS) {
@@ -514,7 +520,8 @@ export function loadInitialState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) stored = decodeState(raw);
   } catch { /* ignore */ }
-  return mergeLinkOverMirror(fromUrl, stored);
+  const named = new URLSearchParams(window.location.search);
+  return mergeLinkOverMirror(fromUrl, stored, { filters: viewFilterKeys().some((k) => named.has(k)) });
 }
 
 /** This device's mirror as the raw query string persistState wrote, or ''. */

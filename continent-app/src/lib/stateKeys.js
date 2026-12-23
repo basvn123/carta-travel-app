@@ -260,6 +260,9 @@ export const stripUrlKeys = () => keys(URL_KEYS, (e) => e.strip);
 /** Address keys that carry a setting: what makes a link someone else's. */
 export const settingUrlKeys = () => keys(URL_KEYS, (e) => e.own && !e.place && e.scope !== 'seed');
 
+/** Address keys that narrow or order the view a share link shows (not the place itself). */
+export const viewFilterKeys = () => keys(URL_KEYS, (e) => e.share && !e.place);
+
 /** Old filter keys no chip shows (audit E-3); flag E9 new stops reading them. */
 export const legacyFilterKeys = () => ['rr', 'mt', 'mb', 'tb', 'big', 'top'];
 

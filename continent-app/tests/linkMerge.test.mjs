@@ -33,7 +33,14 @@ test('view keys the link names win, each group as a whole', () => {
   assert.equal(out.countryNot, undefined, 'the stored "not" goes with its countries');
   assert.equal(out.sortKey, 'beauty');
   assert.equal(out.gemOnly, true);
-  assert.deepEqual(out.ratingRange, mirror.ratingRange, 'a group the link does not name stays');
+  assert.equal(out.ratingRange, undefined, 'a stored filter the link does not name goes: the list is the one that was sent');
+  assert.equal(out.transport_mode, 'car', 'the traveller\'s own choices stay');
+});
+
+test('a link that names only dates keeps the stored filters', () => {
+  const out = mergeLinkOverMirror(decodeState('?d=2027-08-10'), mirror);
+  assert.deepEqual(out.countryFilter, ['IT']);
+  assert.deepEqual(out.ratingRange, mirror.ratingRange);
 });
 
 test('the person groups stay the device\'s when it has them', () => {
@@ -69,6 +76,17 @@ test('the view never comes from the mirror, seeds only from the link', () => {
   const out = mergeLinkOverMirror(decodeState('?tab=plan&mode=day&dest=BRU'), mirror);
   assert.equal(out.daySeedDest, 'BRU');
   assert.ok(out.activeTab);
+});
+
+test('a link with one of Explore\'s own filters (xk) drops the stored ones too', () => {
+  const stored = 'g=3&cf=IT&rr=60.100&tb=1&big=1&sort=price&favonly=1&fav=d:BRU';
+  globalThis.window = { location: { search: '?tab=explore&xk=beach', pathname: '/', hash: '' }, localStorage: { getItem: () => stored, setItem: () => {} } };
+  try {
+    const out = loadInitialState();
+    for (const k of ['countryFilter', 'ratingRange', 'topBeachOnly', 'bigOnly', 'sortKey', 'showFavOnly']) assert.equal(out[k], undefined, k);
+    assert.equal(out.group_size, 3);
+    assert.equal(out.favorites.length, 1);
+  } finally { delete globalThis.window; }
 });
 
 test('loadInitialState merges the address over the mirror (fake window)', () => {

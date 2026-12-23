@@ -6,7 +6,7 @@ import { CROWD_TIER_KEYS } from '../lib/crowdMonth.js';
 import { useStayRecord } from '../lib/staysData.js';
 import { crowdStanding, monthsOf, stayByMonth, stayKindsOf, whenVerdict } from '../lib/whenGuide.js';
 import { Segmented } from '../components/ui/index.js';
-import { bestMonthsFor, riskMonths } from '../lib/heatRisk.js';
+import { bestMonthsFor, shownRisk } from '../lib/heatRisk.js';
 import { PSection } from './PageTemplate.jsx';
 import { closedMonths, seasonItems } from '../lib/season.js';
 import '../styles/94-when-stay.css';
@@ -120,7 +120,7 @@ export function DestWhen({ p }) {
   const rec = useStayRecord(destination.id);
   const months = React.useMemo(() => monthsOf(destination.climate, destination.crowding),
     [destination.climate, destination.crowding]);
-  const risk = React.useMemo(() => riskMonths(destination.climate), [destination.climate]);
+  const risk = React.useMemo(() => shownRisk(destination.climate), [destination.climate]);
   const bestShown = React.useMemo(() => bestMonthsFor(destination.climate, !!heatGuard).best,
     [destination.climate, heatGuard]);
   const verdict = React.useMemo(() => whenVerdict(months, bestShown),

@@ -228,9 +228,9 @@ export function PaywallProvider({ children, onSignIn, onOpenPricing }) {
   const again = back && resumers.current.get(back.reason);
   useEffect(() => {
     if (!signedIn) { try { localStorage.removeItem(LAST_TIER_KEY); } catch { /* private mode */ } return; }
-    if (!entitlement.known) return;
+    if (!E10 || !entitlement.known) return;
     try { localStorage.setItem(LAST_TIER_KEY, entitlement.tier || 'free'); } catch { /* private mode */ }
-  }, [signedIn, entitlement.known, entitlement.tier]);
+  }, [E10, signedIn, entitlement.known, entitlement.tier]);
   const paid = useMemo(() => {
     if (PAY_MOCK || !PASSES_ON) return true;
     // E10 (J-7): paid means a KNOWN paid tier; the sign-in migration decides only on that.

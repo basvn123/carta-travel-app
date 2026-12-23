@@ -1,4 +1,4 @@
-import { bestMonthsFor, guardsHeat } from '../lib/heatRisk.js';
+import { bestMonthsFor, shownGuard } from '../lib/heatRisk.js';
 import { localTownName } from '../lib/townNames.js';
 import React from 'react';
 import { ReportProblem } from '../components/ReportProblem.jsx';
@@ -411,7 +411,7 @@ export function DestinationPage({
     : t('dest.crowdFlat', { label: t(CROWD_TIER_KEYS[crowd.tier]) });
   const visitH = Number(d?.place?.visit_h ?? intro?.facts?.visit_h);
   // D20: a family or a heat avoider is not sent to a heat or fire month.
-  const heatGuard = guardsHeat({ children: settingsCtx?.children, babies: settingsCtx?.babies, avoid: settingsCtx?.avoid });
+  const heatGuard = shownGuard({ children: settingsCtx?.children, babies: settingsCtx?.babies, avoid: settingsCtx?.avoid });
   // F-6: the dossier's best months pass the same heat guard as the shipped ones.
   const bestMonths = bestMonthsFor({ ...destination.climate, best: d?.when?.best?.length ? d.when.best : destination.climate?.best }, heatGuard).best;
   const keyFacts = [
