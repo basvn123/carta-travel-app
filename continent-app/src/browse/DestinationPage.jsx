@@ -55,6 +55,7 @@ import { PSection } from './PageTemplate.jsx';
 import { FrameCard, PageTools, PlaceFrame } from './frame/PlaceFrame.jsx';
 import { placeFacts } from '../lib/placeFrameFacts.js';
 import { climateExtras } from '../lib/waterFacts.js';
+import { DayTiles } from './styles/DayTiles.jsx';
 import { openStyleSheet } from './styles/styleSheetStore.js';
 
 /**
@@ -132,9 +133,6 @@ function photoFile(url) {
   const last = String(url || '').split('?')[0].split('/').pop().replace(/^\d+px-/, '');
   try { return decodeURIComponent(last).toLowerCase(); } catch { return last.toLowerCase(); }
 }
-
-/** Lane S's bed and food tiles; the page stands without them. */
-const DAY_TILES = Object.values(import.meta.glob('./styles/DayTiles.jsx', { eager: true }))[0]?.DayTiles || null;
 
 /** The Where to stay data (T534): beds, the measured month shape and the
  *  neighbourhood medians, or null when there is none of it. */
@@ -586,7 +584,7 @@ export function DestinationPage({
     onClick: () => openStyleSheet({ dest: destination.id }),
   };
   const plan = onPlanTrip ? { label: t('xp.plan'), onClick: onPlanTrip } : null;
-  const tile = (extra) => (DAY_TILES && costRow ? <DAY_TILES id={destination.id} cost={costRow} {...extra} /> : null);
+  const tile = (extra) => (costRow ? <DayTiles id={destination.id} cost={costRow} {...extra} /> : null);
 
   const has = {
     see: highlights.length > 0 || doRows.length > 0 || (d?.walk?.stops || []).filter((x) => x?.name).length >= 2,
