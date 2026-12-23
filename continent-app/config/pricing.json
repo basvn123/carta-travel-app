@@ -492,6 +492,35 @@
       "review": "2027-04-24",
       "test": "tests/priceTransport.test.mjs"
     },
+    "car.toll": {
+      "value": {
+        "asof": "2026-11-24",
+        "sample_km": 15,
+        "distance_eur_per_100km": {
+          "FR": 8.0, "IT": 6.5, "PT": 7.0, "ES": 1.5, "GR": 5.5, "HR": 6.0, "PL": 1.5, "RS": 5.0, "MK": 3.0, "BA": 2.0,
+          "ME": 2.0, "AL": 0.5, "TR": 1.5, "NO": 3.0, "IE": 1.0, "GB": 0.3
+        },
+        "vignettes": {
+          "AT": { "eur": 12.8, "label": "Austria 10-day vignette" },
+          "CH": { "eur": 43.0, "label": "Switzerland annual vignette (only option)" },
+          "SI": { "eur": 16.0, "label": "Slovenia 7-day e-vignette" },
+          "CZ": { "eur": 12.7, "label": "Czechia 10-day e-vignette" },
+          "SK": { "eur": 12.0, "label": "Slovakia 10-day e-vignette" },
+          "HU": { "eur": 17.0, "label": "Hungary 10-day e-vignette" },
+          "RO": { "eur": 6.0, "label": "Romania 10-day rovinieta" },
+          "BG": { "eur": 8.0, "label": "Bulgaria weekly e-vignette" }
+        },
+        "crossings_eur_round_trip": { "brenner": 23, "tauern": 29, "storebaelt": 74, "oresund": 100 },
+        "zealand_east_of_lon": 10.9,
+        "sea": { "channel": { "road_factor": 1.35, "extra_hours": 2 }, "irishsea": { "road_factor": 1.4, "extra_hours": 3.5 } }
+      },
+      "unit": "EUR per 100 road km a car, EUR a vignette a trip, EUR a crossing round trip",
+      "kind": "sourced",
+      "source": "The pipeline's toll layer (pipeline/toll_layer.py, toll_v1) as the app's one toll model (E4b, D13, decision 2026-11-24, .work/2026-11-19-fix-logic-w4/decision.md): the countries a drive crosses (the line from start to place sampled every sample_km on the 0.25 degree country grid, config/country-grid.json) times each country's effective per-100 km rate, plus one vignette for each vignette country crossed and the fixed alpine and bridge crossings. Rates are effective (they sit under the pure motorway rate: real routes include free stretches), calibrated on 2026 route totals (Paris to Marseille about 62 EUR for 775 km, Lisbon to Porto 22 EUR for 295 km, Zagreb to Split 24 EUR for 380 km). Read again on 2026-11-24 against the Luxembourg ACL 2026 table (autotouring.acl.lu: France 0.09 to 0.14 EUR a km on concession roads, Italy 0.05 to 0.12, Portugal 0.08 to 0.09, Croatia 0.06, Spain 8 percent of the network tolled), fuel-prices.eu/tolls (France about 10 EUR per 100 km on autoroutes, Italy 8.5 to 9, Spain 9 on tolled roads) and the autovig.eu vignette price index 2026 (annual: AT 106.80, CH 43.35, SI 117.50, CZ 105.64, SK 90, HU 168.41, BG 64.50, RO 47.48; one day: AT 9.60, CZ 9.45, SK 8.10, HU 15.13, BG 5.30, RO 4.11; Slovenia 7 days 16.00). A vignette here is the short product a round trip of up to ten days needs; the page lists no 10-day price for AT, CZ, SK, HU, BG and RO, so those are the pipeline's figures, between the one-day and the annual price",
+      "date": "2026-11-24",
+      "review": "2027-05-24",
+      "test": "tests/carTrip.test.mjs"
+    },
     "car.local": {
       "value": {
         "parking_eur_per_night": {
@@ -1442,9 +1471,10 @@
         "plane_overhead_hours": 3,
         "plane_kmh": 750,
         "plane_taxi_hours": 0.5,
-        "unknown_transfer_hours": 1
+        "unknown_transfer_hours": 1,
+        "max_ground_hours": 20
       },
-      "unit": "km straight line, EUR a person an hour of door-to-door travel, hours, km/h",
+      "unit": "km straight line, EUR a person an hour of door-to-door travel, hours, km/h; max_ground_hours in hours one way",
       "kind": "estimate",
       "source": "T1100 (D13) estimate, not measured: above fly_km straight line a flight with a fare is the default way there; below it the way with the lowest return price plus eur_per_hour times the door-to-door hours both ways wins. A flight door to door is its air time (or the distance at plane_kmh plus plane_taxi_hours) plus plane_overhead_hours (to the home airport, check-in and security, out at the other end) plus the transfer from the landing airport (unknown_transfer_hours when a place has none stored). fly_km matches the planner prefill (gettingThere.js FLY_KM)",
       "date": "2026-11-06",

@@ -19,6 +19,8 @@ import { bedPrice, STAY_TIERS as STAY_TIER_LIST } from './stayPrice.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { carsOf } from './party.js';
+import { carTrip } from './price/car.js';
+import { landmassOf } from './countryTransport.js';
 
 // Nights between two ISO date strings (return must be >= depart).
 export function tripDaysBetween(departDate, returnDate) {
@@ -127,6 +129,9 @@ const TOLL_FROM_KM = rule('car.toll_corridor_start_km');
 export function drivingEstimate(dest, home, choices, model, tollFrom = null) {
   if (!home || !dest || dest.lat == null || dest.lon == null) return null;
   const m = { ...DEFAULT_CAR_MODEL, ...(model || {}) };
+  // E4 (D13, B-1, B-2, B-11): the one car trip. Reach by landmass (the Channel and the Irish Sea are crossed, an island
+  // is not driven to), one fuel and toll model, one cap in hours (way.choice max_ground_hours).
+  if (isOn('E4')) return drivingEstimateE4(dest, home, choices, m);
   const lt = dest.local_transport || {};
   if (lt.road_connected === false) return null;      // islands / sea-separated
 
@@ -172,6 +177,27 @@ export function drivingEstimate(dest, home, choices, model, tollFrom = null) {
     total: round2(total),
     per_person: round2(total / group),
     drive_hours_one_way: Math.round((roadKm / (m.avg_speed_kmh || 90)) * 10) / 10,
+  };
+}
+
+/** drivingEstimate on the one car trip (E4b): the same answer shape, from carTrip. */
+function drivingEstimateE4(dest, home, choices, m) {
+  const group = Math.max(1, choices.group_size || 1);
+  const seats = group + (isOn('E2') ? Math.max(0, choices.babies || 0) : 0);
+  const t = carTrip(home, dest, { seats }, m, { roundTrip: true });
+  if (!t || t.hours > rule('way.choice').max_ground_hours) return null;
+  return {
+    road_km: t.roadKm,
+    straight_km: t.straightKm,
+    cars: t.cars,
+    fuel_price_eur_per_l: t.fuelPrice,
+    fuel_total: t.fuel,
+    toll_total: round2(t.tolls + t.vignettes),
+    ferry_total: t.ferry,
+    toll_notes: t.notes.length ? t.notes : null,
+    total: t.eur,
+    per_person: round2(t.eur / group),
+    drive_hours_one_way: Math.round(t.hours * 10) / 10,
   };
 }
 
@@ -325,7 +351,9 @@ const LEG_KMH        = TRANSFER.kmh;
 
 // Built once per catalogue object, coordinates never change, so the index is
 // pure. Keyed weakly so reloading the catalogue drops the old index with it.
+// E4a keeps its own cache: the answer differs by flag, and withFlags flips it inside one process.
 const reachCache = new WeakMap();
+const reachCacheE4 = new WeakMap();
 
 /** destId -> { id, airport, straight_km } for the nearest served airport within
  *  PLANE_REACH_KM. Only destinations that carry no route of their own are
@@ -334,7 +362,9 @@ const reachCache = new WeakMap();
  */
 export function nearbyAirportIndex(allDests) {
   if (!allDests) return null;
-  const cached = reachCache.get(allDests);
+  const e4 = isOn('E4');
+  const caches = e4 ? reachCacheE4 : reachCache;
+  const cached = caches.get(allDests);
   if (cached) return cached;
 
   // Served airports go into a coarse lat/lon grid so each unserved town only
@@ -358,7 +388,9 @@ export function nearbyAirportIndex(allDests) {
   for (const [id, d] of Object.entries(allDests)) {
     if (d.lat == null) continue;
     if (d.routes && Object.keys(d.routes).length > 0) continue;        // flies in already
-    if ((d.local_transport || {}).road_connected === false) continue;  // island: no road leg
+    // E4a (B-2): not the raw road flag (it cut off all of Great Britain and Ireland): a town and an airport
+    // on the same landmass are joined by road, wherever the landmass is an island.
+    if (!e4 && (d.local_transport || {}).road_connected === false) continue;  // island: no road leg
     const { lat, lon } = cityCoords(d);            // measure from the town...
     const gy = Math.floor(lat / CELL_DEG);
     const gx = Math.floor(lon / CELL_DEG);
@@ -377,6 +409,7 @@ export function nearbyAirportIndex(allDests) {
         if (!cell) continue;
         for (const [aid, a] of cell) {
           if (aid === id) continue;
+          if (e4 && landmassOf(d) !== landmassOf(a)) continue;
           const km = haversineKm(lat, lon, a.lat, a.lon);   // ...to the runway
           if (km == null || km > PLANE_REACH_KM) continue;
           if (!best || km < best.straight_km) best = { id: aid, airport: a, straight_km: km };
@@ -385,7 +418,7 @@ export function nearbyAirportIndex(allDests) {
     }
     if (best) index.set(id, best);
   }
-  reachCache.set(allDests, index);
+  caches.set(allDests, index);
   return index;
 }
 

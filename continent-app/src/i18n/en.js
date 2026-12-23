@@ -7114,6 +7114,8 @@ export const en = {
   "footprint.note": "An estimate from published averages. Method",
   "footprint.round": "About {kg} kg CO2e each, round trip",
   "destx.cheapest": "Cheapest",
+  "destx.wayChosenMissing": "{mode} is not priced for this place, so the card shows the way that is.",
+  "destx.wayNeedsFerry": "By car: this place needs a ferry.",
   "destx.wayPickWhy": "Opened on the quicker way: about {time} door to door, against {other} for the cheapest.",
   "destx.qf.language": "Language",
   "destx.qf.money": "Money",

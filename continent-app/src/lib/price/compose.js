@@ -14,7 +14,8 @@ import { round2 } from '../math.js';
 import { rule } from './config.js';
 import { atDates, priceRequest } from './request.js';
 import { priceDay } from './priceDay.js';
-import { carHire } from './car.js';
+import { isOn } from '../flags.js';
+import { hireFor, planeWay } from './planeWay.js';
 import { extrasFor, hasExtras } from './extras.js';
 import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.js';
 
@@ -22,15 +23,7 @@ import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.j
  *  for a composed plane trip: the engine's car (lib/price/car.js) for the
  *  party, or null. Was runtime_pricing.js rentalEstimate, the second hire
  *  table (T702: one hire model). */
-function needHire(dest, nights, groupSize, departDate) {
-  if (!dest.local_transport?.car_needed) return null;
-  const h = carHire(dest.iso2, Math.max(1, nights), departDate, groupSize);
-  if (!h) return null;
-  return {
-    cars: h.cars, days: h.days, rate: round2(h.eur_per_day / h.cars),
-    total: round2(h.eur_total), per_person: round2(h.eur_total / groupSize),
-  };
-}
+const needHire = (dest, nights, groupSize, departDate) => hireFor(dest, nights, groupSize, departDate);
 
 /** Full trip cost for these dates + choices. Prices the trip two ways and picks
  *  the one in `choices.transport_mode` ('plane' | 'car'):
@@ -94,7 +87,14 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     : null;
   const flightTotal = flightRt ? flightRt.total : 0;
 
-  const planeGrand = route ? flightTotal + rentalTotal + stayTotal : null;
+  // E4c (D13, B-3, A-16): the plane way is planeWay's price, the same one Explore and the place page show: the fare,
+  // the baby's lap fee and the hire. The way into town only weighs the ways on time (K1, note 86).
+  const pw = isOn('E4') && route ? planeWay(dest, {
+    route: { airport: route.anchor_airport, transferMinutes: route.ground_minutes || 0, via: viaAirport },
+    party: { seats: groupSize, babies: choices.babies || 0 }, fare: flightRt ? flightRt.perSeat : null, nights, start: departDate,
+  }) : null;
+  const lapTotal = pw ? round2(pw.lapFee * groupSize) : 0;
+  const planeGrand = route ? flightTotal + lapTotal + rentalTotal + stayTotal : null;
 
   // --- Car option: drive there & back. You have your car, so no rental.
   const driving = drivingEstimate(dest, home, choices, carModel, opts?.tollFrom || null); // null if not drivable
@@ -139,7 +139,7 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     // The way's own costs only: the stay is the same whichever way you come.
     choice = chooseWay(ways, {
       km: driving?.straight_km ?? wayKm(home, dest),
-      transferMinutes: transferMinutesOf(dest),
+      transferMinutes: pw ? pw.transferMinutes : transferMinutesOf(dest),
     });
     if (choice) mode = choice.pick;
     else if (planeGrand != null) mode = 'plane';   // a route but no fare: as before (T511)
@@ -200,6 +200,8 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
       perSeat: round2(flightRt.perSeat), bags: round2(flightRt.bags), bagsKnown: flightRt.bagsKnown,
     } : null,
     flight_total:       round2(flightTotal),
+    // E4c: the baby's lap fee, both ways, for the party (in plane_grand_total).
+    lap_fee_total:      lapTotal,
     // E1 (B-4): a plane total with no fare in it leaves the flight out; callers sort it after complete totals and keep it out of price bounds.
     no_fare:            mode === 'plane' && planeGrand != null && !flightRt,
 

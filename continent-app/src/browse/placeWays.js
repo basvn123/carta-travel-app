@@ -20,6 +20,9 @@
 import { cheapestFlight } from '../lib/price/flight.js';
 import { groundReturn, flightPerSeat, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
+import { isOn } from '../lib/flags.js';
+import { planeRoute, planeWay } from '../lib/price/planeWay.js';
+import { carReach } from '../lib/price/car.js';
 
 const hhmm = (s) => {
   const m = typeof s === 'string' ? /^(\d{1,2}):(\d{2})/.exec(s) : null;
@@ -28,9 +31,13 @@ const hhmm = (s) => {
 
 export { legDuration };
 
-export function waysThere({ dest, anchor, home = null, party = null, flights = null, request = null, bagKey } = {}) {
+export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = null, home = null, party = null, flights = null, request = null, bagKey } = {}) {
   if (!dest) return null;
   const rows = [];
+  // E4c (B-14): with the catalogue the airport is the one Places flies to, so a place with no anchor of its own still
+  // has a plane way (with the hire where the place needs one), and the airport named is the priced one.
+  const route = isOn('E4') && allDests ? planeRoute(dest, allDests) : null;
+  const anchor = isOn('E4') && allDests ? route?.airport || null : anchorIn;
   // fixes-r1 E3: the card's own source (lib/price/flight.js cheapestFlight):
   // the same checked pair, else the same typical fare, from every home
   // airport file given (`flights`: one file or a list).
@@ -38,10 +45,12 @@ export function waysThere({ dest, anchor, home = null, party = null, flights = n
   const req = bagKey && request && !request.baggage ? { ...request, baggage: bagKey } : request;
   const f = anchor ? cheapestFlight(files, anchor, req) : null;
   if (f) {
-    const pp = flightPerSeat(f.perSeat, party);
+    const pw = route ? planeWay(dest, { route, party, fare: f.perSeat, nights: request?.nights, start: f.typical ? null : f.out?.date }) : null;
+    const pp = pw ? pw.perPerson : flightPerSeat(f.perSeat, party);
     if (pp > 0) {
       rows.push({
         mode: 'plane', perPerson: pp, minutes: legDuration(f.out),
+        ...(pw ? { hireShare: pw.hireShare, transferMinutes: pw.transferMinutes } : {}),
         dep: hhmm(f.out.dep), arr: hhmm(f.out.arr), airline: f.out.airline || null, iata: anchor,
         ...(f.typical ? { typical: true } : {}), from: f.from,
       });
@@ -53,10 +62,20 @@ export function waysThere({ dest, anchor, home = null, party = null, flights = n
       if (r && r.perPerson > 0) rows.push({ mode, perPerson: r.perPerson, hours: r.hours });
     }
   }
-  const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: transferMinutesOf(dest) });
+  const doorMinutes = rows.find((w) => w.mode === 'plane')?.transferMinutes;
+  const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
   if (!choice) return null;
+  // E4c (K-2, K-11): the way the traveller chose is the way the card opens on and prices; when it cannot be priced for this place
+  // the card says so (`chosenMissing`) and shows the way it does price, never one swapped in silently.
+  // E4a (H-4): a car to a place that needs a ferry is named, not left out without a word.
+  const e4 = isOn('E4');
+  const asked = e4 && chosen && chosen !== 'any' ? chosen : null;
+  const chosenRow = asked ? choice.rows.find((r) => r.mode === asked) : null;
   return {
     from: home?.name || '', km: wayKm(home, dest), rows: choice.rows,
-    cheapest: choice.cheapest, fastest: choice.fastest, pick: choice.pick, reason: choice.reason,
+    cheapest: choice.cheapest, fastest: choice.fastest,
+    pick: chosenRow ? asked : choice.pick, reason: chosenRow ? 'chosen' : choice.reason,
+    ...(asked && !chosenRow ? { chosenMissing: asked } : {}),
+    ...(e4 && home && carReach(home, dest).ok === false ? { needsFerry: true } : {}),
   };
 }

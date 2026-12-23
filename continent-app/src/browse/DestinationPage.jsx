@@ -49,6 +49,8 @@ import { pickAirport, airportLine } from '../lib/airportPick.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { homePoint, partyOf } from '../lib/travelWay.js';
 import { destAnchor } from '../lib/origins.js';
+import { isOn } from '../lib/flags.js';
+import { planeRoute } from '../lib/price/planeWay.js';
 import { homeFlightSetup } from './cartaFlight.js';
 import { waysThere } from './placeWays.js';
 import { PSection } from './PageTemplate.jsx';
@@ -398,7 +400,7 @@ export function DestinationPage({
   // The facts row (the owner's spec): best time, crowds, the hours of
   // sights, getting around, the airport. A missing fact is left out.
   const aroundStat = mobilityStat(destination, t, lang);
-  const airportPick = pickAirport(getting);
+  const airportPick = pickAirport(getting, { priced: isOn('E4') ? planeRoute(destination, data?.destinations)?.airport || null : null });
   const airportIata = airportPick?.iata || null;
   const airportText = airportPick?.minutes != null && (airportPick.road || airportPick.mode)
     ? airportLine(airportPick, t, '') : null;
@@ -508,6 +510,8 @@ export function DestinationPage({
   const ways = settled ? waysThere({
     dest: destination,
     anchor: destAnchor(destination),
+    allDests: data?.destinations || null,
+    chosen: request?.transport || null,
     home: homePoint(homeChoices, data),
     party: partyOf(partyChoices),
     // fixes-r1 E3: every home airport file, as the Explore card prices.

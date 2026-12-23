@@ -6491,6 +6491,8 @@ export const es = {
   "footprint.note": "Una estimación a partir de promedios publicados. Método",
   "footprint.round": "Unos {kg} kg CO2e por persona, ida y vuelta",
   "destx.cheapest": "Más barato",
+  "destx.wayChosenMissing": "{mode} no tiene precio para este lugar, así que la tarjeta muestra el medio que sí lo tiene.",
+  "destx.wayNeedsFerry": "En coche: este lugar necesita un ferri.",
   "destx.wayPickWhy": "Elegida la opción más rápida: unas {time} puerta a puerta, frente a {other} para la más barata.",
   "destx.qf.language": "Idioma",
   "destx.qf.money": "Moneda",

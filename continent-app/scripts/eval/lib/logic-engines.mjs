@@ -12,6 +12,7 @@
  *   totals           E1   no total prints lower for a missing part (totals.json; the real E1 sites, synthetic places)
  *   party            E2   one party gives the same cars, footprint, day budget, caps and kind on every screen (party.json; the real sites)
  *   stay-ladder      E3   a missing bed tier falls down one ladder, rooms and beds by occupancy, cleaning per unit (stay-ladder.json; real towns)
+ *   way              E4   one way there: reach, one car price, one plane way door to door, the chosen way priced, the planner's flight pick (way.json; the real screens)
  *
  * Every case states its answer and its source, and is one of two kinds:
  *   expect "current"  today's engine gives the stated answer: a regression guard, GATED
@@ -35,12 +36,13 @@ import { flag } from '../../../src/lib/flags.js';
 import { totalsPaths } from './totals-engine.mjs';
 import { partyPaths } from './party-engine.mjs';
 import { stayPaths } from './stay-engine.mjs';
+import { wayPaths } from './way-engine.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const APP = resolve(here, '../../..');
 export const GOLDEN_DIR = resolve(APP, 'tests/fixtures/logic-golden');
 export const CONFIG = JSON.parse(readFileSync(resolve(APP, 'config/logic-golden.json'), 'utf8'));
-export const SETS = { 'month-fit': 'E5', rank: 'E6', 'day-feasibility': 'E8', totals: 'E1', party: 'E2', 'stay-ladder': 'E3' };
+export const SETS = { 'month-fit': 'E5', rank: 'E6', 'day-feasibility': 'E8', totals: 'E1', party: 'E2', 'stay-ladder': 'E3', way: 'E4' };
 
 const read = (name) => JSON.parse(readFileSync(resolve(GOLDEN_DIR, name), 'utf8'));
 export const PLACES = Object.fromEntries(read('places.json').places.map((p) => [p.id, p]));
@@ -82,7 +84,7 @@ function dayOld(c) {
 }
 
 /** The registry: a wave registers its engine's new path here and flips config/flags.json. */
-export const ENGINE_PATHS = { E1: totalsPaths, E2: partyPaths, E3: stayPaths, E5: { old: monthFitOld, new: null }, E6: { old: rankOld, new: null }, E8: { old: dayOld, new: null } };
+export const ENGINE_PATHS = { E1: totalsPaths, E2: partyPaths, E3: stayPaths, E4: wayPaths, E5: { old: monthFitOld, new: null }, E6: { old: rankOld, new: null }, E8: { old: dayOld, new: null } };
 
 export function pathFor(engine, which) {
   const p = which || (flag(engine) === 'new' ? 'new' : 'old');

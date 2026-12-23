@@ -6502,6 +6502,8 @@ export const nl = {
   "footprint.note": "Een schatting uit gepubliceerde gemiddelden. Methode",
   "footprint.round": "Ongeveer {kg} kg CO2e per persoon, heen en terug",
   "destx.cheapest": "Goedkoopst",
+  "destx.wayChosenMissing": "{mode} is voor deze plek niet geprijsd, dus de kaart toont de manier die dat wel is.",
+  "destx.wayNeedsFerry": "Met de auto: voor deze plek is een veerboot nodig.",
   "destx.wayPickWhy": "Geopend op de snellere manier: ongeveer {time} van deur tot deur, tegen {other} voor de goedkoopste.",
   "destx.qf.language": "Taal",
   "destx.qf.money": "Geld",

@@ -418,7 +418,7 @@ function WayRow({ s, r, data, open, onToggle, t }) {
     const choices = { drive_home: settings?.fromPlace || null, origin: settings?.origin || null,
       group_size: settings?.party, children: settings?.children, babies: settings?.babies };
     const w = waysThere({
-      dest, anchor: destAnchor(dest), home: homePoint(choices, data), party: partyOf(choices),
+      dest, anchor: destAnchor(dest), allDests: data?.destinations || null, chosen: view.request?.transport || null, home: homePoint(choices, data), party: partyOf(choices),
       flights: flightFiles(data), request: view.request,
     });
     return w?.rows || [];

@@ -39,9 +39,11 @@ const shortest = (xs) => xs.reduce((b, x) => (b == null || x.minutes < b.minutes
  * place has no airport. `minutes` and `mode` are null when the data has none
  * (the caller shows the placeholder, never a default mode).
  */
-export function pickAirport(getting) {
+export function pickAirport(getting, { priced = null } = {}) {
   const opts = airportOptions(getting?.airports);
-  const best = shortest(opts.filter((o) => !o.road)) || shortest(opts);
+  // E4c (B-14): the airport the price flies to is named first, with its own best option; the others stay in the full list.
+  const mine = priced ? opts.filter((o) => o.iata === priced) : [];
+  const best = shortest(mine.filter((o) => !o.road)) || shortest(mine) || shortest(opts.filter((o) => !o.road)) || shortest(opts);
   if (best) return best;
   // No option list (an older record): the single transfer the record carries.
   const iata = getting?.airport || getting?.airports?.[0]?.iata || null;
