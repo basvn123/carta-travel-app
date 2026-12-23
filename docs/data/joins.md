@@ -85,7 +85,7 @@ Evidence of the effect in this checkout: `continent-app/public/joins.json` is da
 |---|---|
 | `continent-app/src/lib/neighbours.js` | `NB_ORDER` = trail, peak, lake, beach, cycle; resolves ids against country files |
 | `continent-app/src/browse/NearbyOutdoors.jsx` | Renders one section per neighbouring layer on layer pages; carries a copy of the radii from `RULES` |
-| `continent-app/src/browse/{BeachPage,LakePage,MountainPage,TrailPage}.jsx`, `ExploreTab.jsx`, `GuidedSearch.jsx` | Mention `nb` or `joins.json` |
+| `continent-app/src/browse/{BeachPage,LakePage,MountainPage,TrailPage}.jsx`, `ExploreTab.jsx` | Mention `nb` or `joins.json` |
 
 ## Not verified
 
