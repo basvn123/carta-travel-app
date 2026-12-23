@@ -513,3 +513,5 @@
 /* On a phone the recap is one line that scrolls sideways, so the question
    and the first places stay in the first screen (T459 critique: three
    wrapped rows took 140 px). */
+/* K1, Explore's final round: its classes are named outside the planners now (css-routes). */
+.dayr .plan-total-fig .plan-total-pp { font-size: var(--text-label); }

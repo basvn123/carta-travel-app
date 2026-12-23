@@ -32,6 +32,8 @@ import { avoidsHeat, noCar as guideNoCar } from './prefs.js';
 import { isGateway } from '../rating.js';
 import { pickAirport } from '../airportPick.js';
 import { destAnchor } from '../origins.js';
+import { isOn } from '../flags.js';
+import { carReach } from '../price/car.js';
 import { haversineKm } from '../runtime_pricing.js';
 import { sweptNear, sweptCheapest, cheapestWeekIn } from '../flights/flights.js';
 import { tripTaste, normalizeTaste } from '../taste.js';
@@ -365,6 +367,14 @@ export function tasteFor(settings, saved = null) {
 }
 
 /**
+ * H-3: every settings field the build reads, so the memo key (trips.js
+ * answerKey) cannot forget one: a build that reads `settings.way` while the
+ * key ignores it hands back the last answer's trips. tests/recommendTrips.test.mjs
+ * fails when this file reads a settings field that is not listed. E7 extends the list.
+ */
+export const FINDER_INPUTS = ['guide', 'when', 'party', 'priority', 'way', 'places', 'booked', 'imports', 'avoidIso2', 'answered', 'kind', 'now'];
+
+/**
  * The candidate trips for one answer set, best country first, at most
  * config candidates.max.
  *
@@ -444,6 +454,10 @@ export function buildCandidates(input) {
     const openIds = ids.filter((id) => openIn(destinations[id], month));
     const placeIds = n == null ? null : placesNear(openIds, n, shape, destinations, personaReach(personaOf(settings.guide)));
     if (!placeIds) return null;
+    // E4a (H-4): an own-car trip to a place across water the car cannot cross (a ferry the app does not price) is not
+    // suggested: it used to be priced with no drive in it.
+    if (isOn('E4') && transportFor(shape, settings) === 'owncar' && origin?.lat != null
+      && placeIds.some((id) => carReach({ lat: origin.lat, lon: origin.lon }, destinations[id]).ok === false)) return null;
     const nights = splitNights(dates.nights, n);
     return make(c, shape, placeIds.map((id, i) => ({ id, nights: nights[i] })), month, dates);
   };

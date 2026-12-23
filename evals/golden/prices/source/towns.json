@@ -1,0 +1,602 @@
+[
+  {
+    "id": "BUD",
+    "name": "Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "iso2": "HU",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "KRK",
+    "name": "Kraków",
+    "city": "Krakow",
+    "country": "Poland",
+    "iso2": "PL",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "WAW",
+    "name": "Warsaw",
+    "city": "Warsaw (Chopin)",
+    "country": "Poland",
+    "iso2": "PL",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "GDN",
+    "name": "Gdańsk",
+    "city": "Gdansk",
+    "country": "Poland",
+    "iso2": "PL",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "WRO",
+    "name": "Wrocław",
+    "city": "Wroclaw",
+    "country": "Poland",
+    "iso2": "PL",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "OTP",
+    "name": "Bucharest",
+    "city": "Bucharest (Otopeni)",
+    "country": "Romania",
+    "iso2": "RO",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "CLJ",
+    "name": "Cluj-Napoca",
+    "city": "Cluj-Napoca",
+    "country": "Romania",
+    "iso2": "RO",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "gem:brasov",
+    "name": "Brașov",
+    "city": "Brașov & Bran",
+    "country": "Romania",
+    "iso2": "RO",
+    "tier": "low",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SOF",
+    "name": "Sofia",
+    "city": "Sofia",
+    "country": "Bulgaria",
+    "iso2": "BG",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "PDV",
+    "name": "Plovdiv",
+    "city": "Plovdiv",
+    "country": "Bulgaria",
+    "iso2": "BG",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "BEG",
+    "name": "Belgrade",
+    "city": "Belgrade",
+    "country": "Serbia",
+    "iso2": "RS",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "gem:novi-sad",
+    "name": "Novi Sad",
+    "city": "Novi Sad",
+    "country": "Serbia",
+    "iso2": "RS",
+    "tier": "low",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SJJ",
+    "name": "Sarajevo",
+    "city": "Sarajevo",
+    "country": "Bosnia and Herzegovina",
+    "iso2": "BA",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "gem:mostar-ba",
+    "name": "Mostar",
+    "city": "Mostar",
+    "country": "Bosnia and Herzegovina",
+    "iso2": "BA",
+    "tier": "low",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SKP",
+    "name": "Skopje",
+    "city": "Skopje",
+    "country": "North Macedonia",
+    "iso2": "MK",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "OHD",
+    "name": "Ohrid",
+    "city": "Ohrid",
+    "country": "North Macedonia",
+    "iso2": "MK",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "TIA",
+    "name": "Tirana",
+    "city": "Tirana",
+    "country": "Albania",
+    "iso2": "AL",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "gem:kotor",
+    "name": "Kotor",
+    "city": "Kotor",
+    "country": "Montenegro",
+    "iso2": "ME",
+    "tier": "low",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "VNO",
+    "name": "Vilnius",
+    "city": "Vilnius",
+    "country": "Lithuania",
+    "iso2": "LT",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SBZ",
+    "name": "Sibiu",
+    "city": "Sibiu",
+    "country": "Romania",
+    "iso2": "RO",
+    "tier": "low",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "FCO",
+    "name": "Rome",
+    "city": "Rome (Fiumicino)",
+    "country": "Italy",
+    "iso2": "IT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "BCN",
+    "name": "Barcelona",
+    "city": "Barcelona",
+    "country": "Spain",
+    "iso2": "ES",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "MAD",
+    "name": "Madrid",
+    "city": "Madrid",
+    "country": "Spain",
+    "iso2": "ES",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "LIS",
+    "name": "Lisbon",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "iso2": "PT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "OPO",
+    "name": "Porto",
+    "city": "Porto",
+    "country": "Portugal",
+    "iso2": "PT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "ATH",
+    "name": "Athens",
+    "city": "Athens",
+    "country": "Greece",
+    "iso2": "GR",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "PRG",
+    "name": "Prague",
+    "city": "Prague",
+    "country": "Czechia",
+    "iso2": "CZ",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "SVQ",
+    "name": "Seville",
+    "city": "Seville",
+    "country": "Spain",
+    "iso2": "ES",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "VLC",
+    "name": "Valencia",
+    "city": "Valencia",
+    "country": "Spain",
+    "iso2": "ES",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "NAP",
+    "name": "Naples",
+    "city": "Naples",
+    "country": "Italy",
+    "iso2": "IT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "FLR",
+    "name": "Florence",
+    "city": "Florence",
+    "country": "Italy",
+    "iso2": "IT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "SPU",
+    "name": "Split",
+    "city": "Split",
+    "country": "Croatia",
+    "iso2": "HR",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "DBV",
+    "name": "Dubrovnik",
+    "city": "Dubrovnik",
+    "country": "Croatia",
+    "iso2": "HR",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "LJU",
+    "name": "Ljubljana",
+    "city": "Ljubljana",
+    "country": "Slovenia",
+    "iso2": "SI",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "TLL",
+    "name": "Tallinn",
+    "city": "Tallinn",
+    "country": "Estonia",
+    "iso2": "EE",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "RIX",
+    "name": "Riga",
+    "city": "Riga",
+    "country": "Latvia",
+    "iso2": "LV",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "BTS",
+    "name": "Bratislava",
+    "city": "Bratislava",
+    "country": "Slovakia",
+    "iso2": "SK",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "MLA",
+    "name": "Valletta",
+    "city": "Malta",
+    "country": "Malta",
+    "iso2": "MT",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "gem:granada",
+    "name": "Granada",
+    "city": "Granada",
+    "country": "Spain",
+    "iso2": "ES",
+    "tier": "mid",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SKG",
+    "name": "Thessaloniki",
+    "city": "Thessaloniki",
+    "country": "Greece",
+    "iso2": "GR",
+    "tier": "mid",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "LHR",
+    "name": "London",
+    "city": "London (Heathrow)",
+    "country": "United Kingdom",
+    "iso2": "GB",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "CDG",
+    "name": "Paris",
+    "city": "Paris (CDG)",
+    "country": "France",
+    "iso2": "FR",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "AMS",
+    "name": "Amsterdam",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "iso2": "NL",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "CPH",
+    "name": "Copenhagen",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "iso2": "DK",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "ARN",
+    "name": "Stockholm",
+    "city": "Stockholm (Arlanda)",
+    "country": "Sweden",
+    "iso2": "SE",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "OSL",
+    "name": "Oslo",
+    "city": "Oslo (Gardermoen)",
+    "country": "Norway",
+    "iso2": "NO",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "ZRH",
+    "name": "Zurich",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "iso2": "CH",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "GVA",
+    "name": "Geneva",
+    "city": "Geneva",
+    "country": "Switzerland",
+    "iso2": "CH",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "KEF",
+    "name": "Reykjavik",
+    "city": "Reykjavik (Keflavik)",
+    "country": "Iceland",
+    "iso2": "IS",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "DUB",
+    "name": "Dublin",
+    "city": "Dublin",
+    "country": "Ireland",
+    "iso2": "IE",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "VIE",
+    "name": "Vienna",
+    "city": "Vienna",
+    "country": "Austria",
+    "iso2": "AT",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "MUC",
+    "name": "Munich",
+    "city": "Munich",
+    "country": "Germany",
+    "iso2": "DE",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "BER",
+    "name": "Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "iso2": "DE",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "BRU",
+    "name": "Brussels",
+    "city": "Brussels",
+    "country": "Belgium",
+    "iso2": "BE",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "gem:bruges",
+    "name": "Bruges",
+    "city": "Bruges",
+    "country": "Belgium",
+    "iso2": "BE",
+    "tier": "high",
+    "class": "gem",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "EDI",
+    "name": "Edinburgh",
+    "city": "Edinburgh",
+    "country": "United Kingdom",
+    "iso2": "GB",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "HEL",
+    "name": "Helsinki",
+    "city": "Helsinki",
+    "country": "Finland",
+    "iso2": "FI",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "LYS",
+    "name": "Lyon",
+    "city": "Lyon",
+    "country": "France",
+    "iso2": "FR",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "measured"
+  },
+  {
+    "id": "BGO",
+    "name": "Bergen",
+    "city": "Bergen",
+    "country": "Norway",
+    "iso2": "NO",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "modelled"
+  },
+  {
+    "id": "SZG",
+    "name": "Salzburg",
+    "city": "Salzburg",
+    "country": "Austria",
+    "iso2": "AT",
+    "tier": "high",
+    "class": "hub",
+    "bed_q": "modelled"
+  }
+]

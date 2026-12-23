@@ -26,6 +26,8 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\
 const golden = JSON.parse(read('../../prompts/_golden/js.json'));
 // K1: the runtime prompts now say Viantra where the golden code said Carta.
 const k1 = (s) => s.replace(/\bCarta\b/g, 'Viantra');
+// ask v3 (A3, E1): one rule more after the citing rule, as tests/promptRegistry.test.mjs pins it.
+const askV3 = (s) => s.replace(/^After every sentence.*$/m, (l) => `${l}\nName a place only in a sentence that cites a note naming it, or the question.`);
 
 const FULL = {
   party: { adults: 2, kids: 1, babies: 0 },
@@ -124,7 +126,7 @@ test('Ask: the pack carries the checked style, the wire sends it and the server 
 });
 
 test('Ask: the system prompt gains the lines before its closing directive, and is unchanged without a style', () => {
-  for (const c of golden['ask.system']) assert.equal(systemPrompt(c.input.lang), k1(c.output));
+  for (const c of golden['ask.system']) assert.equal(systemPrompt(c.input.lang), askV3(k1(c.output)));
   const base = systemPrompt('en');
   const withStyle = systemPrompt('en', FULL);
   assert.ok(withStyle.endsWith('\n/no_think'), 'the directive stays last');
@@ -170,10 +172,10 @@ test("styleForAi's output passes the server check whole, for every template", ()
 });
 
 test('every Ask and plan-day call site sends the active style', () => {
-  for (const f of ['../src/browse/ask/AskTurn.jsx', '../src/browse/useAsk.js']) {
+  for (const f of ['../src/browse/ask/useAnswer.js']) {
     const src = read(f);
     assert.match(src, /useAiStyle\(\)/, f);
-    assert.match(src, /buildPack\(\{.*style: aiStyle/, f);
+    assert.match(src, /buildPack\(\{[\s\S]*?style: aiStyle/, f);
   }
   for (const f of ['../src/planner/DayPlannerTab.jsx', '../src/planner/days/useDayChatAi.js']) {
     const src = read(f);

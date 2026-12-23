@@ -59,11 +59,19 @@ import { priceDays, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { ASK_BM25_OPTIONS, bm25Doc } from '../../functions/_lib/askTerms.js';
 import { SPARSE_PER_SOURCE, loadSparse, sparseSearch } from '../../functions/_lib/askSparse.js';
 import { makeLinker, linkPlace } from '../../src/lib/linking/linker.js';
-import { scoreList, groundingChecks, summarise, gate, TOLERANCE } from './ask-eval-lib.mjs';
+import { scoreList, groundingChecks, groupRanks, summarise, gate, TOLERANCE } from './ask-eval-lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = resolve(here, '../..');
-const pub = (p) => join(app, 'public', p);
+// CARTA_PUBLIC points at another public/ (a worktree has none; E1 wave 2), read only.
+const pubDir = () => (process.env.CARTA_PUBLIC ? resolve(process.env.CARTA_PUBLIC) : join(app, 'public'));
+const pub = (p) => join(pubDir(), p);
+/** True when the shipped catalogue can be read: the any-question eval skips loudly without it. */
+export const catalogueAvailable = () => existsSync(pub('app_data.json')) && existsSync(pub('search/guided.json')) && existsSync(pub('search_index.json'));
+/** True when the shipped gazetteer (public/search/places/) can be read: the any-question eval places European towns with it (E7). */
+export const gazetteerAvailable = () => existsSync(pub('search/places/index.json'));
+/** A path inside the catalogue folder in use (public/ or CARTA_PUBLIC). */
+export const publicPath = pub;
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(n);
@@ -76,7 +84,7 @@ const SHOWN = 6;
 
 // ---- The catalogue, as the app loads it ------------------------------------
 
-function loadCatalogue() {
+export function loadCatalogue() {
   const data = J(pub('app_data.json'));
   const destinations = Array.isArray(data.destinations) ? Object.fromEntries(data.destinations.map((d) => [d.id, d])) : data.destinations;
   const costs = priceDays(destinations, DEFAULT_PRICE_REQUEST);
@@ -92,6 +100,24 @@ async function catalogs() {
   const out = {};
   for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) out[lang] = (await import(`../../src/i18n/${lang}.js`))[lang];
   return out;
+}
+
+/**
+ * What every offline run needs, once: the catalogue, the six string tables,
+ * one parser vocabulary per language and the optional place linker. The Ask
+ * eval and the any-question eval (adapters/any-question.mjs) both start here,
+ * so they read the same catalogue the same way.
+ */
+export async function offlineKit({ link = false } = {}) {
+  const cat = loadCatalogue();
+  // T1215 (T1153-d): the place linker over the same catalogue, the app's fallback with the flag on.
+  const linker = link ? makeLinker({ destinations: cat.rows, searchIndex: cat.index, lexicon: cat.lexicon }) : null;
+  const linkFn = linker ? (m) => linkPlace(linker, m, { whole: true }) : undefined;
+  const cats = await catalogs();
+  const tFor = (lang) => (k, v) => String(cats[lang][k] ?? cats.en[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? String(v[x]) : m));
+  const vocabs = {};
+  for (const lang of Object.keys(cats)) vocabs[lang] = buildAskVocab({ ...cat, t: tFor(lang), lang });
+  return { cat, cats, tFor, vocabs, linkFn };
 }
 
 // ---- The sparse index -------------------------------------------------------
@@ -166,6 +192,34 @@ const strings = (a) => {
   return out.filter((s) => s != null).map(String);
 };
 
+/**
+ * Why a labelled place missed the top ten (A3, S5): one cause per missed group, the first stage that
+ * explains it. A heuristic read of the pipeline, not a trace: parse (the question left words the parser
+ * could not place, or no usable intent), filter (the place fails the facets), pool (a retriever ran and
+ * did not bring it back), rank (it was there and ranked below ten). 'catalogue' = no id of the group is
+ * in the shipped catalogue, so no stage could have found it.
+ */
+export function diagnose(groups, { intent, facts, found, retriever, ctx, today, cardIds }) {
+  const ranks = groupRanks(cardIds, groups);
+  let pred = null;
+  if (intent.type === 'find' || intent.type === 'near') {
+    try { pred = predicateOf(intent, { ...ctx, today }, new Set(facts.relaxed)); } catch { pred = null; }
+  }
+  const parseBad = intentIsEmpty(intent) || (intent.unknown?.length || 0) > 0;
+  return groups.map((g, i) => {
+    const r = ranks[i];
+    if (r >= 0 && r < 10) return { hit: true, rank: r };
+    const dests = g.map((id) => ctx.byId.get(id)).filter(Boolean);
+    let cause;
+    if (!dests.length) cause = 'catalogue';
+    else if (parseBad) cause = 'parse';
+    else if (pred && !dests.some((d) => pred(d))) cause = 'filter';
+    else if (retriever && !(found?.retrieved && g.some((id) => found.retrieved.has(id)))) cause = 'pool';
+    else cause = 'rank';
+    return { hit: false, rank: r, cause };
+  });
+}
+
 async function runCase(c, retriever, env) {
   const { vocab, ctx, today, t, labels } = env;
   const raw = parseIntent(c.q, { vocab, lang: c.lang, now: today, link: env.link });
@@ -203,6 +257,7 @@ async function runCase(c, retriever, env) {
   const out = { abstained, checks: groundingChecks(c.facts, read), top: cardIds.slice(0, 5) };
   if (env.dump?.includes(c.id)) out.notes = pack.notes.map((n) => `[${n.n}] ${n.text}`);
   if (c.places) {
+    out.diag = diagnose(c.places, { intent, facts, found, retriever, ctx, today, cardIds });
     out.cards = scoreList(cardIds, c.places);
     if (found?.retrieved) out.list = scoreList([...found.retrieved.keys()], c.places);
     else if (retriever) out.list = scoreList([], c.places);
@@ -213,15 +268,8 @@ async function runCase(c, retriever, env) {
 // ---- The run ----------------------------------------------------------------
 
 export async function runEval({ only = null, seedDrop = false, dump = null, set = J(SET_PATH), askDir = null, link = false } = {}) {
-  const cat = loadCatalogue();
-  // T1215 (T1153-d): the place linker over the same catalogue, the app's fallback with the flag on.
-  const linker = link ? makeLinker({ destinations: cat.rows, searchIndex: cat.index, lexicon: cat.lexicon }) : null;
-  const linkFn = linker ? (m) => linkPlace(linker, m, { whole: true }) : undefined;
-  const cats = await catalogs();
+  const { cat, tFor, vocabs, linkFn } = await offlineKit({ link });
   const today = new Date(`${set.now}T12:00:00`);
-  const tFor = (lang) => (k, v) => String(cats[lang][k] ?? cats.en[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? String(v[x]) : m));
-  const vocabs = {};
-  for (const lang of Object.keys(cats)) vocabs[lang] = buildAskVocab({ ...cat, t: tFor(lang), lang });
   // The parser keeps its vocabulary; a seeded drop takes places out of the answers only.
   let rows = cat.rows;
   if (seedDrop) {

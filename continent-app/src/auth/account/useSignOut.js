@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { useAuth } from '../AuthContext.jsx';
+import { leaveForCleanAddress } from '../signOut.js';
 import { IS_ACCOUNT_MOCK } from './accountMock.js';
 
 /**
@@ -39,8 +40,8 @@ export function useSignOut({ onOut }) {
       await (ask === 'all' ? signOutEverywhere : signOut)({ clearDevice });
       setAsk(null);
       onOut();
-      // A reload drops the copies already held in memory by open screens.
-      if (clearDevice) window.location.reload();
+      // A fresh page drops the copies already held in memory by open screens.
+      if (clearDevice) leaveForCleanAddress();
     } catch {
       setError(t(ask === 'all' ? 'acp.outAllFailed' : 'acp.outFailed'));
     } finally {

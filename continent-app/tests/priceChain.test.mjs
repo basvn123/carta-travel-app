@@ -92,8 +92,6 @@ test('a stay-only trip sorts after every complete one, however low', () => {
   const stayOnly = { cost: { dayEur: 20, stayEur: 10, foodEur: 10, way: notKnownWay('plane') } };
   assert.ok(priceSortValue(full, TRIP) < priceSortValue(stayOnly, TRIP));
   assert.ok(priceFigure(stayOnly, TRIP).eur < priceFigure(full, TRIP).eur, 'the stay alone reads lower');
-  const map = read('src/browse/ExploreMap.jsx');
-  assert.match(map, /eur: f\.notKnown \? -1 : Math\.round\(f\.eur\)/, 'a stay-only figure never takes the best-value dot');
 });
 
 test('either price order puts a stay-only trip after complete ones and no figure last', () => {

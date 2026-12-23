@@ -118,13 +118,14 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-015 "A comfortable day out"
 - Decides: whether a walk is called a good day out.
-- Rule: 6 to 22 km, climb read uphill at most 800 m, and walking time at most 360 minutes (unknown time passes). The app's `isComfortableDay` uses the same two numbers.
+- Rule: 6 km up to but not including 20 km, climb read uphill under 800 m (800 is "not for"), walking time at most 360 minutes, grade at most `hard` (an unknown time or grade passes). Source: `pipeline/not_for.py` (D-5). The app's `isComfortableDay` mirrors the climb, time and grade; the distance band is the pipeline's `dayOut` reason.
 - Constant: `DAY_MIN_M, DAY_MAX_M` in `pipeline/trails/rate.py:128` = 6_000, 22_000
 - Constant: `COMFORT_MAX_CLIMB_M`, `COMFORT_MAX_MIN` in `pipeline/trails/rate.py:138` = 800, 360
-- Constant: `COMFORT_MAX_CLIMB_M`, `COMFORT_MAX_MIN` in `continent-app/src/lib/trailStory.js:206` = 800, 360
+- Constant: `COMFORT_MAX_CLIMB_M`, `COMFORT_MAX_MIN`, `COMFORT_MAX_GRADE` in `continent-app/src/lib/trailStory.js` = 800, 360, hard; `TRAIL_CLIMB_M`, `TRAIL_LONG_KM`, `TRAIL_ROAD_PCT` in `continent-app/src/lib/notFor.js` = 800, 20, 15
 - Test: `tests/test_trail_climb_consistency.py` :: "test_day_out_needs_a_comfortable_climb_and_time"
 - Test: `tests/test_trail_climb_consistency.py` :: "test_comfort_numbers_match_the_app"
 - Test: `continent-app/tests/trailStory.test.mjs` :: "a comfortable day out is never claimed over a big climb"
+- Test: `continent-app/tests/wave3aTrails.test.mjs` :: "REQ-data-5: the app's day-out numbers equal pipeline/not_for.py"
 
 ### TRAIL-016 Routes drawn downhill are read uphill
 - Decides: the climb a card prints and every grade, reason and suitability that judges effort.
@@ -144,9 +145,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-018 Terrain grade from the DEM
 - Decides: the grade of an untagged walk, marked estimated.
-- Rule: first row where the steepest sustained gradient or the ascent per km reaches it: alpine 40% / 250 m, very_hard 30% / 180 m, hard 22% / 120 m, moderate 14% / 70 m, else easy. A derived alpine needs a top of 1,500 m (else very_hard); a derived grade above moderate needs 200 m between lowest and highest point (else moderate). No grade when the elevation status is not ok.
+- Rule: first row where the steepest sustained gradient and the ascent per km both reach it (D24, wave 3; a row with no gradient reads on the ascent alone): alpine 40% / 250 m, very_hard 30% / 180 m, hard 22% / 120 m, moderate 14% / 70 m, else easy. A derived grade is never alpine (`grades.cap_derived`: very_hard at most; alpine needs a tag or a via ferrata); a derived grade above moderate needs 200 m between lowest and highest point (else moderate). No grade when the elevation status is not ok.
 - Constant: `DEM_LADDER` in `pipeline/trails/attributes.py:137`
-- Constant: `DERIVED_ALPINE_MIN_TOP_M` in `pipeline/trails/attributes.py:146` = 1500.0
+- Constant: `DERIVED_MAX` in `pipeline/grades.py` = very_hard
 - Constant: `DERIVED_HARD_MIN_RELIEF_M` in `pipeline/trails/attributes.py:153` = 200.0
 - Test: `tests/test_trail_difficulty_names.py` :: "test_relief_cap_only_touches_derived_terrain_on_low_ground"
 
@@ -177,9 +178,8 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-022 Grade step T1 to T6
 - Decides: the six-square grade card on the trail page.
-- Rule: the mapper's SAC tag as its T step (hiking 1 to difficult_alpine_hiking 6); otherwise Carta's grade as easy 1, moderate 2, hard 3, very_hard 4, alpine 5, marked estimated. A city day shows no step.
-- Constant: `GRADE_STEP` in `continent-app/src/browse/TrailPage.jsx:107`
-- Constant: `SAC_STEP` in `continent-app/src/browse/OutdoorParts.jsx:487`
+- Rule: the mapper's SAC tag as its T step (hiking 1 to difficult_alpine_hiking 6). Without that tag no step shows, only the grade's word: the grade weighs length and climb and says nothing about the ground (K1, 2026-12-22: a flat 40 km coast path read "T4, alpine"). A city day shows no step. A derived alpine from an older file reads very hard (`tripGrade` in `continent-app/src/lib/trailCards.js`).
+- Constant: `SAC_STEP` in `continent-app/src/browse/OutdoorParts.jsx`
 - Test: no test
 
 ### TRAIL-023 Elevation sampling and climb

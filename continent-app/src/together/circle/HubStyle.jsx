@@ -44,7 +44,7 @@ export function HubStyle({ c, me, plan, nameOf, onOpen, onNote }) {
       <section className="f3-hub-sec f5-style" aria-labelledby="f5-style-h">
         {head}
         <Pressable className="f5-style-none" haptic="tick" aria-haspopup="dialog" onClick={onOpen}>
-          <span className="f5-style-none-art" aria-hidden="true"><StyleCover kind="friends" /></span>
+          <span className="f5-style-none-art" aria-hidden="true"><StyleCover kind="friends" fit="thumb" /></span>
           <b>{isOwner ? t('f5h.pickStyle') : t('f4g.notYet', { name: owner ? nameOf(owner.userId) : '' })}</b>
           {isOwner && <HouseIcon.arrow size={20} className="f5-style-go" />}
         </Pressable>
@@ -76,7 +76,7 @@ export function HubStyle({ c, me, plan, nameOf, onOpen, onNote }) {
       {head}
       <div className="f5-style-card">
         <Pressable className="f5-style-art" haptic="tick" aria-haspopup="dialog" onClick={onOpen}>
-          <StyleCover style={plan.style} tone={plan.style.tone || 'mist'} mark={false} />
+          <StyleCover style={plan.style} tone={plan.style.tone || 'mist'} />
           <span className="f5-style-name">{styleName(t, plan.style)}</span>
           {owner && (
             <span className="f5-style-by">

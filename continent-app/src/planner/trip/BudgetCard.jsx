@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, Field, Money, Segmented } from '../../components/ui/index.js';
 import NotYet from '../../components/NotYet.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { budgetCheck } from '../flow/budget.js';
+import { budgetCheck, budgetHeads, daySpent } from '../flow/budget.js';
 import { moneyLeft } from '../../lib/recommend/budgetCompass.js';
 import { costTiles } from '../../lib/price/tiles.js';
 
@@ -45,10 +45,10 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
   const has = budget?.eur > 0;
   const check = has ? budgetCheck(priced, budget, { party, nights }) : null;
   const spent = has
-    ? (budget.kind === 'total' ? priced?.perPerson : ((priced?.parts?.beds || 0) + (priced?.parts?.days || 0)) / Math.max(1, party) / Math.max(1, nights))
+    ? (budget.kind === 'total' ? priced?.perPerson : daySpent(priced, party, nights))
     : null;
   const missing = has ? costTiles(priced).filter((x) => x.missing).map((x) => x.key) : [];
-  const left = has && check && !check.over ? moneyLeft(priced, budget, { party, nights, missing }) : null;
+  const left = has && check && !check.over ? moneyLeft(priced, budget, { party: budgetHeads(priced, party), nights, missing }) : null;
   const share = has && Number.isFinite(spent) ? Math.min(1, spent / budget.eur) : 0;
   // K1 step D, stage 5: inside the price card every figure is whole euros.
   const money = (v, p = compact ? 'whole' : 'cents') => formatMoney(v, { precision: p, locale: lang });

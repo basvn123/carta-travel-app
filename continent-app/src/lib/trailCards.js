@@ -196,8 +196,10 @@ export const GRADES = [
   { key: 'alpine', labelKey: 'trails.gradeAlpine' },
 ];
 
-export const tripGrade = (tr) => tr?.f?.g ?? null;
 export const gradeIsDerived = (tr) => (tr?.f?.gs ?? null) === 'derived';
+/** "Alpine" speaks of the ground, so it stands only where a mapper wrote it;
+ *  our own reading of length and climb tops out at very hard. */
+export const tripGrade = (tr) => (tr?.f?.g === 'alpine' && gradeIsDerived(tr) ? 'very_hard' : tr?.f?.g ?? null);
 
 /**
  * Waymarked and the walking season, as the key facts band reads them (T386).
@@ -289,12 +291,17 @@ export const SUITABILITY = [
   { key: 'dog', labelKey: 'trails.suitDog' },
   { key: 'stroller', labelKey: 'trails.suitStroller' },
   { key: 'wheelchair', labelKey: 'trails.suitWheelchair', taggedOnly: true },
-  { key: 'winter', labelKey: 'trails.suitWinter' },
+  // REQ-data-6 (D-16): "walkable all year" is what `winter` always meant.
+  { key: 'allYear', labelKey: 'trails.suitAllYear' },
 ];
 
 /** Every suitability code on a trip, tagged and derived together. */
 export function tripSuitability(tr) {
-  return [...(tr?.f?.su || []), ...(tr?.f?.sd || [])];
+  const codes = [...(tr?.f?.su || []), ...(tr?.f?.sd || [])];
+  // One release: the wire ships `allYear` beside `winter`; a country file
+  // from before that still carries only `winter`, same rows.
+  if (codes.includes('winter') && !codes.includes('allYear')) codes.push('allYear');
+  return codes;
 }
 
 /** True when this code is a derivation rather than something OSM was told. */

@@ -1,0 +1,103 @@
+/* The guide, bottom right (K1, Explore's final round, lane C): the button and
+   its one bubble. The chat's own styles load with the chat (99-explore-c-chat.css).
+   The hop, the blink, the lean and the bubble are the comp's (style2.css). */
+.xc-gb {
+  --xc-b: 100px;
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--xc-b) + var(--xc-lift, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-shell);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  transform-origin: 90% 100%;
+  transition: bottom var(--dur-xc-settle) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-3) var(--ease-tick), visibility 0s;
+}
+/* Beside the map's sheet; with the sheet away it stands where it always does. */
+.xc-gb.is-map { --xc-b: 388px; }
+.xc-gb.is-map.is-lifted { --xc-b: 100px; }
+/* Over a page, clear of the page's own foot. */
+.xc-gb.is-page { --xc-b: 108px; z-index: calc(var(--z-page) + 46); }
+/* Away: a full photo, the open chat, a dialog, the keyboard. */
+.xc-gb.is-off,
+html.kbd-open .xc-gb,
+body:has([aria-modal="true"]:not(.xc)) .xc-gb:not(.is-page) {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transition: bottom var(--dur-xc-settle) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-3) var(--ease-out), visibility 0s var(--dur-2);
+}
+
+.xc-gd {
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 68px;
+  height: 68px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--shadow-x-guide);
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--dur-3) var(--ease-tick);
+  -webkit-tap-highlight-color: transparent;
+}
+.xc-gd:active { transform: scale(0.9); }
+.xc-gd:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.xc-gd .xs-guide-fig { animation: xc-hop var(--dur-xc-hop) var(--ease-tick) backwards; animation-delay: 500ms; }
+.xc-gb.is-saying .xs-guide-fig { animation: xc-lean var(--dur-xc-lean) var(--ease-tick); }
+@keyframes xc-hop { from { transform: translate(-50%, 100%); } to { transform: translateX(-50%); } }
+@keyframes xc-lean { 0%, 100% { transform: translateX(-50%); } 40% { transform: translateX(-50%) translateY(-7%) rotate(-7deg); } }
+
+.xc-nu {
+  box-sizing: border-box;
+  max-width: 206px;
+  margin: 0 0 13px;
+  padding: 12px 16px 10px;
+  border: 0;
+  border-radius: var(--radius-xc-say);
+  background: var(--plan-cream);
+  color: var(--text-1);
+  box-shadow: var(--shadow-x-say);
+  font-family: inherit;
+  font-size: var(--text-xc-chip);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(16px) scale(0.7);
+  transform-origin: 100% 100%;
+  transition: opacity var(--dur-xc-fade), transform var(--dur-xc-say) var(--ease-tick), visibility 0s var(--dur-xc-fade);
+}
+.xc-gb.is-saying .xc-nu { opacity: 1; visibility: inherit; transform: none; pointer-events: auto; transition: opacity var(--dur-xc-fade), transform var(--dur-xc-say) var(--ease-tick), visibility 0s; }
+.xc-nu:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+
+/* A tablet keeps the dock and has a wider margin; a computer has neither foot nor dock. */
+@media (min-width: 700px) {
+  .xc-gb { right: 28px; }
+  .xc-nu { max-width: 240px; }
+}
+@media (min-width: 1024px) {
+  .xc-gb, .xc-gb.is-map, .xc-gb.is-map.is-lifted, .xc-gb.is-page { --xc-b: 32px; right: 36px; }
+  .xc-gd { width: 80px; height: 80px; }
+  .xc-gd .xs-guide { --s: 74px; }
+  .xc-nu { max-width: 260px; font-size: var(--text-xc-card); }
+}
+@media (hover: hover) {
+  .xc-gd:hover { transform: scale(1.04); }
+  .xc-gd:active { transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xc-gb, .xc-gb.is-off, .xc-gd, .xc-nu, .xc-gb.is-saying .xc-nu { transition: none; }
+  .xc-gd .xs-guide-fig, .xc-gb.is-saying .xs-guide-fig { animation: none; }
+}
+@media print { .xc-gb { display: none; } }

@@ -1,7 +1,8 @@
 // D20 (T1200): heat and fire months and the one best-months rule (src/lib/heatRisk.js).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { riskMonths, guardsHeat, bestMonthsFor } from "../src/lib/heatRisk.js";
+import { riskMonths, guardsHeat, bestMonthsFor, shownRisk, shownGuard } from "../src/lib/heatRisk.js";
+import { withFlags } from "../src/lib/flags.js";
 
 const SEVILLE = { best: [3, 4, 5, 10], heat: [7, 8], fire: [5, 6, 7, 8, 9] };
 
@@ -9,6 +10,17 @@ test("D20: risk months read the wire lists, empty when absent", () => {
   assert.deepEqual(riskMonths(SEVILLE).any, [5, 6, 7, 8, 9]);
   assert.deepEqual(riskMonths({}), { heat: [], fire: [], any: [] });
   assert.deepEqual(riskMonths({ heat: [0, 13, "x", 7] }).heat, [7]);
+});
+
+test("D20: with flag E5 old the place page shows no heat line and moves no best month", () => {
+  withFlags({ E5: "old" }, () => {
+    assert.deepEqual(shownRisk(SEVILLE).any, []);
+    assert.equal(shownGuard({ children: 2 }), false);
+  });
+  withFlags({ E5: "new" }, () => {
+    assert.deepEqual(shownRisk(SEVILLE).any, [5, 6, 7, 8, 9]);
+    assert.equal(shownGuard({ children: 2 }), true);
+  });
 });
 
 test("D20: families and heat avoiders are guarded", () => {

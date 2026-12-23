@@ -17,6 +17,8 @@ import { wayFor, notKnownWay, groundReturn } from '../travelWay.js';
 import { cheapestFlight } from '../price/flight.js';
 import { flightWindow } from '../price/request.js';
 import { destAnchor } from '../origins.js';
+import { isOn } from '../flags.js';
+import { planeRoute, planeWay } from '../price/planeWay.js';
 import { legDuration } from '../wayChoice.js';
 
 // Ground ways depend on the start, the party and the place only, never on
@@ -57,7 +59,7 @@ export function wayKey(request, mode, home, party) {
   const w = flightWindow(request);
   return JSON.stringify([
     w.kind, w.from || null, w.to || null, w.ym || null, request?.nights || null, request?.baggage || null,
-    mode, home ? [home.lat, home.lon] : null,
+    mode, home ? [home.lat, home.lon] : null, isOn('E4'),
     party ? [party.adults, party.children, party.babies] : null,
   ]);
 }
@@ -120,7 +122,10 @@ function wayMaker({ destinations, files, request, mode, home, party, now }) {
   const ground = groundFor(destinations, home, party);
   return (id, p) => {
     const d = destinations?.[id];
-    const anchor = destAnchor(d);
+    // E4c (B-14): the airport Places flies the place to (its own anchor, else the nearest served one), so a place with
+    // no anchor of its own has a plane way and the airport priced is the airport named.
+    const route = isOn('E4') && d ? planeRoute(d, destinations) : null;
+    const anchor = isOn('E4') ? route?.airport : destAnchor(d);
     let flight = null;
     if (flies && anchor && files?.length) {
       if (!byAnchor.has(anchor)) {
@@ -137,6 +142,10 @@ function wayMaker({ destinations, files, request, mode, home, party, now }) {
         } : null);
       }
       flight = byAnchor.get(anchor);
+      if (flight && route) {
+        const pw = planeWay(d, { route, party, fare: flight.perSeat, nights: request?.nights, start: flight.dates?.out || null });
+        flight = { ...flight, door: { hireShare: pw.hireShare, airport: pw.airport, transferMinutes: pw.transferMinutes } };
+      }
     }
     const g = ground && ground(d || p, id);
     const way = wayFor(d || p, mode, { home, party, flight, ground: g })

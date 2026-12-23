@@ -203,17 +203,17 @@ const CHAPTERS = {
       // Until the answer's places and their photos are drawn, not a fixed
       // 6 s: a slow answer filmed 4 s of still dots and grey photos.
       await page.waitForFunction(() => {
-        const imgs = [...document.querySelectorAll('.ac-body .ac-places img')];
+        const imgs = [...document.querySelectorAll('.xc-t:last-child .xc-c img')];
         return imgs.length > 0 && imgs.every((i) => i.complete && i.naturalWidth > 0);
       }, null, { timeout: 30000 });
       await page.waitForTimeout(1500);
       // The answer scrolls in the chat sheet, not the Explore list under it;
       // a short answer fits the sheet and is held while it reads instead.
       const long = await page.evaluate(() => {
-        const b = document.querySelector('.ac-body');
+        const b = document.querySelector('.xc-scr');
         return !!b && b.scrollHeight > b.clientHeight + 40;
       });
-      if (long) await glide(page, 900, 4200, '.ac-body'); else await page.waitForTimeout(3000);
+      if (long) await glide(page, 900, 4200, '.xc-scr'); else await page.waitForTimeout(3000);
       await page.waitForTimeout(900);
     },
   },

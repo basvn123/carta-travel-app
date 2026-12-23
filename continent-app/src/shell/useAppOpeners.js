@@ -99,7 +99,7 @@ export function useAppOpeners({
     // The caller keeps its page open for this one: the choice is made on it.
     if (landing === 'choose') { setPlanChoice({ seed, trip: openTrip }); return landing; }
     if (landing === 'trip') {
-      const shared = seedToSharedTrip(seed, { explore: exploreAnswers(ctx.exploreModel || null) });
+      const shared = seedToSharedTrip(seed, { explore: exploreAnswers(ctx.exploreModel || null), way: ctx.exploreModel?.way || null });
       if (!shared) return null;
       // A route is a trip of its own: one with stops already open stays in
       // the list (as a kept trip does) instead of being overwritten.

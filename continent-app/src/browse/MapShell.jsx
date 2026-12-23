@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { IconButton, Segmented } from '../components/ui/index.js';
 import { ExpandIcon, ShrinkIcon } from '../components/Icons.jsx';
 import { enableTerrain, disableTerrain, terrainAvailable } from '../lib/terrain3d.js';
+import { setAskScene } from './ask/askContext.js';
 
 /**
  * The frame every item-page map sits in (T430): the map, then one toolbar row
@@ -41,6 +42,13 @@ export function MapShell({ getMap, relief = false, beneath = [], className = '',
     if (on) window.requestAnimationFrame(() => closeRef.current?.focus());
     else window.requestAnimationFrame(() => openerRef.current?.focus());
   }, [getMap, onExpand, resizeSoon]);
+
+  // The guide steps aside while the map has the whole screen.
+  useEffect(() => {
+    if (!expanded) return undefined;
+    setAskScene({ photo: true });
+    return () => setAskScene({ photo: false });
+  }, [expanded]);
 
   // Escape closes the full-screen map before it reaches the page's own
   // Escape (which would close the page).

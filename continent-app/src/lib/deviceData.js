@@ -13,39 +13,16 @@
  * The list is the "your things" group of components/CookiesPage.jsx, which
  * documents every key. Settings (language, map state, folds, filters) and
  * one-off notes stay: they say nothing about the person. Add a key here when
- * you add one to "your things" there.
+ * you add one to "your things" there. The address mirror (continent.state.v1)
+ * goes whole: it mixes view filters with the home point and the shortlist,
+ * and a clean start is truer than a scrub that keeps unlisted keys.
  */
+import { deviceKeys } from './stateKeys.js';
 
-/** Exact keys, and prefixes ending in '.' that cover a family of keys. */
-export const DEVICE_THING_KEYS = [
-  'carta.savedLists.v1',
-  'carta.visitedCountries.v1',
-  'carta.trips.v1',
-  'carta.keptTrips.v1',
-  'carta.savedJourneys.v1',
-  'carta.deviceTrip.v1',
-  'carta.tripDraft.v1',
-  'carta.plannerDraft.v1',
-  'carta.dayplans.v1',
-  'carta.dayplan.',
-  'carta.dayprefs.',
-  'carta.tripextras.',
-  'carta.booked.',
-  'carta.places.v1',
-  'carta.discovered.v1',
-  'carta.ask.chats.v1',
-  'carta.mytrips.',
-  'carta.tripSkips.v1',
-  'carta.together.',
-  'carta.friends.lastSeen',
-  'carta.dayChat.v1:',
-  // T1104: which account this device last synced with, and what was in sync.
-  'carta.accountSync.v1',
-  // T1152: the traveller's yes and no on their taste chips.
-  'carta.taste.v1',
-  // K1: which passport group the traveller travels on (lib/passport.js).
-  'carta.passport.v1',
-];
+/** Exact keys, and prefixes ending in '.' or ':' that cover a family of keys.
+ * Read from the one state table (lib/stateKeys.js): every key whose scope is
+ * `person`. Add a key there, and to "your things" on the Cookies page. */
+export const DEVICE_THING_KEYS = deviceKeys();
 
 /** IndexedDB databases that hold the traveller's own files. */
 export const DEVICE_THING_DATABASES = ['carta-files'];

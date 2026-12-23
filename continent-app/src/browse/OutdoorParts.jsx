@@ -1,45 +1,26 @@
 import React from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { useFocusTrap } from '../hooks/useFocusTrap.js';
-import { usePageArrival } from '../hooks/usePageArrival.js';
 import { useBaseDay } from '../hooks/useBaseDay.js';
 import { useDayView } from '../hooks/useDayView.js';
-import { Button, PlaceHead, PlaceTag, Plate, WorldTile } from '../components/ui/index.js';
-import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
+import { Button, Plate, WorldTile } from '../components/ui/index.js';
+import { ScoreChip } from '../components/RatingBadge.jsx';
 import {
-  PlusIcon, CheckIcon, CloseIcon, ParkingIcon, BusIcon, TrainIcon, FerryIcon, MapPinIcon,
+  CheckIcon, CloseIcon, ParkingIcon, BusIcon, TrainIcon, FerryIcon, MapPinIcon,
 } from '../components/Icons.jsx';
 import { formatMoney } from '../lib/money.js';
 import { featureHref, linkOpener } from '../lib/featureHref.js';
 import { capFirst } from '../lib/detailSkeleton.js';
-import { PageBar } from './PageBar.jsx';
-import { PhotoGallery } from './PhotoGallery.jsx';
-import { KeyFacts } from './KeyFacts.jsx';
 import { SlopeProfile } from './RouteFigures.jsx';
-import { SourcesLine } from './ItemParts.jsx';
-import { JumpBar, PriceDock, PSection, scrollToSection, useWide } from './PageTemplate.jsx';
+import { PSection } from './PageTemplate.jsx';
 import '../styles/89-outdoor-page.css';
 
 /**
- * The outdoor pages on the place page's template (T919 to T922, the owner's
- * approved spec of 2026-10-30, "Outdoor pages: the place page's template,
- * with each kind's own facts").
+ * The parts of the outdoor pages (T919 to T922): what stands in the tabs of
+ * a trail, beach, lake, mountain and cycling page. The page itself is
+ * OutdoorPage.jsx, in the shared page frame. A section, a row or a cell
+ * without data is not drawn. Styles: src/styles/89-outdoor-page.css (class
+ * prefix .ox-).
  *
- * The trail, beach, lake, mountain and cycling pages draw through the shell
- * and the parts here, on the same classes as the destination page
- * (PageTemplate.jsx, 88-place-template.css), so every detail page is one
- * family: the photographs (the 1 + 4 mosaic, a swipe on a phone), the head,
- * four to six facts, a sticky jump bar over one long page, and a side card
- * from 1024 px that holds the page's one primary, "Add to a day plan". Below
- * 1024 px a bar at the foot holds the shortest figure line and "Add to day",
- * and the card's secondaries and its "Stay nearby" line sit in the page.
- *
- * A section, a row or a cell without data is not drawn and its jump link
- * goes with it. Styles: src/styles/89-outdoor-page.css (class prefix .ox-).
- *
- *   OutdoorPage   the shell: page bar, photographs, head, facts, jump bar,
- *                 sections (children), the score fold, sources, the card
- *                 and the foot bar
  *   StayLine      "Stay nearby": the town, its distance and its day price
  *   RouteBlock    the full-width map, then the height profile
  *   HeightProfile the scrubbable profile with a scale on the height axis
@@ -163,7 +144,7 @@ export function pointRow(lat, lon, t, href) {
   };
 }
 
-/* ── The side card and the foot bar ──────────────────────────────────── */
+/* ── The doors under the primary ─────────────────────────────────────── */
 
 /**
  * "Stay nearby": the town you would sleep in, how far it is and what a day
@@ -193,220 +174,10 @@ export function StayLine({ destId, city, km = null, onOpen }) {
   );
 }
 
-/** The card: its title, the key figures as rows, the one primary, the
- *  secondary row and the stay line. `compact` (below 1024 px, in the page)
- *  keeps only the secondaries and the stay line: the facts sit just above it
- *  and the foot bar holds the primary. */
-function OxCard({ card, compact = false, besideBoard = false }) {
-  const { t } = useI18n();
-  // House style (G1): each figure is said once on screen. Beside the board a
-  // row the page marks `board: true` (the board shows it) is not drawn again;
-  // a row only the card has (the sea in July, parking, entry) stays.
-  const rows = (card.rows || []).filter((r) => r && r.value != null && r.value !== ''
-    && !(besideBoard && r.board));
-  const secondary = (card.secondary || []).filter(Boolean);
-  if (compact && !secondary.length && !card.stay) return null;
-  return (
-    <div className={`pt-card ox-card${compact ? ' is-compact' : ''}`}>
-      {!compact && card.title && <h2 className="ox-card-title sr-only">{card.title}</h2>}
-      {!compact && rows.length > 0 && (
-        <dl className="ox-kv">
-          {rows.map((r) => (
-            <div key={r.key || r.label}>
-              <dt>{r.label}</dt>
-              <dd>{r.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {!compact && card.onAdd && (
-        <Button variant="primary" className="ox-add" iconStart={<PlusIcon size={20} />} onClick={card.onAdd}>
-          {t('feat.addToDay')}
-        </Button>
-      )}
-      {secondary.length > 0 && <div className="ox-card-row">{secondary}</div>}
-      {card.stay}
-    </div>
-  );
-}
-
 /** A link styled as a small secondary button (Directions, a booking page). */
 export function OxLinkButton({ href, icon = null, children, external = true }) {
   if (!href) return null;
   return <Button href={href} external={external} size="sm" className="ox-linkbtn" iconStart={icon}>{children}</Button>;
-}
-
-/* ── The shell ──────────────────────────────────────────────────────── */
-
-/**
- * props
- *   name, className, backLabel, onClose, onEscape, fav, onFav, onShare,
- *   copied, resetKey, toast, following (the trail's live follow: the map
- *   takes the page and the foot bar steps aside)
- *   photos, photoFallback   the gallery (PhotoGallery's mosaic)
- *   head      { title, sub, iso2, where, rating, gem, rank, badges[], lead }
- *   factsLead a node above the facts (the trail's forecast warning)
- *   facts     KeyFacts cells, four to six
- *   jumps     [{ key, id, label }] in page order
- *   card      { title, rows[{label, value}], onAdd, secondary[], stay }
- *   dock      { fig, note, sub, onSub } for the foot bar
- *   whyRates  the score's explanation, one fold near the sources
- *   sources, sourcesExtra   the foot line and its doors
- *   children  the sections (PSection)
- */
-export function OutdoorPage({
-  name, className = '', backLabel, onClose, onEscape = null, fav = false, onFav = null,
-  onShare = null, shareLabel = '', copied = false, resetKey, toast = null, following = false,
-  photos = [], photoFallback = null,
-  head, factsLead = null, facts = [], jumps = [], card = null, dock = null,
-  onPdf = null, pdfBusy = false, pdfModel = null,
-  whyRates = null, sources = [], sourcesExtra = null, children,
-}) {
-  const { t } = useI18n();
-  const pageRef = React.useRef(null);
-  const backRef = React.useRef(null);
-  const scrollRef = React.useRef(null);
-  const headRef = React.useRef(null);
-  const whyRef = React.useRef(null);
-  const [titleGone, setTitleGone] = React.useState(false);
-  const boardRef = React.useRef(null);
-  const [boardInView, setBoardInView] = React.useState(true);
-  const wide = useWide();
-
-  const arrivalRef = usePageArrival(pageRef, resetKey);
-  useFocusTrap(pageRef, onEscape || onClose, { initialFocusRef: arrivalRef });
-
-  React.useEffect(() => { scrollRef.current?.scrollTo?.(0, 0); }, [resetKey]);
-
-  // The bar takes the name only once the heading has scrolled away.
-  React.useEffect(() => {
-    const el = headRef.current;
-    const root = scrollRef.current;
-    if (!el || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([entry]) => setTitleGone(!entry.isIntersecting), { root, threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [resetKey]);
-
-  // The foot bar's figures wait until the board has scrolled away, so the
-  // first view says them once (the place page's is-post-in-view rule).
-  React.useEffect(() => {
-    const el = boardRef.current;
-    const root = scrollRef.current;
-    if (!el || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([entry]) => setBoardInView(entry.isIntersecting), { root, threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [resetKey, wide]);
-
-  const openWhy = (e) => {
-    e.preventDefault();
-    if (whyRef.current) whyRef.current.open = true;
-    scrollToSection(scrollRef.current, 'ox-why');
-  };
-
-  const firstJump = jumps.find((j) => j?.id);
-  const onDockSub = dock?.onSub || (firstJump ? () => scrollToSection(scrollRef.current, firstJump.id) : null);
-  const factsCls = `pt-facts ox-facts${(facts || []).length === 6 ? ' is-six' : ''}`;
-
-  return (
-    <div
-      ref={pageRef}
-      className={`tpage pt-page oxp ${following ? 'following' : ''} ${className}`.trim()}
-      role="dialog"
-      aria-modal="true"
-      aria-label={name}
-    >
-      <PageBar
-        t={t}
-        backLabel={backLabel}
-        onBack={onClose}
-        backRef={backRef}
-        name={name}
-        nameOn={titleGone || following}
-        fav={fav}
-        onFav={onFav}
-        onShare={onShare}
-        shareLabel={shareLabel || t('trails.shareLink')}
-        copied={copied}
-        copiedLabel={t('dest.linkCopied')}
-        onPdf={onPdf && pdfModel ? () => onPdf(pdfModel()) : null}
-        pdfBusy={pdfBusy}
-      />
-
-      <div className="tpage-scroll pt-scroll" ref={scrollRef}>
-        <div className="pt-wrap">
-          <PhotoGallery layout="mosaic" photos={photos} label={name} claimKey={resetKey}
-            fallback={photoFallback || { city: name, iso2: head?.iso2 || null }} />
-
-          <div className="pt-body">
-            <div className="pt-main">
-              {/* T1039 (owner: the place page's head): where and the rating on
-                  one line with no dot, the standing as tags on one row. */}
-              <PlaceHead title={head.title} sub={head.sub} where={head.where} iso2={head.iso2} headRef={headRef}
-                score={head.rating && (whyRates && !head.rating.unscored ? (
-                  <a className="pt-score" href="#ox-why" onClick={openWhy}>
-                    <ScoreChip rating={head.rating} size="lg" band asText />
-                  </a>
-                ) : (
-                  <span className="pt-score"><ScoreChip rating={head.rating} size="lg" band /></span>
-                ))}
-                tags={[
-                  head.gem && <li key="gem"><HiddenGemTag /></li>,
-                  head.rank && <PlaceTag key="rank">{head.rank}</PlaceTag>,
-                  ...(head.badges || []).filter(Boolean).map((b) => <PlaceTag key={b}>{b}</PlaceTag>),
-                ]} />
-
-              {/* House style (G1): the board of measured figures right under
-                  the head, the first thing read after the name; then the jump
-                  bar, then the hook. */}
-              {factsLead}
-              <div className="ox-board" ref={boardRef}>
-                <KeyFacts cells={facts} className={factsCls} />
-              </div>
-
-              {/* T1039: the tabs under the head, as on the place page. */}
-              <JumpBar items={jumps} scrollRef={scrollRef} ready={`${resetKey}:${React.Children.count(children)}`}
-                label={t('detail.railAria')} />
-
-              {head.lead && <div className="pt-lead"><p className="pt-lead-first">{head.lead}</p></div>}
-
-              {!wide && card && <OxCard card={card} compact />}
-
-              {children}
-
-              {whyRates && (
-                <details className="pt-fold ox-why" id="ox-why" ref={whyRef}>
-                  <summary>{t('ox.whyRates')}</summary>
-                  <div className="ox-why-body">{whyRates}</div>
-                </details>
-              )}
-
-              <SourcesLine items={Array.isArray(sources) ? sources : []}>{sourcesExtra}</SourcesLine>
-            </div>
-            {wide && card && (
-              <aside className="pt-side" aria-label={card.title || name}>
-                <OxCard card={card} besideBoard={(facts || []).length > 0} />
-              </aside>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {!wide && !following && dock && (
-        <PriceDock className={`ox-dock${boardInView ? ' is-post-in-view' : ''}`} price={dock.fig} unit={dock.note}
-          inputs={onDockSub ? dock.sub : null} onInputs={onDockSub}
-          note={!onDockSub && dock.sub ? <span className="ox-dock-sub">{dock.sub}</span> : null}
-          primary={card?.onAdd && (
-            <Button variant="primary" className="pt-dock-cta" iconStart={<PlusIcon size={18} />} onClick={card.onAdd}>
-              {t('ox.addDay')}
-            </Button>
-          )} />
-      )}
-
-      {toast && <p className="tpage-toast" role="status">{toast}</p>}
-    </div>
-  );
 }
 
 export { PSection };
@@ -481,9 +252,9 @@ export const SAC_STEP = {
   alpine_hiking: 4, demanding_alpine_hiking: 5, difficult_alpine_hiking: 6,
 };
 
-/** The grade as six steps, T1 to T6, the reached ones filled, with its
- *  plain words and what the scale assumes. `est` says it was estimated. */
-export function GradeCard({ level, est = false }) {
+/** The mapper's SAC grade as six steps, T1 to T6, the reached ones filled,
+ *  with its plain words and what the scale assumes. */
+export function GradeCard({ level }) {
   const { t } = useI18n();
   if (!(level >= 1 && level <= 6)) return null;
   return (
@@ -499,7 +270,6 @@ export function GradeCard({ level, est = false }) {
           {t(`ox.grade.t${level}d`)}
           {' '}
           {t('ox.gradeAssumes')}
-          {est ? ` ${t('ox.gradeEst')}` : ''}
         </span>
       </span>
     </div>

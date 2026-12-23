@@ -22,8 +22,10 @@
  *   accessCost(airport, party)            the way to it and back for a trip
  */
 import { haversineKm } from './runtime_pricing.js';
-import { ticketShare } from './party.js';
+import { ticketShare, carsOf } from './party.js';
 import { rule } from './price/config.js';
+import { isOn } from './flags.js';
+import { carTrip } from './price/car.js';
 
 const ACCESS = rule('origins.airport_access');
 const PUBLIC = rule('ground.transfer_public');
@@ -100,7 +102,11 @@ export function homeAirports(meta, pt, codes) {
     if (!o) continue;
     if (isPoint(pt) && o.lat != null && o.lon != null) {
       const km = haversineKm(pt.lat, pt.lon ?? pt.lng, o.lat, o.lon);
-      out.push({ iata, city: o.city || o.name || iata, km: Math.round(km), ...driveOf(km) });
+      // E4b: the two ends, so the drive to the airport is priced by the countries it crosses (price/car.js carTrip).
+      out.push({
+        iata, city: o.city || o.name || iata, km: Math.round(km), ...driveOf(km),
+        ...(isOn('E4') ? { from: { lat: pt.lat, lon: pt.lon ?? pt.lng }, to: { lat: o.lat, lon: o.lon } } : {}),
+      });
     } else {
       out.push({ iata, city: o.city || o.name || iata, km: null, roadKm: null, minutes: null });
     }
@@ -120,12 +126,15 @@ export function accessCost(airport, { adults = 1, children = 0, babies = 0, nigh
   if (!airport || !Number.isFinite(airport.roadKm)) return null;
   const road = airport.roadKm;
   const seats = Math.max(1, adults + children);
-  const cars = Math.ceil((seats + babies) / Math.max(1, car.car_capacity || 4));
+  const cars = carsOf(seats + babies, car.car_capacity);
   const perKm = (car.consumption_l_per_100km / 100) * car.fuel_price_eur_per_l + (car.toll_eur_per_100km || 0) / 100;
   const days = Math.max(1, Math.round(nights || 0) + 1);
   const parking = r2(ACCESS.parking_eur_per_day * days * cars);
   // Driven there and parked, then driven home from it: the road twice.
-  const byCar = r2(perKm * road * 2 * cars + parking);
+  // E4b: the one car trip (fuel of the countries it runs in, their tolls); the flat allowance stays for a row with no ends.
+  const trip = isOn('E4') && airport.from && airport.to
+    ? carTrip(airport.from, airport.to, { seats: seats + babies }, car, { roundTrip: true, roadKm: road, sea: null }) : null;
+  const byCar = r2((trip ? trip.eur : perKm * road * 2 * cars) + parking);
   // A ticket a seat each way, on the straight line's own detour.
   const straight = road / ACCESS.road_factor;
   const fare = Math.min(PUBLIC.cap_eur, Math.max(PUBLIC.floor_eur, PUBLIC.per_km_eur * straight * PUBLIC.detour));

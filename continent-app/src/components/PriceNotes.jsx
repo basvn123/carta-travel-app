@@ -44,6 +44,8 @@ export function PriceNotes({ row = null, notes = null, className = '', icon = fa
     <p className={`pnotes${icon ? ' has-icon' : ''}${className ? ` ${className}` : ''}`} data-testid="price-notes">
       {icon && <InfoIcon size={14} className="pnotes-ic" />}
       {n.thinBed && <span className="pnotes-item" data-note="bed">{t('price.noteBed')}</span>}
+      {n.modelledBed && <span className="pnotes-item" data-note="bed-modelled">{t('price.noteBedModelled')}</span>}
+      {n.fallback && <span className="pnotes-item" data-note="bed-fallback">{t('price.noteBedFallback', { asked: t(`tf.opt.stay.${n.fallback.asked}`), tier: t(`tf.opt.stay.${n.fallback.tier}`) })}</span>}
       {n.unmeasured.map((key) => (
         <span className="pnotes-item" data-note={key} key={key}>
           {t('price.noteMissing', { part: t(`price.item.${key}`) })}

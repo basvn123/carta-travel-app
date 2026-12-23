@@ -33,6 +33,7 @@ const LINE_KEY = {
   car: 'plan.lineCar',
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
+  bedsMissing: 'plan.lineBedsMissing',
   days: 'plan.lineDays',
   // K1 round 4: the travel style's own extras.
   souvenirs: 'price.item.souvenirs',
@@ -102,7 +103,7 @@ export async function downloadPlanPdf({
       : l.kind === 'yours' ? `${money(l.eur)} (${t('plan.yours')})`
         : l.kind === 'flight' ? money(l.eur)
           : est(l.eur);
-    kit.moneyRow(t(LINE_KEY[l.key]), value);
+    kit.moneyRow(t(LINE_KEY[l.key], { city: (l.cities || []).join(', ') }), value);
   }
   kit.moneyRow(t('receipt.total', { people }), est(priced.grandTotal), { bold: true });
   if (priced.groupSize > 1) kit.moneyRow(t('plan.perPerson'), est(priced.perPerson), { bold: true });

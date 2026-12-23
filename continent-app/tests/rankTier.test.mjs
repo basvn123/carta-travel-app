@@ -137,6 +137,10 @@ test("a store without a rank tier says so, so the caller loads everything", asyn
 
 const REAL = ["app_data.json", "boot.json", RANK_PATH.slice(1)].every((f) => existsSync(join(pub, f)));
 
+// E-15: the lite tier leaves the provenance stamps (_src, _asof) out on purpose; the
+// comparisons below are about the values a price or a card reads, not about who stamped them.
+const noProv = (x) => JSON.parse(JSON.stringify(x ?? null, (k, v) => (k === "_src" || k === "_asof" ? undefined : v)));
+
 function realCatalogues() {
   const want = JSON.parse(readFileSync(join(pub, "app_data.json"), "utf8"));
   const boot = JSON.parse(readFileSync(join(pub, "boot.json"), "utf8"));

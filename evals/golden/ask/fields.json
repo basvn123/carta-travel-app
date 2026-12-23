@@ -1,0 +1,10 @@
+{
+  "label": "expect.kind",
+  "fields": {
+    "expect.kind": {
+      "kind": "category",
+      "values": ["figure", "places", "note", "door", "decline", "decline-nearest", "refuse"]
+    }
+  },
+  "blind_hide": ["type"]
+}

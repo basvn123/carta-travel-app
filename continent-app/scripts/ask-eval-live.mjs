@@ -4,20 +4,24 @@
 // question). Run against a local `wrangler pages dev` (see the T563 report)
 // or a preview deploy:
 //
-//   node scripts/ask-eval-live.mjs --endpoint http://localhost:8799 [--limit 40] [--out file.json]
+//   node scripts/ask-eval-live.mjs --endpoint http://localhost:8799 [--limit 40] [--set a.json,b.json] [--out file.json]
+//
+// --set names question files ({ now, cases: [{ q, lang }] }); without it the
+// golden 141 run. A question that is in two files is asked once.
 //
 // It builds each pack exactly as the app does (Intent, hybrid retrieval with
 // this tree's own index, facts, the facts answer, the pack), so what the
 // model sees is what a traveller's question would send. Prints the share of
 // sentences the check keeps and why the rest fail, withdrawn answers, and
 // time to the first piece and to the end; writes every answer to --out for
-// a reading review.
+// a reading review, with the pack it was given, so scripts/eval/planted/keep.mjs
+// --answers can replay it through the old and the new verifier (AI-12).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { buildAskVocab, parseIntent } from "../src/lib/ask/intent.js";
 import { answerFacts } from "../src/lib/ask/rank.js";
 import { composeAnswer } from "../src/lib/ask/compose.js";
 import { buildPack, wirePack } from "../src/lib/ask/context.js";
-import { verifyAnswer, cleanModelText } from "../src/lib/ask/verify.js";
+import { verifyAnswer, cleanModelText, ASK_CITED_NOTES_LIVE } from "../src/lib/ask/verify.js";
 import { makeRetriever } from "../src/lib/ask/retrieve.js";
 import { makeLabels } from "../src/lib/guidedSearch.js";
 import { priceDays, DEFAULT_PRICE_REQUEST } from "../src/lib/price/index.js";
@@ -29,6 +33,7 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i
 const ENDPOINT = arg("--endpoint", "http://localhost:8799");
 const LIMIT = Number(arg("--limit", "0")) || Infinity;
 const OUT = arg("--out", null);
+const SETS = arg("--set", "").split(",").filter(Boolean);
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
 const J = (p) => JSON.parse(readFileSync(pub(p), "utf8"));
 
@@ -80,19 +85,28 @@ async function write(pack, i) {
   return { status: 200, text, first, ms: Date.now() - t0, meta };
 }
 
-const golden = JSON.parse(readFileSync(new URL("../tests/fixtures/ask-golden.json", import.meta.url), "utf8"));
-const now = new Date(`${golden.now}T12:00:00`);
+const cases = [];
+const asked = new Set();
+for (const file of SETS.length ? SETS : [new URL("../tests/fixtures/ask-golden.json", import.meta.url)]) {
+  const set = JSON.parse(readFileSync(file, "utf8"));
+  for (const c of set.cases) {
+    const key = `${c.lang}|${c.q}`;
+    if (asked.has(key)) continue;
+    asked.add(key);
+    cases.push({ q: c.q, lang: c.lang, now: new Date(`${set.now}T12:00:00`) });
+  }
+}
 const vocabs = new Map();
 const results = [];
 const tally = { questions: 0, answered: 0, sentences: 0, kept: 0, withdrawn: 0, failedBy: {}, errors: 0, firstMs: [], ms: [] };
-for (const [i, c] of golden.cases.entries()) {
+for (const [i, c] of cases.entries()) {
   if (i >= LIMIT) break;
   const t = tFor(c.lang);
   if (!vocabs.has(c.lang)) vocabs.set(c.lang, buildAskVocab({ rows, guided, index, lexicon, countries, t, lang: c.lang }));
   const labels = { ...makeLabels({ t, lang: c.lang, guided, countries }), place: (id) => byId.get(id)?.city || id };
-  const intent = parseIntent(c.q, { vocab: vocabs.get(c.lang), lang: c.lang, now });
+  const intent = parseIntent(c.q, { vocab: vocabs.get(c.lang), lang: c.lang, now: c.now });
   const found = await retrieve(intent, c.q);
-  const facts = answerFacts(intent, { rows, byId, guided, today: now, retrieved: found?.retrieved || null });
+  const facts = answerFacts(intent, { rows, byId, guided, today: c.now, retrieved: found?.retrieved || null });
   const answer = composeAnswer(facts, intent, { t, lang: c.lang, labels });
   if (!facts.picks.length) continue;
   const pack = buildPack({ question: c.q, lang: c.lang, facts, answer, passages: found?.passages || [],
@@ -100,12 +114,13 @@ for (const [i, c] of golden.cases.entries()) {
   tally.questions += 1;
   const out = await write(pack, i);
   if (out.status !== 200) { tally.errors += 1; results.push({ q: c.q, lang: c.lang, ...out }); console.log(`${i} ${c.lang} ${out.status} ${out.error}`); continue; }
-  const v = verifyAnswer(out.text, pack, knownPlaces);
+  // What a traveller would see today; keep.mjs compares both rule sets on the saved answers.
+  const v = verifyAnswer(out.text, pack, knownPlaces, { citedNotes: ASK_CITED_NOTES_LIVE });
   tally.answered += 1; tally.sentences += v.total; tally.kept += v.kept.length;
   if (v.withdrawn) tally.withdrawn += 1;
   for (const f of v.failed) { const k = f.why[0].split(":")[0]; tally.failedBy[k] = (tally.failedBy[k] || 0) + 1; }
   tally.firstMs.push(out.first); tally.ms.push(out.ms);
-  results.push({ q: c.q, lang: c.lang, type: intent.type, notes: pack.notes.map((n) => n.text), raw: cleanModelText(out.text).trim(),
+  results.push({ q: c.q, lang: c.lang, type: intent.type, notes: pack.notes.map((n) => n.text), pack, raw: cleanModelText(out.text).trim(),
     kept: v.kept.map((s) => ({ text: s.text, cites: s.cites })), failed: v.failed.map((s) => ({ text: s.text, why: s.why })), withdrawn: v.withdrawn, ms: out.ms, first: out.first, cached: out.meta?.cached });
   console.log(`${i} ${c.lang} ${intent.type}: ${v.kept.length}/${v.total} kept${v.withdrawn ? " WITHDRAWN" : ""} ${out.ms} ms`);
 }
@@ -119,4 +134,4 @@ const summary = {
   firstPieceMs: { median: med(tally.firstMs), p95: p95(tally.firstMs) }, totalMs: { median: med(tally.ms), p95: p95(tally.ms) },
 };
 console.log(JSON.stringify(summary, null, 1));
-if (OUT) writeFileSync(OUT, JSON.stringify({ summary, results }, null, 1));
+if (OUT) writeFileSync(OUT, JSON.stringify({ summary, knownPlaces, results }, null, 1));

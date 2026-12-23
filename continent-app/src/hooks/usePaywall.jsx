@@ -26,15 +26,19 @@
 import React, {
   createContext, useContext, useState, useCallback, useMemo, useRef, useEffect, Suspense, lazy,
 } from 'react';
-import { useEntitlement } from './useEntitlement.js';
+import { useEntitlement, passReturn } from './useEntitlement.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { authConfigured } from '../lib/supabaseClient.js';
 // The panel and its stylesheet load when it first opens (T460), not with the app.
+import { takeBlocked } from '../lib/passMoments.js';
+const PassBack = lazy(() => import('../components/PassBack.jsx').then((m) => ({ default: m.PassBack })));
 const PassModal = lazy(() => import('../components/PassModal.jsx').then((m) => ({ default: m.PassModal })));
 import {
   trackPaywall, trackPaywallOnExit, isLeavingForCheckout,
 } from '../lib/paywallEvents.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
+import { isOn } from '../lib/flags.js';
+import { decide, isPaidTier, QUOTA_REASONS } from '../lib/paywallDecision.js';
 import { PASSES_ON } from '../lib/pricing.js';
 // T1171: keeps a ?pm=on preview of the Pass moment before the app rewrites the address.
 import '../pass/passMoment.js';
@@ -48,7 +52,7 @@ import '../pass/passMoment.js';
  * heading there and to all six locales.
  */
 // Gates asked only when a metered allowance is spent or nearly spent.
-const QUOTA_REASONS = new Set(['plans', 'ground', 'plansLow']);
+// (QUOTA_REASONS lives in lib/paywallDecision.js, the one definition.)
 
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export const GATES = {
@@ -120,6 +124,11 @@ const PaywallContext = createContext(null);
 // build that never sets it. The server enforces the metered surfaces
 // regardless of what this returns, which is why a client-side seam is safe
 // here at all.
+// E10: the last tier a read of ai_status really returned, kept on this device so a
+// read that fails later still knows the traveller has paid (owner default 13).
+const LAST_TIER_KEY = 'carta.lastTier.v1';
+const readLastTier = () => { try { return localStorage.getItem(LAST_TIER_KEY) || null; } catch { return null; } };
+
 const PAY_MOCK = E2E_SEAMS && typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).has('paymock');
 
@@ -194,13 +203,43 @@ export function PaywallProvider({ children, onSignIn, onOpenPricing }) {
    * traveller export one PDF, and the metered surfaces are enforced on the
    * server regardless of what this says.
    */
+  const snapshot = useMemo(() => ({
+    signedIn, loading: entitlement.loading, known: entitlement.known, tier: entitlement.tier,
+  }), [signedIn, entitlement.loading, entitlement.known, entitlement.tier]);
+  const E10 = isOn('E10');
+  // W1-L1 (J-5, EN-10, behind E10): back from Stripe with the pass landed, say
+  // so once and name what was blocked. Not a gate, so nothing else opens or
+  // counts; a return that never lands a paid tier shows nothing.
+  const [back, setBack] = useState(null);
+  const welcomed = useRef(false);
+  // The actions a surface can run again, by gate reason (useResume): a gate that
+  // blocked a press is offered back once the pass has landed.
+  const resumers = useRef(new Map());
+  const registerResume = useCallback((why, fn) => {
+    resumers.current.set(why, fn);
+    return () => { if (resumers.current.get(why) === fn) resumers.current.delete(why); };
+  }, []);
+  useEffect(() => {
+    if (!E10 || welcomed.current || passReturn() !== 'ok') return;
+    if (!signedIn || !entitlement.known || !isPaidTier(entitlement.tier)) return;
+    welcomed.current = true;
+    setBack({ reason: takeBlocked(window.sessionStorage) });
+  }, [E10, signedIn, entitlement.known, entitlement.tier]);
+  const again = back && resumers.current.get(back.reason);
+  useEffect(() => {
+    if (!signedIn) { try { localStorage.removeItem(LAST_TIER_KEY); } catch { /* private mode */ } return; }
+    if (!E10 || !entitlement.known) return;
+    try { localStorage.setItem(LAST_TIER_KEY, entitlement.tier || 'free'); } catch { /* private mode */ }
+  }, [E10, signedIn, entitlement.known, entitlement.tier]);
   const paid = useMemo(() => {
     if (PAY_MOCK || !PASSES_ON) return true;
+    // E10 (J-7): paid means a KNOWN paid tier; the sign-in migration decides only on that.
+    if (E10) return signedIn && entitlement.known && isPaidTier(entitlement.tier);
     if (!signedIn) return false;
     if (entitlement.loading) return true;
     if (!entitlement.known) return true;
     return entitlement.tier !== 'free';
-  }, [signedIn, entitlement.loading, entitlement.known, entitlement.tier]);
+  }, [signedIn, entitlement.loading, entitlement.known, entitlement.tier, E10]);
 
   const close = useCallback(() => {
     setReason('');
@@ -223,12 +262,19 @@ export function PaywallProvider({ children, onSignIn, onOpenPricing }) {
     // asked when an allowance has run out or is about to (T460): those used
     // to return true for anyone who paid, so "See passes" did nothing for the
     // one person most likely to buy again.
-    if (paid && !(QUOTA_REASONS.has(why) && entitlement.known)) return true;
+    if (E10 && !PAY_MOCK) {
+      // E10: one decision (lib/paywallDecision.js). 'wait' holds the action while the
+      // entitlement is read: it asks again and shows the pass sheet meanwhile, which reads the
+      // entitlement live, so a press is never silent (a button that does nothing reads as a bug).
+      const d = decide(why, snapshot, readLastTier());
+      if (d === 'pass') return true;
+      if (d === 'wait') entitlement.refresh();
+    } else if (paid && !(QUOTA_REASONS.has(why) && entitlement.known)) return true;
     const gate = GATES[why] || GATES.browse;
     openedHard.current = gate.kind === 'hard';
     setReason(why);
     return false;
-  }, [paid, entitlement.known]);
+  }, [paid, entitlement, snapshot, E10]);
 
   /**
    * Offer a pass without blocking anything. Returns true if the prompt was
@@ -294,13 +340,14 @@ export function PaywallProvider({ children, onSignIn, onOpenPricing }) {
   const openPricingPage = hasPricing ? goPricing : null;
   const value = useMemo(() => ({
     paid, signedIn, entitlement, reason,
-    require, nudge, openPrices, close, signIn, openPricingPage,
+    require, nudge, openPrices, close, signIn, openPricingPage, registerResume,
     tier: entitlement.tier, passesOn: PASSES_ON,
-  }), [paid, signedIn, entitlement, reason, require, nudge, openPrices, close, signIn, openPricingPage]);
+  }), [paid, signedIn, entitlement, reason, require, nudge, openPrices, close, signIn, openPricingPage, registerResume]);
 
   return (
     <PaywallContext.Provider value={value}>
       {children}
+      {back && <Suspense fallback={null}><PassBack reason={back.reason} onClose={() => setBack(null)} onAgain={again ? () => { setBack(null); again(); } : null} /></Suspense>}
       {reason && (
         <div onClick={(e) => e.stopPropagation()}>
           <Suspense fallback={null}>
@@ -331,6 +378,19 @@ export function PaywallProvider({ children, onSignIn, onOpenPricing }) {
 export function usePaywall() {
   const ctx = useContext(PaywallContext);
   return ctx || FALLBACK;
+}
+
+/**
+ * Offer `fn` again when a pass lands for a press the gate `reason` blocked
+ * (W1-L1): the way back from Stripe shows "Do it now" and runs it. Register
+ * the same function the press runs; it is read at the moment of the click.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- a hook beside its provider, as usePaywall
+export function useResume(reason, fn) {
+  const { registerResume } = usePaywall();
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => registerResume?.(reason, () => ref.current?.()), [registerResume, reason]);
 }
 
 const FALLBACK = {

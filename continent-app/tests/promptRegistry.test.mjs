@@ -37,6 +37,8 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // parse-booking v2) changed that one word and nothing else, so each golden
 // output is the old code's text with the name swapped.
 const k1 = (s) => s.replace(/\bCarta\b/g, 'Viantra');
+// ask v3 (A3, 2026-12-23) adds one rule after the citing rule; every other line is still the old one.
+const askV3 = (s) => s.replace(/^After every sentence.*$/m, (l) => `${l}\nName a place only in a sentence that cites a note naming it, or the question.`);
 
 /* ---- 1. byte-identical ---- */
 
@@ -69,10 +71,10 @@ test('suggest-city and parse-booking: the registry prompts equal the old code (s
   assert.equal(JSON.stringify(parseBooking.RESPONSE_SCHEMA), golden['parse-booking.schema']);
 });
 
-test('security rules and Ask: the registry prompts equal the old code', () => {
+test('security rules and Ask: the registry prompts equal the old code (ask v3: plus its place rule)', () => {
   for (const c of golden['security-rules']) assert.equal(guard.systemRules(c.input.nonce), k1(c.output));
   for (const c of golden['ask.user']) assert.equal(guard.askUserPrompt(c.input, 'n0nce7q'), k1(c.output));
-  for (const c of golden['ask.system']) assert.equal(systemPrompt(c.input.lang), k1(c.output), c.input.lang);
+  for (const c of golden['ask.system']) assert.equal(systemPrompt(c.input.lang), askV3(k1(c.output)), c.input.lang);
   for (const c of golden['ask.device']) assert.equal(userPrompt(c.input), k1(c.output));
 });
 

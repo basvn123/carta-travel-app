@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "by": "orchestrator in the owner's signed-in Chrome (Claude in Chrome)",
+    "searched_on": "2026-12-07",
+    "site": "booking.com search results, currency EUR, en-gb",
+    "method": "2 nights; prices shown divided by 2 = per night; first 20 results in Booking's default order; dorm rows use the hostel filter (ht_id=203) with 1 adult and keep only dorm-bed units; bed-double rows use the 3-star filter (class=3) with 2 adults; Wroclaw (Q012, hostel private room) uses the hostel filter with 2 adults and drops dorm units. Shown prices can include or exclude city tax depending on the country; treat as a quote, not an invoice.",
+    "stays": {
+      "may": "2027-05-12 to 2027-05-14",
+      "aug": "2027-08-11 to 2027-08-13"
+    },
+    "note": "n = results kept; min/med/max are EUR per night (per bed for dorms, per room for doubles). Low n (Plovdiv 2, Munich 4 to 7) means thin supply: weak evidence.",
+    "about": "Booking.com quotes read in a signed-in browser on 2026-12-07 for 13 bed rows. Keyed by golden row id (resolved from the sheet codes of evals/golden/prices/sheets/2026-12-06-verify.key.json before that sheet was regenerated); code is the old sheet code."
+  },
+  "quotes": {
+    "price-ams-bed-dorm": {
+      "code": "Q002",
+      "place": "Amsterdam",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 19,
+        "min": 34,
+        "med": 51.5,
+        "max": 219.5
+      },
+      "aug": {
+        "n": 19,
+        "min": 34.5,
+        "med": 50,
+        "max": 270
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Amsterdam&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-pdv-bed-dorm": {
+      "code": "Q006",
+      "place": "Plovdiv",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 2,
+        "min": 15,
+        "med": 19,
+        "max": 19
+      },
+      "aug": {
+        "n": 2,
+        "min": 19,
+        "med": 79,
+        "max": 79
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Plovdiv&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-mla-bed-double": {
+      "code": "Q007",
+      "place": "Valletta",
+      "measure": "bed-double (3-star)",
+      "may": {
+        "n": 20,
+        "min": 111,
+        "med": 186,
+        "max": 478.5
+      },
+      "aug": {
+        "n": 20,
+        "min": 119,
+        "med": 183,
+        "max": 750.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Valletta&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=class%3D3&selected_currency=EUR"
+    },
+    "price-ber-bed-dorm": {
+      "code": "Q009",
+      "place": "Berlin",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 14,
+        "min": 15,
+        "med": 38,
+        "max": 57
+      },
+      "aug": {
+        "n": 18,
+        "min": 15,
+        "med": 31.5,
+        "max": 52.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Berlin&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-dub-bed-dorm": {
+      "code": "Q010",
+      "place": "Dublin",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 19,
+        "min": 22,
+        "med": 35,
+        "max": 60
+      },
+      "aug": {
+        "n": 14,
+        "min": 22,
+        "med": 34,
+        "max": 56
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Dublin&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-wro-bed-double": {
+      "code": "Q012",
+      "place": "Wroclaw",
+      "measure": "bed-double (hostel private room)",
+      "may": {
+        "n": 20,
+        "min": 38.5,
+        "med": 58.5,
+        "max": 96.5
+      },
+      "aug": {
+        "n": 20,
+        "min": 33.5,
+        "med": 58.5,
+        "max": 96.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Wroclaw&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-hel-bed-double": {
+      "code": "Q013",
+      "place": "Helsinki",
+      "measure": "bed-double (3-star)",
+      "may": {
+        "n": 20,
+        "min": 77,
+        "med": 98,
+        "max": 179.5
+      },
+      "aug": {
+        "n": 20,
+        "min": 87,
+        "med": 136,
+        "max": 234
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Helsinki&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=class%3D3&selected_currency=EUR"
+    },
+    "price-ath-bed-dorm": {
+      "code": "Q015",
+      "place": "Athens",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 19,
+        "min": 15,
+        "med": 32,
+        "max": 47.5
+      },
+      "aug": {
+        "n": 18,
+        "min": 18,
+        "med": 29.5,
+        "max": 48.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Athens&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-mad-bed-dorm": {
+      "code": "Q016",
+      "place": "Madrid",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 20,
+        "min": 16,
+        "med": 34,
+        "max": 54
+      },
+      "aug": {
+        "n": 19,
+        "min": 11.5,
+        "med": 25.5,
+        "max": 30.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Madrid&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    },
+    "price-cph-bed-double": {
+      "code": "Q017",
+      "place": "Copenhagen",
+      "measure": "bed-double (3-star)",
+      "may": {
+        "n": 20,
+        "min": 113.5,
+        "med": 235,
+        "max": 455
+      },
+      "aug": {
+        "n": 20,
+        "min": 119,
+        "med": 254,
+        "max": 916
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Copenhagen&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=class%3D3&selected_currency=EUR"
+    },
+    "price-osl-bed-double": {
+      "code": "Q018",
+      "place": "Oslo",
+      "measure": "bed-double (3-star)",
+      "may": {
+        "n": 20,
+        "min": 99.5,
+        "med": 135,
+        "max": 1419.5
+      },
+      "aug": {
+        "n": 20,
+        "min": 120.5,
+        "med": 204,
+        "max": 1740
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Oslo&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=class%3D3&selected_currency=EUR"
+    },
+    "price-ams-bed-double": {
+      "code": "Q019",
+      "place": "Amsterdam",
+      "measure": "bed-double (3-star)",
+      "may": {
+        "n": 20,
+        "min": 85,
+        "med": 181,
+        "max": 476.5
+      },
+      "aug": {
+        "n": 20,
+        "min": 87,
+        "med": 161,
+        "max": 255.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Amsterdam&checkin=2027-05-12&checkout=2027-05-14&group_adults=2&no_rooms=1&nflt=class%3D3&selected_currency=EUR"
+    },
+    "price-muc-bed-dorm": {
+      "code": "Q020",
+      "place": "Munich",
+      "measure": "bed-dorm",
+      "may": {
+        "n": 7,
+        "min": 21.5,
+        "med": 29.5,
+        "max": 264
+      },
+      "aug": {
+        "n": 4,
+        "min": 20.5,
+        "med": 25,
+        "max": 31.5
+      },
+      "url": "https://www.booking.com/searchresults.html?ss=Munich&checkin=2027-05-12&checkout=2027-05-14&group_adults=1&no_rooms=1&nflt=ht_id%3D203&selected_currency=EUR"
+    }
+  }
+}

@@ -607,7 +607,6 @@
 .day-wizard .daychat-sub > .seg { align-self: flex-start; }
 .day-wizard .daychat-hint { margin-top: calc(-1 * var(--space-3)); }
 .day-wizard .daychat-progress { margin: 0 0 var(--space-2); }
-.dayr .plan-total-fig .plan-total-pp { font-size: var(--text-label); }
 .dayr-places li::before {
   content: counter(dayr);
   flex: none;

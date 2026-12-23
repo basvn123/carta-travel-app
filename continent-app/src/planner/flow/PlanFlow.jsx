@@ -43,6 +43,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { QuestionTicket } from './ticket/QuestionTicket.jsx';
 import { ResumeSheet } from './ResumeSheet.jsx';
 import { TellLiveContext } from './stepNext.js';
+import { isOn } from '../../lib/flags.js';
 
 /** The sheets over Plan home that are steps of the run too (not tied to one trip). */
 const SHEETS = ['kind', 'now'];
@@ -341,6 +342,8 @@ export function PlanFlow({
     tellNext.current = d.tell;
     setTellRun(d.tell);
     tripsStore.startNew();
+    // G-7 (E9): a style held for the last trip does not price this one.
+    if (isOn('E9')) app?.travelStyles?.newTrip?.();
     const style = app?.travelStyles?.active || null;
     const base = seedToSettings(d.seed || {}, { style, explore: exploreAnswers(app?.model || null) });
     let s = d.text ? normalizeSettings({ ...base, note: d.text }) : base;

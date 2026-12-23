@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isOne, countKey } from '../src/lib/plural.js';
-import { nameLines } from '../src/browse/nameLines.js';
 import { castleOnly, PICKS } from '../src/browse/filters/filterModel.js';
 import { addRecentText, readRecent, addRecent } from '../src/lib/search/recent.js';
 import { openAskChat, askChatState, closeAskChat } from '../src/browse/ask/askChatStore.js';
@@ -15,15 +14,6 @@ test('plural rules: French 1 and 0 are singular, English 0 is not (F3)', () => {
   assert.equal(countKey('de', 2, 'one', 'many'), 'many');
   assert.equal(isOne('nl', 1), true);
   assert.equal(isOne('es', 'x'), false);
-});
-
-test('a rail name takes the lines its words need (owner: no cut text)', () => {
-  const w = (s) => s.length * 10; // 10 px a character
-  assert.equal(nameLines('Rome', 100, w), 1);
-  assert.equal(nameLines('Rhine Falls (Schaffhausen)', 150, w), 2);
-  assert.equal(nameLines('Stockholm Archipelago (Vaxholm)', 100, w), 4);
-  assert.equal(nameLines("'s-Hertogenbosch", 140, w), 2, 'breaks after the hyphen');
-  assert.equal(nameLines('Saint-Jean-Pied-de-Port', 230, w), 1);
 });
 
 test('Old towns leaves out a castle on its own, keeps a town with a castle (m3)', () => {

@@ -69,7 +69,8 @@ import { partyOf } from './lib/party.js';
 import { loadStaysFor, setLiveBase, useStaysVersion } from './lib/staysData.js';
 import { FirstRunContext } from './lib/firstRunContext.js';
 import { normalizeTaste } from './lib/taste.js';
-import { loadInitialState, tabHref, routeFromSearch, placeOf, VIEW_KEYS, countryFromHash } from './lib/urlState.js';
+import { loadInitialState, tabHref, routeFromSearch, placeOf, VIEW_KEYS, countryFromHash, isForeignLink, readMirror } from './lib/urlState.js';
+import { isOn } from './lib/flags.js';
 import { usePlaceRows } from './hooks/usePlaceRows.js';
 import { readFavList, isFav, favDestIds, favKey, toggleFav as toggleFavKey } from './lib/favorites.js';
 import { noteSaved, noteUnsaved, loadSavedLists } from './lib/savedLists.js';
@@ -131,11 +132,11 @@ import { useReach } from './lib/reach.js';
 import { resolveWhen, whenMonth, xmFromSearch } from './lib/when.js';
 import { gatewayCity } from './lib/rating.js';
 import { reportPriceDrops, mayAsk } from './lib/priceDrop.js';
+import { roundHomePoint } from './lib/shareKeys.js';
 import { loadEmailPrefs } from './auth/account/emailPrefs.js';
 import { ExploreBand } from './browse/band/ExploreBand.jsx';
 // G12: the Settings sheet loads on its first open.
 const SettingsSheet = React.lazy(() => import('./browse/settings/SettingsSheet.jsx').then((m) => ({ default: m.SettingsSheet })));
-import { requestShowAll } from './browse/searchDockStore.js';
 import { TabFallback } from './shell/TabFallback.jsx';
 import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab, screenReady, warmScreens, whenScreen } from './shell/lazyScreens.js';
 import { AppOverlays } from './shell/AppOverlays.jsx';
@@ -801,7 +802,6 @@ function TravelApp() {
     babies: init.babies ?? 0,
     trip_days: 7,
     baggage_key: init.baggage_key ?? 'priority_10kg',
-    baggage_per_direction_eur: 25,
     // 'any' | 'plane' | 'train' | 'bus' | 'car' (T582: the settings line's
     // way button; any way prices the cheapest that reaches a place).
     transport_mode: init.transport_mode ?? 'any',
@@ -867,10 +867,13 @@ function TravelApp() {
   // Same idea for a multi-stop trip plan chosen from the Saved-trips overview,
   // handed to TripPlannerTab.
   const [pendingTripPlanId, setPendingTripPlanId] = useState(null);
-  // A shared link (URL query present at load) always wins over a signed-in
-  // user's synced settings, so opening someone's link never gets silently
-  // overridden by your own saved preferences.
-  const [cameFromUrl] = useState(() => typeof window !== 'undefined' && !!window.location.search);
+  // A shared link always wins over a signed-in user's synced settings, so
+  // opening someone's link never gets silently overridden by your own saved
+  // preferences. Old: any query counted, so a reload of the device's own
+  // address skipped the account pull (J-2). E9 new: only a query this device's
+  // mirror does not already hold is someone else's (lib/urlState.js isForeignLink).
+  const [cameFromUrl] = useState(() => typeof window !== 'undefined'
+    && (isOn('E9') ? isForeignLink(window.location.search, readMirror()) : !!window.location.search));
 
   // A whole TRIP shared as a link (see lib/shareLink.js): the hash payload is
   // captured synchronously before useUrlSync's first URL write would drop it,
@@ -1297,11 +1300,14 @@ function TravelApp() {
     const origins = hours
       ? originsWithin(airportsNear(data?.meta, placePt, { covered: sweptOrigins }), hours)
       : prev.origins;
+    // Owner default 12 (logic wave 0a): the home point is kept, and synced to
+    // the account, at 0.01 degree (about 1 km), never the exact spot.
+    const pt = roundHomePoint(placePt.lat, placePt.lon);
     return {
       ...prev,
       origin: code,
-      home: { lat: placePt.lat, lon: placePt.lon },
-      drive_home: { name: placePt.name || '', lat: placePt.lat, lon: placePt.lon, iso2: placePt.iso2 || null, country: placePt.country || '' },
+      home: { lat: pt.lat, lon: pt.lon },
+      drive_home: { name: placePt.name || '', lat: pt.lat, lon: pt.lon, iso2: placePt.iso2 || null, country: placePt.country || '' },
       origins: origins || [],
       airport_hours: hours || null,
     };
@@ -1492,7 +1498,7 @@ function TravelApp() {
   const pricingChoices = useMemo(
     () => choices,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- value key: the fields composeTrip reads, so a trip_days write does not reprice the catalogue
-    [choices.group_size, choices.baggage_key, choices.baggage_per_direction_eur,
+    [choices.group_size, choices.baggage_key,
       choices.transport_mode, choices.stay_tier, choices.origin, choices.home, choices.lifestyle,
       choices.children, choices.babies,
       choices.origin_pref, choices.car_model, choices.accommodation_model, choices.drive_home],
@@ -1705,11 +1711,13 @@ function TravelApp() {
   }, []);
   // T579: the party as adults, children and babies. The seats (adults plus
   // children) stay group_size, which every price already reads.
-  const setPartyParts = useCallback(({ adults, children, babies }) => {
+  const setPartyParts = useCallback(({ adults, children, babies, teens }) => {
     setChoices((prev) => {
       const kids = Math.max(0, Math.round(children ?? prev.children ?? 0));
       const grown = Math.max(1, Math.round(adults ?? ((prev.group_size || 2) - (prev.children || 0))));
-      return { ...prev, group_size: grown + kids, children: kids, babies: Math.max(0, Math.round(babies ?? prev.babies ?? 0)) };
+      // W3-L1 (E2): teens are counted inside the adults, so they never exceed them less one.
+      const teen = isOn('E2') && teens != null ? { teens: Math.min(Math.max(0, Math.round(teens)), grown - 1) } : {};
+      return { ...prev, group_size: grown + kids, children: kids, babies: Math.max(0, Math.round(babies ?? prev.babies ?? 0)), ...teen };
     });
   }, []);
   const setTransportMode = useCallback((mode) => {
@@ -1780,7 +1788,6 @@ function TravelApp() {
     if (kind === 'places') {
       openExploreSection('places');
       setLocationQuery(q);
-      if (!q) requestShowAll();
       return;
     }
     openExploreSection(kind, undefined, q);
@@ -1925,7 +1932,7 @@ function TravelApp() {
             never scrolls away. */}
         {settingsParts === undefined ? (
           <ExploreBand head={appHeader} places={activeTab === 'map'} onSearch={dockSearch}
-            onPickCategory={openExploreSection} />
+            onPickCategory={openExploreSection} onOpenPlace={openDetail} />
         ) : appHeader}
       </header>
 
@@ -2055,11 +2062,11 @@ function TravelApp() {
           <StyleStudio onClose={() => travelStyles.setOpen(false)} />
         </Suspense>
       )}
-      {/* G12: the style disc, the travel style's corner door on Explore,
-          Destinations and My trips; a tap opens the studio. Plan's bar owns the bottom there, and a
+      {/* G12: the style disc, the travel style's corner door on My
+          trips (Explore has its style cards); a tap opens the studio. Plan's bar owns the bottom there, and a
           full page (a place, a country, a region, the account) has its own
           foot, so the corner stays empty on those. */}
-      <StyleDock hidden={!(place === 'explore' || (place === 'trips' && !inTripsLayer)) || !!selectedDest || !!countryPage || !!pendingRegion} />
+      <StyleDock hidden={!(place === 'trips' && !inTripsLayer) || !!selectedDest || !!countryPage || !!pendingRegion} />
       {/* G12 (Explore top): Settings, mounted once so every door (the band's
           button and chips, the search's "You search as" rows) reaches it. */}
       <Suspense fallback={null}>
@@ -2279,6 +2286,7 @@ function TravelApp() {
         adminOpen={adminOpen} authConfigured={authConfigured} authModalMode={authModalMode}
         authModalOpen={authModalOpen} backToLabel={backToLabel} choices={choices} setChoices={setChoices}
         closeOverlay={closeOverlay} countryPage={countryPage} data={data}
+        defaultDates={defaultDates} departDate={departDate}
         exploreIndices={exploreIndices} favDests={favDests} favorites={favorites} goTo={goTo}
         goToTab={goToTab} guidesOpen={guidesOpen} handleLoadTrip={handleLoadTrip}
         isFavorite={isFavorite} leaveCountryPage={leaveCountryPage}

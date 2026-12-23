@@ -58,7 +58,7 @@ test('Explore: no note line on the list, the rails or a card; the notes live in 
   // G12, D10 (explore polish, owner 2026-11-17): the owner read the note
   // lines as sloppy repeated text. The thin bed is a dot on the bed wagon
   // (said in its name), local transport is a row in the opened price.
-  for (const f of ['browse/ExploreCards.jsx', 'browse/ExploreRails.jsx', 'browse/explore/ExploreContent.jsx']) {
+  for (const f of ['browse/ExploreCards.jsx', 'browse/ExploreTab.jsx']) {
     assert.doesNotMatch(src(f), /<PriceNotes\b/, f);
     assert.doesNotMatch(src(f), /<ListHead\b/, f);
   }
@@ -71,16 +71,13 @@ test('Explore: no note line on the list, the rails or a card; the notes live in 
   const items = src('components/PriceItems.jsx');
   assert.match(items, /const ORDER = \['bed', 'food', 'transport'/);
   assert.match(items, /data-item=\{r\.key\}/);
-  // The map list lost its head too (judge round 1): every row says "/day".
-  assert.doesNotMatch(src('browse/MapPlacePanel.jsx'), /ListHead/);
-  assert.doesNotMatch(src('browse/explore/PlaceRow.jsx'), /export function ListHead/);
 });
 
-test('Ask card: the stay section carries the notes from the destination cost row', async () => {
+test('Ask Viantra: the trip answer carries the notes from the destination cost row', async () => {
   const m = await load();
   const out = html(m, m.React.createElement(m.PriceNotes, { row: rowWith(m, 2), className: 'ac-trip-notes' }));
   assert.match(out, /ac-trip-notes/);
-  assert.match(src('browse/ask/AskTripCard.jsx'), /<PriceNotes row=\{cost\}/);
+  assert.match(src('browse/ask/TripMore.jsx'), /<PriceNotes row=\{cost\}/);
 });
 
 test('Plan receipt: the day receipt draws the notes of the stop row the figures come from', async () => {
@@ -114,4 +111,15 @@ test('the note strings exist in the six catalogues', () => {
     assert.match(text, /"price\.noteBed": "[^"]+"/, l);
     assert.match(text, /"price\.noteMissing": "[^"]*\{part\}[^"]*"/, l);
   }
+});
+
+test('the bed notes of E3 stay off every card while the flag is old (owner note 97)', async () => {
+  const m = await load();
+  const { withFlags } = await vite.ssrLoadModule('/src/lib/flags.js');
+  const row = { lines: [{ key: 'bed', status: 'included', eur: 50, modelled: true, basis: { tier: 'private', tierAsked: 'dorm', tierFallback: true } }] };
+  const old = withFlags({ E3: 'old' }, () => m.priceNotes(row));
+  assert.deepEqual(old, { thinBed: false, unmeasured: [] });
+  const next = withFlags({ E3: 'new' }, () => m.priceNotes(row));
+  assert.equal(next.modelledBed, true);
+  assert.deepEqual(next.fallback, { asked: 'dorm', tier: 'private' });
 });

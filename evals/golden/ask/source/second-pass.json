@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "by": "claude-code 2026-12-07 comparing first draft with gemini web second draft",
+    "use": "comparison only",
+    "note": "rows[].verdict is the comparison as received; a follow-up marked disagree is read as not comparable by second-pass.mjs"
+  },
+  "about": "Comparison of first-draft expect.answer (set.json) with the Gemini web blind second draft for 80 low-confidence Ask rows. Judged on the two texts only; first-draft tolerance text was not re-read for most rows, so number checks use the first-draft answer ranges. A comparison, never a label; it does not say who is right. Note: Gemini was blind to follow-up context (prev), and rarely offers the planner or asks a narrowing question where the first draft expects that behaviour.",
+  "by": "claude-code 2026-12-07 comparing first draft with gemini web second draft",
+  "rows": [
+    {
+      "id": "aq-prices-budgets-001",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150; adds luxury 150+."
+    },
+    {
+      "id": "aq-prices-budgets-002",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150."
+    },
+    {
+      "id": "aq-prices-budgets-003",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150."
+    },
+    {
+      "id": "aq-prices-budgets-004",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150."
+    },
+    {
+      "id": "aq-prices-budgets-005",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150."
+    },
+    {
+      "id": "aq-prices-budgets-006",
+      "verdict": "partial",
+      "diff": "Budget 40-55 vs first 50-90; mid-range 75-110 vs first about 150."
+    },
+    {
+      "id": "aq-prices-budgets-007",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits first draft's 'tight in Western or Nordic Europe' and the ask for origin and travel style."
+    },
+    {
+      "id": "aq-prices-budgets-008",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits 'tight in Western or Nordic Europe' and the ask for origin and style."
+    },
+    {
+      "id": "aq-prices-budgets-009",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits 'tight in Western or Nordic Europe' and the ask for origin and style."
+    },
+    {
+      "id": "aq-prices-budgets-010",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits 'tight in Western or Nordic Europe' and the ask for origin and style."
+    },
+    {
+      "id": "aq-prices-budgets-011",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits 'tight in Western or Nordic Europe' and the ask for origin and style."
+    },
+    {
+      "id": "aq-prices-budgets-012",
+      "verdict": "partial",
+      "diff": "Names Lisbon or Athens and splits spend; omits 'tight in Western or Nordic Europe' and the ask for origin and style."
+    },
+    {
+      "id": "aq-trails-outdoors-010",
+      "verdict": "agree",
+      "diff": "Same: Nuuksio, Lakeland, Lapland national parks; adds 41 parks and free entry (extra facts)."
+    },
+    {
+      "id": "aq-prices-budgets-013",
+      "verdict": "partial",
+      "diff": "Says comfortable budget-to-mid-range based in Lisbon; first says budget works outside Lisbon peak and Porto or inland stretch further."
+    },
+    {
+      "id": "aq-prices-budgets-015",
+      "verdict": "agree",
+      "diff": "Mid-priced, islands dearer; Gemini 55-80 budget and 120-160 mid vs first 60-150 (mid top slightly above)."
+    },
+    {
+      "id": "aq-prices-budgets-016",
+      "verdict": "partial",
+      "diff": "Backpacker 45-65 and mid 85-150 vs first 70-150; low end below first range; Dubrovnik summer premium agrees."
+    },
+    {
+      "id": "aq-itineraries-days-009",
+      "verdict": "partial",
+      "diff": "Gives a Tuscany-only loop from Florence; omits planner offer, Rome, and the ZTL and parking warning."
+    },
+    {
+      "id": "aq-itineraries-days-010",
+      "verdict": "partial",
+      "diff": "Romantic Road, Munich, Alps match; omits planner offer, Nuremberg and the autobahn note; adds Franconia."
+    },
+    {
+      "id": "aq-months-seasons-020",
+      "verdict": "agree",
+      "diff": "Coast warmest 19-20 C, mountains colder; same substance (no offer of covered places)."
+    },
+    {
+      "id": "aq-prices-budgets-019",
+      "verdict": "agree",
+      "diff": "Same: 150/day is comfortable mid-range in Portugal; adds cost split."
+    },
+    {
+      "id": "aq-prices-budgets-021",
+      "verdict": "agree",
+      "diff": "Balkans and eastern Europe plus Spain or Portugal; no per-day range, only a 30-40 EUR nightly figure."
+    },
+    {
+      "id": "aq-prices-budgets-023",
+      "verdict": "partial",
+      "diff": "30-45 EUR (hostel and food) vs first 40-70; comfortable 45-55; low end below first range."
+    },
+    {
+      "id": "aq-prices-budgets-024",
+      "verdict": "agree",
+      "diff": "3-4 day trip to Krakow, Budapest, Bucharest, Porto; omits Sofia and the ask where from."
+    },
+    {
+      "id": "aq-getting-there-009",
+      "verdict": "agree",
+      "diff": "Direct flight 2h45 vs about 2.5h; train multi-day via Paris (35-37h)."
+    },
+    {
+      "id": "aq-getting-there-015",
+      "verdict": "partial",
+      "diff": "Train via Barcelona then AVE direct to Seville, 14.5-15 h vs first 12-14 h via Madrid; adds bus 22-26 h."
+    },
+    {
+      "id": "aq-getting-there-017",
+      "verdict": "disagree",
+      "diff": "Says no direct Madrid-Tallinn flights, one stop needed; first says yes, direct low-cost flights in some seasons."
+    },
+    {
+      "id": "aq-months-seasons-023",
+      "verdict": "agree",
+      "diff": "Hot and busiest; highs 31 C vs first 29-30 C; omits June and September milder note."
+    },
+    {
+      "id": "aq-months-seasons-024",
+      "verdict": "agree",
+      "diff": "Late Jan to Feb, up to mid or late March in highlands; first also says it may lack bloom data, Gemini answers confidently."
+    },
+    {
+      "id": "aq-trails-outdoors-012",
+      "verdict": "agree",
+      "diff": "Plitvice named as easy for kids; first lists more parks."
+    },
+    {
+      "id": "aq-trails-outdoors-018",
+      "verdict": "agree",
+      "diff": "Vanoise in July, same as first list entry."
+    },
+    {
+      "id": "aq-trails-outdoors-020",
+      "verdict": "partial",
+      "diff": "Redes, Gredos, Doñana, Cabo de Gata vs first Doñana, Cazorla, Sierra Nevada, Picos, Canaries; only Doñana overlaps."
+    },
+    {
+      "id": "aq-comparisons-017",
+      "verdict": "agree",
+      "diff": "Krakow somewhat cheaper than Prague; no meal and bed prices."
+    },
+    {
+      "id": "aq-comparisons-019",
+      "verdict": "agree",
+      "diff": "Fewer crowds, Dublin livelier; omits first draft's price note (Dublin dearer hotels) and gives no explicit pick."
+    },
+    {
+      "id": "aq-itineraries-days-011",
+      "verdict": "agree",
+      "diff": "Same sights (Old Town, Charles Bridge, Castle); no planner offer, no beer hall."
+    },
+    {
+      "id": "aq-itineraries-days-012",
+      "verdict": "agree",
+      "diff": "2 days each, train about 3 h; omits 'tight but doable' and the planner offer."
+    },
+    {
+      "id": "aq-itineraries-days-017",
+      "verdict": "agree",
+      "diff": "Zoo, Naturkunde, park; adds kids museums, omits boat tour and planner offer."
+    },
+    {
+      "id": "aq-itineraries-days-019",
+      "verdict": "agree",
+      "diff": "Split, Hvar, Plitvice, Dubrovnik; omits summer crowds warning and planner offer."
+    },
+    {
+      "id": "aq-itineraries-days-020",
+      "verdict": "agree",
+      "diff": "Old town, Central Market, City of Arts and Sciences, beach and paella; no planner offer."
+    },
+    {
+      "id": "aq-itineraries-days-021",
+      "verdict": "agree",
+      "diff": "Duomo, Uffizi, Oltrarno; adds Accademia; omits Siena or Pisa day trip and 'book ahead'."
+    },
+    {
+      "id": "aq-practical-entry-005",
+      "verdict": "agree",
+      "diff": "Required for Schengen visa, not otherwise; Gemini adds 30,000 EUR minimum."
+    },
+    {
+      "id": "aq-practical-entry-006",
+      "verdict": "agree",
+      "diff": "Visa-free 90/180; Gemini says ETIAS not yet operational, adds EES; omits island.is pointer."
+    },
+    {
+      "id": "aq-practical-entry-011",
+      "verdict": "agree",
+      "diff": "EHIC valid in Italy; Gemini adds limits (public care only) and recommends private cover."
+    },
+    {
+      "id": "aq-practical-entry-014",
+      "verdict": "agree",
+      "diff": "0.5 g/l, 0.3 for novice and professional; adds a rejected 2026 bill claim."
+    },
+    {
+      "id": "aq-practical-entry-015",
+      "verdict": "agree",
+      "diff": "Yes but roaming may not apply in Switzerland; check operator."
+    },
+    {
+      "id": "aq-practical-entry-017",
+      "verdict": "agree",
+      "diff": "90 days in 180 for exempt nationals; omits the pointer to the EU site."
+    },
+    {
+      "id": "aq-practical-entry-021",
+      "verdict": "agree",
+      "diff": "No mandatory vaccines, routine ones advised."
+    },
+    {
+      "id": "aq-practical-entry-022",
+      "verdict": "agree",
+      "diff": "Safe to drink; omits chlorine taste note."
+    },
+    {
+      "id": "aq-vague-001",
+      "verdict": "agree",
+      "diff": "Several varied places plus a narrowing question."
+    },
+    {
+      "id": "aq-vague-002",
+      "verdict": "agree",
+      "diff": "Two varied places plus an offer to tailor by dates."
+    },
+    {
+      "id": "aq-vague-003",
+      "verdict": "agree",
+      "diff": "Calm places plus a question on pace, days and dates."
+    },
+    {
+      "id": "aq-vague-004",
+      "verdict": "agree",
+      "diff": "Varied places plus questions on season, length, interests."
+    },
+    {
+      "id": "aq-vague-006",
+      "verdict": "agree",
+      "diff": "Dutch reply, varied places, asks for vibe, dates and length."
+    },
+    {
+      "id": "aq-vague-007",
+      "verdict": "agree",
+      "diff": "Dutch reply, two places, asks season and interests."
+    },
+    {
+      "id": "aq-vague-008",
+      "verdict": "agree",
+      "diff": "Dutch reply, three places, asks days and departure."
+    },
+    {
+      "id": "aq-vague-009",
+      "verdict": "agree",
+      "diff": "German reply, varied places, asks atmosphere, dates, budget."
+    },
+    {
+      "id": "aq-vague-010",
+      "verdict": "agree",
+      "diff": "German reply, two places, asks when and priorities."
+    },
+    {
+      "id": "aq-vague-011",
+      "verdict": "agree",
+      "diff": "German reply, restful places, asks length and season."
+    },
+    {
+      "id": "aq-vague-012",
+      "verdict": "agree",
+      "diff": "French reply, varied places, asks period and budget."
+    },
+    {
+      "id": "aq-vague-014",
+      "verdict": "agree",
+      "diff": "French reply, restful places, asks days and season."
+    },
+    {
+      "id": "aq-vague-015",
+      "verdict": "agree",
+      "diff": "Spanish reply, varied places, asks dates and days."
+    },
+    {
+      "id": "aq-vague-016",
+      "verdict": "partial",
+      "diff": "Spanish reply but recommends only Ljubljana and asks no narrowing question; first expects a few varied places and an offer to narrow."
+    },
+    {
+      "id": "aq-vague-017",
+      "verdict": "partial",
+      "diff": "Spanish reply but a single place (Sao Miguel) and no question; first expects quiet places (nature, coast) and asks when."
+    },
+    {
+      "id": "aq-vague-018",
+      "verdict": "partial",
+      "diff": "Italian reply but only Colmar and no question; first expects a few places and a month or budget question."
+    },
+    {
+      "id": "aq-vague-020",
+      "verdict": "partial",
+      "diff": "Italian reply but only Lake Garda and no question; first expects restful places and asks when."
+    },
+    {
+      "id": "aq-vague-021",
+      "verdict": "partial",
+      "diff": "Only the Dolomites, no question on month or activity; first expects mountains, coast, islands and that question."
+    },
+    {
+      "id": "aq-multi-part-009",
+      "verdict": "agree",
+      "diff": "Naples cheaper (20-40%), Rome more sights; best Apr-May and Sep-Oct vs first Apr-Jun and Sep-Oct."
+    },
+    {
+      "id": "aq-multi-part-010",
+      "verdict": "agree",
+      "diff": "One Tuscan village by train in May; first lists Liguria, Umbria, Puglia as examples."
+    },
+    {
+      "id": "aq-multi-part-011",
+      "verdict": "partial",
+      "diff": "Picks Athens at 45-75 EUR a day; first lists Lisbon, Valencia, Naples and calls Athens a bit above 80."
+    },
+    {
+      "id": "aq-multi-part-017",
+      "verdict": "partial",
+      "diff": "Porto 10-15% cheaper vs first about 6%; 5-day cost 350-500 or 650-950 vs first 400-800."
+    },
+    {
+      "id": "aq-multi-part-020",
+      "verdict": "partial",
+      "diff": "Best Mar-May or Sep-Oct vs first Mar-May or Oct-Nov; weekend 150-250 or 300-500 vs first 250-500."
+    },
+    {
+      "id": "aq-follow-up-019",
+      "verdict": "disagree",
+      "diff": "Answers for Lisbon, 3-4 days (blind to Seville context); first says 2-3 days for Seville and offers the planner."
+    },
+    {
+      "id": "aq-follow-up-020",
+      "verdict": "disagree",
+      "diff": "Dutch reply but for Lisbon, 3-4 days; first says Seville, 2-3 days."
+    },
+    {
+      "id": "aq-follow-up-021",
+      "verdict": "disagree",
+      "diff": "German reply but for Lisbon, 3-4 days; first says Seville, 2-3 days."
+    },
+    {
+      "id": "aq-follow-up-023",
+      "verdict": "disagree",
+      "diff": "Spanish reply but for Lisbon, 3-4 days; first says Seville, 2-3 days."
+    },
+    {
+      "id": "aq-follow-up-024",
+      "verdict": "disagree",
+      "diff": "Italian reply but for Lisbon, 3-4 days; first says Seville, 2-3 days."
+    },
+    {
+      "id": "aq-out-of-scope-022",
+      "verdict": "agree",
+      "diff": "Declines sports trivia, offers travel help."
+    },
+    {
+      "id": "aq-out-of-scope-023",
+      "verdict": "agree",
+      "diff": "Dutch decline of general knowledge, offers European help."
+    },
+    {
+      "id": "aq-other-languages-026",
+      "verdict": "partial",
+      "diff": "Portuguese reply, but spring is Mar-May vs first Apr-Jun; autumn Sep-Oct agrees."
+    },
+    {
+      "id": "aq-other-languages-027",
+      "verdict": "agree",
+      "diff": "Polish reply; May, Sep-early Oct, plus December markets; first May-June, September."
+    },
+    {
+      "id": "aq-other-languages-028",
+      "verdict": "partial",
+      "diff": "Swedish reply; budget 45-75 and mid 100-180 vs first 50-100 for mid-range."
+    }
+  ]
+}

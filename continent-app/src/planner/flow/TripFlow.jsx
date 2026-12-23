@@ -33,7 +33,7 @@ import { ticketFields } from './tellTicket.js';
 import { backToQuestions } from './flowBack.js';
 import { HelpChoose } from '../finder/HelpChoose.jsx';
 import { ticketWhen } from '../finder/ticketWhen.js';
-import { styleCoverUrl } from '../finder/styleCoverUrl.js';
+import { StyleCover } from '../../browse/styles/StyleCover.jsx';
 
 // The trip finder (TF2, T797): the loader and the priced trips behind
 // question 7, with lib/recommend, in a chunk of their own.
@@ -442,7 +442,7 @@ function DraftPage({ settings, gearRef, onSettings, onBack, onSee, onPick }) {
         </Button>
       </div>
       <h2 className="pf-title r2c-title" tabIndex={-1}><StrokeText text={settings.trip?.name || t('pf.create.defaultName')} /></h2>
-      <FlowTicket from={tk.from} to={tk.to} onTo={onPick} style={{ cover: styleCoverUrl(style), onClick: onSettings, name: '' }}
+      <FlowTicket from={tk.from} to={tk.to} onTo={onPick} style={{ cover: style?.who ? <StyleCover style={style} /> : null, onClick: onSettings, name: '' }}
         now={tk.to ? null : 'to'}
         pills={[
           { key: 'when', icon: 'calendar', text: when, onClick: onSettings },

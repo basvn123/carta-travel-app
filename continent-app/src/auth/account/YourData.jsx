@@ -8,6 +8,7 @@ import { ApIcon } from './icons.jsx';
 import { Notice, ProveIt } from './fields.jsx';
 import { LegalRow } from './LegalRow.jsx';
 import { Group, Row } from './parts.jsx';
+import { leaveForCleanAddress } from '../signOut.js';
 
 /** Hand the data over as a file. A Blob and an object URL rather than a data:
  *  address, because a large trip archive would overflow what an address can
@@ -86,7 +87,7 @@ export function YourData({ hasPassword, email, facts, entitlement, aiHref, onAi,
     if (await take.run(async () => saveFile(await exportUserData()))) { toggle('take'); setDone(true); }
   };
   const onDelete = async () => {
-    if (await remove.run(deleteAccount)) onDeleted();
+    if (await remove.run(deleteAccount)) { onDeleted(); leaveForCleanAddress(); }
   };
   // What deleting does to a pass, said inside the question, while passes are sold.
   const passNote = !PASSES_ON || !entitlement.known ? ''

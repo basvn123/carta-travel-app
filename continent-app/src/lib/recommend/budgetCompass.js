@@ -4,7 +4,8 @@
  *
  *   tripVerdict(trip, budget)        'fits' | 'over' | 'unknown' for one
  *                                    finder trip, with the gap and the lines
- *                                    its figure leaves out
+ *                                    its figure leaves out; the answer is
+ *                                    price/gaps.js spendStanding
  *   budgetSplit(trips, budget)       the list under a ceiling ('cap'):
  *                                    { list, near, out }
  *   moneyLeft(priced, budget, opts)  what is left of the budget on the trip
@@ -17,12 +18,16 @@
  * sinks trips over it); only a ceiling takes trips out of the list. Pure:
  * tests/budgetCompass.test.mjs.
  */
-import { budgetKind, budgetRulerFor, dayBasisSpend } from '../budgetBasis.js';
+import { budgetKind, dayBasisSpend, tripSpendOn } from '../budgetBasis.js';
+import { spendStanding } from '../price/gaps.js';
+import { rule } from '../price/config.js';
+
+const NEAR = rule('budget.verdict');
 
 /** "Net erover": a trip at most this share over a ceiling is shown apart. */
-export const NEAR_SHARE = 0.1;
+export const NEAR_SHARE = NEAR.near_share;
 /** At most this many "Net erover" trips. */
-export const NEAR_MAX = 3;
+export const NEAR_MAX = NEAR.near_max;
 
 // The slot lines each basis reads: a day budget is bed plus the day's
 // spend; a trip budget is everything (things to do are never priced, so
@@ -52,12 +57,12 @@ export function tripVerdict(trip, budget) {
   const b = activeBudget(budget);
   if (!b || !trip) return null;
   const missing = missingLines(trip, b.kind);
-  const ruler = budgetRulerFor(trip, b);
-  const delta = ruler?.delta;
+  // The one decider is price/gaps.js; its 'partial' reads 'unknown' here.
+  const { state, delta, overAlready } = spendStanding(tripSpendOn(trip, b.kind), b.eur, { complete: !missing.length });
   const leavesOut = b.kind === 'total' ? ['activities'] : [];
-  if (missing.length || !Number.isFinite(delta)) return { state: 'unknown', gap: null, missing, leavesOut };
-  if (delta <= 0.5) return { state: 'fits', gap: Math.round(-delta), missing, leavesOut };
-  return { state: 'over', gap: Math.round(delta), missing, leavesOut, share: delta / b.eur };
+  if (state === 'partial') return { state: 'unknown', gap: null, missing, leavesOut, overAlready };
+  if (state === 'over') return { state, gap: Math.round(delta), missing, leavesOut, share: delta / b.eur };
+  return { state, gap: Math.round(-delta), missing, leavesOut };
 }
 
 /**
@@ -81,7 +86,7 @@ export function budgetSplit(trips, budget) {
     // whose priced lines alone pass the ceiling is over it (a EUR 900
     // ceiling listed Bruges at EUR 1,365 before the flight as best pick).
     // Its gap is a floor, so it never comes back as "Slightly over".
-    else if (v?.state === 'unknown' && budgetRulerFor(trip, b)?.delta > 0.5) over.push({ trip, verdict: { ...v, partial: true } });
+    else if (v?.overAlready) over.push({ trip, verdict: { ...v, partial: true } });
     else keep.push(trip);
   }
   const near = over

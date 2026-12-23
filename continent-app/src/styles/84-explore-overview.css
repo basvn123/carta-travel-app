@@ -121,7 +121,7 @@
   .xov-seg-cap { transition: none; }
 }
 
-/* The rail cards' own lines (ExploreRails.jsx): the month status beside the
+/* The rail cards' own lines: the month status beside the
    country, the price notes and the friends line under the formation. */
 .xrails { display: flex; flex-direction: column; gap: var(--space-7); }
 /* The overview keeps a screen's height while its rails come in (the first
@@ -487,7 +487,7 @@
    fine pointer, --tap on touch), the pill radius and 16 px icons. The
    toolbar's pills are actions (an icon first, the label in 600); the quick
    chips under them are filters (the label in 500, a chevron last, the
-   selected tint and tick once set, 78-filter-pane.css). */
+   selected tint and tick once set). */
 .explore-shell.is-focus .xtools .btn {
   min-height: 36px;
   padding: 0 var(--space-3);

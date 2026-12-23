@@ -28,6 +28,8 @@ import { chooseOption } from './slots.js';
 import { buildTrips, keepHidden, repriceTrip, tripId } from './trips.js';
 import { tasteFor } from './candidates.js';
 import { tripFit, reasonsFor, catchFor } from './reasons.js';
+import { partialLastKey, slotsLeaveOut } from '../price/gaps.js';
+import { isOn } from '../flags.js';
 import { MATCH } from '../match.js';
 import { flightLeverKeys } from './adapters/flight.js';
 import { personaOf, picksOf, personaReason, tripPersona, personaShapes } from './persona.js';
@@ -175,7 +177,9 @@ export function priorityPull(trips, settings, levers = null) {
   const out = new Map();
   let keys = null;
   if (settings.priority === 'price') {
-    keys = new Map(trips.map((t) => [t.id, Number.isFinite(t.total?.perPerson) ? [t.total.perPerson] : null]));
+    // E1: a trip that leaves a part out sorts after the complete ones, not first as the cheapest.
+    keys = new Map(trips.map((t) => [t.id, Number.isFinite(t.total?.perPerson)
+      ? (isOn('E1') ? partialLastKey({ eur: t.total.perPerson, complete: !slotsLeaveOut(t.slots) }) : [t.total.perPerson]) : null]));
   } else if (settings.priority === 'comfort' && !levers?.flight) {
     keys = flightLeverKeys(trips, 'quickest');
   }

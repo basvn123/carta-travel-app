@@ -19,6 +19,7 @@ import { budgetReceipt } from '../budgetSearch.js';
 import { stripDashes } from '../format.js';
 
 const clean = (s) => stripDashes(String(s ?? ''));
+const number = (n, lang) => Number(n).toLocaleString(lang);
 
 /** The question read back as labels, in the order the guided trigger uses. */
 export function queryLabels(intent, { t, labels }) {
@@ -99,7 +100,7 @@ function peopleText(q, t) {
 
 /** The facts-only answer. */
 export function composeAnswer(facts, intent, ctx) {
-  const { t, labels } = ctx;
+  const { t, lang, labels } = ctx;
   // The lead names what the answer still applies; what it loosened is the note.
   const relaxedSet = new Set(facts.relaxed || []);
   const kept = { ...intent, facets: { ...intent.facets } };
@@ -115,11 +116,11 @@ export function composeAnswer(facts, intent, ctx) {
   if (facts.type === 'budget') {
     const q = facts.query;
     out.lead = t(facts.count ? 'ask.lead.budget' : 'ask.lead.budgetNone', {
-      count: facts.count, budget: formatMoney(q.budget), people: peopleText(q, t), days: q.days,
+      count: number(facts.count, lang), budget: formatMoney(q.budget), people: peopleText(q, t), days: q.days,
       month: labels.month(q.month), by: t(`budget.by.${q.mode}`),
     });
     out.picks = facts.picks.map((p) => ({ ...pickText(p, ctx, { withCost: false }), price: receiptText(p.price, q, t) }));
-    if (facts.budget?.over?.count) out.notes.push(t('ask.overNear', { count: facts.budget.over.count, more: formatMoney(facts.budget.over.more) }));
+    if (facts.budget?.over?.count) out.notes.push(t('ask.overNear', { count: number(facts.budget.over.count, lang), more: formatMoney(facts.budget.over.more) }));
   } else if (facts.type === 'when') {
     const pick = facts.picks[0];
     if (!pick) { out.lead = t('ask.lead.noPlace'); return finish(out, facts, ctx); }
@@ -190,6 +191,23 @@ function finish(out, facts, { t }) {
   out.lead = clean(out.lead);
   out.notes = out.notes.map(clean);
   return out;
+}
+
+/**
+ * The one line for a question Ask does not answer as a search (E7, scope.js):
+ * a refusal, an off-topic question, a place outside Europe, a European place
+ * Viantra lacks. The door under it (the nearest covered places, or questions
+ * to go on with) is drawn by the chat (browse/ask/answerView.js).
+ */
+export function scopeLine(scope, t) {
+  const place = scope.place || '';
+  switch (scope.kind) {
+    case 'refuse': return t('askChat.refuse.lead');
+    case 'offtopic': return t('askChat.offtopic.lead');
+    case 'lacking': return t(scope.nearest?.length ? 'askChat.lacking.near' : 'askChat.lacking.lead', { place });
+    case 'outside': return t('askChat.outside.lead', { place });
+    default: return null;
+  }
 }
 
 /** "Viantra can't search for X yet", for the words nothing could place. */

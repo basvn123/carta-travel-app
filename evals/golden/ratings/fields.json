@@ -1,0 +1,6 @@
+{
+  "label": "expect.order",
+  "fields": {
+    "expect.order": { "kind": "category", "values": ["winner>loser", "loser>winner", "tie"] }
+  }
+}

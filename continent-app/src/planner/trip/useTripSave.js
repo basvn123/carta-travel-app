@@ -1,4 +1,5 @@
-import { deviceSaveDecision, loadDeviceTrip, newDeviceKey, saveDeviceTrip, deviceMeetsAccount, clearDeviceTrip } from '../deviceTripStore.js';
+import { isOn } from '../../lib/flags.js';
+import { deviceSaveDecision, loadDeviceTrip, newDeviceKey, saveDeviceTrip, deviceMeetsAccount, clearDeviceTrip, ownTrips } from '../deviceTripStore.js';
 import { trackFunnel } from '../../lib/funnelCounts.js';
 import { fetchTripPlans } from '../../auth/tripPlanStorage.js';
 import { useEffect } from 'react';
@@ -50,7 +51,8 @@ export function useTripSave({
     // answer, so a pass holder never pays for the round trip.
     if (!wasUpdate && !paywall.paid) {
       let existing = [];
-      try { existing = await fetchTripPlans(user.id); } catch { existing = []; }
+      // A co-planned trip is the friend's, so it never counts (QUOTA-016).
+      try { existing = ownTrips(await fetchTripPlans(user.id)); } catch { existing = []; }
       if (existing.length >= 1 && !paywall.require('save')) return;
     }
     try {
@@ -84,17 +86,20 @@ export function useTripSave({
   // trip already there, the traveller chooses which one to keep.
   useEffect(() => {
     if (!user || migrating.current) return;
+    // E10 (J-7): the move-or-choose decision needs a KNOWN entitlement; unknown never reads as paid.
+    if (isOn('E10') && !paywall.entitlement?.known) return;
     const stored = loadDeviceTrip();
     if (!stored) return;
     migrating.current = true;
     (async () => {
       let existing;
-      try { existing = await fetchTripPlans(user.id); } catch { migrating.current = false; return; }
+      // Own trips only: a device trip is never kept over a friend's (QUOTA-016).
+      try { existing = ownTrips(await fetchTripPlans(user.id)); } catch { migrating.current = false; return; }
       const how = deviceMeetsAccount(stored, existing.length, paywall.paid);
       if (how === 'move') setPendingMove({ stored, asPlanId: null });
       else if (how === 'choose') setKeepChoice({ stored, account: existing[0] });
     })();
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps -- once per sign-in
+  }, [user, paywall.entitlement?.known]); // eslint-disable-line react-hooks/exhaustive-deps -- once per sign-in (and once the entitlement is known under E10)
 
   // The move itself waits one render: the device trip is put on the planner
   // first, then saved, so savePlan reads the trip it is saving.

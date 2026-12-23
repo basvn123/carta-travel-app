@@ -17,6 +17,9 @@ import { buildOmioLink } from './omio.js';
 import { resolveGroundFare } from './groundFares.js';
 import { isNum } from '../map/coords.js';
 import { rule } from './price/config.js';
+import { carsOf } from './party.js';
+import { carTrip, carHours } from './price/car.js';
+import { isOn } from './flags.js';
 
 const CAR = rule('car.model');   // T691: the one car model's fallbacks
 
@@ -28,7 +31,7 @@ const LONG_HAUL_KM = 800;       // beyond this, overland stops being sensible
 // What an hour of travel time is worth when ranking modes, EUR. At the old
 // value (3) a 5-euro-cheaper bus outranked a train that saves an hour on
 // every short hop, which is not how anyone actually travels Ghent -> Antwerp.
-const VALUE_OF_TIME_EUR_H = 6;
+const VALUE_OF_TIME_EUR_H = rule('transport.value_of_time'); // config/pricing.json
 
 
 // Encode a stop as a bare "lat,lng". A place-name query ("City, Country", a
@@ -53,23 +56,23 @@ function omioLeg(a, b, mode) {
   return url ? [{ label: 'Omio', url }] : [];
 }
 
-// One flat 82 km/h made a 60 km hop and a 600 km motorway run the same speed.
-// Short legs are mostly urban egress and N-roads; long ones are mostly
-// motorway. The +0.15 h is getting out of town and parked at the far end.
-function carHours(roadKm) {
-  const kmh = roadKm <= 60 ? 65 : roadKm <= 150 ? 74 : roadKm <= 400 ? 84 : 93;
-  return roadKm / kmh + 0.15;
-}
+// The speed curve is lib/price/car.js carHours (E4b: one curve for every screen).
 
 /** Fuel + tolls for a road leg, split into as many cars as the group fills. */
 function carCosts(destA, destB, roadKm, group, carModel) {
+  // E4b (D13): the one car trip. Fuel at the two countries' average price, the toll of the countries the line crosses,
+  // vignettes bought once for the leg (the planner takes a second leg's repeat off, price/trip.js).
+  if (isOn('E4')) {
+    const t = carTrip(destA, destB, { seats: group }, carModel, { roadKm, sea: null });
+    if (t) return { cars: t.cars, fuelEur: t.fuel, tollEur: t.tolls + t.vignettes, vignettes: t.vignettes, notes: t.notes };
+  }
   const cm = carModel || {};
   const fuelByIso = cm.fuel_price_by_iso2 || {};
   const petrolA = fuelByIso[destA.iso2] ?? cm.fuel_price_eur_per_l ?? CAR.fuel_price_eur_per_l;
   const petrolB = fuelByIso[destB.iso2] ?? cm.fuel_price_eur_per_l ?? CAR.fuel_price_eur_per_l;
   const petrol = (petrolA + petrolB) / 2;
   const lPer100 = cm.consumption_l_per_100km ?? 6.5;
-  const cars = Math.max(1, Math.ceil(group / Math.max(1, cm.car_capacity || 4)));
+  const cars = carsOf(group, cm.car_capacity);
   const fuelEur = cars * (roadKm / 100) * lPer100 * petrol;
   const tollRates = cm.toll_model?.distance_rates_eur_per_100km;
   const tollRate = tollRates
@@ -335,7 +338,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   // Car -----------------------------------------------------------------
   // Big groups fill more than one car, fuel and tolls scale with car count;
   // toll rates come from the toll layer's real per-country figures.
-  const { fuelEur, tollEur } = carCosts(destA, destB, roadKm, group, carModel);
+  const { fuelEur, tollEur, vignettes: vignetteEur = 0 } = carCosts(destA, destB, roadKm, group, carModel);
   const carTotal = fuelEur + tollEur;
   const vignettes = [];
   for (const ins of crossBorder ? [insA, insB] : [insA]) {
@@ -347,6 +350,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
     eur_total: round2(carTotal),
     fuel_eur: round2(fuelEur),
     toll_eur: round2(tollEur),
+    ...(vignetteEur ? { vignette_eur: round2(vignetteEur) } : {}),
     hours: round2(carHours(roadKm)),
     links: [{ label: 'Google Maps (drive)', url: gmapsDir(destA, destB, 'driving') }],
     vignettes,

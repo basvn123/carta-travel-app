@@ -15,6 +15,7 @@ import { SLOT_ROWS, slotTotals } from '../../lib/recommend/slots.js';
 import { stayTierFor } from '../../lib/recommend/adapters/stay.js';
 import { keepHidden, repriceTrip } from '../../lib/recommend/trips.js';
 import { crowdTier, dayHighs, doorMinutes } from '../../lib/recommend/compare.js';
+import { budgetPartial, slotsLeaveOut } from '../../lib/price/gaps.js';
 import { partyText } from '../../lib/party.js';
 import { budgetRulerFor, tripSpendOn } from '../../lib/budgetBasis.js';
 import { missingLines } from '../../lib/recommend/budgetCompass.js';
@@ -150,7 +151,7 @@ export function budgetBadge(trip, { locale } = {}) {
 
 /** Does the trip's total leave a line out (a slot with no figure, things to do aside)? */
 export function totalLeavesOut(trip) {
-  return trip.slots.some((s) => s.eur == null && s.id !== 'activities');
+  return slotsLeaveOut(trip.slots);
 }
 
 /**
@@ -477,7 +478,7 @@ export function sortTrips(trips, sort = 'match', destinations = {}) {
  */
 export const QUICK_FILTERS = Object.freeze({
   direct: (x, d) => { const f = cardFacts(x, d); return f.way === 'car' || f.stops === 0; },
-  budget: (x) => Number.isFinite(x.budget?.delta) && x.budget.delta <= 0,
+  budget: (x) => Number.isFinite(x.budget?.delta) && x.budget.delta <= 0 && !budgetPartial(x, x.budget.kind),
   quiet: (x, d) => { const c = crowdTier(x, d); return c != null && c <= 1; },
   warm: (x, d) => { const h = dayHighs(x, d); return h != null && h.hi >= 25; },
   one: (x) => x.places.length === 1,

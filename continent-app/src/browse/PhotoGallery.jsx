@@ -122,7 +122,8 @@ function PhotoStrip({ photos, label, claimKey, final, fallback, sizes, className
   );
 }
 
-const creditOf = (g) => [g?.author, g?.licence].filter(Boolean).join(', ');
+// eslint-disable-next-line react-refresh/only-export-components -- the page frame's gallery says the same credit
+export const creditOf = (g) => [g?.author, g?.licence].filter(Boolean).join(', ');
 
 // One photograph on in a track whose slides peek (T1024): the distance
 // between two slides' starts, so the CSS gap and width are the only truth.
@@ -134,7 +135,7 @@ const stepOf = (el) => (el.children.length > 1 ? el.children[1].offsetLeft - el.
  * close, a focus trap, Escape), a column of photographs, each named and
  * credited under it.
  */
-function AllPhotos({ imgs, label, onClose }) {
+export function AllPhotos({ imgs, label, onClose }) {
   const { t } = useI18n();
   const ref = useRef(null);
   const closeRef = useRef(null);
@@ -187,7 +188,7 @@ function AllPhotos({ imgs, label, onClose }) {
  * Wikimedia URL at the width `sizes` asks for. A photo that brings its own
  * srcSet keeps it, exactly as before.
  */
-function GalleryImg({
+export function GalleryImg({
   g, className, sizes, alt, eager = false, imgRef, onError, maxWidth = 960, fetchPriority,
 }) {
   if (g.srcSet) {

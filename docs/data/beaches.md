@@ -67,7 +67,7 @@ Listed tier (`t = "l"`): rows that miss the score or photo gate are promoted by 
 
 ## Tests and verify scripts
 
-- DOM check: `continent-app/scripts/verify_beaches.mjs` (needs the app running; phone then desktop).
+- Data check: `continent-app/scripts/verify_beaches.mjs` (needs the app running). List and page: `KINDS=beaches node scripts/verify_explore_kinds.mjs`.
 - Python: `tests/test_nature_tiers.py` covers the shared v5 ladder; there is no test file for `pipeline/beaches/` by name or by import (searched `tests/`). The export's own `validate` is the main gate.
 - App test touching outdoor pages: `continent-app/tests/outdoorV3.test.mjs`.
 

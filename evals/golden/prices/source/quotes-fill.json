@@ -1,0 +1,133 @@
+[
+  {
+    "id": "gem:bruges",
+    "name": "Bruges",
+    "food": {
+      "per_day_eur": {
+        "low": 37,
+        "typical": 89,
+        "high": null,
+        "basis": "Budget Your Trip average meals per person per day (traveller-reported); low = BYT budget-style food $42",
+        "source_url": "https://www.budgetyourtrip.com/belgium/bruges",
+        "evidence": "Past travelers spent $102 (EUR 89) on meals per day; style table food $42 budget, $103 mid-range, $248 luxury. Low converted at 0.87 EUR/USD (the ratio BYT shows for its own $102 = EUR 89).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "notes": "Read from a search snippet, not the live page. Data year not shown. Savvy Backpacker gives about EUR 38/day budget food."
+  },
+  {
+    "id": "EDI",
+    "name": "Edinburgh",
+    "food": {
+      "per_day_eur": {
+        "low": 38,
+        "typical": 78,
+        "high": null,
+        "basis": "Budget Your Trip average meals per person per day; low = Savvy Backpacker budget food GBP 33",
+        "source_url": "https://www.budgetyourtrip.com/united-kingdom/edinburgh",
+        "evidence": "Past travelers spent about $89 (GBP 68) per day on meals. Savvy Backpacker (https://thesavvybackpacker.com/daily-costs-visit-edinburgh/) food GBP 33/day. Eating Europe estimates mid-range food EUR 55 to 75 in 2026. GBP converted at about 1.15 EUR/GBP (assumed, not checked against ECB).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "notes": "Search snippets only. Edinburgh BYT page also cited $91 elsewhere. Festival August inflates prices."
+  },
+  {
+    "id": "HEL",
+    "name": "Helsinki",
+    "food": {
+      "per_day_eur": {
+        "low": 24,
+        "typical": 59,
+        "high": 73,
+        "basis": "Budget Your Trip average meals per person per day; low = Exiap budget $27, high = Where and When high-end $84",
+        "source_url": "https://www.budgetyourtrip.com/finland/helsinki",
+        "evidence": "Past travelers have spent, on average for one day: $68 (EUR 59) on meals. Exiap (https://www.exiap.com/guides/spending-money-city-helsinki): mid-range $67 EUR 59, budget $27, luxury $157. Where and When (https://www.whereandwhen.net/budget/finland/helsinki/): meals $48 comfort, $84 high-end. USD to EUR at 0.87.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "notes": "Search snippets only."
+  },
+  {
+    "id": "LYS",
+    "name": "Lyon",
+    "food": {
+      "per_day_eur": {
+        "low": null,
+        "typical": 70,
+        "high": null,
+        "basis": "Budget Your Trip food per person per day, about $81 (snippet unclear whether city or country figure)",
+        "source_url": "https://www.budgetyourtrip.com/france/lyon/trip-cost-2996944",
+        "evidence": "Other travelers have spent $81 on food per person per day. Money Digest citing BYT says roughly $71. $81 x 0.87 = EUR 70.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "notes": "Low confidence: BYT wording is ambiguous and the page could not be opened. Other sites' $12 to $37 figures come from a synthetic cost model, not used."
+  },
+  {
+    "id": "BGO",
+    "name": "Bergen",
+    "food": {
+      "per_day_eur": {
+        "low": 37,
+        "typical": 54,
+        "high": null,
+        "basis": "Budget Your Trip meals per person per day; low = mid-range budget guide $41 to 45 (approx.)",
+        "source_url": "https://www.budgetyourtrip.com/norway/bergen/trip-cost-3161732",
+        "evidence": "Meals $61 (kr579) per day; another BYT page says about $60 per person per day food, above the Norway average of $50. NOK 579 at about 10.8 NOK/EUR (assumed) = EUR 54. Low from a mid-range guide at $41 x 0.87 = EUR 36 to 37 (guide not named in snippet).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "bed": {
+      "double_eur": {
+        "low": 136,
+        "typical": 136,
+        "high": 164,
+        "source_url": "https://www.budgetyourtrip.com/norway/bergen",
+        "evidence": "BYT: double room shared by two $156 (kr1,474) per night; average hotel room $184 per night. Whereandwhen lists 3-star average $189 and 4-star $245 (https://www.whereandwhen.net/budget/norway/bergen/). NOK 1,474 at 10.8 = EUR 136; $184 x 0.87 = EUR 160 (high shown as 164 from $189 x 0.87).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, year",
+        "kind": "mid-range hotel average (double room, per room per night)"
+      }
+    },
+    "notes": "Search snippets only. Low and typical both use the BYT double-room figure; no separate low source found. BYT total daily cost pages disagree ($148 vs $151)."
+  },
+  {
+    "id": "SZG",
+    "name": "Salzburg",
+    "food": {
+      "per_day_eur": {
+        "low": null,
+        "typical": 71,
+        "high": 70,
+        "basis": "Budget Your Trip meals per person per day; second value Where and When high-end $81",
+        "source_url": "https://www.budgetyourtrip.com/austria/salzburg",
+        "evidence": "Past travelers have spent, on average for one day: $82 (EUR 71) on meals. Another BYT page: $83 per person per day, above the Austria average $72. Where and When (https://www.whereandwhen.net/budget/austria/salzburg/): meals $47 comfort, $81 high-end.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": null
+    },
+    "notes": "Search snippets only. The high value (70) is not above typical because the sources do not bracket it; treat low and high as unknown."
+  },
+  {
+    "id": "KEF",
+    "name": "Reykjavik",
+    "bed": {
+      "double_eur": {
+        "low": 146,
+        "typical": 195,
+        "high": 307,
+        "source_url": "https://www.budgetyourtrip.com/hotels/iceland/reykjavik-3413829",
+        "evidence": "BYT: average hotel $168 per night (median $151, 213 hotels, mid-range $181, high season about $314). Skyscanner (https://www.skyscanner.nl/nl/en-gb/eur/hotels/iceland/reykjavik-hotels/ci-27543786): cheapest month April, average 195 EUR per night. KAYAK (https://www.kayak.com/Reykjavik-Accommodation.11024.acc.ksp): average double room $353 per night. Momondo about $313. USD to EUR at 0.87: 168 -> 146, 353 -> 307.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, year (Skyscanner figure is the April cheapest-month average)",
+        "kind": "hotel average, double room per night"
+      }
+    },
+    "notes": "Sources spread widely (BYT lowest, Kayak and Hotelscombined about $353 to $379). Search snippets only. Summer peak is much higher than the year average."
+  }
+]

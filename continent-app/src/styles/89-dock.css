@@ -45,7 +45,7 @@
 /* ---- The two corners (G12, Explore top round 2; decision.md "Phone") --
    Two fixed slots just above the bottom nav: the style disc bottom left
    (Dock anchor="corner") and, on a phone, the Map disc bottom right
-   (MapCorner.jsx). Same size, same height, and nothing moves them: no lift,
+   (the .corner-slot--right place). Same size, same height, and nothing moves them: no lift,
    no tuck, no measuring (owner: the disc "often disappears or appears
    higher", audit-visual.md). Only the nav's own height moves the slots,
    with a transition. Content that passes under them is the honest cost of

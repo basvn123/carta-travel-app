@@ -33,3 +33,6 @@ export { Rail, RailCard } from './Rail.jsx';
 export { StateBlock, Skeleton, NotYet, WorldTile } from './StateBlock.jsx';
 export { Figure } from './Figure.jsx';
 export { Relief, ReliefBand } from './Relief.jsx';
+// Explore's final round (99-explore-base.css).
+export { ScoreArch } from './ScoreArch.jsx';
+export { Guide } from './Guide.jsx';

@@ -1,0 +1,1267 @@
+[
+  {
+    "id": "SPU",
+    "name": "Split",
+    "bed": {
+      "dorm_eur": {
+        "low": 18,
+        "typical": 28,
+        "high": 58,
+        "source_url": "https://www.budgetyourtrip.com/hostels/croatia/split-3190261",
+        "evidence": "Budget Your Trip: average dorm bed in Split about $32 (45 hostels). Hostelz monthly chart: cheapest month January $21, dearest July $67 (range taken from search summary of https://www.hostelz.com/en/hostels/Croatia/Split)",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; low=January, high=July",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate, not checked against ECB). Page itself not fetched (403); figures as relayed by search summary."
+      },
+      "double_eur": {
+        "low": 118,
+        "typical": 150,
+        "high": 262,
+        "source_url": "https://www.trip.com/hotels/city/hr/split.html",
+        "evidence": "Trip.com via search summary: October cheapest, average about EUR 118 a night; June peak about EUR 262 (data mid-2025 to mid-2026). Skyscanner 3-star average about $139 (April 2026 search), about EUR 121. Typical is a judgement between the Oct and the 3-star figure and the June peak.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, 12 months mid-2025 to mid-2026",
+        "kind": "mid-range hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 52,
+        "high": 72,
+        "basis": "low = EUR 3 grocery breakfast + 2 inexpensive meals at the Numbeo range low (10); typical = EUR 4 grocery breakfast + 1 inexpensive meal (15) + half of a mid-range meal for two (33.3); high = EUR 5 + two mid-range meals per person (66.6). The EUR 3-5 grocery part is my assumption.",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Split",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-22.00). Meal for 2, Mid-range: 66.60 EUR (50.00-80.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Split",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-22.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "popular Adriatic hub, plenty of quotes but sources spread widely",
+    "confidence": "normal",
+    "notes": "Strong summer swing (hotel EUR 118 in Oct vs EUR 262 in June). Dorm and hotel figures are from search summaries of the pages, not read directly."
+  },
+  {
+    "id": "DBV",
+    "name": "Dubrovnik",
+    "bed": {
+      "dorm_eur": {
+        "low": 25,
+        "typical": 33,
+        "high": 45,
+        "source_url": "https://www.budgetyourtrip.com/hostels/croatia/dubrovnik-3201047",
+        "evidence": "Budget Your Trip: average dorm bed $38 (29 hostels). Hostelz budget guide: hostel dorm EUR 25-35 in shoulder season, EUR 45 in high summer (https://www.hostelz.com/backpacking-dubrovnik-croatia-budget-travel-guide)",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; low=shoulder, high=high summer",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 150,
+        "typical": 220,
+        "high": 329,
+        "source_url": "https://ca.trip.com/hotels/city/hr/dubrovnik.html",
+        "evidence": "Trip.com via search summary (Jan 2025 to Jan 2026): November cheapest, average about EUR 150 a night; July dearest, about EUR 329.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, 12 months to Jan 2026",
+        "kind": "mid-range hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 29,
+        "typical": 96,
+        "high": 155,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (13); typical = EUR 4 + inexpensive meal (17.5) + half of mid-range meal for two (75); high = EUR 5 + the mid-range meal for two (150). The mid-range figure of 150 looks like a thin-sample outlier (range 73-180).",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Dubrovnik",
+        "evidence": "Meal, Inexpensive Restaurant: 17.50 EUR (13.00-34.00). Meal for 2, Mid-range: 150.00 EUR (73.00-180.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 17.5,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Dubrovnik",
+        "evidence": "Meal, Inexpensive Restaurant: 17.50 EUR (13.00-34.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "edge",
+    "why": "tourist-peak walled city, prices swing hard by season and sources conflict",
+    "confidence": "low",
+    "notes": "Numbeo mid-range for two (150) is likely skewed; food typical is probably too high. Hotel EUR 150 (Nov) to EUR 329 (Jul)."
+  },
+  {
+    "id": "LJU",
+    "name": "Ljubljana",
+    "bed": {
+      "dorm_eur": {
+        "low": null,
+        "typical": 25,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hostels/slovenia/ljubljana-3196359",
+        "evidence": "Budget Your Trip: average dorm bed $29 (30 hostels with dorms). No range given in the summary. Hostelz Slovenia-wide page mentions prices often around EUR 21.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 92,
+        "typical": 112,
+        "high": 156,
+        "source_url": "https://www.hotelscombined.com/place/Ljubljana.htm",
+        "evidence": "HotelsCombined via search summary: average budget hotel $129/night, overall average hotel about $179/night; Amimir: average double $106/night. Low = $106, typical = $129, high = $179.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "rolling, undated",
+        "kind": "hotel average (budget to overall)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 21,
+        "typical": 49,
+        "high": 65,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (9); typical = EUR 4 + inexpensive meal (15) + half of mid-range for two (30); high = EUR 5 + mid-range for two (60)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Ljubljana",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (9.00-15.00). Meal for 2, Mid-range: 60.00 EUR (55.00-75.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Ljubljana",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (9.00-15.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small capital, hotel aggregators disagree, few hostels dated",
+    "confidence": "normal",
+    "notes": "Hotel sources are undated aggregator averages."
+  },
+  {
+    "id": "TLL",
+    "name": "Tallinn",
+    "bed": {
+      "dorm_eur": {
+        "low": 10,
+        "typical": 14,
+        "high": 24,
+        "source_url": "https://www.budgetyourtrip.com/hostels/estonia/tallinn-588409",
+        "evidence": "Budget Your Trip: average dorm bed about $16-17 (15 hostels); cheapest $11, most expensive $27-29.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 55,
+        "typical": 70,
+        "high": 102,
+        "source_url": "https://www.budgetyourtrip.com/hotels/estonia/tallinn-588409",
+        "evidence": "Budget Your Trip: average hotel room about $78 a night; 3-star about $80, 2-star about $56; one page gives a range of $63-117 for one night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "kind": "hotel average (2 to 3 star)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 59,
+        "high": 85,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (10); typical = EUR 4 + inexpensive meal (15) + half of mid-range for two (40); high = EUR 5 + mid-range for two (80)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Tallinn",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00). Meal for 2, Mid-range: 80.00 EUR (60.00-100.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Tallinn",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "well-covered Baltic capital",
+    "confidence": "normal",
+    "notes": "Aggregators (Momondo $174, Kayak $127) are far above Budget Your Trip for hotels."
+  },
+  {
+    "id": "RIX",
+    "name": "Riga",
+    "bed": {
+      "dorm_eur": {
+        "low": 10,
+        "typical": 17,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hostels/latvia/riga-456172",
+        "evidence": "Budget Your Trip: average dorm bed about $20 a night. Cheapest bookable dorms closer to $12-18 per the search summary. No upper bound found.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 74,
+        "typical": 95,
+        "high": 113,
+        "source_url": "https://sg.trip.com/hotels/city/lv/riga.html",
+        "evidence": "Trip.com via search summary (28 Feb 2025 to 28 Feb 2026): lowest in November, average about EUR 74 per night; June highest, about EUR 113. 3-star weekend average $120.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, 12 months to Feb 2026",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 54,
+        "high": 74,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (10); typical = EUR 4 + inexpensive meal (15) + half of mid-range for two (34.5); high = EUR 5 + mid-range for two (69)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Riga",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00). Meal for 2, Mid-range: 69.00 EUR (50.00-90.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Riga",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "well-covered Baltic capital with Trip.com monthly data",
+    "confidence": "normal",
+    "notes": "Hotel Nov EUR 74 to June EUR 113."
+  },
+  {
+    "id": "BTS",
+    "name": "Bratislava",
+    "bed": {
+      "dorm_eur": {
+        "low": 10,
+        "typical": 19,
+        "high": 47,
+        "source_url": "https://www.budgetyourtrip.com/hostels/slovakia/bratislava-3060972",
+        "evidence": "Budget Your Trip: average dorm bed $22 (12 hostels); cheapest hostel $12, most expensive $54. Hostelz monthly: November $20 to August $30.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). The high ($54) is a single outlier hostel. Search summary only."
+      },
+      "double_eur": {
+        "low": 81,
+        "typical": 106,
+        "high": 117,
+        "source_url": "https://us.trip.com/hotels/bratislava-hotels-list-4008/",
+        "evidence": "Trip.com via search summary (latest 12 months): average 3-star $122 weekday, $135 weekend. Budget Your Trip: average hotel room $93 a night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, 12 months",
+        "kind": "3-star hotel double (low = Budget Your Trip all-star average)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 45,
+        "high": 65,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (10); typical = EUR 4 + inexpensive meal (11) + half of mid-range for two (30); high = EUR 5 + mid-range for two (60)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Bratislava",
+        "evidence": "Meal, Inexpensive Restaurant: 11.00 EUR (10.00-18.00). Meal for 2, Mid-range: 60.00 EUR (30.00-80.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 11,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Bratislava",
+        "evidence": "Meal, Inexpensive Restaurant: 11.00 EUR (10.00-18.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital with several consistent sources",
+    "confidence": "normal",
+    "notes": "Momondo hotel average ($167) is well above the others."
+  },
+  {
+    "id": "MLA",
+    "name": "Valletta",
+    "bed": {
+      "dorm_eur": {
+        "low": 22,
+        "typical": 30,
+        "high": 43,
+        "source_url": "https://www.budgetyourtrip.com/hostels/malta/valletta-2562305",
+        "evidence": "Budget Your Trip: average dorm bed $27 (only 3 hostels). Hostelz monthly: January $26 to August $49.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; low=January, high=August",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Typical is between the two sources. Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 164,
+        "high": null,
+        "source_url": "https://www.hotelscombined.com/place/Valletta.htm",
+        "evidence": "HotelsCombined via search summary: average $189 per night for recommended hotels, data updated March 2025. Booking.com budget list shows $193-211 for 2 adults, 1 night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "rolling, March 2025",
+        "kind": "hotel average (recommended hotels)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 20,
+        "typical": 64,
+        "high": 85,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (8.48); typical = EUR 4 + inexpensive meal (20) + half of mid-range for two (40); high = EUR 5 + mid-range for two (80)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Valletta",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (8.48-30.00). Meal for 2, Mid-range: 80.00 EUR (60.00-100.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 20,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Valletta",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (8.48-30.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small island capital, sparse hotel quotes, strong season swing",
+    "confidence": "low",
+    "notes": "Only one dated hotel average (March 2025). Page is for the whole of Malta's capital area."
+  },
+  {
+    "id": "gem:granada",
+    "name": "Granada",
+    "bed": {
+      "dorm_eur": {
+        "low": null,
+        "typical": 23,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hostels/spain/granada-2517117",
+        "evidence": "Budget Your Trip: average dorm bed $27 (22 hostels with dorms); private room $26.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Hostelz says about $6, an outlier. Search summary only."
+      },
+      "double_eur": {
+        "low": 81,
+        "typical": 113,
+        "high": 135,
+        "source_url": "https://h.priceline.com/city/es/granada.en-gb.html",
+        "evidence": "Priceline FAQ via search summary: 3-star hotels in Granada SEK 1,250 per night, 4-star SEK 1,486. Booking.com Granada page: hotels from $93.17.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "SEK converted at about 1 EUR = 11.0 SEK (approximate); USD at 1.15",
+        "kind": "3 to 4 star hotel double (low = Booking.com 'from')"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 20,
+        "typical": 32,
+        "high": 38,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (8.5); typical = EUR 4 + inexpensive meal (11) + half of mid-range for two (16.5); high = EUR 5 + mid-range for two (33)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Granada",
+        "evidence": "Meal, Inexpensive Restaurant: 11.00 EUR (8.50-18.46). Meal for 2, Mid-range: 33.00 EUR (25.00-83.09). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 11,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Granada",
+        "evidence": "Meal, Inexpensive Restaurant: 11.00 EUR (8.50-18.46)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "Spanish gem, cheap food, no dated hotel average, season swing (Alhambra)",
+    "confidence": "normal",
+    "notes": "Hotel figures are mixed currencies and undated."
+  },
+  {
+    "id": "SKG",
+    "name": "Thessaloniki",
+    "bed": {
+      "dorm_eur": {
+        "low": 13,
+        "typical": 17,
+        "high": 21,
+        "source_url": "https://www.budgetyourtrip.com/hostels/greece/thessaloniki-734077",
+        "evidence": "Budget Your Trip: average dorm bed about $20 (6 hostels); cheapest hostel $15, most expensive $24.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Hostelz and Momondo conflict ($6 to $50). Search summary only."
+      },
+      "double_eur": {
+        "low": 45,
+        "typical": 83,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hotels/greece/thessaloniki-734077",
+        "evidence": "Budget Your Trip: average hotel room $96 a night; 2-star average $52. Momondo: average hotel about $93, 3-star $62.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "kind": "hotel average (low = 2-star)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 49,
+        "high": 65,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (10); typical = EUR 4 + inexpensive meal (15) + half of mid-range for two (30); high = EUR 5 + mid-range for two (60)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Thessaloniki",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00). Meal for 2, Mid-range: 60.00 EUR (40.00-80.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Thessaloniki",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "large Greek city, consistent Budget Your Trip data",
+    "confidence": "normal",
+    "notes": "Momondo shows a $193 average on another page; treated as outlier."
+  },
+  {
+    "id": "LHR",
+    "name": "London",
+    "bed": {
+      "dorm_eur": {
+        "low": 17,
+        "typical": 24,
+        "high": 28,
+        "source_url": "https://www.budgetyourtrip.com/hostels/united-kingdom/london-2643743",
+        "evidence": "Budget Your Trip: average dorm bed $28 (68 hostels). The Broke Backpacker: dorm range $19-32 a night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 67,
+        "typical": null,
+        "high": 177,
+        "source_url": "https://www.hotelscombined.com/Place/London-hostels.htm",
+        "evidence": "HotelsCombined via search summary gave two conflicting averages: $203/night (data April 2024) and $77/night (data May 2024). Low = $77, high = $203. No reliable middle found.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "rolling, April and May 2024",
+        "kind": "hotel average (conflicting)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 35,
+        "typical": 71,
+        "high": 94,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (GBP 14 = EUR 16); typical = EUR 4 + inexpensive meal (GBP 20 = EUR 23) + half of mid-range for two (GBP 76.98 = EUR 88.5, half 44); high = EUR 5 + mid-range for two (88.5)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/London",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 GBP (14.00-35.00). Meal for 2, Mid-range: 76.98 GBP (60.00-130.00). Last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 23,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/London",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 GBP (14.00-35.00), converted at about 1 GBP = 1.15 EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, but hotel averages from aggregators are inconsistent",
+    "confidence": "low",
+    "notes": "GBP converted at about 1 GBP = 1.15 EUR (approximate, not checked against ECB). Hotel typical left null because the two quotes conflict."
+  },
+  {
+    "id": "CDG",
+    "name": "Paris",
+    "bed": {
+      "dorm_eur": {
+        "low": 24,
+        "typical": 31,
+        "high": 64,
+        "source_url": "https://www.budgetyourtrip.com/hostels/france/paris-2988507",
+        "evidence": "Budget Your Trip: average dorm bed $36 (44 hostels, 2026 page); a BYT guide gives $28 average. Hostelz monthly: August $53 to June $74.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, 2026 page; high=June",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 102,
+        "typical": 144,
+        "high": 176,
+        "source_url": "https://www.budgetyourtrip.com/hotels/france/paris-2988507",
+        "evidence": "Budget Your Trip (about 2,800 hotels): average $197 a night, median $166, budget hotels $117, mid-range $202.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15; low=budget $117, typical=median $166, high=mid-range $202",
+        "kind": "hotel median (budget to mid-range)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 57,
+        "high": 75,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (12); typical = EUR 4 + inexpensive meal (18) + half of mid-range for two (35); high = EUR 5 + mid-range for two (70)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Paris",
+        "evidence": "Meal, Inexpensive Restaurant: 18.00 EUR (12.00-25.00). Meal for 2, Mid-range: 70.00 EUR (60.00-100.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 18,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Paris",
+        "evidence": "Meal, Inexpensive Restaurant: 18.00 EUR (12.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, measured beds, many quotes",
+    "confidence": "normal",
+    "notes": "HotelsCombined shows $74 average, far below others; ignored as outlier."
+  },
+  {
+    "id": "AMS",
+    "name": "Amsterdam",
+    "bed": {
+      "dorm_eur": {
+        "low": 28,
+        "typical": 31,
+        "high": 75,
+        "source_url": "https://www.budgetyourtrip.com/hostels/netherlands/amsterdam-2759794",
+        "evidence": "Budget Your Trip: average dorm bed $32 (56 hostels), $36 on trip-cost page. The Savvy Backpacker: EUR 40-75 per night for a shared dorm bed.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; high=Savvy Backpacker upper end",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 104,
+        "typical": 181,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/netherlands/amsterdam/trip-cost-2759794",
+        "evidence": "Budget Your Trip: average hotel room $208 a night. HotelsCombined: average hotel $120/night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 33,
+        "typical": 64,
+        "high": 85,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (15); typical = EUR 4 + inexpensive meal (20) + half of mid-range for two (40); high = EUR 5 + mid-range for two (80)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-40.00). Meal for 2, Mid-range: 80.00 EUR (65.00-100.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 20,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-40.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, measured beds",
+    "confidence": "normal",
+    "notes": "Dorm sources spread from $12 (Hostelz) to EUR 75."
+  },
+  {
+    "id": "CPH",
+    "name": "Copenhagen",
+    "bed": {
+      "dorm_eur": {
+        "low": 25,
+        "typical": 26,
+        "high": 50,
+        "source_url": "https://www.budgetyourtrip.com/hostels/denmark/copenhagen-2618425",
+        "evidence": "Budget Your Trip: average dorm bed $30 (15 hostels). Hostelz monthly: January $29 to June/August $57. Savvy Backpacker: dorm beds $35.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; low=January, high=June/August",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 96,
+        "typical": 135,
+        "high": 174,
+        "source_url": "https://thesavvybackpacker.com/?p=4995",
+        "evidence": "Savvy Backpacker via search summary: budget hotels in Copenhagen around $110-$200 per night. Kayak shows an average hotel of $302.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "estimate, undated",
+        "currency_note": "USD at about 1.15; typical = midpoint of the range",
+        "kind": "budget hotel range"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 77,
+        "high": 112,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (DKK 90 = EUR 12); typical = EUR 4 + inexpensive meal (DKK 145 = EUR 19.4) + half of mid-range for two (DKK 800 = EUR 107, half 53.6); high = EUR 5 + mid-range for two (107)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Copenhagen",
+        "evidence": "Meal, Inexpensive Restaurant: 145.00 kr (90.00-220.00). Meal for 2, Mid-range: 800.00 kr (500.00-1,500.00). Last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 19.4,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Copenhagen",
+        "evidence": "Meal, Inexpensive Restaurant: 145.00 kr (90.00-220.00), at about 1 EUR = 7.46 DKK (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, measured beds",
+    "confidence": "normal",
+    "notes": "DKK at about 7.46 per EUR (pegged, near-fixed)."
+  },
+  {
+    "id": "ARN",
+    "name": "Stockholm",
+    "bed": {
+      "dorm_eur": {
+        "low": null,
+        "typical": 27,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hostels/sweden/stockholm-2673730",
+        "evidence": "Budget Your Trip: average dorm bed $31 (19 hostels); private room $33.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 128,
+        "high": null,
+        "source_url": "https://www.hotelscombined.com/Place/Stockholm-hostels.htm",
+        "evidence": "HotelsCombined via search summary: average hotel $147/night, data updated July 2025. Kayak's $411 looks too high and is ignored.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "rolling, July 2025",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 65,
+        "high": 96,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (SEK 130 = EUR 11.8); typical = EUR 4 + inexpensive meal (SEK 175 = EUR 15.9) + half of mid-range for two (SEK 1,000 = EUR 90.9, half 45.5); high = EUR 5 + mid-range for two (90.9)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Stockholm",
+        "evidence": "Meal, Inexpensive Restaurant: 175.00 kr (130.00-250.00). Meal for 2, Mid-range: 1,000.00 kr (800.00-1,350.00). Last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15.9,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Stockholm",
+        "evidence": "Meal, Inexpensive Restaurant: 175.00 kr (130.00-250.00), at about 1 EUR = 11.0 SEK (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, only one hotel quote",
+    "confidence": "low",
+    "notes": "Hotel has a single dated source."
+  },
+  {
+    "id": "OSL",
+    "name": "Oslo",
+    "bed": {
+      "dorm_eur": {
+        "low": null,
+        "typical": 43,
+        "high": 55,
+        "source_url": "https://www.budgetyourtrip.com/hostels/norway/oslo-3143244",
+        "evidence": "Budget Your Trip: average dorm bed $49 (only 4 hostels); Momondo: hostels typically about $63 a night (used as high).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Hostelz $18 is an outlier. Search summary only."
+      },
+      "double_eur": {
+        "low": 91,
+        "typical": 183,
+        "high": null,
+        "source_url": "https://momondo.com/hotels/oslo",
+        "evidence": "Momondo via search summary: typical room about $212 a night; another section gives $105 for the average hotel. Kayak: average hotel $210.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "rolling, undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars), sources conflict"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 29,
+        "typical": 71,
+        "high": 99,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (NOK 150 = EUR 12.8); typical = EUR 4 + inexpensive meal (NOK 230 = EUR 19.7) + half of mid-range for two (NOK 1,100 = EUR 94, half 47); high = EUR 5 + mid-range for two (94)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Oslo",
+        "evidence": "Meal, Inexpensive Restaurant: 230.00 kr (150.00-300.00). Meal for 2, Mid-range: 1,100.00 kr (800.00-1,200.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 19.7,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Oslo",
+        "evidence": "Meal, Inexpensive Restaurant: 230.00 kr (150.00-300.00), at about 1 EUR = 11.7 NOK (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "high-cost capital, thin hostel sample, hotel sources conflict",
+    "confidence": "low",
+    "notes": "Dorm sample is only 4 hostels."
+  },
+  {
+    "id": "ZRH",
+    "name": "Zurich",
+    "bed": {
+      "dorm_eur": {
+        "low": 54,
+        "typical": 65,
+        "high": 78,
+        "source_url": "https://www.budgetyourtrip.com/hostels/switzerland/zurich-2657896",
+        "evidence": "Budget Your Trip: average dorm bed $62 (7 hostels). Hostelz monthly: January $75 to June $90.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; low=BYT, high=June",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Hostelz overall $22 conflicts with its own monthly table. Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 370,
+        "high": null,
+        "source_url": "https://www.kayak.com/Zurich-Hotels_%ED%98%B8%EC%8A%A4%ED%85%94.Thostel.16623.hotel.ksp",
+        "evidence": "Kayak via search summary: average hotel night $425 (undated page). No second source found.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 46,
+        "typical": 100,
+        "high": 133,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (CHF 20 = EUR 21.4); typical = EUR 4 + inexpensive meal (CHF 30 = EUR 32.1) + half of mid-range for two (CHF 120 = EUR 128, half 64); high = EUR 5 + mid-range for two (128)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Zurich",
+        "evidence": "Meal, Inexpensive Restaurant: 30.00 Fr. (20.00-50.00). Meal for 2, Mid-range: 120.00 Fr. (75.00-200.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 32.1,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Zurich",
+        "evidence": "Meal, Inexpensive Restaurant: 30.00 Fr. (20.00-50.00), at about 1 CHF = 1.07 EUR (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "most expensive tier, hotel evidence is one undated quote",
+    "confidence": "low",
+    "notes": "Hotel figure is a single undated Kayak snapshot."
+  },
+  {
+    "id": "GVA",
+    "name": "Geneva",
+    "bed": {
+      "dorm_eur": {
+        "low": 43,
+        "typical": 53,
+        "high": 69,
+        "source_url": "https://www.budgetyourtrip.com/hostels/switzerland/geneva-2660646",
+        "evidence": "Budget Your Trip: average dorm bed about $50 (6 hostels), $48 on trip-cost page. Hostelz monthly: November $61 to June $79.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 147,
+        "high": 261,
+        "source_url": "https://www.budgetyourtrip.com/switzerland/geneva/trip-cost-2660646",
+        "evidence": "Budget Your Trip: average hotel room about $169 a night. Booking.com budget list: central hotels from $299-310 per night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars); high = Booking.com 'from' price for budget central hotels"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 42,
+        "typical": 90,
+        "high": 123,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (CHF 18 = EUR 19.3); typical = EUR 4 + inexpensive meal (CHF 25 = EUR 26.8) + half of mid-range for two (CHF 110 = EUR 117.7, half 58.9); high = EUR 5 + mid-range for two (117.7)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Geneva",
+        "evidence": "Meal, Inexpensive Restaurant: 25.00 Fr. (18.00-30.00). Meal for 2, Mid-range: 110.00 Fr. (60.00-200.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 26.8,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Geneva",
+        "evidence": "Meal, Inexpensive Restaurant: 25.00 Fr. (18.00-30.00), at about 1 CHF = 1.07 EUR (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "major Swiss hub, consistent Budget Your Trip data",
+    "confidence": "normal",
+    "notes": "Hotel low is missing; the quotes are $169 average vs $300 budget 'from' prices."
+  },
+  {
+    "id": "KEF",
+    "name": "Reykjavik",
+    "bed": {
+      "dorm_eur": {
+        "low": 54,
+        "typical": 66,
+        "high": 79,
+        "source_url": "https://www.hostelz.com/en/best-hostels-reykjavik",
+        "evidence": "Hostelz monthly dorm table via search summary: cheapest month April $62 a night, most expensive August $91. Year not stated.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "monthly averages, year not stated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Typical is the midpoint. Search summary only."
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 33,
+        "typical": 77,
+        "high": 99,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (ISK 2,200 = EUR 15.2); typical = EUR 4 + inexpensive meal (ISK 3,800 = EUR 26.2) + half of mid-range for two (ISK 13,682.5 = EUR 94.4, half 47.2); high = EUR 5 + mid-range for two (94.4)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Reykjavik",
+        "evidence": "Meal, Inexpensive Restaurant: 3,800 kr (2,200-5,000). Meal for 2, Mid-range: 13,682.50 kr (10,000-26,000). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 26.2,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Reykjavik",
+        "evidence": "Meal, Inexpensive Restaurant: 3,800 kr (2,200-5,000), at about 1 EUR = 145 ISK (approximate)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "edge",
+    "why": "remote high-cost capital, no hotel average found",
+    "confidence": "low",
+    "notes": "No usable hotel average and no Budget Your Trip page in the search results. Strong season swing (April vs August dorm +47 percent)."
+  },
+  {
+    "id": "DUB",
+    "name": "Dublin",
+    "bed": {
+      "dorm_eur": {
+        "low": 23,
+        "typical": 31,
+        "high": 58,
+        "source_url": "https://www.budgetyourtrip.com/hostels/ireland/dublin-2964574",
+        "evidence": "Budget Your Trip: two versions of the page, dorm average $27 and $36 (3 hostels). Hostelz monthly: January $40 to March $67.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 260,
+        "high": null,
+        "source_url": "https://www.nz.kayak.com/Dublin-Hotels_호스텔.Thostel.7362.hotel.ksp",
+        "evidence": "Kayak via search summary: average night in a hotel $299 (against $120 for a hostel). Undated, single source.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 33,
+        "typical": 69,
+        "high": 95,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (15); typical = EUR 4 + inexpensive meal (20) + half of mid-range for two (45); high = EUR 5 + mid-range for two (90)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Dublin",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-35.00). Meal for 2, Mid-range: 90.00 EUR (65.00-140.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 20,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Dublin",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-35.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital, measured beds, but hotel evidence thin",
+    "confidence": "low",
+    "notes": "Hotel has one undated source."
+  },
+  {
+    "id": "VIE",
+    "name": "Vienna",
+    "bed": {
+      "dorm_eur": {
+        "low": 10,
+        "typical": 23,
+        "high": 44,
+        "source_url": "https://www.budgetyourtrip.com/hostels/austria/vienna-2761369",
+        "evidence": "Budget Your Trip: average dorm bed $27 (22 hostels); cheapest $12, most expensive $51.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 103,
+        "typical": 114,
+        "high": 158,
+        "source_url": "https://www.budgetyourtrip.com/austria/vienna/trip-cost-2761369",
+        "evidence": "Budget Your Trip: average hotel room $119 a night. Booking.com: 3-star average $131, 4-star $182. Momondo: $218.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15; low=BYT average, typical=3-star, high=4-star",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 62,
+        "high": 85,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (12); typical = EUR 4 + inexpensive meal (18) + half of mid-range for two (40); high = EUR 5 + mid-range for two (80)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Vienna",
+        "evidence": "Meal, Inexpensive Restaurant: 18.00 EUR (12.00-25.00). Meal for 2, Mid-range: 80.00 EUR (50.00-125.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 18,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Vienna",
+        "evidence": "Meal, Inexpensive Restaurant: 18.00 EUR (12.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, many consistent quotes",
+    "confidence": "normal",
+    "notes": ""
+  },
+  {
+    "id": "MUC",
+    "name": "Munich",
+    "bed": {
+      "dorm_eur": {
+        "low": 31,
+        "typical": 38,
+        "high": 53,
+        "source_url": "https://www.budgetyourtrip.com/hostels/germany/munich-2867714",
+        "evidence": "Budget Your Trip: average dorm bed $36 (24 hostels). Hostelz monthly: January $38 to July $61.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated; high=July (Oktoberfest not separately quoted)",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Typical sits between the BYT average and the Hostelz monthly range. Search summary only."
+      },
+      "double_eur": {
+        "low": 120,
+        "typical": 195,
+        "high": null,
+        "source_url": "https://thesavvybackpacker.com/daily-costs-visit-munich-germany/",
+        "evidence": "Savvy Backpacker: decent budget hotel in the city centre around EUR 120 a night. Kayak: average hotel night $224.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "budget hotel (low) and all-star average (typical)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 57,
+        "high": 80,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (12); typical = EUR 4 + inexpensive meal (15.5) + half of mid-range for two (37.5); high = EUR 5 + mid-range for two (75)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Munich",
+        "evidence": "Meal, Inexpensive Restaurant: 15.50 EUR (12.00-25.00). Meal for 2, Mid-range: 75.00 EUR (50.00-100.00). Last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15.5,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Munich",
+        "evidence": "Meal, Inexpensive Restaurant: 15.50 EUR (12.00-25.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, measured beds",
+    "confidence": "normal",
+    "notes": "Hotel prices spike during Oktoberfest and trade fairs; the quotes are undated averages."
+  },
+  {
+    "id": "BER",
+    "name": "Berlin",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 22,
+        "high": 35,
+        "source_url": "https://www.budgetyourtrip.com/hostels/germany/berlin-2950159",
+        "evidence": "Budget Your Trip: average dorm bed $25 (53 hostels); its July 2026 article gives $17 (range $5-31). Hostelz budget guide: hostel dorm EUR 27-35 in shoulder season.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average; July 2026 article for the low",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 107,
+        "typical": 120,
+        "high": 130,
+        "source_url": "https://www.budgetyourtrip.com/germany/berlin/trip-cost-2950159",
+        "evidence": "Budget Your Trip: average hotel room $123 a night; 3-star $149, 2-star $138.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15; low=all-star average $123, typical=2-star $138, high=3-star $149",
+        "kind": "2 to 3 star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 54,
+        "high": 75,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (10); typical = EUR 4 + inexpensive meal (15) + half of mid-range for two (35); high = EUR 5 + mid-range for two (70)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Berlin",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-30.00). Meal for 2, Mid-range: 70.00 EUR (50.00-115.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Berlin",
+        "evidence": "Meal, Inexpensive Restaurant: 15.00 EUR (10.00-30.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, many quotes",
+    "confidence": "normal",
+    "notes": "HotelsCombined shows $48 average from May 2024 data; ignored as stale."
+  },
+  {
+    "id": "BRU",
+    "name": "Brussels",
+    "bed": {
+      "dorm_eur": {
+        "low": 18,
+        "typical": 28,
+        "high": 42,
+        "source_url": "https://www.budgetyourtrip.com/hostels/belgium/brussels-2800866",
+        "evidence": "Budget Your Trip: average dorm bed $32 (17 hostels, more than 20 on the city page); cheapest $21, most expensive $48.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 123,
+        "typical": 148,
+        "high": 170,
+        "source_url": "https://www.budgetyourtrip.com/belgium/brussels/trip-cost-2800866",
+        "evidence": "Budget Your Trip: average hotel room $142 a night. Kayak: average hotel $178 and $195 on two pages.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15; typical = midpoint of 142 and 195",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 33,
+        "typical": 64,
+        "high": 85,
+        "basis": "low = EUR 3 + 2 inexpensive meals at range low (15); typical = EUR 4 + inexpensive meal (20) + half of mid-range for two (40); high = EUR 5 + mid-range for two (80)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Brussels",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-40.00). Meal for 2, Mid-range: 80.00 EUR (60.00-100.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 20,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Brussels",
+        "evidence": "Meal, Inexpensive Restaurant: 20.00 EUR (15.00-40.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital, measured beds, steady quotes",
+    "confidence": "normal",
+    "notes": ""
+  },
+  {
+    "id": "gem:bruges",
+    "name": "Bruges",
+    "bed": {
+      "dorm_eur": {
+        "low": 19,
+        "typical": 25,
+        "high": 33,
+        "source_url": "https://www.budgetyourtrip.com/hostels/belgium/bruges-2800931",
+        "evidence": "Budget Your Trip: average dorm bed $29-30 (5 hostels); cheapest $22, most expensive $38. Hostelz monthly about $35-43.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 121,
+        "typical": 142,
+        "high": 265,
+        "source_url": "https://www.budgetyourtrip.com/hotels/belgium/bruges-2800931",
+        "evidence": "Budget Your Trip (452 hotels): average $163 a night, median $153, high-season averages near $305. Booking.com: 3-star $139, 4-star $173.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average; high=high season",
+        "currency_note": "USD at about 1.15; low=Booking.com 3-star $139, typical=BYT average $163, high=high season $305",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": null,
+    "relevance": "hard",
+    "why": "small tourist town, few hostels, big season swing",
+    "confidence": "low",
+    "notes": "Numbeo returned HTTP 429 (rate limit) so food is null. Hotel nearly doubles in high season."
+  },
+  {
+    "id": "EDI",
+    "name": "Edinburgh",
+    "bed": {
+      "dorm_eur": {
+        "low": 12,
+        "typical": 23,
+        "high": 43,
+        "source_url": "https://www.budgetyourtrip.com/hostels/united-kingdom/edinburgh-2650225",
+        "evidence": "Budget Your Trip: average dorm bed $27 (24 hostels); cheapest $14, most expensive $49.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 73,
+        "typical": 112,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/united-kingdom/edinburgh/trip-cost-2650225",
+        "evidence": "Budget Your Trip: average hotel room $129 a night. HotelsCombined (data April 2026): $84/night; older 2024 version $105.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average; HotelsCombined April 2026",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": null,
+    "relevance": "hard",
+    "why": "festival-driven price spikes (August), averages hide them",
+    "confidence": "low",
+    "notes": "Numbeo returned HTTP 429 so food is null. August festival prices are far above these averages (inferred, not quoted)."
+  },
+  {
+    "id": "HEL",
+    "name": "Helsinki",
+    "bed": {
+      "dorm_eur": {
+        "low": 29,
+        "typical": 35,
+        "high": 43,
+        "source_url": "https://www.budgetyourtrip.com/hostels/finland/helsinki-658225",
+        "evidence": "Budget Your Trip: average dorm bed $33 (7 hostels). Hostelz monthly: about $36 to $49.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": null,
+        "typical": 157,
+        "high": null,
+        "source_url": "https://www.nz.kayak.com/Helsinki-Hotels_%E0%B9%82%E0%B8%AE%E0%B8%AA%E0%B9%80%E0%B8%95%E0%B8%A5.Thostel.7232.hotel.ksp",
+        "evidence": "Kayak via search summary: average night in a hotel $181 (against $61 for a hostel). Undated, single source.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": null,
+    "relevance": "hard",
+    "why": "Nordic capital, single undated hotel quote",
+    "confidence": "low",
+    "notes": "Numbeo returned HTTP 429 so food is null."
+  },
+  {
+    "id": "LYS",
+    "name": "Lyon",
+    "bed": {
+      "dorm_eur": {
+        "low": 30,
+        "typical": 35,
+        "high": 40,
+        "source_url": "https://www.budgetyourtrip.com/hostels/france/lyon-2996944",
+        "evidence": "Budget Your Trip: average dorm bed $35 (11 hostels). Hostelz monthly: about $41 to $46.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 154,
+        "typical": 176,
+        "high": null,
+        "source_url": "https://www.kayak.com/Lyon-Hotels-Ho36-Hostels.330252.ksp",
+        "evidence": "Kayak via search summary: average hotel night $202. Booking.com budget list: from $177 for 2 adults.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD at about 1.15",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": null,
+    "relevance": "common",
+    "why": "large French city",
+    "confidence": "low",
+    "notes": "Numbeo returned HTTP 429 so food is null. Hotel figures look high against the dorm figure; sources are aggregator snapshots."
+  },
+  {
+    "id": "BGO",
+    "name": "Bergen",
+    "bed": {
+      "dorm_eur": {
+        "low": 18,
+        "typical": 29,
+        "high": 39,
+        "source_url": "https://www.budgetyourtrip.com/hostels/norway/bergen-3161732",
+        "evidence": "Budget Your Trip: average dorm bed $33 (5 hostels); individual listings from $21 to $45 depending on season.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Hostelz $11 is an outlier. Search summary only."
+      },
+      "double_eur": null
+    },
+    "food": null,
+    "relevance": "edge",
+    "why": "small Norwegian city, no hotel average found",
+    "confidence": "low",
+    "notes": "Only a Kayak 3-star 'from' price near $106 was seen, which is not an average. Numbeo returned HTTP 429 so food is null."
+  },
+  {
+    "id": "SZG",
+    "name": "Salzburg",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 37,
+        "high": null,
+        "source_url": "https://www.budgetyourtrip.com/hostels/austria/salzburg-2766824",
+        "evidence": "Budget Your Trip: average dorm bed $43 (6 hostels); cheapest $17, priciest $121 (the $121 looks like an outlier and is left out).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD converted at about 1 EUR = 1.15 USD (approximate). Search summary only."
+      },
+      "double_eur": {
+        "low": 130,
+        "typical": 143,
+        "high": 192,
+        "source_url": "https://www.budgetyourtrip.com/austria/salzburg/trip-cost-2766824",
+        "evidence": "Budget Your Trip: average hotel room $165 a night; 3-star $150. Momondo: average hotel about $221.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD at about 1.15; low=3-star $150, typical=BYT average $165, high=Momondo $221",
+        "kind": "hotel average (all stars)"
+      }
+    },
+    "food": null,
+    "relevance": "hard",
+    "why": "small city with strong festival and Christmas-market season swing",
+    "confidence": "low",
+    "notes": "Numbeo returned HTTP 429 so food is null."
+  }
+]

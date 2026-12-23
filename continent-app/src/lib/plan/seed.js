@@ -41,6 +41,7 @@
  */
 import { BUDGET_MODES, defaultSettings, fromImports, markAnswered, normalizeSettings, BOOKED_KEYS, PARTY_KINDS } from '../../planner/flow/tripSettings.js';
 import { withStyle } from '../../planner/flow/styleSeed.js';
+import { isOn } from '../flags.js';
 
 export const SEED_VERSION = 1;
 export const SEED_SOURCES = Object.freeze(['door', 'place', 'region', 'country', 'journey', 'trip', 'saved', 'ask', 'past', 'friends', 'booking', 'kept']);
@@ -314,9 +315,12 @@ export function routeSeed(rawSeed, { openTrip = null } = {}) {
  * nights and day activities, the label, the leg modes, car or public, and
  * the party when the seed names one. Dates only when the seed or Explore
  * gives exact ones; else the trip page asks for them (as before).
- *   opts: { explore (exploreAnswers) }  -> the hand-over, or null with no stops
+ * E4b (H-6, owner default 15): a car route opens as the traveller's own car
+ * when their way is the car, else as a hire car, priced; without E4 every
+ * car route opens as an own car.
+ *   opts: { explore (exploreAnswers), way (Explore's Getting there) }  -> the hand-over, or null with no stops
  */
-export function seedToSharedTrip(rawSeed, { explore = null } = {}) {
+export function seedToSharedTrip(rawSeed, { explore = null, way = null } = {}) {
   const seed = makeSeed(rawSeed);
   const stops = seed.stops
     .map((x) => ({ destinationId: x.dest, nights: x.nights, activities: x.dayActivities.slice(0, 20).map((a) => String(a).slice(0, 80)) }))
@@ -326,7 +330,7 @@ export function seedToSharedTrip(rawSeed, { explore = null } = {}) {
   const out = {
     stops,
     label: seed.label,
-    transportPref: seed.transport === 'car' ? 'owncar' : 'public',
+    transportPref: seed.transport === 'car' ? (isOn('E4') && way !== 'car' ? 'car' : 'owncar') : 'public',
     legModes: seed.legModes,
     tripStart: when?.mode === 'exact' ? when.start : '',
   };

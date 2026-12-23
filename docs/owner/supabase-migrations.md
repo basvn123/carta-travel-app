@@ -54,6 +54,15 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      `source_header` must be `cf-connecting-ip`. That also closes T068-c.
 
+4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, NOT applied).** Apply the migration, then deploy the functions:
+   ```
+   supabase db query --linked -f supabase/migrations/088_ai_hygiene.sql
+   supabase functions deploy plan-day
+   supabase functions deploy suggest-city
+   supabase functions deploy parse-booking
+   ```
+   Until then the app and the functions work without it: `consume` falls back to `ai_consume` when `ai_consume_v2` is missing, a call event is written without the four new columns, and the two Ask funnel steps are not counted. The checks are steps AI-1 and AI-2 in `docs/owner/ai.md`. Undo: `088_ai_hygiene_down.sql` (one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants).
+
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 
 T1110-b and T1205-b were merged into steps 2 and 3 by owner sweep round 2.

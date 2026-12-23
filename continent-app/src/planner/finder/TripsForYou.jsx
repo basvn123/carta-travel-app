@@ -19,7 +19,7 @@ import { TripCard } from './TripCard.jsx';
 import { ListCard, SwipeCard } from './ResultCards.jsx';
 import { TripDeck } from './TripDeck.jsx';
 import { ticketWhen } from './listModel.js';
-import { styleCoverUrl } from './styleCoverUrl.js';
+import { StyleCover } from '../../browse/styles/StyleCover.jsx';
 import { TripCompare } from './TripCompare.jsx';
 import { PAGE, QUICK_FILTERS, SORTS, countryLabel, filterTrips, groupHead, shortDuration, sortTrips, thereMinutes, totalLeavesOut, tripName } from './finderText.js';
 import { themedRows, rowWhy } from '../../lib/recommend/rows.js';
@@ -536,7 +536,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       {/* Long Van and Naar words shrink a step so nothing is cut (owner-eye 2). */}
       <div className={`r2l-tk-wrap${tkFit(tk.from, tk.to || t('tf.r2.anywhere'))}`} ref={settingsRef}>
         <FlowTicket variant="line" from={tk.from} to={tk.to || t('tf.r2.anywhere')}
-          style={{ cover: styleCoverUrl(style) }}
+          style={{ cover: style?.who ? <StyleCover style={style} /> : null }}
           line={{ title: whenLine, sub: t(head === 1 ? 'tf.r2.people1' : 'tf.r2.peopleN', { n: head }) }}
           onLine={onSettings} />
       </div>

@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { PencilIcon } from '../../components/Icons.jsx';
 import { PartyEditor } from '../../planner/PartyEditor.jsx';
+import { isOn } from '../../lib/flags.js';
 import { formatMoney } from '../../lib/money.js';
 import { BUFFER_STEPS, SOUVENIR_MAX, SOUVENIR_STEPS, normalizeExtras } from '../../lib/price/extras.js';
 import {
@@ -106,8 +107,9 @@ export function WhoScreen({ draft, set, onWho, autoName, group = false }) {
               <div className="stp-party">
                 <PartyEditor
                   compact
-                  value={{ adults: draft.who.adults, children: draft.who.kids, babies: draft.who.babies }}
-                  onChange={(v) => set('name', { ...draft, who: { ...draft.who, adults: v.adults, kids: v.children, babies: v.babies } })}
+                  withTeens={isOn('E2')}
+                  value={{ adults: draft.who.adults, teens: draft.who.teens || 0, children: draft.who.kids, babies: draft.who.babies }}
+                  onChange={(v) => set('name', { ...draft, who: { ...draft.who, adults: v.adults, kids: v.children, babies: v.babies, ...(v.teens ? { teens: v.teens } : { teens: undefined }) } })}
                 />
               </div>
             </section>

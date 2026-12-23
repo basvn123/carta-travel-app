@@ -66,7 +66,8 @@ export function WayChip({ way, t }) {
 // saved places go, once: the My trips mark in the nav bumps. Module state,
 // because "once a session" outlives any one button.
 let tripsBumped = false;
-function bumpTripsOnce() {
+// eslint-disable-next-line react-refresh/only-export-components -- shared with Explore's front card
+export function bumpTripsOnce() {
   if (tripsBumped || typeof document === 'undefined') return;
   tripsBumped = true;
   const marks = document.querySelectorAll('[data-nav="trips"] .hs-icon');

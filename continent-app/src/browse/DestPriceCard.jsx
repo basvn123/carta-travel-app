@@ -6,6 +6,7 @@ import { tripDaysBetween } from '../lib/runtime_pricing.js';
 import { addDays, fmtDate } from '../lib/dates.js';
 import { quoteNights } from '../lib/price/nights.js';
 import { priceNotes } from '../lib/price/notes.js';
+import { printedLines } from '../lib/price/printedLines.js';
 import { NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
 import { useSettledFigure } from '../lib/figureChange.js';
 import {
@@ -19,7 +20,6 @@ import { Stepper } from '../components/FilterControls.jsx';
 import { DateField } from '../components/DateField.jsx';
 import { useSettleChanged } from '../components/ReceiptCard.jsx';
 import { FlightSheet } from '../components/FlightSheet.jsx';
-import { ReportProblem } from '../components/ReportProblem.jsx';
 import {
   RouteIcon, BusIcon, CarIcon, TrainIcon, CalendarIcon, PersonIcon, PencilIcon, ChevronDownIcon, ExternalIcon,
 } from '../components/Icons.jsx';
@@ -32,12 +32,14 @@ import { cheapestFlight, flightQuote } from '../lib/price/flight.js';
 import { flightFiles } from '../lib/settings/ways.js';
 import { whenText } from '../lib/settings/summary.js';
 import { destAnchor } from '../lib/origins.js';
+import { planeRoute } from '../lib/price/planeWay.js';
 import { AirlineMark, PassEnds, PassHead } from '../components/flights/Flights.jsx';
 import { stopsText } from '../lib/flights/flightText.js';
 import { useAirlines } from '../lib/flights/useAirlines.js';
 import { homeFlightSetup, withEnds } from './cartaFlight.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { rule } from '../lib/price/config.js';
+import { isOn } from '../lib/flags.js';
 import { returnKg, kgText, methodUrl } from '../lib/footprint/footprint.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { PriceItems } from '../components/PriceItems.jsx';
@@ -68,9 +70,8 @@ import { placeSpec } from '../lib/priceAlerts.js';
  *   Stay    opens the one Lifestyle panel (carta-design "Lifestyle control":
  *           a surface opens it and never builds a second one)
  *
- * Below 1024 px the card sits in the page (What a day costs) and the page's
- * foot bar carries the primary, so the card's own hides; from 1024 px it is
- * the sticky right column. `openSignal` lets the foot bar open the dates.
+ * It stands under "Getting there" on the place page (K1); the page's own
+ * foot, or its card on a desktop, carries the day and "Plan a trip".
  *
  * T1019 (owner 2026-11-03: "clean, more structured, no redundant text", in
  * the plan tab's language): the plan tab's umber cost card. The dates and
@@ -86,10 +87,7 @@ const MAX_PARTY = rule('party.limits').max_seats;   // T691: one cap
 const WAY_ICONS = { plane: PlaneIcon, train: TrainIcon, bus: BusIcon, car: CarIcon };
 
 export function DestPriceCard({
-  dest, city, onOpenStyleSpend, onPlanTrip, onPlanDay, reportItem, doItems = null, ways = null,
-  // T912: a number the page bumps when its foot bar asks for the inputs;
-  // the card then opens its dates and takes the focus.
-  openSignal = 0,
+  dest, city, onOpenStyleSpend, onPlanDay, doItems = null, ways = null,
   // G12: the page's save mark, so Volgen saves the place too.
   saved = false, onSave = null,
 }) {
@@ -107,17 +105,9 @@ export function DestPriceCard({
   const [partyOpen, setPartyOpen] = React.useState(false);
   const [flightsOpen, setFlightsOpen] = React.useState(false);
   const [modePick, setModePick] = React.useState(null);
-  const datesBtnRef = React.useRef(null);
   // G1 (house style): when the traveller last changed an input here, so the
   // total rolls only after their own act, never on a data refresh.
   const actAt = React.useRef(0);
-  React.useEffect(() => {
-    if (!openSignal) return;
-    setPickEnd('start');
-    setDatesOpen(true);
-    setPartyOpen(false);
-    requestAnimationFrame(() => datesBtnRef.current?.focus?.({ preventScroll: true }));
-  }, [openSignal]);
   React.useEffect(() => {
     setFare(readOwnFare(receiptKey));
     setDatesOpen(false);
@@ -143,7 +133,8 @@ export function DestPriceCard({
   // neither the card prices the stay alone, as before.
   const flightFile = ctx?.data?.flights || null;
   const bagKey = homeFlightSetup(ctx).bagKey;
-  const airport = destAnchor(dest);
+  // E4c (B-14): the airport the plane way is priced to (the place's own, else the nearest served one), as Places flies it.
+  const airport = isOn('E4') ? (planeRoute(dest, ctx?.data?.destinations)?.airport || null) : destAnchor(dest);
   // fixes-r1 E3: the Explore card's source (cheapestFlight over every home
   // airport file): the same checked pair, else the same typical fare.
   const files = React.useMemo(() => {
@@ -153,9 +144,9 @@ export function DestPriceCard({
   const carta = React.useMemo(() => {
     if (fare) return null;
     const f = cheapestFlight(files, airport, request);
-    const q = f ? flightQuote({ out: f.out, back: f.back, kind: f.kind }, { paying: people, bagKey }) : null;
+    const q = f ? flightQuote({ out: f.out, back: f.back, kind: f.kind }, { paying: people, bagKey, babies: choices?.babies || 0 }) : null;
     return q ? { ...q, typical: f.typical, from: f.from } : null;
-  }, [fare, files, airport, request, people, bagKey]);
+  }, [fare, files, airport, request, people, bagKey, choices?.babies]);
   // T715 (plan F9, B10): the things to do here with a price, as switches in
   // the calculator, all off by default; never in the day figure or a card.
   const pricedDo = React.useMemo(() => (doItems || []).map((item) => {
@@ -190,17 +181,8 @@ export function DestPriceCard({
 
   if (!ctx) return null;
   // T1021: a place the scrape did not reach has no bed price. Missing data
-  // leaves this page (owner, 2026-10-30), so the card goes; the trip can
-  // still be planned, so the primary stays.
-  if (!price) {
-    return onPlanTrip ? (
-      <div className="dpc-wrap">
-        <Button variant="primary" block className="destp-plan-btn" iconStart={<RouteIcon size={18} />} onClick={onPlanTrip}>
-          {t('dest.planTrip')}
-        </Button>
-      </div>
-    ) : null;
-  }
+  // leaves this page (owner, 2026-10-30), so the card goes.
+  if (!price) return null;
 
   const bcp47 = languages.find((l) => l.code === lang)?.bcp47 || 'en-GB';
   const shortDate = (iso) => {
@@ -211,7 +193,9 @@ export function DestPriceCard({
   };
   const nightsText = nights === 1 ? t('receipt.oneNight') : t('receipt.nNights', { n: nights });
   const peopleText = people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people });
-  const tier = costRow?.tierFallback ? 'home' : (costRow?.stayTier || choices?.stay_tier || 'home');
+  // The tier the bed was priced at: when the town lacks the one asked for, the one the ladder reached (E3), else the entire place as before.
+  const pricedTier = (costRow?.lines || []).find((x) => x.key === 'bed')?.basis?.tier;
+  const tier = costRow?.tierFallback ? (pricedTier || 'home') : (costRow?.stayTier || choices?.stay_tier || 'home');
   const profileKey = matchProfile(choices?.lifestyle || {});
   const vibe = profileKey ? t(PROFILE_LABEL_KEYS[profileKey]) : t('lifestyle.custom');
 
@@ -263,7 +247,7 @@ export function DestPriceCard({
   const fastest = ways?.fastest || null;
   // T1100: when the card opens on a dearer way than the cheapest, it says
   // why in numbers: the door-to-door hours of the pick against the cheapest.
-  const pickRow = !modePick && !fare && ways?.pick && ways.pick !== ways.cheapest
+  const pickRow = !modePick && !fare && ways?.pick && ways.pick !== ways.cheapest && ways.reason !== 'chosen'
     ? rows.find((w) => w.mode === ways.pick) : null;
   const cheapRow = pickRow ? rows.find((w) => w.mode === ways.cheapest) : null;
   const pickNote = pickRow && cheapRow && pickRow.doorHours != null && cheapRow.doorHours != null
@@ -274,7 +258,7 @@ export function DestPriceCard({
     }) : '';
   const wayName = (w) => (w.mode === 'plane' ? (w.iata ? t('destx.flyToIata', { iata: w.iata }) : t('way.plane')) : t(`way.${w.mode}`));
   const fpText = (w) => {
-    const kg = returnKg(w.mode, ways?.km, { seats: people });
+    const kg = returnKg(w.mode, ways?.km, { seats: people, babies: choices?.babies || 0 });
     return kg == null ? '' : t('footprint.each', { kg: kgText(kg) });
   };
   const waySub = (w) => (w.mode === 'plane' && w.dep && w.arr
@@ -292,11 +276,10 @@ export function DestPriceCard({
   const lineSub = (l) => (l.key === 'stay' ? t(`stay.${tier}`) : l.key === 'ground' ? vibe : '');
   const opensStyleSpend = (l) => onOpenStyleSpend && (l.key === 'stay' || l.key === 'ground');
 
-  // G1 (house style): the receipt's lines print in whole euros; when they
-  // do not add up to the engine's own total, a Rounding line says by how
-  // much (decision 0012, must-fix 3). Display only: the total is never changed.
-  const printedSum = price.lines.reduce((sum, l) => sum + Math.round(l.eur), 0);
-  const rounding = Math.round(price.total) - printedSum;
+  // The receipt's lines print in whole euros and add up to the engine's own
+  // total: the euro that is left goes to the largest line (owner,
+  // 2026-12-02: no Rounding line). Display only: the total is never changed.
+  const printed = printedLines(price.lines, price.total);
   const lineKind = (l) => (l.key === 'flight' ? 'flight' : l.key === 'way' ? (l.mode === 'plane' ? 'flight' : l.mode)
     : l.key === 'stay' ? 'bed' : l.key === 'ground' ? 'food' : l.key === 'car' ? 'car'
       : l.key === 'transport' ? 'local' : l.key === 'souvenirs' || l.key === 'margin' ? l.key : 'tickets');
@@ -311,7 +294,7 @@ export function DestPriceCard({
             for the party on one signpost plate, then the page's primary. */}
         <div className="tcard-band">
           <div className="dpc-inputs" role="group" aria-label={t('receipt.stripAria')}>
-            <button type="button" className={pill(datesOpen)} ref={datesBtnRef}
+            <button type="button" className={pill(datesOpen)}
               aria-expanded={datesOpen} aria-controls={`${uid}-dates`} aria-label={`${t('settings.dates')}: ${datesText}`}
               onClick={() => { setPickEnd('start'); setDatesOpen((v) => !v); setPartyOpen(false); }}>
               <CalendarIcon size={16} />{datesText}
@@ -356,18 +339,9 @@ export function DestPriceCard({
               fig={<Figure value={price.total} mine={mine} still={!mine} delta label={t('place.total')} className="money" />}
             />
           </div>
-          {/* The page's one primary (hidden below 1024 px, where the foot bar
-              carries it), and one day as a quiet link under it. */}
-          {(onPlanTrip || onPlanDay) && (
+          {onPlanDay && (
             <div className="tcard-go">
-              {onPlanTrip && (
-                <Button variant="primary" block className="destp-plan-btn" iconStart={<RouteIcon size={18} />} onClick={onPlanTrip}>
-                  {t('dest.planTrip')}
-                </Button>
-              )}
-              {onPlanDay && (
-                <Button variant="quiet" size="sm" className="tcard-day" onClick={onPlanDay}>{t('destx.planOneDay')}</Button>
-              )}
+              <Button variant="quiet" size="sm" className="tcard-day" onClick={onPlanDay}>{t('destx.planOneDay')}</Button>
             </div>
           )}
         </div>
@@ -463,6 +437,8 @@ export function DestPriceCard({
                 })}
               </PlateGroup>
               {pickNote && <p className="tcard-note">{pickNote}</p>}
+              {ways?.chosenMissing && <p className="tcard-note" data-testid="way-chosen-missing">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
+              {rows.length > 0 && ways?.needsFerry && <p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p>}
               {Number.isFinite(ways?.km) && (
                 <p className="tcard-fp-note">
                   <a href={methodUrl()} target="_blank" rel="noopener noreferrer">{t('footprint.note')}</a>
@@ -501,11 +477,10 @@ export function DestPriceCard({
               travel style, so the Stay line below names it and opens the
               studio's spend step; one way to change it, not two. */}
           {/* The receipt (G1): every line of the total along a dotted
-              leader, a Rounding line where the printed lines do not add up,
-              the engine's own total, and what has no figure yet under it,
-              outside the sum. */}
+              leader, the engine's own total, and what has no figure yet
+              under it, outside the sum. */}
           <dl className="tcard-lines costrows has-leaders">
-            {price.lines.map((l) => (
+            {price.lines.map((l, i) => (
               <CostRow key={l.key} kind={lineKind(l)} className="tcard-line"
                 label={opensStyleSpend(l) ? (
                   <button type="button" className="tcard-line-btn" aria-haspopup="dialog" onClick={onOpenStyleSpend}>
@@ -515,16 +490,12 @@ export function DestPriceCard({
                 ) : lineLabel(l)}
                 value={(
                   <>
-                    <Money value={l.eur} />
+                    <Money value={printed[i]} />
                     {l.thin && <ThinBedNote />}
                   </>
                 )}
               />
             ))}
-            {rounding !== 0 && (
-              <CostRow className="tcard-line is-rounding" label={t('place.rounding')}
-                value={`${rounding > 0 ? '+' : '\u2212'}${money(Math.abs(rounding))}`} />
-            )}
             <CostSum className="tcard-line is-total" label={t('place.total')} value={<Money value={price.total} />} live={false} />
             {/* T1075 (D10): a part with no figure yet says so in words; the
                 total above does not include it, and is never padded. */}
@@ -563,12 +534,6 @@ export function DestPriceCard({
             ? { from: choices?.origin, to: airport, out: from, back: to } : null,
         })}
       />
-      {reportItem && (
-        <div className="dprice-report">
-          <ReportProblem priceOnly item={reportItem} />
-        </div>
-      )}
-
       {sheetOpen && (
         <FlightSheet
           fare={fare}

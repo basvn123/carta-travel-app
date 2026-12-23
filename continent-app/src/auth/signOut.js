@@ -17,6 +17,14 @@ async function stillSignedIn(auth) {
   return Boolean(error || data?.session);
 }
 
+/**
+ * N5: leaving after a clear. A reload would read the traveller's things back
+ * out of the address (its search part and hash), so the page opens clean.
+ */
+export function leaveForCleanAddress() {
+  window.location.assign(window.location.origin + window.location.pathname);
+}
+
 /** This device only. Every other device stays signed in. */
 export async function signOutHere(auth, { clear = null } = {}) {
   const { error } = await auth.signOut({ scope: 'local' });

@@ -652,7 +652,6 @@ button.stp-mark-hit { cursor: pointer; }
 .stp-result { padding-top: var(--space-4); }
 .stp-result-card { overflow: hidden; border-radius: var(--radius-trip-card); background: var(--plan-disc-bg); box-shadow: var(--elev-soft); }
 .stp-result-art { position: relative; height: 200px; }
-.stp-result-art .scv-img { object-position: 70% 55%; }
 .stp-result-name { position: absolute; top: var(--space-4); left: 18px; right: 46%; font-size: var(--text-mt-fig); font-weight: 800; line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .stp-result-body { padding: var(--space-4); }
 .stp-result-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; }
@@ -720,7 +719,3 @@ button.stp-mark-hit { cursor: pointer; }
   .stp-mark-dot, .stp-dot i, .stp-fold-chev, .stp-sheet, .stp-sheet-scrim, .stp-name-field, .sst-status-line { animation: none; transition: none; }
   .stp-card-hit:active, .stp-tile:active, .stp-chip:active { transform: none; }
 }
-
-/* ---- The covers (StyleCover.jsx): the clay still lifes, the objects on the right ---- */
-.scv { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--plan-disc-bg); }
-.scv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 62% 55%; }

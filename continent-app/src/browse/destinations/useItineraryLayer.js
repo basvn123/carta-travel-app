@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { rankTrips } from '../../lib/trips.js';
-import { norm, NEAR_MAX_ROWS } from './destTabConsts.js';
-import { haversineKm } from '../../lib/trailCards.js';
+import { norm } from './destTabConsts.js';
 
 export function useItineraryLayer({
-  isItinCat, itinCountry, itinCountryRows, itinDays, itinPace, itinScale, itinTop, nearPlace, q,
+  isItinCat, itinCountry, itinCountryRows, itinDays, itinPace, itinScale, itinTop, q,
 }) {
   const itinRows = useMemo(() => {
     if (!isItinCat) return null;
@@ -17,16 +16,9 @@ export function useItineraryLayer({
       rows = rows.filter((tr) => norm(tr.cities.map((c) => c.city).join(' ')).includes(q)
         || tr.cities.some((c) => norm(c.city).includes(q)));
     }
-    if (nearPlace) {
-      return rows
-        .map((tr) => ({ tr, km: haversineKm(nearPlace.lat, nearPlace.lon, tr.lat, tr.lon) }))
-        .filter((r) => Number.isFinite(r.km))
-        .sort((a, b) => a.km - b.km)
-        .slice(0, NEAR_MAX_ROWS);
-    }
-    return rows.map((tr) => ({ tr, km: null }));
+    return rows.map((tr) => ({ tr }));
   }, [isItinCat, itinCountry, itinCountryRows, itinTop, itinDays, itinPace,
-    itinScale, q, nearPlace]);
+    itinScale, q]);
 
   // Which day counts can actually be answered here, so a length nobody
   // composed is greyed out rather than offered and returning nothing.

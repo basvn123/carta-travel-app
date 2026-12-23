@@ -99,8 +99,6 @@
 .psw-card:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
 .psw-card.is-on { box-shadow: var(--psw-ring), var(--elev-psw); }
 .psw-cover { position: relative; flex: none; width: var(--psw-cover); height: var(--psw-cover); overflow: hidden; border-radius: var(--radius-psw-cover); background: var(--plan-cream); }
-.psw-cover .scv { position: absolute; inset: 0; display: block; }
-.psw-cover .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 55%; }
 .psw-txt { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }
 .psw-name { font-size: var(--text-lead); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
 .psw-sub { margin-top: 3px; font-size: var(--text-label); font-weight: 700; line-height: 1.3; color: var(--text-3); overflow-wrap: anywhere; }
@@ -125,8 +123,6 @@
 .psw-wait { min-height: calc(2 * var(--psw-cover)); }
 .psw-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); text-align: center; }
 .psw-empty-art { position: relative; width: 140px; height: 104px; overflow: hidden; border-radius: var(--radius-psw); }
-.psw-empty-art .scv { position: absolute; inset: 0; display: block; }
-.psw-empty-art .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .psw-empty-title { margin: 0; font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); }
 .psw-foot {
   position: absolute;

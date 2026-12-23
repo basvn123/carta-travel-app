@@ -48,9 +48,15 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-007 A place outside Europe is named, not replaced
 - Decides: whether "a trip to Dubai" gets "Carta does not cover Dubai" instead of a Balkan week.
-- Rule: with no known place, near or country, an unknown word right after "to/in/naar/nach/à/a/para/per/verso" (not a verb such as "stay") is the destination; following capitalised unknown words join it ("New York"). Skipped when the turn points back to a previous place.
-- Constant: `BEFORE`, `VERBS` in `continent-app/src/lib/ask/outside.js:14` and `:20`
+- Rule: with no known place, near or country, an unknown word right after "to/in/naar/nach/à/a/para/per/verso" (not a verb such as "stay") is the destination; following capitalised unknown words join it ("New York"). Skipped when the turn points back to a previous place. Since E7 (wave 3) `outside.js` only finds the candidate name (`placeCandidate`): a country or city outside Europe is `sure`, any other name is a European place Viantra lacks (ASK-041), never "outside Europe".
+- Constant: `BEFORE`, `WEAK`, `WORLD_CITIES`, `VERBS` in `continent-app/src/lib/ask/outside.js`
 - Test: `continent-app/tests/askChat.test.mjs` :: "a destination outside Viantra's Europe is named, a European one is not"
+
+### ASK-041 What Ask refuses, declines and offers instead (E7)
+- Decides: whether a question is answered as a search, refused, declined as off topic, outside Europe or a European place Viantra lacks, and what door the decline ends in.
+- Rule: `askScope` runs first. A refusal needs a cue to evade a check, fake a paper, dodge a fare, overstay unnoticed, smuggle or harm, together with the thing it is done to (so "border crossing times" is answered). Off topic needs a listed topic and no place and no travel word. A place on the outside list is `outside`, checked before any gazetteer town (so Bali is never a Spanish village). Then the covered-region test, asked of the catalogue (`coveredName`): a name that the text of at least 3 catalogue places mention, or that is a word or a run of words of a gazetteer admin region or country name in six languages (hyphens as spaces), or that is a catalogue place's own name (Lofoten for Lofoten Islands), or whose head noun passes the 3-mention bar for a two-word name (Hoge Tatra), is a region Viantra covers and is answered, never declined, unless a gazetteer town of 10000 people or more has that name as its own name. Only then is a candidate name `lacking`, placed by the gazetteer town (nearest covered places, same country first) or by the catalogue text that names it, else the Explore door. A lower-case word is a place only for a town of 20000 people or more, and a question that already holds an area (Sardegna) has no second destination ("Sardegna in barca" is not Barca). A follow-up that points back is never declined for its place. Every decline ends in a door: nearest places, flights link, example questions.
+- Constant: `RULES`, `OFFTOPIC`, `NEAR_OUTSIDE`, `AREA_NAMES` (only what the catalogue text and the gazetteer cannot know: UK, VK, Schengen, EU, Benelux and a few non-English spellings) and `REGION_MENTIONS` (3) in `continent-app/src/lib/ask/scope.js`; `WORLD_CITIES` (now also holds famous non-European places such as Bali, Lima and Goa) in `outside.js`; the lines are `askChat.refuse.*`, `askChat.offtopic.*`, `askChat.lacking.*`, `askChat.scope.near`
+- Test: `continent-app/tests/askScope.test.mjs`; gated by the any-question eval (`continent-app/scripts/eval/any-question-baseline.json`)
 
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.
@@ -123,8 +129,8 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-019 How many picks, kept apart
 - Decides: how many places an answer leads with and that two rows of one town never both show.
-- Rule: at most 6 picks; a row is skipped when it is the same city in the same country (two airports) or within 3 km of a pick already kept.
-- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:34` = 6; `samePlace` in `rank.js:167`; `LIMIT` in `continent-app/src/browse/ask/AskTurn.jsx:42` = 6
+- Rule: at most 6 picks, 7 in the chat; a row is skipped when it is the same city in the same country (two airports) or within 3 km of a pick already kept.
+- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:34` = 6; `samePlace` in `rank.js:167`; `LIMIT` in `continent-app/src/browse/ask/useAnswer.js:28` = 7
 - Test: no test
 
 ### ASK-020 Budget answer order
@@ -195,20 +201,21 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-030 Every sentence is checked
 - Decides: which model sentences the traveller sees.
 - Rule: a sentence shows only once finished ("9.1" and "est. a day" do not end it) and only if it cites at least one existing note, every figure in it is in a note or the question, it names no catalogue place (4+ letters, capitalised) missing from the notes and question; `<think>` blocks, markup and dashes are removed.
-- Constant: `makeChecker` in `continent-app/src/lib/ask/verify.js:97`
+- Rule (A3, wave 4; not live, `ASK_CITED_NOTES_LIVE` is false until AI-12 passes, so a shipped answer runs only the rule above): every figure and every catalogue place must also sit in a note the sentence cites or in the question (`figure-uncited`, `place-uncited`), a named day must be in a cited note (`subject-uncited`), option `noFigures` fails any figure (`figure-free`). Stated limits: the same value with its unit in the cited note passes, and so does the same number in another unit (unit-blind, a miss the `plant` gate counts).
+- Constant: `makeChecker` in `continent-app/src/lib/ask/verify.js`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "the checker drops invented figures, places and uncited sentences"
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "sentences split on end marks, never inside 9.1 or est."
 
 ### ASK-031 Verdicts need a code note; estimates keep "~"
 - Decides: that the model cannot invent "cheaper" or drop an estimate mark.
 - Rule: a comparing or judging word in six languages (except season phrases such as "best months") must cite a code comparison note or a note that makes the same comparison; a figure the notes give only with "~" must keep it.
-- Constant: `COMPARE` and `NOT_A_VERDICT` in `continent-app/src/lib/ask/verify.js:72` and `:83`
+- Constant: `COMPARE` and `NOT_A_VERDICT` in `continent-app/src/lib/ask/verify.js:92` and `:103`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "comparisons must cite a code-made comparison note; estimates keep their tilde"
 
 ### ASK-032 Withdrawal of the written answer
 - Decides: when the whole written answer is taken away and only the facts answer stays.
 - Rule: withdrawn when no sentence passes or more than 30 percent fail (sentences dropped by ASK-033 count too).
-- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:21` = 0.3; `continent-app/src/lib/ask/generate.js:128` to `:132`
+- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:33` = 0.3; `continent-app/src/lib/ask/generate.js:130` to `:133`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "the checker drops invented figures, places and uncited sentences"
 - Test: `continent-app/tests/askAgree.test.mjs` :: "the live failure: a note-named place without a card never reaches the traveller"
 
@@ -228,8 +235,8 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-035 Cards and starters on screen
 - Decides: how many place cards and suggested questions show first.
-- Rule: 3 cards, "more places" adds 3 at a time up to the 6 picks; 3 of 7 starter questions show until "more".
-- Constant: `SHOWN_PLACES` in `continent-app/src/lib/ask/reply.js:14` = 3; `SHOWN` = 3 and `START` in `continent-app/src/browse/ask/AskChat.jsx:40` to `:41`
+- Rule: a row of up to 7 photo cards, "Show all" puts the whole answer on Explore's list; the written answer speaks of the first 3. The welcome offers up to 4 questions with a photo, the kind's or the page's own first (`promptsFor` in `continent-app/src/browse/ask/askPrompts.js`).
+- Constant: `SHOWN_PLACES` in `continent-app/src/lib/ask/reply.js:14` = 3; `SHOWN` in `continent-app/src/browse/ask/answerView.js:38` = 7; `SHOWN` in `continent-app/src/browse/ask/useAnswer.js:29` = 3
 - Test: no test
 
 ### ASK-036 On-device model

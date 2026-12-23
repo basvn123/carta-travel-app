@@ -1,7 +1,12 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { getSupabase, authConfigured, mayHaveSession } from '../lib/supabaseClient.js';
 import { clearDeviceThings } from '../lib/deviceData.js';
+import { stopPersisting } from '../lib/urlState.js';
 import { signOutAll, signOutHere } from './signOut.js';
+
+/** N5: no pending persist may write the address mirror back after the clear;
+ *  the caller then leaves for the clean address (auth/signOut.js). */
+const clearForGood = () => { stopPersisting(); clearDeviceThings(); };
 
 const AuthContext = createContext(null);
 
@@ -190,7 +195,7 @@ export function AuthProvider({ children }) {
   // not all in the account (T1054, P-09).
   const signOut = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    await signOutHere(supabase.auth, { clear: clearDevice ? clearDeviceThings : null });
+    await signOutHere(supabase.auth, { clear: clearDevice ? clearForGood : null });
   }, []);
 
   /**
@@ -212,7 +217,7 @@ export function AuthProvider({ children }) {
    *  and data). Asks the same question about this device's trips. */
   const signOutEverywhere = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    await signOutAll(supabase.auth, { clear: clearDevice ? clearDeviceThings : null });
+    await signOutAll(supabase.auth, { clear: clearDevice ? clearForGood : null });
   }, []);
 
   const sendPasswordReset = useCallback(async (email) => {
@@ -284,6 +289,7 @@ export function AuthProvider({ children }) {
     const { error } = await supabase.rpc('delete_user');
     if (error) throw error;
     await supabase.auth.signOut();
+    stopPersisting();
     clearDeviceThings();
   }, []);
 

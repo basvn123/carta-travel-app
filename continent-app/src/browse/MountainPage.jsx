@@ -30,10 +30,10 @@ import {
 } from '../components/Icons.jsx';
 import { rangeRankLine, slopeFact, liftFareLine, flankHuts, SummitForecast } from './PeakFacts.jsx';
 import {
-  OutdoorPage, PSection, StayLine, RouteBlock, CheckRows, MonthStrip, SafetyBlock,
+  PSection, StayLine, RouteBlock, CheckRows, MonthStrip, SafetyBlock,
   OtherNearby, OxLinkButton, outdoorPdfModel, monthIndex, useMonthWords, pointRow, SAC_STEP,
 } from './OutdoorParts.jsx';
-import { scrollToSection } from './PageTemplate.jsx';
+import { OutdoorPage } from './OutdoorPage.jsx';
 
 /**
  * The mountain page: one published summit, and how people climb it.
@@ -83,6 +83,7 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
   const { t, lang } = useI18n();
   const months = useMonthWords();
   const [toast, setToast] = useState(null);
+  const frameRef = React.useRef(null);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -216,6 +217,7 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
   const liftSrc = lift && SRC_KEY[lift.src] ? t(SRC_KEY[lift.src]) : '';
   const fareLine = liftFareLine(mountain, t);
   const ways = accessLabels(mountain, t);
+  const flank = flankHuts(mountain, t, lang).filter((h) => h.name !== hutName).slice(0, 3);
   const hutRows = [
     hutName && {
       key: 'hut',
@@ -225,7 +227,7 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
         .filter(Boolean).join(', '),
       link: isUrl(hutInfo?.booking) ? <a href={hutInfo.booking} target="_blank" rel="noopener noreferrer">{t('ox.hutBook')}</a> : null,
     },
-    ...flankHuts(mountain, t, lang).filter((h) => h.name !== hutName).slice(0, 3).map((h) => ({
+    ...flank.map((h) => ({
       key: `fh-${h.key}`,
       icon: <BedIcon size={16} />,
       title: h.name,
@@ -329,13 +331,18 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
   const rangeRank = rangeRankLine(mountain, t);
   const easiest = routeCards.find((r) => r.grade) || null;
 
-  const jumps = [
-    { key: 'routes', id: 'ox-routes', label: t('ox.jump.routes') },
-    { key: 'lifts', id: 'ox-lifts', label: t('ox.jump.lifts') },
-    { key: 'when', id: 'ox-when', label: t('ox.jump.when') },
-    { key: 'before', id: 'ox-before', label: t('go.head') },
-    { key: 'near', id: 'ox-near', label: t('ox.jump.nearby') },
-  ];
+  const nHuts = flank.length + (hutName ? 1 : 0);
+  const july = temps ? temps[6] : null;
+  const four = [
+    { key: 'ele', icon: 'mountain', value: mountain.ele != null ? `${nf(mountain.ele)} m` : '', label: t('xp.f.height'), of: ['ele'] },
+    july != null && { key: 'july', icon: 'sun', value: `${nf(july)}°`, label: t('xp.f.inMonth', { month: months.long(7) }) },
+    nHuts > 0 && { key: 'huts', icon: 'bed', value: String(nHuts), label: t(nHuts === 1 ? 'xp.f.hut' : 'xp.f.huts') },
+    mountain.near?.city && { key: 'base', icon: 'house', value: mountain.near.city, label: t('xp.f.base') },
+    { key: 'season', icon: 'calendar', value: seasonText, label: t('xp.f.best'), of: ['season'] },
+    mountain.prom != null && mountain.promSrc !== 'dem_min' && {
+      key: 'prom', icon: 'climb', value: `${nf(mountain.prom)} m`, label: t('mtn.factProminence').toLocaleLowerCase(lang), of: ['prom'],
+    },
+  ].filter(Boolean);
 
   const map = Number.isFinite(mountain.lat) && Number.isFinite(mountain.lon)
     ? <PlaceMap lat={mountain.lat} lon={mountain.lon} label={t('detail.mapOf', { name: mountain.name })} name={mountain.name} relief zoom={12} />
@@ -380,6 +387,8 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
 
   return (
     <OutdoorPage
+      kind="mountains"
+      cc={mountain.cc}
       onPdf={onPdf}
       pdfBusy={pdfBusy}
       pdfModel={pdfModel}
@@ -406,7 +415,14 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
         lead: hook,
       }}
       facts={keyFacts}
-      jumps={jumps}
+      four={four}
+      frameRef={frameRef}
+      tabs={[
+        ['overview', ['ox-routes', 'ox-before']],
+        ['huts', ['ox-lifts']],
+        ['weather', ['ox-when']],
+        ['around', ['ox-near']],
+      ]}
       whyRates={whyRates}
       card={{
         title: t('ox.card.mountain'),
@@ -421,7 +437,7 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
         secondary: [
           routeCards.length > 0 ? (
             <Button key="routes" variant="secondary" size="sm" iconStart={<RouteIcon size={16} />}
-              onClick={() => scrollToSection(document.querySelector('.oxp .pt-scroll'), 'ox-routes')}>
+              onClick={() => frameRef.current?.goTo('ox-routes')}>
               {t('ox.seeRoutes')}
             </Button>
           ) : null,
@@ -431,11 +447,7 @@ export function MountainPage({ mountain, countryName, onClose, onSelectDest, onO
           <StayLine destId={mountain.near.dest_id} city={mountain.near.city} km={mountain.near.km} onOpen={onSelectDest} />
         ) : null,
       }}
-      dock={{
-        fig: mountain.ele != null ? `${nf(mountain.ele)} m` : mountain.name,
-        note: wayUp ? wayUp.toLocaleLowerCase(lang) : '',
-        sub: [seasonText, hutName ? t('ox.hutShort', { name: hutName }) : ''].filter(Boolean).join(', '),
-      }}
+      side={{ key: 'dir', label: t('xp.route'), icon: 'pin', href: mapsUrl }}
       sources={sources}
       sourcesExtra={<ReportProblem item={{ layer: 'mountain', id: mountain.id, cc: mountain.cc, name: mountain.name }} />}
     >

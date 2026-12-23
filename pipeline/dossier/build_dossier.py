@@ -53,6 +53,8 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))  # pipeline/: festival_filter
+from festival_filter import is_festival_ok  # noqa: E402
 from common import (  # noqa: E402
     PUB, CACHE, DCACHE, REPORTS, GridIndex, TaslStore, atomic_write_json,
     bearing8, commons_filename, dossier_file_base, file_page_url,
@@ -64,6 +66,8 @@ from common import (  # noqa: E402
 from derive_do import derive  # noqa: E402
 import derive_practical  # noqa: E402  (T641: emergency, transit, swim bans)
 import derive_place_page  # noqa: E402  (T911: essentials, eat, walk, similar)
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import outdoor_row  # noqa: E402  (D7: one outdoor row for every kind)
 
 
 def _load_place_gallery():
@@ -131,6 +135,36 @@ KIND_PATTERNS = [
 ]
 KIND_RES = [(k, re.compile(p, re.I)) for k, p in KIND_PATTERNS]
 
+# A highlight is a place to go, not a date, a crowd disaster or a ground. The
+# 2026-11-17 research found 320 Landmark highlights that were disasters,
+# stadiums, cemeteries or prisons (Brussels led with King Baudouin Stadium, the
+# Heysel disaster and Lotto Park). One predicate, read in the gate loop of
+# resolve_highlights; it reads the row's name, desc and the Wikidata P31 types
+# a landmark keeps in `_types`.
+HL_EVENT_RE = re.compile(
+    r"\b(disaster|massacre|bombing|shooting|crash|stampede|riot|uprising)\b"
+    r"|^(?:the\s+)?(?:battle|siege|raid|treaty|sack|capture)\s+(?:of|for|at)\b", re.I)
+HL_CEMETERY_RE = re.compile(r"\b(cemetery|graveyard|burial ground|necropolis|cimeti[e\u00e8]re|friedhof)\b", re.I)
+HL_PRISON_RE = re.compile(r"\b(prison|jail|gaol|penitentiary|detention centre|detention center)\b", re.I)
+HL_GROUND_RE = re.compile(r"\b(stadium|stadion|stade|estadio|stadio|arena|velodrome|racecourse|ballpark)\b", re.I)
+HL_SITE_RE = re.compile(r"\b(museum|memorial|monument|battlefield|mound|site)\b", re.I)
+
+
+def is_highlight_ok(it):
+    """False for a highlight that is an event, a cemetery, a prison or a
+    stadium. Heritage keeps a cemetery or a stadium (Pere Lachaise); a
+    memorial or museum word keeps an event's site or a prison museum."""
+    name = it.get("name") or ""
+    text = " | ".join(str(it.get(k) or "") for k in ("name", "desc", "fact", "_types"))
+    if it.get("heritage"):
+        return not HL_EVENT_RE.search(name)
+    if HL_EVENT_RE.search(name) or (it.get("_types") and re.search(r"\bdisaster\b", it["_types"], re.I)):
+        return bool(HL_SITE_RE.search(name))
+    if HL_CEMETERY_RE.search(text) or HL_PRISON_RE.search(text) or HL_GROUND_RE.search(text):
+        return bool(HL_SITE_RE.search(name))
+    return True
+
+
 
 def infer_kind(name, desc):
     hay = f"{name} {desc or ''}"
@@ -174,6 +208,7 @@ def landmarks_as_items(landmarks):
             "img": filepath_thumb(lm["img"], 960) if lm.get("img") else None,
             "wiki": None,
             "_qid": lm.get("qid"),
+            "_types": lm.get("types") or "",  # P31 labels, read by is_highlight_ok
             "_sitelinks": lm.get("sitelinks", 0),
             "_from": "wikidata",
         })
@@ -270,6 +305,8 @@ def resolve_highlights(dest, items, poi_wd, cap=12, listed=()):
                 it.get("lon"), (int, float)):
             continue  # gate: an item with no coordinate cannot be mapped
         if is_self_reference(it.get("name") or "", self_name):
+            continue
+        if not is_highlight_ok(it):
             continue
         # A highlight of a town has to BE near the town. Distance was computed
         # and published as dist_km but never bounded, so a name that resolved
@@ -802,6 +839,23 @@ ROUTES_ATTACH = os.path.join(os.path.dirname(REPORTS), "derived",
                              "routes_attach.json")
 
 
+ROUTES_LINE_KM = os.path.join(os.path.dirname(REPORTS), "derived",
+                              "routes_line_km.json")
+
+
+def load_routes_line_km():
+    """{dest id: {"hiking"|"cycling": {route id: km to the line}}} (D-14),
+    written by pipeline/trails/attach.py. Absent: Around falls back to the
+    bbox centre and says so per row."""
+    try:
+        with open(ROUTES_LINE_KM, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        print("  no data/derived/routes_line_km.json: Around distances are "
+              "measured to the bbox centre (run pipeline/trails/attach.py)")
+        return {}
+
+
 def load_routes_attach():
     try:
         with open(ROUTES_ATTACH, encoding="utf-8") as fh:
@@ -851,9 +905,7 @@ def join_nearby(dest, layer_index):
                 "bearing": bearing8(clat, clon, f["lat"], f["lon"]),
                 "lat": round(f["lat"], 5), "lon": round(f["lon"], 5),
             }
-            for k in ("tier", "score", "thumb", "elev_m", "km_len",
-                      "duration_min", "difficulty", "water", "ascent_m",
-                      "descent_m", "sac_scale"):
+            for k in outdoor_row.ROW_COPY_KEYS:
                 if f.get(k) is not None:
                     entry[k] = f[k]
             picked.append(entry)
@@ -871,7 +923,16 @@ AROUND_CAP = 24
 AROUND_LAYERS = ("trails", "cycling", "mountains", "lakes", "beaches")
 
 
-def compose_around(dest, layer_index):
+def row_score(f):
+    """The score a row ranks on: the v5 score in `o`, else the legacy one."""
+    v5 = (f.get("o") or {}).get("v5") or {}
+    return v5.get("score") if v5.get("score") is not None else f.get("score")
+
+
+LINE_ACTIVITY = {"trails": "hiking", "cycling": "cycling"}
+
+
+def compose_around(dest, layer_index, line_km=None):
     """Everything the Destinations tab knows within 20 km, per layer.
 
     `nearby` is the shortlist (a radius by place class, capped small, tier
@@ -892,8 +953,8 @@ def compose_around(dest, layer_index):
                 if f.get("name")]
         if not rows:
             continue
-        rows.sort(key=lambda t: (0 if t[1].get("score") else 1,
-                                 -(t[1].get("score") or 0), t[0]))
+        rows.sort(key=lambda t: (0 if row_score(t[1]) else 1,
+                                 -(row_score(t[1]) or 0), t[0]))
         picked, name_seen = [], set()
         for km, f in rows:
             key = norm_name(PAREN_TAIL_RE.sub("", f.get("name") or ""))
@@ -906,9 +967,14 @@ def compose_around(dest, layer_index):
                 "bearing": bearing8(clat, clon, f["lat"], f["lon"]),
                 "lat": round(f["lat"], 5), "lon": round(f["lon"], 5),
             }
-            for k in ("tier", "score", "thumb", "elev_m", "km_len",
-                      "duration_min", "difficulty", "water", "ascent_m",
-                      "descent_m", "sac_scale", "listed"):
+            # A route is a line: its distance is to the line when attach
+            # measured it, else to the bbox centre, and the row says which.
+            if layer in LINE_ACTIVITY:
+                line = ((line_km or {}).get(LINE_ACTIVITY[layer]) or {}).get(
+                    str(f["id"]))
+                entry["km"] = line if line is not None else entry["km"]
+                entry["km_from"] = "line" if line is not None else "centre"
+            for k in outdoor_row.ROW_COPY_KEYS + ("listed",):
                 if f.get(k) is not None:
                     entry[k] = f[k]
             picked.append(entry)
@@ -1377,9 +1443,24 @@ def compose_credits(sections, designations=None):
 # ---------------------------------------------------------------- context
 
 
+O_MISSING = Counter()
+
+
+def o_of(layer, raw):
+    """The `o` block of a wire row: copied verbatim from the file when the
+    stamp pass wrote it, else (an older file) built by the same function from
+    the raw wire row, and counted so the build says so."""
+    o = raw.get("o")
+    if isinstance(o, dict):
+        return o
+    O_MISSING[layer] += 1
+    return outdoor_row.outdoor_row(layer, raw) or None
+
+
 def load_layer_index():
     """One GridIndex per feature layer across every country file."""
     index = {}
+    O_MISSING.clear()
 
     def add(layer, cc, rows):
         idx = index.setdefault(layer, GridIndex())
@@ -1413,6 +1494,7 @@ def load_layer_index():
                     "thumb": direct_commons_url(img.get("u"), 500) if img.get("u") else None,
                     "elev_m": f.get("elev_m") or f.get("ele"),
                     "water": water if isinstance(water, str) else None,
+                    "o": o_of(layer, f),
                 })
             add(layer, fn[:2], rows)
 
@@ -1435,6 +1517,7 @@ def load_layer_index():
                 lon = (bbox[0] + bbox[2]) / 2
                 img = t.get("img") or {}
                 score = t.get("score") if t.get("score") is not None else t.get("rating")
+                o = o_of("trails", t)
                 rows.append({
                     "cc": fn[:2], "id": str(t.get("id")), "name": t.get("name"),
                     "lat": lat, "lon": lon,
@@ -1443,11 +1526,14 @@ def load_layer_index():
                     "thumb": direct_commons_url(img.get("u"), 500) if img.get("u") else None,
                     "km_len": round((t.get("distance_m") or 0) / 1000, 1) or None,
                     "duration_min": t.get("duration_min"),
-                    "difficulty": t.get("difficulty"),
+                    # The grade the score used (f.g, in `o`); an old wire's
+                    # `difficulty` is a different, older ladder (D-1).
+                    "difficulty": (o or {}).get("g") or t.get("difficulty"),
                     # T640 (T630-h): the Around strip's four slots.
                     "ascent_m": t.get("ascent_m"),
                     "descent_m": t.get("descent_m"),
                     "sac_scale": t.get("sac_scale"),
+                    "o": o,
                 })
             for t in data.get("listed", []) or []:
                 bbox = t.get("bbox") or []
@@ -1464,6 +1550,7 @@ def load_layer_index():
                     "ascent_m": t.get("ascent_m"),
                     "descent_m": t.get("descent_m"),
                     "sac_scale": t.get("sac_scale"),
+                    "o": o_of("trails", t),
                 })
             add("trails", fn[:2], rows)
 
@@ -1501,11 +1588,17 @@ def load_layer_index():
                         "ascent_m": t.get("asc"),
                         # T640 (T630-h): riding time, the wire's dur.min.
                         "duration_min": (t.get("dur") or {}).get("min"),
+                        "o": o_of("cycling", t),
                     }
                     if listed:
                         row["listed"] = True
                     rows.append(row)
             add("cycling", fn[:2], rows)
+    if O_MISSING:
+        # Loud on purpose: these rows come from an older export, so their `o`
+        # was built here from the raw row, and the next export stamps it.
+        print(f"WARNING: {sum(O_MISSING.values())} wire rows carry no `o` "
+              f"(built in memory): {dict(O_MISSING)}")
     return index
 
 
@@ -1563,6 +1656,7 @@ def load_context():
         "destinfo": destinfo, "trips_by_cc": trips_by_cc,
         "dest_index": dest_index, "layer_index": layer_index,
         "routes_attach": load_routes_attach(),
+        "routes_line_km": load_routes_line_km(),
         "similar": derive_place_page.Similar(dests),
         "trip_model": _load_trip_model(), "tasl": TaslStore(),
         "meta": app.get("meta", {}),
@@ -1640,7 +1734,8 @@ def build_one(dest, ctx, refusal_log):
     gallery = compose_gallery(
         dest, highlights, nearby, ctx["tasl"], refusals, landmarks=landmarks,
         extras=place_gallery.extras_for(ctx["place_gallery"], dest.get("id")))
-    around = compose_around(dest, ctx["layer_index"])
+    around = compose_around(dest, ctx["layer_index"],
+                            (ctx.get("routes_line_km") or {}).get(did))
     cl0 = dest.get("climate") or {}
     intro_facts = {
         "sights": [h["name"] for h in sorted(
@@ -1671,7 +1766,7 @@ def build_one(dest, ctx, refusal_log):
     # list with no month answers nothing. Undated events are kept but sorted
     # last, and the renderers say "date varies" instead of implying one.
     festivals = []
-    for e in sorted(events or [], key=lambda x: (
+    for e in sorted((e for e in events or [] if is_festival_ok(e)), key=lambda x: (
             0 if x.get("months") else 1, -(x.get("links") or 0)))[:8]:
         if not e.get("name"):
             continue

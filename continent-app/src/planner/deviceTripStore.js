@@ -15,6 +15,8 @@
  * keep the trip instead of claiming it did.
  */
 
+import { announceThingsChanged } from '../lib/thingsChanged.js';
+
 export const DEVICE_TRIP_KEY = 'carta.deviceTrip.v1';
 
 function store() {
@@ -52,6 +54,7 @@ export function saveDeviceTrip({ key, trip }, storage = store(), now = Date.now(
   try {
     const raw = JSON.stringify(rec);
     storage.setItem(DEVICE_TRIP_KEY, raw);
+    announceThingsChanged();
     return storage.getItem(DEVICE_TRIP_KEY) === raw;
   } catch {
     return false;
@@ -71,6 +74,17 @@ export function clearDeviceTrip(storage = store()) {
 export function deviceSaveDecision(stored, currentKey) {
   if (!stored) return 'write';
   return stored.key && stored.key === currentKey ? 'write' : 'second';
+}
+
+/**
+ * The traveller's own account trips (QUOTA-016, owner default 11, logic wave
+ * 0a): a trip a friend shares to co-plan (`coplan`, auth/tripPlanStorage.js)
+ * never counts toward the free plan's one trip, and is never the one a device
+ * trip is kept over. Lists still show co-planned trips; only the count and
+ * the keep choice use this.
+ */
+export function ownTrips(plans) {
+  return Array.isArray(plans) ? plans.filter((p) => p && !p.coplan) : [];
 }
 
 /**

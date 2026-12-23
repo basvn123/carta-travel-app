@@ -1,0 +1,37 @@
+{
+  "_selftest": {
+    "version": 1,
+    "heldout_sha256": "73237b9336b47eacf4d8e57fe493b83f40af48a06bd6e29b16838b0805db76b1",
+    "rows": 3
+  },
+  "ask": {
+    "version": 4,
+    "heldout_sha256": "d811c458411dcbce82041c20ba64024205410ccdabdb3be8986227508c781e21",
+    "rows": 65
+  },
+  "booking": {
+    "version": 2,
+    "heldout_sha256": "4bbfe4b431961d17f3d94c9afded0ed474f4307941145628aa7b88aea2c0000d",
+    "rows": 38
+  },
+  "prices": {
+    "version": 3,
+    "heldout_sha256": "51dc4e3cf8cc700bec1712ae34583d559db0e0ba06ca1126eb091831b61a5656",
+    "rows": 31
+  },
+  "ranking": {
+    "version": 2,
+    "heldout_sha256": "7d431447f328c43858dd9eb0850df125bbea3daf669fb67bdd8520b0d6b2e5ce",
+    "rows": 90
+  },
+  "ratings": {
+    "version": 3,
+    "heldout_sha256": "c1de5985f900a2bfa88c851c74a8b7004523b967e65a55f8c64cedb70bf4aaa7",
+    "rows": 18
+  },
+  "recordings": {
+    "version": 1,
+    "heldout_sha256": "dd1409eb0e7e557750caf3f16e4181a792b18c23483f3ae5e2497648f056bf46",
+    "rows": 0
+  }
+}

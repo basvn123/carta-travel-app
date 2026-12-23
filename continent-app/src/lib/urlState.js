@@ -9,6 +9,10 @@
 import { isFullRatingRange, clampRatingRange, rangeFromMinTier } from './rating.js';
 import { readFavList, writeFavList } from './favorites.js';
 import { decodeTaste, encodeTaste, isEmptyTaste } from './taste.js';
+import { HOME_POINT_DP, roundHomePoint } from './shareKeys.js';
+import { ownUrlKeys, settingUrlKeys, stripUrlKeys, legacyFilterKeys, viewFilterKeys } from './stateKeys.js';
+import { isOn } from './flags.js';
+import { rule } from './price/config.js';
 
 const LS_ORDER = [
   'dinners_per_week', 'lunches_per_week', 'fastfood_per_week', 'drinks_per_week',
@@ -233,9 +237,10 @@ export function encodeState({
   if (choices?.airport_hours) q.set('ah', choices.airport_hours === 'pick' ? 'p' : String(choices.airport_hours));
   // Where a drive starts, packed as "lat,lon,name". The name is free text and
   // can hold commas of its own, so the decoder splits on the first two only.
+  // Owner default 12 (logic wave 0a): 0.01 degree, about 1 km, never finer.
   const dh = choices?.drive_home;
   if (dh && Number.isFinite(dh.lat) && Number.isFinite(dh.lon)) {
-    q.set('dh', `${dh.lat.toFixed(4)},${dh.lon.toFixed(4)},${dh.name || ''}`);
+    q.set('dh', `${dh.lat.toFixed(HOME_POINT_DP)},${dh.lon.toFixed(HOME_POINT_DP)},${dh.name || ''}`);
   }
   // T697 (plan 4.4): the old price mode (pm) and price range (pr) filtered
   // nothing and are no longer written; the price view is pv (T694).
@@ -277,7 +282,10 @@ export function encodeState({
 /** Parse the current URL (or a stored mirror) into a partial state object. */
 export function decodeState(search) {
   const q = new URLSearchParams(search || '');
-  const has = (k) => q.has(k);
+  // E-3, V-6: with flag E9 new the filters no chip shows (rr mt mb tb big top) are not read
+  // from an address or the mirror, so an old link or bookmark cannot narrow Explore unseen.
+  const retired = isOn('E9') ? new Set(legacyFilterKeys()) : new Set();
+  const has = (k) => q.has(k) && !retired.has(k);
   const out = {};
   // The view the address names, old names included (LEGACY_TABS, T496). A
   // page over a view (trips, account) keeps its own key here.
@@ -289,7 +297,8 @@ export function decodeState(search) {
   if (has('r')) out.returnDate = q.get('r');
   if (has('g')) out.group_size = Math.max(1, parseInt(q.get('g'), 10) || 1);
   if (has('gc')) out.children = Math.max(0, parseInt(q.get('gc'), 10) || 0);
-  if (has('gb')) out.babies = Math.max(0, parseInt(q.get('gb'), 10) || 0);
+  // E2 (G-9): a link cannot carry more babies than the one cap, config party.limits max_babies.
+  if (has('gb')) out.babies = Math.min(isOn('E2') ? rule('party.limits').max_babies : Infinity, Math.max(0, parseInt(q.get('gb'), 10) || 0));
   if (has('df')) out.dateFlex = q.get('df') === 'm' ? 'month' : q.get('df') === 'a' ? 'any' : null;
   if (has('b')) out.baggage_key = q.get('b');
   if (has('t')) out.transport_mode = q.get('t');
@@ -324,7 +333,8 @@ export function decodeState(search) {
     const lat = cut >= 0 ? Number(raw.slice(0, cut)) : NaN;
     const lon = cut >= 0 ? Number(raw.slice(cut + 1, cut2 < 0 ? undefined : cut2)) : NaN;
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
-      out.drive_home = { lat, lon, name: cut2 < 0 ? '' : raw.slice(cut2 + 1) };
+      // G-4: a link or mirror from before wave 0a may hold 4 decimals; read it at 0.01 degree.
+      out.drive_home = { ...roundHomePoint(lat, lon), name: cut2 < 0 ? '' : raw.slice(cut2 + 1) };
     }
   }
   // iso2 codes joined by '.', legacy links stored a single code (still parses).
@@ -445,7 +455,63 @@ export function tabFromSearch(search, opts) {
   return route.overlay || route.view;
 }
 
-/** Best-effort: read URL first, then fall back to the localStorage mirror. */
+// K-1 (logic wave 0a): how a link and this device's mirror meet at boot.
+// View keys a link names replace the stored ones, a group as a whole (a
+// link's `d` must not meet a stored old `r`; `gc gb df cn` are written only
+// off their default, so a missing one means the default, not "keep mine").
+const LINK_VIEW_GROUPS = [
+  ['ratingRange'],
+  ['countryFilter', 'countryNot'],
+  ['departDate', 'returnDate', 'dateFlex', 'date_mode', 'when_month', 'trip_nights', 'price_span'],
+];
+// What narrows or orders Explore. A link that names any of it shows the sender's view, so the
+// device's stored filters go as a whole: one left on would give a shorter list than was sent.
+const VIEW_FILTERS = ['countryFilter', 'countryNot', 'tripKinds', 'sortKey', 'gemOnly', 'unescoOnly', 'reachHours',
+  'ratingRange', 'topBeachOnly', 'bigOnly', 'topPick', 'showFavOnly'];
+// The person's own groups: the device wins, and a link fills a group only
+// when the device holds none of it. T764 started this with the taste.
+const PERSON_GROUPS = [
+  ['group_size', 'children', 'babies'],
+  ['origin', 'origins', 'airport_hours', 'origin_kind', 'origin_country', 'here_town'],
+  ['lifestyle'],
+  ['taste'],
+  ['favorites'],
+  ['transport_mode', 'stay_tier', 'baggage_key'],
+];
+const hasAny = (obj, keys) => keys.some((k) => obj[k] !== undefined);
+const isSet = (k, v) => v !== undefined && !(k === 'taste' && isEmptyTaste(v));
+
+/**
+ * The boot state from a decoded link and the decoded mirror (both may be
+ * null). Pure. The home point (`drive_home`) never comes from a link, and
+ * the view (`activeTab`) never from the mirror: the address names it.
+ * `filters`: the address names a filter decodeState does not read (Explore's own x keys).
+ */
+export function mergeLinkOverMirror(linkState, mirror, { filters = false } = {}) {
+  const link = linkState || {};
+  const out = { ...(mirror || {}) };
+  delete out.activeTab;
+  if (filters || hasAny(link, VIEW_FILTERS)) for (const k of VIEW_FILTERS) delete out[k];
+  const personal = new Set(PERSON_GROUPS.flat());
+  const grouped = new Set(LINK_VIEW_GROUPS.flat());
+  for (const group of LINK_VIEW_GROUPS) {
+    if (!hasAny(link, group)) continue;
+    for (const k of group) {
+      if (link[k] !== undefined) out[k] = link[k]; else delete out[k];
+    }
+  }
+  for (const group of PERSON_GROUPS) {
+    if (group.some((k) => isSet(k, out[k])) || !hasAny(link, group)) continue;
+    for (const k of group) if (link[k] !== undefined) out[k] = link[k];
+  }
+  for (const [k, v] of Object.entries(link)) {
+    if (k === 'drive_home' || personal.has(k) || grouped.has(k)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
+/** Best-effort: this device's mirror, with what the address names merged over it (K-1). */
 export function loadInitialState() {
   if (typeof window === 'undefined') return {};
   const fromUrl = window.location.search ? decodeState(window.location.search) : {};
@@ -454,13 +520,51 @@ export function loadInitialState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) stored = decodeState(raw);
   } catch { /* ignore */ }
-  if (Object.keys(fromUrl).length) {
-    // T764: the taste is the traveller's own, not the view's, so a link that
-    // carries none keeps the one this device stored.
-    if (!fromUrl.taste && stored?.taste && !isEmptyTaste(stored.taste)) return { ...fromUrl, taste: stored.taste };
-    return fromUrl;
-  }
-  return stored || {};
+  const named = new URLSearchParams(window.location.search);
+  return mergeLinkOverMirror(fromUrl, stored, { filters: viewFilterKeys().some((k) => named.has(k)) });
+}
+
+/** This device's mirror as the raw query string persistState wrote, or ''. */
+export function readMirror() {
+  try { return (typeof window !== 'undefined' && window.localStorage.getItem(STORAGE_KEY)) || ''; } catch { return ''; }
+}
+
+/**
+ * E9 (J-2, G-2, G-3): is this address someone else's link, and not a query
+ * this device wrote itself? `cameFromUrl` used to be "there is a query", so a
+ * reload of the traveller's own address (persistState writes one on every
+ * change) skipped the account pull and the next push overwrote the account.
+ * An address is foreign when it carries a setting (a key the table marks as
+ * an own, non-place, non-seed key) that this device's mirror does not hold with
+ * the same value. A bare place (`?tab=explore`) or a hand-off seed (`cc`,
+ * `dest`, `feat`) carries no one's settings. `mirror` is the raw query string
+ * of continent.state.v1, or ''.
+ */
+export function isForeignLink(search, mirror) {
+  const addr = new URLSearchParams(search || '');
+  const mine = new URLSearchParams(typeof mirror === 'string' ? mirror : '');
+  const settings = new Set(settingUrlKeys());
+  for (const [k, v] of addr) if (settings.has(k) && mine.get(k) !== v) return true;
+  return false;
+}
+
+/** The query keys that carry a priced choice (party g gc gb, stay st, Lifestyle ls, way t). */
+export const PRICED_QUERY = /[?&](g|gc|gb|st|ls|t)=/;
+const PRICED_INIT_KEYS = ['group_size', 'children', 'babies', 'stay_tier', 'transport_mode', 'lifestyle'];
+
+/**
+ * E9 (G-1): the boot values useAppData applies again once the data has loaded.
+ * With a travel style active and no priced key in the address, the style
+ * already set the party, bed, Lifestyle and way at the mount; the mirror's
+ * copy of them (a held trip's party, say) must not be re-applied over it, or
+ * the effect that follows writes the trip into the style. With flag E9 old,
+ * or with no style, or when the address named them, `init` comes back as it was.
+ */
+export function initForLoad(init, { prev, search = '' } = {}) {
+  if (!isOn('E9') || !prev?.travel_styles?.active || PRICED_QUERY.test(search)) return init;
+  const out = { ...init };
+  for (const k of PRICED_INIT_KEYS) delete out[k];
+  return out;
 }
 
 
@@ -469,7 +573,16 @@ export function loadInitialState() {
 // owned too: otherwise children set back to 0 left gc=2 standing in the
 // address and a reload brought the children back (travel styles review,
 // 2026-11-13).
-const OWN_KEYS = ['ah', 'b', 'big', 'cat', 'cc', 'cf', 'cn', 'd', 'dest', 'df', 'dh', 'fav', 'favonly', 'feat', 'g', 'gb', 'gc', 'gem', 'ls', 'mode', 'o', 'oa', 'pm', 'pr', 'ps', 'pv', 'px', 'r', 'rh', 'rr', 'sc', 'sh', 'sk', 'sort', 'st', 't', 'tab', 'tb', 'tk', 'top', 'ty', 'un', 'wm', 'wn', 'wy'];
+// Read from the one state table (lib/stateKeys.js). J-17: `pm`, the Pass
+// preview, is no longer owned, so this writer leaves a ?pm= standing instead of
+// stripping it and relying on passMoment.js to have read it at import.
+const OWN_KEYS = ownUrlKeys();
+
+// N5 (logic wave 0a): a device clear stops this writer for the rest of the
+// page, so a pending 300 ms persist cannot put the home point and shortlist
+// back between the clear and the navigation to the clean address.
+let persistStopped = false;
+export function stopPersisting() { persistStopped = true; }
 
 /** Push the encoded state into the URL (replaceState) and the localStorage mirror.
  *
@@ -481,7 +594,7 @@ const OWN_KEYS = ['ah', 'b', 'big', 'cat', 'cc', 'cf', 'cn', 'd', 'dest', 'df', 
  * localStorage mirror, exactly as before.
  */
 export function persistState(state) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || persistStopped) return;
   const current = new URLSearchParams(window.location.search);
   // The places view writes the category Destinations is on (its own `dc`
   // key), so a reload or a copied link opens the same layer (T496).
@@ -494,15 +607,22 @@ export function persistState(state) {
   // Together's sub-screen keys (T928) belong to that page only.
   if (state.activeTab !== 'together') { merged.delete('tv'); merged.delete('tg'); }
   for (const key of OWN_KEYS) merged.delete(key);
-  for (const [k, v] of own) merged.set(k, v);
+  // E9: the home point, shortlist and taste live in the mirror only; the address
+  // bar keeps the view and the priced choices. Old links that carried them are
+  // read at load (loadInitialState) and cleaned here.
+  const strip = isOn('E9') ? new Set(stripUrlKeys()) : null;
+  for (const [k, v] of own) if (!strip?.has(k)) merged.set(k, v);
   const ms = merged.toString();
   // A journey's address is its hash (#journey=<id>, lib/journeys.js): the
   // week stays open across a reload, so this writer keeps that one hash
   // rather than dropping it (T391, row T387-a). An open place's is too
   // (#dest=, T444), with the history step that opened it (its state), so
-  // Back still closes the place. A finder trip's page (#tf=, T870) is kept the
-  // same way. Every other hash is read once at startup and is meant to go.
-  const hash = /(?:^#|&)(?:journey|dest|tf)=/.test(window.location.hash || '') ? window.location.hash : '';
+  // Back still closes the place. A finder trip's page (#tf=, T870), a country's
+  // and a region's page (#country=, #region=, logic wave 0a: they closed 300 ms
+  // after any change) and an outdoor page's (#trail=, #beach=, #lake=, #mtn=,
+  // #cycle=, #tour=) are kept the same way. Every other hash is read once at
+  // startup and is meant to go.
+  const hash = /(?:^#|&)(?:journey|dest|tf|country|region|trail|beach|lake|mtn|cycle|tour)=/.test(window.location.hash || '') ? window.location.hash : '';
   const url = (ms ? `${window.location.pathname}?${ms}` : window.location.pathname) + hash;
   try { window.history.replaceState(window.history.state, '', url); } catch { /* ignore */ }
   try { window.localStorage.setItem(STORAGE_KEY, qs); } catch { /* ignore */ }

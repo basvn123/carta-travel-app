@@ -138,8 +138,7 @@ function SettingsPanel({ docked, inline, openStep, nonce, leaving, onClose }) {
 
   // A fixed docked panel covers the page's right edge: the page is told,
   // so Explore can keep its list clear of it (Lane 1 reads the class).
-  // G12, D10 (lane 1, round 4): only the class. The panel's width is a
-  // constant in CSS (--settings-dock-w, 85-explore-rails.css), because
+  // G12, D10 (lane 1, round 4): only the class, never a width, because
   // writing it on the root each open restyled the whole desktop page (1 to
   // 1.5 s at 4x CPU), and measuring it here forced a layout first.
   React.useEffect(() => {

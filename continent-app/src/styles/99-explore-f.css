@@ -1,0 +1,360 @@
+/* ==========================================================================
+   Explore's front (K1, the final round; comp 2026-12-22): the bar, the six
+   photo tiles, the sort title, the one card and the one row, the map with
+   its sheet, and the search screen. All six kinds draw these.
+   Prefix xf-. Tokens: "Explore final round, lane F" in 01-tokens.css.
+   Phone first; a tablet from 700 px, a computer from 1024 px.
+   ========================================================================== */
+
+/* --- The page ------------------------------------------------------------ */
+.xf-shell { display: contents; }
+/* The outdoor kinds' old shell left room for the bar too: twice, from 769 px. */
+.places-shell:has(> .xf-shell, .xf-tab) { display: contents; }
+.explore-tab.xf-tab, .places-tab.xf-tab {
+  --xf-gut: 16px;
+  --xs2-gutter: var(--xf-gut);
+  --xg-gutter: var(--xf-gut);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: var(--filter-h) 0 0;
+  border: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: calc(var(--filter-h) + 60px) 0 calc(var(--bottom-nav-h) + 40px);
+  scrollbar-gutter: auto;
+  background: var(--surface-page);
+}
+.xf-wrap { padding: 0 var(--xf-gut) 32px; }
+.xf-end { height: 1px; }
+
+/* --- The bar ------------------------------------------------------------- */
+html.has-front .top-bar { background: transparent; border-bottom: 0; }
+.xf-band { position: relative; pointer-events: none; }
+.xf-band > * { pointer-events: auto; }
+.xf-bar { position: relative; z-index: 2; display: flex; gap: 10px; padding: 8px 16px 14px; background: var(--xf-fade); }
+.xf-ask {
+  flex: 1; display: flex; align-items: center; min-width: 0; height: 54px; margin: 0; padding: 0 6px 0 18px;
+  border: 0; border-radius: var(--radius-pill); background: var(--xf-cream); color: var(--xf-sub);
+  box-shadow: var(--shadow-xf-ask); font-family: inherit; font-size: var(--text-xf-165); font-weight: 600; text-align: left; cursor: pointer;
+}
+.xf-ask > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.xf-ask.has-words { color: var(--text); }
+.xf-ask > i, .xf-go { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--action); color: var(--xf-cream); }
+.xf-filter {
+  flex: none; display: inline-flex; align-items: center; gap: 9px; height: 54px; margin: 0; padding: 0 18px;
+  border: 0; border-radius: var(--radius-pill); background: var(--xf-tile); color: var(--text);
+  font-family: inherit; font-size: var(--text-xf-16); font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-filter:active, .xf-tomap:active, .xf-pill:active { transform: scale(0.96); }
+.xf-filter.is-on { background: var(--action); color: var(--xf-cream); }
+.xf-filter > b { min-width: 24px; height: 24px; margin-left: -4px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--xf-cream); color: var(--umber-700); font-size: var(--text-xf-14); font-weight: 800; line-height: 25px; text-align: center; }
+
+/* The six kinds small: under the bar once the tiles are gone, on the map and
+   on the search screen. */
+.xf-minis { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.xf-minis::-webkit-scrollbar { display: none; }
+.xf-mini {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; margin: 0; padding: 0 14px 0 6px;
+  border: 0; border-radius: var(--radius-xf-mini); background: var(--xf-tile); color: var(--text);
+  font-family: inherit; font-size: var(--text-xf-15); font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-mini:active { transform: scale(0.96); }
+.xf-mini img { width: 32px; height: 32px; border-radius: var(--radius-xf-minipic); object-fit: cover; }
+.xf-mini[aria-current] { background: var(--action); color: var(--xf-cream); }
+.xf-minis.is-folded {
+  position: absolute; z-index: 1; top: calc(100% - 15px); left: 0; right: 0; padding: 8px 16px 14px; background: var(--xf-fade-mini);
+  opacity: 0; transform: translateY(-14px); pointer-events: none; visibility: hidden;
+  transition: opacity var(--dur-xf-fade) var(--ease-out), transform var(--dur-xf-fold) var(--ease-xf-settle), visibility 0s linear var(--dur-xf-fold);
+}
+.xf-band.is-past .xf-minis.is-folded, .xf-band.is-map .xf-minis.is-folded { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.xf-band.is-map .xf-bar, .xf-band.is-map .xf-minis.is-folded { background: none; pointer-events: none; }
+.xf-band.is-map .xf-bar > *, .xf-band.is-map .xf-mini { pointer-events: auto; }
+.xf-band.is-map .xf-minis.is-folded { top: calc(100% - 4px); padding-top: 0; pointer-events: auto; }
+.xf-band.is-map .xf-filter:not(.is-on), .xf-band.is-map .xf-mini:not([aria-current]) { background: var(--xf-cream); }
+
+.xf-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 46px; margin: 0; padding: 0 19px;
+  border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--xf-cream);
+  font-family: inherit; font-size: var(--text-xf-15); font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.xf-pill.is-float {
+  position: fixed; left: 50%; bottom: calc(var(--bottom-nav-h) + 39px); box-shadow: var(--shadow-xf-pill);
+  opacity: 0; transform: translate(-50%, 20px); pointer-events: none; visibility: hidden;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-xf-fold) var(--ease-xf-settle), visibility 0s linear var(--dur-xf-fold);
+}
+.xf-band.is-past:not(.is-map) .xf-pill.is-float { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition-delay: 0s; }
+
+/* --- The six tiles ------------------------------------------------------- */
+.xf-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.xf-tile {
+  position: relative; display: block; width: 100%; height: 122px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-x-tile);
+  overflow: hidden; background: var(--xf-tile); color: var(--text); font-family: inherit; cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-tile:active, .xf-card:active { transform: scale(0.97); }
+.xf-tile img { position: absolute; inset: 0 0 auto; width: 100%; height: 104px; object-fit: cover; -webkit-mask-image: var(--xf-mask-tile); mask-image: var(--xf-mask-tile); }
+.xf-tile b { position: absolute; left: 0; right: 0; bottom: 11px; font-size: var(--text-xf-16); font-weight: 800; line-height: 20px; letter-spacing: -0.01em; text-align: center; }
+.xf-tile[aria-current] { background: var(--action); color: var(--xf-cream); }
+
+/* --- The list's head ----------------------------------------------------- */
+.xf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 16px; }
+.xf-head h2 { margin: 0; min-width: 0; font-family: inherit; font-size: var(--text-xf-20); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); }
+.xf-sort {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
+}
+.xf-sort svg { flex: none; margin-top: 2px; }
+.xf-tomap {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; margin: 0; padding: 2px 15px 0;
+  border: 0; border-radius: var(--radius-pill); background: var(--xf-tile); color: var(--text);
+  font-family: inherit; font-size: var(--text-xf-145); font-weight: 700; cursor: pointer;
+  transition: transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-tomap svg { margin-top: -2px; }
+.xf-note { margin: -4px 0 12px; font-size: var(--text-xf-14); line-height: 1.4; color: var(--x-sub); }
+
+/* --- The card ------------------------------------------------------------ */
+.xf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; transition: opacity var(--dur-2) var(--ease-out); }
+.xf-grid.is-pending, .xf-rows.is-pending { opacity: 0.6; }
+.xf-card {
+  position: relative; height: 236px; border-radius: var(--radius-x-card); background: var(--xf-tile); color: var(--text);
+  content-visibility: auto; contain-intrinsic-size: auto 236px;
+  transition: transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-card.is-wide { grid-column: 1 / -1; height: 262px; contain-intrinsic-size: auto 262px; }
+.xf-hit { position: absolute; inset: 0; display: block; border-radius: inherit; overflow: hidden; color: inherit; text-decoration: none; }
+.xf-im { position: absolute; inset: 0 0 62px; border-radius: var(--radius-xf-photo); overflow: hidden; background: var(--xf-tile); -webkit-mask-image: var(--xf-mask-card); mask-image: var(--xf-mask-card); }
+.xf-im img, .xf-im picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+.xf-none { display: grid; place-items: center; width: 100%; height: 100%; color: var(--umber-700); }
+.xf-foot { position: absolute; left: 14px; right: 14px; bottom: 13px; display: grid; justify-items: start; gap: 5px; }
+.xf-hit:has(~ .xf-fig) .xf-foot { padding-bottom: 22px; }
+.xf-foot b { font-size: var(--text-xf-17); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.xf-land { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: var(--text-xf-13); font-weight: 500; line-height: 1; color: var(--x-sub); }
+.xf-land > :is(img, svg, .flag, [class*="flag"]) { flex: none; width: 19px; height: 13px; border-radius: var(--radius-xf-flag); object-fit: cover; box-shadow: var(--shadow-xf-flag); }
+.xf-fig { font-size: var(--text-xf-155); font-weight: 800; line-height: 1.1; color: var(--umber-700); white-space: nowrap; font-variant-numeric: normal; }
+.xf-fig small { margin-left: 5px; font-size: var(--text-xf-12); font-weight: 500; color: var(--x-sub); }
+.xf-card > .xf-fig { position: absolute; left: 14px; bottom: 13px; pointer-events: none; }
+.xf-price { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-xf-foot); background: none; cursor: pointer; }
+.xf-card.is-wide .xf-foot { padding-right: 112px; padding-bottom: 0; }
+.xf-card.is-wide .xf-foot b { font-size: var(--text-xf-22); }
+.xf-card.is-wide .xf-fig {
+  position: absolute; left: auto; right: 14px; bottom: 13px; display: grid; align-content: center; justify-items: end; height: 43px;
+  font-size: var(--text-xf-22); letter-spacing: -0.02em;
+}
+.xf-card.is-wide .xf-foot .xf-fig { right: 0; bottom: 0; }
+.xf-card.is-wide .xf-fig small { margin: 2px 0 0; line-height: 1.1; }
+.xf-price.is-wide { left: auto; width: 120px; height: 62px; }
+.xf-save { position: absolute; z-index: 2; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.xf-save::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--xf-disc); transition: background var(--dur-2) var(--ease-out); }
+.xf-save svg { position: relative; transition: transform var(--dur-xf-spring) var(--ease-xf-spring); }
+.xf-save:active svg { transform: scale(0.8); }
+.xf-save[aria-pressed="true"] { color: var(--action); }
+.xf-save[aria-pressed="true"] svg { fill: currentColor; }
+
+/* --- The row -------------------------------------------------------------- */
+.xf-rows { margin-top: 14px; }
+.xf-row { position: relative; display: flex; align-items: center; min-height: 80px; border-radius: var(--radius-x-card); }
+.xf-rows > .xf-row { content-visibility: auto; contain-intrinsic-size: auto 80px; }
+.xf-rowhit { flex: 1; display: flex; align-items: center; gap: 15px; min-width: 0; padding: 9px 0 9px 5px; border-radius: inherit; color: var(--text); text-decoration: none; transition: transform var(--dur-xf-spring) var(--ease-xf-spring); }
+.xf-rowhit:active { transform: scale(0.97); }
+.xf-rp { position: relative; flex: none; width: 62px; height: 62px; }
+.xf-rpim { display: block; width: 62px; height: 62px; border-radius: var(--radius-xf-row); overflow: hidden; background: var(--xf-tile); }
+.xf-rpim img, .xf-rpim picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+.xf-rowtext { flex: 1; display: grid; justify-items: start; gap: 5px; min-width: 0; }
+.xf-rowtext b { font-size: var(--text-xf-165); font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.xf-row .xf-land { font-size: var(--text-xf-14); line-height: 1.1; color: var(--xf-sub); }
+.xf-row .xf-fig { font-size: var(--text-xf-16); line-height: normal; }
+.xf-rowprice { flex: none; min-width: 60px; height: 80px; margin: 0; padding: 0; border: 0; background: none; text-align: right; font-family: inherit; cursor: pointer; }
+.xf-row.is-ask { width: 100%; gap: 15px; min-height: 66px; margin: 12px 0 0; padding: 10px 18px 10px 10px; border: 0; background: var(--xf-tile); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.xf-row.is-ask .xs-guide { --s: 46px; }
+.xf-row.is-ask small { font-size: var(--text-xf-14); line-height: 1.1; color: var(--xf-sub); }
+.xf-row.is-ask svg { flex: none; }
+
+/* A change the traveller made: the first nine rise in, 45 ms apart. */
+@keyframes xf-rise { from { opacity: 0; transform: translateY(26px); } }
+.xf-card.is-new, .xf-rows > .xf-row.is-new { animation: xf-rise var(--dur-xf-rise) var(--ease-xf-settle) calc(var(--i) * var(--dur-xf-stagger)) backwards; }
+
+/* --- Waiting, nothing, failed ---------------------------------------------- */
+@keyframes xf-bone { 50% { opacity: 0.55; } }
+.xf-bone { animation: xf-bone var(--dur-x-think) var(--ease-in-out, ease) infinite; }
+.xf-state { display: grid; justify-items: start; gap: 12px; padding: 8px 0 32px; }
+.xf-state p { margin: 0; font-size: var(--text-xf-17); font-weight: 700; line-height: 1.3; color: var(--text); }
+
+/* --- The foot: what a list also leads to ----------------------------------- */
+.xf-foots { display: grid; gap: 28px; padding-top: 32px; }
+.xf-foots h2, .xf-foots h3 { margin: 0 0 8px; font-family: inherit; font-size: var(--text-xf-20); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); }
+.xf-doors { display: flex; flex-wrap: wrap; gap: 8px; }
+.xf-door {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 2px 16px 0; border: 0; border-radius: var(--radius-pill);
+  background: var(--xf-tile); color: var(--text); font-family: inherit; font-size: var(--text-xf-145); font-weight: 700; text-align: left; cursor: pointer;
+  transition: transform var(--dur-xf-spring) var(--ease-xf-spring);
+}
+.xf-door:active { transform: scale(0.96); }
+.xf-credits { margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--text-xf-14); line-height: 1.5; color: var(--x-sub); }
+.xf-credits a { color: inherit; }
+.xf-toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--bottom-nav-h) + 24px); margin: 0; padding: 12px 18px; border-radius: var(--radius-pill); background: var(--text); color: var(--xf-cream); font-size: var(--text-xf-145); font-weight: 700; transform: translateX(-50%); }
+
+/* --- The sort sheet --------------------------------------------------------- */
+.xf-dim { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--x-scrim); animation: xf-in var(--dur-3) var(--ease-out); }
+@keyframes xf-in { from { opacity: 0; } }
+@keyframes xf-up { from { transform: translateY(100%); } }
+.xf-sheet {
+  --pull: 0px;
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow-y: auto; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xf-sheet); background: var(--xf-cream); color: var(--text);
+  transform: translateY(var(--pull)); transition: transform var(--dur-xf-fold) var(--ease-xf-settle); animation: xf-up var(--dur-xf-sheet) var(--ease-xf-settle);
+}
+.xf-sheet.is-held { transition: none; }
+.xf-sheethead { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 30px 14px 12px 20px; cursor: grab; touch-action: none; }
+.xf-sheethead::before, .xf-grip::before { content: ""; position: absolute; left: 50%; top: 11px; width: 40px; height: 5px; margin-left: -20px; border-radius: var(--radius-pill); background: var(--xf-grip); }
+.xf-sheethead h2 { margin: 0; font-family: inherit; font-size: var(--text-xf-28); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.xf-shut { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--xf-tile); color: var(--text); cursor: pointer; }
+.xf-radios { padding: 0 20px; }
+.xf-radio {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 0;
+  border: 0; border-top: 1px solid var(--xf-tile); background: none; color: var(--text); font-family: inherit; font-size: var(--text-xf-165); font-weight: 600; text-align: left; cursor: pointer;
+}
+.xf-radio:first-child { border-top: 0; }
+.xf-radio i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: var(--shadow-xf-radio); transition: box-shadow var(--dur-tick) var(--ease-xf-spring); }
+.xf-radio[aria-checked="true"] { font-weight: 800; }
+.xf-radio[aria-checked="true"] i { box-shadow: var(--shadow-xf-radio-on); }
+.xf-dim.is-leaving { opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
+.xf-dim.is-leaving .xf-sheet { transform: translateY(100%); transition: transform var(--dur-2) var(--ease-out); }
+
+/* --- The map ----------------------------------------------------------------- */
+.xf-map { position: fixed; inset: 0; z-index: var(--z-popover); overflow: hidden; background: var(--surface-page); animation: xf-in var(--dur-3) var(--ease-out); }
+.xf-map.is-off { display: none; }
+/* The map library's own sheet arrives later and says relative: this must win. */
+.xf-map > .xf-canvas { position: absolute; inset: 0; }
+.xf-canvas .maplibregl-ctrl-attrib { font-size: var(--text-xs); }
+.xf-pin { position: relative; display: block; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.xf-pin > span { position: absolute; inset: 0; animation: xf-pop var(--dur-xf-rise) var(--ease-xf-spring) calc(var(--i) * var(--dur-xf-pin)) backwards; }
+@keyframes xf-pop { from { transform: scale(0); } }
+.xf-pin > span > i {
+  position: absolute; left: 50%; top: 50%; display: grid; place-items: center; box-sizing: border-box; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 3px;
+  border-radius: 50%; background: var(--xf-cream); color: var(--umber-700); box-shadow: var(--shadow-xf-pin);
+  transition: width var(--dur-3) var(--ease-xf-spring), height var(--dur-3) var(--ease-xf-spring), margin var(--dur-3) var(--ease-xf-spring), background var(--dur-2) var(--ease-out);
+}
+.xf-pin img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.xf-pin .xs-arch { left: -16px; top: -16px; opacity: 0; transform: scale(0.4); transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-3) var(--ease-xf-spring); }
+.xf-pin.is-on { z-index: 2; }
+.xf-pin.is-on > span > i { width: 78px; height: 78px; margin: -39px 0 0 -39px; padding: 4px; background: var(--action); color: var(--xf-cream); }
+.xf-pin.is-on .xs-arch { opacity: 1; transform: none; }
+.xf-pane {
+  --pull: 0px;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; box-sizing: border-box; height: min(374px, 52dvh);
+  padding: 28px 18px 0; border-radius: var(--radius-xf-sheet); background: var(--surface-page); box-shadow: var(--shadow-xf-pane);
+  transition: height var(--dur-xf-sheet) var(--ease-xf-settle); animation: xf-up var(--dur-xf-rise) var(--ease-xf-settle);
+}
+.xf-pane.is-up { height: min(660px, calc(100dvh - 184px)); }
+.xf-grip { position: absolute; left: 50%; top: 0; width: 88px; height: 44px; margin: 0 0 0 -44px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.xf-panehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 1px; }
+.xf-panehead h2 { margin: 0; padding-top: 5px; font-family: inherit; font-size: var(--text-xf-20); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.xf-tolist { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 26px; margin: -10px 0 0; padding: 0; border: 0; background: none; color: var(--umber-700); font-family: inherit; font-size: var(--text-xf-145); font-weight: 700; cursor: pointer; }
+.xf-tolist::after { content: ""; position: absolute; inset: -9px -8px; }
+.xf-panerows { position: relative; flex: 1; min-height: 0; margin: 0 -8px; padding-bottom: calc(var(--bottom-nav-h) + 12px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.xf-panerows::-webkit-scrollbar { display: none; }
+.xf-panerows .xf-rowhit { padding: 9px 0 9px 12px; }
+.xf-panerows .xf-row { padding-right: 8px; transition: background var(--dur-2) var(--ease-out); }
+.xf-panerows .xf-row.is-on { background: var(--xf-tile); }
+.xf-panerows .xf-none { color: var(--umber-700); }
+.xf-panerows > p { margin: 12px 8px; font-size: var(--text-xf-15); color: var(--x-sub); }
+.xf-mapfail { position: absolute; left: 16px; right: 16px; top: calc(var(--filter-h) + 72px); z-index: 2; }
+
+/* --- The search screen ---------------------------------------------------------- */
+.xf-find { position: fixed; inset: 0; z-index: calc(var(--z-shell) + 2); display: flex; flex-direction: column; background: var(--surface-page); color: var(--text); padding-top: var(--safe-top, 0px); }
+.xf-findbar { position: relative; z-index: 2; flex: none; display: flex; gap: 10px; padding: 8px 16px; }
+.xf-findbar .xf-ask { cursor: text; animation: xf-widen var(--dur-xf-fold) var(--ease-xf-settle); }
+@keyframes xf-widen { from { margin-right: 118px; } }
+.xf-findbar input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-family: inherit; font-size: var(--text-xf-165); font-weight: 600; appearance: none; }
+.xf-findbar input::placeholder { color: var(--xf-sub); opacity: 1; }
+.xf-findbar input::-webkit-search-cancel-button { display: none; }
+.xf-find.is-keyed .xf-findbar .xf-ask:focus-within { outline: 3px solid var(--focus); }
+.xf-findbar input:focus { outline: 0; border-color: transparent; }
+.xf-go { margin: 0; padding: 0; border: 0; cursor: pointer; }
+.xf-back { flex: none; display: grid; place-items: center; width: 54px; height: 54px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--xf-tile); color: var(--text); cursor: pointer; }
+.xf-found { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px calc(40px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; }
+.xf-found h2 { margin: 26px 0 12px; font-family: inherit; font-size: var(--text-xf-20); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.xf-found .xf-minis { margin: 0 -16px; padding: 0 16px; }
+.xf-found .xf-row.is-active > .xf-rowhit, .xf-found .xf-row.is-ask.is-active { outline: 3px solid var(--focus); outline-offset: -3px; }
+.xf-found > *, .xf-hits > * { animation: xf-step var(--dur-xf-row) var(--ease-xf-settle) calc(var(--i, 0) * var(--dur-xf-step)) backwards; }
+.xf-found > .xf-hits { animation: none; }
+@keyframes xf-step { from { opacity: 0; transform: translateY(14px); } }
+.xf-rp > .xf-none { width: 62px; height: 62px; border-radius: var(--radius-xf-row); background: var(--xf-tile); }
+
+/* --- One focus ring --------------------------------------------------------------- */
+:is(.xf-ask, .xf-filter, .xf-mini, .xf-pill, .xf-tile, .xf-sort, .xf-tomap, .xf-door, .xf-shut, .xf-back, .xf-go, .xf-tolist, .xf-grip, .xf-save, .xf-pin):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:is(.xf-hit, .xf-rowhit, .xf-price, .xf-rowprice, .xf-radio, .xf-row.is-ask, .xf-mini):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* --- Tablet: six tiles in one row, three cards, the first two wide ------------------ */
+@media (min-width: 700px) {
+  .explore-tab.xf-tab, .places-tab.xf-tab { --xf-gut: 24px; }
+  .xf-bar, .xf-minis.is-folded, .xf-findbar { padding-inline: 24px; }
+  .xf-tiles { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .xf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .xf-card.is-wide { grid-column: span 2; }
+  .xf-card.is-wide + .xf-card { height: 262px; }
+  .xf-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .xf-sheet { left: 50%; right: auto; bottom: 50%; width: 420px; border-radius: var(--radius-x-pane); transform: translate(-50%, 50%); animation: xf-in var(--dur-3) var(--ease-out); }
+  .xf-sheethead { cursor: default; touch-action: auto; }
+  .xf-sheethead::before { display: none; }
+  .xf-dim.is-leaving .xf-sheet { transform: translate(-50%, 50%); }
+  .xf-found { width: 100%; max-width: 720px; box-sizing: border-box; padding-inline: 24px; }
+  .xf-pane, .xf-pane.is-up { left: 24px; right: auto; bottom: calc(var(--bottom-nav-h) + 16px); width: 390px; height: min(560px, calc(100dvh - 300px)); border-radius: var(--radius-x-pane); box-shadow: var(--shadow-xf-side); }
+  .xf-pane .xf-grip { display: none; }
+  .xf-pane .xf-panerows { padding-bottom: 16px; }
+}
+@media (max-width: 699px) {
+  /* The last one alone takes the whole row. */
+  .xf-grid.is-whole > .xf-card:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+/* --- Computer: the app's header above, the bar with the Map pill, four cards --------- */
+@media (min-width: 1024px) {
+  html.has-front .top-bar { background: var(--surface-page); }
+  .explore-tab.xf-tab, .places-tab.xf-tab { --xf-gut: 40px; top: var(--filter-h); padding-top: 0; scroll-padding-top: 16px; scrollbar-gutter: stable; }
+  .xf-wrap { max-width: 1440px; margin: 0 auto; padding-bottom: 40px; box-sizing: border-box; }
+  .xf-bar { max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px 40px 20px; background: none; }
+  .xf-ask { flex: 0 1 505px; }
+  .xf-pill.is-bar { height: 54px; margin-left: auto; }
+  .xf-minis.is-folded, .xf-pill.is-float { display: none; }
+  .xf-tiles { gap: 14px; padding-top: 4px; }
+  .xf-tile { height: 158px; }
+  .xf-tile img { height: 138px; }
+  .xf-tile b { bottom: 15px; font-size: var(--text-xf-18); line-height: 23px; }
+  .xf-head { min-height: 76px; margin: 25px 0 13px; }
+  .xf-head h2 { flex: none; font-size: var(--text-xf-24); }
+  .xf-head > .xs2-row { flex: 0 1 auto; min-width: 0; }
+  .xf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .xf-card, .xf-card.is-wide, .xf-card.is-wide + .xf-card { height: 404px; contain-intrinsic-size: auto 404px; }
+  .xf-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xf-toast { bottom: 32px; }
+  .xf-ask { max-width: 620px; }
+  .xf-find { inset: 0; padding-top: 0; background: var(--x-scrim); animation: xf-in var(--dur-2) var(--ease-out); }
+  .xf-findbar, .xf-found { width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; background: var(--surface-page); }
+  .xf-findbar { margin-top: 40px; padding: 18px 18px 8px; border-radius: var(--radius-xf-sheet); }
+  .xf-found { flex: 0 1 auto; max-height: calc(100dvh - 160px); padding: 4px 24px 28px; border-radius: 0 0 var(--radius-x-pane) var(--radius-x-pane); }
+  .xf-findbar .xf-ask { flex: 1; max-width: none; }
+  /* The map fills the page under the bar, the list beside it. */
+  .xf-map { inset: var(--filter-h) 0 0; z-index: var(--z-float); }
+  .xf-pane, .xf-pane.is-up { left: 40px; right: auto; top: 16px; bottom: 24px; width: 400px; height: auto; padding-top: 22px; }
+  .xf-pane .xf-panerows { padding-bottom: 16px; }
+  .xf-mapfail { left: 464px; right: 40px; top: 24px; }
+}
+
+@media (hover: hover) {
+  .xf-card .xf-im img { transition: transform var(--dur-4) var(--ease-xf-settle); }
+  .xf-card:hover .xf-im img { transform: scale(1.03); }
+  .xf-tile:hover img { transform: scale(1.04); transition: transform var(--dur-4) var(--ease-xf-settle); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^="xf-"], [class*=" xf-"] { animation: none !important; transition: none !important; }
+}

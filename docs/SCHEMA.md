@@ -862,6 +862,9 @@ The existing tuple `m` (twelve `[t_high, t_low, precip_mm, comfort]`) and
 | `climate.rain_days` | `climate.rd` | 12 numbers: mean days per calendar month with at least 1 mm (NASA POWER daily PRECTOTCORR, 2001 to 2020) | `harvest_climate_power.py --daily`, then `apply_climate.py` |
 | `climate.wind_ms` | `climate.wind` | 12 numbers: mean 10 m wind in m/s (WS10M); the app shows km/h | same |
 | `climate.elev_m` | `climate.elev` | ground elevation in metres the temperatures are lapse corrected to (Copernicus DEM via Open-Meteo, `cache/climate_elevations.json`, 3,868 of 3,868) | `apply_climate.py` |
+| `climate.heat` | `climate.heat` | optional (D20): month numbers (1 to 12) whose mean daytime high is at or above `when.heat` `extreme_c` | `heat_fire.py` (reads `months` on the master, `m` on a wire) |
+| `climate.fire` | `climate.fire` | optional (D20): wildfire danger months, from `cache/fire_fwi.json` FWI when present, else the dry-heat proxy | `heat_fire.py` |
+| `climate.risk` | `climate.risk` | optional (D20): `{src, fire_basis, asof}`, where the two lists came from | `heat_fire.py` |
 
 `harvest_climate_power.py --daily` keeps only the twelve monthly aggregates
 per destination in `cache/climate_power_daily.json` (resumable) and folds them
@@ -1131,6 +1134,7 @@ is unchanged) and the app shows "Not available yet" where a key is absent.
 |---|---|---|---|
 | `do[].kind` | string, the normalized POI kind (`Viewpoint`, `Cave`, ...) | `derive_do.facts_of`, from the POI shard `kind` | code written, awaiting dossier rebuild |
 | `do[].town` | string, nearest member town within 8 km, or the destination name when it has no members | `derive_do.town_of` | code written, awaiting dossier rebuild |
+| `around.<layer>[]` / `nearby.*[]` `o`, `km_from` (wave 3, D7, D-14) | object, `"line"` or `"centre"` | `o` is `{v5:{score,band,rank}, g, d, up_m, km, min, rt}` from `pipeline/outdoor_row.py`, stamped on the country-file row by `nature_tiers.write_kind` and copied verbatim by `build_dossier.load_layer_index`; a key is absent when the kind has no such fact, never null; a measured 0 is kept. `km_from` says whether `km` is to the route line (`data/derived/routes_line_km.json`, written by `attach.py`) or the bbox centre. The legacy keys below ride along one release; `difficulty` follows `o.g` | code written, awaiting dossier rebuild |
 | `around.trails[]` / `around.cycling[]` / `nearby.*[]` `ascent_m`, `descent_m`, `sac_scale` (trails), `duration_min` (cycling riding time, from the wire's `dur.min`) | number (m), number (m), OSM word (`mountain_hiking`, ...), integer minutes | copied from the country wires by `build_dossier.load_layer_index` (T640, T630-h); a key is omitted when the wire row has none, `sac_scale` appears once `export_wire.py` has run with the T630 way tags | code written, awaiting dossier rebuild |
 | `do[].fee` | `"yes"` or `"no"` | OSM `fee` tag, not in the POI shards today | stub `harvest_do_fee` |
 | `do[].fee_eur` | number | OSM `charge`, Wikidata P2555 | stub `harvest_do_fee` |

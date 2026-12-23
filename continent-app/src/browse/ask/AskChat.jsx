@@ -1,436 +1,384 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, IconButton, Segmented } from '../../components/ui/index.js';
-import { ClockIcon, CloseIcon, MapPinIcon, PencilIcon, TrashIcon, ArrowLeftIcon } from '../../components/Icons.jsx';
-import { AiTag } from '../../components/AiTag.jsx';
-import { haptic } from '../../lib/haptics.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { Guide } from '../../components/ui/Guide.jsx';
 import { useSettings } from '../../components/SettingsLine.jsx';
-import { FromPanel, fromPoint } from '../../components/FromPicker.jsx';
+import { haptic } from '../../lib/haptics.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
-import { useAuth } from '../../auth/AuthContext.jsx';
-import { fetchAskChats, upsertAskChat, deleteAskChat, missingTable } from '../../auth/askChatCloud.js';
 import { loadSearchIndex } from '../../lib/searchIndex.js';
 import { loadAskLexicon } from '../../lib/ask/data.js';
 import { buildAskVocab } from '../../lib/ask/intent.js';
 import { usePlaceLink } from '../../hooks/usePlaceLink.js';
 import { makeRetriever } from '../../lib/ask/retrieve.js';
+import { goesOn } from '../../lib/ask/read.js';
+import { askPlanSeed } from '../../lib/plan/askSeed.js';
 import { scrollBehavior } from '../../lib/motion.js';
-import {
-  loadChats, saveChats, upsertChat, removeChat, groupChats, newId, titleOf, mergeChats,
-} from '../../lib/ask/sessions.js';
-import { AskTurn } from './AskTurn.jsx';
+import { newId, titleOf } from '../../lib/ask/sessions.js';
+import { aiFunnel } from '../../lib/ai/funnel.js';
+import { placeVm } from '../explore/front/viewModels.js';
 import { useTaste } from '../WhyItMatches.jsx';
-import { CornerArrow, SendIcon } from './marks.jsx';
-import { useTypedHint } from './useTypedHint.js';
-import '../../styles/75-ask.css';
-import '../../styles/76-ask-chat.css';
+import { closeAskChat, hideAskChat } from './askChatStore.js';
+import { useAskContext } from './askContext.js';
+import { promptsFor } from './askPrompts.js';
+import { AskTurn } from './AskTurn.jsx';
+import { Photo } from './cards.jsx';
+import { Mark } from './marks.jsx';
+import { useChats } from './useChats.js';
+import '../../styles/99-explore-c-chat.css';
 
 /**
- * Ask Viantra as a chat (T570): one panel that opens from the Ask Viantra button
- * and closes again, holding conversations kept on this device. Desktop: a
- * column docked on the right under the header, beside the list it answers
- * about (not modal; Escape closes it). Phone: a full-screen sheet with its
- * own focus trap. Empty, it greets with where the traveller flies from and
- * a few questions to ask; asked, it shows each question and its answer
- * (AskTurn), the newest last, with the field held at the foot.
+ * The chat with the guide (T570; K1, Explore's final round, comp chat.js).
+ * On a phone it grows out of the guide's button over the whole screen, a
+ * dialog with its own focus; from 700 px it stands beside the page as a
+ * panel that takes nothing away. Empty, it greets with the guide and photo
+ * questions; asked, each question and its answer (AskTurn), the newest at the
+ * top of the view and the field at the foot.
  *
- *   t, lang, guided, rows, countries, labels, price   as AskSearchFull
- *   trip      { origin, originName, flights, depart, back, party, destinations }
- *   seed      { text, n } a question handed over (Home, the button) or null
- *   onClose, onOpenPlace(id), onPlanTrip({stops}), favorites, onToggleFav
+ * It stays mounted once opened, so a place opened from it and Back finds the
+ * same thread at the same height; the thread in hand is kept for a reload.
+ *
+ *   open, how   whether it shows, and how it comes or goes (askChatStore.js)
+ *   seed        { text } a question handed over by another door
+ *   t, lang, guided, rows, countries, labels, price, trip   as before
+ *   onShowList({ kind, state, map })   the answer in Explore's own list
+ *   onApply(facets, keep), onOpenPlace(id), onPlanTrip(seed), filters,
+ *   favorites, onToggleFav
  */
 const RETRIEVE = makeRetriever();
-const START = ['ask.ex.warm', 'ask.ex.budget', 'ask.ex.hike', 'ask.ex.compare', 'ask.ex.when', 'ask.ex.nocar', 'ask.ex.lake'];
-const SHOWN = 3;
+const PHONE = '(max-width: 699px)';
+const EARLIER = 30;
+const FEATURE = { trails: 'trail', beaches: 'beach', lakes: 'lake', mountains: 'mountain', cycling: 'cycle' };
+/** Walks and rides are numbered per country, so their star names it. */
+const starCc = (kind, vm) => (kind === 'trail' || kind === 'cycle' ? vm.cc : '');
 
-function useIsPhone() {
-  const q = '(max-width: 768px)';
-  const [m, setM] = React.useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+function useMedia(q) {
+  const [m, setM] = React.useState(() => window.matchMedia(q).matches);
   React.useEffect(() => {
     const mq = window.matchMedia(q);
     const on = () => setM(mq.matches);
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
-  }, []);
+  }, [q]);
   return m;
 }
 
-/**
- * "You're in {place}" with the place in bold, in any word order, and a
- * Change that opens the From panel in place (T622, owner 2026-10-23: "I
- * need to be able to change this location in the chatbot itself"). The
- * pick sets the one From in the settings line, so every price follows.
- */
-function YoureIn({ t, place }) {
-  const s = useSettings();
-  const [open, setOpen] = React.useState(false);
-  const [a, b = ''] = t('askChat.youreIn', { place: '\u0000' }).split('\u0000');
-  const panelId = React.useId();
-  const canChange = !!s?.setFrom;
+/** A phone's keyboard takes the foot of the screen: the chat keeps the rest. */
+function useRoom(ref, on) {
+  React.useEffect(() => {
+    const vv = window.visualViewport;
+    const el = ref.current;
+    if (!on || !vv || !el) return undefined;
+    const fit = () => {
+      const less = window.innerHeight - vv.height > 80;
+      el.style.height = less ? `${Math.round(vv.height)}px` : '';
+      el.style.bottom = less ? 'auto' : '';
+      el.style.top = less ? `${Math.round(vv.offsetTop)}px` : '';
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+      el.style.height = '';
+      el.style.bottom = '';
+      el.style.top = '';
+    };
+  }, [ref, on]);
+}
+
+/** Where the chat grows from: the guide's button, seen from the panel. */
+function placeSpot(panel) {
+  const at = document.querySelector('.xc-gd')?.getBoundingClientRect();
+  const box = panel.getBoundingClientRect();
+  if (!at?.width || !box.width) return;
+  panel.style.setProperty('--xc-x', `${Math.round(at.left + at.width / 2 - box.left)}px`);
+  panel.style.setProperty('--xc-y', `${Math.round(at.top + at.height / 2 - box.top)}px`);
+}
+
+function Welcome({ t, lang, prompts, onAsk, headRef }) {
   return (
-    <div className="ac-where-wrap">
-      <p className="ac-where">
-        <MapPinIcon size={16} className="ac-where-icon" />
-        <span>{a}<strong>{place}</strong>{b}</span>
-        {canChange && (
-          <Button variant="quiet" size="sm" className="ac-where-change"
-            aria-expanded={open} aria-controls={open ? panelId : undefined}
-            onClick={() => setOpen((v) => !v)}>
-            {t('askChat.changeFrom')}
-          </Button>
-        )}
-      </p>
-      {open && canChange && (
-        <div className="ac-where-panel" id={panelId}>
-          <FromPanel data={s.data} current={fromPoint(s)}
-            onPick={(p) => { s.setFrom(p); setOpen(false); }} />
+    <>
+      <div className="xc-hi"><Guide size="xl" /></div>
+      <h2 className="xc-h" tabIndex={-1} ref={headRef}>{t('askv.hello')}</h2>
+      <ul className="xc-pr">
+        {prompts.map((x) => (
+          <li key={x.q}>
+            <Pressable className="xc-b xc-ask" haptic="tick" onClick={() => onAsk(x.q)}>
+              {x.place ? <Photo vm={placeVm(x.place, { lang })} sizes="150px" />
+                : x.src?.startsWith('http') ? <Photo vm={{ kind: 'places', img: x.src, photo: null }} sizes="150px" />
+                  : <img src={x.src} alt="" width="150" height="126" decoding="async" />}
+              <b>{x.q}</b>
+            </Pressable>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function History({ t, chats, onNew, onPick, onDelete }) {
+  return (
+    <div className="xc-hs">
+      <div className="xc-hr is-new">
+        <Pressable className="xc-b" haptic="tick" onClick={onNew}><i><Mark d="plus" size={22} w={2.6} /></i><b>{t('askv.new')}</b></Pressable>
+      </div>
+      {chats.length > 0 ? <h3 style={{ '--j': 1 }}>{t('askv.earlier')}</h3> : <p className="xc-tx">{t('askChat.historyEmpty')}</p>}
+      {chats.slice(0, EARLIER).map((c, i) => (
+        <div key={c.id} className="xc-hr" style={{ '--j': Math.min(i + 2, 12) }}>
+          <Pressable className="xc-b" haptic="tick" onClick={() => onPick(c)}><i><Mark d="clock" size={20} w={2.1} /></i><b>{c.title}</b></Pressable>
+          <Pressable className="xc-b xc-del" haptic="warn" aria-label={t('askChat.delete', { title: c.title })} onClick={() => onDelete(c.id)}>
+            <Mark d="bin" size={18} w={2} />
+          </Pressable>
         </div>
-      )}
+      ))}
     </div>
   );
 }
 
 export default function AskChat(props) {
-  const { t, lang, guided, rows, countries, labels, price, trip, seed, onClose, onOpenPlace, onPlanTrip, onApply, favorites, onToggleFav, filters = null, leaving = false } = props;
-  const isPhone = useIsPhone();
+  const {
+    t, lang, guided, rows, countries, labels, price, trip, seed, open, how, filters = null,
+    onOpenPlace, onPlanTrip, onApply, onShowList, favorites, onToggleFav,
+  } = props;
+  const isPhone = useMedia(PHONE);
+  const scene = useAskContext();
+  const { subject, doors } = scene;
+  const model = useSettings()?.model || null;
   const panelRef = React.useRef(null);
+  const boxRef = React.useRef(null);
   const listRef = React.useRef(null);
   const fieldRef = React.useRef(null);
-  const boxRef = React.useRef(null);
   const titleRef = React.useRef(null);
+  const closeRef = React.useRef(null);
 
-  // T584: the head and the foot stand on the panel's own ground; a hairline
-  // shows only where the conversation runs on under them.
-  const markEdges = React.useCallback(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    el.classList.toggle('is-scrolled', el.scrollTop > 2);
-    el.classList.toggle('has-more', el.scrollHeight - el.scrollTop - el.clientHeight > 2);
-  }, []);
-  React.useEffect(() => { markEdges(); });
-
-  // The vocabulary, built once per panel (useAsk's stage 1 data).
+  // The vocabulary, built once.
   const [index, setIndex] = React.useState(null);
   const [lexicon, setLexicon] = React.useState(undefined);
   React.useEffect(() => {
-    loadSearchIndex().then((ix) => setIndex(ix || {}));
+    loadSearchIndex().then((ix) => setIndex(ix || {})).catch(() => setIndex({}));
     loadAskLexicon().then((l) => setLexicon(l || null));
   }, []);
   // T1215 (T1153-d): the place linker reads unknown place words, behind its flag.
   const link = usePlaceLink({ index, lexicon, rows });
   const vocab = React.useMemo(
     () => (guided && rows?.length && index && lexicon !== undefined
-      ? buildAskVocab({ t, lang, guided, rows, countries, index, lexicon, link })
-      : null),
+      ? buildAskVocab({ t, lang, guided, rows, countries, index, lexicon, link }) : null),
     [guided, rows, countries, index, lexicon, t, lang, link],
   );
   const byId = React.useMemo(() => new Map((rows || []).map((p) => [p.id, p])), [rows]);
 
-  // Chats on this device; the open one is `chat` (null: a new, empty chat).
-  const [chats, setChats] = React.useState(() => loadChats());
-  const [chat, setChatState] = React.useState(null);
-  const chatRef = React.useRef(null);
+  const { chats, chat, chatRef, setChat, keep, remove } = useChats();
   const [view, setView] = React.useState('chat');
-  const setChat = React.useCallback((next) => { chatRef.current = next; setChatState(next); }, []);
-  // T575: signed in, chats are kept in the account too. On open the
-  // device's and the account's merge (the first sign-in sends the device's
-  // up); a change goes up a moment after the turn settles; a missing table
-  // (054 not pasted) turns the cloud off for this visit, quietly.
-  const { user } = useAuth();
-  const userId = user?.id || null;
-  const cloud = React.useRef({ on: false, timers: new Map() });
-  const cloudFail = React.useCallback((err) => { if (missingTable(err)) cloud.current.on = false; }, []);
-  const sendUp = React.useCallback((c) => {
-    if (!cloud.current.on || !userId) return;
-    const timers = cloud.current.timers;
-    clearTimeout(timers.get(c.id)?.timer);
-    timers.set(c.id, {
-      chat: c,
-      timer: setTimeout(() => {
-        timers.delete(c.id);
-        if (cloud.current.on) upsertAskChat(userId, c).catch(cloudFail);
-      }, 1500),
-    });
-  }, [userId, cloudFail]);
-  React.useEffect(() => {
-    cloud.current.on = !!userId;
-    if (!userId) return undefined;
-    let live = true;
-    fetchAskChats(userId).then((rows) => {
-      if (!live) return;
-      const { list, upload } = mergeChats(loadChats(), rows);
-      saveChats(list);
-      setChats(list);
-      for (const c of upload) upsertAskChat(userId, c).catch(cloudFail);
-    }).catch(cloudFail);
-    const state = cloud.current;
-    // Closing the chat sends what is still waiting, rather than dropping it.
-    return () => {
-      live = false;
-      state.timers.forEach(({ chat: c, timer }) => {
-        clearTimeout(timer);
-        if (state.on) upsertAskChat(userId, c).catch(() => {});
-      });
-      state.timers.clear();
-    };
-  }, [userId, cloudFail]);
-
-  // Show a chat and keep it in the list on this device (and the account).
-  const keep = React.useCallback((next) => {
-    setChat(next);
-    const out = upsertChat(loadChats(), next);
-    saveChats(out);
-    setChats(out);
-    sendUp(next);
-  }, [setChat, sendUp]);
-
   const [text, setText] = React.useState('');
-  // T573: Explore's filters are offered, never assumed: a question asked
-  // with "Keep" answers within them and says so; "Ignore" (the default)
-  // asks all of Viantra. The turn keeps which it was.
-  const filterLabels = filters?.labels || [];
-  const filterText = filterLabels.length
-    ? new Intl.ListFormat(lang, { type: 'conjunction' }).format(filterLabels) : '';
-  const [scope, setScope] = React.useState('all');
-  const scopeRef = React.useRef({ scope, filterText });
-  scopeRef.current = { scope: filterLabels.length ? scope : 'all', filterText };
-  // The typed hint keeps running in a focused empty field (desktop focuses
-  // it on open); the browser's own caret stands in for the drawn one.
-  const [focused, setFocused] = React.useState(false);
-  // `extra` marks a quick reply (T583): { pick, subject } when the traveller
-  // picked a place, { notYet } when not yet.
-  const ask = React.useCallback((q, extra = null) => {
+  const talks = view === 'history' || !!chat;
+
+  // The page it was opened on, until the traveller asks about more than that.
+  const [off, setOff] = React.useState('');
+  const here = subject && `${subject.kind}:${subject.id}` !== off ? subject : null;
+  // T573: Explore's filters are offered, never assumed.
+  const filterText = React.useMemo(() => {
+    const list = filters?.labels || [];
+    try { return list.length ? new Intl.ListFormat(lang, { type: 'conjunction' }).format(list) : ''; } catch { return list.join(', '); }
+  }, [filters, lang]);
+  const [within, setWithin] = React.useState(false);
+  const now = React.useRef({});
+  now.current = { here, within: within && !here ? filterText : '', lang };
+
+  const ask = React.useCallback((q) => {
     const question = String(q || '').trim();
     if (!question) return;
-    const now = Date.now();
+    const at = Date.now();
     const cur = chatRef.current;
-    // T572: the place the last answer was about, for a follow-up to use.
-    const ref = cur?.turns[cur.turns.length - 1]?.subject || null;
-    const sc = scopeRef.current;
+    const last = cur?.turns[cur.turns.length - 1] || null;
+    const n = now.current;
     const turn = {
-      id: newId(now), q: question, at: now, ...(ref ? { ref } : {}),
-      ...(sc.scope === 'filters' && !extra ? { within: sc.filterText } : {}),
-      ...(extra || {}),
+      id: newId(at), q: question, at,
+      // T572: the place the last answer was about, for a follow-up to use.
+      ...(last?.subject ? { ref: last.subject } : {}),
+      ...(goesOn(question, n.lang, last) ? { base: [...(last.base || []), last.q].slice(-4) } : {}),
+      ...(n.here ? { on: { kind: n.here.kind, id: n.here.id, name: n.here.name, cc: n.here.cc || '', photo: n.here.photo || '' } } : {}),
+      ...(n.within ? { within: n.within } : {}),
     };
-    keep(cur
-      ? { ...cur, at: now, turns: [...cur.turns, turn] }
-      : { id: newId(now), title: titleOf(question), at: now, turns: [turn] });
+    keep(cur ? { ...cur, at, turns: [...cur.turns, turn] } : { id: newId(at), title: titleOf(question), at, turns: [turn] });
     setText('');
-    if (fieldRef.current) fieldRef.current.style.height = '';
     setView('chat');
-  }, [keep]);
-  const onSubject = React.useCallback((turnId, subject) => {
+    // S4: every question gets an answer, a declined one too.
+    aiFunnel('ask_answer');
+    // The tapped question leaves the screen; the focus stays in the chat.
+    const at0 = document.activeElement;
+    if (at0 && at0 !== fieldRef.current && boxRef.current?.contains(at0)) boxRef.current.focus({ preventScroll: true });
+  }, [chatRef, keep]);
+  const patch = React.useCallback((id, more) => {
     const cur = chatRef.current;
-    if (!cur || !cur.turns.some((x) => x.id === turnId)) return;
-    keep({ ...cur, turns: cur.turns.map((x) => (x.id === turnId ? { ...x, subject } : x)) });
-  }, [keep]);
-  const onWritten = React.useCallback((turnId, written) => {
-    const cur = chatRef.current;
-    if (!cur || !cur.turns.some((x) => x.id === turnId)) return;
-    keep({ ...cur, turns: cur.turns.map((x) => (x.id === turnId ? { ...x, written } : x)) });
-  }, [keep]);
+    if (!cur?.turns.some((x) => x.id === id)) return;
+    keep({ ...cur, turns: cur.turns.map((x) => (x.id === id ? { ...x, ...more } : x)) });
+  }, [chatRef, keep]);
+  const onWritten = React.useCallback((id, written) => patch(id, { written }), [patch]);
 
-  // A question handed over asks at once, once per hand-over.
-  // A seed is asked once (T621): StrictMode runs this effect twice, and
-  // `ask` takes a new identity as the catalogue arrives, which asked Home's
-  // question two or three times.
+  // A question handed over is asked once (T621: StrictMode runs this twice),
+  // in a talk of its own.
   const askedSeed = React.useRef(null);
   React.useEffect(() => {
     if (!seed?.text || askedSeed.current === seed) return;
     askedSeed.current = seed;
+    setChat(null);
     ask(seed.text);
-  }, [seed, ask]);
+  }, [seed, ask, setChat]);
 
-  // The newest question scrolls to the top of the conversation.
-  const turnCount = chat?.turns.length || 0;
+  // Coming and going. It stays mounted, hidden, so the thread is as it was.
+  const [phase, setPhase] = React.useState('in');
+  React.useLayoutEffect(() => {
+    const el = panelRef.current;
+    if (!el) return undefined;
+    placeSpot(el);
+    if (open) {
+      setPhase(how === 'back' ? 'still' : 'in');
+      return undefined;
+    }
+    setPhase((p) => (p === 'gone' ? p : how === 'aside' ? 'aside' : 'out'));
+    const id = setTimeout(() => setPhase('gone'), how === 'aside' ? 240 : 420);
+    return () => clearTimeout(id);
+  }, [open, how]);
+  const hidden = !open && phase === 'gone';
+  const scrolled = React.useRef(0);
+  React.useLayoutEffect(() => { if (!hidden && boxRef.current) boxRef.current.scrollTop = scrolled.current; }, [hidden]);
+
+  // The newest question goes to the top of the view, its answer under it.
+  const turns = chat?.turns.length || 0;
+  const seen = React.useRef({ id: chat?.id, n: turns });
   React.useEffect(() => {
-    if (!turnCount) return;
+    const was = seen.current;
+    seen.current = { id: chat?.id, n: turns };
+    if (!turns || view !== 'chat') return;
+    const smooth = was.id === chat?.id && turns > was.n && turns > 1;
     requestAnimationFrame(() => {
       const last = listRef.current?.lastElementChild;
-      last?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+      if (last) boxRef.current?.scrollTo({ top: last.offsetTop - 14, behavior: smooth ? scrollBehavior() : 'auto' });
     });
-  }, [turnCount]);
+  }, [turns, chat?.id, view]);
 
-  // Desktop: the column hangs from the header's foot and the page beside it
-  // makes room (`ac-open` on the root, 76-ask-chat.css).
-  React.useLayoutEffect(() => {
-    // The top of the page it answers about (under the settings line), else
-    // the foot of the header.
-    const shell = document.querySelector('.explore-shell:not(.ask-picks)')?.getBoundingClientRect();
-    const header = document.querySelector('.top-bar')?.getBoundingClientRect();
-    const top = Math.round(shell?.top > 0 ? shell.top : header?.bottom || 0);
-    document.documentElement.style.setProperty('--chat-top', `${top}px`);
-    document.documentElement.classList.add('ac-open');
-    return () => document.documentElement.classList.remove('ac-open');
-  }, []);
-  // Leaving (the host keeps it for the exit), the page takes its room back
-  // while the panel slides out.
+  // The lamp swings while an answer is made.
+  const [landed, setLanded] = React.useState('');
+  const onLand = React.useCallback((id) => setLanded(id), []);
+  const last = chat?.turns[turns - 1] || null;
+  const thinking = view === 'chat' && !!last && landed !== last.id;
+
+  const shut = React.useCallback(() => closeAskChat(), []);
+  useRoom(panelRef, open && isPhone);
+  // A phone lands on the heading, so the keyboard does not cover the questions.
+  // Read when the trap opens: the first question must not move the focus.
+  const [firstRef] = React.useState(() => ({ get current() { return titleRef.current || closeRef.current; } }));
+  useFocusTrap(panelRef, shut, { initialFocusRef: firstRef, enabled: isPhone && open });
   React.useEffect(() => {
-    if (leaving) document.documentElement.classList.remove('ac-open');
-  }, [leaving]);
-  React.useEffect(() => {
-    if (isPhone) return undefined;
-    const onKey = (e) => {
+    if (isPhone || !open) return undefined;
+    // A finger on a tablet would call up the keyboard over the questions.
+    if (window.matchMedia('(hover: hover)').matches) fieldRef.current?.focus({ preventScroll: true });
+    const onEscape = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      // Also from the page or the band's Ask button: Ask is the one side
-      // panel open (Settings closes when it opens), so Escape is its.
       const at = document.activeElement;
-      if (panelRef.current?.contains(at) || !at || at === document.body || at.closest?.('.band-ask')) {
-        e.preventDefault();
-        onClose();
-      }
+      if (!panelRef.current?.contains(at) && at && at !== document.body) return;
+      e.preventDefault();
+      shut();
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isPhone, onClose]);
-  // A phone lands on the heading, so the keyboard does not cover the
-  // questions to ask (carta-design: a page opened by pointer focuses its
-  // heading); desktop puts the caret in the field.
-  useFocusTrap(panelRef, onClose, { initialFocusRef: titleRef, enabled: isPhone && !leaving });
-  React.useEffect(() => { if (!isPhone) fieldRef.current?.focus(); }, [isPhone]);
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [isPhone, open, shut]);
 
-  // T766: the traveller's taste, so Ask ranks with the same fit as Explore.
+  // T766: the traveller's taste, so the guide ranks with Explore's own fit.
   const taste = useTaste();
+  const opens = React.useRef({});
+  opens.current = { isPhone, onOpenPlace, onPlanTrip, onApply, onShowList, onToggleFav, favorites, doors };
+  const act = React.useMemo(() => ({
+    onOpen: (vm) => {
+      const o = opens.current;
+      if (o.isPhone) hideAskChat();
+      if (vm.kind === 'places') o.onOpenPlace(vm.id);
+      else o.doors.feature?.(FEATURE[vm.kind], { id: vm.id, cc: vm.cc });
+    },
+    onPlan: (route, q) => {
+      const plan = askPlanSeed({ transport: 'public', ...route }, q, { lang: now.current.lang });
+      aiFunnel('ask_to_plan');
+      hideAskChat();
+      opens.current.onPlanTrip(plan || { transport: 'public', ...route });
+    },
+    onList: (list, map = false) => {
+      const show = () => {
+        const o = opens.current;
+        o.doors.leave?.();
+        if (o.onShowList && list.state) o.onShowList({ kind: list.kind, state: list.state, map });
+        else if (list.kind !== 'places') o.doors.section?.(list.kind, list.state?.cc?.[0]);
+        else o.onApply?.(list.facets || {}, false);
+      };
+      if (opens.current.isPhone) closeAskChat({ restoreFocus: false, then: show });
+      else show();
+    },
+    isFav: (kind, vm) => (kind === 'dest' ? !!opens.current.favorites?.has?.(vm.id)
+      : !!opens.current.doors.isFavorite?.(vm.id, kind, starCc(kind, vm))),
+    onFav: (kind, vm) => (kind === 'dest' ? opens.current.onToggleFav?.(vm.id)
+      : opens.current.doors.toggleFav?.(vm.id, kind, starCc(kind, vm))),
+  }), []);
+  const starred = doors.favorites;
   const ctx = React.useMemo(() => ({
-    t, lang, rows, byId, guided, price, labels, retrieve: RETRIEVE, trip, filteredRows: filters?.rows || null, taste,
-    favorites, onToggleFav, onWritten, onSubject, onAsk: (q) => ask(q),
-    onPick: (place, month) => ask(place.city, { pick: { id: place.id, month: month || null }, subject: { id: place.id, city: place.city } }),
-    onNotYet: (month) => ask(t('askChat.notYet'), { notYet: { month: month || null } }),
-    onOpen: (id) => { if (isPhone) onClose(); onOpenPlace(id); },
-    onApply: onApply ? (facets, keep) => { if (isPhone) onClose(); onApply(facets, keep); } : null,
-    onPlan: onPlanTrip ? (route) => { onClose(); onPlanTrip({ transport: 'public', ...route }); } : null,
-  }), [t, lang, rows, byId, guided, price, labels, trip, filters, taste, favorites, onToggleFav, onWritten, onSubject, ask, isPhone, onClose, onOpenPlace, onPlanTrip, onApply]);
+    t, lang, rows, byId, guided, price, labels, model, retrieve: RETRIEVE, trip, filteredRows: filters?.rows || null, taste,
+    favorites, starred, ...act, onPlan: onPlanTrip ? act.onPlan : null, onWritten, onView: patch, onLand, onAsk: ask,
+  }), [t, lang, rows, byId, guided, price, labels, model, trip, filters, taste, favorites, starred, act, onPlanTrip, onWritten, patch, onLand, ask]);
 
-  const [moreShown, setMoreShown] = React.useState(false);
-  const starts = START.map((k) => t(k));
-  const next = new Date();
-  next.setMonth(next.getMonth() + 1, 1);
-  starts.unshift(t('askChat.start.cheap', { month: labels.month(next.getMonth() + 1) }));
-  const hint = useTypedHint(starts.slice(0, 4), !text && !chat, boxRef);
-
-  // House style: sending is a commit, so a touch gets the confirm tick
-  // (haptics.js no-ops for mouse, keyboard and an empty field).
-  const submit = (e) => { e.preventDefault(); if (text.trim()) haptic('confirm'); ask(text); };
-  const grow = (el) => { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; };
-  const groups = groupChats(chats);
-  const remove = (id) => {
-    const out = removeChat(loadChats(), id);
-    saveChats(out);
-    setChats(out);
-    if (chat?.id === id) setChat(null);
-    clearTimeout(cloud.current.timers.get(id)?.timer);
-    cloud.current.timers.delete(id);
-    if (cloud.current.on && userId) deleteAskChat(userId, id).catch(cloudFail);
+  const prompts = React.useMemo(() => promptsFor({ subject: here, kind: scene.kind }, { t, lang, byId }), [here, scene.kind, t, lang, byId]);
+  const submit = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    haptic('confirm');
+    ask(text);
   };
+  const chip = !!here || !!filterText;
+  const cls = ['xc', open ? phase === 'in' && 'is-in' : phase === 'aside' ? 'is-aside' : 'is-out',
+    talks && 'is-on', text.trim() && 'is-typing'].filter(Boolean).join(' ');
 
-  const panel = (
-    <section ref={panelRef} className={`ac${isPhone ? ' is-phone' : ''}${leaving ? ' is-leaving' : ''}`} inert={leaving || undefined}
-      role={isPhone ? 'dialog' : 'complementary'} aria-modal={isPhone || undefined} aria-labelledby="ac-title">
-      <header className="ac-head">
-        {view === 'history'
-          ? <IconButton label={t('askChat.back')} onClick={() => setView('chat')}><ArrowLeftIcon size={20} /></IconButton>
-          : <IconButton label={t('askChat.history')} onClick={() => setView('history')}><ClockIcon size={20} /></IconButton>}
-        <h2 className="ac-title" id="ac-title" tabIndex={-1} ref={titleRef}>
-          {view !== 'history' && <AiTag />}
-          {view === 'history' ? t('askChat.history') : t('askChat.title')}
-        </h2>
-        <IconButton label={t('askChat.new')} onClick={() => { setChat(null); setView('chat'); setText(''); fieldRef.current?.focus(); }} disabled={!chat && view === 'chat'}>
-          <PencilIcon size={20} />
-        </IconButton>
-        <IconButton label={t('gs.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>
+  return createPortal(
+    <section ref={panelRef} className={cls} hidden={hidden} inert={open ? undefined : ''} style={{ '--xc-chip': chip ? '52px' : '0px' }}
+      role={isPhone ? 'dialog' : 'complementary'} aria-modal={(isPhone && open) || undefined} aria-label={t('askChat.title')}
+      onClick={(e) => e.stopPropagation()}>
+      <header className="xc-top">
+        <Pressable className="xc-b xc-rb" haptic="tick" aria-label={t('askv.history')} aria-pressed={view === 'history'}
+          onClick={() => setView((v) => (v === 'history' ? 'chat' : 'history'))}><Mark d="clock" size={22} w={2.1} /></Pressable>
+        <p className="xc-who" aria-hidden={!talks || undefined}><Guide size="sm" thinking={thinking} /><b>Viantra</b></p>
+        <Pressable ref={closeRef} className="xc-b xc-rb" haptic="tick" aria-label={t('askv.close')} onClick={shut}><Mark d="close" size={21} w={2.4} /></Pressable>
       </header>
-
-      {view === 'history' ? (
-        <div className="ac-body ac-history">
-          {!chats.length && <p className="ac-empty-line">{t('askChat.historyEmpty')}</p>}
-          {['today', 'week', 'older'].map((g) => groups[g].length > 0 && (
-            <section key={g} className="ac-group" aria-labelledby={`ac-g-${g}`}>
-              <h3 className="ac-group-h" id={`ac-g-${g}`}>{t(`askChat.${g}`)}</h3>
-              <ul>
-                {groups[g].map((c) => (
-                  <li key={c.id} className={`ac-row${chat?.id === c.id ? ' is-on' : ''}`}>
-                    <Button variant="quiet" className="ac-row-open" aria-current={chat?.id === c.id || undefined}
-                      onClick={() => { setChat(c); setView('chat'); }}>
-                      {c.title}
-                    </Button>
-                    <IconButton label={t('askChat.delete', { title: c.title })} className="ac-row-del" onClick={() => remove(c.id)}>
-                      <TrashIcon size={16} />
-                    </IconButton>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="ac-body" ref={boxRef} onScroll={markEdges}>
-          {!chat ? (
-            <div className="ac-hello">
-              <h3 className="ac-hello-h">{t('askChat.hello')}</h3>
-              {trip.originName && <YoureIn t={t} place={trip.originName} />}
-              <ul className="ac-starts">
-                {starts.slice(0, moreShown ? starts.length : SHOWN).map((q) => (
-                  <li key={q}>
-                    <Button variant="quiet" className="ac-start" iconStart={<CornerArrow />} onClick={() => ask(q)}>
-                      {q}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              {starts.length > SHOWN && (
-                <Button variant="quiet" size="sm" className="ac-more" onClick={() => setMoreShown((v) => !v)}>
-                  {moreShown ? t('askChat.less') : t('askChat.more')}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <ol className="ac-turns" ref={listRef}>
-              {chat.turns.map((turn, i) => (
-                <AskTurn key={turn.id} turn={turn} vocab={vocab} ctx={ctx} latest={i === chat.turns.length - 1} />
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
-
-      <form className="ac-compose" onSubmit={submit}>
-        {filterLabels.length > 0 && view === 'chat' && (
-          <div className="ac-scope">
-            <p className="ac-scope-label" id="ac-scope-label">{t('askChat.scope.label', { filters: filterText })}</p>
-            <Segmented size="sm" label={t('askChat.scope.aria')} value={scope} onChange={setScope}
-              options={[{ value: 'all', label: t('askChat.scope.all') }, { value: 'filters', label: t('askChat.scope.keep') }]} />
+      <div className="xc-scr" ref={boxRef} tabIndex={-1} role="log" aria-live="polite" onScroll={(e) => { if (open) scrolled.current = e.currentTarget.scrollTop; }}>
+        {view === 'history' ? (
+          <History t={t} chats={chats} onDelete={remove}
+            onNew={() => { setChat(null); setView('chat'); setText(''); scrolled.current = 0; }}
+            onPick={(c) => { setChat(c); setView('chat'); }} />
+        ) : chat ? (
+          <ol className="xc-turns" ref={listRef}>
+            {chat.turns.map((turn, i) => <AskTurn key={turn.id} turn={turn} vocab={vocab} ctx={ctx} latest={i === turns - 1} />)}
+          </ol>
+        ) : <Welcome t={t} lang={lang} prompts={prompts} onAsk={ask} headRef={titleRef} />}
+      </div>
+      <form className="xc-in" onSubmit={submit}>
+        {here ? (
+          <div className="xc-cx">
+            {here.photo && <img src={here.photo} alt="" width="34" height="34" decoding="async" />}
+            <span>{here.name}</span>
+            <Pressable className="xc-b" haptic="tick" aria-label={t('askv.only', { place: here.name })} onClick={() => setOff(`${here.kind}:${here.id}`)}>
+              <Mark d="close" size={15} w={2.8} />
+            </Pressable>
+          </div>
+        ) : filterText && (
+          <div className="xc-cx is-filters">
+            <Pressable className="xc-b" haptic="tick" aria-pressed={within} aria-label={`${t('askv.filters')}: ${filterText}`} onClick={() => setWithin((v) => !v)}>
+              <Mark d="filter" size={18} w={2.2} />{t('askv.filters')}
+            </Pressable>
           </div>
         )}
-        <div className="ac-field">
-          <span className="ac-field-box">
-            {hint && <span className="ac-hint" aria-hidden="true">{hint}{!focused && <span className="ac-caret" />}</span>}
-            <textarea
-              ref={fieldRef}
-              className="ac-input"
-              rows={1}
-              value={text}
-              aria-label={t('askChat.inputLabel')}
-              onChange={(e) => { setText(e.target.value); grow(e.target); }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}
-              enterKeyHint="send"
-              maxLength={300}
-            />
-          </span>
-          <Button type="submit" variant={text.trim() ? 'primary' : 'secondary'} className="ac-send"
-            disabled={!text.trim()} aria-label={t('askChat.send')} iconStart={<SendIcon />} />
-        </div>
-        <p className="ac-disclaimer">{t('askChat.disclaimer')}</p>
+        <label className="xc-box">
+          <input ref={fieldRef} type="text" value={text} placeholder={t('askv.field')} aria-label={t('askChat.inputLabel')} maxLength={300}
+            enterKeyHint="send" autoComplete="off" onChange={(e) => setText(e.target.value)} />
+          <Pressable type="submit" className="xc-b xc-send" aria-label={t('askChat.send')} aria-disabled={!text.trim() || undefined}>
+            <Mark d="send" size={22} w={2.6} />
+          </Pressable>
+        </label>
       </form>
-    </section>
-  );
-  // G12 round 2: a phone opens Ask as a sheet over Explore, the page dimmed
-  // above it (a press there closes it), never a surprise full page.
-  return createPortal(isPhone ? (
-    <>
-      <div className={`ac-scrim${leaving ? ' is-leaving' : ''}`} aria-hidden="true" onClick={onClose} />
-      {panel}
-    </>
-  ) : panel, document.body);
+    </section>, document.body);
 }

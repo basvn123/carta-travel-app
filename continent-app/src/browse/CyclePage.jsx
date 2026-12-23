@@ -41,10 +41,11 @@ import {
   ListDayIcon,
 } from '../components/Icons.jsx';
 import {
-  OutdoorPage, PSection, StayLine, RouteBlock, HeightProfile, CheckRows, Facilities,
+  PSection, StayLine, RouteBlock, HeightProfile, CheckRows, Facilities,
   OtherNearby, OxLinkButton, outdoorPdfModel,
 } from './OutdoorParts.jsx';
-import { scrollToSection } from './PageTemplate.jsx';
+import { OutdoorPage } from './OutdoorPage.jsx';
+import { clockText } from '../lib/placeFrameFacts.js';
 import { houseBasemap } from '../map/houseBasemap.js';
 
 /**
@@ -446,6 +447,7 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const frameRef = React.useRef(null);
 
   useEffect(() => {
     let live = true;
@@ -790,14 +792,13 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
     },
   });
 
-  const jumps = [
-    { key: 'route', id: 'ox-route', label: t('ox.jump.route') },
-    { key: 'surface', id: 'ox-surface', label: t('ox.surface') },
-    { key: 'stages', id: 'ox-stages', label: t(tour ? 'cycle.stagesTitle' : 'ox.stages') },
-    { key: 'getting', id: 'ox-getting', label: t('detail.gettingThere') },
-    { key: 'along', id: 'ox-along', label: t('ox.jump.along') },
-    { key: 'near', id: 'ox-near', label: t('ox.jump.nearby') },
-  ];
+  const four = [
+    tour?.days != null && { key: 'days', icon: 'calendar', value: String(tour.days), label: t('detail.factDays').toLocaleLowerCase(lang), of: ['days'] },
+    { key: 'km', icon: 'length', value: lengthText, label: t('xp.f.length'), of: ['km'] },
+    !tour && { key: 'time', icon: 'clock', value: clockText(durMin, t), label: t('xp.f.riding'), of: ['time'] },
+    { key: 'asc', icon: 'climb', value: climbText, label: t('xp.f.climb'), of: ['asc'] },
+    freePct != null && { key: 'free', icon: 'bike', value: `${freePct}%`, label: t('xp.f.trafficFree'), of: ['surface'] },
+  ].filter(Boolean);
 
   const mapNode = (
     <MapShell getMap={getMap} relief beneath={['cycle-casing']}>
@@ -824,6 +825,8 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
 
   return (
     <OutdoorPage
+      kind="cycling"
+      cc={cc}
       onPdf={onPdf}
       pdfBusy={pdfBusy}
       pdfModel={pdfModel}
@@ -848,7 +851,17 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
         lead: hook,
       }}
       facts={keyFacts}
-      jumps={jumps}
+      loading={loading}
+      four={four}
+      frameRef={frameRef}
+      tabs={[
+        ['overview', ['ox-route']],
+        ['surface', ['ox-surface']],
+        ['stages', ['ox-stages']],
+        ['getting', ['ox-getting']],
+        ['along', ['ox-along']],
+        ['around', ['ox-near']],
+      ]}
       whyRates={whyRates}
       card={gone ? null : {
         title: t(tour ? 'ox.card.tour' : 'ox.card.ride'),
@@ -867,7 +880,7 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
           ) : null,
           det.bike_trains ? (
             <Button key="bt" variant="secondary" size="sm" iconStart={<TrainIcon size={16} />}
-              onClick={() => scrollToSection(document.querySelector('.oxp .pt-scroll'), 'ox-getting')}>
+              onClick={() => frameRef.current?.goTo('ox-getting')}>
               {t('ox.bikeTrains')}
             </Button>
           ) : (dirUrl ? <OxLinkButton key="dir" href={dirUrl} icon={<RouteIcon size={16} />}>{t('ox.directions')}</OxLinkButton> : null),
@@ -876,16 +889,11 @@ export function CyclePage({ routeId, tourSlug, country, countryName,
           <StayLine destId={baseRef.id} city={baseRef.city} km={baseRef.km} onOpen={onSelectDest} />
         ) : null,
       }}
-      dock={gone ? null : {
-        fig: [lengthText, timeText].filter(Boolean).join(', ') || title,
-        note: bikeWord ? bikeWord.toLocaleLowerCase(lang) : '',
-        sub: [freePct != null ? t('ox.freePct', { pct: freePct }) : '', shapeWord ? shapeWord.toLocaleLowerCase(lang) : '']
-          .filter(Boolean).join(', '),
-      }}
+      side={gpxText ? { key: 'gpx', label: t('xp.gpx'), icon: 'dl', onClick: onGpx }
+        : dirUrl ? { key: 'dir', label: t('xp.route'), icon: 'pin', href: dirUrl } : null}
       sources={sources}
       sourcesExtra={route ? <ReportProblem item={{ layer: 'cycle', id: route.id, cc, name: title }} /> : null}
     >
-      {loading && <p className="places-empty" role="status">{t('state.loading')}</p>}
       {/* A route or tour id that resolves to nothing: a gone page, said as
           one, with the way back to the list. Not a country claim. */}
       {gone && (

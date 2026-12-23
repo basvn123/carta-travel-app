@@ -19,6 +19,8 @@ import { legCost } from '../flights/flights.js';
 import { cheapestPair, typicalFare, pairNear } from '../flights/pairs.js';
 import { flightWindow } from './request.js';
 import { rule } from './config.js';
+import { isOn } from '../flags.js';
+import { BABY_LAP_FEE_LEG } from '../party.js';
 
 /** { out, back, kind } for the request, or null when either way has no
  *  checked flight. Month and cheapest pairs keep the trip length (nights,
@@ -88,18 +90,21 @@ export function cheapestFlight(files, airport, req, now = Date.now()) {
 
 /** The legs priced for a party, in the shape roundTripNear returns:
  *  { out, back, fare, bags, bagsKnown, total, perSeat, checked, kind }. */
-export function flightQuote(legs, { paying = 1, bagKey = rule('request.default_bag') } = {}) {
+export function flightQuote(legs, { paying = 1, bagKey = rule('request.default_bag'), babies = 0 } = {}) {
   if (!legs) return null;
   const a = legCost(legs.out, { paying, bagKey });
   const b = legCost(legs.back, { paying, bagKey });
+  // E4c (A-16): a baby on a lap pays the lap fee each way, as Explore's way there already adds it.
+  const lapFee = isOn('E4') ? babies * BABY_LAP_FEE_LEG * 2 : 0;
   return {
+    lapFee,
     out: legs.out,
     back: legs.back,
     kind: legs.kind,
     fare: a.fare + b.fare,
     bags: a.bags + b.bags,
     bagsKnown: a.bagsKnown && b.bagsKnown,
-    total: a.total + b.total,
+    total: a.total + b.total + lapFee,
     perSeat: a.perSeat + b.perSeat,
     checked: Math.min(legs.out.checked, legs.back.checked),
   };

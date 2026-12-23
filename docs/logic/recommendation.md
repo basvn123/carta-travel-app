@@ -293,7 +293,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### REC-037 Decide together
 - Decides: the shared shortlist and its order.
-- Rule: up to 8 trips and 8 people ride in the `#together=` hash; fewer than 2 trips is no shortlist; the sender is person 1 and keeps all. Picking the same again clears it. Order: trips every voter kept (with more than one voter) first, then most keeps, then fewest skips, then shared order.
+- Rule: up to 8 trips and 8 people ride in the `#together=` hash, on the page's address with no query (no home point, party or dates; `shareBase`, logic wave 0a); fewer than 2 trips is no shortlist; the sender is person 1 and keeps all. Picking the same again clears it. Order: trips every voter kept (with more than one voter) first, then most keeps, then fewest skips, then shared order.
 - Constant: `MAX_TRIPS` / `MAX_PEOPLE` in `continent-app/src/lib/recommend/together.js:19` = 8 / 8
 - Constant: `standing` in `continent-app/src/lib/recommend/together.js:113`
 - Test: `continent-app/tests/recommendKept.test.mjs` :: "the link carries the shortlist and the picks, and nothing else"
@@ -307,6 +307,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Test: `continent-app/tests/doors.test.mjs` :: "Find my flight first: one row a place, cheapest flight for the group first, each with both legs"
 - Test: `continent-app/tests/doors.test.mjs` :: "Find my flight first is narrowed by the answers: a named country, the budget"
 - Test: `continent-app/tests/doors.test.mjs` :: "I know where: the named towns are the route, routed from home, the nights split"
+
+### REC-039 For you is offered only where it can score
+- Decides: when the Explore sort lists "For you".
+- Rule: only for a taste with a like, a size other than mix, or a quiet answer (`forYouOffered`, owner default 10, E-10). A party, a lifestyle or no car alone cannot move the order, so the sort is not offered. Equal ratings sort by fame, then id (`byRating`, E-6). The finder's memo key holds every settings field the build reads (`FINDER_INPUTS`, H-3); ready trips fold into one card only when shape, way and cities match (`variantKey`, H-14); with flights booked the whole-trip-or-flights-first question is not asked (H-9).
+- Test: `continent-app/tests/quickWins0b.test.mjs` :: "E-10: For you is offered only to a taste the match can score"
 
 ## Rules with no test
 

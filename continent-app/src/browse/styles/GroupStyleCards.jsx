@@ -54,7 +54,7 @@ export function GroupStyleCards({ destinations, onLeave, onOpenChange }) {
   if (!circles.length) {
     return (
       <div className="s5-gempty">
-        <span className="s5-gempty-art" aria-hidden="true"><StyleCover kind="group" /></span>
+        <span className="s5-gempty-art" aria-hidden="true"><StyleCover kind="group" fit="thumb" /></span>
         <h2 className="s5-gempty-title">{t('s5.groupsEmptyTitle')}</h2>
         <p className="s5-gempty-line">{t('s5.groupsEmptyLine')}</p>
         <Button variant="primary" block className="s5-gempty-go" haptic="confirm" iconStart={<HouseIcon.people size={20} />}

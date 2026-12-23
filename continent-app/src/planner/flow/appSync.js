@@ -60,3 +60,12 @@ export function syncWhen(app, when, today = new Date()) {
   }
   app.setDateFlex?.('any');
 }
+
+/** Two When answers name the same trip days (fields, not key order). */
+export function sameWhen(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const months = (w) => (Array.isArray(w.months) ? [...w.months].sort((x, y) => x - y).join(',') : '');
+  return a.mode === b.mode && (a.start || '') === (b.start || '') && (a.end || '') === (b.end || '')
+    && Number(a.nights) === Number(b.nights) && months(a) === months(b);
+}

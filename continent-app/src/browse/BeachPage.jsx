@@ -31,9 +31,10 @@ import { CompassRosette } from './Signature.jsx';
 import { compassPoint } from '../lib/signature.js';
 
 import {
-  OutdoorPage, PSection, StayLine, RouteBlock, CheckRows, Facilities, WaterClass, MonthStrip,
+  PSection, StayLine, RouteBlock, CheckRows, Facilities, WaterClass, MonthStrip,
   OtherNearby, OxLinkButton, outdoorPdfModel, monthIndex, useMonthWords, accessRows, pointRow,
 } from './OutdoorParts.jsx';
+import { OutdoorPage } from './OutdoorPage.jsx';
 
 /**
  * The beach page: one published beach, and the argument for going there.
@@ -224,12 +225,13 @@ export function BeachPage({ beach, countryName, onClose, onSelectDest, model, on
   });
   const parkingEur = Number(beach.access?.parking?.eur_day);
 
-  const jumps = [
-    { key: 'water', id: 'ox-water', label: t('ox.jump.water') },
-    { key: 'on', id: 'ox-on', label: t('ox.jump.onBeach') },
-    { key: 'getting', id: 'ox-getting', label: t('detail.gettingThere') },
-    { key: 'near', id: 'ox-near', label: t('ox.jump.nearby') },
-  ];
+  const four = [
+    sea ? { key: 'sea', icon: 'drop', value: `${nf(sea[peakI])}°`, label: t('xp.f.inMonth', { month: months.long(peakI + 1) }) } : null,
+    { key: 'length', icon: 'length', value: lengthText, label: beach.surface === 'sand' ? t('xp.f.sand') : t('xp.f.length'), of: ['length'] },
+    { key: 'faces', icon: 'sun', value: facesWord, label: t('xp.f.faces'), of: ['faces'] },
+    { key: 'water', icon: 'wave', value: waterWord, label: t('xp.f.water'), of: ['water'] },
+    { key: 'surface', icon: 'wave', value: capFirst(surfaceWord), label: t('beach.factSurface').toLocaleLowerCase(lang), of: ['surface'] },
+  ].filter(Boolean);
 
   const hasPoint = Number.isFinite(beach.lat) && Number.isFinite(beach.lon);
   const map = hasPoint ? (
@@ -273,6 +275,8 @@ export function BeachPage({ beach, countryName, onClose, onSelectDest, model, on
 
   return (
     <OutdoorPage
+      kind="beaches"
+      cc={beach.cc}
       onPdf={onPdf}
       pdfBusy={pdfBusy}
       pdfModel={pdfModel}
@@ -298,7 +302,13 @@ export function BeachPage({ beach, countryName, onClose, onSelectDest, model, on
         lead: hook,
       }}
       facts={keyFacts}
-      jumps={jumps}
+      four={four}
+      tabs={[
+        ['overview', ['ox-on']],
+        ['water', ['ox-water']],
+        ['getting', ['ox-getting']],
+        ['around', ['ox-near']],
+      ]}
       whyRates={whyRates}
       card={{
         title: t('ox.card.beach'),
@@ -316,12 +326,7 @@ export function BeachPage({ beach, countryName, onClose, onSelectDest, model, on
           <StayLine destId={beach.base.id} city={beach.base.city} km={beach.base.km} onOpen={onSelectDest} />
         ) : null,
       }}
-      dock={{
-        fig: waterWord ? t('ox.dockWater', { word: waterWord }) : (capFirst(surfaceWord) || beach.name),
-        note: waterWord ? surfaceWord : '',
-        sub: [sea ? t('ox.seaShort', { c: nf(sea[peakI]), month: months.long(peakI + 1) }) : lengthText,
-          hasLifeguard ? t('ox.lgShort') : ''].filter(Boolean).join(', '),
-      }}
+      side={{ key: 'dir', label: t('xp.route'), icon: 'pin', href: mapsUrl }}
       sources={sources}
       sourcesExtra={<ReportProblem item={{ layer: 'beach', id: beach.id, cc: beach.cc, name: beach.name }} />}
     >

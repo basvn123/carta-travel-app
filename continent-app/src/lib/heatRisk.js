@@ -6,6 +6,8 @@
  * config/pricing.json `when.heat`; the app only reads the lists.
  */
 import { rule } from './price/config.js';
+import { isOn } from './flags.js';
+import { normalizeStyles, activeStyle } from './travelStyles.js';
 
 const { min_best: MIN_BEST } = rule('when.heat');
 
@@ -16,6 +18,24 @@ export function riskMonths(climate) {
   const heat = list(climate?.heat);
   const fire = list(climate?.fire);
   return { heat, fire, any: [...new Set([...heat, ...fire])].sort((a, b) => a - b) };
+}
+
+/**
+ * What the place page may show of it: nothing while flag E5 is old. The wire carries the
+ * lists since the data wave, so without this gate the next data sync alone would put a new
+ * sentence on the page and move the best months of families.
+ */
+export const shownRisk = (climate) => riskMonths(isOn('E5') ? climate : null);
+export const shownGuard = (settings) => isOn('E5') && guardsHeat(settings || {});
+
+/**
+ * What the active travel style avoids (the Style Studio's "avoid" step), for
+ * the settings value: the "Avoid heat" answer reaches `guardsHeat` through it
+ * (REQ-data-3). A shared link or a fresh device has no style: nothing avoided.
+ */
+export function styleAvoids(travelStyles) {
+  const a = activeStyle(normalizeStyles(travelStyles));
+  return Array.isArray(a?.explore?.avoid) ? a.explore.avoid : [];
 }
 
 /** True for a party with children or babies, or an "avoid heat" answer. */
