@@ -298,7 +298,7 @@ test('the adapter gives the known MdAPE and in-range numbers on the stub wire an
 test('golden-prices is registered next to the other golden evals, never in EVALS', () => {
   assert.ok(GOLDEN_EVALS.includes('golden-prices'));
   assert.ok(!EVALS.some((e) => e.startsWith('golden-')));
-  assert.equal(EVALS.length, 15);
+  assert.equal(EVALS.length, 16);
   const src = readFileSync(join(here, '..', 'scripts', 'eval', 'run.mjs'), 'utf8');
   assert.match(src, /'golden-prices': 'data'/);
   assert.ok(existsSync(join(here, '..', 'scripts', 'eval', 'golden', 'adapters', 'golden-prices.mjs')));

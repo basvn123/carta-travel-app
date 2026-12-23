@@ -282,7 +282,7 @@ test('bookings that share a code are matched by date and kind, in any output ord
 test('golden-booking is registered as a golden eval, not in EVALS, with the extraction kind', () => {
   assert.ok(GOLDEN_EVALS.includes('golden-booking'));
   assert.ok(!EVALS.includes('golden-booking'));
-  assert.equal(EVALS.length, 15);
+  assert.equal(EVALS.length, 16);
   assert.match(readFileSync(join(here, '..', 'scripts', 'eval', 'run.mjs'), 'utf8'), /'golden-booking': 'extraction'/);
 });
 

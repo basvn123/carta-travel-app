@@ -2,7 +2,8 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "stays"))
+STAYS = str(Path(__file__).resolve().parents[1] / "pipeline" / "stays")
+sys.path.insert(0, STAYS)
 
 from bed_rules import (bed_stats, clean_all, clean_beds, clean_many, country_medians,  # noqa: E402
                        dorm_above_hotel3, is_measured, order_violations, under_floor)
@@ -112,7 +113,12 @@ def test_cleaning_twice_changes_nothing():
     assert twice == once and not why
 
 
-def test_apply_build_cleans_with_the_same_rules_as_the_build():
+def test_apply_build_cleans_with_the_same_rules_as_the_build(monkeypatch):
+    # Three folders carry a `common.py`; in a full run another one can already
+    # sit in sys.modules or earlier on the path, so ask for the stays one.
+    monkeypatch.syspath_prepend(STAYS)
+    monkeypatch.delitem(sys.modules, "common", raising=False)
+    monkeypatch.delitem(sys.modules, "apply_stays", raising=False)
     import apply_stays
     recs = {f"p{i}": {"beds": {"hotel3": 100 + i}, "q": "measured", "captured": "2026-11-01"} for i in range(6)}
     recs["p5"] = {"beds": {"hotel3": 900}, "q": "measured", "captured": "2026-11-01"}      # country outlier

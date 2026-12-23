@@ -42,7 +42,7 @@ test('the steps are CLAUDE.md\'s deploy, in its order', () => {
   assert.equal(line('css'), 'node scripts/css-routes.mjs --check dist/assets');
   assert.equal(line('data'), 'node scripts/r2/push-data.mjs --live');
   // D1/D2/D10: the guard sits before the upload and reads the served and the staged tree.
-  assert.match(line('guard'), /^python scripts\/quality\/publish_guard\.py --public ".*public" --staged ".*dist-data"$/);
+  assert.match(line('guard'), /^python scripts\/quality\/publish_guard\.py --public "?\S*public"? --staged "?\S*dist-data"?$/);   // quoted only where the path has a backslash
   assert.ok(steps.findIndex((s) => s.id === 'guard') < steps.findIndex((s) => s.id === 'data'));
   assert.equal(line('preview'), 'npx wrangler pages deploy dist --project-name carta-app --branch preview');
   assert.equal(line('main'), 'npx wrangler pages deploy dist --project-name carta-app --branch main');

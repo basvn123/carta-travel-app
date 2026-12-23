@@ -256,7 +256,7 @@ test('plan-day recording rows are valid golden rows; a fixture recording is refu
 test('golden-replay is registered next to the golden evals and EVALS is unchanged', async () => {
   assert.ok(GOLDEN_EVALS.includes('golden-replay'));
   assert.ok(!EVALS.includes('golden-replay'));
-  assert.equal(EVALS.length, 15);
+  assert.equal(EVALS.length, 16);
   const r = await runOne('golden-replay');
   assert.equal(r.kind, 'llm-plan');
   assert.equal(r.status, 'skipped');
