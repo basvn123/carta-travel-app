@@ -74,7 +74,8 @@ test('the style disc opens the Style Studio and stays off Plan and full pages', 
   // rules, and a tap opens the studio's overview; it has no panel.
   const app = src('App.jsx');
   // K1, trip overview: not on a trip opened from My trips (the Reizen layer).
-  assert.match(app, /<StyleDock hidden=\{!\(place === 'explore' \|\| \(place === 'trips' && !inTripsLayer\)\) \|\| !!selectedDest/);
+  // Explore's final round: on Explore the style cards took the disc's place.
+  assert.match(app, /<StyleDock hidden=\{!\(place === 'trips' && !inTripsLayer\) \|\| !!selectedDest/);
   assert.match(app, /<StyleStudio onClose=\{\(\) => travelStyles\.setOpen\(false\)\} \/>/, 'the studio is the one style sheet');
   const dock = src('components/dock/StyleDock.jsx');
   assert.match(dock, /onActivate=\{\(\) => openStudio\(ts\)\}/);
@@ -131,16 +132,13 @@ test('the Explore list ends on an 80 px foot bar from 769 to 1023 px only', () =
 
 // Judge 1 (G12 round 2): at 360x640 the corners covered the phone search
 // panel and its Filters and Ask ran under the nav.
-test('the corners fade out while the phone search is open; the panel ends above the nav and the keyboard', () => {
-  const css = src('styles/89-dock.css');
-  assert.match(css, /html\.band-searching \.corner-slot,[^{]*\{ opacity: 0; visibility: hidden; \}/);
-  assert.match(css, /opacity var\(--dur-1\) var\(--ease-out\), visibility var\(--dur-1\)/, 'a fade, not a jump');
-  const band = src('browse/band/ExploreBand.jsx');
-  assert.match(band, /root\.classList\.add\('band-searching'\)/);
-  assert.match(band, /window\.visualViewport/);
-  assert.match(band, /'--sp-kbd': `\$\{kbdInset\}px`/);
-  const bandCss = src('styles/80-band.css');
-  assert.match(bandCss, /bottom: calc\(var\(--bottom-nav-h\) \+ var\(--sp-kbd, 0px\)\);/);
-  const sp = src('styles/82-search-panel.css');
-  assert.match(sp, /\.sp\.is-phone \.sp-actions \{\s+position: sticky;[^}]*bottom: calc\(var\(--space-4\) \* -1\);/);
+// Explore's final round (K1): the search is a screen of its own over the
+// dock, and the guide steps aside for it and for the keyboard.
+test('the search screen covers the dock; the guide steps aside for it and the keyboard', () => {
+  const f = src('styles/99-explore-f.css');
+  assert.match(f, /\.xf-find \{ position: fixed; inset: 0; z-index: calc\(var\(--z-shell\) \+ 2\);/);
+  assert.match(f, /\.xf-found \{ flex: 1; min-height: 0; overflow-y: auto;/, 'the results scroll inside the screen');
+  assert.match(src('browse/search/FindScreen.jsx'), /className="xf-find" role="dialog" aria-modal="true"/);
+  const c = src('styles/99-explore-c.css');
+  assert.match(c, /html\.kbd-open \.xc-gb,\s+body:has\(\[aria-modal="true"\]:not\(\.xc\)\) \.xc-gb:not\(\.is-page\) \{\s+opacity: 0;\s+visibility: hidden;/);
 });

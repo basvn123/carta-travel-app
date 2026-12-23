@@ -22,7 +22,7 @@ test('no header is drawn below 1024 px; the bar stays as the measured, bare top'
   assert.match(app, /className=\{`top-bar\$\{hasHeader \? '' : ' is-bare'\}/);
   assert.match(app, /ref=\{filterBarRef\}/);
   const band = read('src/browse/band/ExploreBand.jsx');
-  assert.match(band, /<>\s*\{head\}\s*<div ref=\{bandRef\}/);
+  assert.match(band, /<>\s*\{head\}\s*<div ref=\{ref\}/);
   assert.doesNotMatch(band, /isDesktop && head/);
   assert.match(v6, /\.top-bar\.is-bare \{ border-bottom: 0; \}/);
   assert.match(v6, /\.top-bar \{\s*padding-top: var\(--safe-top\);/);
@@ -70,7 +70,8 @@ test('the face shows where the header does not', () => {
 
 test('the keyboard and Ask follow the shell split; the dock stays inside a wizard step', () => {
   assert.match(read('src/hooks/useKeyboardOpen.js'), /matchMedia\('\(max-width: 1023px\) and \(pointer: coarse\)'\)/);
-  assert.match(read('src/browse/ask/AskChat.jsx'), /document\.querySelector\('\.top-bar'\)\?\.getBoundingClientRect\(\)/);
+  // Explore's final round (K1): the chat keeps the room the keyboard leaves.
+  assert.match(read('src/browse/ask/AskChat.jsx'), /const vv = window\.visualViewport;[\s\S]*?el\.style\.height = less \? `\$\{Math\.round\(vv\.height\)\}px` : '';/);
   assert.match(v6, /html\.kbd-open :is\(\.bottom-nav, \.bottom-nav-edge\) \{ display: none; \}/);
   // With no header below 1024 px the dock is the way out of a step with no Back.
   assert.doesNotMatch(v6, /guide-foot[^{]*\.bottom-nav \{ display: none; \}/);

@@ -13,8 +13,6 @@
 .plan-total-btn-lbl { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
 .plan-total-btn-n { font-size: var(--text-lead); font-weight: 700; color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
 /* The rows are the kit CostRow (T538); the booked mark keeps its tick. */
-.trip-planner-screen.is-page .trip-topcard { padding-top: var(--space-4); }
-.trip-planner-screen.is-page .trip-sheet-footer { position: sticky; bottom: 0; z-index: 2; }
 /* The stop's bed line is the kit CostRow (T538), beside its Find and Paid actions. */
 .itin-export-grid {
   display: grid;
@@ -25,7 +23,6 @@
 @media (max-width: 599px) {
   .itin-export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.trip-planner-screen.is-page .trip-sheet-footer { z-index: var(--z-sticky); }  /* T1041 */
 @media (max-width: 420px) {
   .plan-total-btn-lbl { display: none; }
 }

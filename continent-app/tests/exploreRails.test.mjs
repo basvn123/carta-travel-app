@@ -49,10 +49,8 @@ test('every rail with four places is a strip; the theme rails use the vibe filte
   // Before the guided data loads, nothing after Hiking bases shows, so the
   // vibe rails never push the rails below them down under the reader.
   assert.match(src, /guided && !waiting \? list : list\.slice\(0, list\.findIndex\(\(r\) => r\.key === 'hiking'\)\)/);
-  // Round 6: the cut holds while the guided rails' lists are pending, and
-  // Explore draws its footer only once the rails are complete.
+  // Round 6: the cut holds while the guided rails' lists are pending.
   assert.match(src, /const railsSettled = !railsIdle \|\| \(!!guided && !waiting\)/);
-  assert.match(read('src/browse/ExploreTab.jsx'), /\(railsSettled \|\| \(guidedDone && !guided\)\) && <SiteFooter \/>/);
   // Round 6 (lead decision): one card height (two name lines kept), a strip
   // draws the cards near its view and spacers for the rest, focus draws all,
   // and the late swap reaches the rails one per task.
@@ -124,13 +122,13 @@ test('See all keeps its word, wears the disc and is named with its rail', () => 
   assert.match(rail, /t\('rail\.seeAllNamed', \{ title \}\)/);
 });
 
-test('no row of rail chips under the tabs: the shortcuts live in the search (G12 round 2)', () => {
+// Explore's final round (K1): no rails, no rail chips and no question above
+// the list; the themes live in the filter and the search screen.
+test('no rails and no rail chips on the front: the themes live in the filter and the search', () => {
   const tab = read('src/browse/ExploreTab.jsx');
   assert.doesNotMatch(tab, /<TripDock/);
-  // decision.md section 4: the phone's shortcut chip row is gone; the
-  // desktop overview's quick row went with it (Map is at the tab row's end).
-  assert.doesNotMatch(tab, /xsub--rails|xsub-chip|quickRails/);
-  assert.match(tab, /\{railsIdle && <OverviewHero t=\{t\} TitleTag=\{TitleTag\} docked \/>\}/);
+  assert.doesNotMatch(tab, /xsub--rails|xsub-chip|quickRails|<ExploreRails|<OverviewHero/);
+  assert.match(read('src/browse/search/FindScreen.jsx'), /filters\.applyShortcut\(s\.id, !s\.on\)/);
 });
 
 test('signed out, Account and Sign in share one split pill', () => {

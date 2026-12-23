@@ -486,6 +486,7 @@
    as choice chips that wrap; a footer that leads back to the trip. */
 .trip-planner-screen .trip-stop-tools .trip-stop-move,
 .trip-planner-screen .trip-stop-tools .trip-stop-remove { width: var(--tap); height: var(--tap); color: var(--text-2); }
-
-
-
+/* K1, Explore's final round: not planners-only since the guide's button wears is-page too (css-routes). */
+.trip-planner-screen.is-page .trip-topcard { padding-top: var(--space-4); }
+.trip-planner-screen.is-page .trip-sheet-footer { position: sticky; bottom: 0; z-index: 2; }
+.trip-planner-screen.is-page .trip-sheet-footer { z-index: var(--z-sticky); }  /* T1041 */

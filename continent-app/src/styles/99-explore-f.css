@@ -233,7 +233,7 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
 .xf-map > .xf-canvas { position: absolute; inset: 0; }
 .xf-canvas .maplibregl-ctrl-attrib { font-size: var(--text-xs); }
 .xf-pin { position: relative; display: block; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.xf-pin > span { position: absolute; inset: 0; animation: xf-pop var(--dur-xf-rise) var(--ease-xf-spring) calc(var(--i) * 1ms * 60) backwards; }
+.xf-pin > span { position: absolute; inset: 0; animation: xf-pop var(--dur-xf-rise) var(--ease-xf-spring) calc(var(--i) * var(--dur-xf-pin)) backwards; }
 @keyframes xf-pop { from { transform: scale(0); } }
 .xf-pin > span > i {
   position: absolute; left: 50%; top: 50%; display: grid; place-items: center; box-sizing: border-box; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 3px;
