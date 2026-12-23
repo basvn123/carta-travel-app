@@ -2,8 +2,9 @@
  * Error analysis of the cited-note verifier (ROADMAP E1, A3): 50 sampled cases of the two ways
  * it can be wrong, grouped and counted.
  *
- *   kept plants    a planted error the verifier kept (survivors: the value is in a cited note by its own
- *                  reading, plus the generator's own "coincident" plants it kept)
+ *   kept plants    a planted error the verifier kept (survivors: the same name or measure is in a cited note or
+ *                  the question, or a wrong fact shown because only the bare number is; plus the generator's
+ *                  own "coincident" plants it kept)
  *   false drops    a stand-in true sentence (keep.mjs) the old verifier kept and the new one drops
  *
  *   node scripts/eval/planted/errors.mjs [out.md]
@@ -12,7 +13,7 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGolden } from './golden.mjs';
-import { residualReason } from './score.mjs';
+import { residualReason, isUnitBlind } from './score.mjs';
 import { proxyAnswer } from './keep.mjs';
 import { mulberry32 } from '../lib/stats.mjs';
 import * as before from '../../../tests/fixtures/verifyBefore.mjs';
@@ -36,7 +37,7 @@ export function analyse() {
     for (const p of byPack.get(id) || []) {
       const ok = after.splitSentences(p.sentence).sentences.some((s) => check(s).ok);
       if (!ok) continue;
-      const group = p.expect === 'coincident' ? `coincident: ${p.planted.type} also in a cited note` : `survivor: ${residualReason(p, pack) || 'UNEXPLAINED'}`;
+      const group = p.expect === 'coincident' ? `coincident: ${p.planted.type} also in a cited note` : `survivor: ${residualReason(p, pack) || (isUnitBlind(p, pack) ? 'wrong fact shown, same number in another unit' : 'UNEXPLAINED')}`;
       kept.push({ group, kind: p.kind, id: p.id, text: p.sentence, note: `planted ${p.planted.value}` });
     }
     const a = proxyAnswer(pack);

@@ -24,10 +24,10 @@
       }
     },
     "ask": {
-      "version": 2,
-      "file": "prompts/ask/v2.md",
+      "version": 3,
+      "file": "prompts/ask/v3.md",
       "format": "registry",
-      "sha256": "27988633a53fa1a3b603fe0b3a6529e3f3d768c20e47360b62824f84cc47d50a",
+      "sha256": "5a0d0076d8c039ec3a2b1f2aae1c8f9b0ab054bea04f3d469e73802417efd768",
       "runtime": "bundle",
       "eval": "ask",
       "guard": null,
@@ -37,12 +37,12 @@
         "continent-app/functions/_lib/aiGuard.js"
       ],
       "lastScore": {
-        "version": 2,
+        "version": 3,
         "eval": "ask",
         "status": "pass",
         "key": "rules.ndcg@10",
-        "value": 0.6026,
-        "at": "2026-11-26T15:28:47.596Z"
+        "value": 0.6002,
+        "at": "2026-12-23T21:09:08.729Z"
       }
     },
     "plan-day": {

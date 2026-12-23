@@ -201,7 +201,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-030 Every sentence is checked
 - Decides: which model sentences the traveller sees.
 - Rule: a sentence shows only once finished ("9.1" and "est. a day" do not end it) and only if it cites at least one existing note, every figure in it is in a note or the question, it names no catalogue place (4+ letters, capitalised) missing from the notes and question; `<think>` blocks, markup and dashes are removed.
-- Rule (A3, wave 4): every figure and every catalogue place must also sit in a note the sentence cites or in the question (`figure-uncited`, `place-uncited`), a named day must be in a cited note (`subject-uncited`), option `noFigures` fails any figure (`figure-free`). Stated residual: the same value in the cited note passes.
+- Rule (A3, wave 4; not live, `ASK_CITED_NOTES_LIVE` is false until AI-12 passes, so a shipped answer runs only the rule above): every figure and every catalogue place must also sit in a note the sentence cites or in the question (`figure-uncited`, `place-uncited`), a named day must be in a cited note (`subject-uncited`), option `noFigures` fails any figure (`figure-free`). Stated limits: the same value with its unit in the cited note passes, and so does the same number in another unit (unit-blind, a miss the `plant` gate counts).
 - Constant: `makeChecker` in `continent-app/src/lib/ask/verify.js`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "the checker drops invented figures, places and uncited sentences"
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "sentences split on end marks, never inside 9.1 or est."
@@ -209,13 +209,13 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-031 Verdicts need a code note; estimates keep "~"
 - Decides: that the model cannot invent "cheaper" or drop an estimate mark.
 - Rule: a comparing or judging word in six languages (except season phrases such as "best months") must cite a code comparison note or a note that makes the same comparison; a figure the notes give only with "~" must keep it.
-- Constant: `COMPARE` and `NOT_A_VERDICT` in `continent-app/src/lib/ask/verify.js:72` and `:83`
+- Constant: `COMPARE` and `NOT_A_VERDICT` in `continent-app/src/lib/ask/verify.js:92` and `:103`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "comparisons must cite a code-made comparison note; estimates keep their tilde"
 
 ### ASK-032 Withdrawal of the written answer
 - Decides: when the whole written answer is taken away and only the facts answer stays.
 - Rule: withdrawn when no sentence passes or more than 30 percent fail (sentences dropped by ASK-033 count too).
-- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:21` = 0.3; `continent-app/src/lib/ask/generate.js:128` to `:132`
+- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:33` = 0.3; `continent-app/src/lib/ask/generate.js:130` to `:133`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "the checker drops invented figures, places and uncited sentences"
 - Test: `continent-app/tests/askAgree.test.mjs` :: "the live failure: a note-named place without a card never reaches the traveller"
 

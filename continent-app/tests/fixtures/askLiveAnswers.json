@@ -1,0 +1,268 @@
+{
+ "about": "Hand-written answers in the shape scripts/ask-eval-live.mjs --out writes, for tests/evalKeepReplay.test.mjs. No model wrote them: they say nothing about the live keep share.",
+ "knownPlaces": [
+  "Lisbon",
+  "Porto",
+  "Seville"
+ ],
+ "results": [
+  {
+   "q": "Which is cheaper, Lisbon or Porto?",
+   "lang": "en",
+   "pack": {
+    "v": 4,
+    "question": "Which is cheaper, Lisbon or Porto?",
+    "lang": "en",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": "Lisbon costs less a day than Porto [3]. Lisbon is €87 a person a day [1]."
+  },
+  {
+   "q": "Is it warm in June?",
+   "lang": "en",
+   "pack": {
+    "v": 4,
+    "question": "Is it warm in June?",
+    "lang": "en",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": "Lisbon has 22° by day in June [1]. Lisbon is €87 a person a day [1]."
+  },
+  {
+   "q": "Hoeveel kost Porto?",
+   "lang": "nl",
+   "pack": {
+    "v": 4,
+    "question": "Hoeveel kost Porto?",
+    "lang": "nl",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": "Porto is €95 a person a day [2]."
+  },
+  {
+   "q": "Is Seville nice?",
+   "lang": "en",
+   "pack": {
+    "v": 4,
+    "question": "Is Seville nice?",
+    "lang": "en",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": "Lisbon is €500 a day [1]."
+  },
+  {
+   "q": "Which is cheaper, Lisbon or Porto?",
+   "lang": "en",
+   "pack": {
+    "v": 4,
+    "question": "Which is cheaper, Lisbon or Porto?",
+    "lang": "en",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": "Porto is €95 a person a day [2]."
+  },
+  {
+   "q": "An empty answer",
+   "lang": "en",
+   "pack": {
+    "v": 4,
+    "question": "An empty answer",
+    "lang": "en",
+    "notes": [
+     {
+      "n": 1,
+      "kind": "fact",
+      "destId": "LIS",
+      "text": "Lisbon, Portugal; June: 24° by day, 31 mm rain; €87 a person a day"
+     },
+     {
+      "n": 2,
+      "kind": "fact",
+      "destId": "OPO",
+      "text": "Porto, Portugal; June: 22° by day, 40 mm rain; €95 a person a day"
+     },
+     {
+      "n": 3,
+      "kind": "cmp",
+      "destId": null,
+      "text": "Lisbon costs less a day than Porto: €87 against €95."
+     }
+    ],
+    "places": [
+     {
+      "id": "LIS",
+      "city": "Lisbon",
+      "country": "Portugal"
+     },
+     {
+      "id": "OPO",
+      "city": "Porto",
+      "country": "Portugal"
+     }
+    ]
+   },
+   "raw": ""
+  },
+  {
+   "q": "A failed call",
+   "lang": "en",
+   "status": 429,
+   "error": "event: error"
+  }
+ ]
+}

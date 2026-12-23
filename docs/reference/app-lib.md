@@ -366,6 +366,7 @@ Ask Viantra, stage 6: the check every written sentence passes before it shows (T
 | Kind | Name | Summary |
 |---|---|---|
 | const | `WITHDRAW` |  |
+| const | `ASK_CITED_NOTES_LIVE` | Do shipped answers run the cited-note rules (A3)? False until the live non-inferiority run AI-12 passes (docs/owner/ai.md): nobody has measured yet how many good written answers they withdraw. Only writeAnswer (generate.js) reads it; t |
 | function | `cleanModelText` | The text with any <think> block and stray markup taken out. |
 | function | `splitSentences` | Whole sentences, each with its citations. "It rains less. [2]" and "It rains less [2]." read the same. A sentence still being written (no end mark yet) is returned as `tail` and checked once it is finished. While the text still streams (`fi |
 | function | `makeChecker` | The checker for one pack. pack context.js buildPack() knownPlaces every catalogue city name ([name]), to catch a place the notes never mention |

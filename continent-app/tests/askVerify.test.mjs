@@ -6,7 +6,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeChecker, splitSentences, verifyAnswer } from '../src/lib/ask/verify.js';
+import { makeChecker, splitSentences, verifyAnswer, ASK_CITED_NOTES_LIVE } from '../src/lib/ask/verify.js';
+import { writeAnswer } from '../src/lib/ask/generate.js';
+import { systemPrompt } from '../src/lib/ask/context.js';
 import * as before from './fixtures/verifyBefore.mjs';
 import { loadGolden } from '../scripts/eval/planted/golden.mjs';
 import { handPlants } from '../scripts/eval/planted/hand.mjs';
@@ -88,10 +90,10 @@ test('estmark is also read over the cited notes only', () => {
   assert.equal(one('Food is €60 a day [2].', pack).ok, true);
 });
 
-test('residual, stated: a sentence naming no subject that cites a note holding the same value passes', () => {
+test('stated limits: the same value in the cited note passes, and so does the same number in another unit', () => {
   // the 24 belongs to Lisbon in note 1; the sentence names no place, so the verifier cannot tell
   assert.equal(one('It is 24° in June [1].').ok, true);
-  // same bare number, another unit: still the same value in the cited note
+  // unit-blind: the note has 31 mm, the sentence 31 degrees. A wrong fact that shows; the plant gate counts it as a miss
   assert.equal(one('It is 31 degrees [1].').ok, true);
 });
 
@@ -157,4 +159,65 @@ test('never loosened: the old verifier failures stay failures over frozen plants
     }
   }
   assert.ok(compared > 100, `compared ${compared}`);
+});
+
+// The ship hold (AI-12): with the option off a sentence is checked exactly as before A3.
+test('citedNotes false gives the old verifier, verdict and reasons, over frozen plants and hand plants', () => {
+  const g = loadGolden();
+  const off = { citedNotes: false };
+  const groups = new Map();
+  for (const id of Object.keys(g.packs).slice(20, 40)) groups.set(g.packs[id].pack, []);
+  for (const p of g.plants) groups.get(g.packs[p.pack].pack)?.push(p.sentence);
+  for (const p of handPlants().slice(0, 30)) (groups.get(p.pack) || groups.set(p.pack, []).get(p.pack)).push(p.sentence);
+  let compared = 0;
+  let stricter = 0;
+  for (const [pack, texts] of groups) {
+    const oldCheck = before.makeChecker(pack, g.knownPlaces);
+    const offCheck = makeChecker(pack, g.knownPlaces, off);
+    const onCheck = makeChecker(pack, g.knownPlaces);
+    for (const text of texts) {
+      for (const s of splitSentences(text).sentences) {
+        const o = oldCheck(s);
+        assert.deepEqual(offCheck(s), o, text);
+        if (o.ok && !onCheck(s).ok) stricter++;
+        compared++;
+      }
+    }
+    const answer = texts.slice(0, 6).join(' ');
+    assert.deepEqual(verifyAnswer(answer, pack, KNOWN, off), before.verifyAnswer(answer, pack, KNOWN));
+  }
+  assert.ok(compared > 100, `compared ${compared}`);
+  assert.ok(stricter > 10, `the sample needs sentences only the cited-note rules drop, it has ${stricter}`);
+});
+
+test('the cited-note rules are on when nobody passes the option', () => {
+  const text = 'Lisbon costs about €95 a day [1].';
+  assert.equal(one(text).ok, false);
+  assert.equal(one(text, PACK, {}).ok, false);
+  assert.equal(one(text, PACK, { citedNotes: true }).ok, false);
+  assert.equal(one(text, PACK, { citedNotes: false }).ok, true);
+  assert.equal(verifyAnswer(text, PACK, KNOWN).withdrawn, true);
+});
+
+test('a shipped answer is checked as before A3 until AI-12 passes', async () => {
+  // Flipping the constant is the outcome of AI-12 (docs/owner/ai.md): change this test with it.
+  assert.equal(ASK_CITED_NOTES_LIVE, false);
+  // The second sentence takes €95 from note 2 while citing note 1: only the cited-note rule sees it.
+  const text = 'Lisbon costs about €87 a day [1]. Lisbon costs about €95 a day [1]. Lisbon costs €500 a day [1]. Lisbon is 24° in June [1].';
+  const onDevice = { isReady: () => true, generate: async ({ onToken }) => { for (const p of text.split(' ')) onToken(`${p} `); } };
+  const r = await writeAnswer(PACK, { knownPlaces: KNOWN, onDevice });
+  assert.equal(r.state, 'done');
+  assert.deepEqual(r.sentences, before.verifyAnswer(text, PACK, KNOWN).kept);
+  assert.equal(r.sentences.length, 3);
+  // the same text loses two of its four sentences under the strict rules, so it would be withdrawn
+  assert.equal(verifyAnswer(text, PACK, KNOWN).withdrawn, true);
+});
+
+test('the system prompt tells the model the place rule, in every language', () => {
+  for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
+    const lines = systemPrompt(lang).split('\n');
+    const cite = lines.findIndex((l) => l.startsWith('After every sentence'));
+    assert.ok(cite >= 0, lang);
+    assert.equal(lines[cite + 1], 'Name a place only in a sentence that cites a note naming it, or the question.', lang);
+  }
 });

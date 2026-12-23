@@ -19,14 +19,26 @@
  * fail, or none pass, the written answer is withdrawn and the facts answer
  * stays. Pure; runs in the browser on the stream and in node tests.
  *
+ * The cited-note rules (A3) are built and gated but not live yet: a shipped
+ * answer runs them only when ASK_CITED_NOTES_LIVE is true (AI-12).
+ *
  * Residual, stated: a sentence that names no place or day and cites a note
- * that holds the same value by coincidence still passes (decision 2.1; the
- * planted eval reports its share, results.md of the wave 4 run).
+ * that holds the same value by coincidence still passes (decision 2.1), and
+ * figures are compared as bare numbers, so 35° passes on a note that holds
+ * 35 mm (unit-blind). The planted eval counts both apart.
  */
 import { stripDashes } from '../format.js';
 import { foldName } from '../searchIndex.js';
 
 export const WITHDRAW = 0.3;
+
+/**
+ * Do shipped answers run the cited-note rules (A3)? False until the live
+ * non-inferiority run AI-12 passes (docs/owner/ai.md): nobody has measured yet
+ * how many good written answers they withdraw. Only writeAnswer (generate.js)
+ * reads it; tests and the planted gate always run the rules.
+ */
+export const ASK_CITED_NOTES_LIVE = false;
 
 /** The text with any <think> block and stray markup taken out. */
 export function cleanModelText(text) {
@@ -112,6 +124,9 @@ const hasName = (foldedText, name) => foldedText.includes(foldName(name));
  *                prose, and live Ask once its figures come from code, L3):
  *                a digit, a currency sign or a per cent outside a place name
  *                fails with `figure-free`
+ *                { citedNotes } false leaves the cited-note rules out, so a
+ *                sentence is checked as before A3; on when not given, so a
+ *                caller that forgets the option gets the stricter check
  *
  * The old whole-pack rules run first and keep their reasons (figure, place,
  * compare, estmark); the cited-note rules (A3, decision 2.1) add their own
@@ -170,7 +185,7 @@ export function makeChecker(pack, knownPlaces = [], opts = {}) {
 
     // The cited-note rules (A3). They need a real cite: a sentence without one has already failed.
     const cited = [...new Set(sentence.cites.filter((c) => c >= 1 && c <= pack.notes.length))];
-    if (cited.length) {
+    if (opts.citedNotes !== false && cited.length) {
       const okFigure = new Set(questionFigures);
       for (const c of cited) for (const f of figuresByNote[c - 1]) okFigure.add(f);
       const stray = sentenceFigures.find((f) => allowedFigures.has(f) && !okFigure.has(f));
@@ -196,7 +211,7 @@ export function makeChecker(pack, knownPlaces = [], opts = {}) {
     if (noFigures) {
       everyRe ||= nameRe(names);
       const bare = everyRe ? sentence.text.replace(everyRe, (m, name) => m.replace(name, ' ')) : sentence.text;
-      if (/[\d€£$%]/.test(bare)) why.push('figure-free');
+      if (/[\d%]|\p{Sc}/u.test(bare)) why.push('figure-free');
     }
     return { text: stripDashes(sentence.text), cites: sentence.cites, ok: why.length === 0, why };
   };

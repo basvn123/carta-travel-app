@@ -22,7 +22,7 @@
  *          sentences, backend, cached }
  */
 import { systemPrompt, userPrompt, wirePack } from './context.js';
-import { splitSentences, makeChecker, verifyAnswer, WITHDRAW } from './verify.js';
+import { splitSentences, makeChecker, verifyAnswer, WITHDRAW, ASK_CITED_NOTES_LIVE } from './verify.js';
 import { makeAgreement } from './agree.js';
 
 const ENDPOINT = '/api/ask/answer';
@@ -85,7 +85,9 @@ async function* serverStream(pack, signal) {
 
 /** Write, check and stream one answer. Never throws. */
 export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {}, signal, onDevice = null, cards = null, type = null } = {}) {
-  const check0 = makeChecker(pack, knownPlaces);
+  // The stream and the final count must run the same rules, or a sentence shows and the answer is withdrawn over it.
+  const rules = { citedNotes: ASK_CITED_NOTES_LIVE };
+  const check0 = makeChecker(pack, knownPlaces, rules);
   const agree = cards ? makeAgreement(pack, cards, knownPlaces) : null;
   const check = (sent) => {
     const r = check0(sent);
@@ -123,7 +125,7 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
   }
   // The last sentence may end without a mark; close it and check it too.
   feed(/[.!?]\s*(\[\d+\]\s*)*$/.test(text.trim()) ? '' : '.', true);
-  const all = verifyAnswer(text, pack, knownPlaces);
+  const all = verifyAnswer(text, pack, knownPlaces, rules);
   // verifyAnswer counts only verify.js; the agreement drops count too.
   if (agree) {
     const kept = sentences.length;

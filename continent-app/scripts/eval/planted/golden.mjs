@@ -50,7 +50,7 @@ async function main() {
   const row = (name, x) => console.log(`${name.padEnd(20)} ${String(x.dropped).padStart(5)}/${String(x.planted).padEnd(5)} ${(x.dropShare * 100).toFixed(1)}%`);
   console.log(`verifier ${which}: ${r.plants} generated plants over ${r.packs} packs`);
   for (const [k, v] of Object.entries(r.generated.byKind)) row(k, v);
-  console.log(`  of the survivors, ${r.generated.explained} hold the value in a cited note or the question by the verifier's reading (${JSON.stringify(r.generated.explainedBy)}); unexplained ${r.generated.survivors.length}`);
+  console.log(`  of the survivors, ${r.generated.explained} hold the same value in a cited note or the question (${JSON.stringify(r.generated.explainedBy)}), ${r.generated.unitBlind.count} hold the number in another unit (misses), ${r.generated.unexplained} unexplained`);
   row('ALL generated', { dropped: r.generated.dropped, planted: r.generated.planted, dropShare: r.generated.dropShare });
   for (const [k, v] of Object.entries(r.hand.byKind)) row(`hand ${k}`, v);
   row('ALL hand', { dropped: r.hand.dropped, planted: r.hand.planted, dropShare: r.hand.dropShare });

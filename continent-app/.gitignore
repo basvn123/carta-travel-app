@@ -53,3 +53,5 @@ reports/.wikidata-cache.json
 
 # wrangler's local build and dev state (workers/flight-sweep, T514)
 .wrangler/
+# Local secrets of wrangler pages dev (docs/owner/ai.md, AI-12).
+.dev.vars
