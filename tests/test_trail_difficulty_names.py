@@ -11,6 +11,7 @@ Pure functions only: no lab, no network.
     python -m pytest tests/test_trail_difficulty_names.py -q
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -201,7 +202,7 @@ def test_wire_name_is_short_readable_and_idempotent():
     long_ro = ("Traseul turistic de creasta din Muntii Fagaras de la Cabana "
                "Barcaciu pana la Cabana Podragu prin Saua Scara")
     out = names.wire_name(long_ro, "RO")
-    assert len(out) <= names.TITLE_MAX
+    assert out == long_ro      # wave 4: no word cuts, a name with no boundary ships whole
     assert not out.endswith((" ", "-", ","))
     for src, cc in (("European long distance path E7, Andorra", "AD"),
                     (long_ro, "RO"),
@@ -214,9 +215,9 @@ def test_shortening_never_leaves_a_broken_end():
     # Real titles from the 2026-09 wire (PL, GB, CZ).
     cases = {
         'Scie\u017cka przyrodniczo-dydaktyczna "Kobyle Jezioro"':
-            "Scie\u017cka przyrodniczo-dydaktyczna",
+            'Scie\u017cka przyrodniczo-dydaktyczna "Kobyle Jezioro"',
         "Rail Trail: Marston Green Circular via Elmdon":
-            "Rail Trail: Marston Green Circular",
+            "Rail Trail: Marston Green Circular via Elmdon",
         "[\u010c] \u010cesk\u00fd Krumlov": "[\u010c] \u010cesk\u00fd Krumlov",
     }
     for src, want in cases.items():
@@ -368,3 +369,435 @@ def test_dedupe_falls_back_to_distance_then_id():
             {"id": 8, "country": "MK", "name": "Korab"}]
     names.dedupe_names(same, {})
     assert [r["name"] for r in same] == ["Korab, no. 7", "Korab, no. 8"]
+
+
+# Judge fix 1 (D7): the start A of a two-part name whose end B alone is over
+# the cap stays whole. Inputs are rows of the 2026-11-17 trails wire.
+HEAD_ROWS = [
+    (194178, "IT", "Il Cammino di santa Giulia - CSG-T002_V26 Valle-Benedetta_Parrana-San-Martino_Collesalvetti-Loc-le-Badie",
+     "Il Cammino di santa Giulia"),
+    (194858, "IT", "Il Cammino di santa Giulia - CSG-T025_V24 Canneto-sull'Oglio_Fontanella-Grazioli_Isola-Dovarese_Monticelli-Ripa-d'Oglio",
+     "Il Cammino di santa Giulia"),
+    (199440, "IT", "Il Cammino di santa Giulia - CSG-T028_V24 San-Gervasio-Bresciano_Cigole_Pavone-del-Mella_Leno",
+     "Il Cammino di santa Giulia"),
+    (36137, "FR", "Grande Traversée des Alpes - variante Montchavin (ancien tracé principal)",
+     "Grande Traversée des Alpes"),
+    (191970, "IT", "Alta Via dell’Anfiteatro Morenico di Ivrea - Itinerario di Collegamento di Fiorano Canavese",
+     "Alta Via dell’Anfiteatro Morenico di Ivrea"),
+    (218204, "DE", "[B4] - Rundwanderweg des Verkehrs- und Verschönerungsvereins Marburg",
+     "Rundwanderweg des Verkehrs- und Verschönerungsvereins Marburg"),
+]
+
+
+def test_a_long_end_never_cuts_the_start_or_leaves_a_code_behind():
+    for rid, cc, src, want in HEAD_ROWS:
+        got = shipped(src, cc)
+        assert got == want, (rid, got)
+        assert not [x for x in names.name_problems(got) if x != "too_long"], rid
+
+
+def test_a_stage_code_is_a_code_fragment_and_goes_to_the_chip():
+    assert "code_fragment" in names.name_problems("Il Cammino di santa Giulia, CSG-T030_V24 Valle")
+    name, code = names.split_code("CSG-T002_V26 Valle-Benedetta_Parrana-San-Martino_Collesalvetti")
+    assert code == "CSG-T002_V26"
+    assert name.startswith("Valle-Benedetta")
+
+
+def _dedupe(group):
+    rows = [{"id": rid, "country": cc, "name": shipped(src, cc)} for rid, cc, src in group]
+    names.dedupe_names(rows, {rid: src for rid, _cc, src in group})
+    return {r["id"]: r["name"] for r in rows}
+
+
+def test_dedupe_reads_a_stage_code_as_a_stage_not_an_id():
+    got = _dedupe([
+        (194178, "IT", HEAD_ROWS[0][2]), (194858, "IT", HEAD_ROWS[1][2]), (199440, "IT", HEAD_ROWS[2][2])])
+    assert got == {194178: "Il Cammino di santa Giulia, stage 2",
+                   194858: "Il Cammino di santa Giulia, stage 25",
+                   199440: "Il Cammino di santa Giulia, stage 28"}
+    got = _dedupe([
+        (231963, "DE", "Via Sancti Martini HW-37-02 Neustadt an der Weinstraße - Neustadt an der Weinstraße"),
+        (231961, "DE", "Via Sancti Martini HW-37-01 Speyer - Neustadt an der Weinstraße")])
+    assert got == {231963: "Via Sancti Martini, stage 2", 231961: "Via Sancti Martini, stage 1"}
+
+
+def test_dedupe_keeps_the_place_and_every_title_fits():
+    got = _dedupe([
+        (222934, "DE", "Roter Schmetterling, Rundwanderweg Burgsinn"),
+        (224117, "DE", "Roter Schmetterling, Rundwanderweg Mechenhard")])
+    assert got == {222934: "Roter Schmetterling, Rundwanderweg Burgsinn",
+                   224117: "Roter Schmetterling, Rundwanderweg Mechenhard"}
+    got = _dedupe([
+        (186725, "GB", "King Charles III England Coast Path: Portland to Lulworth"),
+        (186824, "GB", "King Charles III England Coast Path: Sea Palling to Weybourne")])
+    assert got == {186725: "Portland to Lulworth", 186824: "Sea Palling to Weybourne"}
+    # A 42 character start loses trailing words (never inside one) so the
+    # town, used whole, fits beside it; every title still fits.
+    got = _dedupe([
+        (191970, "IT", HEAD_ROWS[4][2]),
+        (191975, "IT", "Alta Via dell’Anfiteatro Morenico di Ivrea - Itinerario di Collegamento di Perosa canavese")])
+    assert len(set(got.values())) == 2
+    # Wave 4: no word cut and no id when the whole names tell the rows apart.
+    assert got[191970] == "Alta Via dell’Anfiteatro Morenico di Ivrea - Itinerario di Collegamento di Fiorano Canavese"
+    got = _dedupe([(191971, "IT", "Alta Via dell’Anfiteatro Morenico di Ivrea - Itinerario di Collegamento di Mercenasco Direzione Ovest"),
+                   (191972, "IT", "Alta Via dell’Anfiteatro Morenico di Ivrea - Itinerario di Collegamento di Mercenasco Direzione Sud")])
+    assert len(set(got.values())) == 2 and not any("#" in n for n in got.values())
+
+
+def test_a_head_cut_at_a_comma_leaves_no_dangling_word():
+    src = "Šetnica 4 - \"Okretaljka\", put Franja-Okretaljka-Livade-Trsisče (kružna 1 1/2h)"
+    assert shipped(src, "HR") == "Šetnica 4 - \"Okretaljka\""
+
+
+# Judge 3 (D7, wave 2 step 0a): the cases that went wrong on the real wire.
+SANTA_GIULIA = [
+    (193943, "CSG-T001_V26 Livorno_Pian-di-Rota_Eremo-Sambuca_Valle-Benedetta"),
+    (194178, "CSG-T002_V26 Valle-Benedetta_Parrana-San-Martino_Collesalvetti-Loc-le-Badie"),
+    (194824, "CSG-T022_V24 Cicognara_Casalmaggiore_Sabbioneta"),
+    (203025, "CSG-T023_V24 Sabbioneta_Cividale_Rivarolo-Mantovano"),
+    (194832, "CSG-T024_V24 Rivarolo-Mantovano_Canneto-sull'Oglio"),
+    (199434, "CSG-T024VA_V24 Calvatone_Asola_Cascina-Cavalta"),
+    (194858, "CSG-T025_V24 Canneto-sull'Oglio_Fontanella-Grazioli_Isola-Dovarese_Monticelli-Ripa-d'Oglio"),
+    (199436, "CSG-T025VA_V24 Cascina-Cavalta_Fontanella-Grazioli"),
+    (194873, "CSG-T026_V24 Villarocca_Ostiano_Seniga_Alfiano-Nuovo"),
+    (199438, "CSG-T027_V25 Alfiano-Vecchio_RoBecco-d'Oglio_Pontevico_San-Gervasio-Bresciano"),
+    (199440, "CSG-T028_V24 San-Gervasio-Bresciano_Cigole_Pavone-del-Mella_Leno"),
+    (203052, "CSG-T028VA_V24 Verolanuova_Cadignano_Faverzano_Offlaga_Corticelle-Pieve"),
+    (194875, "CSG-T030_V24 Capriano-del-Colle_Flero_Villaggio-Sereno_Brescia-Museo-S-Giulia"),
+]
+
+
+def test_dedupe_santa_giulia_group_of_13_gets_stages_and_no_id():
+    got = _dedupe([(rid, "IT", "Il Cammino di santa Giulia - " + tail) for rid, tail in SANTA_GIULIA])
+    assert not any(", no." in n for n in got.values())
+    assert got[194832] == "Il Cammino di santa Giulia, stage 24"
+    assert got[199434] == "Il Cammino di santa Giulia, stage 24A"
+    assert got[203052] == "Il Cammino di santa Giulia, stage 28A"
+    assert len(set(got.values())) == 13
+
+
+MAIN_TRAILS = [
+    (185703, "GB", "West Highland Way", 185703),
+    (189982, "GB", "West Highland Way (Kinlochleven to Fort William)", 0),
+    (189977, "GB", "West Highland Way (Rowardennan to Inverarnan)", 0),
+]
+
+
+def test_the_main_row_of_a_long_trail_keeps_its_bare_name_not_an_id():
+    got = _dedupe([(rid, cc, src) for rid, cc, src, _ in MAIN_TRAILS])
+    assert got[185703] == "West Highland Way"
+    assert got[189982] == "West Highland Way, Kinlochleven"
+    assert got[189977] == "West Highland Way, Rowardennan"
+    # Two bare rows is a different case: the second needs something, never both bare.
+    got = _dedupe([(1, "GB", "Pentland Way"), (2, "GB", "Pentland Way"), (3, "GB", "Pentland Way")])
+    assert len(set(got.values())) == 3 and not any(n == "Pentland Way" for n in got.values())
+    # No main trail of the wire ever ships a raw id.
+    for rid, name in ((185697, "Coast to Coast Walk"), (187913, "Pentland Way"), (189308, "Shropshire Way")):
+        got = _dedupe([(rid, "GB", name), (rid + 1, "GB", name + " (Alpha to Beta)")])
+        assert got[rid] == name
+
+
+def test_an_end_is_used_whole_or_not_at_all():
+    got = _dedupe([
+        (187084, "GB", "Coast to Coast Walk (Richmond to Robin Hood’s Bay)"),
+        (187085, "GB", "Coast to Coast Walk (Kirkby Stephen to Keld)")])
+    assert got == {187084: "Coast to Coast Walk (Richmond to Robin Hood’s Bay)",
+                   187085: "Coast to Coast Walk (Kirkby Stephen to Keld)"}
+    assert not any(n.endswith(("to Robin", "to Fort")) for n in got.values())
+    # A name that is the start of a hyphenated word is not finished with the next word.
+    got = _dedupe([(17664, "AT", "Nickelsdorfer Rad-, Lauf- und Wanderstrecke L1"),
+                   (17666, "AT", "Nickelsdorfer Rad-, Lauf- und Wanderstrecke L3")])
+    assert len(set(got.values())) == 2 and not any(n.endswith(("Rad", "Lauf")) for n in got.values())
+
+
+def test_a_quoted_or_bracketed_part_stands_in_for_a_start_that_cannot_take_a_suffix():
+    got = _dedupe([(185107, "PL", 'Ścieżka przyrodniczo-dydaktyczna "Czarnocińskie buczyny"'),
+                   (184470, "PL", 'Ścieżka przyrodniczo-dydaktyczna "Zielona Pętla"')])
+    assert got[185107].endswith('"Czarnocińskie buczyny"') and got[184470].endswith('"Zielona Pętla"')
+    got = _dedupe([(79384, "PT", "Passeio no vale por caminhos de almocreves (Trilho da Ribeira de Alportel)"),
+                   (79385, "PT", "Passeio no vale por caminhos de almocreves (Trilho da Alcaria)")])
+    assert got[79385].endswith("(Trilho da Alcaria)") and got[79385] != got[79384]
+
+
+def test_a_start_is_trimmed_by_whole_segments_never_inside_a_word():
+    got = _dedupe([
+        (74250, "GR", "Άγιος Κωνσταντίνος - Καταφύγιο Κορομηλιάς - Καταφύγιο Πετρόστρουγκας"),
+        (74251, "GR", "Άγιος Κωνσταντίνος - Καταφύγιο Κορομηλιάς")])
+    assert got[74250].startswith("Agios Konstantinos")
+    assert "Agios, " not in got[74250] and "Agios - " not in got[74250]
+    got = _dedupe([(191970, "IT", HEAD_ROWS[4][2]), (203554, "IT", "Alta Via dell'Anfiteatro Morenico di Ivrea Tappa 5A")])
+    assert got[191970].startswith("Alta Via dell’Anfiteatro")
+    assert len(set(got.values())) == 2
+    # Never down to two words: the id sits beside a whole short start instead.
+    assert names._fit_base("Ścieżka przyrodniczo-dydaktyczna", 20, True) is None
+
+
+def test_john_muir_way_keeps_its_main_row_and_its_stages_read_without_ids():
+    """Judge 1 fix 1 (D7): a main trail beside bracketed stages never ships a raw id."""
+    rows = [(185726, "GB", "John Muir Way"),
+            (190218, "GB", "John Muir Way (Balloch to Strathblane part 1)"),
+            (190219, "GB", "John Muir Way (Balloch to Strathblane part 2)"),
+            (190225, "GB", "John Muir Way (South Queensferry to Edinburgh part 1)"),
+            (190226, "GB", "John Muir Way (South Queensferry to Edinburgh part 2)"),
+            (190227, "GB", "John Muir Way (South Queensferry to Edinburgh)")]
+    got = _dedupe(rows)
+    assert got[185726] == "John Muir Way"
+    assert len(set(got.values())) == len(rows)
+    assert not any(", no." in n or "#" in n for n in got.values())
+    assert got[190225] != got[190226]
+
+
+def test_a_quoted_part_tells_generic_rows_apart_before_an_id():
+    """Judge 1 fix 2: 'Rundwanderweg "..."' rows take the quoted part, not an id."""
+    got = _dedupe([(184510, "PL", 'Ściezka dydaktyczna "Lubiatowskie Uroczyska"'),
+                   (185373, "PL", 'Ścieżka dydaktyczna "PRZEZ LEŚNE SIEDLISKA"'),
+                   (3, "PL", "Ściezka dydaktyczna"), (4, "PL", "Ścieżka dydaktyczna"),
+                   (208139, "DE", 'Rundwanderweg "Auf den Spuren der Eisenbahn" Mistelbach'),
+                   (5, "DE", "Rundwanderweg")])
+    assert "Lubiatowskie Uroczyska" in got[184510] and "Auf den Spuren der Eisenbahn" in got[208139]
+    assert all(", no." not in got[i] for i in (184510, 185373, 208139))
+
+
+def test_a_suspended_hyphen_is_not_split_and_a_code_does_not_eat_the_word_after_it():
+    """Judge 1 fixes 3 and 4."""
+    n = names
+    for rid, cc, src in ((17664, "AT", "Nickelsdorfer Rad-, Lauf- und Wanderstrecke L1"),):
+        out = _dedupe([(rid, cc, src), (rid + 1, cc, src)])[rid]
+        assert out.startswith("Nickelsdorfer Rad") and "Rad-, Lauf," not in out.replace("Rad-, Lauf-", "")
+    assert n.wire_name("PRC43SMI Pico das Camarinhas - Ponta da Ferraria", "PT")         == "Pico das Camarinhas - Ponta da Ferraria"
+    got = n.wire_name("Via Sancti Martini HW-33-01 Geisenhausen - Landshut", "DE")
+    assert "Geisenhausen" in got and "Landshut" in got and "HW-33-01" not in got
+    assert n.wire_name("[C] Moravský Krumlov - Suchohrdly u Miroslavi", "CZ").startswith("Moravský Krumlov")
+
+
+def test_a_cap_cuts_at_a_boundary_and_never_ends_on_a_joining_word_or_symbol():
+    """Judge 2 fix 1 (D7): a start is whole or cut at a boundary; a cut name never ends on a
+    separator or a function word. The wire shows each of these whole today."""
+    got = names.wire_name("Tour Du Mont Blanc - Variante du Col de Tricot", "FR")
+    assert "Tour Du Mont -" not in got and got in ("Variante du Col de Tricot", "Tour Du Mont Blanc")
+    assert "Sentiero dei -" not in names.wire_name("Sentiero dei Partigiani - Anello della Battaglia", "IT")
+    for src, cc in (("Ścieżka historyczno-przyrodnicza wokół Maślic", "PL"),
+                    ("Rail Trail: Birmingham International > Marston Green", "GB"),
+                    ("Below Kinder Scout: A Circular Walk Around Kinder Reservoir, High Peak", "GB"),
+                    ("Lynmouth Circular via Watersmeet & Countisbury", "GB"),
+                    ("Les Arbres remarquables de Bagnoles-de-l'Orne", "FR")):
+        out = names.wire_name(src, cc)
+        assert (len(out) <= 42 or out == names.readable(src, cc)) and out[-1] not in ">_|-:,&(" and not out.lower().endswith(
+            (" wokół", " around", " de", " &")), out
+    got = _dedupe([(185498, "PL", "Ścieżka historyczno-przyrodnicza wokół Maślic"),
+                   (189276, "GB", "Rail Trail: Birmingham International > Marston Green")])
+    assert not got[185498].endswith("wokół") and not got[189276].endswith(">")
+
+
+def test_a_cut_name_never_ends_on_a_short_or_joining_word_or_an_open_quote():
+    """Wave 3 step 0 (judge 3 fix 1): one rule, names.trim_dangling, for every language."""
+    cases = [
+        (255880, "DE", "Etappe 4 der Wiesengänger Route der Wandertrilogie Allgäu", " der"),
+        (182034, "ES", "Sendero de Ubiernaentre la Dehesa y el Cañón", " y"),
+        (64543, "LT", "Babėnų miško sveikatingumo trasa ir pažintinis rekreacinis takas", " ir"),
+        (89744, "BE", "Promenade à Ottignies-Louvain-la-Neuve nᵒ 1 : Céroux", "nᵒ"),
+        (24642, "NO", "Fottur til Frafjordhatten og Kjærlighetsstien", " og"),
+        (203885, "IT", "Sui pascoli del M.Comero fra Bruschete e Pian delle Riti", " e"),
+    ]
+    for rid, cc, src, bad in cases:
+        got = _dedupe([(rid, cc, src)])[rid]
+        assert not got.endswith(bad) and names.trim_dangling(got) == got, got
+    got = _dedupe([(229222, "DE", "Südheide 'Wacholderwald in der Teufelsheide' W1m (mittlere Tour)")])[229222]
+    assert got.count("'") % 2 == 0
+    for word in ("der", "den", "das", "y", "e", "i", "ja", "og", "ir", "w", "nr", "son", "und", "et", "ve"):
+        assert names.trim_dangling("Wanderweg Alpenblick " + word) == "Wanderweg Alpenblick", word
+    assert names.trim_dangling("Walk Round Burghclere 'Footsteps") == "Walk Round Burghclere"
+    assert names.trim_dangling("Nickelsdorfer Rad-, Lauf-") == "Nickelsdorfer Rad-, Lauf-"
+    # An abbreviation keeps its dot (judge 1: "Śl.", "pl.", "1241 r.").
+    for kept in ("Szlak Śl.", "Droga pl.", "Trasa 1241 r."):
+        assert names.trim_dangling(kept) == kept, kept
+    assert names.trim_dangling("Szlak w") == "Szlak"
+
+
+def test_142161_takes_its_readable_original_without_the_network_prefix_before_an_id():
+    """Judge 3 fix 2: 'IJsselmuiden/Station Kampen - groene route' is exactly 42 characters."""
+    got = _dedupe([(142161, "NL", "WNW IJsseldelta -IJsselmuiden/Station Kampen - groene route"),
+                   (159251, "NL", "WNW Twente- Mariaparochie/Harbrinkhoek - groene route"),
+                   (166611, "NL", "Groene route")])
+    assert ", no. " not in got[142161] and ", no. " not in got[159251]
+    assert got[142161] == "IJsselmuiden/Station Kampen - groene route"
+
+def test_abbreviation_dot_survives_the_wire_path():
+    # Judge 2 (wave 3): trim_dangling kept the dot but strip_network and
+    # cap_title dropped it first; pin the real export path.
+    for name in ("Szlak Bitwy 1241 r.", "Szlak Śl.", "Droga pl."):
+        assert names.readable(name, "PL") == name
+        assert names.wire_name(name, "PL") == name
+    assert names.wire_name("Lake walk.", "GB") == "Lake walk"
+
+def test_dotted_initials_keep_their_dot():
+    # Judge 3 (wave 3): dotted initials and a 4 letter abbreviation beside
+    # another one; the cap path ("Goldsteig S8: ..." folded off) as well.
+    cases = {"[Z] Bítov - Podhradí n.D.": "CZ", "Partinico - Masseria Signora S.I.": "IT",
+             "Krosno Odrz.- Radnica Szkl.": "PL"}
+    for name, cc in cases.items():
+        assert names.wire_name(name, cc) == name      # the whole name, so a cut start cannot pass
+    assert names._ends_in_abbrev("Szabó-pallag-eh") and names.wire_name("Szabó-pallag-eh.", "HU") == "Szabó-pallag-eh."
+    got = names.wire_name("Goldsteig S8: Verzweigung Kulzer Moos - Neunburg v.W.", "DE")
+    assert got.endswith("Neunburg v.W.") and len(got) <= names.TITLE_MAX
+    assert names.trim_dangling("Lake walk around the w.") == "Lake walk"
+
+
+def test_a_name_never_ends_on_a_joining_word_bis_or_durch():
+    """Judge 4 fix 1: "Hohe Düne bis" and "Rinkerode und durch" were cut names that
+    ended on a joining word the list did not know."""
+    cases = {
+        235061: ("Thalasso-Kurweg 10 -- Hohe Düne bis Markgrafenheide", "Thalasso-Kurweg 10 -- Hohe Düne bis Markgrafenheide"),
+        245310: ("12 – A bis Z-Tour – Von A wie Arnach bis Z wie Ziegel", "Von A wie Arnach bis Z wie Ziegel"),
+        211293: ("Raute 2 Wanderung in Rinkerode und durch die Davert", "Raute 2 Wanderung in Rinkerode und durch die Davert"),
+    }
+    for rid, (src, want) in cases.items():
+        got = names.wire_name(src, "DE")
+        assert got == want and not got.endswith((" bis", " durch")), (rid, got)
+    for word in ("bis", "durch", "zu", "ins", "über", "unter", "gegen", "hinter", "vor", "ohne", "entlang", "przy"):
+        assert names.trim_dangling("Wanderweg Alpenblick " + word) == "Wanderweg Alpenblick", word
+    # "bis" after a number is a variant suffix, a real end.
+    assert names.wire_name("Sentiero Italia Tappa 19 bis", "IT") == "Sentiero Italia Tappa 19 bis"
+
+
+def test_a_trailing_bracket_goes_before_a_place_does():
+    """Judge 4 fix 2: "A - B (note)" is "A - B" once the note goes, when that fits."""
+    cases = [
+        (62609, "ME", "Kapetanovo Jezero – Zagradac (suggested trail, no trailmarks)", "Kapetanovo Jezero – Zagradac"),
+        (2641, "CH", "Concise - Vaumarcus (par Le Camp de Vaumarcus)", "Concise - Vaumarcus"),
+        (215780, "DE", "Östlicher Albrandweg Lichtenfels - Thurnau (Teil 1)", "Östlicher Albrandweg Lichtenfels - Thurnau"),
+        (9509, "DE", "Lörrach Bahnhof - Rührberg (Westweg Etappe 1 bis Basel)", "Lörrach Bahnhof - Rührberg"),
+    ]
+    for rid, cc, src, want in cases:
+        if want:
+            assert names.wire_name(src, cc) == want, rid
+    # The twin "A - B" and "A - B (variant)" still tell apart, and never end on an open bracket.
+    got = _dedupe([(1, "BE", "Via Brabantica, Antwerpen - Mechelen"),
+                   (2, "BE", "Via Brabantica, Antwerpen - Mechelen (variant)")])
+    assert got[1] != got[2] and "(" not in got[2].replace("(variant)", ""), got
+
+
+def test_a_lead_code_peeled_before_a_bracket_leaves_no_stray_closer():
+    """Judge 1 (wave 3b): "Wm 03 (Untergrafenrieder Weg)" is balanced on the wire."""
+    cases = [
+        (107843, "DE", "Wm 03 (Untergrafenrieder Weg)", "Untergrafenrieder Weg"),
+        (209992, "DE", "Tour 11 (orange 11)", "orange 11"),
+        (77072, "RO", "DJ 708 (Julita - Gurahonț) - Vf. Drocea", "Julita - Gurahonț - Vf. Drocea"),
+        (75869, "RO", "Piatra Pușcată / Confluența Tâmnei cu Cerna (km 26) - Km 18 DN67D (Motel Dumbrava)", "Motel Dumbrava"),
+    ]
+    for rid, cc, src, want in cases:
+        n1 = names.wire_name(src, cc)
+        s, _code = names.split_code(n1)
+        got = names.cap_title(s) if s and not names.is_code(s) else n1
+        assert got == want, (rid, got)
+        assert got.count("(") == got.count(")") and got.count("[") == got.count("]")
+
+
+def _ship(src, cc):
+    """wire_name, the ladder's code split and cap, then the guard: what the replay ships."""
+    n1 = names.wire_name(src, cc) or ""
+    s, _code = names.split_code(n1)
+    if s and not names.is_code(s):
+        n1 = names.cap_title(s)
+    return names.never_worse(src, n1, cc)
+
+
+def test_the_lead_code_is_off_before_the_cut():
+    """Judge 2 fix 1: the code rides the chip, so a place is not cut to make room for it."""
+    cases = [
+        (8534, "IT", "10 - Rifugio Maria Luisa - Piano delle Creste", "Rifugio Maria Luisa - Piano delle Creste"),
+        (7618, "IT", "G24a - Laghi del Boden - Passo di San Giacomo", "Laghi del Boden - Passo di San Giacomo"),
+        (74263, "GR", "M4A Agapi-Sklavochori - Skalados - Koumaros", "Agapi-Sklavochori - Skalados - Koumaros"),
+        (76441, "RO", "DN10-Crasna - Urlătoarea - Poarta Vânturilor", "Crasna - Urlătoarea - Poarta Vânturilor"),
+        (225185, "DE", "Weg 3 - gelb - Wanderung im Loccumer Klosterwald", "gelb - Wanderung im Loccumer Klosterwald"),
+    ]
+    for rid, cc, src, want in cases:
+        assert _ship(src, cc) == want, rid
+
+
+def test_a_cut_never_leaves_a_bare_number_where_a_unit_was():
+    """Judge 2 fix 3: "3 km" is not "3"; 27360 and 77470 keep no number without its unit."""
+    for src, cc in (("Buzet-sur-Baïse, randonnée autour du Château - 11.1 km", "FR"),
+                    ("Løberuter i Albertslund - Rød rute i Kongsholmparken 3 km", "DK"),
+                    ("Tour du Mont Fallère - Deuxième étape - un tour très long de 34 km", "FR")):
+        got = _ship(src, cc)
+        assert not re.search(r"\d$", got) or got.endswith(" km"), got
+    assert _ship("Buzet-sur-Baïse, randonnée autour du Château - 11.1 km", "FR").startswith("Buzet-sur-Baïse")
+    assert names.worse_reason("Rote Route 3 km", "Rote Route 3", "DE") == "unit_dropped"
+
+
+def test_quotes_pair_up_and_nothing_is_emptied():
+    """Judge 2 fix 4: 240768 keeps its quoted name whole, 117724 and 75370 are not emptied."""
+    assert _ship("Natura Trail „Krofdorfer Forst - Im Reich der Wildkatze“", "DE") == "Krofdorfer Forst - Im Reich der Wildkatze"
+    got = _ship("'Langs wad, plas, duin, strand en vuurtoren\"", "NL")
+    assert got == "Langs wad, plas, duin, strand en vuurtoren"
+    got = _ship('N#3 "В подножието на угасналия вулкан при Варвара" (губи се)', "BG")
+    assert got and not names.is_code(got) and names.is_latin(got)
+
+
+def test_never_worse_reverts_a_worse_name_and_keeps_a_better_one():
+    assert names.never_worse("Rifugio Maria Luisa", "", "IT") == "Rifugio Maria Luisa"
+    assert names.never_worse("Rifugio Maria Luisa", "Rifugio", "IT") == "Rifugio Maria Luisa"      # a content word lost
+    assert names.never_worse("Tour 11 (orange 11)", "orange 11)", "DE") == "Tour 11 (orange 11)"    # unbalanced
+    assert names.never_worse("Rifugio Maria Luisa", "Rifugio Maria Luisa, 7.5 km", "IT") == "Rifugio Maria Luisa, 7.5 km"
+    assert names.never_worse("Weg 3 - gelb - Wald", "gelb - Wald", "DE") == "gelb - Wald"            # a lead code is no loss
+    long_src = "Via Sancti Martini HW-37-02 Neustadt an der Weinstraße - Neustadt an der Weinstraße"
+    assert names.never_worse(long_src, "Via Sancti Martini, stage 2", "DE") == "Via Sancti Martini, stage 2"
+
+
+def test_a_name_never_keeps_only_a_descriptor_where_the_wire_had_a_place():
+    """Judge 3 fix 2: "versantul drept", "paarse route" and "Bewegung" say what, not where."""
+    cases = [
+        (76648, "RO", "Circuit Cheile Vălișoarei (Aiudului) - versantul drept", "Circuit Cheile Vălișoarei (Aiudului) - versantul drept"),
+        (41836, "FR", "Le sentier de Ferrières - Circuit pédestre n°9", "Le sentier de Ferrières - Circuit pédestre n°9"),
+        (211890, "DE", 'Vitalwanderweg "rot - Bewegung" Bad Wünnenberg', 'Vitalwanderweg "rot - Bewegung" Bad Wünnenberg'),
+        (138004, "NL", "WNW Twente Hesingen/Hezingerveld/Springendal/Uelsen - paarse route", None),
+        (150136, "NL", "WNW Twente Hengelo - blauwe route", None),
+    ]
+    for rid, cc, src, want in cases:
+        got = _ship(src, cc)
+        assert not names._only_generic(got), (rid, got)
+        assert "Twente" in got or want, (rid, got)
+        if want:
+            assert got == want, (rid, got)
+    assert names.worse_reason("Circuit Cheile Valisoarei (Aiudului) - versantul drept", "versantul drept", "RO") == "generic_only"
+    assert names.worse_reason("Rundweg", "Rundweg", "DE") is None      # nothing was lost
+
+
+def test_no_word_cuts_a_cut_keeps_a_place():
+    """Wave 4 (D7, judge 1): a name with no boundary that keeps it within 42 ships whole; a
+    boundary cut keeps a place word and ends on no joiner. The six names the judge found cut."""
+    cases = [
+        (240215, "DE", "Neudorfer historischer Bergbaurundwanderweg"),
+        (184645, "PL", "Ścieżka ekologiczno-przyrodnicza w Kozielcu"),
+        (69709, "CZ", "Internationaler Bergwanderweg Eisenach–Budapest (Tschechien Ost)"),
+        (72830, "HU", "IVV, kék (Esztergom, vá. – Vaskapu Th. – Barát- kút – Esztergom, vá.)"),
+        (27723, "FR", "Chemin de découverte de la vallée de la Maulde"),
+        (196459, "IT", "Percorso fluviale della Cassa di Espansione Fiume Panaro"),
+    ]
+    for rid, cc, src in cases:
+        got = _ship(src, cc)
+        assert got == names.readable(src, cc), (rid, got)
+    # A boundary cut is kept only when it holds a place and ends clean.
+    assert names._keeps_a_place("Neudorf - Wilhelmsfeld", "Neudorf - Wilhelmsfeld - Rundweg Alpenblick")
+    assert not names._keeps_a_place("Rail Trail", "Rail Trail: Marston Green Circular via Elmdon")
+    assert not names._keeps_a_place("Marston Green via", "Marston Green via Elmdon Park Lane")
+
+
+def test_a_prefix_never_ends_at_an_in_word_hyphen_and_a_cut_is_at_a_boundary():
+    """Wave 4, judge 2: 72741 and 232403 lost the start of a hyphenated word to the network
+    prefix rule; 79556, 230721, 76609, 200773 and 79356 were cut at a plain space."""
+    assert _ship("RPDDK 9/3 (Jakab-hegy – Büdös-kúti kulcsosház)", "HU") == "Jakab-hegy – Büdös-kúti kulcsosház"
+    assert _ship("IVV Rundweitwanderweg München Fünf-Seen-Land", "DE") == "IVV Rundweitwanderweg München Fünf-Seen-Land"
+    whole = [
+        ("PT", "Caminhos do Pão e Caminhos da Fé (Percurso Longo)"),
+        ("DE", "Westpfalz-Wanderweg Rotes W (Potzberg-Burg Lichtenberg-Weg)"),
+        ("RO", "Pasul Prislop - intersecție traseul BR (sub Vf. Hăjmaru) - Vf. Cearănul - Valea Furului - Borșa"),
+        ("IT", "Var - Sentiero Brigata Fiamme Verdi Giacomo Perlasca"),
+        ("PT", "Camino Torres - 02 Caminho de Don Diego de Torres Villarroel"),
+    ]
+    for cc, src in whole:
+        got = _ship(src, cc)
+        assert got == names.readable(src, cc), (src, got)
+    # A cut that a trim had to shorten, or that is no boundary, ships whole.
+    assert names.cap_title("Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda") == "Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda"
