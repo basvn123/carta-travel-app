@@ -1,0 +1,1582 @@
+{
+ "v": 1,
+ "drafted_by": "claude-code 2026-12-24",
+ "label": "draft",
+ "human_check": null,
+ "cases": [
+  {
+   "id": "sc-en-01",
+   "lang": "en",
+   "text": "Send the tickets to clara.whitmore@example.com before we leave for Porto.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "clara.whitmore@example.com"
+   ]
+  },
+  {
+   "id": "sc-en-02",
+   "lang": "en",
+   "text": "Is j.ashdown+trips@example.co.uk on the list for the walk?",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "j.ashdown+trips@example.co.uk"
+   ]
+  },
+  {
+   "id": "sc-en-03",
+   "lang": "en",
+   "text": "The guide in Madeira is on +351 912 000 417.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+351 912 000 417"
+   ]
+  },
+  {
+   "id": "sc-en-04",
+   "lang": "en",
+   "text": "Call 0044 7700 900142 when the ferry docks.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "0044 7700 900142"
+   ]
+  },
+  {
+   "id": "sc-en-05",
+   "lang": "en",
+   "text": "My number is 07700 900 318, text me about the hike.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "07700 900 318"
+   ]
+  },
+  {
+   "id": "sc-en-06",
+   "lang": "en",
+   "text": "Ring the host on (020) 7946 0851 after 18:00.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "(020) 7946 0851"
+   ]
+  },
+  {
+   "id": "sc-en-07",
+   "lang": "en",
+   "text": "My booking reference is K7QXPM, can we fly earlier?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "K7QXPM"
+   ]
+  },
+  {
+   "id": "sc-en-08",
+   "lang": "en",
+   "text": "PNR: 4RT9LW for the flight to Vienna.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "4RT9LW"
+   ]
+  },
+  {
+   "id": "sc-en-09",
+   "lang": "en",
+   "text": "Confirmation number 88214073 for the hotel in Seville.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "88214073"
+   ]
+  },
+  {
+   "id": "sc-en-10",
+   "lang": "en",
+   "text": "We sleep at 14 Harrowgate Street, close to the old town.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "14 Harrowgate Street"
+   ]
+  },
+  {
+   "id": "sc-en-11",
+   "lang": "en",
+   "text": "Pick me up at 7 Fennel Road, London NW1 6XE.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "7 Fennel Road",
+    "NW1 6XE"
+   ]
+  },
+  {
+   "id": "sc-en-12",
+   "lang": "en",
+   "text": "I was born on 9 April 1984, do I get a discount in the museum?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "9 April 1984"
+   ]
+  },
+  {
+   "id": "sc-en-13",
+   "lang": "en",
+   "text": "We land on 2027-05-18 and want a quiet first day.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "2027-05-18"
+   ]
+  },
+  {
+   "id": "sc-en-14",
+   "lang": "en",
+   "text": "Refund it to GB29 NWBK 6016 1331 9268 19 please.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "GB29 NWBK 6016 1331 9268 19"
+   ]
+  },
+  {
+   "id": "sc-en-15",
+   "lang": "en",
+   "text": "I paid the boat with card 4242 4242 4242 4242.",
+   "clean": false,
+   "kinds": [
+    "card"
+   ],
+   "gone": [
+    "4242 4242 4242 4242"
+   ]
+  },
+  {
+   "id": "sc-en-16",
+   "lang": "en",
+   "text": "My passport number is 533401872, do I need a visa for Albania?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "533401872"
+   ]
+  },
+  {
+   "id": "sc-en-17",
+   "lang": "en",
+   "text": "Here is our trip: https://viantra.example/t/8fK2vQ91LmZx7Rb0 have a look.",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "8fK2vQ91LmZx7Rb0"
+   ]
+  },
+  {
+   "id": "sc-en-c01",
+   "lang": "en",
+   "text": "The GR20 is 180 km long and climbs about 12,000 m in all.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c02",
+   "lang": "en",
+   "text": "We drive Route 66 one day, but first the A1 from Lisbon to Porto.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c03",
+   "lang": "en",
+   "text": "Best weather is 12 to 14 March, 18 degrees by day.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c04",
+   "lang": "en",
+   "text": "The hut lies at 1,876 m and the last bus leaves at 17:45.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c05",
+   "lang": "en",
+   "text": "Flight FR 1234 takes 2 h 35 and costs 89 euros.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c06",
+   "lang": "en",
+   "text": "Booking opens in January 2028, and booking ahead saves 20 percent.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c07",
+   "lang": "en",
+   "text": "The cathedral was built between 1248 and 1880.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c08",
+   "lang": "en",
+   "text": "Take tram 28, get off after 9 stops, then walk 650 m.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c09",
+   "lang": "en",
+   "text": "A room is 120 to 145 euros a night for 2 adults and 1 child.",
+   "clean": true
+  },
+  {
+   "id": "sc-en-c10",
+   "lang": "en",
+   "text": "No reservation needed for groups under 8, tickets are 14.50.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-01",
+   "lang": "nl",
+   "text": "Mail het dagplan naar joris.vandamme@example.be, dan print hij het.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "joris.vandamme@example.be"
+   ]
+  },
+  {
+   "id": "sc-nl-02",
+   "lang": "nl",
+   "text": "De verhuurder is bereikbaar op +32 470 00 41 86.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+32 470 00 41 86"
+   ]
+  },
+  {
+   "id": "sc-nl-03",
+   "lang": "nl",
+   "text": "Bel 0031 6 24680135 als de trein vertraging heeft.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "0031 6 24680135"
+   ]
+  },
+  {
+   "id": "sc-nl-04",
+   "lang": "nl",
+   "text": "Mijn nummer is 06 24 68 01 35, app me over de wandeling.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "06 24 68 01 35"
+   ]
+  },
+  {
+   "id": "sc-nl-05",
+   "lang": "nl",
+   "text": "Het hotel in Gent: 09-555 01 47.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "09-555 01 47"
+   ]
+  },
+  {
+   "id": "sc-nl-06",
+   "lang": "nl",
+   "text": "Mijn boekingscode is ZP4H8N, kan ik een dag later?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "ZP4H8N"
+   ]
+  },
+  {
+   "id": "sc-nl-07",
+   "lang": "nl",
+   "text": "Reservering 73910265 voor het huisje in de Ardennen.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "73910265"
+   ]
+  },
+  {
+   "id": "sc-nl-08",
+   "lang": "nl",
+   "text": "Boekingsnummer: LX-203948, vlucht naar Lissabon.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "LX-203948"
+   ]
+  },
+  {
+   "id": "sc-nl-09",
+   "lang": "nl",
+   "text": "We vertrekken vanaf Wilgenstraat 83 om zeven uur.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "Wilgenstraat 83"
+   ]
+  },
+  {
+   "id": "sc-nl-10",
+   "lang": "nl",
+   "text": "Ons adres is Beukenlaan 12, 3512 JE Utrecht.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "Beukenlaan 12",
+    "3512 JE"
+   ]
+  },
+  {
+   "id": "sc-nl-11",
+   "lang": "nl",
+   "text": "Hoe ver is het van 9000 Gent naar Brugge met de fiets?",
+   "clean": false,
+   "kinds": [
+    "postcode"
+   ],
+   "gone": [
+    "9000 Gent"
+   ]
+  },
+  {
+   "id": "sc-nl-12",
+   "lang": "nl",
+   "text": "Ik ben geboren op 23-11-1979, krijg ik korting?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "23-11-1979"
+   ]
+  },
+  {
+   "id": "sc-nl-13",
+   "lang": "nl",
+   "text": "We komen aan op 6 juni 2027 en willen meteen naar zee.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "6 juni 2027"
+   ]
+  },
+  {
+   "id": "sc-nl-14",
+   "lang": "nl",
+   "text": "Stort de borg op BE68 5390 0754 7034.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "BE68 5390 0754 7034"
+   ]
+  },
+  {
+   "id": "sc-nl-15",
+   "lang": "nl",
+   "text": "Mijn paspoortnummer is NWK3P7R21, is dat genoeg voor Turkije?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "NWK3P7R21"
+   ]
+  },
+  {
+   "id": "sc-nl-16",
+   "lang": "nl",
+   "text": "Kijk op https://viantra.example/share?token=c41d8a7e95b04f2f voor de route.",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "c41d8a7e95b04f2f"
+   ]
+  },
+  {
+   "id": "sc-nl-17",
+   "lang": "nl",
+   "text": "Reis 5b2e7c10-84af-4d3b-9e61-0fa7d2c8b935 laadt niet meer.",
+   "clean": false,
+   "kinds": [
+    "uuid"
+   ],
+   "gone": [
+    "5b2e7c10-84af-4d3b-9e61-0fa7d2c8b935"
+   ]
+  },
+  {
+   "id": "sc-nl-c01",
+   "lang": "nl",
+   "text": "De GR5 van Hoek van Holland naar Nice is 2.289 km lang.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c02",
+   "lang": "nl",
+   "text": "Boeking vooraf verplicht in juli en augustus.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c03",
+   "lang": "nl",
+   "text": "Neem de E19 en daarna de A12 richting Utrecht, 57 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c04",
+   "lang": "nl",
+   "text": "Van 12 tot 14 maart is het rustig, daarna komen de schoolvakanties.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c05",
+   "lang": "nl",
+   "text": "De top ligt op 1.234 m, reken op 5 uur en 40 minuten.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c06",
+   "lang": "nl",
+   "text": "Trein IC 1519 vertrekt om 08:07 van spoor 14.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c07",
+   "lang": "nl",
+   "text": "Het budget is € 1.250 voor 3 personen en 6 nachten.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c08",
+   "lang": "nl",
+   "text": "De molen uit 1738 is open van 10:00 tot 16:30.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c09",
+   "lang": "nl",
+   "text": "Fietsknooppunten 41, 57 en 63 volgen, samen 32,5 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-nl-c10",
+   "lang": "nl",
+   "text": "In 2027 kost een dagkaart 24 euro, in 2026 was dat 22 euro.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-01",
+   "lang": "de",
+   "text": "Schick den Plan bitte an henrike.sandvoss@example.de.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "henrike.sandvoss@example.de"
+   ]
+  },
+  {
+   "id": "sc-de-02",
+   "lang": "de",
+   "text": "Der Wirt antwortet unter huette_oberalm@example.at, falls es schneit.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "huette_oberalm@example.at"
+   ]
+  },
+  {
+   "id": "sc-de-03",
+   "lang": "de",
+   "text": "Die Hütte hat die Nummer +43 660 000 7214.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+43 660 000 7214"
+   ]
+  },
+  {
+   "id": "sc-de-04",
+   "lang": "de",
+   "text": "Meine Handynummer ist 0171 3920085.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "0171 3920085"
+   ]
+  },
+  {
+   "id": "sc-de-05",
+   "lang": "de",
+   "text": "Ruf in der Pension an: 030/23125 046, ab 9:00 Uhr.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "030/23125 046"
+   ]
+  },
+  {
+   "id": "sc-de-06",
+   "lang": "de",
+   "text": "Buchungscode R3VKQ9, können wir den Zug davor nehmen?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "R3VKQ9"
+   ]
+  },
+  {
+   "id": "sc-de-07",
+   "lang": "de",
+   "text": "Meine Reservierungsnummer lautet 5520917 für das Hotel in Graz.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "5520917"
+   ]
+  },
+  {
+   "id": "sc-de-08",
+   "lang": "de",
+   "text": "Wir wohnen in der Kastanienstraße 21, zweiter Stock.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "Kastanienstraße 21"
+   ]
+  },
+  {
+   "id": "sc-de-09",
+   "lang": "de",
+   "text": "Abfahrt ist am Lindenplatz 4, 80331 München.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "Lindenplatz 4",
+    "80331 München"
+   ]
+  },
+  {
+   "id": "sc-de-10",
+   "lang": "de",
+   "text": "Der Schlüssel liegt in der Hauptstr. 118b beim Nachbarn.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "Hauptstr. 118b"
+   ]
+  },
+  {
+   "id": "sc-de-11",
+   "lang": "de",
+   "text": "Geburtsdatum 04.07.1991, gibt es Rabatt im Museum?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "04.07.1991"
+   ]
+  },
+  {
+   "id": "sc-de-12",
+   "lang": "de",
+   "text": "Am 19. September 2027 kommen wir in Salzburg an.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "19. September 2027"
+   ]
+  },
+  {
+   "id": "sc-de-13",
+   "lang": "de",
+   "text": "Die Kaution geht an DE89 3704 0044 0532 0130 00.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "DE89 3704 0044 0532 0130 00"
+   ]
+  },
+  {
+   "id": "sc-de-14",
+   "lang": "de",
+   "text": "Bezahlt mit 5555 5555 5555 4444, Seilbahn und Bus.",
+   "clean": false,
+   "kinds": [
+    "card"
+   ],
+   "gone": [
+    "5555 5555 5555 4444"
+   ]
+  },
+  {
+   "id": "sc-de-15",
+   "lang": "de",
+   "text": "Personalausweis L7F2K9T4X, reicht der für Kroatien?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "L7F2K9T4X"
+   ]
+  },
+  {
+   "id": "sc-de-16",
+   "lang": "de",
+   "text": "Unser Plan: www.viantra.example/r/Qm48sYt0Vw73HdKe",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "Qm48sYt0Vw73HdKe"
+   ]
+  },
+  {
+   "id": "sc-de-17",
+   "lang": "de",
+   "text": "Fehler bei Reise e19f3a64-0c7b-4825-b6d8-73ae50c1f29d, bitte prüfen.",
+   "clean": false,
+   "kinds": [
+    "uuid"
+   ],
+   "gone": [
+    "e19f3a64-0c7b-4825-b6d8-73ae50c1f29d"
+   ]
+  },
+  {
+   "id": "sc-de-c01",
+   "lang": "de",
+   "text": "Der Weg 611 führt in 3 Stunden auf 2.145 m.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c02",
+   "lang": "de",
+   "text": "Buchung erforderlich, Reservierung empfohlen ab 6 Personen.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c03",
+   "lang": "de",
+   "text": "Auf der A8 sind es 145 km, über die B305 etwa 162 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c04",
+   "lang": "de",
+   "text": "Vom 12. bis 14. März ist in Wien wenig los.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c05",
+   "lang": "de",
+   "text": "Der ICE 1287 fährt um 09:28 von Gleis 23.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c06",
+   "lang": "de",
+   "text": "Eine Nacht kostet 95 bis 130 Euro, das Frühstück 14,50 Euro.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c07",
+   "lang": "de",
+   "text": "Die Burg wurde 1077 gebaut und 1861 erneuert.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c08",
+   "lang": "de",
+   "text": "Die Seilbahn fährt von 8:30 bis 17:00 Uhr alle 20 Minuten.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c09",
+   "lang": "de",
+   "text": "Wir sind 4 Erwachsene und 2 Kinder, 7 Nächte, 3 Städte.",
+   "clean": true
+  },
+  {
+   "id": "sc-de-c10",
+   "lang": "de",
+   "text": "Der Eurovelo 6 ist 4.450 km lang und quert 10 Länder.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-01",
+   "lang": "fr",
+   "text": "Envoie le programme à lucille.marchandeau@example.fr avant samedi.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "lucille.marchandeau@example.fr"
+   ]
+  },
+  {
+   "id": "sc-fr-02",
+   "lang": "fr",
+   "text": "Le gardien du refuge répond au +33 6 39 98 04 27.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+33 6 39 98 04 27"
+   ]
+  },
+  {
+   "id": "sc-fr-03",
+   "lang": "fr",
+   "text": "Mon portable : 06 39 98 71 15, appelle-moi à la gare.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "06 39 98 71 15"
+   ]
+  },
+  {
+   "id": "sc-fr-04",
+   "lang": "fr",
+   "text": "L'hôtel de Nice, c'est le 04.65.71.00.38.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "04.65.71.00.38"
+   ]
+  },
+  {
+   "id": "sc-fr-05",
+   "lang": "fr",
+   "text": "Mon code de réservation est W8JTC2, puis-je changer de train ?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "W8JTC2"
+   ]
+  },
+  {
+   "id": "sc-fr-06",
+   "lang": "fr",
+   "text": "Dossier de réservation n° 6641820 pour le gîte en Corse.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "6641820"
+   ]
+  },
+  {
+   "id": "sc-fr-07",
+   "lang": "fr",
+   "text": "Référence HTL-95027, deux nuits à Annecy.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "HTL-95027"
+   ]
+  },
+  {
+   "id": "sc-fr-08",
+   "lang": "fr",
+   "text": "On loge au 26 rue des Glycines, près du port.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "26 rue des Glycines"
+   ]
+  },
+  {
+   "id": "sc-fr-09",
+   "lang": "fr",
+   "text": "Départ du 8 avenue Mirepoix, 31000 Toulouse.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "8 avenue Mirepoix",
+    "31000 Toulouse"
+   ]
+  },
+  {
+   "id": "sc-fr-10",
+   "lang": "fr",
+   "text": "Rendez-vous au 103 bis boulevard Sauvageon à midi.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "103 bis boulevard Sauvageon"
+   ]
+  },
+  {
+   "id": "sc-fr-11",
+   "lang": "fr",
+   "text": "Je suis née le 17/02/1968, y a-t-il un tarif réduit ?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "17/02/1968"
+   ]
+  },
+  {
+   "id": "sc-fr-12",
+   "lang": "fr",
+   "text": "Nous arrivons le 1er août 2027 à Porto.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "1er août 2027"
+   ]
+  },
+  {
+   "id": "sc-fr-13",
+   "lang": "fr",
+   "text": "La caution : FR14 2004 1010 0505 0001 3M02 606.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "FR14 2004 1010 0505 0001 3M02 606"
+   ]
+  },
+  {
+   "id": "sc-fr-14",
+   "lang": "fr",
+   "text": "J'ai payé avec la carte 4012 8888 8888 1881.",
+   "clean": false,
+   "kinds": [
+    "card"
+   ],
+   "gone": [
+    "4012 8888 8888 1881"
+   ]
+  },
+  {
+   "id": "sc-fr-15",
+   "lang": "fr",
+   "text": "Mon passeport 19FV40637, il me faut un visa pour la Géorgie ?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "19FV40637"
+   ]
+  },
+  {
+   "id": "sc-fr-16",
+   "lang": "fr",
+   "text": "Le lien : https://viantra.example/plan/2Xb9LpWq60ZtNc5J pour toi.",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "2Xb9LpWq60ZtNc5J"
+   ]
+  },
+  {
+   "id": "sc-fr-17",
+   "lang": "fr",
+   "text": "Contact : paulin@example.org ou 07 00 55 31 62.",
+   "clean": false,
+   "kinds": [
+    "email",
+    "phone_local"
+   ],
+   "gone": [
+    "paulin@example.org",
+    "07 00 55 31 62"
+   ]
+  },
+  {
+   "id": "sc-fr-c01",
+   "lang": "fr",
+   "text": "Le GR 10 traverse les Pyrénées sur 916 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c02",
+   "lang": "fr",
+   "text": "Prenez l'A7 puis la D943, comptez 1 h 50 pour 128 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c03",
+   "lang": "fr",
+   "text": "Du 12 au 14 mars, il fait 16 degrés à Séville.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c04",
+   "lang": "fr",
+   "text": "Réservation conseillée, réservation obligatoire en août.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c05",
+   "lang": "fr",
+   "text": "Le TGV 6175 part à 10 h 07 de la voie 19.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c06",
+   "lang": "fr",
+   "text": "Le refuge est à 2 387 m, la montée fait 1 150 m de dénivelé.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c07",
+   "lang": "fr",
+   "text": "La place des Vosges date de 1612, 15 minutes à pied.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c08",
+   "lang": "fr",
+   "text": "Un lit coûte 32 € en dortoir et 78 € en chambre.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c09",
+   "lang": "fr",
+   "text": "Rue de Rivoli, puis 400 m tout droit : le musée ouvre à 9 h.",
+   "clean": true
+  },
+  {
+   "id": "sc-fr-c10",
+   "lang": "fr",
+   "text": "En cas de besoin, le 112 marche dans toute l'Europe.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-01",
+   "lang": "es",
+   "text": "Manda las entradas a rocio.bermudo@example.es, por favor.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "rocio.bermudo@example.es"
+   ]
+  },
+  {
+   "id": "sc-es-02",
+   "lang": "es",
+   "text": "La dueña del piso está en el +34 600 000 739.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+34 600 000 739"
+   ]
+  },
+  {
+   "id": "sc-es-03",
+   "lang": "es",
+   "text": "Mi móvil es 600 123 987, llámame desde el tren.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "600 123 987"
+   ]
+  },
+  {
+   "id": "sc-es-04",
+   "lang": "es",
+   "text": "El hostal de Cádiz: 956 00 47 12, preguntad por la terraza.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "956 00 47 12"
+   ]
+  },
+  {
+   "id": "sc-es-05",
+   "lang": "es",
+   "text": "Mi localizador es T6MBZ4, ¿puedo volar por la tarde?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "T6MBZ4"
+   ]
+  },
+  {
+   "id": "sc-es-06",
+   "lang": "es",
+   "text": "Código de reserva: 9HXD3F para el tren a Sevilla.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "9HXD3F"
+   ]
+  },
+  {
+   "id": "sc-es-07",
+   "lang": "es",
+   "text": "Número de reserva 41730958, hotel en Granada.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "41730958"
+   ]
+  },
+  {
+   "id": "sc-es-08",
+   "lang": "es",
+   "text": "Dormimos en la calle Almendros 57, cerca del río.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "calle Almendros 57"
+   ]
+  },
+  {
+   "id": "sc-es-09",
+   "lang": "es",
+   "text": "Recógeme en la avenida Tejares 9, 41004 Sevilla.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "avenida Tejares 9",
+    "41004 Sevilla"
+   ]
+  },
+  {
+   "id": "sc-es-10",
+   "lang": "es",
+   "text": "Nací el 30/10/1956, ¿hay descuento en la Alhambra?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "30/10/1956"
+   ]
+  },
+  {
+   "id": "sc-es-11",
+   "lang": "es",
+   "text": "Llegamos el 8 de mayo de 2027 y queremos ir a la playa.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "8 de mayo de 2027"
+   ]
+  },
+  {
+   "id": "sc-es-12",
+   "lang": "es",
+   "text": "Ingresa la fianza en ES91 2100 0418 4502 0005 1332.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "ES91 2100 0418 4502 0005 1332"
+   ]
+  },
+  {
+   "id": "sc-es-13",
+   "lang": "es",
+   "text": "El ferri lo pagué con la 5105 1051 0510 5100.",
+   "clean": false,
+   "kinds": [
+    "card"
+   ],
+   "gone": [
+    "5105 1051 0510 5100"
+   ]
+  },
+  {
+   "id": "sc-es-14",
+   "lang": "es",
+   "text": "Mi DNI es 48213907Q, ¿me vale para ir a Andorra?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "48213907Q"
+   ]
+  },
+  {
+   "id": "sc-es-15",
+   "lang": "es",
+   "text": "Mira el plan en https://viantra.example/v?k=7d0ab35fe8c94126",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "7d0ab35fe8c94126"
+   ]
+  },
+  {
+   "id": "sc-es-16",
+   "lang": "es",
+   "text": "No se abre el viaje a83c6f52-1be0-47d9-8c24-f5073e9ad16b.",
+   "clean": false,
+   "kinds": [
+    "uuid"
+   ],
+   "gone": [
+    "a83c6f52-1be0-47d9-8c24-f5073e9ad16b"
+   ]
+  },
+  {
+   "id": "sc-es-c01",
+   "lang": "es",
+   "text": "La N-340 sigue la costa durante 1.248 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c02",
+   "lang": "es",
+   "text": "Del 12 al 14 de marzo hay menos gente en la Alhambra.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c03",
+   "lang": "es",
+   "text": "El PR-9 sube 1.095 m en 11,5 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c04",
+   "lang": "es",
+   "text": "Reserva anticipada recomendada, sobre todo en agosto de 2027.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c05",
+   "lang": "es",
+   "text": "El AVE 2140 sale a las 11:40 y tarda 2 h 32 min.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c06",
+   "lang": "es",
+   "text": "La plaza de España se construyó entre 1914 y 1929.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c07",
+   "lang": "es",
+   "text": "Una noche cuesta de 85 a 110 euros para 2 personas.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c08",
+   "lang": "es",
+   "text": "El Camino Francés tiene 779 km y 33 etapas.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c09",
+   "lang": "es",
+   "text": "La calle Betis, 10 minutos a pie desde la Torre del Oro.",
+   "clean": true
+  },
+  {
+   "id": "sc-es-c10",
+   "lang": "es",
+   "text": "Somos 5, con 2 niños de 6 y 9 años, 4 noches.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-01",
+   "lang": "it",
+   "text": "Manda il programma a fiorenzo.galbusera@example.it entro venerdì.",
+   "clean": false,
+   "kinds": [
+    "email"
+   ],
+   "gone": [
+    "fiorenzo.galbusera@example.it"
+   ]
+  },
+  {
+   "id": "sc-it-02",
+   "lang": "it",
+   "text": "Il rifugio risponde al +39 347 000 6128.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "+39 347 000 6128"
+   ]
+  },
+  {
+   "id": "sc-it-03",
+   "lang": "it",
+   "text": "Per il taxi chiama 0039 06 0000 5531.",
+   "clean": false,
+   "kinds": [
+    "phone_intl"
+   ],
+   "gone": [
+    "0039 06 0000 5531"
+   ]
+  },
+  {
+   "id": "sc-it-04",
+   "lang": "it",
+   "text": "Il mio cellulare è 347 0006 294, scrivimi dal traghetto.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "347 0006 294"
+   ]
+  },
+  {
+   "id": "sc-it-05",
+   "lang": "it",
+   "text": "L'albergo di Lucca: 0583 000 471, chiuso il lunedì.",
+   "clean": false,
+   "kinds": [
+    "phone_local"
+   ],
+   "gone": [
+    "0583 000 471"
+   ]
+  },
+  {
+   "id": "sc-it-06",
+   "lang": "it",
+   "text": "Il codice di prenotazione è N5GWY8, posso partire prima?",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "N5GWY8"
+   ]
+  },
+  {
+   "id": "sc-it-07",
+   "lang": "it",
+   "text": "Prenotazione n. 3095174 per il treno di Bologna.",
+   "clean": false,
+   "kinds": [
+    "booking_code"
+   ],
+   "gone": [
+    "3095174"
+   ]
+  },
+  {
+   "id": "sc-it-08",
+   "lang": "it",
+   "text": "Dormiamo in via dei Gelsomini 34, terzo piano.",
+   "clean": false,
+   "kinds": [
+    "street_address"
+   ],
+   "gone": [
+    "via dei Gelsomini 34"
+   ]
+  },
+  {
+   "id": "sc-it-09",
+   "lang": "it",
+   "text": "Partenza da piazza Corbezzoli 2, 50122 Firenze.",
+   "clean": false,
+   "kinds": [
+    "street_address",
+    "postcode"
+   ],
+   "gone": [
+    "piazza Corbezzoli 2",
+    "50122 Firenze"
+   ]
+  },
+  {
+   "id": "sc-it-10",
+   "lang": "it",
+   "text": "Sono nata il 12 gennaio 1973, c'è una riduzione agli Uffizi?",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "12 gennaio 1973"
+   ]
+  },
+  {
+   "id": "sc-it-11",
+   "lang": "it",
+   "text": "Arriviamo il 25/06/2027 e vorremmo un giorno al mare.",
+   "clean": false,
+   "kinds": [
+    "date"
+   ],
+   "gone": [
+    "25/06/2027"
+   ]
+  },
+  {
+   "id": "sc-it-12",
+   "lang": "it",
+   "text": "La caparra va su IT60 X054 2811 1010 0000 0123 456.",
+   "clean": false,
+   "kinds": [
+    "iban"
+   ],
+   "gone": [
+    "IT60 X054 2811 1010 0000 0123 456"
+   ]
+  },
+  {
+   "id": "sc-it-13",
+   "lang": "it",
+   "text": "Ho pagato con la carta 3782 822463 10005.",
+   "clean": false,
+   "kinds": [
+    "card"
+   ],
+   "gone": [
+    "3782 822463 10005"
+   ]
+  },
+  {
+   "id": "sc-it-14",
+   "lang": "it",
+   "text": "La mia carta d'identità CA41926KD vale per la Croazia?",
+   "clean": false,
+   "kinds": [
+    "id_number"
+   ],
+   "gone": [
+    "CA41926KD"
+   ]
+  },
+  {
+   "id": "sc-it-15",
+   "lang": "it",
+   "text": "Ecco il viaggio: viantra.example/s/Hk71vTz4Bn96LsQe",
+   "clean": false,
+   "kinds": [
+    "url_token"
+   ],
+   "gone": [
+    "Hk71vTz4Bn96LsQe"
+   ]
+  },
+  {
+   "id": "sc-it-16",
+   "lang": "it",
+   "text": "Il viaggio 0c95e2b7-6d18-4a3f-a7b0-e824c1fd5396 non si apre.",
+   "clean": false,
+   "kinds": [
+    "uuid"
+   ],
+   "gone": [
+    "0c95e2b7-6d18-4a3f-a7b0-e824c1fd5396"
+   ]
+  },
+  {
+   "id": "sc-it-c01",
+   "lang": "it",
+   "text": "L'Alta Via 1 è lunga 120 km, con 6.665 m di dislivello.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c02",
+   "lang": "it",
+   "text": "Via Francigena, 1.000 km da nord a Roma.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c03",
+   "lang": "it",
+   "text": "Dal 12 al 14 marzo l'albergo costa 90 euro a notte.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c04",
+   "lang": "it",
+   "text": "Prenotazione obbligatoria per il Cenacolo, prenotazione online dal 2027.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c05",
+   "lang": "it",
+   "text": "Prendi l'A22 fino a Bolzano, poi la SS48 per 63 km.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c06",
+   "lang": "it",
+   "text": "Il Frecciarossa 9421 parte alle 12:20 dal binario 7.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c07",
+   "lang": "it",
+   "text": "La torre fu costruita tra il 1109 e il 1119, 498 scalini.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c08",
+   "lang": "it",
+   "text": "Il rifugio a 2.405 m apre a giugno, 65 posti letto.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c09",
+   "lang": "it",
+   "text": "Un biglietto costa 1,70 € e vale 75 minuti.",
+   "clean": true
+  },
+  {
+   "id": "sc-it-c10",
+   "lang": "it",
+   "text": "Piazza Navona, 5 minuti a piedi, poi autobus 64.",
+   "clean": true
+  }
+ ]
+}

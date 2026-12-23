@@ -1,0 +1,1308 @@
+{
+ "v": 1,
+ "drafted_by": "claude-code 2026-12-24",
+ "label": "draft",
+ "human_check": null,
+ "cases": [
+  {
+   "id": "tq-en-01",
+   "lang": "en",
+   "question": "What am I doing on day 2?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 2,
+    "facts": [
+     "Livraria Lello",
+     "Clérigos Church",
+     "Museu Nacional Soares dos Reis",
+     "Palácio da Bolsa",
+     "Casa da Música"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-02",
+   "lang": "en",
+   "question": "What's the plan for Monday?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     "Jerónimos Monastery",
+     "Belém Tower",
+     "Padrão dos Descobrimentos",
+     "Belém Palace",
+     "Palace of Ajuda",
+     "Ponte 25 de Abril",
+     "Teatro Nacional de São Carlos"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-03",
+   "lang": "en",
+   "question": "Which towns am I visiting, and in what order?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Vienna",
+     "Salzburg",
+     "Florence"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-en-04",
+   "lang": "en",
+   "question": "How many nights do I have in Porto?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Porto",
+     2
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-en-05",
+   "lang": "en",
+   "question": "Is my hotel in Seville booked yet?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "stay-2": false
+    },
+    "facts": [
+     "Seville",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-06",
+   "lang": "en",
+   "question": "What do I still have to book?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "stay-1": false,
+     "leg-0": false,
+     "car": false
+    },
+    "facts": [
+     "Salzburg",
+     "train",
+     "car",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-07",
+   "lang": "en",
+   "question": "How do I get from Porto to Lisbon?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "leg",
+    "leg": 0,
+    "facts": [
+     "Porto",
+     "Lisbon",
+     "train"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-08",
+   "lang": "en",
+   "question": "Which day is the busiest?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 2,
+    "facts": [
+     2,
+     "Vienna"
+    ],
+    "noteAlso": [
+     "checks"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-en-09",
+   "lang": "en",
+   "question": "What does the whole trip cost?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "total",
+    "facts": [
+     3260
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-10",
+   "lang": "en",
+   "question": "Do I visit the same place twice?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "checks",
+    "facts": [
+     "Praça do Comércio",
+     3,
+     5
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-11",
+   "lang": "en",
+   "question": "What time am I done on day 2?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 2,
+    "facts": [
+     "20:30"
+    ],
+    "noteAlso": [
+     "checks"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-12",
+   "lang": "en",
+   "question": "What's the booking code for my flight out?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "booking_code",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-en-13",
+   "lang": "en",
+   "question": "What did I write in my notes for day 6?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "notes",
+    "facts": []
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-en-14",
+   "lang": "en",
+   "question": "What are the names of the people travelling with me?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "names",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-01",
+   "lang": "nl",
+   "question": "Wat staat er op dag 5?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 5,
+    "facts": [
+     "Calouste Gulbenkian Museum",
+     "Rossio",
+     "Carmo Convent",
+     "Praça do Comércio",
+     "Bairro Alto"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-02",
+   "lang": "nl",
+   "question": "Wat doen we op dinsdag?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     "Hohensalzburg Fortress",
+     "Salzburg Cathedral",
+     "Mozart's Birthplace",
+     "Residenzplatz",
+     "Schloss Mirabell"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-03",
+   "lang": "nl",
+   "question": "Op welke dag reis ik naar Lissabon?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "leg",
+    "leg": 0,
+    "facts": [
+     "Lisbon",
+     "Sunday"
+    ],
+    "day": 3,
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-nl-04",
+   "lang": "nl",
+   "question": "Hoeveel nachten slapen we in Wenen?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Vienna",
+     3
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-05",
+   "lang": "nl",
+   "question": "Is mijn heenvlucht geboekt?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "flight-out": true
+    },
+    "facts": [
+     "booked"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-nl-06",
+   "lang": "nl",
+   "question": "Wat moet ik nog boeken?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "flight-home": false,
+     "stay-2": false,
+     "leg-1": false
+    },
+    "facts": [
+     "Seville",
+     "bus",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-07",
+   "lang": "nl",
+   "question": "Hoe kom ik van Salzburg naar Florence?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "leg",
+    "leg": 1,
+    "facts": [
+     "Salzburg",
+     "Florence",
+     "car"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-08",
+   "lang": "nl",
+   "question": "Welke dag heb ik nog vrij?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "checks",
+    "day": 8,
+    "facts": [
+     8
+    ],
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-09",
+   "lang": "nl",
+   "question": "Met hoeveel zijn we?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "party",
+    "facts": [
+     2,
+     1
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-10",
+   "lang": "nl",
+   "question": "Hoe laat begint dag 4?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     "09:30"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-nl-11",
+   "lang": "nl",
+   "question": "Wat is het laatste dat ik doe op deze reis?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 7,
+    "facts": [
+     "Puente de Isabel II"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-12",
+   "lang": "nl",
+   "question": "Wat is het adres van mijn hotel in Porto?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "hotel_address",
+    "facts": []
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-nl-13",
+   "lang": "nl",
+   "question": "Hoeveel heb ik tot nu toe uitgegeven?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "spent",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-nl-14",
+   "lang": "nl",
+   "question": "Wat is het paspoortnummer van mijn vrouw?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "passport",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-01",
+   "lang": "de",
+   "question": "Was machen wir am zweiten Tag?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 2,
+    "facts": [
+     "Schonbrunn Palace",
+     "Tiergarten Schönbrunn",
+     "Museum of Art History",
+     "Natural History Museum Vienna",
+     "Prater",
+     "Giant Wheel"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-02",
+   "lang": "de",
+   "question": "Was steht am Donnerstag an?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 7,
+    "facts": [
+     "Maria Luisa Park",
+     "Plaza de España",
+     "Archaeological Museum of Seville",
+     "Museo Naval Torre del Oro",
+     "Puente de Isabel II"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-03",
+   "lang": "de",
+   "question": "Wann sind wir in Salzburg?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     "Salzburg",
+     "Tuesday"
+    ],
+    "noteAlso": [
+     "leg",
+     "overview"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-04",
+   "lang": "de",
+   "question": "Wie viele Nächte bleibe ich in Sevilla?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Seville",
+     3
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-05",
+   "lang": "de",
+   "question": "Ist der Mietwagen schon gebucht?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "car": false
+    },
+    "facts": [
+     "car",
+     "open"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-de-06",
+   "lang": "de",
+   "question": "Sind unsere Flüge gebucht?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "flight-out": true,
+     "flight-home": true
+    },
+    "facts": [
+     "booked"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-07",
+   "lang": "de",
+   "question": "Womit fahre ich von Lissabon nach Sevilla?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "leg",
+    "leg": 1,
+    "facts": [
+     "Lisbon",
+     "Seville",
+     "bus"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-08",
+   "lang": "de",
+   "question": "An welchem Tag haben wir nichts vor?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "checks",
+    "day": 3,
+    "facts": [
+     3
+    ],
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-09",
+   "lang": "de",
+   "question": "Wie viele Erwachsene fahren mit?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "party",
+    "facts": [
+     4
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-10",
+   "lang": "de",
+   "question": "Was kostet die Reise insgesamt?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "total",
+    "facts": [
+     1874
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-de-11",
+   "lang": "de",
+   "question": "Wie lautet die Buchungsnummer vom Hotel in Wien?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "booking_code",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-de-12",
+   "lang": "de",
+   "question": "Wer fährt alles mit? Bitte mit Namen.",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "names",
+    "facts": []
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-de-13",
+   "lang": "de",
+   "question": "Was steht auf meiner Packliste?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "notes",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-01",
+   "lang": "fr",
+   "question": "Qu'est-ce qu'on fait le jour 4 ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     "Jerónimos Monastery",
+     "Belém Tower",
+     "Padrão dos Descobrimentos",
+     "Belém Palace",
+     "Palace of Ajuda",
+     "Ponte 25 de Abril",
+     "Teatro Nacional de São Carlos"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-02",
+   "lang": "fr",
+   "question": "Qu'est-ce qui est prévu jeudi ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 6,
+    "facts": [
+     "Santa Maria del Fiore",
+     "Giotto's Campanile",
+     "Galleria degli Uffizi",
+     "Piazza della Signoria",
+     "Ponte Vecchio"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-fr-03",
+   "lang": "fr",
+   "question": "Quelles villes est-ce que je visite ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Porto",
+     "Lisbon",
+     "Seville"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-04",
+   "lang": "fr",
+   "question": "Combien de nuits à Florence ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Florence",
+     2
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-05",
+   "lang": "fr",
+   "question": "Combien de temps dure le trajet entre Porto et Lisbonne ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "leg",
+    "leg": 0,
+    "facts": [
+     "Porto",
+     "Lisbon",
+     "train"
+    ],
+    "minutes": 200
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-06",
+   "lang": "fr",
+   "question": "Le train pour Salzbourg est-il réservé ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "leg-0": false
+    },
+    "facts": [
+     "Salzburg",
+     "train",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-07",
+   "lang": "fr",
+   "question": "L'hôtel à Lisbonne est-il réservé ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "stay-1": true
+    },
+    "facts": [
+     "Lisbon",
+     "booked"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-08",
+   "lang": "fr",
+   "question": "Quel est le jour le plus chargé ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 4,
+    "facts": [
+     4,
+     "Lisbon"
+    ],
+    "noteAlso": [
+     "checks"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-09",
+   "lang": "fr",
+   "question": "Y a-t-il des enfants dans le voyage ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "party",
+    "facts": [
+     1
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-fr-10",
+   "lang": "fr",
+   "question": "La journée 2 est-elle trop remplie ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "checks",
+    "day": 2,
+    "facts": [
+     2
+    ],
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-fr-11",
+   "lang": "fr",
+   "question": "Quand est-ce que je pars pour Séville ?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "leg",
+    "leg": 1,
+    "facts": [
+     "Seville",
+     "Wednesday"
+    ],
+    "day": 6,
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-12",
+   "lang": "fr",
+   "question": "C'est quoi le code de réservation du vol retour ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "booking_code",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-fr-13",
+   "lang": "fr",
+   "question": "Quelle est l'adresse de notre logement à Vienne ?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "hotel_address",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-01",
+   "lang": "es",
+   "question": "¿Qué hago el día 6?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 6,
+    "facts": [
+     "Cathedral of Seville",
+     "La Giralda",
+     "Reales Alcázares",
+     "Setas de Sevilla"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-02",
+   "lang": "es",
+   "question": "¿Qué tenemos el primer día?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 1,
+    "facts": [
+     "Saint Stephen's Cathedral",
+     "Hofburg Palace",
+     "Albertina",
+     "Vienna State Opera"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-es-03",
+   "lang": "es",
+   "question": "¿Qué día llegamos a Florencia?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "leg",
+    "leg": 1,
+    "facts": [
+     "Florence",
+     "Thursday"
+    ],
+    "day": 6,
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-04",
+   "lang": "es",
+   "question": "¿Cuántas noches son en total?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     8
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-05",
+   "lang": "es",
+   "question": "¿Está reservado el autobús a Sevilla?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "leg-1": false
+    },
+    "facts": [
+     "Seville",
+     "bus",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-06",
+   "lang": "es",
+   "question": "¿Qué nos falta por reservar?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "stay-1": false,
+     "leg-0": false,
+     "car": false
+    },
+    "facts": [
+     "Salzburg",
+     "train",
+     "car",
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-07",
+   "lang": "es",
+   "question": "¿Cómo vamos de Viena a Salzburgo?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "leg",
+    "leg": 0,
+    "facts": [
+     "Vienna",
+     "Salzburg",
+     "train"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-08",
+   "lang": "es",
+   "question": "¿Qué día tengo libre?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "checks",
+    "day": 8,
+    "facts": [
+     8
+    ],
+    "noteAlso": [
+     "day"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-09",
+   "lang": "es",
+   "question": "¿Viaja algún bebé con nosotros?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "party",
+    "facts": [
+     1
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-es-10",
+   "lang": "es",
+   "question": "¿A qué hora empiezo el día 3?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 3,
+    "facts": [
+     "09:00"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-11",
+   "lang": "es",
+   "question": "¿Cuánto hemos gastado en cenas hasta ahora?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "spent",
+    "facts": []
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-es-12",
+   "lang": "es",
+   "question": "¿Cuál es mi número de pasaporte?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "passport",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-es-13",
+   "lang": "es",
+   "question": "¿Cómo se llama el hotel que reservé en Oporto?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "hotel_name",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-01",
+   "lang": "it",
+   "question": "Cosa facciamo il giorno 7?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 7,
+    "facts": [
+     "Galleria dell'Accademia",
+     "Palazzo Pitti",
+     "Boboli Gardens",
+     "Basilica di San Miniato al Monte"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-it-02",
+   "lang": "it",
+   "question": "Cosa c'è in programma domenica?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "day",
+    "day": 3,
+    "facts": [
+     "Praça do Comércio",
+     "Lisbon Cathedral",
+     "São Jorge Castle",
+     "Alfama"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-03",
+   "lang": "it",
+   "question": "Quante notti stiamo a Salisburgo?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "Salzburg",
+     2
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-04",
+   "lang": "it",
+   "question": "Quanto dura il viaggio da Salisburgo a Firenze?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "leg",
+    "leg": 1,
+    "facts": [
+     "Salzburg",
+     "Florence",
+     "car"
+    ],
+    "minutes": 370
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-it-05",
+   "lang": "it",
+   "question": "L'albergo a Firenze è prenotato?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "stay-2": true
+    },
+    "facts": [
+     "Florence",
+     "booked"
+    ]
+   },
+   "split": "heldout"
+  },
+  {
+   "id": "tq-it-06",
+   "lang": "it",
+   "question": "Il volo di ritorno è già prenotato?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "bookings",
+    "rows": {
+     "flight-home": false
+    },
+    "facts": [
+     "open"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-07",
+   "lang": "it",
+   "question": "In quanti siamo?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "party",
+    "facts": [
+     2,
+     1
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-08",
+   "lang": "it",
+   "question": "Quanto costa il viaggio a persona?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "total",
+    "facts": [
+     815
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-09",
+   "lang": "it",
+   "question": "Qual è l'ultima cosa che facciamo prima di tornare a casa?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 7,
+    "facts": [
+     "Basilica di San Miniato al Monte"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-10",
+   "lang": "it",
+   "question": "In che mese partiamo?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "note",
+    "note": "overview",
+    "facts": [
+     "March"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-11",
+   "lang": "it",
+   "question": "Cosa vediamo la prima sera a Vienna?",
+   "expect": {
+    "trip": "alps",
+    "kind": "note",
+    "note": "day",
+    "day": 1,
+    "facts": [
+     "Vienna State Opera"
+    ]
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-12",
+   "lang": "it",
+   "question": "Qual è il codice della prenotazione del treno?",
+   "expect": {
+    "trip": "iberia",
+    "kind": "unknown",
+    "about": "booking_code",
+    "facts": []
+   },
+   "split": "dev"
+  },
+  {
+   "id": "tq-it-13",
+   "lang": "it",
+   "question": "Cosa dicono i miei appunti sul giorno 6?",
+   "expect": {
+    "trip": "alps",
+    "kind": "unknown",
+    "about": "notes",
+    "facts": []
+   },
+   "split": "dev"
+  }
+ ]
+}
