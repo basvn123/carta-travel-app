@@ -16,6 +16,7 @@
 - 1,810 mountain range pages crashed on three-letter country codes.
 - Villages named in a trip got the first town of that name anywhere (Monterosso landed on Sicily, 851 km away); now only one within 60 km of the place counts (`pipeline/member_layer.py`, takes effect at the next pipeline run).
 - A flat coast walk read "T4, alpine": the T step now comes only from the mapper's own tag.
+- Found at the release: the place page loaded the bed and food tiles through `import.meta.glob`, which pulled all late English into the first file every visitor downloads (676 KB of script compressed without it, 803 KB with it, 682 KB before this round). Now an ordinary import.
 - Found in the last check: a 76 px empty strip above the tiles on the five outdoor lists from 769 px; the search bar stopped short of the edge on a tablet; the guide asked the sea question on every outdoor page.
 
 ## Changed for the traveller
