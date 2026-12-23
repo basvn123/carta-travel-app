@@ -45,6 +45,12 @@ In a browser, against the development server (all pass on their last run):
 - **"Page crashed" in two of the old scripts:** not reproduced. 21 loads of the same pages in a row, and every script since, ran without one. The old scripts left a page open after each failed pass while other tests filled the laptop's memory, which is the likely cause; each pass now closes its own.
 - **Seen once, not explained:** in one run of `verify_tab_switching` the travel style card did not appear on Explore for 30 seconds. The same script passed on its next run and 8 repeats of the route showed the card every time.
 
+## Live
+- Live on 2026-12-23 around 12:50 from `c46738862c`: build, css, data, preview, main. The prune step was not run: the owner has not approved it.
+- Checked on www.carta-europetravel.com on a phone and a desktop: the list with prices, a place page and back, the filter, the travel style, the five outdoor lists, the map, the other tabs. No page errors.
+- During the changeover, for under a minute, the old page was served while some program files answered 404, so a visitor in that moment could see an empty list. It cleared by itself.
+- GitHub `ci` fails on the same tests as the previous merge; `rating-tests` and `admin-harnesses` were red before this round too.
+
 ## Not checked
 - Not seen on a real iPhone.
 - The guide's written answers ran against a stand-in, not the live model.
