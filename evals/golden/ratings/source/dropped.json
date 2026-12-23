@@ -1,0 +1,50 @@
+[
+  {
+    "winner": "gem:orvieto",
+    "loser": "PSR",
+    "winner_name": "Orvieto",
+    "loser_name": "Pescara",
+    "status": "unfound",
+    "reason": "Not verified. Neither Orvieto nor Pescara is on the UNESCO Italy list."
+  },
+  {
+    "winner": "gem:rouen",
+    "loser": "gem:mulhouse",
+    "winner_name": "Rouen",
+    "loser_name": "Mulhouse",
+    "status": "unfound",
+    "reason": "Not verified. Neither city is on the UNESCO France list."
+  },
+  {
+    "winner": "gem:delft",
+    "loser": "gem:arnhem",
+    "winner_name": "Delft",
+    "loser_name": "Arnhem",
+    "status": "unfound",
+    "reason": "Not verified. Neither city is on the UNESCO Netherlands list."
+  },
+  {
+    "winner": "gem:utrecht",
+    "loser": "EIN",
+    "winner_name": "Utrecht",
+    "loser_name": "Eindhoven",
+    "status": "unfound",
+    "reason": "Not verified. Neither city is on the UNESCO Netherlands list."
+  },
+  {
+    "winner": "gem:taormina",
+    "loser": "gem:bradford",
+    "winner_name": "Taormina",
+    "loser_name": "Bradford",
+    "status": "unfound",
+    "reason": "Not verified. Taormina is not on the UNESCO Italy list (Mount Etna id 1427 is); Bradford not listed."
+  },
+  {
+    "winner": "gem:rovinj",
+    "loser": "gem:cannes",
+    "winner_name": "Rovinj",
+    "loser_name": "Cannes",
+    "status": "unfound",
+    "reason": "Not verified. Rovinj reached 3 million overnight stays in a year (Rovinj tourism office); no Cannes figure found."
+  }
+]

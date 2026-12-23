@@ -1,0 +1,7 @@
+{
+  "label": "expect.grade",
+  "fields": {
+    "expect.grade": { "kind": "category", "values": ["0", "1", "2", "3"] }
+  },
+  "blind_hide": ["place_id"]
+}

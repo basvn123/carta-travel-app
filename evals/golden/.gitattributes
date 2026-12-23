@@ -1,0 +1,4 @@
+# The hashes (heldout.json pin, guideline sha) are taken over LF text, and sheets keep their BOM and CRLF as written.
+*.json text eol=lf
+*.md text eol=lf
+*.csv -text
