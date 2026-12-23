@@ -48,7 +48,6 @@ test('the filter pane and its doors left the top of Explore', () => {
   for (const re of [/<ExploreFilterRail/, /<PlacesFilterSheet/, /<ExploreQuickFilters/, /<PriceViewSwitch/, /strongToggle/, /<TripDock/]) {
     assert.doesNotMatch(tab, re);
   }
-  assert.doesNotMatch(read('src/browse/explore/OverviewHero.jsx'), /allFilters|<TripDock|strongChip/);
   assert.match(tab, /useFrozenOrder\(isActive && \(settingsOpen \|\| styleOpen\), /);
 });
 
@@ -72,18 +71,6 @@ test('the folded row slides in with a transform; the list never moves', () => {
   const band = read('src/browse/band/ExploreBand.jsx');
   assert.match(band, /<FrontMinis className="is-folded" current=\{kind\} onPick=\{pickKind\} hidden=\{!past && !map\} \/>/);
   assert.match(band, /setProperty\('--filter-h', `\$\{bar\.offsetHeight\}px`\)/);
-});
-
-// G12 judgement-9: the desktop tab row was overflow hidden (the phone rule),
-// so its end fade hid a tab nobody could slide to; and the phone map's chip
-// rows clipped their chips' shadows into a pale box on the map.
-test('the tab row scrolls when over; the phone map rows keep their shadows whole', () => {
-  const css = read('src/styles/80-band.css');
-  assert.match(css, /\.xcats-line \.ui-tabs\.xcats-row \{[^}]*overflow-x: auto;[^}]*scrollbar-width: none;/);
-  assert.match(css, /max-width: 799px\) \{\s*\.xcats-line \{ gap: var\(--space-3\); \}/);
-  const map = read('src/styles/86-map-view.css');
-  assert.match(map, /\.band\.is-map \.band-quick > \.xquick\.is-swipe \{\s*padding-block: var\(--space-2\) var\(--space-6\);\s*margin-block: calc\(var\(--space-2\) \* -1\) calc\(var\(--space-6\) \* -1\);\s*background: transparent;/);
-  assert.match(map, /\.band\.is-map \.band-quick > \.xquick\.is-swipe \{ pointer-events: none; \}/);
 });
 
 // Owner 2026-11-21: an icon beside a word sits on the word's capitals, and

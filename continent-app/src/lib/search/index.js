@@ -1,6 +1,6 @@
 // Explore search (G12): the gazetteer, matching, ranking and what a pick
 // means for the list. Pure parts are tested in tests/search.test.mjs; the
-// panel is src/browse/search/SearchPanel.jsx.
+// screen is src/browse/search/FindScreen.jsx.
 export { FEATURES, FEATURE_KEYS, extractTokens, removeFeature, hasFeatures } from './features.js';
 export { loadGazetteerIndex, loadAreas, loadTownsFor, prefetchFor, shardsFor, prepareAreas, prepareTowns } from './gazetteer.js';
 export { cartaPlaces, cityPart, kmBetween, inBox } from './places.js';

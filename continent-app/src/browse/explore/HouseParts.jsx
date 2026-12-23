@@ -151,7 +151,7 @@ const SHORT_BASIS = {
  *      says it in full ("a day, each", "pro Tag, p. P."); missing: the
  *      spoken name of a way with no figure yet when the figure leaves it out
  */
-// eslint-disable-next-line react-refresh/only-export-components -- shared with the rail card (ExploreRails.jsx)
+// eslint-disable-next-line react-refresh/only-export-components -- a hook beside the parts that draw it
 export function usePlaceFigure(cost) {
   const { t } = useI18n();
   const model = useSettings()?.model || null;

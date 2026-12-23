@@ -1017,7 +1017,7 @@
 
 /* --- Explore map view (PLAN.md C7) --------------------------------------- */
 /* T193: the map's skeleton fills the frame the canvas will fill. */
-/* T190: the keyboard layer over the WebGL pins (ExploreMap.jsx). One
+/* T190: the keyboard layer over the WebGL pins. One
    transparent button per pin in view, centred on it and sized to it, so the
    house ring lands on the dot. Pointer events pass through to the canvas:
    the mouse and a finger keep talking to the map exactly as before. */

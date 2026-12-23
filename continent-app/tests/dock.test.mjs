@@ -63,7 +63,7 @@ test('the three new house glyphs exist', () => {
 test('the Trip dock is gone: Settings holds the trip (G12 Explore top)', async () => {
   const { existsSync } = await import('node:fs');
   assert.equal(existsSync(new URL('../src/components/dock/TripDock.jsx', import.meta.url)), false);
-  for (const f of ['browse/explore/OverviewHero.jsx', 'browse/explore/ExploreToolbar.jsx', 'browse/ExploreTab.jsx', 'browse/DestinationsTab.jsx', 'App.jsx']) {
+  for (const f of ['browse/ExploreTab.jsx', 'browse/DestinationsTab.jsx', 'App.jsx']) {
     assert.doesNotMatch(src(f), /TripDock/, f);
   }
   assert.doesNotMatch(src('App.jsx'), /<SettingsLine /, 'the header settings line left Explore and Destinations');
@@ -109,11 +109,6 @@ test('the corners are two fixed slots that nothing measures or moves', () => {
   assert.doesNotMatch(dock, /discClear|useDiscClear|MutationObserver/);
   assert.match(dock, /className=\{`dock dock--corner corner-slot corner-slot--left \$\{className\}`\.trim\(\)\}/);
   assert.throws(() => src('components/dock/discClear.js'), /ENOENT/, 'discClear.js is deleted');
-  const map = src('components/dock/MapCorner.jsx');
-  assert.match(map, /className="corner-slot corner-slot--right corner-map"/);
-  // K1 (reel tabs v2): the corner carries the word Map, which is its name.
-  assert.match(map, /<span className="corner-map-word">\{t\('nav\.map'\)\}<\/span>/);
-  assert.match(map, /onFocus=\{onPrefetch\}/);
   // A desktop chooses the view in the tab row, so the Map corner is a phone's.
   assert.match(css, /@media \(min-width: 769px\) \{\s+\.corner-map \{ display: none; \}/);
 });

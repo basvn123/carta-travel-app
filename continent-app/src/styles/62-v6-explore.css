@@ -432,7 +432,7 @@
 }
 
 /* --- The list: the walker's table (house style 2026-11) ----------------- */
-/* One row a place (PlaceRow.jsx), one grid per LIST width through container
+/* One row a place (.xrow-hs), one grid per LIST width through container
    queries, so the map's docked column and the phone drawer read like a phone
    list and a desktop list reads as a table. The formation spreads into the
    row's grid (display: contents): the day figure faces the name, the parts
@@ -1011,8 +1011,6 @@
 }
 .explore-shell .xmap-failed p { margin: 0; max-width: 28ch; }
 
-/* The keyboard layer and the pins: 86-map-view.css (G12 map view). */
-
 /* --- The tip and the card a pin opens ---------------------------------- */
 /* Above the price labels, which come later in the frame: a label under the
    card must not catch the tap meant for the card. */
@@ -1091,9 +1089,6 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-
-/* The phone's Map is the fixed bottom-right corner (G12 round 2,
-   components/dock/MapCorner.jsx, 89-dock.css). */
 
 @media (prefers-reduced-motion: reduce) {
   .explore-shell .xmap-canvas { transition: none; }
@@ -1356,9 +1351,6 @@
    T504 (roadmap 1.5): one overview per place in the list and on the map.
    Roles and scales only.
    ========================================================================== */
-
-/* The picked pin is drawn by the map since the G12 map view: the umber
-   pill with the name (explore/mapPins.js, layer xpin-picked). */
 
 /* The picked place on a desktop map: the same overview the list row draws,
    on the surface at the foot of the frame, with its own close. A floating
