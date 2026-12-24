@@ -28,6 +28,11 @@ a destination within 4 km, or within 12 km when the names also agree (so
 country attaches to the nearest destination, which is the honest reading -
 Carta sells the trip to the place you sleep, not to the ruin.
 
+A city with several airports is matched once, on its primary row (city_slot.py,
+E11): all four London rows share the city's coordinates, so every site used to
+land on whichever row came first, Stansted, and London itself scored without its
+World Heritage. A gateway row never carries a designation.
+
 Usage:
     python apply_designations.py            # patches master + served copy
     python apply_designations.py --dry-run  # report only, write nothing
@@ -39,6 +44,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import city_slot
 import place_registries
 from harvest_place_signals import (MATCH_KM, MATCH_KM_NAMED, ask, haversine,
                                    member_query, norm, parse_point)
@@ -62,10 +68,11 @@ DESIGNATION_MODEL = {
 
 
 def dest_rows(dests):
+    """[(id, lat, lon, name)] to match against: one row per city, its primary."""
     out = []
-    for did, d in dests.items():
-        lat = d.get("city_lat") if d.get("city_lat") is not None else d.get("lat")
-        lon = d.get("city_lon") if d.get("city_lon") is not None else d.get("lon")
+    for did in city_slot.slots(dests):
+        d = dests[did]
+        lat, lon = city_slot.centre(d)
         if lat is None or lon is None:
             continue
         out.append((did, float(lat), float(lon), norm(d.get("city"))))

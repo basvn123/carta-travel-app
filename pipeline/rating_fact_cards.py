@@ -193,9 +193,9 @@ def depth_percentiles(pool):
     knots = rating_config.reference("rating").get("depth_knots")
     if knots is None:
         by_class = {}
+        raw = rating_layer.raw_depths(pool)
         for did, d in pool.items():
-            by_class.setdefault(appeal_scale.class_of(d), []).append(
-                rating_layer.depth_raw(did, d))
+            by_class.setdefault(appeal_scale.class_of(d), []).append(raw[did])
         knots = rating_layer.depth_knots(by_class, rating_config.cfg("depth.knots"))
     return rating_layer.depth_map(pool, knots)
 

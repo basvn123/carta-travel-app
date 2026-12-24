@@ -1812,7 +1812,8 @@ def build_one(dest, ctx, refusal_log):
         verdict = {k: r[k] for k in
                    ("score", "tier", "label", "hidden_gem", "confidence",
                     "inputs_present", "components") if r.get(k) is not None}
-        for k in ("country_rank", "country_n", "country_badge",
+        for k in ("country_rank", "country_n", "country_top_pct",
+                  "country_tied", "country_badge",
                   "country_percentile", "class_percentile"):
             if dest.get(k) is not None:
                 verdict[k] = dest[k]

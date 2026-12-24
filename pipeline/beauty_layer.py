@@ -34,7 +34,8 @@ import json
 import math
 import os
 
-from rating_config import cfg, section
+import city_slot
+from rating_config import cfg, section, switch
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNESCO_CACHE = os.path.join(HERE, "cache", "unesco_whc.json")
@@ -111,41 +112,8 @@ ICONIC_CURATED = {
 # ranking several times with conflicting gem ratings (e.g. Treviso out-scoring
 # Venice-Marco Polo). `dedupe_multi_airport_cities` copies the PRIMARY airport's
 # beauty onto its siblings. Primary = the city's main international airport
-# (curated below); the fallback heuristic is only a safety net for future cities.
+# (city_slot.py, the one grouping every layer uses: E11).
 # ---------------------------------------------------------------------------
-CITY_PRIMARY_IATA = {
-    "london": "LHR", "paris": "CDG", "rome": "FCO", "milan": "MXP",
-    "venice": "VCE", "stockholm": "ARN", "oslo": "OSL", "warsaw": "WAW",
-}
-
-import re as _re
-
-
-def _base_city(city):
-    """Strip an airport qualifier: 'Paris (CDG)' -> 'paris'."""
-    return _re.sub(r"\s*\(.*?\)\s*", "", city or "").strip().lower()
-
-
-def _pick_primary(recs):
-    """Choose the record that best represents the city among same-city airports."""
-    base = _base_city(recs[0].get("city"))
-    want = CITY_PRIMARY_IATA.get(base)
-    if want:
-        for r in recs:
-            if r.get("iata") == want or r.get("id") == want:
-                return r
-    # Fallback (no curated primary): a non-anchored airport, richest data first.
-    return sorted(
-        recs,
-        key=lambda r: (
-            r.get("anchor_estimated") is True,        # real airports before anchored ones
-            -len(r.get("routes") or {}),              # more routes = busier/main
-            -len(r.get("categories") or []),          # richer description
-            r.get("iata") or r.get("id") or "",       # deterministic tie-break
-        ),
-    )[0]
-
-
 def dedupe_multi_airport_cities(dests):
     """Unify the beauty block across every airport record of the same city.
 
@@ -154,25 +122,18 @@ def dedupe_multi_airport_cities(dests):
     city ranks once, consistently. Returns the list of (city, primary_iata,
     [sibling_iatas]) it unified. Call AFTER compute_beauty, BEFORE assign_gems.
     """
-    import collections
     import copy
 
-    groups = collections.defaultdict(list)
-    for d in dests.values():
-        if d.get("tier") != "airport":
-            continue
-        groups[(d.get("iso2"), _base_city(d.get("city")))].append(d)
-
     unified = []
-    for (_iso, base), recs in groups.items():
-        if len(recs) < 2:
+    for head, ids in city_slot.slots(dests).items():
+        if len(ids) < 2:
             continue
-        primary = _pick_primary(recs)
-        for r in recs:
-            if r is not primary:
-                r["beauty"] = copy.deepcopy(primary["beauty"])
-        sibs = [r.get("iata") or r.get("id") for r in recs if r is not primary]
-        unified.append((base, primary.get("iata") or primary.get("id"), sibs))
+        primary = dests[head]
+        for i in ids[1:]:
+            dests[i]["beauty"] = copy.deepcopy(primary["beauty"])
+        unified.append((city_slot.base_city(primary.get("city")),
+                        primary.get("iata") or head,
+                        [dests[i].get("iata") or i for i in ids[1:]]))
     return unified
 
 
@@ -407,6 +368,18 @@ NATURE_DIR = os.path.join(HERE, "continent-app", "public")
 NATURE_KINDS = ("beaches", "lakes", "mountains")
 _NATURE = None
 
+# Evidence v2 (E11, ROADMAP D15 and D23). OFF until the owner approves the score
+# moves: config evidence_v2.live, absent = off (rating_config.switch). It repairs
+# two inputs, here the water, in rating_layer the depth. A lake was one point in
+# its middle, so Lucerne, Lausanne and Vadstena stood 8 to 18 km from "their" lake
+# and scored no water at all, as did 53 of the 106 places tagged lake.
+EVIDENCE_V2 = switch("evidence_v2.live")
+# A lake's shore is taken at the radius of a circle of its area. A long lake
+# reaches further along its axis: an ellipse nine times as long as wide ends three
+# such radii out. That reach counts only for a place the catalogue tags `lake`,
+# so the tag says it lies on the water and the radius says on which.
+LONG_LAKE = 3.0
+
 
 class _Grid:
     """Points in 0.5 degree buckets; near() returns [(km, row)] by distance."""
@@ -448,16 +421,52 @@ def nature_index():
                         grid.add(r["lat"], r["lon"], {
                             "key": f"{kind}:{r['id']}", "kind": kind,
                             "score": float(r["score"]), "name": r.get("name"),
-                            "lat": r["lat"], "lon": r["lon"]})
+                            "lat": r["lat"], "lon": r["lon"],
+                            "wd": r.get("wd"),
+                            # only a lake's size is a block with an area
+                            "radius_km": math.sqrt(
+                                ((r.get("size") or {}).get("areaKm2") or 0.0)
+                                / math.pi) if kind == "lakes" else 0.0})
             _NATURE[kind] = grid
     return _NATURE
 
 
-def centre(dest):
-    """Measure from the CITY, not the airport (see compute_beauty)."""
-    lat = dest.get("city_lat") if dest.get("city_lat") is not None else dest.get("lat")
-    lon = dest.get("city_lon") if dest.get("city_lon") is not None else dest.get("lon")
-    return lat, lon
+def nature_near(dest, km):
+    """{kind: [(distance, row)]} of the rated items within ``km``, by distance.
+
+    With evidence v2 a lake is measured to its shore, and a lake filed under two
+    countries (Geneva, Constance) is one lake."""
+    lat, lon = centre(dest)
+    if lat is None or lon is None:
+        return {k: [] for k in NATURE_KINDS}
+    idx = nature_index()
+    out = {k: idx[k].near(lat, lon, km) for k in NATURE_KINDS}
+    if not EVIDENCE_V2:
+        return out
+    stretch = LONG_LAKE if "lake" in (dest.get("categories") or []) else 1.0
+    lakes, seen = [], set()
+    for d, row in sorted(((max(0.0, d - stretch * row["radius_km"]), row) for d, row
+                          in idx["lakes"].near(lat, lon, km + stretch * _widest_lake())),
+                         key=lambda t: (t[0], -t[1]["score"])):
+        if d > km or (row["wd"] and row["wd"] in seen):
+            continue
+        seen.add(row["wd"])
+        lakes.append((d, row))
+    out["lakes"] = lakes
+    return out
+
+
+def _widest_lake():
+    """The largest radius_km among the rated lakes: how far out to look for one."""
+    grid = nature_index()["lakes"]
+    if not hasattr(grid, "widest"):
+        grid.widest = max((row["radius_km"] for rows in grid.cells.values()
+                           for _lat, _lon, row in rows), default=0.0)
+    return grid.widest
+
+
+# Measure from the CITY, not the airport (see compute_beauty).
+centre = city_slot.centre
 
 
 def _item01(score):
@@ -477,12 +486,8 @@ def _best_two(items):
 
 def setting_items(dest):
     """The rated items within SETTING_KM that beauty reads: {kind: [item]}."""
-    lat, lon = centre(dest)
-    if lat is None or lon is None:
-        return {k: [] for k in NATURE_KINDS}
-    idx = nature_index()
-    return {k: [row for _d, row in idx[k].near(lat, lon, SETTING_KM)]
-            for k in NATURE_KINDS}
+    return {k: [row for _d, row in rows]
+            for k, rows in nature_near(dest, SETTING_KM).items()}
 
 
 def _setting_component(categories, items):
