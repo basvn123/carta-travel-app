@@ -54,15 +54,32 @@ const CODE_LABEL = String.raw`(?:pnr|record locator|localizador|locator|(?:booki
   + String.raw`|(?:dossier|code|num[eé]ro) de r[eé]servation|r[eé]servation|dossier|r[eé]f[eé]rence|r[eé]f\.?|referentie|referenz|reference|referencia|riferimento`
   + String.raw`|(?:c[oó]digo|n[uú]mero) de (?:la )?reserva|reserva|confirmaci[oó]n`
   + String.raw`|(?:codice|numero)(?: di| della)? prenotazione|prenotazione|conferma)`;
-const ID_LABEL = String.raw`(?:passport|paspoort|reisepass|passeport|pasaporte|passaporto|personalausweis|ausweis|identiteitskaart|identity card|id[ -]card|carte d['’]identit[eé]|carta d['’]identit[aà]|dni|nie|bsn|rijksregister(?:nummer)?|driving licen[cs]e|rijbewijs|f[uü]hrerschein|permis de conduire|codice fiscale)(?:s?[ -]?(?:number|nummer|nr))?`;
+const ID_LABEL = String.raw`(?:passport|paspoort|reisepass|passeport|pasaporte|passaporto|personalausweis|ausweis|identiteitskaart|identity card|id[ -]card|carte d['’]identit[eé]|carta d['’]identit[aà]|dni|nie|nif|bsn|rijksregister(?:nummer)?|insz|niss|driving licen[cs]e|driver'?s licen[cs]e|rijbewijs|f[uü]hrerschein|permis de conduire|carn[eé] de conducir|patente|codice fiscale|tessera sanitaria`
+  + String.raw`|national insurance|social security|ssn|tax id|steuer-?id(?:entifikations)?|steuer|sozialversicherungs?|versicherten|krankenversicherungs?|(?:num[eé]ro de )?s[eé]curit[eé] sociale|(?:n[uú]mero de (?:la )?)?seguridad social`
+  + String.raw`|sort code|account number|kontonummer|rekeningnummer|num[eé]ro de compte|n[uú]mero de cuenta|numero di conto|number plate|licen[cs]e plate|kenteken|nummerplaat|kennzeichen|immatriculation|matr[ií]cula|targa)(?:s?[ -]?(?:number|nummer|nr))?`;
 // The value: five characters or more with a digit in it, so "in January 2028" and "groups under 8" are none.
 const VALUE = String.raw`(?=[A-Z0-9-]*\d)[A-Z0-9](?:[A-Z0-9]|${DASH}(?=[A-Z0-9])){4,15}`;
-// Six capitals without a digit are a code only right behind the label's own "is" or colon.
+// Behind an id label the number may be printed in groups: "85.07.30-033.28", "QQ 12 34 56 C", "28 12345678 40". A group has a digit or is one letter.
+const ID_GROUP = String.raw`(?:[A-Z]{0,8}\d[A-Z0-9]*|[A-Z](?![A-Z0-9])|[A-Z]{2,3}(?=-\d))`;
+const ID_VALUE = String.raw`(?:[A-Z]{1,3}[ .-]?)?${ID_GROUP}(?:[ ./-]{1,2}${ID_GROUP}){0,8}`;
+// Six capitals without a digit are a code only behind the label's own "is" or colon, or behind a label that says code ("Reservierungscode QWERTZ").
 const CAPS = '[A-Z]{6}';
 const labelled = (label, value) => new RegExp(String.raw`(?<![\p{L}\p{N}])(${label}(?![\p{L}])${JOIN})(${value})(?![\p{L}\p{N}])`, 'giu');
 const CODE_RE = labelled(CODE_LABEL, VALUE);
 const CODE_CAPS_RE = labelled(CODE_LABEL, CAPS);
-const ID_RE = labelled(ID_LABEL, VALUE);
+const ID_RE = labelled(ID_LABEL, ID_VALUE);
+const SAYS_CODE = /cod[eio]|c[oó]digo|n[uú]m|nummer|refer|r[eé]f|pnr|loca/i;
+/** Numbers a country gives a person, by their own shape, for a sentence that does not say what they are. */
+const ID_SHAPES = [
+  /(?<![\d.])\d{2}\.\d{2}\.\d{2}[- ]\d{3}[. ]\d{2}(?![\d.])/g, // Belgium
+  /(?<![\p{L}\p{N}])(?:\d{8}|[XYZ]\d{7})[- ]?[A-HJ-NP-TV-Z](?![\p{L}\p{N}])/gu, // Spain
+  /(?<![\p{L}\p{N}])[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z](?![\p{L}\p{N}])/giu, // Italy
+  /(?<![\p{L}\p{N}])[A-Z]{2} ?\d{2} ?\d{2} ?\d{2} ?[A-D](?![\p{L}\p{N}])/gu, // United Kingdom
+  /(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])/g, // United States
+  /(?<![\d.,])[12] ?\d{2} ?(?:0[1-9]|1[0-2]) ?\d{2,3} ?\d{3} ?\d{3}(?: ?\d{2})?(?![\d.,])/g, // France
+];
+// "Pin 4821", "door code: 47B1": what opens a door. Only a value with a digit, so "the wifi password at the flat" stays.
+const KEY_RE = new RegExp(String.raw`(?<![\p{L}\p{N}])((?:pin(?:[ -]?code)?|(?:door|gate|access|entry|key ?box|alarm)[ -]?code|(?:deur|toegangs|poort|alarm)code|(?:t[uü]r|zugangs|eingangs)code|digicode|code d['’](?:entr[eé]e|acc[eè]s)|c[oó]digo de (?:acceso|entrada|la puerta)|codice (?:di accesso|d['’]ingresso|del portone)|password|wachtwoord|passwort|kennwort|mot de passe|contrase[nñ]a)(?![\p{L}])(?:\s*(?:[:#=]|is|ist|est|es|[eè](?=\s)|van de deur|for the door))*\s*)((?=\S*\d)[^\s,;]{3,24}?)(?=[.,;!?]?(?:\s|$))`, 'giu');
 // An airline code on its own, "K7QXPM": six characters where a digit stands before a letter. FR1234, IC1519 and GR20 are not.
 const PNR_RE = /(?<![\p{L}\p{N}-])(?=[A-Z0-9]*\d[A-Z])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6}(?![\p{L}\p{N}-])/gu;
 
@@ -83,22 +100,43 @@ const DATE_RES = [
 const CAP = String.raw`\p{Lu}[\p{L}\p{M}'’.-]*`;
 const LINK = String.raw`(?:de|del|della|delle|dei|degli|dell['’]|di|da|do|dos|das|du|des|la|las|los|les|le|el|van|von|der|den|the|y|e|et|d['’]|l['’])`;
 const NAME = String.raw`(?:${LINK}\s*){0,3}${CAP}(?:\s+(?:${LINK}\s+){0,2}${CAP}){0,3}`;
-const NUMBER = String.raw`\d{1,4}(?:\s?[a-z](?![\p{L}])|\s?/\s?\d{1,3})?`;
+const NUMBER = String.raw`\d{1,4}(?:(?:[a-hA-H]|\s[A-H])(?![\p{L}])|\s?/\s?\d{1,3})?`;
 // "calle Betis, 10 minutos" and "Via Francigena, 1.000 km" are a walk and a length, not a door.
-const NOT_A_MEASURE = String.raw`(?![\d]|[.,:]\d|\s?(?:min|km|m\b|u\b|h\b|€|%|eur|uur|uhr|hour|stund|heure|hora|ore|ora|day|dag|tag|jour|d[ií]a|giorn|nacht|night|meter|m[eè]tr|metr|step|people|person))`;
-const FRONT = '(?:calle|c/|avenida|avda\\.?|avinguda|plaza|pla[cç]a|paseo|passeig|carrer|camino|rambla|ronda|traves[ií]a|via|viale|vicolo|corso|piazza|piazzale|strada|lungarno|rua|pra[cç]a|travessa|largo|rue|avenue|boulevard|bd|place|all[eé]e|chemin|impasse|quai|cours)';
+const NOT_A_MEASURE = String.raw`(?![\d]|[.,:]\d|\s?(?:min|km|m\b|u\b|h\b|°|€|%|eur|uur|uhr|hour|stund|heure|hora|ore|ora|day|dag|tag|jour|d[ií]a|giorn|nacht|n[aä]cht|night|nuit|noche|nott|meter|m[eè]tr|metr|step|stop|people|person|grad|degr|Uhr|Eur|Min|Stund|Meter|Kilom|H[oö]henm|Tag|N[aä]cht|Person|Schritt|Stufen|Grad))`;
+const FRONT = '(?:calle|c/|avenida|avda\\.?|avd\\.?|avinguda|plaza|pza\\.?|pla[cç]a|paseo|passeig|carrer|camino|carretera|callej[oó]n|cuesta|glorieta|rambla|ronda|traves[ií]a|via|viale|vicolo|corso|piazza|piazzale|piazzetta|strada|lungarno|lungotevere|lungomare|salita|borgo|contrada|fondamenta|rua|pra[cç]a|travessa|largo|rue|avenue|boulevard|bd|place|all[eé]e|chemin|impasse|quai|cours|route|passage|square|ruelle|sentier|faubourg)';
+/** The same words with a capital in front of each. */
+const capital = (list) => list.replace(/(^|[(|:])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const either = (list) => `(?:${list}|${capital(list)})`;
+const TYPE_FR = '(?:rue|avenue|boulevard|bd|place|all[eé]e|chemin|impasse|quai|cours|route|passage|square|ruelle|sentier|faubourg|esplanade|mont[eé]e|villa|cit[eé])';
+const TYPE_EN = '(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Close|Square|Terrace|Crescent|Gardens|Court|Way|Row|Hill|Quay|Mews|Grove|Place|Walk|Parade|Green|Vale|Rise|Wharf|Yard|Boulevard|Blvd|Alley|Embankment)';
+// "Day 3 Boboli Gardens", "tram 28 Baker Street": the number belongs to the word before it.
+const NO_COUNT_BEFORE = String.raw`(?<!(?:[Dd]ay|[Ss]top|[Nn]umber|[Tt]ram|[Bb]us|[Ll]ine|[Rr]oute|[Pp]latform|[Gg]ate|[Rr]oom|[Dd]ag|[Tt]ag|[Jj]our|[Dd][ií]a|[Gg]iorno|[Mm]arch|[Aa]pril|[Mm]ay|[Jj]une|[Jj]uly|[Aa]ugust|(?:[A-Z][a-z]{2,6}(?:tem|to|vem|cem)?(?:ber|ary|uary)))\s)`;
+// German street names of loose words: "Am Anger 12", "An der Mühle 4". A day, a month, a season or a platform behind "am" is none.
+const NO_STREET = String.raw`(?!(?:Mo|Diens|Donners|Frei|Sams|Sonn)n?tag|Mittwoch|Sonnabend|Jan|Feb|M[aä]rz|Apr|Mai\b|Jun|Jul|Aug|Sep|Okt|Nov|Dez|Fr[uü]hling|Fr[uü]hjahr|Sommer|Herbst|Winter|Jahr|Monat|Tag|Abend|Morgen|Mittag|Vormittag|Nachmittag|Nacht|Wochenende|Ende|Anfang|Zug|Bus\b|Flug|Gleis|Steig|Gate|Weg\b|Zimmer|Preis|Schnitt|Alter|Umkreis|Uhr|Platz\b|Programm|Plan)`;
+// Where a sentence, or a town, may go on behind a house number typed without a capital in sight.
+const STREET_ENDS = String.raw`(?=\s*(?:$|[.,;:!?)]|(?:in|a|à|en|em|de|di|te|bei|tel|bus|app?t?)\s))`;
 const ADDRESS_RES = [
-  // Wilgenstraat 83, Hauptstr. 118b, Zirkusgasse 31/8
-  new RegExp(String.raw`(?<![\p{L}\p{N}])${CAP.replace('*', '+')}?(?:stra(?:at|ße|sse)|str\.|laan|gracht|singel|plein|dreef|steenweg|kade|gasse|platz|weg|allee|ufer|damm|ring)\s+${NUMBER}${NOT_A_MEASURE}`, 'gu'),
-  // calle Almendros 57, via dei Gelsomini 34
-  new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${FRONT}|${FRONT.replace(/(^|[(|])([a-z])/g, (_, a, b) => a + b.toUpperCase())})\s+${NAME},?\s+(?:n[º°.]?\s?)?${NUMBER}${NOT_A_MEASURE}`, 'gu'),
-  // 26 rue des Glycines, 103 bis boulevard Sauvageon
-  new RegExp(String.raw`(?<![\p{L}\p{N}.,])\d{1,4}(?:\s?(?:bis|ter|quater))?,?\s+(?:rue|avenue|boulevard|bd|place|all[eé]e|chemin|impasse|quai|cours)\s+${NAME}`, 'gu'),
-  // 14 Harrowgate Street
-  new RegExp(String.raw`(?<![\p{L}\p{N}.,])\d{1,4}[a-z]?\s+(?:${CAP}\s+){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Close|Square|Terrace|Crescent|Gardens|Court|Way|Row|Hill|Quay)(?![\p{L}])`, 'gu'),
+  // Wilgenstraat 83, Hauptstr. 118b, Zirkusgasse 31/8, Groenplaats 21
+  new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${CAP.replace('*', '+')}?(?:stra(?:at|atje|ße|sse)|str\.|laan|gracht|singel|plein|plaats|dreef|steenweg|kade|kaai|dijk|kerkhof|gasse|platz|weg|allee|ufer|damm|ring|kai|graben|zeile|steig)|\p{Ll}{3,}(?:straat|straße|strasse|gasse|laan|gracht|steenweg))\s+${NUMBER}${NOT_A_MEASURE}`, 'gu'),
+  // Grote Markt 21, Oude Kerkhof 5, Lange Gasse 8, Alter Markt 3
+  new RegExp(String.raw`(?<![\p{L}\p{N}])(?!(?:De|Der|Den|Dem|Des|Die|Das|Dieser|Diesen|Diesem|Unser|Unseren|Einen|Einer|Een|Deze)\s)\p{Lu}\p{L}*(?:e|er|es|en|em|s)\s+(?:Markt|Kerkhof|Plein|Dijk|Kaai|Kade|Gracht|Laan|Weg|Straat|Dreef|Hof|Vest|Wal|Singel|Steenweg|Baan|Stra(?:ße|sse)|Gasse|Platz|Allee|Ring|Ufer|Graben|Steig|Kai)\s+${NUMBER}${NOT_A_MEASURE}(?!\s\p{Lu})`, 'gu'),
+  // Am Anger 12, Im Winkel 3a, An der Mühle 4, Unter den Linden 77. A capital behind the number is a thing one counts.
+  new RegExp(String.raw`(?<![\p{L}\p{N}])(?:[AaIi]m|[Zz]u[mr]|[Bb]eim|(?:[AaIi]n|[Aa]uf|[Uu]nter|[Hh]inter|[Vv]or|[Bb]ei|[Nn]eben)\s(?:der|dem|den))\s+${NO_STREET}\p{Lu}\p{L}+(?:\s\p{Lu}\p{L}+)?\s+\d{1,3}(?:[a-h](?![\p{L}]))?${NOT_A_MEASURE}(?!\s\p{Lu}|\.\d)`, 'gu'),
+  // calle Almendros 57, via dei Gelsomini 34, C/ Mayor, 18
+  new RegExp(String.raw`(?<![\p{L}\p{N}])${either(FRONT)}\s*(?<=[\s/])${NAME},?\s+(?:n[º°.]?\s?)?${NUMBER}${NOT_A_MEASURE}`, 'gu'),
+  // via garibaldi 8, calle mayor 22: typed without capitals, and then only where the address ends there.
+  new RegExp(String.raw`(?<![\p{L}\p{N}])(?:calle|avenida|via|viale|corso|rua|rue)\s+(?!(?:treno|tren|train|bus|autobus|metro|tram|linea)\s)(?:${LINK}\s+){0,2}\p{Ll}{3,}(?:\s\p{Ll}{3,})?\s+\d{1,3}[a-z]?${NOT_A_MEASURE}${STREET_ENDS}`, 'gu'),
+  // 26 rue des Glycines, 103 bis boulevard Sauvageon, 27 route de Bordeaux
+  new RegExp(String.raw`(?<![\p{L}\p{N}.,])\d{1,4}(?:\s?(?:bis|ter|quater)|[a-dA-D])?,?\s+${either(TYPE_FR)}\s+${NAME}`, 'gu'),
+  new RegExp(String.raw`(?<![\p{L}\p{N}.,])\d{1,4}(?:\s?(?:bis|ter|quater))?,?\s+(?:rue|boulevard|impasse|chemin|all[eé]e|quai)\s+(?:${LINK}\s*){0,2}\p{Ll}{3,}`, 'gu'),
+  // 14 Harrowgate Street, 22B Penrose Avenue, 3 The Green
+  new RegExp(String.raw`(?<![\p{L}\p{N}.,])${NO_COUNT_BEFORE}\d{1,4}[a-zA-Z]?\s+(?:${CAP}\s+){1,3}${TYPE_EN}(?![\p{L}])`, 'gu'),
+  // 14 harrowgate street; "5 minutes baker street" is a walk
+  new RegExp(String.raw`(?<![\p{L}\p{N}.,])${NO_COUNT_BEFORE}\d{1,4}[a-z]?(?!\s(?:min|hour|day|night|stop|block|step|people|person|euro|km|m\b)|\s\p{Ll}+s\s\p{Ll}+\s)\s+(?:\p{Ll}{3,}\s+){1,2}(?:street|road|avenue|lane|crescent|terrace|mews)(?![\p{L}])`, 'gu'),
+  /(?<![\p{L}\p{N}])(?:P\.?\s?O\.?\s?Box|Postbus|Postfach)\s+\d{1,6}/gu,
 ];
 // A number before a capital is a postcode, unless the word is a German noun one counts.
-const COUNTED = '(?!(?:Kilometer|Meter|Höhenmeter|Euro|EUR|Schritte|Stufen|Menschen|Personen|Einwohner|Besucher|Kalorien|Minuten|Stunden|Jahre|Tage|KM|M|CHF|USD|GBP)(?![\\p{L}]))';
+const COUNTED = '(?!(?:Kilometer|Meter|Höhenmeter|Euro|EUR|Schritte|Stufen|Menschen|Personen|Einwohner|Besucher|Kalorien|Minuten|Stunden|Jahre|Tage|Steps|Stairs|Visitors|People|Metres|Meters|KM|M|CHF|USD|GBP)(?![\\p{L}]))';
 const POSTCODE_RES = [
   /(?<![\p{L}\p{N}])[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}(?![\p{L}\p{N}])/gu,
   new RegExp(String.raw`(?<![\p{L}\p{N}.,-])[1-9]\d{3}\s?${COUNTED}[A-Z]{2}(?![\p{L}\p{N}])`, 'gu'),
@@ -116,9 +154,13 @@ const SERVICE_BEFORE = /(?:\b[A-Z]{2,4}|\b(?:[Tt]rain|[Tt]rein|Zug|[Tt]ren|[Tt]r
 const PHONE_RES = [
   // 06 24 68 01 35, (020) 7946 0851, 030/23125 046, 04.65.71.00.38: a zero in front, nine to twelve digits.
   /(?<![\p{L}\p{N}]|\d[.,:/-])\(?0\d{1,5}\)?(?:[ ./-]{0,2}\d{1,8}){1,5}(?![\d]|[.,:/-]\d)/gu,
-  // 600 123 987, 956 00 47 12, 347 0006 294: Spain and Italian mobiles have no zero.
-  /(?<![\p{L}\p{N}]|\d[.,:/-]|[€$£]\s?|\d )[36789]\d{2}(?:[ -]\d{2,4}){2,3}(?![\d]|[.,:/ -]\d)/gu,
+  // 600 123 987, 956 00 47 12, 347 0006 294, 333 1234567, 3331234567: Spain and Italian mobiles have no zero.
+  /(?<![\p{L}\p{N}]|\d[.,:/-]|[€$£]\s?|\d )[36789]\d{2}(?:(?:[ -]\d{2,4}){2,3}|[ -]\d{6,7}|\d{6,7})(?![\d]|[.,:/ -]\d)/gu,
+  // (415) 555-0132, 415-555-0132
+  /(?<![\p{L}\p{N}]|\d[.,:/-]|[€$£]\s?|\d )(?:\([2-9]\d{2}\) ?|[2-9]\d{2}[-.])\d{3}[-. ]\d{4}(?![\d]|[.,:/ -]\d)/gu,
 ];
+// Behind a word that says it is a number to call, seven digits in any groups are one.
+const PHONE_SAID = /(?<![\p{L}\p{N}])((?:phone|telephone|mobile|cell|call|text|ring|whatsapp|my number|telefoon|telefoonnummer|gsm|mobiel|bel|nummer|telefon|telefonnummer|handy|handynummer|ruf|tel|t[eé]l[eé]phone|portable|appelle|appelez|joindre|num[eé]ro|tel[eé]fono|m[oó]vil|ll[aá]ma(?:me)?|n[uú]mero|cellulare|chiama(?:mi)?)(?![\p{L}])[^\d\n]{0,24}?)(\(?\d[\d ()./-]{5,18}\d)(?![\d]|[.,:]\d|\s?(?:€|%|eur|km|m\b))/giu;
 const digitCount = (s) => s.replace(/\D/g, '').length;
 
 /* ---- names ---- */
@@ -176,10 +218,13 @@ export function scrubTrip(text, { knownNames = [] } = {}) {
   s = pii.text;
   s = s
     .replace(TOKEN_RE, put('id'))
-    .replace(ID_RE, (_, label) => { hit('id_number'); return `${label}[id number]`; })
+    .replace(ID_RE, (m, label, v) => (v.replace(/[^A-Z0-9]/gi, '').length < 5 ? m : (hit('id_number'), `${label}[id number]`)));
+  for (const re of ID_SHAPES) s = s.replace(re, put('id_number', '[id number]'));
+  s = s
+    .replace(KEY_RE, (_, label) => { hit('key_code'); return `${label}[code]`; })
     .replace(CODE_RE, (_, label) => { hit('booking_code'); return `${label}[booking code]`; })
     // Case matters here ("booking online" is no code), and a flag cannot be half off: check it by hand.
-    .replace(CODE_CAPS_RE, (m, label, v) => (v === v.toUpperCase() && /[:=]\s*$|\s(?:is|ist|lautet|luidt|est|es|è)\s+$/i.test(label) ? (hit('booking_code'), `${label}[booking code]`) : m))
+    .replace(CODE_CAPS_RE, (m, label, v) => (v === v.toUpperCase() && (SAYS_CODE.test(label) || /[:=]\s*$|\s(?:is|ist|lautet|luidt|est|es|è)\s+$/i.test(label)) ? (hit('booking_code'), `${label}[booking code]`) : m))
     .replace(PNR_RE, put('booking_code', '[booking code]'))
     .replace(COORD_RE, put('position'));
   for (const re of DATE_RES) s = s.replace(re, put('date'));
@@ -187,6 +232,8 @@ export function scrubTrip(text, { knownNames = [] } = {}) {
   // Phones go before postcodes: "0171 3920085" holds no postcode, but its digits could look like one.
   s = s.replace(PHONE_RES[0], (m) => { const n = digitCount(m); return n >= 9 && n <= 12 ? (hit('phone'), '[phone]') : m; });
   s = s.replace(PHONE_RES[1], (m) => { const n = digitCount(m); return n === 9 || n === 10 ? (hit('phone'), '[phone]') : m; });
+  s = s.replace(PHONE_RES[2], put('phone'));
+  s = s.replace(PHONE_SAID, (m, before, v) => { const n = digitCount(v); return n >= 7 && n <= 13 ? (hit('phone'), `${before}[phone]`) : m; });
   for (const re of POSTCODE_RES) {
     s = s.replace(re, (m, ...rest) => {
       const at = rest.find((x) => typeof x === 'number');

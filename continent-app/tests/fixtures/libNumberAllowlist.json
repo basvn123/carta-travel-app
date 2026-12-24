@@ -34,6 +34,12 @@
     "MAX_ANSWER_TOKENS"
    ]
   },
+  "ask/read.js": {
+   "why": "Reading a question (E1): at most three names of one question are looked up in turn. A count, not a euro amount",
+   "names": [
+    "NAMES"
+   ]
+  },
   "ask/fields.js": {
    "why": "Reading a question (E1): two records of one town stand at most 30 km apart, as in scope.js; an amount under 300 without a span is read as a day's money, as intent.js reads it. A distance and a reading rule, not a price",
    "names": [
@@ -48,9 +54,11 @@
    ]
   },
   "ask/intent.js": {
-   "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps); not a euro amount",
+   "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps), and from how many days a land is a trip (E1); not a euro amount",
    "names": [
-    "LINK_MIN"
+    "LINK_MIN",
+    "LONG",
+    "NAME_WORDS"
    ]
   },
   "ask/rank.js": {
@@ -66,8 +74,9 @@
    }
   },
   "ask/scope.js": {
-   "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Viantra lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Two records of one town stand at most 30 km apart. Counts, head counts and km, not a euro amount",
+   "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Viantra lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Two records of one town stand at most 30 km apart. A region is read in the country that six in ten of the places naming it lie in (E1). Counts, head counts, shares and km, not a euro amount",
    "names": [
+    "MOSTLY",
     "REGION_MENTIONS",
     "TOWN_POP",
     "LOWERCASE_TOWN_POP",

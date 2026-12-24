@@ -1182,7 +1182,7 @@
 "alps",
 7,
 "Can we do Boboli first?",
-"move s3 pos:1"
+"!"
 ],
 [
 "en",
@@ -1301,7 +1301,7 @@
 "iberia",
 7,
 "Kan de brug eruit?",
-"remove s5"
+"!"
 ],
 [
 "nl",
@@ -1441,7 +1441,7 @@
 "iberia",
 5,
 "Können wir das Kloster später machen?",
-"move s3 dir:1"
+"!"
 ],
 [
 "de",
@@ -1511,7 +1511,7 @@
 "alps",
 4,
 "On peut faire la cathédrale le soir ?",
-"move s2 band:evening"
+"!"
 ],
 [
 "fr",
@@ -2701,7 +2701,7 @@
 "alps",
 6,
 "Können wir die Uffizien am Nachmittag besuchen?",
-"move s3 band:afternoon"
+"!"
 ],
 [
 "de",
@@ -2785,7 +2785,7 @@
 "alps",
 1,
 "On visite l'Albertina le soir",
-"move s3 band:evening"
+"!"
 ],
 [
 "fr",

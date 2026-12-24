@@ -350,7 +350,8 @@ export function planFacts(intent, ctx) {
     const r = planRoute({ ids, destinations, totalNights: Math.max(1, days - 1) });
     plan = { order: r.order, nights: r.nights, days, km: Math.round(r.km || 0) };
   }
-  const order = plan ? plan.order : ids;
+  // Two towns in two days are one night: the one without a night was named all the same.
+  const order = plan ? [...plan.order, ...(named.length > 1 ? ids.filter((id) => !plan.order.includes(id)) : [])] : ids;
   return {
     picks: order.map((id) => chosen.find((c) => c.id === id)).filter(Boolean),
     count: base.count,

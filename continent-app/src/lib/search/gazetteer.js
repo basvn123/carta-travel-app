@@ -128,3 +128,9 @@ export async function loadTownsFor(rawQuery) {
   }
   return out;
 }
+
+/** The towns of several names, parted by "|" (scope.js needsGazetteer): only the files those names are in. */
+export async function loadTownsForNames(names) {
+  const parts = await Promise.all(String(names || '').split('|').filter(Boolean).map((n) => loadTownsFor(n)));
+  return parts.length === 1 ? parts[0] : [...new Map(parts.flat().map((t) => [t.gid, t])).values()];
+}

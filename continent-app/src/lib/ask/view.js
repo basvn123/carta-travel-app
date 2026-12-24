@@ -103,7 +103,7 @@ export function shapeOf(text, intent) {
   if (intent.type === 'plan') return 'plan';
   if (intent.type === 'budget') return 'budget';
   // "A weekend from Brussels by train": nothing to filter on, and still a wish for places.
-  return Object.keys(f).length || intent.monthRange || intent.vague || intent.budget?.days || intent.budget?.origin ? 'find' : null;
+  return Object.keys(f).length || intent.ground || intent.monthRange || intent.vague || intent.budget?.days || intent.budget?.origin ? 'find' : null;
 }
 
 export function joinIntents(a, b) {
@@ -113,7 +113,8 @@ export function joinIntents(a, b) {
   if (nb.length) facets.nb = nb;
   // "Rather quiet" adds the calm to a village question; it does not trade the village for it.
   if (b.facets?.vibe === 'quiet' && a.facets?.vibe) { facets.vibe = a.facets.vibe; facets.quiet = true; }
-  return { ...b, type: facets.near ? 'near' : 'find', facets, monthRange: b.facets?.month ? null : b.monthRange || a.monthRange || null };
+  const ground = b.ground || (b.facets?.country || b.facets?.area || b.facets?.near ? null : a.ground);
+  return { ...b, ...(ground ? { ground } : {}), type: facets.near ? 'near' : 'find', facets, monthRange: b.facets?.month ? null : b.monthRange || a.monthRange || null };
 }
 
 const pick = (pair, n) => { const [one, many = one] = String(pair).split(','); return n === 1 ? one : many; };
@@ -122,7 +123,7 @@ export const nounOf = (noun, n, t) => pick(t(`askv.n.${noun}`), n);
 function tailText([key, p], { t, monthName, countryName, areaName, placeName, money }) {
   const q = { ...p };
   if (q.month) q.month = monthName(q.month);
-  if (q.country) q.country = countryName(q.country);
+  if (q.country || p.name) q.country = p.name || countryName(q.country);
   if (q.place) q.place = placeName(q.place);
   if (q.price) q.price = money(q.price);
   return key === 'askv.t.area' ? `, ${areaName(p.area)}` : t(key, q);

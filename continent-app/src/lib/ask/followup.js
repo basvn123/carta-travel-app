@@ -23,6 +23,7 @@
  * words of the question around the place ("stay", "eat"), not a search.
  */
 
+import { words } from '../guidedSearch.js';
 import { asksOf } from './intent.js';
 
 // Words that point back to a place, as typed (accents kept, so French and
@@ -67,6 +68,24 @@ const IN_TOWN = new Set(['food', 'art', 'nightlife', 'family', 'romantic', 'oldt
 const OR = /^(?:or|of|oder|ou|o|u|oppure|en|and|und|et|y|e|versus|vs|than|dan|compared to|vergeleken met|verglichen mit|par rapport à|comparado con|rispetto a) /;
 const PURE_OR = /^(?:or|oder|ou|oppure|versus|vs|than|compared|vergeleken|verglichen|par rapport|comparado|rispetto) /;
 const OR_LANG = { nl: /^(?:of|dan) /, es: /^(?:o|u) /, it: /^o / };
+
+// A yes or a well before the question itself: "vale y cerca algún pueblito?".
+const NOD = /^[\s¿¡]*(?:(?:vale|ok|okay|oke|dann|super|prima|bon|bien|bene|va bene|perfetto|perfecto|parfait|thanks|great|leuk|goed|gut|danke|merci|gracias|grazie)[\s,.!]+)+/i;
+export const afterNod = (text) => String(text || '').replace(NOD, '');
+const CLOSE = / (?:nearby|close by|around there|round there|in the area|dichtbij|in de buurt|in de omgeving|vlakbij|in der nahe|in der umgebung|in der gegend|drumherum|pas loin|a cote|aux alentours|dans le coin|cerca|alrededor|por la zona|por alli|vicino|nei dintorni|li vicino|in zona) /;
+// Looked for around a town, not in it.
+const OUT = new Set(['beach', 'lake', 'mountain', 'hiking', 'island', 'nature', 'village', 'adventure', 'castles']);
+/**
+ * "Et niveau plages ?", "vale y cerca algún pueblito?", "gibts da auch Seen": a
+ * wish that names no place of its own, said after an answer about one, is
+ * looked for around that place. `more` as in bindFollowUp.
+ */
+export function staysNear(text, intent, prev, { more = false, lang = null, outdoor = false } = {}) {
+  const f = intent?.facets || {};
+  if (!prev?.id || intent.places?.length || intent.compare?.length || f.near || f.country || f.area) return false;
+  if (!outdoor && !OUT.has(f.vibe) && !(f.nb || []).length) return false;
+  return more || pointsBack(text, lang) || CLOSE.test(` ${words(text).join(' ')} `);
+}
 
 /** "Or Porto?", "Is Lyon cheaper?" after Rome: the two side by side, or null. */
 function besideLast(text, intent, prev, lang, asks) {

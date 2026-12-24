@@ -25,6 +25,8 @@ const RATE = 20;
 export const MAX_BODY = 32768;
 const MAX_QUESTION = 200;
 const MAX_NOTES = 80;
+// Places over all the days: a month of thirteen a day. What a question costs to read grows with this.
+const MAX_STOPS = 400;
 const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 
 const limiter = createLimiter({ max: RATE });
@@ -40,6 +42,7 @@ export function readBody(raw) {
   if (!question || question.length > MAX_QUESTION) return null;
   if (!Array.isArray(b.notes) || !b.notes.length || b.notes.length > MAX_NOTES) return null;
   const notes = b.notes.map(noteFrom);
+  if (notes.reduce((n, x) => n + (x?.stops?.length || 0), 0) > MAX_STOPS) return null;
   return notes.includes(null) ? null : { lang: b.lang, question, notes };
 }
 

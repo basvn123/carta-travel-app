@@ -8,13 +8,13 @@
  * question (Ask's question, or a day plan's town and free text), the answer
  * as shown, the app language, the model when known and an optional note.
  * No account id, no trip or plan id. The server adds a salted hash of the
- * address for its rate limit (5 an hour) and keeps rows 180 days.
+ * address for its rate limit (5 an hour), empties the text after 30 days and
+ * keeps the rest 180 days (migration 090).
  *
- * With the flag ask-report-keep on (t6, migration 090) an Ask report also says
- * which places the answer showed, by catalogue id, and whether the traveller
- * ticked that the question may become a test question. The text of a report is
- * then emptied after 30 days. The flag stays off until 090 is applied: the
- * older function does not know these two arguments.
+ * With the flag ask-report-keep on (t6) an Ask report also says which places
+ * the answer showed, by catalogue id, and whether the traveller ticked that
+ * the question may become a test question. The function of before 090 does not
+ * know these two arguments: the report is then sent once more without them.
  *
  * NOT LIVE YET: until 074 is pasted the RPC does not exist (PGRST202). The
  * first such answer turns sending off for the page load and every call
@@ -77,7 +77,11 @@ export async function sendAiReport(input) {
   if (!args) return { ok: false, code: 'bad_input' };
   if (off) return { ok: false, code: 'not_live' };
   try {
-    const { data, error } = (await rpc(args)) || {};
+    let { data, error } = (await rpc(args)) || {};
+    if (error && MISSING.includes(error.code) && 'p_keep' in args) {
+      const { p_places: _places, p_keep: _keep, ...older } = args;
+      ({ data, error } = (await rpc(older)) || {});
+    }
     if (error) {
       if (MISSING.includes(error.code)) { off = true; return { ok: false, code: 'not_live' }; }
       return { ok: false, code: 'error' };

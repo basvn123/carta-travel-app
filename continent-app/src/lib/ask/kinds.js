@@ -185,7 +185,7 @@ export function tailsOf(intent, { today = new Date(), skip = [], size = null } =
   else if (month) out.push(['askv.t.month', { month }]);
   if (f.near) out.push(['askv.t.near', { place: f.near }]);
   if (f.area) out.push(['askv.t.area', { area: f.area }]);
-  if (f.country) out.push(['askv.t.in', { country: f.country }]);
+  if (f.country || intent.ground) out.push(['askv.t.in', { country: f.country, ...(intent.ground ? { name: intent.ground.name } : {}) }]);
   return { noun, tails: out };
 }
 

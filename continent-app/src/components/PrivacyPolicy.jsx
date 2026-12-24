@@ -250,7 +250,12 @@ export function PrivacyPolicy({ onClose }) {
               <tr>
                 <td>Feedback and AI answer reports</td>
                 <td>Answering you; fixing wrong answers</td>
-                <td>Legitimate interest (Article 6(1)(f)): replying to you and fixing wrong answers</td>
+                <td>Legitimate interest (Article 6(1)(f)): replying to you and fixing wrong answers. The text of an AI answer report is deleted after 30 days, the rest of it after 180</td>
+              </tr>
+              <tr>
+                <td>A question from an AI answer report, when you tick the box for it</td>
+                <td>Testing the answers with it later; e-mail addresses, phone and card numbers are taken out first</td>
+                <td>Consent (Article 6(1)(a))</td>
               </tr>
             </tbody>
           </table>

@@ -30,8 +30,10 @@
  * Pure: no React, no fetch.
  */
 import { parseIntent } from './intent.js';
-import { bindFollowUp } from './followup.js';
+import { afterNod, bindFollowUp, staysNear } from './followup.js';
+import { placeCandidate } from './outside.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
+import { inEnglish, plus, withNames } from './names.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
 
@@ -72,7 +74,18 @@ function scoped(intent, on, { vocab, lang, now }) {
   return intent;
 }
 
-export function readQuestion({ q, at, base = [], on = null, ref = null }, { vocab, lang, rows = null, gaz }) {
+/** How many names of one question are looked at in turn. */
+const NAMES = 3;
+
+export function readQuestion(turn, ctx) {
+  const vocab = withNames(ctx.vocab, ctx.rows);
+  const q = inEnglish(turn.q, vocab);
+  return readWith(q === turn.q ? turn : { ...turn, q }, { ...ctx, vocab }, NAMES);
+}
+
+function readWith(turn, ctx, more) {
+  const { q, at, base = [], on = null, ref = null } = turn;
+  const { vocab, lang, rows = null, gaz } = ctx;
   const now = new Date(at || Date.now());
   let intent = null;
   let own = null;
@@ -118,6 +131,15 @@ export function readQuestion({ q, at, base = [], on = null, ref = null }, { voca
     return { q: said, heard, intent, kind: null, size, shape: scope.kind, scope, lookUp: null, outside: scope.kind === 'outside' ? scope.place : null, place: null, about: false };
   }
 
+  // A name that was found ("Digione", "Mecklenburg") is read again as a word that was always known, so
+  // that two places stay side by side and "ten days in" stays a trip.
+  const name = scope?.name || (scope?.is && !scope.region && placeCandidate(q, own, { bare: lang !== 'de' })?.name);
+  if (name && more) {
+    const e = scope.is ? vocab.places?.find((x) => x.value === scope.is.id)
+      : { kind: 'country', slot: 'where', value: scope.ground.home, label: name, ground: scope.ground, keys: [] };
+    if (e) return readWith(turn, { ...ctx, vocab: plus(vocab, name, e) }, more - 1);
+  }
+
   // "Sächsische Schweiz" is in Germany: the Switzerland read from its name goes.
   if (scope?.region) {
     const { country: _wrong, ...facets } = intent.facets || {};
@@ -130,8 +152,15 @@ export function readQuestion({ q, at, base = [], on = null, ref = null }, { voca
     if (town) kind = { ...kind, near: town.id };
     else if (cc) kind = { ...kind, state: { ...kind.state, cc: [String(cc).toUpperCase()] } };
   }
+  // After an answer about a place, a beach or a village without a place is looked for around it.
+  const opens = afterNod(q);
+  const stays = !on && alone && !(base || []).length && !!ref?.id && !kind?.state.cc.length
+    && staysNear(opens, intent, ref, { lang, more: refines(opens, lang) != null, outdoor: !!kind });
+  if (stays && kind) kind = { ...kind, near: ref.id };
   let about = false;
-  if (!kind && alone && shapeOf(heard, intent) !== 'style') {
+  if (stays && !kind) {
+    intent = { ...intent, type: 'near', facets: { ...intent.facets, near: ref.id }, around: true, followOf: ref.id };
+  } else if (!kind && alone && shapeOf(heard, intent) !== 'style') {
     // "Tallin" is Tallinn: a covered place under a name only the gazetteer has.
     const to = scope?.is || prev;
     const bound = to ? bindFollowUp(said, intent, to, { lang, more: !!scope?.is || refines(q, lang) != null }) : intent;

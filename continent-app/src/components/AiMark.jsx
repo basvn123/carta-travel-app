@@ -93,7 +93,7 @@ export function AiReport({ feature, question = '', answer = '', model = null, pl
           <span>{t('aiReport.keep')}</span>
         </label>
       )}
-      <p className="ai-report-what">{t(asksKeep ? 'aiReport.what30' : 'aiReport.what')}</p>
+      <p className="ai-report-what">{t('aiReport.what')}</p>
       {(state === 'not_live' || state === 'error') && (
         <WarnLine as="p" className="ai-report-fail" role="alert">
           {t('aiReport.failed')} <a href={mail}>{t('aiReport.mail')}</a>

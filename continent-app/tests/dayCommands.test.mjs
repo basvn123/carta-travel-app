@@ -52,6 +52,43 @@ test('commands of our own, in six languages, on other days than the golden set',
   assert.deepEqual(wrong, []);
 });
 
+test('a question, a doubt, a cancel, another day or a clock never edits (judgement 1, wave 4)', () => {
+  const day = viewOf('alps', 1);
+  const never = {
+    en: ['Do I go to the opera first?', 'Do I go to the opera first', 'Do you have a museum in the evening?', 'Move the Hofburg a day later',
+      'Move the Hofburg to the end of the trip', 'Move the Hofburg to the second day', 'Move the Hofburg to the last day', 'Add the Belvedere to another trip',
+      'Skip to the opera', 'Cut to the opera', 'Drop in at the opera', 'Cancel removing the opera', 'Forget about removing the opera', 'Add the Belvedere at one',
+      'Actually no, remove the opera', 'Remove the opera or the Hofburg', 'Remove the opera, or not', 'I removed the opera', 'Put the opera back',
+      'Move the opera two places up', 'Move the opera one stop earlier', 'Do not forget the opera', 'Add it to the opera', 'Maybe add a museum', 'Add one or two museums',
+      'Move the opera to another evening', 'Move the Hofburg to the next evening', 'You can skip the opera', 'What if we remove the opera',
+      'Don\'t you want to remove the opera', 'Why not remove the opera', 'Unless it rains, remove the opera', 'Remove the opera for now', 'Remove the opera from day 2',
+      'Remove the opera from the trip', 'Take the opera first', 'Cancel', 'Remove the opera?', 'Drop the Hofburg off at the end', 'The opera last night', 'The opera last',
+      'The opera again', 'Another evening at the opera'],
+    nl: ['Gaan we eerst naar de Albertina?', 'Gaan we eerst naar de Albertina', 'Verplaats de Hofburg een dag later', 'Zet de Hofburg aan het einde van de reis',
+      'Verplaats de Hofburg naar de 2e dag', 'Op weg naar de opera', 'Voeg de Belvedere toe om één', 'De opera is weg', 'Haal de opera nog niet weg'],
+    de: ['Besuchen wir die Albertina am Abend?', 'Verschiebe die Hofburg einen Tag später', 'Setze die Hofburg ans Ende der Reise', 'Weg zur Hofburg', 'Die Oper kommt weg',
+      'Die Oper ist weg', 'Streich die Oper lieber doch nicht'],
+    fr: ['On visite l\'opéra le matin ?', 'Déplace la Hofburg un jour plus tard', 'J\'ai enlevé l\'opéra', 'Mets l\'opéra à un autre soir'],
+    es: ['¿Vamos a la Albertina por la tarde?', 'Vamos a la Albertina por la tarde', 'Mueve el Hofburg un día más tarde', 'Mueve la Hofburg al final del viaje',
+      'Mueve la Hofburg al 2º día', 'Salta a la ópera', 'Cancela quitar la ópera', 'Añade el Belvedere a la una', 'Mueve la ópera a la 1', 'A lo mejor quitar la ópera',
+      'Quita la ópera, ¿no?'],
+    it: ['Andiamo all\'Albertina la sera?', 'Andiamo all\'Albertina la sera', 'Sposta l\'Hofburg un giorno dopo', 'Sposta l\'Hofburg alla seconda giornata', 'Via dell\'Opera',
+      'Aggiungi il Belvedere all\'una', 'Hai tolto l\'opera', 'Togli l\'opera se piove'],
+  };
+  const edits = Object.entries(never).flatMap(([lang, list]) => list.filter((t) => parseDayCommand(t, lang, day).op).map((t) => `${lang} ${t}`));
+  assert.deepEqual(edits, []);
+  // Plain ones of the same words, so refusing everything does not pass.
+  for (const [lang, text, want] of [['en', 'The opera first', 'move s4 pos:1'], ['en', 'Can you remove the opera?', 'remove s4'], ['nl', 'Kun je de opera weghalen?', 'remove s4'],
+    ['en', 'I want to visit the Hofburg in the evening', 'move s2 band:evening']]) assert.equal(short(parseDayCommand(text, lang, day), day), want, text);
+});
+
+test('a place that is not in the day never stands for one that looks like it', () => {
+  const day = { n: 1, town: 'Paris', also: [], stops: [{ ref: 's1', name: 'Grand Palais', kind: 'Palace' }, { ref: 's2', name: 'Neues Museum', kind: 'Museum' }], pool: [] };
+  for (const [lang, text] of [['fr', 'Enlève le Petit Palais'], ['de', 'Entferne das Alte Museum'], ['en', 'Remove the Small Palace']]) assert.equal(parseDayCommand(text, lang, day).op, undefined, text);
+  assert.equal(parseDayCommand('Enlève le Grand Palais', 'fr', day).op.target, 's1');
+  assert.equal(parseDayCommand('Entferne Neues Museum', 'de', day).op.target, 's2');
+});
+
 test('several commands in one sentence are refused, never half done', () => {
   const day = viewOf('iberia', 3);
   for (const [lang, text] of [['en', 'Remove the castle and add a museum'], ['nl', 'Haal het kasteel weg en verplaats de kathedraal naar de avond'], ['de', 'Streiche die Burg und die Kathedrale'],
@@ -82,7 +119,7 @@ test('noise, long text and odd input neither throw nor hang', () => {
   assert.ok(parseDayCommand('Remove the museum', 'xx', day).refuse, 'an unknown language reads as English');
   assert.ok(parseDayCommand('Remove the museum', 'en', {}).refuse);
   assert.equal(parseDayCommand(`Remove the ${'very '.repeat(38)}museum`, 'en', day).why, 'too_long');
-  // Half a second on this laptop; it was 34 seconds before the names were indexed.
+  // Far above what it takes, so only a rule that grows out of hand fails.
   assert.ok(Date.now() - t0 < 10000);
 });
 
@@ -155,6 +192,33 @@ test('a full day in the longest names still fits the body', () => {
   const place = (l, i) => ({ ref: `${l}${i + 1}`, name: 'Área naturale protetta di interesse locale di Montececeri', kind: 'Nature reserve' });
   const day = { n: 1, town: 'Florence', stops: Array.from({ length: 12 }, (_, i) => place('s', i)), pool: Array.from({ length: 40 }, (_, i) => place('p', i)) };
   assert.ok(new TextEncoder().encode(JSON.stringify(bodyOf('Remove the castle', { day }))).length <= MAX_BODY);
+});
+
+test('the worst bodies we know answer fast: a stranger may send 20 a minute', () => {
+  const kinds = ['Museum', 'Church', 'Castle', 'Bridge'];
+  const shapes = {
+    kinds: [(i) => `museum kirche castle brucke turm palais ${i}`, 'museum kirche castle abcdef brucke schloss palais turm '],
+    'near names': [(i) => `abcdefg${i} abcdefh${i} abcdefi${i} abcdefj${i} abcdefk${i} abcdefl${i}`, 'abcdefg abcdefh abcdefi '],
+    'one name': [() => 'abcdefga abcdefgb abcdefgc abcdefgd abcdefge abcdefgf abcdefgh', 'abcdefga abcdefgb abcdefgc abcdefgd abcdefge '],
+    'town and kind': [(i) => `lisbon museum museum museum museum museum lisbon ${i}`, 'museum lisbon '],
+    verbs: [(i) => `Museum ${i}`, 'nimm lass take cut haal laat '],
+    'open verbs': [(i) => `Museum ${i}`, 'take museum '],
+    'single letters': [() => 'q w x z '.repeat(8).trim(), 'q w x z '],
+  };
+  // The word lists of a language are built at its first use; that is not what this measures.
+  for (const lang of COMMAND_LANGS) answerCommand(readBody(JSON.stringify(bodyOf('zxqv', { lang }))));
+  for (const [name, [nameOf, words]] of Object.entries(shapes)) {
+    let raw;
+    for (let cut = 120; !raw || raw.length > MAX_BODY; cut -= 2) {
+      const place = (l) => (_, i) => ({ ref: `${l}${i + 1}`, name: nameOf(i + (l === 'p' ? 20 : 0)).slice(0, cut).trim(), kind: kinds[i % 4] });
+      raw = JSON.stringify(bodyOf('x', { lang: 'de', text: words.repeat(40).slice(0, 200).trim(), day: { n: 1, town: 'Lisbon', also: [], stops: Array.from({ length: 20 }, place('s')), pool: Array.from({ length: 40 }, place('p')) } }));
+    }
+    const body = readBody(raw);
+    assert.ok(body, name);
+    // Under 10 ms when it was written, about 2 seconds before the names were bounded. The fastest of five, for a busy machine.
+    const took = Array.from({ length: 5 }, () => { const t0 = performance.now(); answerCommand(body); return performance.now() - t0; });
+    assert.ok(Math.min(...took) < 100, `${name}: ${took.map(Math.round)} ms`);
+  }
 });
 
 test('nothing is kept, logged or read from the environment but the rate limit', async () => {

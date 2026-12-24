@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { buildAskVocab, parseIntent } from "../src/lib/ask/intent.js";
 import { answerFacts, predicateOf } from "../src/lib/ask/rank.js";
-import { composeAnswer } from "../src/lib/ask/compose.js";
+import { composeAnswer, planLead } from "../src/lib/ask/compose.js";
 import { makeLabels } from "../src/lib/guidedSearch.js";
 import { computeCosts } from "../src/lib/costIndex.js";
 import { en } from "../src/i18n/en.js";
@@ -35,6 +35,12 @@ function load() {
   const labels = { ...makeLabels({ t, lang: "en", guided, countries }), place: (id) => byId.get(id)?.city || id };
   return { rows, byId, guided, index, lexicon, countries, labels };
 }
+
+test("a plan of one place never says 1 stops", () => {
+  assert.equal(planLead({ days: 3, order: ["a"] }, ["Porto"], t), "3 days: Porto.");
+  assert.equal(planLead({ days: 1, order: ["a"] }, ["Porto"], t), "One day: Porto.");
+  assert.equal(planLead({ days: 5, order: ["a", "b"] }, ["Porto", "Braga"], t), "5 days, 2 stops: Porto, Braga.");
+});
 
 const DASH = /[–—]/;
 function strings(a) {

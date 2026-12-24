@@ -264,6 +264,7 @@ const COUNTING = re('(?:numbers?|numero|nombre) (?:of|de|di) (?:nights|days|peop
 const WIFI = re('wi ?fi|wlan');
 const STAY = re('hotels?|hostels?|accommodations?|apartments?|airbnb|rooms?|stay|lodging|verblijf\\w*|verblijven|overnachting\\w*|kamers?|logements?|hebergements?|auberge|chambres?|appartement\\w*|unterkunft|unterkunfte|zimmer|pension|ferienwohnung|ubernachtung\\w*|alojamientos?|habitacion\\w*|hostal|apartamentos?|alloggi?o?|alberg(?:o|hi)|camer[ae]|appartament[oi]|sistemazione|ostello|gite|hoteles|bed|beds');
 const SLEEP = re('stay(?:ing)?|sleep(?:ing)?|slaap|slapen|overnachten|verblijven|schlafen|schlafe|ubernachten|wohnen|dors|dort|dormons|dormir|logeons|loge|duermo|dormimos|nos alojamos|alojamos|dormiamo|dormo|alloggiamo|pernottiamo');
+const ADVICE = re('can|could|should|best|better|good|cheap|cheapest|recommend\\w*|advice|worth|beste|goede?|goedkoop\\w*|kan|kun|kunnen|aanrad\\w*|kann|kannst|konnen|gute[nrs]?|gunstig\\w*|empfehl\\w*|sollte\\w*|peut|peux|pouvons|meilleure?s?|bons?|bonnes?|recommand\\w*|conseil\\w*|puedo|podemos|mejor|mejores|buen[oa]?s?|barat[oa]s?|recomiend\\w*|posso|possiamo|miglior[ei]|buon[oaie]?|economic[oaie]|consigli\\w*');
 const WHERE = re('where|waar|wo|donde|dove|dov|ou (?:est|sont|se trouve|se situe|dort|dormons|loge|logeons|on|nous|je)|en que (?:calle|sitio)');
 const ADDRESS = re('address|adres|adresse|anschrift|direccion|indirizzo|street|straat|strasse|quelle rue|que calle|che via|quale via');
 const NAMED = re('names?|named|called|naam|heet|heten|heisst|heissen|noms?|appelle|appellent|nombres?|llaman?|nom[ei]|chiaman?o?');
@@ -278,8 +279,8 @@ const HOW_LONG = re('how long|hoe lang|wie lange|combien de temps|combien d heur
 const NIGHTS = re('nights?|nacht(?:en|e)?|nuits?|noches?|nott[ei]|(?:how many|hoeveel|wie ?viele|combien de|cuantos|quanti) (?:days|dagen|tage|jours|dias|giorni)');
 const ADULTS = re('adults?|grown ups?|volwassenen?|erwachsene\\w*|adultes?|adult[oi]s?');
 const KIDS = re('child|children|kids?|baby|babies|babys|kind|kinderen|kinder|kleinkind\\w*|enfants?|bebes?|nin[oa]s?|hij[oa]s?|bambin[oiae]|figli[oa]?|neonat[oiae]');
-const PEOPLE = re('people|persons?|travell?ers|passengers|mensen|man|personen|reizigers|leute|reisende\\w*|personnes|voyageurs|personas|viajeros|pasajeros|persone|viaggiatori|passeggeri|group size|groepsgrootte');
-const HOW_MANY_ARE_WE = re('how many (?:are we|of us|are (?:going|coming|travelling|traveling))|(?:met|zijn we met) hoeveel|hoeveel (?:zijn|gaan) (?:we|wij|er)|wie ?viele (?:sind|fahren|reisen) (?:wir|mit)|zu wie ?viel\\w*|(?:a )?combien (?:sommes|serons|est on|on est|partons|part on|de nous)|cuantos (?:somos|vamos|viajamos|seremos)|quanti (?:siamo|saremo|partiamo|viaggiamo|andiamo)');
+const PEOPLE = re('people|gente|gens|leute|persons?|travell?ers|passengers|mensen|man|personen|reizigers|leute|reisende\\w*|personnes|voyageurs|personas|viajeros|pasajeros|persone|viaggiatori|passeggeri|group size|groepsgrootte');
+const HOW_MANY_ARE_WE = re('how many (?:are we|of us|are (?:going|coming|travelling|traveling))|(?:met|zijn we met) hoeveel|hoeveel (?:zijn|gaan) (?:we|wij|er)|wie ?viele (?:sind|fahren|reisen) (?:wir|mit)|zu wie ?viel\\w*|on est combien|(?:on part|partons|partez|on voyage|voyageons) a combien|nous sommes combien|on sera combien|somos cuantos|(?:a )?combien (?:sommes|serons|est on|on est|partons|part on|de nous)|cuantos (?:somos|vamos|viajamos|seremos)|quanti (?:siamo|saremo|partiamo|viaggiamo|andiamo)');
 const DAY_WORD = 'days?|dag|dagen|tage?n?|jours?|journees?|dias?|jornadas?|giorn[oi]|giornat[ae]';
 const A_DAY = re(DAY_WORD);
 const FREE = re('free|empty|nothing|unplanned|open|vrije?|leeg|lege|niets|niks|frei|freie[nr]?|leere?[nr]?|nichts|libres?|vides?|rien|nada|vaci[oa]s?|liber[oaie]|vuot[oaie]|niente|nulla|without (?:plans|a plan)|zonder plan\\w*|ohne (?:plan|programm)|sans (?:plan|programme)|sin (?:plan|planes)|senza (?:piani|programm[ai])|still to plan');
@@ -287,8 +288,8 @@ const TWICE = re('twice|two times|doubles?|duplicates?|the same place|dubbele?|t
 const TOO_MUCH = re('too (?:full|busy|much|packed|long|late)|late|te (?:vol|druk|veel|lang|laat)|laat|zu (?:voll|viel|lang|spat)|spat|trop (?:charge|chargee|rempli|remplie|plein|pleine|long|longue|tard)|tard|demasiad[oa]|tarde|troppo \\w+|tardi');
 const BUSIEST = re('busiest|fullest|most (?:packed|full|stops|places|to do)|heaviest|drukste|drukst|volste|volst|meeste|vollste[nr]?|vollsten|anstrengendste[nr]?|stressigste[nr]?|meisten|plus (?:charge|chargee|rempli|remplie|plein|pleine|intense|d arrets)|le plus de|mas (?:cargado|cargada|lleno|llena|ocupado|ocupada|ajetreado|intenso|paradas)|piu (?:pieno|piena|intenso|intensa|carico|carica|impegnativo|impegnativa|tappe)');
 const QUIETEST = re('quietest|easiest|lightest|least|calmest|most relaxed|lazy|rustigste?|lichtste|kalmste|minste|ruhigste[nr]?|entspannteste[nr]?|leerste[nr]?|wenigsten|plus (?:calme|tranquille|leger|legere|repos\\w*)|moins (?:charge|chargee|rempli)|le moins de|mas (?:tranquilo|tranquila|ligero|relajado)|menos (?:cargado|lleno|paradas)|piu (?:tranquillo|tranquilla|leggero|leggera|rilassat[oa]|calm[oa])|meno (?:pieno|piena|carico|tappe)');
-const BOOKED = re('book|booked|bookings?|reserv\\w*|geboekt|boek|boeken|boekingen|boeking|gereserveerd|gebucht|buchen|buchung|buchungen|prenot\\w*|arranged|geregeld|regelen|organisiert|confirmed|bevestigd|bestatigt|confirmee?s?|confirmad[oa]s?|confermat[oiae]|tickets?|kaartjes|fahrkarten?|tickets?|billets?|billetes?|bigliett[oi]|sorted|missing|ontbreekt|fehlt|manque|falta|faltan|manca|mancano');
-const STILL = re('still|yet|not|nog|niet|noch|nicht|encore|reste|pas|falta|faltan|queda|quedan|pendientes?|no|ancora|manca|mancano|resta|non|missing|ontbreekt|fehlt|manque|open|left|todo');
+const BOOKED = re('book|booked|bookings?|reserv\\w*|geboekt|boek|boeken|boekingen|boeking|gereserveerd|gebucht|buchen|buchung|buchungen|prenot\\w*|arranged|geregeld|regelen|organisiert|confirmed|bevestigd|bestatigt|confirmee?s?|confirmad[oa]s?|confermat[oiae]|tickets?|kaartjes|fahrkarten?|tickets?|billets?|billetes?|bigliett[oi]|sorted|missing|ontbreekt|ontbreken|fehlt|fehlen|manque|manquent|falta|faltan|manca|mancano');
+const STILL = re('still|yet|not|nog|niet|noch|nicht|encore|reste|pas|falta|faltan|queda|quedan|pendientes?|no|ancora|manca|mancano|resta|non|missing|ontbreekt|ontbreken|fehlt|fehlen|manque|manquent|open|left|todo');
 const ALREADY = re('already|al|reeds|schon|bereits|deja|ya|gia');
 const FLIGHT = re('flights?|fly|flying|planes?|vlucht|vluchten|vliegtuig|vliegen|vliegtickets?|\\w*flug|\\w*fluge|flieger|vols?|avion|vuelos?|vol[oi]|aere[oi]|heenvlucht|terugvlucht');
 const OUTBOUND = re('out|outbound|there|heen|heenvlucht|heenreis|hin|hinflug|aller|ida|andata');
@@ -299,8 +300,8 @@ const MODE_WORDS = {
   car: re('car|rental|auto|huurauto|autohuur|mietwagen|mietauto|leihwagen|wagen|voiture|coche|macchina|noleggio|autonoleggio'),
   ferry: re('ferry|ferries|veerboot|veer|boot|schiff|boat|bateau|barco|traghetto|ferri'),
 };
-const TRAVEL = re('travel|get (?:from|to|there)|go from|drive|driving|ride|journey|transfer|by (?:train|bus|car)|transport|vervoer|hoe (?:kom|komen|ga|gaan|reis|reizen|geraak|geraken)|reis|reizen|rit|rijden|rijd|fahrt|fahren|fahre|reisen|reise|wie komme[n]?|womit|verkehrsmittel|trajet|aller|allons|va t on|vais|voyage|voyager|se rendre|rendre|trayecto|viaje|viajar|viajamos|como (?:voy|vamos|llego|llegamos|viajo)|ir de|tragitto|viaggio|viaggiare|viaggiamo|tratta|come (?:vado|andiamo|arrivo|arriviamo|ci|raggiungo|raggiungiamo|si)|spostiamo|sposto|waarmee|hoe geraken|in che modo|con que');
-const MOVES = re('arriv\\w*|leave|leaving|depart\\w*|aankom\\w*|aan|vertrek\\w*|verlaten|ankomm\\w*|ankunft|abfahr\\w*|abfahrt|abreis\\w*|losfahren|verlassen|pars|part|partons|partez|partir|quitt\\w*|lleg\\w*|salgo|salimos|salida|sale|nos vamos|marcha\\w*|parto|partiamo|partenza|partire|lasci\\w*|naar|nach|get to|reach');
+const TRAVEL = re('travel|travell?ing|get (?:from|to|there)|go from|drive|driving|ride|journey|transfer|by (?:train|bus|car)|transport|vervoer|hoe (?:kom|komen|ga|gaan|reis|reizen|geraak|geraken)|reis|reizen|rit|rijden|rijd|fahrt|fahren|fahre|reisen|reise|wie komme[n]?|womit|verkehrsmittel|trajet|aller|allons|va t on|vais|voyage|voyager|se rendre|rendre|trayecto|viaje|viajar|viajamos|como (?:voy|vamos|llego|llegamos|viajo)|ir de|tragitto|viaggio|viaggiare|viaggiamo|tratta|come (?:vado|andiamo|arrivo|arriviamo|ci|raggiungo|raggiungiamo|si)|spostiamo|sposto|waarmee|hoe geraken|in che modo|con que');
+const MOVES = re('arriv\\w*|komme[nt]?|kommt|komen|kom|komt|venimos|veniamo|leave|leaving|depart\\w*|aankom\\w*|aan|vertrek\\w*|verlaten|ankomm\\w*|ankunft|abfahr\\w*|abfahrt|abreis\\w*|losfahren|verlassen|pars|part|partons|partez|partir|quitt\\w*|lleg\\w*|salgo|salimos|salida|sale|nos vamos|marcha\\w*|parto|partiamo|partenza|partire|lasci\\w*|naar|nach|get to|reach');
 const WHEN = re('when|wanneer|wann|quand|cuando|quando|(?:which|what) days?|(?:op )?welke dag\\w*|welche[mnrs]? tag\\w*|quels? jours?|que dias?|(?:in )?(?:che|quale|quali) giorn[oi]');
 const TOWNS = re('towns?|cities|city|places|destinations?|steden|stad|plaatsen|bestemming\\w*|stadte|stadt|orte|ziele|reiseziele|villes?|destinations|ciudad(?:es)?|destinos?|lugares|citta|destinazion[ei]|luoghi|route|routes|itinerary|reisroute|reiseroute|itineraire|itinerario|ruta|percorso|overview|overzicht|uberblick');
 const WHOLE = re('trip|holiday|vacation|reis|vakantie|reise|urlaub|voyage|vacances|sejour|viaje|vacaciones|viaggio|vacanza|vacanze|months?|maand|monat|mois|mes|mese|begins?|begint|beginnen|beginnt|starts?|start|startet|commence|debut|empieza|empezamos|comienza|inizia|iniziamo|comincia|cominciamo|total|totaal|insgesamt|gesamt|totale?|all|weekday');
@@ -344,28 +345,51 @@ function townsIn(q, towns) {
   const tokens = q.trim().split(' ');
   const out = [];
   for (const t of towns) {
-    const at = [t.name, ...t.also].map((nm) => {
+    if (out.some((x) => x.name === t.name)) continue;
+    const found = [t.name, ...t.also].map((nm) => {
       const w = wordy(nm).trim().split(' ');
-      return tokens.findIndex((_, i) => w.every((x, k) => near(tokens[i + k] || '', x)));
-    }).filter((i) => i >= 0);
-    if (at.length && !out.some((x) => x.name === t.name)) out.push({ name: t.name, at: Math.min(...at), before: tokens[Math.min(...at) - 1] || '' });
+      return { at: tokens.findIndex((_, i) => w.every((x, k) => near(tokens[i + k] || '', x))), size: w.length };
+    }).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at || b.size - a.size);
+    if (found.length) out.push({ name: t.name, ...found[0], before: tokens[found[0].at - 1] || '' });
   }
   return out.sort((a, b) => a.at - b.at);
 }
 
-/** Days that hold a place the question names, by two of its words or by one long word no other place has. */
-function daysOfPlace(q, days) {
-  const tokens = new Set(q.trim().split(' ').filter((t) => t.length > 3));
-  const words = days.flatMap((d) => d.stops.flatMap((s) => [...new Set(wordy(s.name).trim().split(' '))]));
+/**
+ * The place of the trip a question names: { days, tokens }, or null. Every word
+ * that belongs to a name has to belong to this one: with Ponte Vecchio and
+ * Palazzo Pitti in the trip, "Palazzo Vecchio" is neither.
+ *
+ * Each word of the names is counted and compared once. The first version walked
+ * every stop for every stop, and a hostile body cost it seconds.
+ */
+function placeIn(tokens, days) {
   const skip = new Set(days.flatMap((d) => [d.town, ...d.also]).flatMap((x) => wordy(x).trim().split(' ')));
-  const often = (w) => new Set(days.flatMap((d) => d.stops.map((s) => s.name)).filter((nm) => wordy(nm).includes(` ${w} `))).size;
-  const score = (nm) => {
-    const hit = wordy(nm).trim().split(' ').filter((w) => w.length > 3 && !skip.has(w) && [...tokens].some((t) => near(t, w)));
-    return hit.length > 1 || (hit.length === 1 && hit[0].length > 4 && often(hit[0]) === 1) ? hit.length : 0;
-  };
-  if (!words.length) return [];
-  const best = Math.max(0, ...days.flatMap((d) => d.stops.map((s) => score(s.name))));
-  return best ? days.filter((d) => d.stops.some((s) => score(s.name) === best)) : [];
+  const names = new Map();
+  for (const d of days) {
+    for (const st of d.stops) {
+      if (!names.has(st.name)) names.set(st.name, { words: new Set(wordy(st.name).trim().split(' ')), days: new Set() });
+      names.get(st.name).days.add(d);
+    }
+  }
+  const holding = new Map();
+  for (const n of names.values()) for (const w of n.words) if (w.length > 3 && !skip.has(w)) holding.set(w, [...(holding.get(w) || []), n]);
+  const hits = [...new Set(tokens)].filter((t) => t.length > 3)
+    .map((t) => ({ t, sort: SORTS.test(` ${t} `), of: new Set([...holding].filter(([w]) => near(t, w)).flatMap(([, list]) => list)) })).filter((h) => h.of.size);
+  const telling = hits.filter((h) => !h.sort && !isSmall(h.t));
+  const asked = telling.length ? telling : hits.filter((h) => h.sort);
+  if (!asked.length) return null;
+  const all = [...names.values()].filter((n) => asked.every((h) => h.of.has(n)));
+  // "Belém Tower" beside Belém Palace: the word for the sort of place tells them apart.
+  const sorted = all.length > 1 ? all.filter((n) => hits.some((h) => h.sort && h.of.has(n))) : [];
+  // "Palazzo Vecchio" with only Ponte Vecchio in the trip: a palace is no bridge, so it is a place the trip does not hold.
+  const kinds = sortsOf(tokens.filter((t) => !isSmall(t)));
+  const fit = (sorted.length ? sorted : all).filter((n) => { const own = sortsOf([...n.words]); return !kinds.length || !own.length || kinds.some((k) => own.includes(k)); });
+  // One word does when no other name has it ("Giralda"), or when a word for the sort of place agrees ("the cathedral of Seville").
+  const sure = fit.length === 1 ? fit : asked.length > 1 ? fit : [];
+  if (!sure.length || (sure.length === 1 && asked.length === 1 && asked[0].t.length < 5)) return null;
+  const on = new Set(sure.flatMap((n) => [...n.days]));
+  return { days: days.filter((d) => on.has(d)), tokens: new Set(tokens.filter((t) => SORTS.test(` ${t} `) || sure.some((n) => n.words.has(t)) || hits.some((h) => h.t === t && sure.some((n) => h.of.has(n))))) };
 }
 
 /** A place the trip does not hold ("a week in Rome"): then the question is not about this trip. */
@@ -379,6 +403,125 @@ function namesElsewhere(question, lang, known) {
   });
 }
 
+/* ---- is that all the question asks? ---- */
+
+/**
+ * A note is an answer only when the question asks for what the note holds. A
+ * list of what it does not hold (weather, tickets, dogs) never ends, so it is
+ * the other way round: every word has to be accounted for. It is a town or a
+ * place of the trip, one of the note's own subjects (HOLDS), or a small word of
+ * the language (SMALL). One word left ("open", "platform", "how old") and Ask
+ * answers as it always does.
+ *
+ * `us` are the words that make it the traveller's own plan: "what do we do in
+ * Porto" is about the trip, "what to do in Porto" is about Porto.
+ */
+const SMALL = {
+  en: {
+    us: 'i|we|us|our|my|me|ours|mine',
+    words: 'a an the this that of in on at to from for with by and is are was were be been am do does did doing have has had got get go goes going will ll s re ve m d it its what which when how where who planned plan plans planning schedule scheduled programme program itinerary up see sees seeing visit visiting happening happen happens stop stops place places thing things please tell show about i we us our my me ours mine exactly actually during so there agenda t haven hasn don any many much long lined currently him her them they he she everyone hello hi hey your yours one ones else put added bring bringing someone',
+  },
+  nl: {
+    us: 'ik|we|wij|ons|onze|mijn|m n',
+    words: 'de het een dit dat die deze van in op aan te naar uit voor met bij door er en is zijn was waren ben bent doe doen doet gaan ga gaat heb hebben heeft hebt wordt worden word zien zie ziet bezoek bezoeken bezoekt wat welke welk wanneer hoe waar wie staat staan stond gepland plan plannen planning programma agenda reisplan om tot stop stops plek plekken plaats ding dingen t s n graag mij me je jij jullie dan ergens ik we wij ons onze mijn m zoal allemaal precies nou zit zitten tijdens daar bekijken ondernemen zullen zou al viel gaande had hadden iets hallo hoi komt ie hun ze zij hem haar vindt plaatsvindt veel hier onderweg allen gezet zet zetten ingepland enige niets nemen neem toegevoegd',
+  },
+  de: {
+    us: 'ich|wir|uns|unser\\w*|mein\\w*|mir|mich',
+    words: 'der die das den dem des ein eine einen einem einer dies diese diesem diesen dieser von in im am an auf aus zu zum zur nach fur mit bei bis und ist sind war bin mache machen macht tun gehen geht gehe habe haben hat wird werden sehe sehen sieht besuche besuchen besucht besichtigen besichtige was welche welcher welches welchen welchem wann wie wo wer steht stehen geplant plan plane planen programm vor um es bitte stopp stopps ort orte ding dinge eigentlich denn vorgesehen dran gibt ich wir uns unser unsere unserem unseren unserer unseres mein meine meinem meinen meiner mir mich genau so da dort mal alles dann besichtigt besuchst anschauen schauen unternehmen vorhaben tut wahrend uhr viel wieviel los agenda anstehen ansteht vorgenommen sein seid sollen er sie ihr noch hallo als dafur darin statt findet eingeplant unterwegs hier vielen gesetzt eingetragen irgendein irgendeinen nehmen nichts jemand',
+  },
+  fr: {
+    us: 'je|j|on|nous|notre|nos|mon|ma|mes|moi|\\w{3,}ons',
+    words: 'le la les l un une des du de d ce cet cette ces c a au aux en dans sur pour par avec et est sont etait sommes suis ai as avons avez ont fait faire fais faisons va vais vas allons aller vont voit voir vois voyons visite visiter visites visitons visitez t il y que qu quoi quel quelle quels quelles quand comment ou qui prevu prevue prevus prevoit programme plan est arret arrets etape etapes lieu lieux chose choses se s fera ferons verra verrons s il te vous plait donc je j on nous notre nos mon ma mes moi exactement bas prevoyons decouvre decouvrons faites n ne me lui leur m sera serai serons serez seront ira irai irons aura aurons ferai feront verrai visiterons visiterai agenda planifie planifiee planifies bonjour rend rendons occupe occupes ils elle elles ici tous toute deja leurs quelqu eux partis font mis mets mettons quelque quelques ajoute rien emmene emmenons',
+  },
+  es: {
+    us: 'yo|mi|mis|nos|nosotros|nuestr[oa]s?|me|\\w+[aei]mos|hago|voy|tengo|empiezo|veo|visito|estoy|salgo|llego|termino|acabo',
+    words: 'el la los las lo un una unos unas de del a al en por para con y es son esta estan estoy estamos era ser hay ha he hemos hago hacer hace hacemos voy va vamos ir tengo tenemos tiene veo ver vemos visito visitar visitamos que cual cuales cuando como donde quien planeado planeada planificado previsto prevista programado programa plan agenda parada paradas sitio sitios lugar lugares cosa cosas se le toca favor dime yo mi mis nos nosotros nuestro nuestra nuestros nuestras me exactamente alli hare haremos veremos visitaremos tendremos haciendo viendo estare estara estaremos sere seremos ire iremos vere visitare tendre agendado apuntado haya habra sido hola les os vosotros ellos planes planeamos tenia pensado previstos planeados este ese esa esos esas estos estas mucho muchas muchos nadie todos somos puesto pongo ponemos algun alguna algunos nada sin incluido lleva llevamos',
+  },
+  it: {
+    us: 'io|mio|mia|miei|mie|ci|noi|nostr[oaie]|mi|\\w+iamo|faccio|vado|ho|vedo|visito|sono|comincio|finisco|parto|arrivo',
+    words: 'il lo la i gli le l un uno una di del della dei delle dello dell a al alla ai alle allo all da dal dalla in nel nella nei nelle nell su sul sulla per con e ed c cosa che chi quale quali qual quando come dove e sono siamo era sto sta stiamo stare ho ha abbiamo hanno fa fare faccio facciamo vado va andiamo andare vedo vedere vediamo visito visitare visitiamo previsto prevista previsti programma piano pianificato pianificata tappa tappe posto posti luogo luoghi cose si ci mi tocca io mio mia miei mie noi nostro nostra nostri nostre esattamente li faremo vedremo visiteremo avremo facendo saro saremo andro andremo vedro visitero avro agenda programmi pianificati stato ciao loro lui voi cui programmato programmata qui questo questa questi queste quel quella tutti siete messo metto mettiamo qualche niente portiamo aggiunto',
+  },
+};
+for (const l of TRIP_LANGS) {
+  SMALL[l].set = new Set(SMALL[l].words.split(' '));
+  SMALL[l].is = re(SMALL[l].us);
+}
+const isSmall = (t) => TRIP_LANGS.some((l) => SMALL[l].set.has(t));
+
+/** Words for a sort of place, a group for each sort: they go with a name ("the castle of São Jorge") and say little alone. */
+const SORT_GROUPS = [
+  'museums?|musea|museen|musees?|museos?|musei|galler(?:y|ia)|galerie|galeria|galerij', 'church|kerk|kirche|eglise|iglesia|chiesa|cathedral|kathedraal|kathedrale|dom|cathedrale|catedral|cattedrale|duomo|basilica|basiliek|basilika|basilique',
+  'castle|kasteel|burg|schloss|chateau|castillo|castello|fortress|fort|vesting|festung|forteresse|fortaleza|fortezza|palace|paleis|palast|palais|palacio|palazzo', 'monastery|klooster|kloster|monastere|monasterio|monastero|convent',
+  'tower|toren|turm|tour|torre|campanile', 'bridge|brug|brucke|pont|puente|ponte', 'theatre|theater|teatro|opera|oper', 'square|plein|platz|place|plaza|piazza|praca', 'park|parque|parc|parco|gardens?|tuin|tuinen|garten|jardins?|jardines|giardin[oi]',
+  'zoo|dierentuin|tiergarten', 'birthplace|geboortehuis|geburtshaus', 'wijk|viertel|quartier|barrio|quartiere', 'station|bahnhof|gare|estacion|stazione',
+];
+const SORTS = re(SORT_GROUPS.join('|'));
+const SORT_RES = SORT_GROUPS.map(re);
+const sortsOf = (list) => SORT_RES.flatMap((r, i) => (list.some((w) => r.test(` ${w} `)) ? [i] : []));
+
+const global = (r) => new RegExp(r.source, 'g');
+const ENDS = re('starts?|starting|begins?|finish(?:es|ed)?|ends?|ended|done|klaar|begint|beginnen|begin|eindigt|eindigen|stopt|afgelopen|fertig|beginnt|beginne|beginnen|starten|starte|startet|ende|endet|enden|vorbei|commence|commencons|commencer|finit|finis|finissons|termine|terminons|debute|empieza|empiezo|empezamos|comienza|comenzamos|termina|terminamos|termino|acaba|acabamos|acabo|comincia|cominciamo|comincio|inizia|iniziamo|finisce|finiamo|finisco|terminiamo');
+// "When is the trip over", never "do we fly over Lisbon".
+const OVER = re('(?:trip|holiday|vacation|journey|it) over');
+const PER_PERSON = re('(?:per|a|each|pro|par|por|al?) (?:person|persoon|kopf|nase|personne|tete|persona|testa|cabeza)|each|ieder|jeder|chacun|cada uno|ciascuno');
+const ENTIRE = re('whole|entire|full|all|altogether|together|overall|estimated?|estimate|hele|heel|volledige|samen|geschat|alles|ganze[nrs]?|gesamte[nrs]?|zusammen|ungefahr|etwa|about|roughly|ongeveer|environ|toute?|tous|entiere?|ensemble|tod[oa]s?|enter[oa]|junt[oa]s|aproximadamente|mas o menos|tutt[oaie]|inter[oa]|insieme|circa|complessivamente|in all|budget');
+const GOING = re('va|voyagent|viaja|viaggiano|reisen|reizen|come|comes|coming|join|joining|mee|meegaan|mit|dabei|mitkommen|mitfahren|kommen|fahren|partent|part|partons|viennent|vient|participent|vienen|viene|van|viajan|vengono|viene|partono|partecipano|there|er');
+const DUE = re('have to|need to|to|must|moet|moeten|muss|mussen|il faut|faut|doit|dois|devons|hay que|tenemos que|tengo que|debo|debemos|devo|dobbiamo|everything|anything|something|alles|iets|etwas|tout|quelque chose|todo|algo|tutto|qualcosa|nog iets|there|er|gibt|il y a|nos|resta|restent|finally|now|auto a noleggio|alquiler|rental|location|leih|en regle|in orde');
+const COUNT_DAY = [...ORDINAL_DAY, ...CARDINAL_DAY, ...DAY_NUMBER, LAST_DAY];
+const A_PLAN = re('plan|plans|planned|planning|programme?|programma|programm|schedule[d]?|itinerary|agenda|gepland|geplant|prevu\\w*|planeado|planeada|planificado|previst[oa]|programado|happening|happens|staat|steht|toca|tocca');
+const GO = re('come|comes|coming|go|goes|going|travell?(?:ing|s)?|drive|driving|ride|fly|flying|head(?:ing)?|kom(?:en|t)?|gaan|gaat|ga|reiz?s?(?:en|t)?|rijden|rijd|vertrek\\w*|komme[nt]?|kommt|fahre[nt]?|fahrt|reisen?|gehen?|brechen|viens|venons|vient|arriv\\w*|partons|pars|part|partir|voyag\\w+|allons|va|vais|venimos|vengo|lleg\\w+|vamos|voy|viaj\\w+|salimos|salgo|parti\\w*|parto|veniamo|andiamo|vado|viaggi\\w+|spostiamo');
+const REMAIN = re('dort|duermo|dormo|schlafe|stay(?:s|ing)?|spend(?:ing)?|sleep(?:ing)?|remain|blijven|blijf|verblijven|verblijf|slapen|slaap|overnachten|zitten|bleiben?|ubernachten|schlafen|verbringen|restons|reste|rester|dormons|passons|passe|sejournons|quedamos|quedo|quedarnos|estamos|pasamos|dormimos|alojamos|restiamo|resto|stiamo|dormiamo|passiamo|trascorriamo|pernottiamo|fermiamo|soggiorniamo');
+const RIDE_HOUR = re('leaves?|leaving|depart\\w*|vertrek\\w*|abfahr\\w*|abreis\\w*|losfahren|partons|partir|pars|part|salimos|salgo|sale|partiamo|parto|parte|arriv\\w*|aankom\\w*|ankomm\\w*|lleg\\w*');
+const BEFORE_HOME = re('(?:before|voordat|voor|bevor|avant|antes|prima)(?= .*(?:home|huis|hause|maison|casa|rentrer|volver|vuelta|partir|partire))');
+const HOLDS = {
+  overview: [OVER, HOW_LONG, NIGHTS, QUANT, WHEN, WHICH, LAST, FIRST, TOWNS, WHOLE, ENTIRE, HOME, MOVES, SLEEP, ENDS, COUNTING, A_DAY, GO, REMAIN, re('total|long|order|volgorde|reihenfolge|ordre|orden|ordine')],
+  day: [...COUNT_DAY, ...WEEKDAY_WORDS, WHEN, TIME, BUSIEST, QUIETEST, LAST, FIRST, WHOLE, ENDS, re(PART), A_DAY, TOWNS, GO, REMAIN, HOME, BEFORE_HOME, WHICH],
+  leg: [HOW_LONG, TRAVEL, ...Object.values(MODE_WORDS), WHEN, WHICH, LONGEST, MOVES, GO, ...COUNT_DAY, ...WEEKDAY_WORDS, A_DAY, re('take|takes|taking|nemen|nehmen|prenons|prend|prends|prendre|tomamos|cogemos|prendiamo|between|tussen|zwischen|entre|tra|fra|long|ankomst|arrivee|llegada|arrivo|vertrek|depart|departure|arrival|way')],
+  party: [HOW_MANY_ARE_WE, COUNTING, QUANT, ADULTS, KIDS, PEOPLE, GOING, TRAVEL, WHOLE, ENTIRE, GO, re('group|groep|gruppe|groupe|grupo|gruppo|size')],
+  bookings: [BOOKED, STILL, ALREADY, FLIGHT, OUTBOUND, RETURN, ...Object.values(MODE_WORDS), STAY, WHICH, DUE, TRAVEL],
+  checks: [FREE, TWICE, TOO_MUCH, QUANT, WHICH, WHEN, A_DAY, TOWNS, STILL, WHOLE, ENTIRE, GO, REMAIN, ENDS, BUSIEST, QUIETEST, re('cargad[oa]s?|llen[oa]s?|vol|volle|druk|drukke|voll|volle[nrs]?|busy|packed|charge(?:e|s|es)?|remplie?s?|pleine?s?|pien[oa]|same|zelfde|selbe[nr]?|gleiche[nr]?|meme|mism[oa]|stess[oa]|somewhere|anywhere|ergens|irgendwo|quelque part|algun|alguna|algo|qualche|any|iets|etwas|endroits?|sites?|visited')],
+  total: [COST, WHOLE, ENTIRE, QUANT, PER_PERSON, PER_DAY, TOWNS, PEOPLE, HOW_MANY_ARE_WE, re('person|persoon|personne|persona|personen|estimate|schatting|schatzung|estimation|estimacion|stima')],
+};
+for (const k of Object.keys(HOLDS)) HOLDS[k] = HOLDS[k].map(global);
+const THERE = re('(?:is|are|was) there|er is|is er|zijn er|gaat er|rijdt er|gibt es|es gibt|il y a|y a t il|hay|c e|ci sono|c era');
+const IN_WHAT_WAY = re('how(?! (?:many|long|much))|hoe(?! (?:lang|veel|laat))|wie(?! (?:lange?|viele?))|comment|como|come');
+const BOOK_VERB = re('book|booked|bookings?|reserv\\w*|\\w*boek\\w*|gereserveerd|\\w*buch\\w*|prenot\\w*|arranged|geregeld|regelen|organisiert|confirm\\w*|bevestigd|bestatigt|conferm\\w*');
+const WHICH_RIDE = re('(?:which|what|welke?|welche[rnms]?|quelle?|que|cual|quale|che) (?:train|bus|trein|zug|tren|treno|autobus|flight|vlucht|flug|vol|vuelo|volo|ferry|car|auto)');
+
+/** Whether the note is about all that is asked. `masked` is the question without the towns and the place it names. */
+function onlyAsks(q, masked, answer, lang, { said, place, counted }) {
+  const is = (r) => r.test(q);
+  let rest = masked;
+  for (const r of HOLDS[answer.note]) rest = rest.replace(r, ' ');
+  const left = rest.split(' ').filter(Boolean);
+  // The page's language first; a traveller may type another, but then the whole question has to be in that one.
+  const spoken = [lang, ...TRIP_LANGS.filter((l) => l !== lang)].find((l) => left.every((t) => SMALL[l]?.set.has(t)));
+  if (!spoken) return false;
+  const us = SMALL[spoken].is.test(q);
+  switch (answer.note) {
+    case 'day':
+      if (is(TIME) && is(RIDE_HOUR) && !place) return false;
+      // "When do we see the Giralda" has a day for an answer; "where is" and "how long at" the Giralda have not.
+      if (place) return (is(WHEN) || ((is(TIME) || !!counted) && (us || is(A_PLAN)))) && !is(HOW_LONG);
+      if (is(WHERE) && !us) return false;
+      return us || counted === 'number' || (!!counted && is(A_DAY) && is(ENDS)) || is(BUSIEST) || is(QUIETEST) || (is(A_PLAN) && !(said.length && !is(A_DAY)));
+    case 'leg':
+      // The note has the day and the length of the ride, not its hour, its number or whether it runs.
+      return !is(TIME) && !is(THERE) && !is(WHICH_RIDE) && (us || !is(WHEN)) && (us || is(HOW_LONG) || is(TRAVEL));
+    case 'overview':
+      // The note says when and where, not how: "how do we get home" is about the road.
+      return !is(IN_WHAT_WAY) && (us || said.length === 0 || is(NIGHTS) || is(A_PLAN));
+    case 'party':
+      return !said.length && (us || is(THERE) || is(HOW_MANY_ARE_WE) || is(QUANT) || is(COUNTING) || is(GOING));
+    case 'bookings':
+      return is(BOOK_VERB) || (us && !is(THERE));
+    case 'total':
+      return us || is(WHOLE) || is(PER_PERSON) || is(PER_DAY);
+    default:
+      return true;
+  }
+}
+
 const unknown = (about) => ({ kind: 'unknown', about });
 
 /**
@@ -389,10 +532,26 @@ const unknown = (about) => ({ kind: 'unknown', about });
  *                                things a trip may hold and Ask never sees; part_cost, day_cost, total: no figure;
  *                                other: not a question about this trip, so the normal Ask answers it
  *
- * By rules, never a guess: `other` costs a traveller nothing, a wrong note does.
+ * By rules, in two steps: the first finds the note the question could be about,
+ * the second (onlyAsks) gives it only when that is all the question asks. `other`
+ * costs a traveller nothing, a wrong note does.
  */
 export function tripAnswer(question, lang, notes) {
   const q = wordy(question);
+  const days = notes.filter((n) => n.kind === 'day');
+  const said = townsIn(q, notes.find((n) => n.kind === 'overview')?.towns || []);
+  const tokens = q.trim().split(' ');
+  const place = placeIn(tokens, days);
+  const answer = noteFor(question, q, lang, notes, { days, said, place });
+  if (answer.kind !== 'note') return answer;
+  const counted = COUNT_DAY.some((r) => r.test(q)) ? 'number' : WEEKDAY_WORDS.some((r) => r.test(q)) ? 'weekday' : null;
+  const town = new Set(said.flatMap((t) => tokens.slice(t.at, t.at + t.size)));
+  const masked = ` ${tokens.filter((t) => !town.has(t) && !(answer.note === 'day' && place?.tokens.has(t))).join(' ')} `;
+  return onlyAsks(q, masked, answer, lang, { said, place: answer.note === 'day' ? place : null, counted }) ? answer : unknown('other');
+}
+
+/** The note a question could be about, by its subject alone. */
+function noteFor(question, q, lang, notes, { days, said, place }) {
   const is = (r) => r.test(q);
   const of = (kind) => notes.filter((n) => n.kind === kind);
   const index = (n) => notes.indexOf(n);
@@ -400,11 +559,9 @@ export function tripAnswer(question, lang, notes) {
   const answerDays = (list) => (list.length ? { kind: 'note', note: 'day', day: list[0].day, use: list.map(index) } : unknown('other'));
   const answerLegs = (list) => (list.length ? { kind: 'note', note: 'leg', leg: list[0].leg, ...(list[0].day ? { day: list[0].day } : {}), use: list.map(index) } : unknown('other'));
 
-  const days = of('day');
   const legs = of('leg');
   const [overview] = of('overview');
   const towns = overview?.towns || [];
-  const said = townsIn(q, towns);
   const inTown = (nm) => days.filter((d) => d.town === nm);
 
   /* what Ask must not know */
@@ -413,14 +570,19 @@ export function tripAnswer(question, lang, notes) {
   if (is(NOTES) && !is(COUNTING)) return unknown('notes');
   const aboutBooking = is(BOOKED) || is(FLIGHT) || is(STAY) || Object.values(MODE_WORDS).some(is);
   if ((is(CODE) && !is(COUNTING) && aboutBooking) || is(re('pnr|localizador|record locator|\\w+(?:boekings|reserverings|buchungs|reservierungs)(?:code|nummer)|(?:boekings|reserverings|buchungs|reservierungs|bevestigings|bestatigungs)(?:code|nummer)'))) return unknown('booking_code');
+  // "Which hotel in Rome is good" is about hotels, not about the one in this trip.
+  const chooses = is(ADVICE);
+  if (chooses && !aboutBooking) return unknown('other');
+  if (chooses && !is(BOOKED)) return unknown('other');
   if (is(WIFI)) return unknown('notes');
   if (is(ADDRESS)) return unknown('hotel_address');
   if (is(STAY)) {
     if (is(WHERE)) return unknown('hotel_address');
-    if (is(NAMED) || (is(WHICH) && !is(STILL) && !is(COST) && !is(QUANT) && !is(WHEN))) return unknown('hotel_name');
+    if (is(NAMED) || (WHICH.test(q.replace(/ (?:est )?ce qu?e? /g, ' ')) && !is(STILL) && !is(COST) && !is(QUANT) && !is(WHEN))) return unknown('hotel_name');
   }
-  if (is(SPENT)) return unknown('spent');
-  if (is(PEOPLE_NAMES) && !is(HOW_MANY_ARE_WE) && !is(QUANT)) return unknown('names');
+  // "How many nights do we spend in Porto" counts nights, not money.
+  if (is(SPENT) && !(is(NIGHTS) && is(QUANT))) return unknown('spent');
+  if (PEOPLE_NAMES.test(q.replace(/ qu? ?est ce qui /g, ' ')) && !is(HOW_MANY_ARE_WE) && !is(QUANT)) return unknown('names');
 
   const known = new Set([...towns.flatMap((t) => [t.name, ...t.also]), ...days.flatMap((d) => d.stops.map((s) => s.name)), 'viantra'].flatMap((x) => wordy(x).trim().split(' ')));
   const elsewhere = namesElsewhere(question, lang, known);
@@ -444,6 +606,8 @@ export function tripAnswer(question, lang, notes) {
   /* money */
   if (is(COST)) {
     if (elsewhere) return unknown('other');
+    // "What does the Albertina cost": a place has a price of its own, and the trip does not hold it.
+    if (place) return unknown('part_cost');
     const whole = of('total')[0];
     if (picked || is(PER_DAY)) return whole?.perDay != null && !picked ? one('total') : unknown('day_cost');
     if ((aboutBooking || said.length) && !is(re('trip|reis|reise|voyage|viaje|viaggio|total|totaal|insgesamt|totale'))) return unknown('part_cost');
@@ -471,7 +635,9 @@ export function tripAnswer(question, lang, notes) {
 
   /* who */
   if (is(HOW_MANY_ARE_WE) || ((is(QUANT) || is(COUNTING)) && (is(ADULTS) || is(KIDS) || is(PEOPLE)) && !is(NIGHTS))) return one('party');
-  if ((is(KIDS) || is(ADULTS)) && !elsewhere) return one('party');
+
+  // "Are we travelling with children": who comes, not what children pay.
+  if ((is(KIDS) || is(ADULTS)) && !elsewhere && !place) return one('party');
 
   /* checks over all days */
   if (is(TWICE) && !elsewhere) return one('checks');
@@ -518,9 +684,11 @@ export function tripAnswer(question, lang, notes) {
   // "the last thing I do", "the last stop": the last day with something on it. "The last town" is the overview's.
   if (is(LAST) && !is(TOWNS)) return answerDays(busy.slice(-1));
   if (is(FIRST) && !is(TOWNS)) return answerDays(busy.slice(0, 1));
-  if (said.length) return answerDays(is(WHEN) ? inTown(said[0].name).slice(0, 1) : inTown(said[0].name));
-  const atPlace = daysOfPlace(q, days);
-  if (atPlace.length) return answerDays(atPlace);
+  // "The cathedral in Seville": the day of the cathedral, not the first in Seville.
+  const there = said.length && place ? place.days.filter((d) => d.town === said[0].name) : [];
+  if (there.length) return answerDays(there);
+  if (said.length) return place ? unknown('other') : answerDays(is(WHEN) ? inTown(said[0].name).slice(0, 1) : inTown(said[0].name));
+  if (place) return answerDays(place.days);
   if (is(TOWNS) || (is(WHOLE) && (is(WHEN) || is(WHICH) || is(QUANT) || is(TOWNS))) || (is(WHEN) && (is(MOVES) || is(HOME))) || is(HOME) || (is(MOVES) && is(WHOLE))) return one('overview');
   return unknown('other');
 }

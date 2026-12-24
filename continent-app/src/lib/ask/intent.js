@@ -15,6 +15,8 @@
  *     places   [id] the place a when/about question is about
  *     compare  [id, id, ...]
  *     around   true when facets.near was said as "near", not as the subject
+ *     ground   { cc, name, ids } when the country was said by a part of it
+ *              ("Umbria"): the covered places there, and no others, answer
  *     vague    true for a wish without a place or a filter ("surprise me")
  *     unknown  words nothing could place (stage 2 tries them semantically)
  *   }
@@ -35,7 +37,8 @@ import {
   VIBE_WORDS_I18N, STOP, NEAR,
 } from '../guidedSearch.js';
 
-export const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it'];
+const LANG_LIST = ['en', 'nl', 'de', 'fr', 'es', 'it'];
+export const LANGS = LANG_LIST;
 export const BUDGET_STEPS = rule('ask.budget_steps');
 
 // ---- Word lists (folded: lower case, no accents, apostrophes as spaces) ----
@@ -47,11 +50,24 @@ const NUM = {
   deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10,
   dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
   due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, twenty: 20, thirty: 30,
+  elf: 11, twaalf: 12, dertien: 13, veertien: 14, vijftien: 15, zestien: 16, twintig: 20, dertig: 30,
+  zwolf: 12, dreizehn: 13, vierzehn: 14, funfzehn: 15, sechzehn: 16, zwanzig: 20, dreissig: 30,
+  onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, trente: 30,
+  once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20, treinta: 30,
+  undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16, venti: 20, trenta: 30,
 };
+// The same word in the reader's own language: Dutch "onze" is "our", English "once" is a time.
+const NO_NUM = { nl: 'onze', en: 'once' };
 const DAY_WORDS = new Set(['day', 'days', 'dag', 'dagen', 'tag', 'tage', 'tagen', 'jour', 'jours',
   'dia', 'dias', 'giorno', 'giorni', 'daagse', 'daagsche', 'tagige', 'tagiger', 'tagiges', 'journees', 'giornate']);
 // "Vierdaagse", "dreitägige": the figure and the day in one word.
 const DAY_COMPOUND = /^(twee|drie|vier|vijf|zes|zeven|acht|zwei|drei|funf|sechs|sieben)(?:daags\w*|tagig\w*|tages\w+)$/;
+// The days of the week in the six languages, Monday first: "from Thursday to Sunday" says for how long.
+const WEEK = LANG_LIST.map((lang) => {
+  const at = (style) => Array.from({ length: 7 }, (_, i) => words(new Intl.DateTimeFormat(lang, { weekday: style, timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 5, 1 + i))).replace('.', '')).join(' '));
+  return { long: at('long'), short: at('short') };
+});
 const NIGHT_WORDS = new Set(['night', 'nights', 'nacht', 'nachten', 'nachte', 'nuit', 'nuits',
   'noche', 'noches', 'notte', 'notti']);
 const PEOPLE_WORDS = new Set(['people', 'persons', 'person', 'adults', 'adult', 'pax', 'mensen',
@@ -145,7 +161,11 @@ const WHEN = ['best time to visit', 'best time to go to', 'best time for', 'best
   'que tiempo', 'tiempo hace', 'che tempo', 'tempo fa',
   'does it rain', 'rain a lot', 'rain much', 'rainy season', 'does it snow', 'regent het', 'sneeuwt het', 'regnet es', 'schneit es', 'pleut il', 'il pleut souvent', 'llueve mucho', 'llueve en', 'nieva en', 'piove molto', 'piove a', 'nevica a',
   // Neighbours who ask in their own language.
-  'kiedy', 'kiedy jechac', 'basta tiden', 'melhor altura', 'melhor epoca', 'quando ir'];
+  'kiedy', 'kiedy jechac', 'basta tiden', 'melhor altura', 'melhor epoca', 'quando ir',
+  'best week', 'which week', 'what week', 'beste week', 'welke week', 'beste woche', 'welche woche', 'welcher woche', 'meilleure semaine', 'quelle semaine', 'mejor semana', 'que semana', 'settimana migliore', 'miglior settimana', 'che settimana', 'quale settimana'];
+// Before "week" these say which week, not how long: "the week before Easter", "per week".
+const WHICH_WEEK = new Set(('the this that next last per which what de deze die volgende elke der dieser diese nachste nachsten jede pro la cette prochaine chaque par quelle esta proxima cada por que questa prossima ogni alla che quale').split(' '));
+const ONE_WEEK = new Set(['week', 'woche', 'semaine', 'semana', 'settimana']);
 const ABOUT = ['what is', 'whats', 'tell me about', 'how expensive is', 'how expensive', 'how much does', 'is it worth',
   'worth it', 'worth', 'do i need a car in', 'do i need a car', 'what to do in', 'what to do', 'things to do in',
   'things to do', 'how is', 'info about', 'hoe is', 'wat is', 'wat te doen in', 'wat te doen', 'wie ist', 'was ist',
@@ -157,10 +177,14 @@ const ABOUT = ['what is', 'whats', 'tell me about', 'how expensive is', 'how exp
 const ABOUT_TAIL = ['like', 'eigentlich'];
 // A traveller also types another language than the page's, so every language's word counts between two places.
 const CONNECT = new Set(['or', 'vs', 'v', 'versus', 'against', 'than', 'of', 'tegen', 'dan', 'oder', 'gegen', 'als', 'ou', 'contre', 'que', 'o', 'u', 'contra', 'oppure', 'ovvero', 'contro', 'eller', 'lub', 'czy']);
+// The part of it that is always a choice, whatever stands further on.
+const CHOICE = new Set(['or', 'vs', 'versus', 'oder', 'ou', 'of', 'o', 'u', 'oppure', 'eller', 'lub', 'czy']);
 const AND = new Set(['and', 'en', 'und', 'et', 'y', 'e', 'ed', 'with', 'met', 'mit', 'avec', 'con', 'och', 'i']);
 // Not "van", "von" or "da": they are also "of" and "near" ("in der Nahe von").
 const ORIGIN = ['from', 'vanaf', 'starting from', 'departing from', 'au depart d', 'en partant de', 'partant de', 'partendo dal', 'con partenza da', 'con salida de', 'abfahrt', 'leaving from', 'starting in', 'vanuit', 'vertrek uit', 'ab', 'aus', 'depuis',
   'au depart de', 'desde', 'saliendo de', 'partendo da', 'in partenza da'];
+// "Land in Catania and fly home from Palermo": the end of the trip, not where the traveller comes from.
+const HOMEWARD = new Set(['home', 'back', 'return', 'naar huis', 'huis', 'terug', 'thuis', 'zuruck', 'heim', 'nach hause', 'hause', 'rentrer', 'rentre', 'rentrons', 'retour', 'repartir', 'repartons', 'vuelta', 'volver', 'volvemos', 'vuelvo', 'regreso', 'ritorno', 'tornare', 'torniamo', 'ripartire', 'ripartiamo']);
 const NEXT_MONTH = ['next month', 'volgende maand', 'nachsten monat', 'le mois prochain', 'mois prochain',
   'el proximo mes', 'proximo mes', 'il mese prossimo', 'mese prossimo'];
 const THIS_MONTH = ['this month', 'deze maand', 'diesen monat', 'ce mois ci', 'este mes', 'questo mese'];
@@ -197,16 +221,16 @@ const ASKS = {
     'confronta', 'confrontare', 'confronto', 'confrontami', 'paragona', 'paragone', 'paragonare', 'differenza tra', 'differenze tra', 'scegliere tra', 'indeciso tra', 'indecisa tra', 'indecisi tra',
     'porownaj', 'jamfor'],
   // Only between two places: "the better of the two".
-  than: ['better', 'cheaper', 'warmer', 'nicer', 'prettier', 'quieter', 'busier', 'sunnier', 'more expensive', 'more beautiful', 'less crowded', 'less touristy', 'which one', 'rather', 'prefer', 'instead of',
+  than: ['costs less', 'cost less', 'spend less', 'kost minder', 'minder uit', 'minder duur', 'kostet weniger', 'weniger aus', 'weniger geld', 'coute moins', 'coutent moins', 'depense moins', 'better', 'cheaper', 'warmer', 'nicer', 'prettier', 'quieter', 'busier', 'sunnier', 'more expensive', 'more beautiful', 'less crowded', 'less touristy', 'which one', 'rather', 'prefer', 'instead of',
     'beter', 'goedkoper', 'duurder', 'mooier', 'rustiger', 'drukker', 'leuker', 'zonniger', 'liever',
     'besser', 'gunstiger', 'guenstiger', 'billiger', 'teurer', 'schoner', 'ruhiger', 'lieber', 'eher',
     'mieux', 'meilleur', 'meilleure', 'moins cher', 'moins chere', 'plus cher', 'plus chere', 'plus chaud', 'plus beau', 'plus belle', 'plus calme', 'plutot', 'laquelle', 'lequel',
-    'mejor', 'mas barato', 'mas barata', 'mas caro', 'mas cara', 'mas bonito', 'mas bonita', 'mas tranquilo', 'mas tranquila', 'prefieres',
-    'meglio', 'migliore', 'piu economico', 'piu economica', 'piu caro', 'piu cara', 'piu bello', 'piu bella', 'piu tranquilla', 'preferisci'],
+    'cuesta menos', 'gasta menos', 'gastas menos', 'sale mas barato', 'mejor', 'mas barato', 'mas barata', 'mas caro', 'mas cara', 'mas bonito', 'mas bonita', 'mas tranquilo', 'mas tranquila', 'prefieres',
+    'spende meno', 'spendere meno', 'costa meno', 'meglio', 'migliore', 'piu economico', 'piu economica', 'piu caro', 'piu cara', 'piu bello', 'piu bella', 'piu tranquilla', 'preferisci'],
   // Too weak on its own ("wat is"), enough between two names.
   which: ['which is', 'welke is', 'wat is', 'cual es', 'quale', 'which', 'welke', 'welches', 'cual'],
   when: WHEN,
-  cost: ['how much', 'how expensive', 'cost', 'costs', 'cost me', 'expensive', 'price', 'prices', 'priced', 'pricey', 'afford', 'daily budget', 'budget per day', 'budget fur', 'budget voor', 'budget pour', 'budget per', 'budget para', 'presupuesto para', 'presupuesto de viaje', 'cost of living', 'what budget', 'budget for', 'budget do i need', 'spend per day', 'spending money', 'price level', 'cost of',
+  cost: ['set me back', 'set us back', 'kwijt aan', 'kwijt voor', 'ben je kwijt', 'ben ik kwijt', 'zijn we kwijt', 'geef je uit', 'gibt man aus', 'gebe ich aus', 'geben wir aus', 'muss ich einplanen', 'depense t on', 'faut compter', 'se gasta', 'si spende', 'how much', 'how expensive', 'cost', 'costs', 'cost me', 'expensive', 'price', 'prices', 'priced', 'pricey', 'afford', 'daily budget', 'budget per day', 'budget fur', 'budget voor', 'budget pour', 'budget per', 'budget para', 'presupuesto para', 'presupuesto de viaje', 'cost of living', 'what budget', 'budget for', 'budget do i need', 'spend per day', 'spending money', 'price level', 'cost of',
     'hoeveel kost', 'wat kost', 'kost', 'kosten', 'duur', 'dure', 'prijs', 'prijzen', 'prijzig', 'prijsniveau', 'hoeveel geld', 'hoeveel budget', 'welk budget', 'dagbudget', 'betaal je', 'betaalbaar',
     'kostet', 'teuer', 'preis', 'preise', 'preisniveau', 'wie viel geld', 'wieviel geld', 'wie viel budget', 'tagesbudget', 'welches budget', 'wie viel muss', 'bezahlbar',
     'coute', 'coutent', 'cout', 'couts', 'cher', 'chere', 'prix', 'combien', 'quel budget', 'budget par jour', 'budget journalier', 'tarif', 'tarifs', 'abordable',
@@ -232,7 +256,7 @@ const ASKS = {
   daytrip: ['day trip', 'day trips', 'daytrip', 'daytrips', 'day out', 'excursion', 'excursions', 'trips from', 'dagtrip', 'dagtrips', 'dagtocht', 'dagtochten', 'daguitstap', 'daguitstappen', 'daguitstapje', 'daguitstapjes', 'uitstap', 'uitstappen', 'uitstapje', 'uitstapjes', 'omgeving van', 'omgeving',
     'tagesausflug', 'tagesausfluge', 'tagesausfluege', 'ausflug', 'ausfluge', 'ausfluege', 'ausflugsziele', 'tagestrip', 'tagestrips', 'umgebung', 'umgebung von', 'environs', 'alentours', 'excursion d une journee', 'sorties',
     'excursiones', 'excursiones de un dia', 'escapadas', 'escapadas desde', 'alrededores', 'gita', 'gite', 'gite fuori porta', 'escursioni in giornata', 'dintorni', 'nei dintorni', 'surroundings', 'surrounding area', 'nearby'],
-  go: ['get to', 'get there', 'getting to', 'getting there', 'get from', 'reach', 'travel to', 'travel from', 'fly to', 'flight', 'flights', 'direct flight', 'how far is', 'distance', 'afstand', 'entfernung', 'distancia', 'a que distancia', 'distanza', 'quanto dista', 'dista', 'quanto e lontano', 'train to', 'bus to', 'ferry to', 'how far',
+  go: ['get to', 'get there', 'getting to', 'getting there', 'get from', 'reach', 'ferry', 'veerboot', 'veerpont', 'fahre', 'faehre', 'traghetto', 'traghetti', 'arriver a', 'arrivare a', 'rejoindre', 'llegar a', 'travel to', 'travel from', 'fly to', 'flight', 'flights', 'direct flight', 'how far is', 'distance', 'afstand', 'entfernung', 'distancia', 'a que distancia', 'distanza', 'quanto dista', 'dista', 'quanto e lontano', 'train to', 'bus to', 'ferry to', 'how far',
     'hoe kom ik', 'hoe kom je', 'hoe komen we', 'hoe geraak ik', 'geraken', 'raak ik', 'reis ik', 'bereik ik', 'bereiken', 'vlucht', 'vluchten', 'vliegen', 'hoe ver',
     'wie komme ich', 'wie kommt man', 'wie kommen wir', 'komme ich', 'erreiche ich', 'erreichen', 'flug', 'fluge', 'fluege', 'direktflug', 'anreise', 'hinkommen', 'wie weit',
     'comment aller', 'comment se rendre', 'comment rejoindre', 'comment arriver', 'aller de', 'vol', 'vols', 'trajet', 'se rendre',
@@ -247,9 +271,11 @@ const ASKS = {
     'algun sitio', 'algun lugar', 'cualquier sitio', 'cualquier lugar', 'sorprendeme', 'sorprendenos', 'sorprende', 'inspirame', 'inspiracion', 'sugerencia', 'sugerencias', 'sugiere', 'sugiereme', 'recomienda', 'recomiendame', 'recomiendas', 'recomendacion', 'recomendaciones', 'adonde ir', 'a donde ir', 'donde ir', 'a donde voy', 'adonde voy', 'donde voy', 'donde puedo ir', 'desconectar', 'necesito vacaciones', 'necesito un descanso', 'quiero viajar', 'quiero irme', 'escaparme', 'una escapada', 'me aburro', 'ni idea', 'no se donde', 'no se adonde',
     'da qualche parte', 'qualche parte', 'un posto', 'qualche posto', 'sorprendimi', 'sorprendici', 'stupiscimi', 'ispirami', 'ispirazione', 'suggerimento', 'suggerimenti', 'suggerisci', 'suggeriscimi', 'consiglia', 'consigliami', 'consigli', 'dove andare', 'dove vado', 'dove andiamo', 'dove posso andare', 'dove potrei', 'staccare', 'staccare la spina', 'bisogno di vacanza', 'bisogno di vacanze', 'voglio partire', 'voglio viaggiare', 'voglia di partire', 'mi annoio', 'nessuna idea', 'non so dove', 'qualcosa di bello'],
 };
-const NEED = ['worth it', 'worth having', 'worth', 'lohnt sich', 'lohnt', 'de moeite', 'vaut le coup', 'vaut il', 'merece la pena', 'vale la pena', 'useful', 'handy', 'recommended', 'have to rent', 'manage without', 'nuttig', 'aangeraden', 'aan te raden', 'nutzlich', 'sinnvoll', 'empfehlenswert', 'utile', 'recommandee', 'conseille', 'se passer de', 'passer de', 'util', 'recomendable', 'conviene', 'consigliata', 'need', 'needed', 'necessary', 'require', 'required', 'worth renting', 'rent', 'renting', 'hire', 'hiring', 'get by', 'get around', 'getting around', 'without', 'possible', 'do without', 'nodig', 'huren', 'noodzakelijk', 'handig', 'zonder',
-  'brauch', 'brauche', 'brauchen', 'braucht', 'notig', 'noetig', 'notwendig', 'mieten', 'ohne', 'geht das', 'besoin', 'faut', 'faut il', 'necessaire', 'louer', 'indispensable', 'sans', 'necesito', 'necesitamos', 'necesita', 'hace falta', 'necesario', 'alquilar', 'imprescindible', 'sin',
-  'serve', 'servono', 'bisogno', 'necessaria', 'necessario', 'noleggiare', 'indispensabile', 'senza', 'occorre'];
+const NEED = ['worth it', 'worth having', 'worth', 'lohnt sich', 'lohnt', 'de moeite', 'vaut le coup', 'vaut il', 'merece la pena', 'vale la pena', 'useful', 'handy', 'recommended', 'have to rent', 'manage without', 'nuttig', 'aangeraden', 'aan te raden', 'nutzlich', 'sinnvoll', 'empfehlenswert', 'utile', 'recommandee', 'conseille', 'se passer de', 'passer de', 'util', 'recomendable', 'conviene', 'consigliata', 'need', 'needed', 'necessary', 'require', 'required', 'worth renting', 'rent', 'renting', 'hire', 'hiring', 'get by', 'get around', 'getting around', 'possible', 'do without', 'nodig', 'huren', 'noodzakelijk', 'handig', 
+  'brauch', 'brauche', 'brauchen', 'braucht', 'notig', 'noetig', 'notwendig', 'mieten', 'geht das', 'besoin', 'faut', 'faut il', 'necessaire', 'louer', 'indispensable', 'necesito', 'necesitamos', 'necesita', 'hace falta', 'necesario', 'alquilar', 'imprescindible', 
+  'serve', 'servono', 'bisogno', 'necessaria', 'necessario', 'noleggiare', 'indispensabile', 'occorre'];
+// "Without" asks about the car only when it stands before it: "sin dormir cada noche en un sitio" does not.
+const WITHOUT = new Set(['without', 'zonder', 'ohne', 'sans', 'sin', 'senza']);
 const CAR_WORD = ['car', 'cars', 'rental car', 'rental cars', 'auto', 'autos', 'huurauto', 'huurwagen', 'wagen', 'mietwagen', 'leihwagen', 'pkw', 'voiture', 'voitures', 'vehicule', 'coche', 'coches', 'carro', 'macchina', 'automobile'];
 // The rules of the road, papers, money and health are no price and no season of a place: a question about them is not answered with one.
 const PRACTICAL = ['vignette', 'vignet', 'toll', 'tolls', 'peaje', 'peajes', 'peage', 'peages', 'maut', 'tolwegen', 'tol', 'pedaggio', 'pedaggi', 'license', 'licence', 'fuhrerschein', 'rijbewijs', 'permis', 'patente', 'carnet', 'insurance', 'verzekering', 'versicherung', 'assurance', 'seguro',
@@ -268,7 +294,7 @@ const COMMON = new Set(('nice split bath cork reading battle sandwich orange wel
   + 'alta baja flores frontera guarda fermo posada pergola corte quart roja fondi nes muro muros paredes allegre costa pico seda scala mora modica borgo borre sindi sella ede oss pau als van sale luz vik '
   + 'mar man paul kali lion lune mars stage buck cross crest ager arca arco banda bande boda boden bondo bosa bourg bovec bran camino campi castelli chard chora comino cuba cury dover downe eus fano farso foia '
   + 'genes golem holt jena kind kiel lune marsa mello melle messel mori nadur nette omis opi orange perla piana pino pinos polje posta potes potoc raba rose salt sami sande scale sete siano soria stans star store '
-  + 'svit tata tui tuin una vera vic villa vir vulcan zone agde solo ruinen redondo sterzing reis casa valle vals rest ham hall gap mol mons tisno').split(' '));
+  + 'alle auch aucun baia coca fry grazie grado hot knock namen noto permet settle stampa toro warten werfen rilievo buren svit tata tui tuin una vera vic villa vir vulcan zone agde solo ruinen redondo sterzing reis casa valle vals rest ham hall gap mol mons tisno').split(' '));
 // What stands before a place in the six languages. "A" is a place word in
 // Italian and Spanish and an article in English, so English leaves it out.
 const BEFORE_PLACE = new Set(('to in at near around from visit visiting via through versus vs or about naar bij rond rondom vanuit nach bei aus um ab von da ad di per vers depuis desde hacia '
@@ -377,7 +403,7 @@ const L = {
   weeks: WEEKS.flatMap(([n, v]) => fold(v).map((x) => [n, [x]])).sort((a, b) => b[1][0].split(' ').length - a[1][0].split(' ').length),
   seasons: SEASONS.map(([m, v]) => [m, fold(v)]),
   feasts: FEASTS.map(([m, v]) => [m, fold(v)]),
-  near: fold([...Object.values(NEAR).flat(), 'pres d', 'autour d', 'a cote d', 'aux alentours d', 'aux alentours de', 'non loin de', 'pas loin de', 'close to', 'not far from', 'surroundings of', 'niet ver van', 'dicht bij', 'nicht weit von', 'unweit von', 'rund um',
+  near: fold([...Object.values(NEAR).flat(), 'pres d', 'autour d', 'a cote d', 'aux alentours d', 'aux alentours de', 'du cote d', 'du cote de', 'non loin de', 'pas loin de', 'close to', 'not far from', 'round', 'surroundings of', 'niet ver van', 'dicht bij', 'nicht weit von', 'unweit von', 'rund um',
     'no lejos de', 'alrededor de', 'non lontano da', 'nei pressi di', 'intorno a', 'vicino ad', 'attorno a']),
 };
 const A = Object.fromEntries(Object.entries({ ...ASKS, need: NEED, car: CAR_WORD, practical: PRACTICAL }).map(([k, v]) => {
@@ -390,6 +416,9 @@ const A = Object.fromEntries(Object.entries({ ...ASKS, need: NEED, car: CAR_WORD
   }
   return [k, by];
 }));
+const A_DAY = new Map(['per day', 'per dag', 'pro tag', 'par jour', 'al dia', 'por dia', 'al giorno'].map((x) => [x.split(' ')[0], [x.split(' ')]]));
+A_DAY.set('al', [['al', 'dia'], ['al', 'giorno']]);
+A_DAY.set('per', [['per', 'day'], ['per', 'dag']]);
 /** Where a phrase of the list stands first, or -1. */
 function phraseIn(toks, by) {
   for (let i = 0; i < toks.length; i++) {
@@ -410,13 +439,15 @@ export function asksOf(text) {
   const toks = Array.isArray(text) ? text : tokenize(text);
   const at = {};
   for (const k of ['when', 'cost', 'cheap', 'stay', 'todo', 'go', 'compare', 'than', 'which', 'daytrip', 'vague', 'practical']) at[k] = phraseIn(toks, A[k]);
-  const practical = at.practical >= 0;
+  // "Combien par jour à Sofia, taxis compris" asks what a day costs, whatever is in it.
+  const practical = at.practical >= 0 && !(at.cost >= 0 && phraseIn(toks, A_DAY) >= 0);
   // "How long is the flight", "how long does it take to get there" is the way, not the stay.
   if (at.go >= 0) { at.stay = -1; at.cost = -1; at.cheap = -1; }
   // "Combien de jours", "cuánto tiempo": how much of the days, not of the money.
   if (at.stay >= 0 && at.stay === at.cost) at.cost = -1;
   const has = (k) => at[k] >= 0;
-  const car = !practical && phraseIn(toks, A.car) >= 0 && phraseIn(toks, A.need) >= 0;
+  const auto = phraseIn(toks, A.car);
+  const car = !practical && auto >= 0 && (phraseIn(toks, A.need) >= 0 || toks.slice(Math.max(0, auto - 2), auto).some((w) => WITHOUT.has(w)));
   const list = practical ? [] : ['when', 'cost', 'stay', 'todo', 'go'].filter(has).sort((a, b) => at[a] - at[b]);
   return { list, first: list[0] || null, compare: has('compare'), better: has('than') || has('which'), than: has('than'), cheap: has('cheap') && !practical, daytrip: has('daytrip'), vague: has('vague'), car, practical };
 }
@@ -517,6 +548,7 @@ export function buildAskVocab(ctx) {
 const STOP_ALL = new Set(LANGS.flatMap((l) => STOP[l].split(' ')).filter((w) => !['place', 'nice'].includes(w)));
 // Before the place a way goes to, and before the one it starts from ("de" and "von" are also "of").
 const TOWARD = new Set(['to', 'naar', 'nach', 'a', 'ad', 'au', 'vers', 'hasta', 'hacia', 'en', 'in', 'per', 'zu', 'zum', 'into', 'verso', 'till', 'tot', 'bis']);
+const ARTICLE = new Set(['the', 'de', 'het', 'den', 'der', 'dem', 'die', 'das', 'la', 'le', 'les', 'l', 'el', 'los', 'las', 'il', 'lo', 'i', 'gli']);
 const BETWEEN = new Set(['between', 'tussen', 'zwischen', 'entre', 'tra', 'fra']);
 const FROM_WORD = new Set(['from', 'vanaf', 'van', 'von', 'vom', 'vanuit', 'de', 'desde', 'depuis', 'da', 'dal', 'ab', 'aus', 'del', 'd']);
 const FROM_SURE = new Set(['from', 'vanaf', 'vanuit', 'desde', 'depuis', 'da', 'dal', 'ab', 'van', 'von']);
@@ -565,18 +597,50 @@ function matchAt(toks, i, phrases, used) {
   return 0;
 }
 const take = (used, i, n) => { for (let j = 0; j < n; j++) used[i + j] = true; };
-const numOf = (tok) => {
+const numOf = (tok, lang) => {
   if (/^[0-9]{1,5}$/.test(tok)) return Number(tok);
-  return NUM[tok] ?? null;
+  return NO_NUM[lang] === tok ? null : NUM[tok] ?? null;
 };
+/** One letter wrong, too many, too few or two changed round, after the same first letter: "Decmber", "dgen". */
+function slip(a, b) {
+  if (a === b || a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y || y.slice(1) === x || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+const dayLike = (w) => !!w && (DAY_WORDS.has(w) || (w.length >= 4 && ['days', 'dagen', 'tagen', 'jours', 'giorni'].some((x) => slip(w, x))));
 
+/** "Donderdag tot zondag", "Fr-So", "vrijdagavond ... zondagmiddag": { days, at: [token indexes] } or null. */
+function weekSpan(toks, text) {
+  const dayOf = (w) => { for (const { long } of WEEK) { const i = long.findIndex((d) => w === d || (d.length > 5 && w.startsWith(d) && w !== `${d}s`)); if (i >= 0) return i; } return -1; };
+  const hits = toks.map((w, i) => ({ i, d: dayOf(w) })).filter((x) => x.d >= 0);
+  if (hits.length >= 2) {
+    const [a, b] = [hits[0], hits[hits.length - 1]];
+    const gap = toks.slice(a.i + 1, b.i);
+    // "Monday or Tuesday" is a choice, and "Mondays and Fridays" a habit.
+    if (!(gap.length === 1 && (CONNECT.has(gap[0]) || AND.has(gap[0]))) && a.d !== b.d) return { days: ((b.d - a.d + 7) % 7) + 1, at: hits.map((x) => x.i) };
+  }
+  const s = ` ${String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()} `;
+  for (const { short } of WEEK) {
+    const m = new RegExp(`[^a-z](${short.join('|')})\\.?(?:\\s?[-/\u2013]\\s?|\\s(?:bis|tot|t/m)\\s)(${short.join('|')})[^a-z]`).exec(s);
+    if (!m || m[1] === m[2]) continue;
+    const at = toks.findIndex((w, i) => w === m[1] && toks.slice(i + 1, i + 4).includes(m[2]));
+    if (at < 0) continue;
+    return { days: ((short.indexOf(m[2]) - short.indexOf(m[1]) + 7) % 7) + 1, at: [at, toks.indexOf(m[2], at + 1)] };
+  }
+  return null;
+}
+
+// "San Vicente de la Barquera".
+const NAME_WORDS = 5;
 /** Every place named in the question, longest name first, never a word the
  *  reader's language uses for something else unless it is the only reading. */
 function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = () => true) {
   const out = [];
   for (let i = 0; i < toks.length; i++) {
     if (used[i]) continue;
-    for (let n = Math.min(4, toks.length - i); n >= 1; n--) {
+    for (let n = Math.min(NAME_WORDS, toks.length - i); n >= 1; n--) {
       if (toks.slice(i, i + n).some((_, j) => used[i + j])) continue;
       const key = toks.slice(i, i + n).join(' ');
       const list = vocab.byKey.get(key);
@@ -586,7 +650,7 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
       const other = list.some((e) => e.kind !== 'place');
       // "Crete" is the island, not the airport town that is found under its name.
       if (list.some((e) => e.kind === 'area')) break;
-      if (n === 1 && COMMON.has(key) ? !isName(i) || (other && !preferPlace && isName(i) !== SURE) : n === 1 && (stop.has(key) || (other && !preferPlace))) break;
+      if (n === 1 && COMMON.has(key) ? !isName(i) || (other && !preferPlace && !MEANT.has(isName(i))) : n === 1 && (stop.has(key) || (other && !preferPlace && isName(i) !== BESIDE))) break;
       const best = [...places].sort((a, b) => (b.weight || 0) - (a.weight || 0))[0];
       out.push({ i, n, id: best.value, entry: best });
       i += n - 1;
@@ -598,6 +662,9 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
 
 /** A name by its capital in the middle of a sentence: "in Bergen" is no mountain. */
 const SURE = 'sure';
+/** A name by the place it is held against: "Lagos o Tavira" is no lake. */
+const BESIDE = 'beside';
+const MEANT = new Set([SURE, BESIDE]);
 /**
  * Whether a word that is also a place (COMMON) is meant as the place: it is the
  * whole question, or it has a place's capital, or it stands where a place
@@ -605,6 +672,7 @@ const SURE = 'sure';
  */
 function nameTest(toks, caps, vocab, lang) {
   const isPlace = (w) => vocab.byKey.get(w)?.some((e) => e.kind === 'place');
+  const only = (w) => (vocab.byKey.get(w)?.every((e) => e.kind === 'place') && !COMMON.has(w) ? BESIDE : true);
   const anyCaps = !!caps?.some((c, i) => c && i > 0);
   const near = new Set(L.near.map((x) => x.split(' ').pop()));
   // What can follow a place in lower case: nothing, a month, a figure, a small word. "In nice weather" is no place.
@@ -617,8 +685,8 @@ function nameTest(toks, caps, vocab, lang) {
     const [prev, next] = [toks[i - 1], toks[i + 1]];
     if (i === 0 && w !== 'fur' && w !== 'oder' && (timed(1) || (['in', 'im', 'en', 'a', 'for', 'voor', 'pour', 'para', 'per'].includes(next) && timed(2)))) return true;
     if (i > 0 && caps?.[i] && lang !== 'de') return SURE;
-    if (CONNECT.has(next) && isPlace(toks[i + 2]) && w !== 'oder') return true;
-    if (CONNECT.has(prev) && isPlace(toks[i - 2]) && w !== 'oder') return true;
+    if (CONNECT.has(next) && isPlace(toks[i + 2]) && w !== 'oder') return only(toks[i + 2]);
+    if (CONNECT.has(prev) && isPlace(toks[i - 2]) && w !== 'oder') return only(toks[i - 2]);
     const placed = BEFORE_PLACE.has(prev) || near.has(prev) || (prev === 'a' && lang !== 'en') || (prev === 'en' && lang !== 'nl');
     if (!placed || w === 'fur' || w === 'oder' || (w === 'regen' && prev !== 'in' && prev !== 'nach')) return false;
     // German writes every noun with a capital, so there the small word before it has to carry it.
@@ -657,9 +725,14 @@ function wayOf(toks, mentions, go) {
     if (gap.length === 1 && toB && !AND.has(pb) && !['in', 'per'].includes(pb)) return { from: a, to: b };
     if (gap.length === 0 && go) return { from: a, to: b };
   }
+  // "The connection in Zurich is gone, how do I get to Chur": the last one, after a word for the way there.
+  const [a, b] = mentions;
+  if (go && mentions.length === 2 && TOWARD.has(toks[b.i - 1]) && !toks.slice(a.i + a.n, b.i).some((w) => CONNECT.has(w))) return { from: a, to: b };
   return null;
 }
 
+// From this many days on a land with a mood ("ten days in Croatia, some beach") is a trip through it, not a list.
+const LONG = 5;
 // A single word shorter than this is never sent to the linker on its own.
 const LINK_MIN = 4;
 
@@ -704,6 +777,21 @@ export function parseIntent(text, ctx) {
   const extra = {};
   let monthRange = null;
   let month = null;
+  const num = (w) => numOf(w, lang);
+  const isKind = (w, kind) => vocab.byKey.get(w)?.some((x) => x.kind === kind);
+  // Dutch "meer" is a lake, and "more" in "niet meer dan 3 uur".
+  toks.forEach((w, i) => { if (w === 'meer' && (toks[i + 1] === 'dan' || ['niet', 'geen', 'nog', 'wat', 'iets', 'veel'].includes(toks[i - 1]))) used[i] = true; });
+  // A long month with one letter wrong is that month ("Decmber").
+  toks.forEach((w, i) => {
+    if (w.length < 6 || vocab.byKey.has(w)) return;
+    const k = vocab.entries.filter((x) => x.kind === 'month').flatMap((x) => x.keys).find((x) => x.length >= 7 && slip(w, x));
+    if (k) toks[i] = k;
+  });
+  // "In May or in August": two months held side by side ask when to go.
+  const said2 = toks.map((w, i) => ({ i, m: vocab.byKey.get(w)?.find((x) => x.kind === 'month')?.value })).filter((x) => x.m);
+  const pair = said2.length === 2 && said2[0].m !== said2[1].m && toks.slice(said2[0].i + 1, said2[1].i).length <= 4
+    && toks.slice(said2[0].i + 1, said2[1].i).some((w) => CHOICE.has(w)) ? said2.map((x) => x.m) : null;
+  if (pair) { cues.when = true; said2.forEach((x) => { used[x.i] = true; }); monthRange = pair; }
 
   // Pass 1: the question words and the trip around the place.
   for (let i = 0; i < toks.length; i++) {
@@ -729,6 +817,7 @@ export function parseIntent(text, ctx) {
       if ((n = matchAt(toks, i, list, used))) { monthRange = m; take(used, i, n); hit = true; break; }
     }
     if (hit) continue;
+    if (ONE_WEEK.has(toks[i]) && WHICH_WEEK.has(toks[i - 1])) { used[i] = true; continue; }
     for (const [days, list] of L.weeks) {
       // "What does one day in Rome cost" asks for a price, not a trip of a day.
       if ((n = matchAt(toks, i, list, used))) { if (days > 1 || !asks.list.includes('cost')) budget.days = days; take(used, i, n); hit = true; break; }
@@ -738,7 +827,7 @@ export function parseIntent(text, ctx) {
     if ((n = matchAt(toks, i, L.solo, used))) { budget.adults = 1; take(used, i, n); continue; }
     if ((n = matchAt(toks, i, L.family, used))) {
       budget.family = true; take(used, i, n);
-      const k = numOf(toks[i + n] || '');
+      const k = num(toks[i + n] || '');
       if (k != null && k >= 2 && k <= 10) { budget.adults = 2; budget.children = Math.max(0, k - 2); used[i + n] = true; }
       continue;
     }
@@ -757,10 +846,10 @@ export function parseIntent(text, ctx) {
     const tok = toks[i];
     const whole = tok.match(DAY_COMPOUND);
     if (whole) { budget.days = NUM[whole[1]]; take(used, i, 1); continue; }
-    const k = numOf(tok);
+    const k = num(tok);
     const after = toks[i + 1] || '';
     const after2 = toks.slice(i + 1, i + 3).join(' ');
-    if (k != null && (DAY_WORDS.has(after) || NIGHT_WORDS.has(after))) {
+    if (k != null && (dayLike(after) || NIGHT_WORDS.has(after))) {
       budget.days = NIGHT_WORDS.has(after) ? k + 1 : k; take(used, i, 2); continue;
     }
     if (k != null && (PEOPLE_WORDS.has(after) || PEOPLE_WORDS.has(after2))) {
@@ -789,18 +878,25 @@ export function parseIntent(text, ctx) {
       continue;
     }
   }
+  const span = budget.days ? null : weekSpan(toks, text);
+  if (span) { budget.days = span.days; for (const i of span.at) used[i] = true; }
   if (budget.perDay && cues.total && !budget.total && budget.perDay >= 200) {
     budget.total = budget.perDay; delete budget.perDay;
   }
   // A small "for 2" read as money before the money cue came: never under 20.
 
+  // "Combien faut-il prévoir par jour" plans the money, not the days.
+  if (asks.first === 'cost' && !budget.days) cues.plan = false;
+
   // Pass 2: where from ("from Biarritz"), then the places asked about.
   const isName = nameTest(toks, caps, vocab, lang);
   let around = null;
+  let homeward = false;
   for (let i = 0; i < toks.length; i++) {
     if (used[i]) continue;
     const n = matchAt(toks, i, L.origin, used);
     if (!n) continue;
+    if (toks.slice(Math.max(0, i - 2), i).some((w) => HOMEWARD.has(w))) { homeward = true; take(used, i, n); continue; }
     const ms = placeMentions(toks.slice(0, i + n + 4), used.map((u, j) => u || j < i + n), vocab, new Set());
     const m = ms.find((x) => x.i === i + n);
     // "Day trips from Florence" stay around Florence; "from Florence" alone is where the way starts.
@@ -811,7 +907,8 @@ export function parseIntent(text, ctx) {
   const asked = asks.list.length > 0 || asks.compare || asks.car;
   let mentions = placeMentions(toks, used, vocab, stop, cues.when || cues.about || cues.plan || asked, isName);
   const verb = asks.compare;
-  const way = !verb && mentions.length >= 2 ? wayOf(toks, mentions, asks.first === 'go' || !!budget.mode) : null;
+  homeward = homeward && mentions.length >= 2;
+  const way = !verb && !homeward && mentions.length >= 2 ? wayOf(toks, mentions, asks.first === 'go' || !!budget.mode) : null;
   // A route from one place to the next is a trip through both.
   if (way && !(cues.plan && budget.mode === 'car')) {
     budget.origin = way.from.id; take(used, way.from.i, way.from.n);
@@ -820,11 +917,13 @@ export function parseIntent(text, ctx) {
   const gapOf = (k) => toks.slice(mentions[k].i + mentions[k].n, mentions[k + 1].i);
   const gaps = mentions.slice(1).map((_, k) => gapOf(k));
   const said = (gap, list) => gap.some((w) => list.has(w));
-  const joined = gaps.some((g) => g.length <= 3 && said(g, CONNECT) && !(g.length === 1 && g[0] === 'que' && !asks.better));
+  // "Billund mit dem ganzen Legokram oder doch Odense": the "or" stands right before the second name.
+  const late = (g) => g.length > 3 && g.slice(-2).some((w) => CHOICE.has(w) && !(w === 'of' && lang !== 'nl') && !(w.length === 1 && !['es', 'it'].includes(lang)));
+  const joined = gaps.some((g) => (g.length <= 3 && said(g, CONNECT) && !(g.length === 1 && g[0] === 'que' && !asks.better)) || late(g));
   const listed = gaps.some((g) => g.length === 0) || gaps.every((g) => g.length <= 1 && said(g, AND));
   // "Villages between Florence and Siena" is looked for on the way, not a choice.
   const between = !verb && !joined && !asks.better && BETWEEN.has(toks[(mentions[0]?.i ?? 0) - 1]);
-  const isCompare = mentions.length >= 2 && !between && !(cues.plan && !verb) && (verb || joined
+  const isCompare = mentions.length >= 2 && !homeward && !between && !(cues.plan && !verb) && (verb || joined
     || (asks.better && !cues.when) || (listed && asks.first === 'cost')
     // "Rome and Naples", with nothing asked: side by side.
     || (listed && !budget.days && !asked && !cues.when && !budget.total));
@@ -832,7 +931,7 @@ export function parseIntent(text, ctx) {
 
   let type = 'find';
   if (isCompare) type = 'compare';
-  else if (cues.plan) type = 'plan';
+  else if (cues.plan || homeward) type = 'plan';
   else if (one && cues.when) type = 'when';
   else if (one && cues.about) type = 'about';
   else if (budget.total) type = 'budget';
@@ -847,13 +946,19 @@ export function parseIntent(text, ctx) {
   } else if (one) {
     // "Beaches near Split", "villages Split": looked for around it. "Food in
     // Split", "Split with kids", "is Split good for beaches": about it.
-    const before = toks.slice(0, one.i).join(' ');
-    const nearSaid = asks.daytrip || BETWEEN.has(toks[one.i - 1]) || L.near.some((p) => ` ${before}`.endsWith(` ${p}`));
+    let to = one.i;
+    while (to > 0 && ARTICLE.has(toks[to - 1]) && L.near.some((p) => ` ${toks.slice(0, to - 1).join(' ')}`.endsWith(` ${p}`))) to -= 1;
+    const before = toks.slice(0, to).join(' ');
+    const nearWord = L.near.find((p) => ` ${before}`.endsWith(` ${p}`));
+    // The words of "du côté de" are no coast.
+    if (nearWord) take(used, to - nearWord.split(' ').length, nearWord.split(' ').length);
+    const nearSaid = asks.daytrip || BETWEEN.has(toks[one.i - 1]) || !!nearWord;
     const left = toks.filter((_, i) => !used[i] && !(i >= one.i && i < one.i + one.n)).join(' ');
     const scene = left ? partsToFacets(parseQuery(`${left} `, vocab, lang).parts, steps) : {};
     const looks = AROUND.has(scene.vibe) || (scene.nb || []).length > 0 || OUTDOOR.test(` ${left} `);
     const question = asked || cues.plan || cues.when || cues.about || !!budget.days || QUESTION.has(toks[0]);
-    if (nearSaid && !cues.plan) { around ||= one.id; take(used, one.i, one.n); }
+    // "When does the lavender flower around Gordes": its months, with nothing to look for there.
+    if (nearSaid && !cues.plan && !(cues.when && !looks && !asks.daytrip)) { around ||= one.id; take(used, one.i, one.n); }
     else if (looks && !question) { around = one.id; take(used, one.i, one.n); }
     else {
       const many = type === 'plan' || (budget.days && listed) ? mentions : [one];
@@ -884,6 +989,13 @@ export function parseIntent(text, ctx) {
     if (again.parts.some((p) => p.kind === 'vibe' && p.value !== 'city')) parsed = again;
   }
   const facets = partsToFacets(parsed.parts, steps);
+  // "A flight from Bari to anywhere in Germany": the country is where it goes, the place where it starts.
+  const land0 = facets.country && !compare.length && places.length === 1 && asks.list.includes('go') && !['when', 'cost', 'stay'].includes(asks.first)
+    ? vocab.entries.find((x) => x.kind === 'country' && x.value === facets.country) : null;
+  if (land0 && !around && one.entry.sub && !land0.keys.includes(words(one.entry.sub).join(' '))) {
+    budget.origin = places.pop();
+    type = 'find';
+  }
   // Another place in what is left over is not looked around when the question is about a named one.
   if (places.length || compare.length) delete facets.near;
   if (around) { facets.near = around; delete facets.area; delete facets.country; }
@@ -943,18 +1055,25 @@ export function parseIntent(text, ctx) {
   if (type === 'find' && facets.near) type = 'near';
   if (type === 'plan' && facets.near && !places.length) { places.push(facets.near); }
   // "Ten days in Portugal" is a trip there, said without the word plan.
-  if (type === 'find' && budget.days && (facets.country || facets.area) && (!facets.vibe || facets.vibe === 'family') && !facets.nb && !facets.budget && !asks.practical
+  if (type === 'find' && budget.days && (facets.country || facets.area) && (!facets.vibe || facets.vibe === 'family' || budget.days >= LONG) && !facets.nb && !facets.budget && !asks.practical
     && !['when', 'cost'].includes(asks.first) && !asks.car && !extra.warm) type = 'plan';
   if (type === 'find' && asks.list.includes('stay') && (facets.country || facets.area) && !asks.practical && !unknown.some((w) => w.length > 3 && !CUE_WORDS.has(w) && !FILLER.has(w))) type = 'plan';
   if (month) facets.month = month;
+  if (pair) delete facets.month;
   if (extra.nocar) facets.nocar = true;
   if (extra.quiet) facets.quiet = true;
   if (extra.warm) facets.warm = true;
   if (budget.perDay) facets.budget = budgetStep(budget.perDay, steps);
   if (facets.sort == null && type === 'when' && /cheap|goedko|billig|gunstig|pas cher|barat|economic/.test(rest)) facets.sort = 'cost';
   for (const k of Object.keys(facets)) if (facets[k] == null) delete facets[k];
+  // "Umbria", "Scotland": a part of the country, and the answer stands on that part.
+  const land = (facets.country && parsed.parts.find((p) => p.kind === 'country' && p.value === facets.country && p.ground)?.ground) || null;
+  // The Ardennes lie in three countries, so there the places say where, not a country.
+  if (land && !land.cc) delete facets.country;
+  // "Malerweg", "GR34": a trail that is named is walked.
+  if (land?.trail && !facets.vibe && type === 'find') facets.vibe = 'hiking';
   // Beside something that was read, a small word is no word the search missed.
-  if (places.length || compare.length || Object.keys(facets).length || budget.total || asks.vague) {
+  if (places.length || compare.length || Object.keys(facets).length || land || budget.total || asks.vague) {
     const heard = asks.practical ? new Set() : askWords(toks);
     unknown = unknown.filter((w) => !FILLER.has(w) && !heard.has(w));
   }
@@ -972,8 +1091,22 @@ export function parseIntent(text, ctx) {
     vague: asks.vague,
     unknown,
     fragment: parsed.fragment,
+    ...(land ? { ground: { cc: land.cc || null, name: saidAs(text, land) || land.name, ids: land.ids } } : {}),
     text: String(text || '').slice(0, 200),
   };
+}
+
+/** A region under the name the traveller gave it: "Umbrië". */
+function saidAs(text, land) {
+  const names = land.names || words(land.name);
+  const list = String(text || '').split(/[\s,;.!?()"]+/).filter(Boolean);
+  for (let n = Math.min(4, list.length); n >= 1; n--) {
+    for (let i = 0; i + n <= list.length; i++) {
+      const said = list.slice(i, i + n).join(' ');
+      if (names.includes(words(said).join(' '))) return said.charAt(0).toUpperCase() + said.slice(1);
+    }
+  }
+  return null;
 }
 
 /** "Una isla griega": the adjective beside, or one word from, something that is looked for. */

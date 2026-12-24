@@ -67,15 +67,15 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-043 Questions about the traveller's own trip (A10; flag `ask-trip`, default old, no screen calls it yet)
 - Decides: what Ask may know of a trip, and which note answers.
-- Rule: notes are built from an allow-list (catalogue names, day numbers, weekday and month, loose times, counts, travel modes, done or open, the price engine's totals); typed text, typed places by name, dates, booking codes and typed prices are never in them. Rules pick one note; what the notes lack is `unknown`, never a guess. The question is scrubbed first (`scrubTrip`). No model, no shared cache, no log line.
-- Constant: `MAX_TRIP_NOTE_CHARS` = 300 in `continent-app/src/lib/ask/tripNotes.js`; `MAX_NOTES` = 80 in `continent-app/functions/api/ask/trip.js`
-- Test: `continent-app/tests/tripNotes.test.mjs`, `scrubTrip.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs`
+- Rule: notes are built from an allow-list (catalogue names, day numbers, weekday and month, loose times, counts, travel modes, done or open, the price engine's totals); typed text, typed places by name, dates, booking codes and typed prices are never in them. Rules pick the note a question could be about, and give it only when every other word of the question is one the note answers or one that asks for nothing. A thing the note does not hold (weather, opening hours, a platform, an age, a place that is not in the trip) or a word nobody knows is `unknown` `other`, and the normal Ask answers. The price of one place is `part_cost`, never the price of the trip. The question is scrubbed first (`scrubTrip`). No model, no shared cache, no log line.
+- Constant: `MAX_TRIP_NOTE_CHARS` = 300 in `continent-app/src/lib/ask/tripNotes.js`; `MAX_NOTES` = 80, `MAX_STOPS` = 400 (over all notes) in `continent-app/functions/api/ask/trip.js`
+- Test: `continent-app/tests/tripNotes.test.mjs`, `scrubTrip.test.mjs`, `tripAwkward.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs` and `trip-awkward.mjs`
 
 ### ASK-044 One sentence, one change of a day (A11; flag `day-op`, default old, no screen calls it yet)
 - Decides: whether "move the castle to the evening" may change a planned day.
-- Rule: every word must be accounted for: one verb, one place, maybe where it goes, and words that carry nothing. A word left over, two places that fit, a "don't", a question, or two commands in one sentence is a refusal with a reason (`unclear`, `unknown_target`, `no_match`, `not_possible`, `needs_plan`). An edit is refused when the day changed since it was read, and its undo gives back the same bytes.
-- Constant: `MAX_WORDS` = 40 in `continent-app/src/lib/ai/dayCommands.js`; `MAX_STOPS` = 20, `MAX_POOL` = 40 in `continent-app/functions/api/day-op.js`
-- Test: `continent-app/tests/dayCommands.test.mjs`, `dayOps.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs`
+- Rule: every word must be accounted for: one verb, one place, maybe where it goes, and words that carry nothing. A word left over, two places that fit, a "don't", a doubt, a question (only "can you ..." and its like are requests), the cancel of an earlier wish, another day, a clock time, "some" or "a few", or two commands in one sentence is a refusal with a reason (`unclear`, `unknown_target`, `no_match`, `not_possible`, `needs_plan`). An edit is refused when the day changed since it was read, and its undo gives back the same bytes.
+- Constant: `MAX_WORDS` = 30, `NAME_LIMIT` = 14, `MAX_WORK` = 1500 in `continent-app/src/lib/ai/dayCommands.js`; `MAX_STOPS` = 20, `MAX_POOL` = 40 in `continent-app/functions/api/day-op.js`
+- Test: `continent-app/tests/dayCommands.test.mjs`, `dayOps.test.mjs`, `tripAwkward.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs` and `trip-awkward.mjs`
 
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.

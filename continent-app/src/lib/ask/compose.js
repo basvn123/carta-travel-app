@@ -98,6 +98,13 @@ function peopleText(q, t) {
   return n === 1 ? t('ask.people.one') : t('budget.people', { n });
 }
 
+/** What a plan opens with. A plan of three days or less has one place, so "1 stops" was on screen for every one of them. */
+export function planLead(plan, names, t) {
+  const stops = names.join(', ');
+  if (plan.order.length > 1) return t('ask.lead.plan', { days: plan.days, n: plan.order.length, stops });
+  return plan.days === 1 ? t('ask.lead.planDay', { stops }) : t('ask.lead.planOne', { days: plan.days, stops });
+}
+
 /** The facts-only answer. */
 export function composeAnswer(facts, intent, ctx) {
   const { t, lang, labels } = ctx;
@@ -171,7 +178,7 @@ export function composeAnswer(facts, intent, ctx) {
   } else if (facts.type === 'plan') {
     const plan = facts.plan;
     out.lead = plan
-      ? t('ask.lead.plan', { days: plan.days, n: plan.order.length, stops: facts.picks.map((p) => p.dest.city).join(', ') })
+      ? planLead(plan, facts.picks.map((p) => p.dest.city), t)
       : t('ask.lead.none', { query: what });
     out.picks = facts.picks.map((p) => ({ ...pickText(p, ctx), nights: plan?.nights?.[p.id] ?? null }));
   } else {

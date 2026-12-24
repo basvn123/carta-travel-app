@@ -69,6 +69,37 @@ test('known names go, whole and per word, whatever the accent or the case', () =
   assert.equal(scrubTrip('January in Janova', { knownNames: ['Jan'] }).text, 'January in Janova', 'whole words only');
 });
 
+test('the leaks of judgement 1, wave 4, and their families are gone', () => {
+  const gone = {
+    'Jan Peeters, Kerkstraat 12, 9000 Gent, bel 0470 12 34 56': ['Kerkstraat 12', '9000', '0470', '34 56'],
+    'booking code K7QXPM, passport number AB1234567': ['K7QXPM', 'AB1234567'],
+    'Calle Mayor 22': ['22'], 'Calle de Alcalá 48': ['48'], '333 1234567': ['1234567'],
+    'rijksregisternummer is 85.07.30-033.28': ['85.07', '033.28'], 'Am Markt 7': ['Markt 7'], '18 Elm Grove': ['18 Elm'],
+    'Reservierungscode QWERTZ': ['QWERTZ'], 'confirmation code QWERTZ': ['QWERTZ'],
+    'kerkstraat 12 graag': ['12'], 'wir wohnen in der hauptstraße 5': ['5'], 'dormiamo in via roma 12': ['12'], 'we live at 12 baker street': ['12 baker'],
+    'the door code is 4711B': ['4711B'], 'pin: 4821': ['4821'], 'C/ Mayor, 18': ['18'], 'P.O. Box 1234': ['1234'],
+  };
+  for (const [text, secrets] of Object.entries(gone)) for (const s of secrets) assert.ok(!scrubTrip(text).text.includes(s), `${text} -> ${scrubTrip(text).text}`);
+});
+
+test('a day and month, prices, times, distances, flights and trains come back as typed', () => {
+  const clean = [
+    'Room 10000 Steps', 'Day 3 Boboli Gardens first', 'On day 2 Kew Gardens and Hyde Park', 'stop 4 Baker Street', 'Am Abend 2 Museen und am Morgen 3 Kirchen',
+    'Am Sonntag 5 Stunden wandern', 'Im Zug 1287 nach Wien', 'Der Zug RE 4711 fährt am Gleis 8 ab', 'Zum Gipfel 3 Stunden, 1200 m', 'Im Winter 20 Grad kälter',
+    'Weg 611 bis zur Hütte', 'Naschmarkt 10 Uhr', 'We walk 25 minutes along the river road', 'Day 5 costs 1250.50 euros, then 320 for the train',
+    'The number 47 tram costs 2.80', 'Call it a day at 18.30 on 14 March', 'Le musée numéro 3 ouvre à 10 h le 12 mars', 'El autobús número 12 sale a las 9.45',
+    'Il treno numero 9540 costa 45,90 euro', 'Text says 10 April, 14:35, platform 3', 'passport control takes 45 minutes at gate B12',
+    'Do I need a passport for 14 days in 2027?', 'What is the wifi password at the apartment?', 'What is the code of my flight FR1234?',
+    'ID card needed from 1 May, 12 euros', 'Bel om 10.05 of 14.30 uur', 'Move the museum to 3 pm', 'Platz 5 im Zug 262', 'Calle Betis 5 minutos', 'Rue de Rivoli 400 m',
+    'via Bologna 3 ore di treno', 'Vlucht SN 3631 van 18 juni', 'Ouigo 7801 at 06:10, 19 euros', 'Kapuzinerberg 640 m', 'Alte Pinakothek 2 Stunden', 'Groenplaats om 5 uur',
+    'from 600 to 900 metres', 'A 300 euro budget for 7 nights', 'Im Hotel 3 Nächte', 'Setze den Dom auf den Abend', 'Swap the Prater for Mozart\'s Birthplace',
+    'On fait 2 villes en 5 jours, 640 km', 'In 2 giorni 3 città', 'Le train 6607 de 9h04', 'Mi vuelo IB 3107, asiento 12C', '25 de Abril bridge at 11.15',
+    'Museumplein 10 minuten lopen', 'Place des Vosges 15 minutes', 'Budget 1.250 euro, 14-03 tot 21-03', 'The bus 101 Dalmatian Way', 'Hotel Unter den Linden',
+    'Am Tag 3 der Reise', 'Zum Preis von 12 Euro', 'Auf der Fahrt 2 Stopps', 'Im Mai 12 Grad',
+  ];
+  for (const text of clean) assert.equal(scrubTrip(text).text, text);
+});
+
 test('codes, numbers, addresses and links typed into a trip do not survive a sentence', () => {
   // The planted strings that have a shape of their own; a loose word ("Sleutel") is what knownNames and the allow-list are for.
   const shaped = {

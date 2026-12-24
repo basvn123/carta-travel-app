@@ -26,7 +26,7 @@ import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js'
 import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
-import { scopeLine } from '../../lib/ask/compose.js';
+import { planLead, scopeLine } from '../../lib/ask/compose.js';
 import {
   asksCar, countLine, followUps, landOf, nounOf, tripLine, versusLine, whenLine,
 } from '../../lib/ask/view.js';
@@ -38,6 +38,8 @@ import { localTownName } from '../../lib/townNames.js';
 import { natureRating } from '../../lib/rating.js';
 
 const SHOWN = 7;
+/** A walk or a beach this near a covered place of a region is in that region. */
+const GROUND_KM = 25;
 const money = (v) => formatMoney(v, { precision: 'whole' });
 const nameOf = (p, lang) => localTownName(p.id, p.city, lang);
 const score = (row) => natureRating(row)?.score ?? -1;
@@ -58,8 +60,12 @@ function wordsOf({ t, lang, byId, labels }) {
 /** A named shape asks about one place, whatever type the parser gave it. */
 const ONE_PLACE = new Set(['cost', 'trip', 'about']);
 
-export function townPlan(read, { rows, guided, today, t, lang }) {
+/** "Umbria" and not Italy: the rows of the part of a country that was named (names.js, scope.js). */
+const onGround = (rows, ground) => { const ids = new Set(ground.ids); return rows.filter((p) => ids.has(p.id)); };
+
+export function townPlan(read, { rows: all, guided, today, t, lang }) {
   const { intent, shape, place } = read;
+  const rows = intent?.ground ? onGround(all, intent.ground) : all;
   const flat = { intent, rows, state: null, n: null, without: null, sure: false };
   if (shape === 'versus' || shape === 'when') return { ...flat, sure: true };
   if (ONE_PLACE.has(shape) && place) return { ...flat, intent: { ...intent, type: 'about', places: [place] }, sure: true };
@@ -115,6 +121,13 @@ function kindView({ read, kindRows }, ctx, w) {
     rows = rows.map((r) => ({ r, vm: outdoorVm(kind, r, { t, lang }) }))
       .filter(({ vm }) => vm.lat != null && kmBetween(at, vm) <= nearKm).map(({ r }) => r);
   }
+  // A part of a country has no filter of its own: what lies around its places, else the whole country, said as such.
+  let { ground } = read.intent || {};
+  if (ground && !at) {
+    const spots = ground.ids.map((id) => byId.get(id)).filter(Boolean);
+    const mine = rows.filter((r) => { const vm = outdoorVm(kind, r, { t, lang }); return vm.lat != null && spots.some((p) => kmBetween(p, vm) <= GROUND_KM); });
+    if (mine.length) rows = mine; else ground = null;
+  } else ground = null;
   const fc = {};
   let state = asked;
   let hit = applyFilters(rows, kind, state, fc);
@@ -127,7 +140,8 @@ function kindView({ read, kindRows }, ctx, w) {
       hit = applyFilters(rows, kind, state, fc);
     }
   }
-  const tails = kindTails({ state });
+  const tails = kindTails({ state }).map(([k, p]) => (ground?.cc && p.country === ground.cc ? [k, { ...p, name: ground.name }] : [k, p]));
+  if (ground && !ground.cc) tails.push(['askv.t.in', { name: ground.name }]);
   if (at) tails.push(['askv.t.near', { place: near }]);
   if (!hit.length) return { type: 'none', say: countLine({ n: 0, noun: kind, tails }, w), follow: followUps('none', {}, w) };
   const plain = !tails.length;
@@ -141,7 +155,7 @@ function kindView({ read, kindRows }, ctx, w) {
       return { vm, foot: figureWords(vm.figure, { t, lang }) };
     }),
     // Around one town there is no filter for it: the list could not show the same.
-    list: at ? null : { kind, state, n: hit.length },
+    list: at || ground ? null : { kind, state, n: hit.length },
     follow: followUps('kind', { kind, state: at ? { ...state, cc: [at.iso2] } : state }, w),
   };
 }
@@ -205,7 +219,8 @@ function findView({ read, plan, facts, answer, today }, ctx, w) {
   return {
     type: 'find', say,
     cards: picks.map((p) => townCard(p, ctx)),
-    list: { kind: 'places', state: plan.state, n: plan.state ? n : null, facets: plan.state ? null : plan.intent.facets },
+    // Explore has no filter for a part of a country, so its list could not show the same.
+    list: read.intent.ground ? null : { kind: 'places', state: plan.state, n: plan.state ? n : null, facets: plan.state ? null : plan.intent.facets },
     follow: followUps('find', { facets: read.intent.facets }, w),
     subject: picks[0], writes: true, notes: answer.notes,
   };
@@ -269,9 +284,10 @@ function landView({ read, facts, plan }, ctx, w) {
   if (!land) return null;
   const mine = (plan?.rows || ctx.rows || []).filter(landRows(land, ctx.guided));
   if (!mine.length) return null;
-  const name = land.area ? w.areaName(land.area) : w.countryName(land.country);
+  const { ground } = read.intent;
+  const name = ground ? ground.name : land.area ? w.areaName(land.area) : w.countryName(land.country);
   const cards = (facts?.f.picks || []).map((p) => townCard(p.dest, ctx));
-  const back = { cards, list: { kind: 'places', state: null, n: null, facets: read.intent.facets }, follow: followUps('find', { facets: read.intent.facets }, w), subject: null, writes: true };
+  const back = { cards, list: ground ? null : { kind: 'places', state: null, n: null, facets: read.intent.facets }, follow: followUps('find', { facets: read.intent.facets }, w), subject: null, writes: true };
   if (land.ask === 'when') {
     const votes = Array.from({ length: 12 }, (_, i) => mine.filter((p) => (p.climate?.best || []).includes(i + 1)).length);
     const peak = Math.max(...votes);
@@ -394,7 +410,7 @@ function planView(made, ctx, w) {
   const nights = (id) => route.nights?.[id] || 0;
   return {
     type: 'plan',
-    say: t('ask.lead.plan', { days: route.days, n: route.order.length, stops: picks.map((p) => nameOf(p.dest, lang)).join(', ') }),
+    say: planLead(route, picks.map((p) => nameOf(p.dest, lang)), t),
     cards: picks.map((p) => {
       const n = nights(p.id);
       const words = n === 1 ? t('askv.nightOne') : t('askv.nights', { n });

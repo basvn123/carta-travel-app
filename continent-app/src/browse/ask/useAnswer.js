@@ -5,7 +5,7 @@ import { buildPack, wirePack } from '../../lib/ask/context.js';
 import { writeAnswer } from '../../lib/ask/generate.js';
 import { readQuestion } from '../../lib/ask/read.js';
 import { asksClimb, findNamed } from '../../lib/ask/kinds.js';
-import { loadAreas, loadTownsFor } from '../../lib/search/gazetteer.js';
+import { loadAreas, loadTownsForNames } from '../../lib/search/gazetteer.js';
 import { useAiStyle } from '../../hooks/useAiStyle.js';
 import { isOn } from '../../lib/flags.js';
 import { countAnswer, countTurn } from '../../lib/ai/quality.js';
@@ -46,7 +46,7 @@ const SHOWN = 3;
 
 const later = (ms) => new Promise((ok) => { setTimeout(() => ok(null), ms); });
 
-/** What the gazetteer knows of a name, asked only when there is one: undefined
+/** What the gazetteer knows of the names (parted by "|"), asked only when there is one: undefined
  *  while it is asked, null when it cannot say (offline, or too slow). */
 function useGazetteer(name) {
   const [got, setGot] = React.useState({ name: '', gaz: null });
@@ -54,7 +54,7 @@ function useGazetteer(name) {
     if (!name) return undefined;
     let live = true;
     Promise.race([
-      Promise.all([loadTownsFor(name), loadAreas()]).then(([towns, areas]) => ({ towns, areas })),
+      Promise.all([loadTownsForNames(name), loadAreas()]).then(([towns, areas]) => ({ towns, areas })),
       later(SEARCH_MS),
     ]).catch(() => null).then((gaz) => { if (live) setGot({ name, gaz }); });
     return () => { live = false; };

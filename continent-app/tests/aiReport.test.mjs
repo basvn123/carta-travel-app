@@ -7,11 +7,13 @@ import {
   reportArgs, sendAiReport, planAnswerText, REASONS, LIMITS,
   setAiReportSenderForTests, resetAiReportForTests,
 } from '../src/lib/aiReport.js';
+import { withFlags } from '../src/lib/flags.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('reportArgs: the seven RPC arguments, clipped and trimmed', () => {
-  const a = reportArgs({ feature: 'ask', reason: 'wrong_fact', question: '  warm  in May? ', answer: 'Seville [1].', lang: 'nl', model: 'server' });
+  const old = (r) => withFlags({ 'ask-report-keep': 'old' }, () => reportArgs(r));
+  const a = old({ feature: 'ask', reason: 'wrong_fact', question: '  warm  in May? ', answer: 'Seville [1].', lang: 'nl', model: 'server' });
   assert.deepEqual(Object.keys(a).sort(), ['p_answer', 'p_feature', 'p_lang', 'p_model', 'p_note', 'p_question', 'p_reason']);
   assert.equal(a.p_question, 'warm in May?');
   assert.equal(a.p_note, null);
@@ -55,6 +57,15 @@ test('sendAiReport: ok, the server\'s refusals, and the not-live switch', async 
   assert.deepEqual(await sendAiReport({ feature: 'plan', reason: 'other', answer: 'x' }), { ok: false, code: 'not_live' });
   assert.deepEqual(await sendAiReport({ feature: 'plan', reason: 'other', answer: 'x' }), { ok: false, code: 'not_live' });
   assert.equal(n, 1, 'a missing function is asked once per page load');
+  resetAiReportForTests();
+});
+
+test('a server without migration 090 still gets the report, without the tick and the places', async () => {
+  const calls = [];
+  setAiReportSenderForTests(async (args) => { calls.push(args); return 'p_keep' in args ? { error: { code: 'PGRST202' } } : { data: { ok: true } }; });
+  const r = await withFlags({ 'ask-report-keep': 'new' }, () => sendAiReport({ feature: 'ask', reason: 'other', question: 'q', answer: 'x', places: ['BRU'], keep: true }));
+  assert.deepEqual(r, { ok: true });
+  assert.deepEqual(calls.map((c) => Object.keys(c).length), [9, 7]);
   resetAiReportForTests();
 });
 

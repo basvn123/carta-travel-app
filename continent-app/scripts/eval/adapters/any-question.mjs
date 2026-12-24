@@ -101,7 +101,7 @@ function areasFor() {
 /** One turn read as useAnswer.js reads it: once, and again when it names a place only the gazetteer can tell. The third argument holds the readQuestion of the tree that is scored. */
 export function readTurn(turn, ctx, { readQuestion } = HERE) {
   const first = readQuestion(turn, ctx);
-  return first.lookUp ? readQuestion(turn, { ...ctx, gaz: { towns: townsFor(first.lookUp), areas: areasFor() } }) : first;
+  return first.lookUp ? readQuestion(turn, { ...ctx, gaz: { towns: first.lookUp.split('|').flatMap(townsFor), areas: areasFor() } }) : first;
 }
 
 // ---- What the chat shows ----------------------------------------------------

@@ -108,6 +108,55 @@ test('questions of our own, in other words than the golden set', () => {
   assert.deepEqual(wrong, []);
 });
 
+test('a question that asks for more than a note holds gets no note (judgement 1, wave 4)', () => {
+  const none = [
+    ['en', 'alps', ['Is the Albertina open on Monday?', 'What will the weather be on day 3?', 'Do we need a visa for Vienna?', 'What platform does the train to Salzburg leave from?',
+      'How old are the children?', 'When do we visit Palazzo Vecchio?', 'When do we visit the Upper Belvedere?', 'What to do in Florence?',
+      'What time does the train to Salzburg leave?', 'Which train do we take to Salzburg?', 'Is there a train to Salzburg?', 'Where is Vienna?',
+      'What is the train fare to Salzburg?', 'Where do we go after Vienna?', 'Is my insurance booked?', 'Is the opera booked?', 'What seat do I have on the flight?',
+      'When is Mozart\'s birthday?', 'Is Vienna expensive?', 'How much does the hotel in Vienna cost?', 'How much is the trip to Hallstatt?', 'What does the train cost?',
+      'How much does it cost?', 'How many days are left until our trip?', 'What is the first thing to see in Vienna?', 'How many hotels are there in Vienna?',
+      'Which day is best for the opera?', 'What do we eat in Vienna?', 'How do we get home?', 'How do we get to the opera?', 'How many towns are in Austria?',
+      'When do we go to the Colosseum?', 'When do we visit the Louvre in Vienna?', 'On which day do we go to Bratislava?', 'on which day do we go to bratislava',
+      'What day is it?', 'How long is the flight?', 'Is my flight delayed?', 'When is my flight?', 'How long is the drive to Florence with a caravan?',
+      'How many nights can I stay in Vienna without a visa?']],
+    ['it', 'alps', ['Quanto costa la Albertina?', 'Cosa vedere a Firenze?', 'Cosa fare a Vienna domenica?', 'Che cosa c\'è da vedere a Salisburgo?', 'Quanto dura la visita agli Uffizi?',
+      'Cos\'è l\'Hofburg?', 'Dov\'è l\'Hofburg?', 'Quando apre l\'Hofburg?', 'Quando parte il treno per Salisburgo?', 'Cosa c\'è a Vienna sabato?',
+      'Quanto ci vuole per vedere l\'Hofburg?', 'Quanto dista Salisburgo da Vienna?', 'Quando andiamo a Bratislava?', 'Come si arriva all\'Hofburg?']],
+    ['nl', 'alps', ['Hoe lang duurt een bezoek aan de Hofburg?', 'Hoeveel kost de trein naar Salzburg?', 'Wat is er te doen in Wenen op zondag?', 'Wat is er te zien in Florence?',
+      'Hoeveel graden wordt het op dag 2?', 'Hoe duur is het hotel in Salzburg?', 'Wat is de beste dag voor het Prater?', 'Waar ligt de Albertina?', 'Wat is de Hofburg?',
+      'Hoe lang doen we over de Hofburg?', 'Wat kost de Hofburg?', 'Is er een trein naar Salzburg op dinsdag?', 'Hoe laat vertrekt de trein naar Salzburg?',
+      'Kunnen we op dag 3 naar Bratislava?', 'Wanneer gaan we naar Bratislava?']],
+    ['de', 'alps', ['Was kann man in Wien machen?', 'Was gibt es in Wien am Sonntag?', 'Wie lange braucht man für die Hofburg?', 'Was ist die Hofburg?', 'Wo ist die Hofburg?',
+      'Wann öffnet die Hofburg?', 'Wann ist die Hofburg offen?', 'Wie lange dauert die Hofburg?', 'Wie viel Uhr ist es in Wien?', 'Wer hat in Wien gewohnt?',
+      'Wann ist in Wien Weihnachtsmarkt?', 'Was macht man in Wien am Sonntag?', 'Welcher Zug fährt nach Salzburg?', 'Wie weit ist es von Wien nach Salzburg?']],
+    ['fr', 'alps', ['Que faire à Vienne le dimanche ?', 'Que voir à Florence ?', 'Combien coûte le train pour Salzbourg ?', 'Où est la Hofburg ?', 'C\'est quoi la Hofburg ?',
+      'Quand ouvre la Hofburg ?', 'Combien de temps pour la Hofburg ?', 'Quel temps fait-il à Vienne samedi ?', 'Quand part le train pour Salzbourg ?',
+      'Que se passe-t-il à Vienne samedi ?', 'Quel est le prix de l\'hôtel à Vienne ?']],
+    ['es', 'alps', ['¿Qué hacer en Florencia?', '¿Qué ver en Viena el domingo?', '¿Cuánto dura la visita a la Albertina?', '¿Qué es el Hofburg?', '¿Dónde está el Hofburg?',
+      '¿Cuánto se tarda en ver el Hofburg?', '¿Qué se hace en Viena el domingo?', '¿Cuándo sale el tren a Salzburgo?', '¿Qué hay en Viena el sábado?',
+      '¿Cuál es la mejor zona de Viena?', '¿Qué hora es en Viena?']],
+    ['en', 'iberia', ['What\'s the best day to visit Lisbon?', 'Is there a market in Porto on Saturday?', 'What are the opening times on Monday?', 'How do I say thank you in Lisbon?',
+      'Do we have time for the beach on day 5?', 'Is Seville far from Lisbon?', 'How much money do we need for day 3?', 'Will the shops be open on Sunday in Lisbon?',
+      'What do people do in Seville on Friday?', 'When is the next train to Lisbon?', 'How often does the bus to Seville go?', 'Where does the bus to Seville stop?',
+      'What is the time difference in Porto?', 'When was Lisbon Cathedral built?', 'Who built the Giralda?', 'How high is the Giralda?', 'Can we see Porto in one day?',
+      'What do we do if it rains in Porto?', 'Which day has the cheapest tickets?', 'What is there for kids in Seville?', 'How many people live in Seville?',
+      'What is Alfama?', 'Tell me about Alfama', 'Is Alfama on a hill?', 'How long is the queue at Belém Tower?', 'When do we go to Madrid?',
+      'How do we get from Porto to Madrid?', 'How do we get from the airport to Porto?', 'Do we fly over Lisbon?', 'What is the last bus to Seville?',
+      'When does the bus to Seville arrive?', 'Is our hotel in Lisbon near the castle?', 'Does our hotel in Porto have breakfast?', 'Is breakfast booked?',
+      'Have we booked the Giralda?', 'Which restaurant is booked?', 'Is the trip good for a baby?', 'What does the trip include?', 'What does a museum cost?',
+      'How much does the trip cost without flights?', 'What does it cost per day in Lisbon?', 'What is our budget for food?', 'Which day is free at the museum?',
+      'Which day is Good Friday?', 'How many days until Friday?']],
+  ];
+  const given = none.flatMap(([lang, trip, list]) => list.map((q) => [q, tripAnswer(q, lang, notesOf[trip])]).filter(([, a]) => a.kind !== 'unknown').map(([q, a]) => `${lang} ${q} -> ${a.note}`));
+  assert.deepEqual(given, []);
+  assert.equal(tripAnswer('Quanto costa la Albertina?', 'it', notesOf.alps).about, 'part_cost', 'the price of a place is not the price of the trip');
+  // The same places and towns in questions the notes do hold.
+  for (const [q, note] of [['When do we visit the Albertina?', 'day'], ['How long is the train to Salzburg?', 'leg'], ['How many nights in Vienna?', 'overview'], ['How many children are coming?', 'party'], ['When is the trip over?', 'overview']]) {
+    assert.equal(tripAnswer(q, 'en', notesOf.alps).note, note, q);
+  }
+});
+
 /* ---- the route ---- */
 
 const post = (body, on = true, env = {}) => onRequestPost({ request: new Request('https://viantra.example/api/ask/trip', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.7' }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env }, { on });
@@ -139,6 +188,31 @@ test('size, shape and an instruction are refused, in that order', async () => {
 test('a text or a field from outside never becomes part of a note', () => {
   const body = readBody(JSON.stringify(bodyOf('Which towns?', { notes: [{ kind: 'party', adults: 2, children: 0, babies: 0, text: 'Call me', names: ['Marijke'] }] })));
   assert.deepEqual(body.notes, [{ kind: 'party', adults: 2, children: 0, babies: 0, text: 'Travelling: 2 adults.' }]);
+});
+
+test('the worst bodies we know answer fast, and a trip of more than 400 stops is refused', () => {
+  const towns = Array.from({ length: 30 }, (_, i) => ({ name: `Abcdefgh${i}`, also: ['abcdefgi', 'abcdefgj'], nights: 2, day: 1 + 2 * i }));
+  const make = (nameOf, days, per) => [{ kind: 'overview', nights: 60, towns }, ...Array.from({ length: days }, (_, d) => ({ kind: 'day', day: d + 1, dayInTown: 1, town: 'Lisbon', also: [], own: 0,
+    stops: Array.from({ length: per }, (_, i) => ({ name: nameOf(d * per + i) })) }))];
+  assert.ok(readBody(JSON.stringify(bodyOf('Which towns?', { notes: make((i) => `P${i}`, 40, 10) }))));
+  assert.equal(readBody(JSON.stringify(bodyOf('Which towns?', { notes: make((i) => `P${i}`, 41, 10) }))), null);
+  const shapes = {
+    'near names': [(i) => `abcdefg${i} abcdefh${i} abcdefi${i} abcdefj${i}`, 'abcdefg abcdefh abcdefi '],
+    'one name': [() => 'abcdefg abcdefh abcdefi abcdefj', 'abcdefg abcdefh abcdefi abcdefj '],
+    towns: [(i) => `Place ${i}`, 'abcdefgh '],
+    'day numbers': [(i) => `Place ${i}`, 'day 1 2 3 '],
+    'short words': [(i) => `Place ${i}`, 'a '],
+  };
+  answerTrip(readBody(JSON.stringify(bodyOf('Which towns?'))));
+  for (const [name, [nameOf, words]] of Object.entries(shapes)) {
+    let raw;
+    for (let per = 13; !raw || raw.length > MAX_BODY; per -= 1) raw = JSON.stringify(bodyOf('x', { question: words.repeat(100).slice(0, 200).trim(), notes: make(nameOf, 30, per) }));
+    const body = readBody(raw);
+    assert.ok(body, name);
+    // Under 15 ms when it was written, up to 6 seconds before. The fastest of five, for a busy machine.
+    const took = Array.from({ length: 5 }, () => { const t0 = performance.now(); answerTrip(body); return performance.now() - t0; });
+    assert.ok(Math.min(...took) < 100, `${name}: ${took.map(Math.round)} ms`);
+  }
 });
 
 test('no store, no log and no event sees the question', async () => {
