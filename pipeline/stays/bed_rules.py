@@ -128,7 +128,7 @@ def under_floor(beds):
 
 def thin_tiers(src):
     """Tiers whose own record says fewer than MIN_PROPS properties priced them,
-    unless price_model.py already carried them on their peers (q "modelled"):
+    unless bed_model.py already carried them on their peers (q "modelled"):
     held out, such a tier misses by 14 to 18 percent, as well as six quotes do.
     Only the build's records carry `src` (the master block drops it), which is
     why the rule can only act where the sample size is still known."""

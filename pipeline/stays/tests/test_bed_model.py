@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_stays as B  # noqa: E402
-import price_model as pm  # noqa: E402
+import bed_model as pm  # noqa: E402
 
 
 def test_the_undated_price_is_raised_by_what_the_towns_with_both_sites_show():
