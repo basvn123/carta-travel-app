@@ -77,6 +77,17 @@ function pageData(body) {
   if (!m) return null;
   try { return JSON.parse(m[1]); } catch { return null; }
 }
+/**
+ * What this same route and day cost on each of the last 60 days or so, as
+ * Google prints it for its own chart: [[days ago, price], ...]. It tells how
+ * fast a fare goes stale without asking anything twice.
+ */
+export function priceHistory(data, nowMs) {
+  const rows = data?.[5]?.[10]?.[0];
+  if (!Array.isArray(rows)) return [];
+  const day = Math.floor(nowMs / 86400000);
+  return rows.map((r) => [day - Math.floor(r?.[0] / 86400000), Math.round(r?.[1])]).filter(([ago, p]) => ago >= 0 && p > 0);
+}
 /** The airports to change at that the page's filters name. */
 const changeAirports = (data) => (Array.isArray(data?.[7]?.[2]?.[0]) ? data[7][2][0] : []).map((a) => a?.[0]).filter((a) => IATA.test(a));
 /** Google's own mark: 0 the list is finished, 1 only the first part is in. */
@@ -131,9 +142,9 @@ export function toFlight(f) {
 
 /**
  * @param {{from: string, to: string, date: string, fetchImpl?: typeof fetch,
- *          directOnly?: boolean, whole?: boolean, timeoutMs?: number, max?: number}} q
+ *          directOnly?: boolean, whole?: boolean, history?: boolean, timeoutMs?: number, max?: number}} q
  */
-export async function searchDay({ from, to, date, fetchImpl, directOnly = false, whole = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
+export async function searchDay({ from, to, date, fetchImpl, directOnly = false, whole = false, history = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
   if (!IATA.test(from) || !IATA.test(to) || !DATE.test(date) || from === to) {
     return { ok: false, blocked: false, reason: 'bad-query' };
   }
@@ -176,7 +187,7 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     if (flights.length && unfinished(data)) {
       return whole ? { ok: false, blocked: false, reason: 'unfinished' } : { ok: true, flights, link, partial: true, ...selfTransfer };
     }
-    if (flights.length) return { ok: true, flights, link, ...selfTransfer };
+    if (flights.length) return { ok: true, flights, link, ...selfTransfer, ...(history ? { past: priceHistory(data, Date.now()) } : {}) };
     if (all.length) return { ok: false, blocked: false, reason: 'self-transfer-only', ...selfTransfer };
     const none = provenNone(page);
     if (none) return { ok: true, flights, none, link };

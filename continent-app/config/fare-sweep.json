@@ -1,0 +1,51 @@
+{
+  "_about": "What the fare sweep asks next, how old a fare may be, how much it may ask a day and when it stops (ROADMAP D10, D13; workers/flight-sweep/src/queue.mjs reads it, HANDBOOK 'The flight price sweep'). Used only while the sweep Worker runs with SWEEP_PLAN=value; without it the minute plan of plan.mjs runs as before. Weights live here and not in code, so a change of mind is a change of this file.",
+  "version": 1,
+  "demand": {
+    "_why": "How many travellers ask a question. passengers: a route's Eurostat passengers a month, from _routes.json pax, or read off its place in rank until that field is there (measured 2026-12-24 on the 10,094 routes). lead: the share of travellers who look this many days ahead, an assumption (no source of our own yet). weekday: Sunday first, an assumption. everyone: the part of the weight every route gets alike, so a small airport is not forgotten.",
+    "rank_passengers": [[1, 100000], [100, 47000], [400, 29000], [1000, 16500], [2000, 10200]],
+    "unranked_passengers": 2700,
+    "mean_passengers": 6900,
+    "everyone": 0.25,
+    "lead": [[1, 7, 0.06], [8, 14, 0.08], [15, 30, 0.17], [31, 60, 0.24], [61, 104, 0.22], [105, 200, 0.16], [201, 314, 0.07]],
+    "weekday": [1.3, 1, 0.8, 0.9, 1.1, 1.5, 1.4]
+  },
+  "kinds": {
+    "_why": "One kind of question per stretch of days ahead. holds: [age in days, share of fares still within 10% of today's], measured from the price history Google prints on its own pages (135 pages, 8,135 price days, 2026-12-24). show_days: past this age about 40% are off by more than 10%, and the fare is no longer shown. again_days: not asked again before this age.",
+    "list": [
+      { "id": "1-7", "from": 1, "to": 7, "show_days": 3, "again_days": 2, "holds": [[1, 0.79], [3, 0.64], [7, 0.38], [14, 0.32]] },
+      { "id": "8-14", "from": 8, "to": 14, "show_days": 3, "again_days": 2, "holds": [[1, 0.84], [3, 0.62], [7, 0.49], [14, 0.43], [28, 0.37]] },
+      { "id": "15-30", "from": 15, "to": 30, "show_days": 8, "again_days": 4, "holds": [[1, 0.87], [3, 0.72], [7, 0.63], [14, 0.5], [28, 0.4]] },
+      { "id": "31-60", "from": 31, "to": 60, "show_days": 8, "again_days": 4, "holds": [[1, 0.88], [3, 0.75], [7, 0.62], [14, 0.55], [28, 0.49]] },
+      { "id": "61-104", "from": 61, "to": 104, "show_days": 15, "again_days": 7, "holds": [[1, 0.92], [3, 0.81], [7, 0.7], [14, 0.62], [28, 0.51]] },
+      { "id": "105-314", "from": 105, "to": 314, "show_days": 29, "again_days": 14, "holds": [[1, 0.95], [3, 0.88], [7, 0.79], [14, 0.71], [28, 0.61]] }
+    ]
+  },
+  "budget": {
+    "_why": "Searches a UTC day, the hard stop per source. worker and box together were 35,764 planned until now and Google refused the Worker on 5 of 8 days. The box stays 20% under what it asked before (10,260); the Worker does less than half of its old 25,503. live is what travellers' own openings may cost. sample is the daily random re-check, taken out of the Worker's number.",
+    "worker": { "per_day": 12000, "per_minute": 14, "gap_ms": [1500, 3000] },
+    "box": { "per_day": 8000, "gap_ms": [4000, 9000] },
+    "live": { "per_day": 4000 },
+    "sample": { "per_day": 120, "none_per_day": 30 }
+  },
+  "stop": {
+    "_why": "Blocks are prevented by asking less, never by getting round them. signs: a slow, odd or refused answer doubles the gap between searches, up to slow_max times. A refusal pauses first_hours; one more within repeat_hours of it stops the source for days_ladder[0] days, then the next step for every repeat within a month.",
+    "slow_ms": 8000,
+    "odd_in_a_row": 5,
+    "slow_max": 8,
+    "calm_after": 200,
+    "first_hours": 1,
+    "repeat_hours": 24,
+    "days_ladder": [1, 2, 4, 7],
+    "forget_days": 30
+  },
+  "retry_days": [1, 2, 4, 7],
+  "queue_max": 6000,
+  "accuracy": {
+    "_why": "The number the owner reads: a random sample of held fares asked again each day, within_10 over window_days with a 95% interval. The alarm goes on when the whole interval is under alarm_below, or the source is stopped.",
+    "window_days": 7,
+    "keep_days": 35,
+    "alarm_below": 0.6,
+    "false_none_above": 0.01
+  }
+}
