@@ -19,7 +19,7 @@ Method, per destination and bed type:
      monthly medians of those ratios are the season curve. Hostelworld shows
      one undated price all year, so it never shapes a curve; a tier only it
      priced takes the shape of the town's dated tiers (marked 'f').
-  2b. The level (D10, price_model.py): the median over properties, one vote
+  2b. The level (D10, bed_model.py): the median over properties, one vote
      each, with Hostelworld's "from" prices raised to a dated price by the
      ratio measured in the towns both sites cover, then pulled toward what
      the town's other tiers and its country say, less so the more properties
@@ -57,7 +57,7 @@ from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, OUT, ROOT,  # n
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
 from bed_rules import clean_many  # noqa: E402
-import price_model as pm  # noqa: E402
+import bed_model as pm  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pricing_config import rule  # noqa: E402
@@ -69,7 +69,7 @@ _MODEL = rule("stays.model")
 _GATE = rule("gate.stays")
 
 V = OUT / "v1"
-# The first build after a change of method (price_model.MODEL): prices move everywhere at once, so
+# The first build after a change of method (bed_model.MODEL): prices move everywhere at once, so
 # the per-town limits say nothing about the scrape. These wider ones still stop a broken one.
 METHOD_COUNTRY_X = 2.0        # a country's tier median may at most double or halve
 METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose
@@ -551,7 +551,7 @@ def gates(records, iso_of, stats=None, prev=None, prev_manifest=None, explain=()
     # Coverage: destinations priced per bed tier (the T531 check, kept).
     if prev_manifest:
         for k, v in coverage(records).items():
-            # A thin tier says "modelled" since price_model.py; it is still priced from the town's own places.
+            # A thin tier says "modelled" since bed_model.py; it is still priced from the town's own places.
             now = sum(v.get(q, 0) for q in PRICED)
             prev_cov = prev_manifest.get("coverage", {}).get(k, {})
             before = sum(prev_cov.get(q, 0) for q in PRICED)

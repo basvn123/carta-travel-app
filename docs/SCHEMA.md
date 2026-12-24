@@ -1092,7 +1092,7 @@ old scripts are in `pipeline/archive/`.
   with an unknown unit or a currency other than EUR and counts rejections per
   source; rows from before the contract take their source's known behaviour
   (`LEGACY`) and count as legacy. The manifest's `model` is the version of the price
-  method (`price_model.MODEL`); a file without it was built by method 1. Hostelworld's private prices are per person
+  method (`bed_model.MODEL`); a file without it was built by method 1. Hostelworld's private prices are per person
   (B4 sample, `scripts/hw_unit_sample.py`) and are doubled into a room.
 - **One publish path (T645, T646):** `python run_pipeline.py --only stays`.
   `build_stays.py --gate` runs the gate (contract rejections over 5% per source,
