@@ -85,6 +85,7 @@ def _regions_assign():
         spec.loader.exec_module(mod)
     return mod
 
+import peak_index as pi  # noqa: E402
 from peak_sources import (COMMONS_API, SourceError, cell,  # noqa: E402
                           get_json, haversine_km, load_cache, mediawiki,
                           overpass, save_cache, sparql, wikipedia_api)
@@ -167,11 +168,8 @@ DEST_MAX_KM = 120.0
 # stage of it resumes from the cache rather than starting over.
 ENRICH_TOP = 320
 
-# How far from the summit a lift still counts as this mountain's lift. Both
-# numbers are read by peak_index: inside SUMMIT_LIFT_M the wire says you can
-# ride up, out to NEAR_LIFT_M it says there are lifts on the mountain.
-SUMMIT_LIFT_M = 700
-NEAR_LIFT_M = 3000
+# How far from the summit a lift still counts is peak_index's own business
+# (SUMMIT_LIFT_M, NEAR_LIFT_M); this module only measures the distance.
 
 
 # ---------------------------------------------------------------------------
@@ -1273,6 +1271,11 @@ def context_for(batch):
                 field = DISTANCE_TRANSIT.get(value)
             if field and (field not in bucket["near"] or metres < bucket["near"][field]):
                 bucket["near"][field] = metres
+            # Apart from `lift_m`, which any pylon or drag lift sets: the
+            # nearest one a person without skis can board (peak_index.RIDES).
+            if key == "aerialway" and value in (*pi.RIDES, "station") \
+                    and metres < bucket["near"].get("ride_m", 1e9):
+                bucket["near"]["ride_m"] = metres
             # The name of the lift or the hut is worth keeping: "you can ride
             # the Nordkettenbahn" is a better sentence than "there is a lift".
             name = tags.get("name")

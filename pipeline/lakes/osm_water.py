@@ -137,6 +137,26 @@ WATER_TAGS = (
     ("leisure", "swimming_area"),
 )
 
+# Water that is not a lake: a stretch of river or canal, a dock, a lock, a fountain.
+# A river a person is sent to on purpose comes from seed_lakes.py, never from here.
+NOT_A_LAKE = frozenset(("river", "canal", "stream", "ditch", "drain", "rapids", "harbour", "lock",
+                        "moat", "fountain", "reflecting_pool", "wastewater", "tidal_channel", "estuary"))
+
+
+def is_lake_water(tags):
+    """True for an OSM area that is standing water by its own tags.
+
+    The extract also holds the shore objects, and osmium's with_areas(filter)
+    filters relations only: every NAMED closed way came through as water. On
+    2026-12-24 the live lake tab held 769 rows of that kind (203 sports
+    centres, 128 campsites, 112 beaches, 59 car parks), 554 with a lake score."""
+    tags = tags or {}
+    water = {w.strip() for w in (tags.get("water") or "").split(";") if w.strip()}
+    if water and water <= NOT_A_LAKE:
+        return False
+    return tags.get("natural") == "water" or bool(water)
+
+
 # Shore: what proves a person can get to the water, and what proves they
 # cannot. The brief names highway=path; footway, track, steps and bridleway
 # are here with it because a lakeside path in Britain is nearly always tagged
@@ -273,7 +293,7 @@ def scan_waters(extract, bbox=None):
             continue
         tags = dict(obj.tags)
         name = (tags.get("name") or "").strip()
-        if not name:
+        if not name or not is_lake_water(tags):
             continue
         # pyosmium synthesises an Area from either a closed way or a
         # multipolygon relation, and the same water can arrive as both. The

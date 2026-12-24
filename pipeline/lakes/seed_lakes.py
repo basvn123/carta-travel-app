@@ -1342,6 +1342,27 @@ def famous_entries():
     return [r for r in rows if r.get("wd") and r["wd"] not in hand]
 
 
+def famous_ids():
+    """Wikidata ids of the famous lakes (data/famous/lakes.json, tier A)."""
+    import json
+    try:
+        rows = json.loads(FAMOUS_FILE.with_name("lakes.json").read_text(encoding="utf-8"))["rows"]
+    except (OSError, ValueError, KeyError):
+        return frozenset()
+    return frozenset(r["qid"] for r in rows if r.get("tier") == "A" and r.get("qid"))
+
+
+FAMOUS_IDS = famous_ids()
+
+
+def is_famous(lake):
+    """The one test for "a famous lake is never left out" (D25). By id, not by
+    the seed's own `why`: a hand seed wins over the famous one and says "brief"
+    or "editorial", so Garda, Derwentwater and Jokulsarlon counted as ordinary
+    and fell to the photo gate."""
+    return (lake.get("seed") or {}).get("why") == "famous" or lake.get("wd") in FAMOUS_IDS
+
+
 def by_country():
     """{cc: [entry, ...]} in file order, which is the order a tie breaks in;
     the generated famous entries after the hand seed."""

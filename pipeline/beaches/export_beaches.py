@@ -227,10 +227,44 @@ def _no_credit_owed(licence):
             or "pd-" in text or text in ("pd", "no restrictions"))
 
 
+# A word for a beach or for the bay it lies in, in the languages of the layer.
+# Matched without a leading word boundary, because the north writes one word
+# ("Sandstrand", "Skälåkersviken").
+SHORE_WORD_RE = re.compile(
+    r"beach|strand|playa|platja|praia|plage|spiagg|pla[zž]a|παραλ|ακτ[ηή]|"
+    r"\bcala|calanque|pludmale|rannik|\branta\b|uimaranta|\bbay\b|bucht|"
+    r"bukt|bugt|vik(?:en|a)?\b|\bcove\b|uvala|\bbaai|\bbaie|\bba[ií]a|zatoka|"
+    r"zaliv|laht[ie]?\b|όρμος|κόλπος|\bporth\b|sands\b|-bad\b|\blido\b", re.I)
+
+
+def borrowed_name(beach):
+    """True when the name belongs to the village, farm or cape next door and
+    nothing says the beach is called that (D25, 2026-12-24).
+
+    Such a row lived on its neighbour's name: "Rieka" scored 8.2 on photographs
+    of a motorway inn, "Staré Mesto" 7.2 on an old town. It is proven by a name
+    that is itself a bay or a beach, or by a photograph that names it with one."""
+    if beach.get("name_src") != "osm_near" or beach.get("seed"):
+        return False
+    if SHORE_WORD_RE.search(str(beach.get("name") or "")):
+        return False
+    return not any(img.get("evidence") == "name" and _says_shore(img)
+                   for img in beach.get("images") or [])
+
+
+def _says_shore(img):
+    return bool(SHORE_WORD_RE.search(f"{img.get('file') or ''} {img.get('caption') or ''}"))
+
+
 def usable_images(beach):
     """The picks that still pass, in the order they will be shown."""
     out = []
+    # Under a borrowed name "the file names the beach" only proves the village.
+    near = beach.get("name_src") == "osm_near" and not beach.get("seed") \
+        and not SHORE_WORD_RE.search(str(beach.get("name") or ""))
     for img in beach.get("images") or []:
+        if near and img.get("evidence") == "name" and not _says_shore(img):
+            continue
         name = str(img.get("file") or "")
         if name.startswith("File:"):
             name = name[5:]
@@ -572,7 +606,7 @@ def named(beach):
 
 def publishable(beach):
     """The gate, minus the score (which needs the whole country first)."""
-    return named(beach) and photo_gate(beach)
+    return named(beach) and not borrowed_name(beach) and photo_gate(beach)
 
 
 # D25 b: the export logs why each enriched beach with a Wikidata item did not
@@ -866,8 +900,9 @@ def floor_fill(rated, spare, qmod):
         room = want - already
         if room <= 0:
             continue
-        # One evidenced photograph beats none, a higher score breaks ties.
-        pool.sort(key=lambda t: (-_best_evidence(t[0]), -t[1]))
+        # A beach with a name of its own beats a borrowed one, then one
+        # evidenced photograph beats none, a higher score breaks ties.
+        pool.sort(key=lambda t: (borrowed_name(t[0]), -_best_evidence(t[0]), -t[1]))
         for beach, _score in pool:
             if room <= 0:
                 break
@@ -1268,7 +1303,7 @@ def main():
             # Svalbard; see pipeline_io.EUROPE_WINDOW for why.
             if not in_europe(beach.get("lat"), beach.get("lon")):
                 continue
-            if score10 < args.min_score or not photo_gate(beach):
+            if score10 < args.min_score or borrowed_name(beach) or not photo_gate(beach):
                 spare.append((beach, comps, score10))
                 continue
             reasons = bi.reasons_for(beach, comps)
