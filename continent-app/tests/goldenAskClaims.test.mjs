@@ -34,3 +34,12 @@ test('a verdict with a URL but unread evidence (memory or a search snippet) does
   }
   assert.equal(counts.no_source, 2);
 });
+
+test('a verdict stays with the sentence it was given for, not with its number', () => {
+  const claims = { rows: [row('a', { input: { claim: 'Vienna: €124 a day' } }), row('b', { input: { claim: 'Athens, Greece.' } })] };
+  const src = { correct: 'right', source_url: 'https://en.wikipedia.org/wiki/Athens', evidence: 'read', confidence: 'normal' };
+  const counts = mergeCorrect(claims, [{ id: 'a', claim: 'Budapest: €92 a day', ...src }, { id: 'b', claim: 'Athens, Greece.', ...src }]);
+  assert.equal(claims.rows[0].expect.draft_correct, null);
+  assert.equal(claims.rows[1].expect.draft_correct, true);
+  assert.equal(counts.missing, 1);
+});

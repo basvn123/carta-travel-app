@@ -1,5 +1,5 @@
 /**
- * Real-SQL test of migration 091 (a7, ROADMAP A15): the AI quality counts, who
+ * Real-SQL test of migration 091 (a7, ROADMAP E4): the AI quality counts, who
  * may write and read them, what is refused, and the down file.
  *
  *   PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres [PGPASSWORD=...] \

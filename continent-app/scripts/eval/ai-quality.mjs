@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * How good the live AI answers were, per week, from the plain counts of
- * migration 091 (a7, ROADMAP A15, E4, G10), in the one results format
+ * migration 091 (a7, ROADMAP E4), in the one results format
  * (lib/results.mjs, evals/golden/RESULTS.md).
  *
  *   node scripts/eval/ai-quality.mjs rows.json            print it
@@ -52,6 +52,8 @@ export function shares(rows) {
         // No written text at all, whatever the reason: used up, off, or broken.
         unwritten: share(n('cap', 'off', 'error'), written + n('cap', 'off', 'error')),
         declined: share(n('declined'), n('turn')),
+        // Of the questions read a second time: how often the fields said something else than the rules.
+        reread: share(n('read_other'), n('read_same', 'read_other')),
         first_words_4s: share(n('first_1500', 'first_4000'), timed),
         why: Object.fromEntries(Object.entries(c).filter(([k]) => k.startsWith('why_')).sort((a, b) => b[1] - a[1])),
       };

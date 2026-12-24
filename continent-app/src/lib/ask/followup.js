@@ -10,6 +10,12 @@
  *   prev = { id, city } the place the last answer was about, or null
  *   more = true when the question opens with "and" or "also": "And in July?"
  *          after Porto is Porto in July
+ *   lang = the reader's language: French "y" is there, Spanish "y" is and
+ *
+ * What is asked survives the binding (E1): "When should I go there?" is the
+ * months of the last place, "How many days?" a stay in it. A question that
+ * names one other place beside a comparing word ("Or Porto?", "Is Lyon
+ * cheaper?") sets that place next to the last one.
  *
  * A bound intent is about that place (or keeps `when` and `plan`, which take
  * a place too) and carries `followOf: prev.id`, so the turn can say which
@@ -17,31 +23,90 @@
  * words of the question around the place ("stay", "eat"), not a search.
  */
 
+import { asksOf } from './intent.js';
+
 // Words that point back to a place, as typed (accents kept, so French and
 // Spanish "la" the article never matches "là").
 const BACK = new Set([
   'there', 'here', 'daar', 'daarheen', 'hier', 'dort', 'dorthin', 'là', 'là-bas',
-  'allí', 'allá', 'ahí', 'lì', 'laggiù',
+  'allí', 'allá', 'ahí', 'lì', 'laggiù', 'alli', 'ahi', 'daarnaartoe', 'daarnaar', 'ernaartoe', 'erheen', 'dahin', 'hin', 'hierher', 'hierheen', 'là-dedans',
+  'andarci', 'andarvi', 'arrivarci', 'restarci', 'starci', 'viverci', 'visitarla', 'visitarlo', 'vederla', 'visiterla',
 ]);
+// The same said in a few words, or with a word that only points in one language.
+const BACK_SAID = [
+  'this place', 'that place', 'this city', 'that city', 'this town', 'that town', 'this island', 'that island', 'the city', 'the place', 'the island', 'deze stad', 'die stad', 'deze plek', 'die plek', 'dit eiland', 'dat eiland',
+  'diese stadt', 'dieser stadt', 'der stadt', 'dieser ort', 'diesem ort', 'diese insel', 'cette ville', 'cet endroit', 'cette ile', 'cette île', 'sur place', 'esta ciudad', 'esa ciudad', 'este lugar', 'ese lugar', 'esta isla', 'esa isla', 'este sitio', 'ese sitio',
+  'questa citta', 'questa città', 'quella città', 'questo posto', 'quel posto', "quest'isola", 'in zona',
+];
+const BACK_LANG = {
+  en: / (?:it|it's|its) /,
+  nl: / (?:er|het|dat|ernaar) /,
+  de: / (?:da|es|das) /,
+  fr: / (?:y|c'est|est-ce|ça coûte|ca coute|coûte-t-il|fait-il) /,
+  es: / (?:allí|es caro|es cara|es barato|es barata|cuesta|merece la pena|vale la pena|está|es bueno|es buena|tiene) /,
+  it: / (?:ci|vi|è caro|è cara|e caro|e cara|costa|vale la pena|va bene|è adatto|è adatta|lo|la visito) /,
+};
 // Facets that make a question its own search, not a follow-up.
 const OWN = ['vibe', 'area', 'country', 'near', 'budget', 'nb', 'nocar', 'quiet', 'warm'];
 const KEEPS_PLACE = new Set(['when', 'plan', 'about']);
 
-export function pointsBack(text) {
-  return String(text || '').toLowerCase().split(/[\s,.;:!?()"']+/).some((w) => BACK.has(w));
+const SEEKS = /^ (?:where|which|waar|welke|wo|welche|welcher|où|ou|quelle|quel|dónde|donde|qué|dove|quale|quali) /;
+
+export function pointsBack(text, lang = null) {
+  const s = String(text || '').toLowerCase().replace(/’/g, "'");
+  if (s.split(/[\s,.;:!?()"']+/).some((w) => BACK.has(w))) return true;
+  const line = ` ${s.replace(/[,.;:!?¿¡()"]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
+  if (BACK_SAID.some((w) => line.includes(` ${w} `))) return true;
+  // "Where is it warm?" asks for places: there "it" is no place.
+  return !!(lang && !SEEKS.test(line) && BACK_LANG[lang]?.test(line));
 }
 
-export function bindFollowUp(text, intent, prev, { more = false } = {}) {
+// What is looked for in a town: with something asked, it is asked of the last
+// one ("How many days for the museums?"). A beach or a lake is a new search.
+const IN_TOWN = new Set(['food', 'art', 'nightlife', 'family', 'romantic', 'oldtown', 'spa', 'views', 'quiet', 'city', 'unesco']);
+const OR = /^(?:or|of|oder|ou|o|u|oppure|en|and|und|et|y|e|versus|vs|than|dan|compared to|vergeleken met|verglichen mit|par rapport à|comparado con|rispetto a) /;
+const PURE_OR = /^(?:or|oder|ou|oppure|versus|vs|than|compared|vergeleken|verglichen|par rapport|comparado|rispetto) /;
+const OR_LANG = { nl: /^(?:of|dan) /, es: /^(?:o|u) /, it: /^o / };
+
+/** "Or Porto?", "Is Lyon cheaper?" after Rome: the two side by side, or null. */
+function besideLast(text, intent, prev, lang, asks) {
+  if (intent.compare?.length || intent.around) return null;
+  const own = intent.places?.length ? intent.places : intent.facets?.near ? [intent.facets.near] : [];
+  if (own.length !== 1 || own[0] === prev.id) return null;
+  const s = String(text || '').toLowerCase().replace(/^[\s¿¡]+/, '');
+  const or = PURE_OR.test(s) || !!OR_LANG[lang]?.test(s);
+  if (!or && !asks.than && !asks.compare) return null;
+  // "Or five days in Porto?" is another trip, not a comparison.
+  if (or && !asks.than && !asks.compare && (intent.budget?.days || asks.list.length)) return null;
+  const facets = { ...(intent.facets || {}) };
+  delete facets.near;
+  return { ...intent, type: 'compare', places: [], compare: [prev.id, own[0]], facets, unknown: [], followOf: prev.id };
+}
+
+export function bindFollowUp(text, intent, prev, { more = false, lang = null } = {}) {
   if (!intent || !prev?.id) return intent;
+  const asks = asksOf(text);
+  const beside = besideLast(text, intent, prev, lang, asks);
+  if (beside) return beside;
   if (intent.places?.length || intent.compare?.length || intent.type === 'budget') return intent;
   const f = intent.facets || {};
-  const own = OWN.some((k) => (Array.isArray(f[k]) ? f[k].length : !!f[k]));
-  if (own && !pointsBack(text)) return intent;
-  if (!own && !more && !pointsBack(text) && intent.type !== 'about' && (intent.unknown || []).length === 0) return intent;
+  const back = pointsBack(text, lang);
+  const said = asks.list.filter((k) => k !== 'go');
+  const asked = said.length > 0 || asks.car;
+  const held = (k) => (Array.isArray(f[k]) ? f[k].length > 0 : !!f[k]) && !(asked && (k === 'quiet' || k === 'nocar' || (k === 'vibe' && IN_TOWN.has(f[k]))));
+  const own = OWN.some(held);
+  if (own && !back) return intent;
+  // "Is there a beach in Greece?" names its own ground.
+  if (f.country || f.area) return intent;
+  // "Where should I go next?" starts again; "Where is it warm?" asks for places.
+  if (intent.vague && !back && !asked) return intent;
+  if (!own && !more && !back && !asked && intent.type !== 'about' && (intent.unknown || []).length === 0) return intent;
+  const type = said[0] === 'when' ? 'when' : said[0] === 'stay' ? 'plan' : null;
   return {
     ...intent,
-    type: KEEPS_PLACE.has(intent.type) ? intent.type : 'about',
+    type: type || (KEEPS_PLACE.has(intent.type) ? intent.type : 'about'),
     places: [prev.id],
+    around: false,
     unknown: [],
     followOf: prev.id,
   };

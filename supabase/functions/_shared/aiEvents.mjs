@@ -18,12 +18,12 @@
  * Byte-identical copy: continent-app/functions/_lib/aiEvents.mjs (the gateway
  * test fails when they differ). Plain ES module, no Deno or Workers API.
  */
-import { ask, planDay, suggestCity, parseBooking } from './prompts.js';
+import { ask, askRead, planDay, suggestCity, parseBooking } from './prompts.js';
 
 export const AI_EVENTS_VERSION = 1;
 
 /** Prompt of each feature, for the version column. eval-judge has none of its own. */
-const PROMPTS = { ask, 'plan-day': planDay, 'suggest-city': suggestCity, 'parse-booking': parseBooking };
+const PROMPTS = { ask, 'ask-read': askRead, 'plan-day': planDay, 'suggest-city': suggestCity, 'parse-booking': parseBooking };
 
 /** The prompt id and registry version a feature runs, or nulls. */
 export function promptOf(feature) {

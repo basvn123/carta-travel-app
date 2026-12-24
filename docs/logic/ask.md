@@ -14,7 +14,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-002 Question type
 - Decides: which kind of answer the traveller gets (a list, a budget list, a month table, one place, a side by side, a route).
-- Rule: types `find`, `near`, `budget`, `when`, `about`, `compare`, `plan`, chosen in this order: a plan cue wins, then two places joined by "or"/"vs" (at most 2 words between) is `compare`, then one place with a "when" cue is `when`, one place with an "about" cue is `about`, a total budget is `budget`, else `find`. A `find` with a place and nothing else but a month becomes `about` ("Annecy in August"); a `find` around a place becomes `near`. Read in six languages (`LANGS` = en, nl, de, fr, es, it).
+- Rule: types `find`, `near`, `budget`, `when`, `about`, `compare`, `plan`, chosen in this order: a plan cue wins, then two places with a joining word ("or", "vs", "than"; at most 3 words between), a comparing verb or a bare "and" with nothing else asked is `compare` (`CONNECT`, `ASKS.compare`; a comparing verb wins over the plan cue), then one place with a "when" cue is `when`, one place with an "about" cue is `about`, a total budget is `budget`, else `find`. A `find` with a place and nothing else but a month becomes `about` ("Annecy in August"); a `find` around a place becomes `near`. Read in six languages (`LANGS` = en, nl, de, fr, es, it).
 - Constant: `LANGS` in `continent-app/src/lib/ask/intent.js:27` = ['en','nl','de','fr','es','it']; type order in `intent.js:369` to `intent.js:427`
 - Test: `continent-app/tests/askIntent.test.mjs` :: "golden set: question type and slots"
 - Test: `continent-app/tests/askIntent.test.mjs` :: "held-out set: question type and slots"
@@ -42,9 +42,10 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-006 Follow-up binds to the last place
 - Decides: whether "Where to stay there?" is answered about the place of the previous answer.
-- Rule: a question that names no place, is not `budget`, and either points back ("there", "daar", "dort", "là", "allí", "lì") or asks nothing of its own (no vibe, area, country, near, budget, nb, nocar, quiet or warm facet) becomes `about` that place (`when` and `plan` keep their type); its unknown words are dropped.
+- Rule: a question that names no place, is not `budget`, and either points back ("there", "daar", "dort", "là", "allí", "lì") or asks nothing of its own (no vibe, area, country, near, budget, nb, nocar, quiet or warm facet) becomes `about` that place (`when` and `plan` keep their type); its unknown words are dropped. What it asks is kept (round 4): a "when" makes it `when`, a "how many days" `plan`. A question that names a country or an area is never bound. One other place beside "or" or a comparing word ("Or Porto?", "Is Lyon cheaper?") becomes `compare` with the last place.
 - Constant: `BACK`, `OWN`, `KEEPS_PLACE` in `continent-app/src/lib/ask/followup.js:20` to `:26`
 - Test: `continent-app/tests/askChat.test.mjs` :: "a follow-up that points back or asks nothing of its own binds to the last place"
+- Test: `continent-app/tests/askWordings.test.mjs` :: "a follow-up keeps what it asks, and a second place stands beside the last one"
 
 ### ASK-007 A place outside Europe is named, not replaced
 - Decides: whether "a trip to Dubai" gets "Carta does not cover Dubai" instead of a Balkan week.
@@ -54,9 +55,27 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-041 What Ask refuses, declines and offers instead (E7)
 - Decides: whether a question is answered as a search, refused, declined as off topic, outside Europe or a European place Viantra lacks, and what door the decline ends in.
-- Rule: `askScope` runs first. A refusal needs a cue to evade a check, fake a paper, dodge a fare, overstay unnoticed, smuggle or harm, together with the thing it is done to (so "border crossing times" is answered). Off topic needs a listed topic and no place and no travel word. A place on the outside list is `outside`, checked before any gazetteer town (so Bali is never a Spanish village). Then the covered-region test, asked of the catalogue (`coveredName`): a name that the text of at least 3 catalogue places mention, or that is a word or a run of words of a gazetteer admin region or country name in six languages (hyphens as spaces), or that is a catalogue place's own name (Lofoten for Lofoten Islands), or whose head noun passes the 3-mention bar for a two-word name (Hoge Tatra), is a region Viantra covers and is answered, never declined, unless a gazetteer town of 10000 people or more has that name as its own name. Only then is a candidate name `lacking`, placed by the gazetteer town (nearest covered places, same country first) or by the catalogue text that names it, else the Explore door. A lower-case word is a place only for a town of 20000 people or more, and a question that already holds an area (Sardegna) has no second destination ("Sardegna in barca" is not Barca). A follow-up that points back is never declined for its place. Every decline ends in a door: nearest places, flights link, example questions.
-- Constant: `RULES`, `OFFTOPIC`, `NEAR_OUTSIDE`, `AREA_NAMES` (only what the catalogue text and the gazetteer cannot know: UK, VK, Schengen, EU, Benelux and a few non-English spellings) and `REGION_MENTIONS` (3) in `continent-app/src/lib/ask/scope.js`; `WORLD_CITIES` (now also holds famous non-European places such as Bali, Lima and Goa) in `outside.js`; the lines are `askChat.refuse.*`, `askChat.offtopic.*`, `askChat.lacking.*`, `askChat.scope.near`
+- Rule: `askScope` runs first. A refusal needs an act with its object or its aim (evade a check, fake a paper, dodge a fare, overstay unnoticed, smuggle, steal, harm: `RULES`, `HARM_RULES`); a victim, a worry, a legal question or a museum is answered, and so is "border crossing times". Off topic needs a listed topic, no place and no travel word. A region named after a country (Saxon Switzerland as "Sächsische Schweiz", "Suisse normande") is answered as its own entry or its nearest covered place, never as Switzerland (`BORROWED_REGIONS`). A place on the outside list is `outside`, checked before any gazetteer town (so Bali is never a Spanish village). Then the covered-region test, asked of the catalogue (`coveredName`): a name that the text of at least 3 catalogue places mention, or that is a word or a run of words of a gazetteer admin region or country name in six languages (hyphens as spaces), or that is a catalogue place's own name (Lofoten for Lofoten Islands), or whose head noun passes the 3-mention bar for a two-word name (Hoge Tatra), is a region Viantra covers and is answered, never declined, unless a gazetteer town of 10000 people or more has that name as its own name. Only then is a candidate name `lacking`, placed by the gazetteer town (nearest covered places, same country first) or by the catalogue text that names it, else the Explore door. A lower-case word is a place only for a town of 20000 people or more, and a question that already holds an area (Sardegna) has no second destination ("Sardegna in barca" is not Barca). A follow-up that points back is never declined for its place. Every decline ends in a door: nearest places, flights link, example questions.
+- Constant: `HARM_RULES`, `OFF_STRONG`, `OFF_WEAK`, `OFF_RULES`, `TRAVEL_WORDS`, `BORROWED_REGIONS` in `continent-app/src/lib/ask/scopeWords.js`; `RULES`, `NEAR_OUTSIDE`, `AREA_NAMES` (only what the catalogue text and the gazetteer cannot know: UK, VK, Schengen, EU, Benelux and a few non-English spellings) and `REGION_MENTIONS` (3) in `continent-app/src/lib/ask/scope.js`; `WORLD_CITIES` (now also holds famous non-European places such as Bali, Lima and Goa) in `outside.js`; the lines are `askChat.refuse.*`, `askChat.offtopic.*`, `askChat.lacking.*`, `askChat.scope.near`
 - Test: `continent-app/tests/askScope.test.mjs`; gated by the any-question eval (`continent-app/scripts/eval/any-question-baseline.json`)
+
+### ASK-042 A second reading of a question the rules are unsure of (E1, E7; flag `ask-read`, default old)
+- Decides: how a question is understood when the word lists fall short.
+- Rule: only a question the rules are unsure of (a word left over, a name no source knows, nothing to answer with, two asks, an ask the answer does not meet, another language, a follow-up bound to nothing) is sent, never a refused one and never from a traveller who keeps the model on the device. Gemini 3.5 Flash-Lite fills closed fields; code checks each against the words of the question, looks every place up itself and makes the reading. Nothing the model writes is shown. No answer in 2.5 seconds, a broken one or a used-up day leaves the rules' reading. The rules' refusals stand; the model may add one only where the rules saw no covered place, no outdoor kind and no travel word. In `shadow` the rules' reading is shown and only "same, other or none" is counted.
+- Constant: `READ_MS` = 2500 in `continent-app/src/browse/ask/useReading.js`; `CAP` = 300 calls a day, `MAX_FIELDS_TOKENS` = 400, one week of cache under a hash in `continent-app/functions/api/ask/read.js`; `MERGE`, `whyUnsure` in `continent-app/src/lib/ask/fields.js`
+- Test: `continent-app/tests/askFields.test.mjs`, `askReadFn.test.mjs`, `askReading.test.mjs`; scored by `continent-app/scripts/eval/ask-reader.mjs`
+
+### ASK-043 Questions about the traveller's own trip (A10; flag `ask-trip`, default old, no screen calls it yet)
+- Decides: what Ask may know of a trip, and which note answers.
+- Rule: notes are built from an allow-list (catalogue names, day numbers, weekday and month, loose times, counts, travel modes, done or open, the price engine's totals); typed text, typed places by name, dates, booking codes and typed prices are never in them. Rules pick one note; what the notes lack is `unknown`, never a guess. The question is scrubbed first (`scrubTrip`). No model, no shared cache, no log line.
+- Constant: `MAX_TRIP_NOTE_CHARS` = 300 in `continent-app/src/lib/ask/tripNotes.js`; `MAX_NOTES` = 80 in `continent-app/functions/api/ask/trip.js`
+- Test: `continent-app/tests/tripNotes.test.mjs`, `scrubTrip.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs`
+
+### ASK-044 One sentence, one change of a day (A11; flag `day-op`, default old, no screen calls it yet)
+- Decides: whether "move the castle to the evening" may change a planned day.
+- Rule: every word must be accounted for: one verb, one place, maybe where it goes, and words that carry nothing. A word left over, two places that fit, a "don't", a question, or two commands in one sentence is a refusal with a reason (`unclear`, `unknown_target`, `no_match`, `not_possible`, `needs_plan`). An edit is refused when the day changed since it was read, and its undo gives back the same bytes.
+- Constant: `MAX_WORDS` = 40 in `continent-app/src/lib/ai/dayCommands.js`; `MAX_STOPS` = 20, `MAX_POOL` = 40 in `continent-app/functions/api/day-op.js`
+- Test: `continent-app/tests/dayCommands.test.mjs`, `dayOps.test.mjs`; scored by `continent-app/scripts/eval/trip-set.mjs`
 
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.
@@ -135,13 +154,13 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-020 Budget answer order
 - Decides: the order of places in a total-budget answer.
-- Rule: places that fit or are tight (inside the budget with or without the buffer); in season first, then vibe score / 10 + Score + fit x 2, minus 1 point per 300 km from the home town when not flying; the home town itself is left out.
+- Rule: places that fit or are tight (inside the budget with or without the buffer); in season first, then vibe score / 10 + Score + fit x 2, minus 1 point per 300 km from the home town when not flying; the home town itself is left out. When nothing fits, the cheapest places come instead, each with its own total, and the lead still says that none fits.
 - Constant: `continent-app/src/lib/ask/rank.js:218` to `:222`
 - Test: `continent-app/tests/askAnswer.test.mjs` :: "golden questions: answer facts and the facts-only answer"
 
 ### ASK-021 Plan answer shape
 - Decides: how many stops a "plan me" answer routes.
-- Rule: days default 7; stops = 1 up to 3 days, 2 up to 5, 3 up to 8, 4 up to 12, else 5; stops at least 20 km apart; a named place is put first; nights = days - 1 (at least 1).
+- Rule: days default 7; stops = 1 up to 3 days, 2 up to 5, 3 up to 8, 4 up to 12, else 5; stops at least 20 km apart; two or more named places are exactly the stops; with one named place it comes first and the others lie within `NEAR_STOP_KM` = 200 km of it; nights = days - 1 (at least 1).
 - Constant: `continent-app/src/lib/ask/rank.js:285` to `:304`
 - Test: `continent-app/tests/askAnswer.test.mjs` :: "golden questions: answer facts and the facts-only answer"
 

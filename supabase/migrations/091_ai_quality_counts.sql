@@ -1,4 +1,4 @@
--- 091, fix run ai4 (a7; ROADMAP A15, E4, G10): how good the AI answers are, as
+-- 091, fix run ai4 (a7; ROADMAP E4): how good the AI answers are, as
 -- plain counts. Down migration: 091_ai_quality_counts_down.sql.
 -- Written 2026-12-24, NOT applied by the session that wrote it
 -- (docs/owner/ai.md AI-15). The app and the Edge Functions work without it: a
@@ -26,7 +26,9 @@ create table if not exists public.ai_quality_counts (
     -- Ask: why a sentence was left out
     'why_figure', 'why_place', 'why_compare', 'why_estmark', 'why_month', 'why_cite', 'why_order', 'why_other',
     -- Ask: how long until the first words, a fresh answer only
-    'first_1500', 'first_4000', 'first_8000', 'first_slow'
+    'first_1500', 'first_4000', 'first_8000', 'first_slow',
+    -- Ask: a question read a second time (flag ask-read): as the rules read it, otherwise, not at all
+    'read_same', 'read_other', 'read_none'
   )),
   n              bigint not null default 0 check (n >= 0),
   primary key (day, feature, prompt_version, metric)

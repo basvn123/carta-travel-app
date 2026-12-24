@@ -251,9 +251,18 @@ export function budgetFacts(intent, ctx) {
     .filter((r) => !origin || r.id !== origin.id)
     .sort((a, b) => (Number(b.inSeason) - Number(a.inSeason)) || (key(b) - key(a)));
   const kept = [];
-  for (const r of ranked) {
-    if (kept.length >= (ctx.limit || PICKS)) break;
-    if (!kept.some((k) => samePlace(k.dest, r.dest))) kept.push(r);
+  const keep = (list) => {
+    for (const r of list) {
+      if (kept.length >= (ctx.limit || PICKS)) break;
+      if (!kept.some((k) => samePlace(k.dest, r.dest))) kept.push(r);
+    }
+  };
+  keep(ranked);
+  // Nothing fits: the places that come nearest, cheapest first, each with its
+  // own total. The lead still says that none fits.
+  if (!kept.length && b.total) {
+    keep(dests.map((d) => { const p = priceForBudget(d, q, ctx.price || {}); return p && p.complete !== false ? { ...p, id: d.id, left: b.total - p.total, score: d.rating?.score ?? null, dest: ctx.byId.get(d.id) || d } : null; })
+      .filter((r) => r && r.total > 0 && r.id !== origin?.id).sort((a, c) => a.total - c.total));
   }
   const picks = kept.map((r) => ({
     ...pickOf(r.dest, { ...intent, facets: { ...intent.facets, month: q.month } }, ctx, r.score ?? 0),
@@ -310,11 +319,17 @@ export function compareFacts(intent, ctx) {
   return { picks, count: picks.length, relaxed: [], compare: picks };
 }
 
-/** A plan answer: the best places for the question, routed with nights. */
+/** How far from a named place the other stops of its trip may lie. */
+const NEAR_STOP_KM = 200;
+/** A plan answer: the places named, or the best for the question, routed with nights. */
 export function planFacts(intent, ctx) {
   const days = intent.budget.days || 7;
   const stops = days <= 3 ? 1 : days <= 5 ? 2 : days <= 8 ? 3 : days <= 12 ? 4 : 5;
-  const base = findFacts({ ...intent, type: 'find' }, ctx, stops * 3);
+  const named = [...new Set(intent.places || [])].map((id) => ctx.byId.get(id)).filter(Boolean);
+  // The place that is named leads; its other stops are near it, not the best of Europe.
+  const around = named.length === 1 ? { ...ctx, rows: ctx.rows.filter((p) => kmBetween(p, named[0]) <= NEAR_STOP_KM) } : ctx;
+  const base = named.length > 1 ? { picks: [], count: named.length, relaxed: [] }
+    : findFacts({ ...intent, type: 'find' }, around, stops * 3);
   // Stops at least 20 km apart, so a plan is a route, not one town twice.
   const chosen = [];
   for (const pick of base.picks) {
@@ -322,9 +337,10 @@ export function planFacts(intent, ctx) {
     if (chosen.some((c) => kmBetween(c.dest, pick.dest) < 20)) continue;
     chosen.push(pick);
   }
-  if (intent.places?.length) {
-    const seed = ctx.byId.get(intent.places[0]);
-    if (seed && !chosen.some((c) => c.id === seed.id)) chosen.unshift(pickOf(seed, intent, ctx, 1));
+  if (named.length > 1) chosen.push(...named.map((p) => pickOf(p, intent, ctx, 1)));
+  else if (named.length) {
+    const rest = chosen.filter((c) => c.id !== named[0].id && kmBetween(c.dest, named[0]) >= 20);
+    chosen.splice(0, chosen.length, pickOf(named[0], intent, ctx, 1), ...rest);
     chosen.length = Math.min(chosen.length, stops);
   }
   const ids = chosen.map((c) => c.id);

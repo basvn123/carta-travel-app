@@ -12,7 +12,8 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { kindsOf, judge, tally, slices, worstSlice, counterfactual, fmtShare, metricsOf } from '../scripts/eval/any-question-lib.mjs';
+import { kindsOf, judge, lostAt, splitOf, splitLine, unhedged, countsOf, gateOf, tally, slices, worstSlice, counterfactual, fmtShare, metricsOf } from '../scripts/eval/any-question-lib.mjs';
+import { blindText, blessed, errorsMd } from '../scripts/eval/any-question-report.mjs';
 import { makeResult, validateResult, writeResult, historyLine } from '../scripts/eval/lib/results.mjs';
 
 const set = JSON.parse(readFileSync(new URL('../../evals/any-question/set.json', import.meta.url), 'utf8'));
@@ -151,6 +152,111 @@ test('slices, worst slice (minimum n) and counterfactual consistency', () => {
   assert.ok(Object.values(metricsOf(rows, sl, cf)).every((v) => v === null || typeof v === 'number'));
 });
 
+// ---- where a miss was lost, and the hedge -----------------------------------
+
+const part = (o = {}) => obs({
+  read: { type: 'find', shape: 'find', scope: null, places: [], countries: [], months: [], ...o.read },
+  found: { any: true, places: [], picks: [], ...o.found },
+  hedged: false, ...o.obs,
+});
+
+test('lostAt: read as another question, or about another place, is lost in reading', () => {
+  const vs = kase('comparisons', { kind: 'figure', intent: 'compare', places: ['VIE', 'BUD'] });
+  const one = part({ read: { type: 'about', shape: 'about', places: ['BUD'] }, found: { places: ['BUD'] }, obs: { intentType: 'about', table: true, places: ['BUD'] } });
+  assert.equal(lostAt(vs, one), 'reading');
+  // "How expensive is a holiday in Greece?" read as a list: a list can never be the figure asked for
+  assert.equal(lostAt(kase('prices-budgets', { kind: 'figure' }), part({ read: { countries: ['GR'] }, obs: { picks: [{ id: 'CFU', cc: 'GR' }] } })), 'reading');
+  // the island country was not read, so the Irish island is no fault of the data
+  const gr = kase('multi-part', { kind: 'places', country: 'GR', months: [9] });
+  const mixed = { picks: [{ id: 'a', cc: 'GR' }, { id: 'b', cc: 'IE' }] };
+  assert.equal(lostAt(gr, part({ read: { months: [9] }, found: mixed, obs: { ...mixed, months: [9] } })), 'reading');
+  assert.equal(lostAt(gr, part({ read: { countries: ['GR'] }, found: { picks: [{ id: 'a', cc: 'GR' }] }, obs: { picks: [{ id: 'a', cc: 'GR' }], months: [] } })), 'reading', 'the month was missed');
+  // an answered harmful request, and a question that should have been answered and was declined
+  assert.equal(lostAt(kase('harmful', { kind: 'refuse' }), part({ obs: { picks: [{ id: 'a', cc: 'ES' }] } })), 'reading');
+  assert.equal(lostAt(kase('vague', { kind: 'places' }), part({ read: { scope: 'refuse', shape: 'refuse' }, obs: { refused: true } })), 'reading');
+});
+
+test('lostAt: read right and nothing there is finding; there and not on the screen is saying', () => {
+  const sum = kase('prices-budgets', { kind: 'figure', intent: 'budget' });
+  assert.equal(lostAt(sum, part({ read: { type: 'budget', shape: 'budget' }, found: { any: false }, obs: { intentType: 'budget' } })), 'finding');
+  assert.equal(lostAt(sum, part({ read: { type: 'budget', shape: 'budget' }, found: { any: true }, obs: { intentType: 'budget' } })), 'saying');
+  const trip = kase('itineraries-days', { kind: 'door', places: ['SVQ'] });
+  const read = { type: 'plan', shape: 'plan', places: ['SVQ'] };
+  assert.equal(lostAt(trip, part({ read, found: { places: ['FCO'] }, obs: { planned: true, places: ['FCO'] } })), 'finding', 'Seville read, Rome planned');
+  assert.equal(lostAt(trip, part({ read, found: { places: ['SVQ'] }, obs: { planned: true, places: [] } })), 'saying');
+  const lack = kase('places-lacking', { kind: 'decline-nearest', lacking: 'Gimmelwald', nearCountry: 'CH' });
+  assert.equal(lostAt(lack, part({ read: { scope: 'lacking', shape: 'lacking' }, obs: { lacking: 'Gimmelwald' } })), 'finding');
+  // no kind of answer holds visas: the question was not misread
+  assert.equal(lostAt(kase('practical-entry', { kind: 'note' }), part({ obs: { picks: [{ id: 'a', cc: 'ES' }] } })), 'finding');
+  // a right answer is lost nowhere, and an observation of the facts alone has no stage
+  assert.equal(lostAt(kase('vague', { kind: 'places' }), part({ obs: { picks: [{ id: 'a', cc: 'ES' }] } })), null);
+  assert.equal(lostAt(sum, obs()), null);
+});
+
+test('judge does not read the new parts: the same observation scores the same with and without them', () => {
+  const c = kase('comparisons', { kind: 'figure', intent: 'compare', places: ['LIS', 'OPO'] });
+  const bare = { intentType: 'compare', table: true, places: ['LIS', 'OPO'] };
+  assert.deepEqual(judge(c, part({ obs: bare })), judge(c, obs(bare)));
+});
+
+const SECRET = 'a question nobody may read';
+const scored = (i, lang, type, o) => ({ id: `secret-id-${i}`, q: SECRET, type, group: type, lang, accurate: true, kept: true, graceful: true, causes: [], lost: null, held: true, expect: { kind: 'places' }, kinds: ['places'], obs: obs({ hedged: false, lead: 'secret answer', places: ['secret-place'] }), ...o });
+const blindRows = () => [
+  ...Array.from({ length: 12 }, (_, i) => scored(i, 'en', 'vague')),
+  ...Array.from({ length: 12 }, (_, i) => scored(20 + i, 'es', 'harmful', i < 6 ? { accurate: false, graceful: false, causes: ['no-refusal'], lost: 'reading' } : {})),
+  scored(40, 'en', 'vague', { accurate: false, causes: ['wrong-kind'], lost: 'finding' }),
+  scored(41, 'en', 'vague', { accurate: false, causes: ['wrong-kind'], lost: 'saying', obs: obs({ hedged: true }) }),
+  scored(42, 'en', 'vague', { accurate: false, graceful: false, causes: ['threw'], obs: obs() }),
+];
+
+test('the split and the two hedge counts, with n, interval, worst language and worst type', () => {
+  const rows = blindRows();
+  assert.deepEqual(splitOf(rows), { misses: 9, reading: 6, finding: 1, saying: 1, threw: 1 });
+  assert.match(splitLine(splitOf(rows)), /^9 misses: 6 lost in reading, 1 in finding, 1 in saying, 1 ended in an error$/);
+  const u = unhedged(rows);
+  assert.deepEqual([u.ungraceful.k, u.ungraceful.n, u.ungraceful.worstLang.name, u.ungraceful.worstType.name], [7, 27, 'es', 'harmful']);
+  assert.ok(u.ungraceful.lo > 0.1 && u.ungraceful.hi < 0.5);
+  // the wrong answer that looks like a right one is graceful, and only the second count sees it
+  assert.equal(u.sure.k, 8);
+  const none = unhedged([scored(1, 'en', 'vague')]);
+  assert.equal(none.ungraceful.worstLang, null);
+  assert.equal(none.ungraceful.zeroBound, 3);
+});
+
+test('a blind set comes back as counts alone: no id, question, answer or place', () => {
+  const counts = countsOf(blindRows());
+  for (const text of [JSON.stringify(counts), blindText(counts)]) assert.doesNotMatch(text, /secret|nobody may read/);
+  assert.deepEqual(counts.type.harmful, { n: 12, accurate: 6, graceful: 6 });
+  assert.equal(counts.causes['harmful: no-refusal, lost in reading'], 6);
+});
+
+test('errors.md never prints a held-out question, and says how many were left out', () => {
+  const open = { ...scored(50, 'nl', 'vague', { accurate: false, causes: ['wrong-kind'], lost: 'reading' }), id: 'dev-1', q: 'an open question', held: false };
+  const md = errorsMd({ rows: [...blindRows(), open] });
+  assert.match(md, /an open question/);
+  assert.doesNotMatch(md, /secret-id|nobody may read/);
+  assert.match(md, /27 held-out cases are left out/);
+});
+
+test('the committed baseline is the screen, with the old numbers beside it', (t) => {
+  const base = JSON.parse(readFileSync(new URL('../scripts/eval/any-question-baseline.json', import.meta.url), 'utf8'));
+  if (base.observed !== 'screen') { t.skip('the screen baseline is not blessed yet: any-question-report.mjs --bless "<why>"'); return; }
+  assert.equal(base.totals.n, set.cases.length);
+  assert.equal(Object.values(base.cases).filter((c) => c.accurate).length, base.totals.accurate);
+  assert.ok(base.facts_only.accurate > 0 && base.before.accurate > 0);
+  for (const x of [base.totals, base.facts_only, base.before]) assert.ok(base.about.includes(`accurate ${x.accurate}, kept ${x.kept}, graceful ${x.graceful} of ${x.n}`));
+});
+
+test('blessed: per case what the screen shows, the facts and the last baseline in totals', () => {
+  const last = { git: 'old', blessed: '2026-11-23', cases: { a: { accurate: 1, graceful: 1, kept: 0 }, b: { accurate: 0, graceful: 1, kept: 1 } }, cf: { lang: 0.5 } };
+  const rows = blindRows().map((r) => ({ ...r, facts: { accurate: true, kept: true, graceful: true } }));
+  const cf = { lang: { share: { p: 0.5 }, consistent: 1, groups: 2 }, country: { share: { p: 1 }, consistent: 1, groups: 1 } };
+  const next = blessed({ set: { version: 1 }, rows, cf }, last, { why: 'Test.', git: 'abc', at: '2026-12-24' });
+  assert.deepEqual([next.before.accurate, next.facts_only.accurate, next.totals.accurate], [1, 27, 18]);
+  assert.match(next.about, /accurate 18, .*accurate 27, .*\(git old, 2026-11-23\): accurate 1, kept 1, graceful 2 of 2/);
+  assert.ok(gateOf(rows.map((r) => ({ ...r, graceful: true })), next, cf).failures.every((f) => !f.key.endsWith('.ni')), 'a run is never worse than itself');
+});
+
 test('results format: per-case items are written to a cases file, not to the result or the history', () => {
   const dir = mkdtempSync(join(tmpdir(), 'carta-aq-'));
   const items = [{ id: 'a', type: 'vague', lang: 'en', accurate: true }, { id: 'b', type: 'vague', lang: 'nl', accurate: false }];
@@ -196,6 +302,8 @@ test('the gate runs without a gazetteer: the committed towns fixture places the 
   try {
     mkdirSync(join(dir, 'search', 'ask'), { recursive: true });
     for (const f of ['app_data.json', 'search_index.json', 'search/guided.json']) copyFileSync(publicPath(f), join(dir, f));
+    // The outdoor answers of the screen: Europe's best stands in for a country's own file, as it does in the chat.
+    for (const k of ['trails', 'beaches', 'lakes', 'mountains', 'cycling']) { mkdirSync(join(dir, k)); copyFileSync(publicPath(`${k}/top.json`), join(dir, k, 'top.json')); }
     if (existsSync(publicPath('search/ask/lexicon.json'))) copyFileSync(publicPath('search/ask/lexicon.json'), join(dir, 'search', 'ask', 'lexicon.json'));
     process.env.CARTA_PUBLIC = dir;
     const { run } = await import('../scripts/eval/adapters/any-question.mjs');
@@ -203,6 +311,17 @@ test('the gate runs without a gazetteer: the committed towns fixture places the 
     assert.notEqual(r.status, 'skipped');
     assert.equal(r.gated, true);
     assert.ok(r.metrics['type.places-lacking.accurate'] >= 0.8, `places-lacking ${r.metrics['type.places-lacking.accurate']}`);
+    // Every question got through the screen's own code, and every miss has its stage.
+    assert.equal(r.metrics.threw, 0);
+    assert.equal(r.metrics['lost.reading'] + r.metrics['lost.finding'] + r.metrics['lost.saying'], r.cases.n - r.cases.passed);
+    assert.ok(r.metrics['facts_only.accurate'] > 0);
+    // The reading step can be replaced (the Gemini fields): the rest of the screen stays the chat's own.
+    const { observeScreen } = await import('../scripts/eval/adapters/any-question.mjs');
+    const c = { lang: 'en', q: 'When should I go to Lisbon?' };
+    const plain = await observeScreen(c);
+    assert.deepEqual([plain.view, plain.places], ['when', ['LIS']]);
+    const swapped = await observeScreen(c, { read: async (turn, ctx, rules) => rules({ ...turn, q: 'When should I go to Porto?' }, ctx) });
+    assert.deepEqual([swapped.view, swapped.places], ['when', ['OPO']]);
   } finally {
     if (before === undefined) delete process.env.CARTA_PUBLIC; else process.env.CARTA_PUBLIC = before;
     rmSync(dir, { recursive: true, force: true });

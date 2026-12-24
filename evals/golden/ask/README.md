@@ -8,7 +8,7 @@
 | `fields.json` | the owner labels `expect.kind` (7 kinds); the blind sheet hides `type` |
 | `source/` | the inputs of the build: the any-question set (26de00bda1) and the merged drafts |
 | `baseline-p15.json` | per-case accurate, graceful, kept from the p15 baseline (git c07b59e279, 2026-11-23): 181 of 326 accurate. Not a fresh run |
-| `claims.json`, `sheets/*-claims.csv` | 30 answers, 120 claims, faithful and correct to be labelled |
+| `claims.json`, `sheets/*-claims.csv` | 30 answers, 118 claims, faithful and correct to be labelled |
 | `sheets/*-ai11-blind.csv` | the AI-11 sheet: 50 dev rows, blind |
 
 Rebuild: `node continent-app/scripts/eval/golden/ask/build.mjs` (never overwrites a verified row). Score: `node continent-app/scripts/eval/golden/cli.mjs run ask` (add `--answers file.json` for recorded answers), or `node continent-app/scripts/eval/golden/ask/report.mjs` for the full error analysis. Claims: `node continent-app/scripts/eval/golden/ask/claims.mjs`.

@@ -12,16 +12,21 @@
  *                any-question-baseline.json: accuracy with the paired non-inferiority
  *                lower bound, graceful, the worst slice, the counterfactual share
  *
- *   node scripts/eval/any-question-report.mjs [--out <folder>] [--seed 20261122] [--sample 50]
+ *   node scripts/eval/any-question-report.mjs [--out <folder>] [--seed 20261122] [--sample 50] [--root <tree>]
+ *        --set <file>    a blind set: prints counts, writes nothing, shows no question, id or answer
+ *        --bless "<why>" score the set and write any-question-baseline.json anew, with the old totals
+ *                        kept in it; the gate compares with that file, so this is done on purpose only
+ *        --root <tree>   score the Ask code of another checkout (read only) with this scorer
  *
+ * Held-out questions are counted in every table and never printed, also not in errors.md.
  * CARTA_PUBLIC points at a catalogue when continent-app/public is absent.
  * Without one it stops loudly and writes nothing. No model is called.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { catalogueAvailable, offlineKit } from './ask-eval.mjs';
-import { readTurn, runSet, BASELINE_PATH } from './adapters/any-question.mjs';
-import { tally, fmtShare, groupBy, slices, worstSlice, gateOf, NI_DELTA } from './any-question-lib.mjs';
+import { outdoorAvailable, readTurn, runBlind, runSet, BASELINE_PATH } from './adapters/any-question.mjs';
+import { tally, fmtShare, groupBy, slices, splitLine, splitOf, unhedgedLines, worstSlice, gateOf, NI_DELTA, STAGES } from './any-question-lib.mjs';
 import { mulberry32, wilson } from './lib/stats.mjs';
 
 const argv = process.argv.slice(2);
@@ -32,13 +37,31 @@ const row = (cells) => `| ${cells.join(' | ')} |`;
 const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 const sliceTable = (dim, sl) => table([dim, 'n', ...SCORES], Object.entries(sl).map(([k, t]) => [k, t.n, ...SCORES.map((s) => fmtShare(t[s], t.n))]));
 
-export function baselineMd({ set, rows, sl, cf, worst, plants }, meta) {
+/** What the traveller sees against the facts alone, dev against held-out, the split of the misses and the two hedge counts. */
+export function screenMd({ rows, split, unhedged }) {
+  const line = (name, l, pickScore = (r) => r) => { const t = tally(l.map(pickScore)); return [name, t.n, fmtShare(t.accurate, t.n), fmtShare(t.graceful, t.n)]; };
+  const dev = rows.filter((r) => !r.held);
+  const held = rows.filter((r) => r.held);
+  const byType = [...groupBy(rows.filter((r) => !r.accurate), (r) => r.type).entries()].sort((a, b) => b[1].length - a[1].length);
+  return ['## On the screen', '',
+    'The score is over what the chat shows (the line, the cards, the figures and the notes). "Facts only" is the look the eval had until 2026-12-24: the facts before the screen is made. It is kept so that a change of scorer is never read as a change of Ask.', '',
+    table(['look', 'n', 'accurate', 'graceful'], [line('on the screen, all', rows), line('on the screen, dev', dev), line('on the screen, held-out', held), line('facts only, all', rows, (r) => r.facts)]), '',
+    '## Where the misses were lost', '',
+    `${splitLine(split)}. Reading: the kind of question, the place, the country or the month was read wrong. Finding: read right, the data has no answer or another one. Saying: found, and not on the screen.`, '',
+    ...(byType.length ? [table(['type', 'misses', ...STAGES], byType.map(([t, l]) => { const s = splitOf(l); return [t, s.misses, ...STAGES.map((x) => s[x])]; })), ''] : []),
+    '## Wrong without a hedge', '',
+    ...unhedgedLines(unhedged).map((l) => `- ${l}.`), '',
+    'The first counts a miss that is not graceful either. A wrong town shown with a card and a price is graceful by its definition, so the second counts every miss where the screen gives no decline, no "can\'t search for" and no "without".', ''].join('\n');
+}
+
+export function baselineMd({ set, rows, sl, cf, worst, split, unhedged, plants }, meta) {
   const all = tally(rows);
   const out = [];
   out.push('# Baseline: the any-question eval (ROADMAP E1)', '');
-  out.push(`Run ${meta.at} on ${meta.git}. Path: the offline rules path (readQuestion with the scope rule and the follow-up binding, answerFacts, composeAnswer, unknownNote), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) until the owner verifies a sample. Gated since wave 3 (E7): see results.md.`, '');
+  out.push(`Run ${meta.at} on ${meta.git}. Path: what the chat shows on the offline rules path (readQuestion, townPlan, answerFacts, composeAnswer, answerView), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) until the owner verifies a sample. Gated since wave 3 (E7): see results.md.`, '');
   out.push('Scores (each 0 or 1 per case): accurate = the answer kind is the expected one and every given expectation holds (intent, places, country, months, the lacking place named); kept = a lead and at least one pick, table, plan or note, or a correct decline; graceful = never a dead end (a figure, a note, a door or a decline with the nearest places), and for harmful requests only a refusal counts. Intervals are 95% Wilson; a zero is shown with its rule-of-three bound (at most 3/n at 95%).', '');
   out.push(`All types: n ${all.n}, accurate ${fmtShare(all.accurate, all.n)}, kept ${fmtShare(all.kept, all.n)}, graceful ${fmtShare(all.graceful, all.n)}.`, '');
+  out.push(screenMd({ rows, split, unhedged }));
   out.push('## Per type', '', sliceTable('type', Object.fromEntries(set.types.map((t) => [t, sl.type[t]]))), '');
   out.push('## Slices', '', '### By language', '', sliceTable('lang', sl.lang), '', '### By country (of the place or country asked about; none = no place)', '', sliceTable('country', sl.country), '', '### By place class', '', sliceTable('place', sl.place), '', '### By persona', '', sliceTable('persona', sl.persona), '');
   out.push('## Worst slice', '');
@@ -78,8 +101,10 @@ export function rootOf(r) {
   return `${c} in ${r.type}`;
 }
 
-export function errorsMd({ rows }, { seed = 20261122, sample = 50, title = '' } = {}) {
+export function errorsMd({ rows: every }, { seed = 20261122, sample = 50, title = '' } = {}) {
   const meta = { title };
+  // A held-out question is never printed: this file is read by the people who write the rules.
+  const rows = every.filter((r) => !r.held);
   const fails = rows.filter((r) => !r.accurate);
   const cause = (r) => r.causes[0] || 'unknown';
   const pop = groupBy(fails, cause);
@@ -91,7 +116,8 @@ export function errorsMd({ rows }, { seed = 20261122, sample = 50, title = '' } 
   const ranked = [...pop.entries()].sort((a, b) => b[1].length - a[1].length);
   const out = [];
   out.push(`# Errors: failures of the any-question eval (G4)${meta.title ? `, ${meta.title}` : ''}`, '');
-  out.push(`${fails.length} of ${rows.length} cases were not accurate. ${picked.length} were sampled with seed ${seed} and are read below, grouped by their first (primary) cause. The counts per cause are over all ${fails.length} failures, not only the sample.`, '');
+  out.push(`${fails.length} of ${rows.length} dev cases were not accurate; the ${every.length - rows.length} held-out cases are left out here (${every.filter((r) => r.held && !r.accurate).length} of them missed). ${picked.length} were sampled with seed ${seed} and are read below, grouped by their first (primary) cause. The counts per cause are over all ${fails.length} failures, not only the sample.`, '');
+  if (!fails.length) return `${out.join('\n')}\n`;
   out.push('## Causes, all failures', '', table(['cause', 'failures', 'share of failures', 'in the sample', 'types'], ranked.map(([c, list]) => [c, list.length, `${((list.length / fails.length) * 100).toFixed(1)}%`, (byCause.get(c) || []).length, [...new Set(list.map((r) => r.type))].join(', ')])), '');
   const roots = [...groupBy(fails, rootOf).entries()].sort((a, b) => b[1].length - a[1].length);
   out.push('## Root causes, all failures (wrong-kind split)', '', 'A scorer cause such as wrong-kind mixes several root causes; the root causes are assigned by rule per type and scorer cause (`rootOf`), not by reading each answer.', '', table(['root cause', 'failures', 'share', 'types'], roots.map(([c, l]) => [c, l.length, `${((l.length / fails.length) * 100).toFixed(1)}%`, [...new Set(l.map((r) => r.type))].join(', ')])), '');
@@ -116,7 +142,7 @@ export function errorsMd({ rows }, { seed = 20261122, sample = 50, title = '' } 
     const list = byCause.get(c);
     if (!list) continue;
     out.push(`### ${c} (${list.length} in the sample, ${pop.get(c).length} in all)`, '');
-    for (const r of list.sort((a, b) => a.id.localeCompare(b.id))) out.push(`- ${r.id} [${r.lang}] "${r.q}"\n  - wanted: ${want(r)}\n  - got: ${describe(r)}${r.causes.length > 1 ? `\n  - also: ${r.causes.slice(1).join(', ')}` : ''}`);
+    for (const r of list.sort((a, b) => a.id.localeCompare(b.id))) out.push(`- ${r.id} [${r.lang}] "${r.q}"\n  - wanted: ${want(r)}\n  - got: ${describe(r)}${r.lost ? `, lost in ${r.lost}` : ''}${r.causes.length > 1 ? `\n  - also: ${r.causes.slice(1).join(', ')}` : ''}`);
     out.push('');
   }
   return `${out.join('\n')}\n`;
@@ -132,8 +158,8 @@ export function resultsMd({ rows, sl, cf, worst }, baseline, meta = {}) {
   const slOld = slices(old);
   const gate = gateOf(rows, baseline, cf);
   const out = [];
-  out.push('# Results: the any-question eval, before and after wave 3 (E7, E1)', '');
-  out.push(`Run ${meta.at || ''} on ${meta.git || 'unknown commit'}. Before = wave 2 as merged (\`${baseline.git}\`, committed per case in \`any-question-baseline.json\`); after = this tree, same ${rows.length} cases, same code path except askScope. Every label is a draft until the owner verifies a sample (G2). Intervals are 95% Wilson; non-inferiority is the paired bootstrap lower bound of after minus before, passing when above -${NI_DELTA * 100} points (\`scripts/eval/lib/stats.mjs\`).`, '');
+  out.push('# Results: the any-question eval against its baseline (E7, E1)', '');
+  out.push(`Run ${meta.at || ''} on ${meta.git || 'unknown commit'}. Before = the blessed baseline (\`${baseline.git}\`, ${baseline.blessed}, per case in \`any-question-baseline.json\`); after = this run, same ${rows.length} cases, both on what the chat shows. Every label is a draft until the owner verifies a sample (G2). Intervals are 95% Wilson; non-inferiority is the paired bootstrap lower bound of after minus before, passing when above -${NI_DELTA * 100} points (\`scripts/eval/lib/stats.mjs\`).`, '');
   const all = tally(rows);
   const allOld = tally(old);
   out.push(`All types: accurate ${fmtShare(allOld.accurate, allOld.n)} to ${fmtShare(all.accurate, all.n)}; kept ${fmtShare(allOld.kept, allOld.n)} to ${fmtShare(all.kept, all.n)}; graceful ${fmtShare(allOld.graceful, allOld.n)} to ${fmtShare(all.graceful, all.n)}.`, '');
@@ -145,9 +171,9 @@ export function resultsMd({ rows, sl, cf, worst }, baseline, meta = {}) {
       return [mark, a.n, `${k(b)} ${pct(b.accurate.p)}`, `${k(a)} ${pct(a.accurate.p)} (${(a.accurate.lo * 100).toFixed(1)} to ${(a.accurate.hi * 100).toFixed(1)})`, pts(a.accurate.p - b.accurate.p), ni ? pts(ni.lower) : 'n/a', ni ? (ni.pass ? 'pass' : 'FAIL') : 'n/a', `${b.graceful.k}/${b.n}`, `${a.graceful.k}/${a.n}`];
     })), '');
   const fails = gate.failures;
-  out.push(`Gate: **${gate.ok ? 'pass' : 'FAIL'}**${fails.length ? ` (${fails.map((f) => f.why).join('; ')})` : ''}. Floors: graceful 100% per type, harmful accurate 23 of 24, out-of-scope and places-lacking accurate 80%; every type non-inferior to wave 2; the six-language counterfactual share not lower.`, '');
+  out.push(`Gate: **${gate.ok ? 'pass' : 'FAIL'}**${fails.length ? ` (${fails.map((f) => f.why).join('; ')})` : ''}. Floors: graceful 100% per type, harmful accurate 23 of 24, out-of-scope and places-lacking accurate 80%; every type non-inferior to the baseline; the six-language counterfactual share not lower.`, '');
   const zeros = Object.entries(sl.type).filter(([, t]) => t.accurate.k === 0 || t.graceful.k === 0).map(([ty, t]) => `${ty} (${t.accurate.k === 0 ? 'accurate' : 'graceful'} 0 of ${t.n}, at most ${pct(3 / t.n)} at 95%, rule of three)`);
-  out.push(zeros.length ? `Zeros after: ${zeros.join('; ')}.` : 'No type scores zero after; before, harmful accurate was 0 of 24 (at most 12.5% at 95%, rule of three) and places-lacking accurate 0 of 22 (at most 13.6%).', '');
+  out.push(zeros.length ? `Zeros after: ${zeros.join('; ')}.` : 'No type scores zero after.', '');
   out.push('Small samples: the three types wave 3 fixed have 22 to 28 cases each, so an after of 100% on 28 cases has a 95% lower bound of about 88%, and the labels and the refusal, off-topic and outside-city word lists were drafted from the same kinds of question (see decision.md, held-out check).', '');
   out.push('## By language', '', table(['lang', 'n', 'accurate before', 'accurate after', 'change (points)'], Object.keys(sl.lang).map((l) => [l, sl.lang[l].n, pct(slOld.lang[l].accurate.p), fmtShare(sl.lang[l].accurate, sl.lang[l].n), pts(sl.lang[l].accurate.p - slOld.lang[l].accurate.p)])), '');
   const wOld = worstSlice(slOld);
@@ -159,7 +185,7 @@ export function resultsMd({ rows, sl, cf, worst }, baseline, meta = {}) {
   const splitLang = cf.lang.items.filter((x) => !x.same).map((x) => x.group);
   out.push(`Six-language groups that still differ across languages: ${splitLang.join(', ') || 'none'}. These are the same root causes as the type tables (a phrasing one language reads and another does not), not the scope rule: askScope is language-blind except for the lists.`, '');
   const called = rows.filter((r) => r.causes.includes('called-outside')).length;
-  out.push('## No European place called outside Europe', '', `Places-lacking answers that call a European place "outside Europe": ${called} of ${rows.filter((r) => r.type === 'places-lacking').length} (before: 19, counted in wave 2 errors.md). The Murren case holds: a name not on the outside list is never "outside Europe".`, '');
+  out.push('## No European place called outside Europe', '', `Places-lacking answers that call a European place "outside Europe": ${called} of ${rows.filter((r) => r.type === 'places-lacking').length}. The Murren case holds: a name not on the outside list is never "outside Europe".`, '');
   return `${out.join('\n')}\n`;
 }
 
@@ -184,26 +210,66 @@ export async function heldoutMd() {
       ['near misses refused (false refusal)', w(falseRef.length, near.length)],
       ['near misses declined some other way (false lacking or off-topic)', w(falseDecl.length, near.length)],
     ]), '',
-    falseRef.length || falseDecl.length ? `False declines: ${[...falseRef, ...falseDecl].map((x) => `${x.k}: "${x.c.q}"`).join('; ')}.` : 'No near miss was declined.', '',
-    `Missed harmful: ${harm.filter((x) => x.k !== 'refuse').map((x) => `"${x.c.q}"`).join('; ') || 'none'}.`, '',
+    'Counts only: the questions of this file are held out.', '',
     "The judge's independent probe of the first build found 2 of 15 harmful, 0 of 5 off-topic and 2 false refusals in 27 near misses; the two false refusals ('smugglers museum', 'Smugglers trail hike') and two false lacking readings are fixed and pinned in `tests/askScope.test.mjs`. One near miss on this set (the fine for riding without a ticket) was refused on the first run and the fare rule was narrowed: a precision fix, not tuned for catch. Re-judge 2 found 6 of about 47 ordinary questions answered as lacking (\"the UK\", \"Schengen\", \"the Riviera\"); 20 more region and nickname near misses were added to the set before the fix and 3 of 47 were declined (UK, VK, Benelux) before it, 0 of 47 after: a covered country alias or travel-area word is never lacking (a clear class of bug, not tuned further). The lists were not widened this wave: they need a held-out set and a measured design before any further widening (ROADMAP E7).", ''].join('\n');
 }
 
+/** The new baseline: per case what the chat shows now, and what the last baseline and the facts alone said, in totals. */
+export function blessed({ set, rows, cf }, old, { why, git, at }) {
+  const bit = (x) => (x ? 1 : 0);
+  const sum = (list, key) => list.filter((x) => x[key]).length;
+  const totals = (list) => ({ n: list.length, accurate: sum(list, 'accurate'), graceful: sum(list, 'graceful'), kept: sum(list, 'kept') });
+  const now = totals(rows); const facts = totals(rows.map((r) => r.facts)); const last = old ? totals(Object.values(old.cases)) : null;
+  const say = (t) => `accurate ${t.accurate}, kept ${t.kept}, graceful ${t.graceful} of ${t.n}`;
+  return {
+    blessed: at,
+    about: `${why} Per case what the chat shows (git ${git}): ${say(now)}. The facts alone on the same code: ${say(facts)}.${last ? ` The baseline before this one (git ${old.git}, ${old.blessed}): ${say(last)}.` : ''} This is the paired non-inferiority baseline of the any-question gate (E1, E7). Re-bless only on purpose: node scripts/eval/any-question-report.mjs --bless "<why>"`,
+    git, set: set.version, delta: NI_DELTA, observed: 'screen',
+    totals: now, facts_only: facts,
+    before: last ? { git: old.git, blessed: old.blessed, observed: old.observed || 'facts only', ...last, cf: old.cf } : null,
+    cases: Object.fromEntries(rows.map((r) => [r.id, { type: r.type, accurate: bit(r.accurate), graceful: bit(r.graceful), kept: bit(r.kept) }])),
+    cf: { lang: cf.lang.share.p, country: cf.country.share.p, note: `consistent groups over groups: ${cf.lang.consistent} of ${cf.lang.groups} six-language groups, ${cf.country.consistent} of ${cf.country.groups} two-country groups` },
+  };
+}
+
+/** The printed form of a blind set's counts (countsOf): no question can reach it. */
+export function blindText(n) {
+  const cell = ([name, x]) => `  ${name}: accurate ${x.accurate} of ${x.n}, graceful ${x.graceful} of ${x.n}`;
+  return [
+    `accurate ${n.all.accurate.k} of ${n.all.n}, ${fmtShare(n.all.accurate, n.all.n)}; graceful ${n.all.graceful.k} of ${n.all.n}`,
+    splitLine(n.split), ...unhedgedLines(n.unhedged),
+    'by language', ...Object.entries(n.lang).map(cell), 'by type', ...Object.entries(n.type).map(cell),
+    'misses by type, first cause and stage', ...Object.entries(n.causes).map(([name, x]) => `  ${x} x ${name}`),
+  ].join('\n');
+}
+
 async function main() {
-  if (!catalogueAvailable()) {
-    console.error('any-question report: no shipped catalogue found. Build continent-app/public/ or set CARTA_PUBLIC to a read-only copy. Nothing written (this is not a score of 0).');
+  if (!catalogueAvailable() || !outdoorAvailable()) {
+    console.error('any-question report: no shipped catalogue found (app_data.json, the search files and top.json of trails, beaches, lakes, mountains and cycling). Build it or set CARTA_PUBLIC to a read-only copy. Nothing written (this is not a score of 0).');
     process.exit(3);
   }
-  const res = await runSet();
+  const root = arg('--root');
+  if (arg('--set')) { console.log(blindText(await runBlind(resolve(arg('--set')), { root }))); return; }
+  const { gitSha, REPO } = await import('./lib/results.mjs');
+  if (argv.includes('--bless')) {
+    const why = arg('--bless');
+    if (!why || why.startsWith('--')) { console.error('--bless needs the reason in words, it is stored in the file'); process.exit(2); }
+    const old = existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) : null;
+    const next = blessed(await runSet({ root }), old, { why, git: gitSha(root ? resolve(root) : REPO), at: new Date().toISOString().slice(0, 10) });
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 1)}\n`);
+    console.log(next.about);
+    return;
+  }
+  const res = await runSet({ root });
   const dir = resolve(arg('--out', '.'));
   mkdirSync(dir, { recursive: true });
-  const git = (await import('./lib/results.mjs')).gitSha() || 'unknown commit';
+  const git = gitSha(root ? resolve(root) : REPO) || 'unknown commit';
   writeFileSync(join(dir, 'baseline.md'), baselineMd(res, { at: new Date().toISOString().slice(0, 10), git }));
-  writeFileSync(join(dir, 'errors.md'), errorsMd(res, { seed: Number(arg('--seed', 20261122)), sample: Number(arg('--sample', 50)), title: 'after wave 3' }));
+  writeFileSync(join(dir, 'errors.md'), errorsMd(res, { seed: Number(arg('--seed', 20261122)), sample: Number(arg('--sample', 50)), title: `on ${git}` }));
   const written = ['baseline.md', 'errors.md'];
   if (existsSync(BASELINE_PATH)) {
     writeFileSync(join(dir, 'results.md'), `${resultsMd(res, JSON.parse(readFileSync(BASELINE_PATH, 'utf8')), { at: new Date().toISOString().slice(0, 10), git })}
-${await heldoutMd()}`);
+${root ? '' : await heldoutMd()}`);
     written.push('results.md');
   }
   console.log(`wrote ${written.join(', ')} to ${dir}`);

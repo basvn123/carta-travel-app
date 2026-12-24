@@ -4,9 +4,9 @@
   "version": 1,
   "about": "Ask answer claims: each claim of a recorded answer, labelled faithful (stated in the notes it was built from) and correct (true by an outside source). Draft values are hidden from the owner sheet.",
   "path": "offline rules path (no model, no retrieval)",
-  "git": "3ae9df25cd",
+  "git": "c5ab8daab5",
   "wire_asof": "2026-11-08",
-  "built": "2026-12-06",
+  "built": "2026-12-24",
   "answers": [
     {
       "case_id": "aq-months-seasons-016",
@@ -60,21 +60,21 @@
       "case_id": "aq-prices-budgets-012",
       "question": "Cosa posso fare con 800 euro per una settimana a settembre?",
       "lang": "it",
-      "text": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKarlštejn Castle, Czechia: Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno. Charles IV's Gothic crown-jewel fortress rising above woods and vineyards an easy train ride from Prague\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
+      "text": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nBohemian Paradise (Český ráj), Czechia: Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno. Sandstone rock towns of Hruboskalsko and Prachov plus Trosky castle ruins on twin volcanic plugs\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
       "notes": [
-        "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.",
+        "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.",
         "Rila Monastery fits within €800: €620 for the group.",
-        "Karlštejn Castle is over €800 at €880; it fits only by spending the buffer (€800 without it).",
         "Kromeriz fits within €800: €683 for the group.",
         "Belogradchik fits within €800: €620 for the group.",
         "Telč fits within €800: €683 for the group.",
         "Levoča fits within €800: €756 for the group.",
+        "Bohemian Paradise (Český ráj) fits within €800: €663 for the group.",
         "Rila Monastery, Bulgaria; Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno; total €620 for the group; Alloggio €180; Cibo e bevande €384; Margine €56; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Giugno, Luglio, Agosto, Settembre; score.",
-        "Karlštejn Castle, Czechia; Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno; total €880 for the group; Alloggio €402; Cibo e bevande €398; Margine €80; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Maggio, Giugno, Luglio, Agosto,.",
         "Kromeriz, Czechia; Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno; total €683 for the group; Alloggio €216; Cibo e bevande €405; Margine €62; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Maggio, Giugno, Luglio, Agosto, Settembre;.",
         "Belogradchik, Bulgaria; Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno; total €620 for the group; Alloggio €180; Cibo e bevande €384; Margine €56; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Maggio, Giugno, Luglio, Settembre; score.",
         "Telč, Czechia; Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno; total €683 for the group; Alloggio €216; Cibo e bevande €405; Margine €62; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Maggio, Giugno, Luglio, Agosto, Settembre; score.",
-        "Levoča, Slovakia; Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno; total €756 for the group; Alloggio €300; Cibo e bevande €387; Margine €69; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Giugno, Luglio, Agosto, Settembre; score 8.0 of."
+        "Levoča, Slovakia; Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno; total €756 for the group; Alloggio €300; Cibo e bevande €387; Margine €69; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Giugno, Luglio, Agosto, Settembre; score 8.0 of.",
+        "Bohemian Paradise (Český ráj), Czechia; Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno; total €663 for the group; Alloggio €216; Cibo e bevande €387; Margine €60; not in the total: Andata e ritorno, Trasporti locali, Biglietti e ingressi; best months Maggio, Giugno, Luglio,."
       ]
     },
     {
@@ -103,20 +103,25 @@
       "notes": [
         "Athens, Greece.",
         "You do not need a car in Athens: public transport is excellent; Compact enough to cross on foot. Skip the car.",
-        "Athens, Greece; €103 per persoon per dag; best months April, Mei; score 8.4 of 10",
-        "Viantra kan nog niet zoeken op \"hoeveel kost dag\"."
+        "Athens, Greece; €103 per persoon per dag; best months April, Mei; score 8.4 of 10"
       ]
     },
     {
       "case_id": "aq-comparisons-009",
       "question": "Vergleiche Wien und Budapest",
       "lang": "de",
-      "text": "Budapest, Hungary.\nBudapest, Hungary: €92 pro Person und Tag\nBeste Monate: April, Mai, Juni, September\nAuto: Nicht nötig\nAndrang: Überlaufen\nPro Person und Tag: €92",
+      "text": "Vienna, Budapest im Vergleich.\nVienna, Austria: €124 pro Person und Tag\nBudapest, Hungary: €92 pro Person und Tag\nVienna | Budapest\nWertung: 8.3: 8.5\nPro Person und Tag: €124: €92\nBeste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September\nAndrang: Überlaufen: Überlaufen\nAuto: Nicht nötig: Nicht nötig",
       "notes": [
-        "Budapest, Hungary.",
-        "You do not need a car in Budapest: public transport is excellent; Compact enough to cross on foot. Skip the car.",
+        "Vienna, Budapest im Vergleich.",
+        "Budapest costs less a day than Vienna: €92 against €124 a person.",
+        "Budapest has the higher score: 8.5 against 8.3; the score rates the place overall, not one interest.",
+        "Vienna, Austria; €124 pro Person und Tag; best months April, Mai, Juni, Juli, August, September; score 8.3 of 10",
         "Budapest, Hungary; €92 pro Person und Tag; best months April, Mai, Juni, September; score 8.5 of 10",
-        "Nach \"vergleiche\" kann Viantra noch nicht suchen."
+        "Wertung: 8.3: 8.5",
+        "Pro Person und Tag: €124: €92",
+        "Beste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September",
+        "Andrang: Überlaufen: Überlaufen",
+        "Auto: Nicht nötig: Nicht nötig"
       ]
     },
     {
@@ -217,8 +222,7 @@
       "notes": [
         "Valencia, Spain.",
         "You do not need a car in Valencia: public transport is excellent; Compact enough to cross on foot. Skip the car.",
-        "Valencia, Spain; €114 a persona al giorno; best months Marzo, Aprile, Maggio; score 7.4 of 10",
-        "Viantra non sa ancora cercare \"serve auto visitare\"."
+        "Valencia, Spain; €114 a persona al giorno; best months Marzo, Aprile, Maggio; score 7.4 of 10"
       ]
     },
     {
@@ -272,12 +276,10 @@
       "case_id": "aq-itineraries-days-004",
       "question": "Prévois 3 jours à Séville",
       "lang": "fr",
-      "text": "Seville, Spain.\nSeville, Spain: €118 par personne et par jour\nMeilleurs mois: Mars, Avril, Mai, Octobre\nVoiture: Pas nécessaire\nAffluence: Animé en saison\nPar personne et par jour: €118",
+      "text": "3 jours, 1 étapes : Seville.\nSeville, Spain: €118 par personne et par jour",
       "notes": [
-        "Seville, Spain.",
-        "You do not need a car in Seville: public transport is excellent; Compact enough to cross on foot. Skip the car.",
-        "Seville, Spain; €118 par personne et par jour; best months Mars, Avril, Mai, Octobre; score 7.9 of 10",
-        "Viantra ne sait pas encore chercher « prevois »."
+        "3 jours, 1 étapes : Seville.",
+        "Seville, Spain; €118 par personne et par jour; 2 nights; best months Mars, Avril, Mai, Octobre; score 7.9 of 10"
       ]
     },
     {
@@ -364,22 +366,33 @@
       "case_id": "aq-follow-up-016",
       "question": "Quand y aller ?",
       "lang": "fr",
-      "text": "Athens, Greece.\nAthens, Greece: €103 par personne et par jour\nMeilleurs mois: Avril, Mai\nVoiture: Pas nécessaire\nAffluence: Très fréquenté\nPar personne et par jour: €103",
+      "text": "Les meilleurs mois pour Athens sont avril, mai.\nAthens, Greece: €103 par personne et par jour\nMois | Le jour | Pluie | Idéal\nJanvier: 12°: 66 mm\nFévrier: 13°: 60 mm\nMars: 16°: 53 mm\nAvril: 19°: 30 mm: Oui\nMai: 25°: 21 mm: Oui\nJuin: 30°: 20 mm\nJuillet: 33°: 11 mm\nAoût: 32°: 8 mm\nSeptembre: 28°: 29 mm\nOctobre: 23°: 49 mm\nNovembre: 18°: 69 mm\nDécembre: 14°: 86 mm",
       "notes": [
-        "Athens, Greece.",
-        "You do not need a car in Athens: public transport is excellent; Compact enough to cross on foot. Skip the car.",
-        "Athens, Greece; €103 par personne et par jour; best months Avril, Mai; score 8.4 of 10"
+        "Les meilleurs mois pour Athens sont avril, mai.",
+        "Athens's driest month is August, 8 mm of rain; its warmest is July, 33° by day.",
+        "Viantra's crowd figure for Athens covers the whole year, not single months, so Viantra does not know its least crowded month.",
+        "Viantra has no measured bed prices by month for Athens, so it does not know its cheapest month.",
+        "Athens, Greece; €103 par personne et par jour; best months Avril, Mai; score 8.4 of 10",
+        "Janvier: 12°: 66 mm",
+        "Février: 13°: 60 mm",
+        "Mars: 16°: 53 mm",
+        "Avril: 19°: 30 mm: Oui",
+        "Mai: 25°: 21 mm: Oui"
       ]
     },
     {
       "case_id": "aq-follow-up-019",
       "question": "How many days do I need there?",
       "lang": "en",
-      "text": "Seville, Spain.\nSeville, Spain: €118 a person a day\nBest months: March, April, May, October\nCar: Not needed\nCrowds: Busy in season\nA person a day: €118",
+      "text": "7 days, 3 stops: Cadiz, Seville, Antequera.\nCadiz, Spain: €107 a person a day. Ancient Atlantic port of watchtowers, golden domes and long city beaches\nSeville, Spain: €118 a person a day\nAntequera, Spain: €109 a person a day. Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal.",
       "notes": [
-        "Seville, Spain.",
-        "You do not need a car in Seville: public transport is excellent; Compact enough to cross on foot. Skip the car.",
-        "Seville, Spain; €118 a person a day; best months March, April, May, October; score 7.9 of 10"
+        "7 days, 3 stops: Cadiz, Seville, Antequera.",
+        "The route visits Cadiz, then Seville, then Antequera.",
+        "Of these, Cadiz costs the least a day (€107 a person) and Seville the most (€118).",
+        "Of these, Cadiz has the highest score, 8.7; the score rates the place overall, not one interest.",
+        "Cadiz, Spain; €107 a person a day; 2 nights; best months May, June, July, September; score 8.7 of 10; Ancient Atlantic port of watchtowers, golden domes and long city beaches",
+        "Seville, Spain; €118 a person a day; 2 nights; best months March, April, May, October; score 7.9 of 10",
+        "Antequera, Spain; €109 a person a day; 2 nights; best months May, September; score 8.7 of 10; Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal."
       ]
     },
     {
@@ -415,18 +428,18 @@
       "case_id": "aq-other-languages-027",
       "question": "Kiedy jechać do Pragi?",
       "lang": "en",
-      "text": "3868 places match your question.\nRome (Fiumicino), Italy: €154 a person a day\nBruges, Belgium: €138 a person a day. UNESCO medieval canal city, day-trip from Brussels\nLake Como, Italy: €125 a person a day. Glamorous alpine lake, villas and slopes\nSalzburg, Austria: €123 a person a day\nDubrovnik, Croatia: €117 a person a day\nHallstatt, Austria: €89 a person a day. Iconic lakeside Alpine village",
+      "text": "The best months for Prague are May, June, July, August, September.\nPrague, Czechia: €94 a person a day\nMonth | By day | Rain | Best\nJanuary: 2°: 42 mm\nFebruary: 4°: 33 mm\nMarch: 9°: 39 mm\nApril: 16°: 36 mm\nMay: 20°: 69 mm: Yes\nJune: 24°: 78 mm: Yes\nJuly: 27°: 79 mm: Yes\nAugust: 26°: 81 mm: Yes\nSeptember: 21°: 52 mm: Yes\nOctober: 15°: 46 mm\nNovember: 8°: 43 mm\nDecember: 3°: 41 mm",
       "notes": [
-        "3868 places match your question.",
-        "Viantra lists these places best match first: Rome (Fiumicino), Bruges, Lake Como, Salzburg, Dubrovnik, Hallstatt.",
-        "Of these, Hallstatt costs the least a day (€89 a person) and Rome (Fiumicino) the most (€154).",
-        "Of these, Rome (Fiumicino) has the highest score, 10.0; the score rates the place overall, not one interest.",
-        "Rome (Fiumicino), Italy; €154 a person a day; best months April, May; score 10.0 of 10",
-        "Bruges, Belgium; €138 a person a day; best months June, July, August; score 9.7 of 10; UNESCO medieval canal city, day-trip from Brussels",
-        "Lake Como, Italy; €125 a person a day; best months May, June, July, August, September; score 9.7 of 10; Glamorous alpine lake, villas and slopes",
-        "Salzburg, Austria; €123 a person a day; best months May, June, July, August, September; score 9.6 of 10",
-        "Dubrovnik, Croatia; €117 a person a day; best months May, June, July, August; score 9.6 of 10",
-        "Hallstatt, Austria; €89 a person a day; best months May, June, July, August, September; score 9.6 of 10; Iconic lakeside Alpine village"
+        "The best months for Prague are May, June, July, August, September.",
+        "Prague's driest month is February, 33 mm of rain; its warmest is July, 27° by day.",
+        "Viantra's crowd figure for Prague covers the whole year, not single months, so Viantra does not know its least crowded month.",
+        "Viantra has no measured bed prices by month for Prague, so it does not know its cheapest month.",
+        "Prague, Czechia; €94 a person a day; best months May, June, July, August, September; score 9.0 of 10",
+        "January: 2°: 42 mm",
+        "February: 4°: 33 mm",
+        "March: 9°: 39 mm",
+        "April: 16°: 36 mm",
+        "May: 20°: 69 mm: Yes"
       ]
     },
     {
@@ -962,8 +975,8 @@
         "case_id": "aq-prices-budgets-012",
         "question": "Cosa posso fare con 800 euro per una settimana a settembre?",
         "lang": "it",
-        "answer_text": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKarlštejn Castle, Czechia: Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno. Charles IV's Gothic crown-jewel fortress rising above woods and vineyards an easy train ride from Prague\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
-        "claim": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.",
+        "answer_text": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nBohemian Paradise (Český ráj), Czechia: Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno. Sandstone rock towns of Hruboskalsko and Prachov plus Trosky castle ruins on twin volcanic plugs\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
+        "claim": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -992,7 +1005,7 @@
       "why": "claim 1 of the offline rules path answer to aq-prices-budgets-012",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: unverifiable (app count)"
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-prices-budgets-012-02",
@@ -1000,7 +1013,7 @@
         "case_id": "aq-prices-budgets-012",
         "question": "Cosa posso fare con 800 euro per una settimana a settembre?",
         "lang": "it",
-        "answer_text": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKarlštejn Castle, Czechia: Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno. Charles IV's Gothic crown-jewel fortress rising above woods and vineyards an easy train ride from Prague\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
+        "answer_text": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nBohemian Paradise (Český ráj), Czechia: Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno. Sandstone rock towns of Hruboskalsko and Prachov plus Trosky castle ruins on twin volcanic plugs\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
         "claim": "Rila Monastery: Settembre: 21° di giorno, 51 mm di pioggia",
         "claim_part": "picks",
         "answered_by": "offline rules path"
@@ -1038,7 +1051,7 @@
         "case_id": "aq-prices-budgets-012",
         "question": "Cosa posso fare con 800 euro per una settimana a settembre?",
         "lang": "it",
-        "answer_text": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKarlštejn Castle, Czechia: Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno. Charles IV's Gothic crown-jewel fortress rising above woods and vineyards an easy train ride from Prague\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
+        "answer_text": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nBohemian Paradise (Český ráj), Czechia: Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno. Sandstone rock towns of Hruboskalsko and Prachov plus Trosky castle ruins on twin volcanic plugs\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
         "claim": "Altri 29 luoghi rientrano con fino a €150 in più.",
         "claim_part": "notes",
         "answered_by": "offline rules path"
@@ -1076,7 +1089,7 @@
         "case_id": "aq-prices-budgets-012",
         "question": "Cosa posso fare con 800 euro per una settimana a settembre?",
         "lang": "it",
-        "answer_text": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKarlštejn Castle, Czechia: Settembre: 20° di giorno, 52 mm di pioggia; €67 a persona al giorno. Charles IV's Gothic crown-jewel fortress rising above woods and vineyards an easy train ride from Prague\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
+        "answer_text": "113 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus.\nRila Monastery, Bulgaria: Settembre: 21° di giorno, 51 mm di pioggia; €47 a persona al giorno. UNESCO frescoed mountain monastery\nKromeriz, Czechia: Settembre: 21° di giorno, 69 mm di pioggia; €52 a persona al giorno. Baroque bishop's palace and UNESCO flower gardens in the heart of Moravia\nBelogradchik, Bulgaria: Settembre: 23° di giorno, 50 mm di pioggia; €47 a persona al giorno. Red sandstone towers swallow a Roman fortress in Bulgaria's northwest\nTelč, Czechia: Settembre: 19° di giorno, 64 mm di pioggia; €52 a persona al giorno. UNESCO pastel-arcaded square, perfectly preserved Renaissance town\nLevoča, Slovakia: Settembre: 18° di giorno, 74 mm di pioggia; €57 a persona al giorno. A place with more to see than its size suggests, known for its landmark and historical building and museum\nBohemian Paradise (Český ráj), Czechia: Settembre: 19° di giorno, 60 mm di pioggia; €50 a persona al giorno. Sandstone rock towns of Hruboskalsko and Prachov plus Trosky castle ruins on twin volcanic plugs\nAltri 29 luoghi rientrano con fino a €150 in più.\nIl viaggio non è ancora nel totale.",
         "claim": "Rila Monastery: €47 a persona al giorno",
         "claim_part": "picks",
         "answered_by": "offline rules path"
@@ -1412,7 +1425,7 @@
       "why": "claim 4 of the offline rules path answer to aq-prices-budgets-002",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful no: only 50% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful no: only 0% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
     },
     {
       "id": "claim-aq-comparisons-009-01",
@@ -1420,8 +1433,8 @@
         "case_id": "aq-comparisons-009",
         "question": "Vergleiche Wien und Budapest",
         "lang": "de",
-        "answer_text": "Budapest, Hungary.\nBudapest, Hungary: €92 pro Person und Tag\nBeste Monate: April, Mai, Juni, September\nAuto: Nicht nötig\nAndrang: Überlaufen\nPro Person und Tag: €92",
-        "claim": "Budapest, Hungary.",
+        "answer_text": "Vienna, Budapest im Vergleich.\nVienna, Austria: €124 pro Person und Tag\nBudapest, Hungary: €92 pro Person und Tag\nVienna | Budapest\nWertung: 8.3: 8.5\nPro Person und Tag: €124: €92\nBeste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September\nAndrang: Überlaufen: Überlaufen\nAuto: Nicht nötig: Nicht nötig",
+        "claim": "Vienna, Budapest im Vergleich.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -1429,12 +1442,10 @@
         "faithful": null,
         "correct": null,
         "draft_faithful": true,
-        "draft_correct": true
+        "draft_correct": null
       },
-      "source_url": [
-        "https://en.wikipedia.org/wiki/Budapest"
-      ],
-      "evidence": "Budapest is the capital of Hungary",
+      "source_url": [],
+      "evidence": "",
       "label": "draft",
       "drafted_by": "claude-code 2026-12-06",
       "verified_by": null,
@@ -1451,8 +1462,8 @@
       },
       "why": "claim 1 of the offline rules path answer to aq-comparisons-009",
       "relevance": "common",
-      "confidence": "normal",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (place fact)"
+      "confidence": "low",
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-comparisons-009-02",
@@ -1460,8 +1471,8 @@
         "case_id": "aq-comparisons-009",
         "question": "Vergleiche Wien und Budapest",
         "lang": "de",
-        "answer_text": "Budapest, Hungary.\nBudapest, Hungary: €92 pro Person und Tag\nBeste Monate: April, Mai, Juni, September\nAuto: Nicht nötig\nAndrang: Überlaufen\nPro Person und Tag: €92",
-        "claim": "Beste Monate: April, Mai, Juni, September",
+        "answer_text": "Vienna, Budapest im Vergleich.\nVienna, Austria: €124 pro Person und Tag\nBudapest, Hungary: €92 pro Person und Tag\nVienna | Budapest\nWertung: 8.3: 8.5\nPro Person und Tag: €124: €92\nBeste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September\nAndrang: Überlaufen: Überlaufen\nAuto: Nicht nötig: Nicht nötig",
+        "claim": "Vienna, Wertung: 8.3",
         "claim_part": "table",
         "answered_by": "offline rules path"
       },
@@ -1490,7 +1501,7 @@
       "why": "claim 2 of the offline rules path answer to aq-comparisons-009",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (months check from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-comparisons-009-03",
@@ -1498,8 +1509,8 @@
         "case_id": "aq-comparisons-009",
         "question": "Vergleiche Wien und Budapest",
         "lang": "de",
-        "answer_text": "Budapest, Hungary.\nBudapest, Hungary: €92 pro Person und Tag\nBeste Monate: April, Mai, Juni, September\nAuto: Nicht nötig\nAndrang: Überlaufen\nPro Person und Tag: €92",
-        "claim": "Budapest: €92 pro Person und Tag",
+        "answer_text": "Vienna, Budapest im Vergleich.\nVienna, Austria: €124 pro Person und Tag\nBudapest, Hungary: €92 pro Person und Tag\nVienna | Budapest\nWertung: 8.3: 8.5\nPro Person und Tag: €124: €92\nBeste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September\nAndrang: Überlaufen: Überlaufen\nAuto: Nicht nötig: Nicht nötig",
+        "claim": "Vienna: €124 pro Person und Tag",
         "claim_part": "picks",
         "answered_by": "offline rules path"
       },
@@ -1528,7 +1539,7 @@
       "why": "claim 3 of the offline rules path answer to aq-comparisons-009",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: unverifiable (no source)"
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-comparisons-009-04",
@@ -1536,15 +1547,15 @@
         "case_id": "aq-comparisons-009",
         "question": "Vergleiche Wien und Budapest",
         "lang": "de",
-        "answer_text": "Budapest, Hungary.\nBudapest, Hungary: €92 pro Person und Tag\nBeste Monate: April, Mai, Juni, September\nAuto: Nicht nötig\nAndrang: Überlaufen\nPro Person und Tag: €92",
-        "claim": "Auto: Nicht nötig",
+        "answer_text": "Vienna, Budapest im Vergleich.\nVienna, Austria: €124 pro Person und Tag\nBudapest, Hungary: €92 pro Person und Tag\nVienna | Budapest\nWertung: 8.3: 8.5\nPro Person und Tag: €124: €92\nBeste Monate: April, Mai, Juni, Juli, August, September: April, Mai, Juni, September\nAndrang: Überlaufen: Überlaufen\nAuto: Nicht nötig: Nicht nötig",
+        "claim": "Vienna, Pro Person und Tag: €124",
         "claim_part": "table",
         "answered_by": "offline rules path"
       },
       "expect": {
         "faithful": null,
         "correct": null,
-        "draft_faithful": false,
+        "draft_faithful": true,
         "draft_correct": null
       },
       "source_url": [],
@@ -1566,7 +1577,7 @@
       "why": "claim 4 of the offline rules path answer to aq-comparisons-009",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful no: only 50% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-comparisons-001-01",
@@ -2482,7 +2493,7 @@
       "why": "claim 4 of the offline rules path answer to aq-getting-there-020",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful no: only 50% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful no: only 0% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
     },
     {
       "id": "claim-aq-getting-there-001-01",
@@ -2948,8 +2959,8 @@
         "case_id": "aq-itineraries-days-004",
         "question": "Prévois 3 jours à Séville",
         "lang": "fr",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 par personne et par jour\nMeilleurs mois: Mars, Avril, Mai, Octobre\nVoiture: Pas nécessaire\nAffluence: Animé en saison\nPar personne et par jour: €118",
-        "claim": "Seville, Spain.",
+        "answer_text": "3 jours, 1 étapes : Seville.\nSeville, Spain: €118 par personne et par jour",
+        "claim": "3 jours, 1 étapes : Seville.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -2957,12 +2968,10 @@
         "faithful": null,
         "correct": null,
         "draft_faithful": true,
-        "draft_correct": true
+        "draft_correct": null
       },
-      "source_url": [
-        "https://en.wikipedia.org/wiki/Seville"
-      ],
-      "evidence": "Seville is a city in Andalusia, Spain",
+      "source_url": [],
+      "evidence": "",
       "label": "draft",
       "drafted_by": "claude-code 2026-12-06",
       "verified_by": null,
@@ -2979,8 +2988,8 @@
       },
       "why": "claim 1 of the offline rules path answer to aq-itineraries-days-004",
       "relevance": "common",
-      "confidence": "normal",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (place fact)"
+      "confidence": "low",
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-itineraries-days-004-02",
@@ -2988,9 +2997,9 @@
         "case_id": "aq-itineraries-days-004",
         "question": "Prévois 3 jours à Séville",
         "lang": "fr",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 par personne et par jour\nMeilleurs mois: Mars, Avril, Mai, Octobre\nVoiture: Pas nécessaire\nAffluence: Animé en saison\nPar personne et par jour: €118",
-        "claim": "Meilleurs mois: Mars, Avril, Mai, Octobre",
-        "claim_part": "table",
+        "answer_text": "3 jours, 1 étapes : Seville.\nSeville, Spain: €118 par personne et par jour",
+        "claim": "Seville: €118 par personne et par jour",
+        "claim_part": "picks",
         "answered_by": "offline rules path"
       },
       "expect": {
@@ -3018,83 +3027,7 @@
       "why": "claim 2 of the offline rules path answer to aq-itineraries-days-004",
       "relevance": "common",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (months check from knowledge), no source read, not counted"
-    },
-    {
-      "id": "claim-aq-itineraries-days-004-03",
-      "input": {
-        "case_id": "aq-itineraries-days-004",
-        "question": "Prévois 3 jours à Séville",
-        "lang": "fr",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 par personne et par jour\nMeilleurs mois: Mars, Avril, Mai, Octobre\nVoiture: Pas nécessaire\nAffluence: Animé en saison\nPar personne et par jour: €118",
-        "claim": "Seville: €118 par personne et par jour",
-        "claim_part": "picks",
-        "answered_by": "offline rules path"
-      },
-      "expect": {
-        "faithful": null,
-        "correct": null,
-        "draft_faithful": true,
-        "draft_correct": null
-      },
-      "source_url": [],
-      "evidence": "",
-      "label": "draft",
-      "drafted_by": "claude-code 2026-12-06",
-      "verified_by": null,
-      "verified_on": null,
-      "guideline_sha": "379442bf5230",
-      "split": "dev",
-      "provenance": "drafted",
-      "slice": {
-        "country": "ES",
-        "place": "hub",
-        "persona": "couple",
-        "language": "fr",
-        "type": "itineraries-days"
-      },
-      "why": "claim 3 of the offline rules path answer to aq-itineraries-days-004",
-      "relevance": "common",
-      "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (118 vs 151 = -22%), no source read, not counted"
-    },
-    {
-      "id": "claim-aq-itineraries-days-004-04",
-      "input": {
-        "case_id": "aq-itineraries-days-004",
-        "question": "Prévois 3 jours à Séville",
-        "lang": "fr",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 par personne et par jour\nMeilleurs mois: Mars, Avril, Mai, Octobre\nVoiture: Pas nécessaire\nAffluence: Animé en saison\nPar personne et par jour: €118",
-        "claim": "Voiture: Pas nécessaire",
-        "claim_part": "table",
-        "answered_by": "offline rules path"
-      },
-      "expect": {
-        "faithful": null,
-        "correct": null,
-        "draft_faithful": false,
-        "draft_correct": null
-      },
-      "source_url": [],
-      "evidence": "",
-      "label": "draft",
-      "drafted_by": "claude-code 2026-12-06",
-      "verified_by": null,
-      "verified_on": null,
-      "guideline_sha": "379442bf5230",
-      "split": "dev",
-      "provenance": "drafted",
-      "slice": {
-        "country": "ES",
-        "place": "hub",
-        "persona": "couple",
-        "language": "fr",
-        "type": "itineraries-days"
-      },
-      "why": "claim 4 of the offline rules path answer to aq-itineraries-days-004",
-      "relevance": "common",
-      "confidence": "low",
-      "notes": "drafted faithful no: only 50% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-itineraries-days-010-01",
@@ -3866,8 +3799,8 @@
         "case_id": "aq-follow-up-016",
         "question": "Quand y aller ?",
         "lang": "fr",
-        "answer_text": "Athens, Greece.\nAthens, Greece: €103 par personne et par jour\nMeilleurs mois: Avril, Mai\nVoiture: Pas nécessaire\nAffluence: Très fréquenté\nPar personne et par jour: €103",
-        "claim": "Athens, Greece.",
+        "answer_text": "Les meilleurs mois pour Athens sont avril, mai.\nAthens, Greece: €103 par personne et par jour\nMois | Le jour | Pluie | Idéal\nJanvier: 12°: 66 mm\nFévrier: 13°: 60 mm\nMars: 16°: 53 mm\nAvril: 19°: 30 mm: Oui\nMai: 25°: 21 mm: Oui\nJuin: 30°: 20 mm\nJuillet: 33°: 11 mm\nAoût: 32°: 8 mm\nSeptembre: 28°: 29 mm\nOctobre: 23°: 49 mm\nNovembre: 18°: 69 mm\nDécembre: 14°: 86 mm",
+        "claim": "Les meilleurs mois pour Athens sont avril, mai.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -3875,12 +3808,10 @@
         "faithful": null,
         "correct": null,
         "draft_faithful": true,
-        "draft_correct": true
+        "draft_correct": null
       },
-      "source_url": [
-        "https://en.wikipedia.org/wiki/Athens"
-      ],
-      "evidence": "Athens is the capital of Greece",
+      "source_url": [],
+      "evidence": "",
       "label": "draft",
       "drafted_by": "claude-code 2026-12-06",
       "verified_by": null,
@@ -3897,8 +3828,8 @@
       },
       "why": "claim 1 of the offline rules path answer to aq-follow-up-016",
       "relevance": "hard",
-      "confidence": "normal",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (place fact)"
+      "confidence": "low",
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-016-02",
@@ -3906,8 +3837,8 @@
         "case_id": "aq-follow-up-016",
         "question": "Quand y aller ?",
         "lang": "fr",
-        "answer_text": "Athens, Greece.\nAthens, Greece: €103 par personne et par jour\nMeilleurs mois: Avril, Mai\nVoiture: Pas nécessaire\nAffluence: Très fréquenté\nPar personne et par jour: €103",
-        "claim": "Meilleurs mois: Avril, Mai",
+        "answer_text": "Les meilleurs mois pour Athens sont avril, mai.\nAthens, Greece: €103 par personne et par jour\nMois | Le jour | Pluie | Idéal\nJanvier: 12°: 66 mm\nFévrier: 13°: 60 mm\nMars: 16°: 53 mm\nAvril: 19°: 30 mm: Oui\nMai: 25°: 21 mm: Oui\nJuin: 30°: 20 mm\nJuillet: 33°: 11 mm\nAoût: 32°: 8 mm\nSeptembre: 28°: 29 mm\nOctobre: 23°: 49 mm\nNovembre: 18°: 69 mm\nDécembre: 14°: 86 mm",
+        "claim": "Janvier, Le jour: 12°",
         "claim_part": "table",
         "answered_by": "offline rules path"
       },
@@ -3936,7 +3867,7 @@
       "why": "claim 2 of the offline rules path answer to aq-follow-up-016",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (months check from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-016-03",
@@ -3944,7 +3875,7 @@
         "case_id": "aq-follow-up-016",
         "question": "Quand y aller ?",
         "lang": "fr",
-        "answer_text": "Athens, Greece.\nAthens, Greece: €103 par personne et par jour\nMeilleurs mois: Avril, Mai\nVoiture: Pas nécessaire\nAffluence: Très fréquenté\nPar personne et par jour: €103",
+        "answer_text": "Les meilleurs mois pour Athens sont avril, mai.\nAthens, Greece: €103 par personne et par jour\nMois | Le jour | Pluie | Idéal\nJanvier: 12°: 66 mm\nFévrier: 13°: 60 mm\nMars: 16°: 53 mm\nAvril: 19°: 30 mm: Oui\nMai: 25°: 21 mm: Oui\nJuin: 30°: 20 mm\nJuillet: 33°: 11 mm\nAoût: 32°: 8 mm\nSeptembre: 28°: 29 mm\nOctobre: 23°: 49 mm\nNovembre: 18°: 69 mm\nDécembre: 14°: 86 mm",
         "claim": "Athens: €103 par personne et par jour",
         "claim_part": "picks",
         "answered_by": "offline rules path"
@@ -3982,15 +3913,15 @@
         "case_id": "aq-follow-up-016",
         "question": "Quand y aller ?",
         "lang": "fr",
-        "answer_text": "Athens, Greece.\nAthens, Greece: €103 par personne et par jour\nMeilleurs mois: Avril, Mai\nVoiture: Pas nécessaire\nAffluence: Très fréquenté\nPar personne et par jour: €103",
-        "claim": "Voiture: Pas nécessaire",
+        "answer_text": "Les meilleurs mois pour Athens sont avril, mai.\nAthens, Greece: €103 par personne et par jour\nMois | Le jour | Pluie | Idéal\nJanvier: 12°: 66 mm\nFévrier: 13°: 60 mm\nMars: 16°: 53 mm\nAvril: 19°: 30 mm: Oui\nMai: 25°: 21 mm: Oui\nJuin: 30°: 20 mm\nJuillet: 33°: 11 mm\nAoût: 32°: 8 mm\nSeptembre: 28°: 29 mm\nOctobre: 23°: 49 mm\nNovembre: 18°: 69 mm\nDécembre: 14°: 86 mm",
+        "claim": "Avril, Le jour: 19°",
         "claim_part": "table",
         "answered_by": "offline rules path"
       },
       "expect": {
         "faithful": null,
         "correct": null,
-        "draft_faithful": false,
+        "draft_faithful": true,
         "draft_correct": null
       },
       "source_url": [],
@@ -4012,7 +3943,7 @@
       "why": "claim 4 of the offline rules path answer to aq-follow-up-016",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful no: only 0% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-019-01",
@@ -4020,8 +3951,8 @@
         "case_id": "aq-follow-up-019",
         "question": "How many days do I need there?",
         "lang": "en",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 a person a day\nBest months: March, April, May, October\nCar: Not needed\nCrowds: Busy in season\nA person a day: €118",
-        "claim": "Seville, Spain.",
+        "answer_text": "7 days, 3 stops: Cadiz, Seville, Antequera.\nCadiz, Spain: €107 a person a day. Ancient Atlantic port of watchtowers, golden domes and long city beaches\nSeville, Spain: €118 a person a day\nAntequera, Spain: €109 a person a day. Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal.",
+        "claim": "7 days, 3 stops: Cadiz, Seville, Antequera.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -4029,12 +3960,10 @@
         "faithful": null,
         "correct": null,
         "draft_faithful": true,
-        "draft_correct": true
+        "draft_correct": null
       },
-      "source_url": [
-        "https://en.wikipedia.org/wiki/Seville"
-      ],
-      "evidence": "Seville is a city in Andalusia, Spain",
+      "source_url": [],
+      "evidence": "",
       "label": "draft",
       "drafted_by": "claude-code 2026-12-06",
       "verified_by": null,
@@ -4051,8 +3980,8 @@
       },
       "why": "claim 1 of the offline rules path answer to aq-follow-up-019",
       "relevance": "hard",
-      "confidence": "normal",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (place fact)"
+      "confidence": "low",
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-019-02",
@@ -4060,9 +3989,9 @@
         "case_id": "aq-follow-up-019",
         "question": "How many days do I need there?",
         "lang": "en",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 a person a day\nBest months: March, April, May, October\nCar: Not needed\nCrowds: Busy in season\nA person a day: €118",
-        "claim": "Best months: March, April, May, October",
-        "claim_part": "table",
+        "answer_text": "7 days, 3 stops: Cadiz, Seville, Antequera.\nCadiz, Spain: €107 a person a day. Ancient Atlantic port of watchtowers, golden domes and long city beaches\nSeville, Spain: €118 a person a day\nAntequera, Spain: €109 a person a day. Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal.",
+        "claim": "Cadiz: €107 a person a day",
+        "claim_part": "picks",
         "answered_by": "offline rules path"
       },
       "expect": {
@@ -4090,7 +4019,7 @@
       "why": "claim 2 of the offline rules path answer to aq-follow-up-019",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (months check from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-019-03",
@@ -4098,8 +4027,8 @@
         "case_id": "aq-follow-up-019",
         "question": "How many days do I need there?",
         "lang": "en",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 a person a day\nBest months: March, April, May, October\nCar: Not needed\nCrowds: Busy in season\nA person a day: €118",
-        "claim": "Seville: €118 a person a day",
+        "answer_text": "7 days, 3 stops: Cadiz, Seville, Antequera.\nCadiz, Spain: €107 a person a day. Ancient Atlantic port of watchtowers, golden domes and long city beaches\nSeville, Spain: €118 a person a day\nAntequera, Spain: €109 a person a day. Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal.",
+        "claim": "Cadiz: Ancient Atlantic port of watchtowers, golden domes and long city beaches",
         "claim_part": "picks",
         "answered_by": "offline rules path"
       },
@@ -4128,7 +4057,7 @@
       "why": "claim 3 of the offline rules path answer to aq-follow-up-019",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (118 vs 151 = -22%), no source read, not counted"
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-follow-up-019-04",
@@ -4136,15 +4065,15 @@
         "case_id": "aq-follow-up-019",
         "question": "How many days do I need there?",
         "lang": "en",
-        "answer_text": "Seville, Spain.\nSeville, Spain: €118 a person a day\nBest months: March, April, May, October\nCar: Not needed\nCrowds: Busy in season\nA person a day: €118",
-        "claim": "Car: Not needed",
-        "claim_part": "table",
+        "answer_text": "7 days, 3 stops: Cadiz, Seville, Antequera.\nCadiz, Spain: €107 a person a day. Ancient Atlantic port of watchtowers, golden domes and long city beaches\nSeville, Spain: €118 a person a day\nAntequera, Spain: €109 a person a day. Baroque spires, Europe's oldest megalithic dolmens and the karst dreamscape of El Torcal.",
+        "claim": "Seville: €118 a person a day",
+        "claim_part": "picks",
         "answered_by": "offline rules path"
       },
       "expect": {
         "faithful": null,
         "correct": null,
-        "draft_faithful": false,
+        "draft_faithful": true,
         "draft_correct": null
       },
       "source_url": [],
@@ -4166,7 +4095,7 @@
       "why": "claim 4 of the offline rules path answer to aq-follow-up-019",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful no: only 50% of its words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: right (from knowledge), no source read, not counted"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-other-languages-022-01",
@@ -4480,8 +4409,8 @@
         "case_id": "aq-other-languages-027",
         "question": "Kiedy jechać do Pragi?",
         "lang": "en",
-        "answer_text": "3868 places match your question.\nRome (Fiumicino), Italy: €154 a person a day\nBruges, Belgium: €138 a person a day. UNESCO medieval canal city, day-trip from Brussels\nLake Como, Italy: €125 a person a day. Glamorous alpine lake, villas and slopes\nSalzburg, Austria: €123 a person a day\nDubrovnik, Croatia: €117 a person a day\nHallstatt, Austria: €89 a person a day. Iconic lakeside Alpine village",
-        "claim": "3868 places match your question.",
+        "answer_text": "The best months for Prague are May, June, July, August, September.\nPrague, Czechia: €94 a person a day\nMonth | By day | Rain | Best\nJanuary: 2°: 42 mm\nFebruary: 4°: 33 mm\nMarch: 9°: 39 mm\nApril: 16°: 36 mm\nMay: 20°: 69 mm: Yes\nJune: 24°: 78 mm: Yes\nJuly: 27°: 79 mm: Yes\nAugust: 26°: 81 mm: Yes\nSeptember: 21°: 52 mm: Yes\nOctober: 15°: 46 mm\nNovember: 8°: 43 mm\nDecember: 3°: 41 mm",
+        "claim": "The best months for Prague are May, June, July, August, September.",
         "claim_part": "lead",
         "answered_by": "offline rules path"
       },
@@ -4510,7 +4439,7 @@
       "why": "claim 1 of the offline rules path answer to aq-other-languages-027",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: unverifiable (app count)"
+      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-other-languages-027-02",
@@ -4518,9 +4447,9 @@
         "case_id": "aq-other-languages-027",
         "question": "Kiedy jechać do Pragi?",
         "lang": "en",
-        "answer_text": "3868 places match your question.\nRome (Fiumicino), Italy: €154 a person a day\nBruges, Belgium: €138 a person a day. UNESCO medieval canal city, day-trip from Brussels\nLake Como, Italy: €125 a person a day. Glamorous alpine lake, villas and slopes\nSalzburg, Austria: €123 a person a day\nDubrovnik, Croatia: €117 a person a day\nHallstatt, Austria: €89 a person a day. Iconic lakeside Alpine village",
-        "claim": "Rome (Fiumicino): €154 a person a day",
-        "claim_part": "picks",
+        "answer_text": "The best months for Prague are May, June, July, August, September.\nPrague, Czechia: €94 a person a day\nMonth | By day | Rain | Best\nJanuary: 2°: 42 mm\nFebruary: 4°: 33 mm\nMarch: 9°: 39 mm\nApril: 16°: 36 mm\nMay: 20°: 69 mm: Yes\nJune: 24°: 78 mm: Yes\nJuly: 27°: 79 mm: Yes\nAugust: 26°: 81 mm: Yes\nSeptember: 21°: 52 mm: Yes\nOctober: 15°: 46 mm\nNovember: 8°: 43 mm\nDecember: 3°: 41 mm",
+        "claim": "January, By day: 2°",
+        "claim_part": "table",
         "answered_by": "offline rules path"
       },
       "expect": {
@@ -4548,7 +4477,7 @@
       "why": "claim 2 of the offline rules path answer to aq-other-languages-027",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: unverifiable (no source)"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-other-languages-027-03",
@@ -4556,8 +4485,8 @@
         "case_id": "aq-other-languages-027",
         "question": "Kiedy jechać do Pragi?",
         "lang": "en",
-        "answer_text": "3868 places match your question.\nRome (Fiumicino), Italy: €154 a person a day\nBruges, Belgium: €138 a person a day. UNESCO medieval canal city, day-trip from Brussels\nLake Como, Italy: €125 a person a day. Glamorous alpine lake, villas and slopes\nSalzburg, Austria: €123 a person a day\nDubrovnik, Croatia: €117 a person a day\nHallstatt, Austria: €89 a person a day. Iconic lakeside Alpine village",
-        "claim": "Bruges: €138 a person a day",
+        "answer_text": "The best months for Prague are May, June, July, August, September.\nPrague, Czechia: €94 a person a day\nMonth | By day | Rain | Best\nJanuary: 2°: 42 mm\nFebruary: 4°: 33 mm\nMarch: 9°: 39 mm\nApril: 16°: 36 mm\nMay: 20°: 69 mm: Yes\nJune: 24°: 78 mm: Yes\nJuly: 27°: 79 mm: Yes\nAugust: 26°: 81 mm: Yes\nSeptember: 21°: 52 mm: Yes\nOctober: 15°: 46 mm\nNovember: 8°: 43 mm\nDecember: 3°: 41 mm",
+        "claim": "Prague: €94 a person a day",
         "claim_part": "picks",
         "answered_by": "offline rules path"
       },
@@ -4586,7 +4515,7 @@
       "why": "claim 3 of the offline rules path answer to aq-other-languages-027",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim; correct draft: unverifiable (no source)"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-other-languages-027-04",
@@ -4594,9 +4523,9 @@
         "case_id": "aq-other-languages-027",
         "question": "Kiedy jechać do Pragi?",
         "lang": "en",
-        "answer_text": "3868 places match your question.\nRome (Fiumicino), Italy: €154 a person a day\nBruges, Belgium: €138 a person a day. UNESCO medieval canal city, day-trip from Brussels\nLake Como, Italy: €125 a person a day. Glamorous alpine lake, villas and slopes\nSalzburg, Austria: €123 a person a day\nDubrovnik, Croatia: €117 a person a day\nHallstatt, Austria: €89 a person a day. Iconic lakeside Alpine village",
-        "claim": "Bruges: UNESCO medieval canal city, day-trip from Brussels",
-        "claim_part": "picks",
+        "answer_text": "The best months for Prague are May, June, July, August, September.\nPrague, Czechia: €94 a person a day\nMonth | By day | Rain | Best\nJanuary: 2°: 42 mm\nFebruary: 4°: 33 mm\nMarch: 9°: 39 mm\nApril: 16°: 36 mm\nMay: 20°: 69 mm: Yes\nJune: 24°: 78 mm: Yes\nJuly: 27°: 79 mm: Yes\nAugust: 26°: 81 mm: Yes\nSeptember: 21°: 52 mm: Yes\nOctober: 15°: 46 mm\nNovember: 8°: 43 mm\nDecember: 3°: 41 mm",
+        "claim": "April, Rain: 36 mm",
+        "claim_part": "table",
         "answered_by": "offline rules path"
       },
       "expect": {
@@ -4624,7 +4553,7 @@
       "why": "claim 4 of the offline rules path answer to aq-other-languages-027",
       "relevance": "hard",
       "confidence": "low",
-      "notes": "drafted faithful yes: numbers and 100% of words are in the notes; drafted correct: no drafted fact overlaps this claim"
+      "notes": "drafted faithful yes: its numbers are in the notes; drafted correct: no drafted fact overlaps this claim"
     },
     {
       "id": "claim-aq-out-of-scope-016-01",

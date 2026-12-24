@@ -126,6 +126,15 @@ export const AI_FEATURES = {
     budgetMs: 20_000, firstMs: 12_000, laterMs: 8_000, minMs: 3_000, retry429Ms: 0,
     maxPromptChars: 12_000, maxOutputChars: 65_536,
   },
+  // A question read into closed fields (ROADMAP E1, functions/api/ask/read.js). The
+  // rules' reading waits on screen for it, so the whole call gets 2.5 seconds: too
+  // late is as good as never, and the rules answer.
+  'ask-read': {
+    thinking: THINKING_BY_FEATURE['ask-read'] ?? null,
+    provider: 'gemini', models: GEMINI_CHAIN,
+    budgetMs: 2_500, firstMs: 1_800, laterMs: 1_500, minMs: 600, retry429Ms: 0,
+    maxPromptChars: 12_000, maxOutputChars: 8_192,
+  },
   'plan-day': {
     thinking: THINKING_BY_FEATURE['plan-day'] ?? null,
     provider: 'gemini', models: GEMINI_CHAIN,

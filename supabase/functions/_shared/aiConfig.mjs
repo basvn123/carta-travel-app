@@ -95,6 +95,7 @@ export const THINKING_BY_FEATURE = {
   "suggest-city": "minimal",
   "parse-booking": "minimal",
   "ask": null,
+  "ask-read": "minimal",
   "eval-judge": null
 };
 

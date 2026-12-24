@@ -1,4 +1,4 @@
-// a7 (ROADMAP A4): a sentence the traveller has read is never taken back,
+// a7 (ROADMAP E6): a sentence the traveller has read is never taken back,
 // changed or moved. Checked on 10,000 made-up streams and through writeAnswer.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -21,13 +21,14 @@
  *   }
  */
 import { applyFilters, counts, definition, drop, dropOne, emptyState, tags } from '../filters/kindFilters.js';
+import { asksOf } from '../../lib/ask/intent.js';
 import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js';
-import { kmBetween } from '../../lib/guidedSearch.js';
+import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
 import { scopeLine } from '../../lib/ask/compose.js';
 import {
-  asksCar, countLine, followUps, nounOf, tripLine, versusLine, whenLine,
+  asksCar, countLine, followUps, landOf, nounOf, tripLine, versusLine, whenLine,
 } from '../../lib/ask/view.js';
 import { priceFigure } from '../../lib/settings/prices.js';
 import { formatMoney } from '../../lib/money.js';
@@ -62,6 +63,8 @@ export function townPlan(read, { rows, guided, today, t, lang }) {
   const flat = { intent, rows, state: null, n: null, without: null, sure: false };
   if (shape === 'versus' || shape === 'when') return { ...flat, sure: true };
   if (ONE_PLACE.has(shape) && place) return { ...flat, intent: { ...intent, type: 'about', places: [place] }, sure: true };
+  // A whole country's day price or car: read from its places, nothing to search.
+  if (ONE_PLACE.has(shape)) return { ...flat, intent: { ...intent, type: 'find' }, sure: true };
   if (shape !== 'find') return flat;
   // rank.js knows no "village": the pane's own rule decides who may stand in the list.
   if (read.size) flat.rows = applyFilters(rows, 'places', { ...emptyState('places'), on: [read.size] }, { guided });
@@ -250,12 +253,70 @@ function monthsOf(p) {
   return out.length === 12 ? out : [];
 }
 
-function whenView({ read, facts }, ctx, w) {
+const median = (xs) => {
+  const s = xs.filter((x) => x != null).sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : null;
+};
+
+/**
+ * What a whole country or area costs, when to go and whether it takes a car:
+ * the country page's own rules (CountryPage.jsx) over the same places. The
+ * places stand under the line, so the answer always leads on.
+ */
+function landView({ read, facts, plan }, ctx, w) {
+  const { t, lang, model } = ctx;
+  const land = landOf(read.heard || read.q, read.intent);
+  if (!land) return null;
+  const mine = (plan?.rows || ctx.rows || []).filter(landRows(land, ctx.guided));
+  if (!mine.length) return null;
+  const name = land.area ? w.areaName(land.area) : w.countryName(land.country);
+  const cards = (facts?.f.picks || []).map((p) => townCard(p.dest, ctx));
+  const back = { cards, list: { kind: 'places', state: null, n: null, facets: read.intent.facets }, follow: followUps('find', { facets: read.intent.facets }, w), subject: null, writes: true };
+  if (land.ask === 'when') {
+    const votes = Array.from({ length: 12 }, (_, i) => mine.filter((p) => (p.climate?.best || []).includes(i + 1)).length);
+    const peak = Math.max(...votes);
+    const best = peak ? votes.map((v, i) => (v >= peak * 0.6 ? i + 1 : 0)).filter(Boolean) : [];
+    const months = votes.map((_, i) => ({ m: i + 1, high: median(mine.map((p) => monthRow(p, i + 1)?.high)) })).filter((m) => m.high != null);
+    const asked = read.intent.facets.month || null;
+    if (months.length < 12 || (!best.length && !asked)) return null;
+    // A month that is named shows its degrees; the sentence for that says "in {town}", so the months carry it.
+    const say = asked ? t('askv.h.whenOne', { a: Math.round(months[asked - 1].high) }) : whenLine({ months, best }, w);
+    return { ...back, type: 'when', say: asked ? `${name}, ${monthName(asked, lang)}. ${say}` : `${name}. ${say}`, place: name, months, on: asked ? [asked] : best, notes: [], cards: [] };
+  }
+  const price = priceOf({ cost: medianCost(mine) }, { ...ctx, model }, { priceSpan: 'day' });
+  const car = mine.filter((p) => p.local_transport?.car_needed).length / mine.length;
+  const said = land.ask === 'car' ? `${t(car > 0.6 ? 'cpage.carMost' : car > 0.3 ? 'cpage.carSome' : 'cpage.carFew')}.`
+    : price.eur == null ? null : `${money(price.eur)} ${price.basis}.`;
+  if (!said) return null;
+  return { ...back, type: 'about', say: `${name}: ${said}`, price: land.ask === 'cost' ? money(price.eur) : null };
+}
+/** The cost record in the middle of a country's places, by the price of a day. */
+function medianCost(rows) {
+  const list = rows.map((p) => p.cost).filter((c) => c?.dayEur != null).sort((a, b) => a.dayEur - b.dayEur);
+  return list[Math.floor(list.length / 2)] || null;
+}
+const landRows = (land, guided) => (p) => (land.area ? matchGuided(p, { area: land.area }, { guided, nearRow: null }) : p.iso2 === land.country);
+
+/** The second of two asks ("when and how much"), as a line under the first. */
+function alsoCost(read, p, ctx) {
+  if (!asksOf(read.heard || read.q).list.includes('cost')) return [];
+  const { t, lang } = ctx;
+  const days = read.intent.budget?.days || 0;
+  const price = priceOf(p, ctx, stayOf(days, ctx));
+  return price.eur == null ? [] : [t('askv.h.cost', { place: nameOf(p, lang), price: money(price.eur), basis: price.basis })];
+}
+/** The view a price for a stay of some days is read in: the way there is said apart. */
+const stayOf = (days, { model }) => (days > 1 ? { priceSpan: 'trip', nights: days, excluded: [...new Set([...(model?.excluded || []), 'flight'])] } : null);
+
+function whenView(made, ctx, w) {
+  const { read, facts } = made;
   const { t, lang, byId } = ctx;
   const p = byId.get(read.place);
-  if (!p) return null;
+  if (!p) return landView(made, ctx, w);
   const place = nameOf(p, lang);
-  const asked = read.intent.facets.month || null;
+  // "Paris in winter": the season's months, said with the one in the middle.
+  const season = !read.intent.facets.month && read.intent.type !== 'when' ? read.intent.monthRange : null;
+  const asked = read.intent.facets.month || season?.[1] || null;
   const months = monthsOf(p);
   const best = p.climate?.best || [];
   const one = asked && months.length ? months[asked - 1] : null;
@@ -263,20 +324,29 @@ function whenView({ read, facts }, ctx, w) {
     : (months.length && best.length && whenLine({ months, best }, w)) || t('ask.lead.whenNone', { place });
   const cheap = one ? [] : facts?.f?.when?.cheapest || [];
   return {
-    type: 'when', say, place, months, on: one ? [asked] : best,
-    notes: cheap.length ? [t('ask.cheapestMonths', { months: cheap.map((m) => monthName(m, lang)).join(', ') })] : [],
+    type: 'when', say, place, months, on: one ? season || [asked] : best,
+    notes: [...alsoCost(read, p, ctx), ...(cheap.length ? [t('ask.cheapestMonths', { months: cheap.map((m) => monthName(m, lang)).join(', ') })] : [])],
     follow: followUps('when', { place }, w), subject: p, writes: true,
   };
 }
 
-function costView({ read }, ctx, w) {
+/** "How much, and when": the months as a line under the price. */
+function alsoWhen(read, p, w) {
+  if (!asksOf(read.heard || read.q).list.includes('when')) return [];
+  const line = whenLine({ months: monthsOf(p), best: p.climate?.best || [] }, w);
+  return line ? [line] : [];
+}
+
+function costView(made, ctx, w) {
+  const { read } = made;
   const { t, lang, byId } = ctx;
   const p = byId.get(read.place);
-  if (!p) return null;
+  if (!p) return landView(made, ctx, w);
   const place = nameOf(p, lang);
-  const price = priceOf(p, ctx);
+  // "What does a weekend in Rome cost" is the stay's price, not a day's.
+  const price = priceOf(p, ctx, stayOf(read.intent.budget?.days || 0, ctx));
   return {
-    type: 'cost', dest: p,
+    type: 'cost', dest: p, notes: alsoWhen(read, p, w),
     say: price.eur == null ? t('askv.h.costNone', { place }) : t('askv.h.cost', { place, price: money(price.eur), basis: price.basis }),
     price: price.eur == null ? null : money(price.eur),
     follow: followUps('cost', { place }, w), subject: p, writes: true,
@@ -296,6 +366,7 @@ function tripView({ read }, ctx, w) {
     sub: days === 1 ? t('askv.dayOne') : t('askv.days', { n: days }),
     price, month: read.intent.facets.month || null,
     route: { stops: [{ dest: p.id, nights: days }] },
+    notes: [...alsoWhen(read, p, w), ...(alsoCost(read, p, ctx).length && price.eur != null ? [t('askv.h.cost', { place, price: money(price.eur), basis: price.basis })] : [])],
     follow: followUps('trip', { place }, w), subject: p, writes: true,
   };
 }
@@ -304,9 +375,9 @@ function aboutView(made, ctx, w) {
   const { read } = made;
   const { t, lang, byId } = ctx;
   const p = byId.get(read.place);
-  if (!p) return null;
+  if (!p) return landView(made, ctx, w);
   // "Porto in October" is a question about that month.
-  if (read.intent.facets.month && monthsOf(p).length) return whenView(made, ctx, w);
+  if ((read.intent.facets.month || read.intent.monthRange) && monthsOf(p).length) return whenView(made, ctx, w);
   const place = nameOf(p, lang);
   const car = p.local_transport?.car_needed;
   const say = asksCar(read.q) && car != null ? t(car ? 'askv.h.car' : 'askv.h.nocar', { place })

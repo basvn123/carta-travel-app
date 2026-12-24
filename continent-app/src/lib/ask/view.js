@@ -6,7 +6,10 @@
  * computes a price.
  *
  *   shapeOf(text, intent)   style | versus | trip | when | cost | about | plan |
- *                           budget | find | null (nothing to go on)
+ *                           budget | find | null (nothing to go on). Two asks
+ *                           in one ("when and how much") lead with the first
+ *   landOf(text, intent)    { country | area } when the cost, the months or the
+ *                           car of a whole country is asked for, else null
  *   refines(text)           "Also without a car", "And in September": the
  *                           question goes on from the one before it
  *   joinIntents(a, b)       the two read together
@@ -15,9 +18,10 @@
  *   followUps(shape, view, ctx)   at most three questions to go on with
  */
 import { words } from '../guidedSearch.js';
+import { asksOf } from './intent.js';
 
 const re = (list) => new RegExp(` (?:${list}) `);
-const COST = re('kost|kosten|duur|duurder|prijs|prijzen|betaal|betaal je|cost|costs|expensive|price|prices|pricey|kostet|teuer|preis|preise|coute|coutent|cher|prix|cuesta|cuestan|caro|cara|precio|precios|costa|costano|prezzo|prezzi');
+const COST = re('kost|kosten|duur|duurder|prijs|prijzen|betaal|betaal je|cost|costs|expensive|price|prices|pricey|kostet|teuer|preis|preise|coute|coutent|cher|prix|cuesta|cuestan|caro|cara|precio|precios|costano|prezzo|prezzi');
 const STYLE = re('stijl|stijlen|reisstijl|reisstijlen|travel style|my style|styles|stil|stile|reisstil|reisstile|reisestil|reisestile|style de voyage|mon style|estilo|estilos|stili');
 // Read in the reader's own language: Spanish "en" is "in", Dutch "en" is "and".
 const REFINE = {
@@ -43,7 +47,7 @@ export function refines(text, lang = 'en') {
 export function askable(text) {
   return String(text || '').replace(/[¿¡]/g, ' ').replace(/\bquanto costa(?:no)?\b/gi, ' ').replace(/\s+/g, ' ').trim();
 }
-export const asksCar = (text) => CAR.test(pad(text));
+export const asksCar = (text) => CAR.test(pad(text)) || asksOf(text).car;
 
 const OTHER = ['vibe', 'area', 'budget', 'nb', 'country', 'nocar', 'quiet', 'warm'];
 
@@ -51,9 +55,26 @@ const OTHER = ['vibe', 'area', 'budget', 'nb', 'country', 'nocar', 'quiet', 'war
 export function placeOf(intent) {
   if (intent.places?.length) return intent.places[0];
   const f = intent.facets || {};
-  if (!f.near) return null;
+  // "Day trips from Florence" are not about Florence.
+  if (!f.near || intent.around) return null;
   return OTHER.some((k) => (Array.isArray(f[k]) ? f[k].length : f[k])) ? null : f.near;
 }
+
+const LAND_KEYS = new Set(['country', 'area', 'month', 'quiet', 'sort']);
+export function landOf(text, intent) {
+  const f = intent?.facets || {};
+  if (!(f.country || f.area) || intent.places?.length || intent.compare?.length) return null;
+  if (Object.keys(f).some((k) => !LAND_KEYS.has(k))) return null;
+  // What a train or a museum costs there is not what a day costs.
+  if (intent.budget?.total || intent.unknown?.some((w) => w.length > 3)) return null;
+  const asks = asksOf(text);
+  const ask = asks.first === 'when' ? 'when' : asks.car ? 'car'
+    : asks.first === 'cost' || (asks.cheap && !asks.list.length && ASKS_IF.test(pad(text))) ? 'cost' : null;
+  if (!ask || (ask !== 'when' && (f.month || f.quiet))) return null;
+  if (ask === 'cost' && intent.budget?.mode) return null;
+  return { ask, ...(f.area ? { area: f.area } : { country: f.country }) };
+}
+const ASKS_IF = /^ (?:is|are|ist|sind|est|es|e|son|sono|hoe|how|wie|zijn) /;
 
 export function shapeOf(text, intent) {
   if (!intent) return null;
@@ -61,15 +82,28 @@ export function shapeOf(text, intent) {
   const f = intent.facets || {};
   const place = placeOf(intent);
   if (intent.type === 'compare' && intent.compare?.length > 1) return 'versus';
-  if (!place && STYLE.test(s)) return 'style';
-  const days = intent.budget?.days || 0;
-  if (place && days && !intent.budget?.total && (intent.type !== 'plan' || days <= 4)) return 'trip';
-  if (place && intent.type === 'when') return 'when';
-  if (place && COST.test(s)) return 'cost';
+  // Dutch "stil" is quiet, which the parser read as a facet.
+  if (!place && STYLE.test(s) && !Object.keys(f).length) return 'style';
+  const asks = asksOf(text);
+  if (place) {
+    if (intent.places?.length > 1 && (intent.type === 'plan' || intent.budget?.days)) return 'plan';
+    const { days, total } = intent.budget || {};
+    if (asks.first === 'when') return 'when';
+    if (asks.first === 'cost' || total) return 'cost';
+    if (asks.car && !asks.list.length && intent.type !== 'plan') return 'about';
+    // "How long is the train from Paris to Lyon" is the way, not a stay.
+    if (asks.first === 'stay' && !days && intent.budget?.origin && intent.budget?.mode) return 'about';
+    if (asks.first === 'stay' || asks.first === 'todo' || days || intent.type === 'plan') return 'trip';
+    if (intent.type === 'when') return 'when';
+    if (asks.first !== 'go' && (COST.test(s) || asks.cheap)) return 'cost';
+    return 'about';
+  }
+  const land = landOf(text, intent);
+  if (land) return land.ask === 'car' ? 'about' : land.ask;
   if (intent.type === 'plan') return 'plan';
   if (intent.type === 'budget') return 'budget';
-  if (place) return 'about';
-  return Object.keys(f).length || intent.monthRange ? 'find' : null;
+  // "A weekend from Brussels by train": nothing to filter on, and still a wish for places.
+  return Object.keys(f).length || intent.monthRange || intent.vague || intent.budget?.days || intent.budget?.origin ? 'find' : null;
 }
 
 export function joinIntents(a, b) {

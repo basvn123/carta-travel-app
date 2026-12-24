@@ -101,19 +101,19 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    When both pass, a session flips the constant, with its test in `continent-app/tests/askVerify.test.mjs`. If it fails, change the prompt so the model cites the note it quotes (v3 already asks it to name a place only next to a note that names it); never loosen the verifier. Stand-in result (not the answer): a model that names the place while citing a row that never names it is dropped almost always (see `.work/2026-11-19-fix-ai-w4/results.md`).
 
 
-13. **AI-13 · Read questions with the small Gemini model (E1; status OPEN, no call was made yet).** Opens: the choice whether Ask reads a question with rules, with closed fields from Gemini 3.5 Flash-Lite, or with rules first and the fields when they are unsure (flag `ask-read`, now `old`). What is measured so far came from Gemini in a browser, not from this model, and says nothing about its speed or price. It is a paid run: 471 calls, about USD 0.37, at most USD 0.68 (241 dev questions USD 0.19 and 230 blind ones USD 0.18, from the prices in `continent-app/config/ai_models.json` and the real length of the prompt, 2026-12-24). About 8 to 16 minutes at 1 to 2 seconds a call; the speed is a guess until the first run.
+13. **AI-13 · Read questions with the small Gemini model (E1; status OPEN, no call was made yet).** Opens: the choice whether Ask reads a question with rules, with closed fields from Gemini 3.5 Flash-Lite, or with rules first and the fields when they are unsure (flag `ask-read`, now `old`). What is measured so far came from Gemini in a browser, not from this model, and says nothing about its speed or price. It is a paid run: 471 calls, about USD 0.37, at most USD 0.70 (241 dev questions USD 0.19 and 230 blind ones USD 0.18; about USD 0.80 per 1,000 questions, from the prices in `continent-app/config/ai_models.json` and the real length of the prompt, 2026-12-24). About 8 to 16 minutes at 1 to 2 seconds a call; the speed is a guess until the first run.
    1. In PowerShell, from `continent-app/` of a checkout that has the branch and its run folder (`wt/fix-ai4` until it is merged). The key is typed at the prompt, never on the command line:
       ```
       $env:GEMINI_API_KEY = Read-Host "Gemini key"
-      node scripts/eval/ask-reader.mjs --record dev --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt
+      node scripts/eval/ask-reader.mjs --record dev
       ```
       This prints the price and sends nothing. Then the two runs:
       ```
-      node scripts/eval/ask-reader.mjs --record dev --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt --out ../.work/2026-11-19-fix-ai4/ask-read-dev.jsonl --max-usd 0.5 --yes
-      node scripts/eval/ask-reader.mjs --record blind --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt --out ../.work/2026-11-19-fix-ai4/ask-read-blind.jsonl --max-usd 0.5 --yes
+      node scripts/eval/ask-reader.mjs --record dev --out ../.work/2026-11-19-fix-ai4/ask-read-dev.jsonl --max-usd 0.5 --yes
+      node scripts/eval/ask-reader.mjs --record blind --out ../.work/2026-11-19-fix-ai4/ask-read-blind.jsonl --max-usd 0.5 --yes
       Remove-Item Env:GEMINI_API_KEY
       ```
-      A run stops by itself at the amount of `--max-usd` and after five failures in a row; the same command goes on where it stopped. Leave `--prompt` out once `ask-read` is in `prompts/registry.json`. The harmful test questions are not sent.
+      A run stops by itself at the amount of `--max-usd` and after five failures in a row; the same command goes on where it stopped. The prompt is `prompts/ask-read/v1.md`: the wording that won in the browser, plus one optional field (`refuse`) that no recorded answer has yet. The 50 harmful test questions are left out; `--with-harmful` sends them too (about USD 0.05 more) and is the only way to score that field.
    2. Score both, offline and free. `CARTA_PUBLIC` points at a checkout with the catalogue:
       ```
       $env:CARTA_PUBLIC = "C:/Users/Gebruiker/Documents/Portfolio/Travel App/continent-app/public"

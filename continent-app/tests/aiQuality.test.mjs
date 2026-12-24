@@ -1,4 +1,4 @@
-// a7 (ROADMAP A15, E4, G10): the quality counts carry closed words and a
+// a7 (ROADMAP E4): the quality counts carry closed words and a
 // version, never what was asked or answered.
 import test from 'node:test';
 import assert from 'node:assert/strict';

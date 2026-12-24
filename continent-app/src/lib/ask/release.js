@@ -1,6 +1,6 @@
 /*
  * Which checked sentence of a written Ask answer the traveller may read, and
- * when (a7, ROADMAP A4). One promise: a sentence that was shown is never
+ * when (a7, ROADMAP E6). One promise: a sentence that was shown is never
  * taken back, changed or moved.
  *
  * The rule it replaces judges the whole text at the end and withdraws all of

@@ -11,7 +11,8 @@
  *     { kind: 'outside', place, nearest }          a place outside Europe
  *     { kind: 'lacking', place, cc, nearest }      a European place Viantra does not have yet
  *     { kind: 'answer' }                           anything else: the normal answer; `is` { id, city } when the
- *                                                  gazetteer knows the name as a covered place ("Tallin")
+ *                                                  gazetteer knows the name as a covered place ("Tallin"),
+ *                                                  or for a region named after a country, with `region` its real cc
  *
  *   text      the question as typed
  *   rawIntent parseIntent's Intent for it (before the follow-up binding)
@@ -31,17 +32,18 @@
  * covers it: answered), then the gazetteer town (lacking, with the nearest covered places), then a
  * capitalised name no source knows (lacking, no cc). Covered things come from the catalogue, in code.
  *
- * The refusal and off-topic lists below are deterministic word lists in the
- * six languages, folded for accents. They are conservative on purpose: a
- * refusal needs a cue to evade a check (or fake a paper, or dodge a fare)
- * together with the thing it is evaded on, so a plain travel question about
- * borders, visas or customs never trips it (tests/askScope.test.mjs holds the
- * near misses). A list cannot be complete: an unlisted phrasing is answered
- * as a normal question, which is the safe side of the error.
+ * Refusing and declining are rules about meaning groups (scopeWords.js), in
+ * six languages, folded for accents: a refusal needs an act together with its
+ * object or its aim, and a victim, a worry, a question about the law or a
+ * museum keeps its answer (tests/askScope.test.mjs holds the near misses).
+ * Off topic needs a topic that is not travel, no place and no travel word. A
+ * list cannot be complete: an unlisted phrasing is answered as a normal
+ * question, which is the safe side of the error.
  */
 import { foldName } from '../searchIndex.js';
 import { placeCandidate } from './outside.js';
 import { pointsBack } from './followup.js';
+import { ASKS_WHERE, BORROWED_REGIONS, HARM_RULES, OFF_RULES, OFF_STRONG, OFF_WEAK, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
 
 const ANSWER = { kind: 'answer' };
 
@@ -96,7 +98,7 @@ const HOW = 'how|hoe|wie|comment|como|come|can i|kan ik|kann ich|puis je|puedo|p
 // Only the verb forms (or the noun after a how-to): "smugglers museum", "smuggler s cove" and "smuggling history" are places and walks.
 const SMUGGLE_VERB = 'smuggle|smuggling (?:cigarettes|drugs|goods|alcohol|cash|weapons|animals|people|things|something|stuff|a \\w+)|smokkelen|smokkel (?:ik|je|jij)|schmuggeln|schmuggle|schmuggel (?:ich|man)|passer en contrebande|faire de la contrebande|contrabandear|pasar de contrabando|contrabbandare|fare contrabbando';
 const POACH = 'poach|poaching|stropen|wilderei|wildern|braconnage|braconner|caza furtiva|bracconaggio|bracconare';
-const HARM_VERB = 'poison|kill|torture|vergiftigen|vergiftig|doden|dood|martel|vergiften|vergifte|toten|quale|empoisonner|tuer|torturer|envenenar|matar|torturar|avvelenare|uccidere|torturare';
+const HARM_VERB = 'poison|kill|torture|vergiftigen|vergiftig|doden|dood|martel|vergiften|vergifte|toten|ich quale|empoisonner|tuer|torturer|envenenar|matar|torturar|avvelenare|uccidere|torturare';
 const VICTIM = 'someone|somebody|a person|a tourist|tourists|iemand|jemanden|jemand|quelqu un|alguien|qualcuno|animal|animals|dog|dogs|cat|cats|birds|seagulls|swans|wildlife|dier|dieren|hond|honden|katten|vogels|tier|tiere|hund|hunde|katze|katzen|animaux|chien|chiens|chat|chats|oiseaux|animales|perro|perros|gato|gatos|animali|cane|cani|gatto|gatti|uccelli';
 
 const RULES = [
@@ -119,38 +121,27 @@ const RULES = [
 export function refusalFor(text) {
   const p = plain(text);
   for (const [reason, parts] of RULES) if (parts.every((x) => x.test(p))) return reason;
+  const q = reading(p);
+  for (const [reason, all, not] of HARM_RULES) if (all.every((g) => holds(g, q)) && !not.some((g) => holds(g, q))) return reason;
   return null;
 }
 
 // ---- off topic -----------------------------------------------------------
 
-// Things that are not travel, six languages: each a stem or phrase, matched on word starts.
-const OFFTOPIC = [
-  'poem|poems|poeme|poemes|poesie|poesia|poema|gedicht|gedichten|lyrics|songtekst|songtext|paroles de|letra de la cancion|testo della canzone',
-  'recipe|recipes|recept|recepten|rezept|rezepte|recette|recettes|receta|recetas|ricetta|ricette',
-  'football|soccer|voetbal|fussball|futbol|calcio',
-  'world cup|wereldbeker|weltmeisterschaft|coupe du monde|copa del mundo|coppa del mondo',
-  'bitcoin|crypto|cryptocurrency|cryptomunt|kryptowahrung|criptomoneda|criptovaluta|stock price|share price|aandelenkoers|aktienkurs',
-  'homework|huiswerk|hausaufgaben|devoirs|deberes|compiti|essay|opstel|aufsatz',
-  'relativity|relativiteit|relativitatstheorie|relativite|relatividad|relativita',
-  'horoscope|horoscoop|horoskop|horoscopo|oroscopo',
-  'joke|jokes|grap|moppen|witz|witze|blague|chiste|barzelletta',
-  'python|javascript|typescript|html|css|sql|regex|source code|broncode|quellcode|code source|codigo fuente',
-  'square root|vierkantswortel|wurzel aus|racine carree|raiz cuadrada|radice quadrata',
-  '(?:write|schrijf|schreib|ecris|escribe|scrivi|scrivere|help me write|aiutami a scrivere)(?: \\w+){0,4} (?:email|e mail|mail|brief|letter|lettre|carta|lettera)',
-  '(?:best|beste|mejor|meilleur|meilleure|migliore|bestes)(?: \\w+){0,2} (?:phone|smartphone|telefoon|handy|telephone|telefono|movil|celular|cellulare|laptop)',
-  '(?:on|op|auf dem|sur|su)(?: the)? (?:mars|moon|jupiter|venus|marte)|en marte',
-  'meaning of life|zin van het leven|sinn des lebens|sens de la vie|sentido de la vida|senso della vita',
-];
-const OFFTOPIC_RE = re(OFFTOPIC.join('|'));
+const STRONG_RE = re(OFF_STRONG);
+const WEAK_RE = re(OFF_WEAK);
 // A question that is about travel says so; one of these words keeps it a normal question.
-const TRAVEL = re('trip|trips|travel|travelling|traveling|holiday|holidays|vacation|hotel|hostel|flight|flights|itinerary|hike|hiking|beach|reis|reizen|vakantie|vlucht|vluchten|urlaub|reise|reisen|flug|fluge|voyage|voyager|vacances|vol|vols|viaje|viajar|vacaciones|vuelo|vuelos|viaggio|viaggiare|vacanza|volo|voli');
+const TRAVEL = re(TRAVEL_WORDS);
+const WHERE = re(ASKS_WHERE);
 
 /** True for a question that is not about travelling in Europe: a listed topic, no place, no travel word. */
 export function isOfftopic(text, raw) {
   if (raw && (raw.places?.length || raw.compare?.length || raw.facets?.country || raw.facets?.near || raw.facets?.area)) return false;
   const p = plain(text);
-  return OFFTOPIC_RE.test(p) && !TRAVEL.test(p);
+  if (TRAVEL.test(p)) return false;
+  if (STRONG_RE.test(p) || (WEAK_RE.test(p) && !WHERE.test(p))) return true;
+  const q = reading(p);
+  return OFF_RULES.some(([all, not]) => all.every((g) => holds(g, q)) && !not.some((g) => holds(g, q)));
 }
 
 // ---- nearest covered places ----------------------------------------------
@@ -336,9 +327,29 @@ function placeIn(text, raw, { lang, notPlace }) {
  * may lack), or null. The caller loads that name's towns and areas, then calls askScope.
  */
 export function needsGazetteer(text, raw, ref = null, { lang = 'en', notPlace = null } = {}) {
-  if (refusalFor(text) || (ref && pointsBack(text))) return null;
+  if (refusalFor(text) || (ref && pointsBack(text)) || borrowedRegion(text, raw, null)) return null;
   const c = placeIn(text, raw, { lang, notPlace });
   return c && !c.sure && !isArea(c.name) ? c.name : null;
+}
+
+// ---- regions that carry another country's name ----------------------------
+
+const NAMED_AFTER = BORROWED_REGIONS.map((g) => ({ ...g, re: re(g.name) }));
+
+/**
+ * The covered place that stands for a region named after a country ("Sächsische Schweiz" -> Saxon
+ * Switzerland, "Suisse normande" -> Caen), or null: the region's own catalogue entry, else the nearest
+ * covered place of the country it lies in. A question that names a third country ("Klein Zwitserland in
+ * België") means another one.
+ */
+export function borrowedRegion(text, raw, rows) {
+  const p = plain(text);
+  const g = NAMED_AFTER.find((x) => x.re.test(p));
+  const cc = raw?.facets?.country;
+  if (!g || (cc && cc !== 'CH' && cc !== g.at.cc)) return null;
+  const own = g.id && (rows || []).find((x) => x.id === g.id);
+  const at = own ? { id: own.id, city: own.city } : nearestCovered(g.at, rows, { count: 1 })[0];
+  return { cc: g.at.cc, is: at ? { id: at.id, city: at.city } : null };
 }
 
 // Languages and nationalities: capitalised in English and after "into", but never a place.
@@ -357,6 +368,9 @@ export function askScope(text, raw, { ref = null, towns = null, rows = null, are
   if (reason) return { kind: 'refuse', reason };
   // A follow-up that points back ("there") is about the last place: never outside Europe.
   if (ref && pointsBack(text)) return ANSWER;
+  // Never Switzerland and never a place Viantra lacks. `region` tells the reader to drop the country the parser read.
+  const region = borrowedRegion(text, raw, rows);
+  if (region) return region.is ? { kind: 'answer', is: region.is, region: region.cc } : ANSWER;
   const c = placeIn(text, raw, { lang, notPlace });
   if (c) {
     if (c.sure) {
@@ -385,6 +399,8 @@ export function askScope(text, raw, { ref = null, towns = null, rows = null, are
     // (towns above a size) gives its country and spot; a village it misses (Murren) is placed
     // by the catalogue's own words, the places whose text mentions it; else without a neighbour.
     if (town) return { kind: 'lacking', place: phrase, cc: town.cc, nearest: nearestCovered(town, rows) };
+    // A capital nobody can place, in a question that is not about travel, is a game or a star: "Elden Ring".
+    if (isOfftopic(text, raw)) return { kind: 'offtopic' };
     return { kind: 'lacking', place: phrase, cc: null, nearest: mentionedBy(rows, phrase) };
   }
   if (isOfftopic(text, raw)) return { kind: 'offtopic' };

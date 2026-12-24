@@ -26,7 +26,8 @@ export function mergeCorrect(claims, drafts) {
   const counts = { right: 0, wrong: 0, unverifiable: 0, no_source: 0, skipped_labelled: 0, missing: 0 };
   for (const row of claims.rows) {
     const d = byId.get(row.id);
-    if (!d) { counts.missing += 1; continue; }
+    // An id is a place in an answer: when the answer changed, the verdict was about another sentence.
+    if (!d || (d.claim != null && row.input?.claim != null && d.claim !== row.input.claim)) { counts.missing += 1; continue; }
     if (row.label !== 'draft' || row.expect.correct != null) { counts.skipped_labelled += 1; continue; }
     // A verdict whose evidence was never read on the page (memory, a search snippet) is not evidence.
     const unread = UNREAD.test(`${d.evidence || ''} ${d.tolerance_note || ''}`);

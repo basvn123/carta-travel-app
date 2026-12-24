@@ -1,5 +1,5 @@
 /**
- * How a written Ask answer ended, as plain counts (a7, ROADMAP A15, E4, G10).
+ * How a written Ask answer ended, as plain counts (a7, ROADMAP E4).
  *
  * verify.js and agree.js run in the browser, so the server never learns
  * whether an answer was kept. This module turns one result of writeAnswer into
@@ -20,6 +20,7 @@ export const METRICS = Object.freeze([
   'turn', 'declined', 'rules_clean', 'rules_dropped',
   'why_figure', 'why_place', 'why_compare', 'why_estmark', 'why_month', 'why_cite', 'why_order', 'why_other',
   'first_1500', 'first_4000', 'first_8000', 'first_slow',
+  'read_same', 'read_other', 'read_none',
 ]);
 
 const ENDED = { done: 'ok', partial: 'partial', withdrawn: 'withdrawn', cap: 'cap', off: 'off', error: 'error' };
@@ -62,6 +63,11 @@ function send(metrics, rpc) {
 /** Count how one written answer ended. `rpc` is for tests: (fn, args) => Promise. */
 export function countAnswer(result, { rpc = null } = {}) {
   return send(metricsOf(result), rpc);
+}
+
+/** Count one second reading of a question (flag ask-read): the same as the rules', another one, or none. */
+export function countReading(word, { rpc = null } = {}) {
+  return send([word], rpc);
 }
 
 const counted = new Set();

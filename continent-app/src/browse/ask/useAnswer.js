@@ -12,6 +12,7 @@ import { countAnswer, countTurn } from '../../lib/ai/quality.js';
 import { getSupabase, mayHaveSession } from '../../lib/supabaseClient.js';
 import { answerView, townPlan } from './answerView.js';
 import { loadKindRows } from './kindRows.js';
+import { useReading } from './useReading.js';
 
 /**
  * One question's answer (T571; K1, Explore's final round). Three things run
@@ -19,7 +20,9 @@ import { loadKindRows } from './kindRows.js';
  *
  *   read     the question, at once (lib/ask/read.js); only a name nothing in
  *            the app knows is looked up in the gazetteer first (E7). A question
- *            that is declined there asks no search and no model
+ *            that is declined there asks no search and no model. With the flag
+ *            ask-read on, one the rules are unsure of is read a second time
+ *            (useReading.js)
  *   view     the facts in the face they get: the town rows, or the outdoor
  *            kind's own file, both as Explore's list has them
  *   written  the model's few sentences under it, when it can write
@@ -94,11 +97,12 @@ export function useAnswer(turn, vocab, ctx) {
     [vocab, lang, turn.id],
   );
   const gaz = useGazetteer(first?.lookUp || '');
-  const read = React.useMemo(() => {
+  const ruled = React.useMemo(() => {
     if (!first?.lookUp) return first;
     return gaz === undefined ? null : readQuestion(turn, { vocab, lang, rows: ctx.rows, gaz });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- as above
   }, [first, gaz]);
+  const read = useReading(turn, ruled, { vocab, lang, rows: ctx.rows, onKeep: ctx.onView }) || null;
   const kinds = useKindRows(read, byId);
   const item = kinds.named || null;
   const town = !!read && !read.scope && !read.kind && !item && read.shape !== 'style' && kinds.ready;

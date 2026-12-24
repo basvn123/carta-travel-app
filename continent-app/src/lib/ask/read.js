@@ -7,6 +7,7 @@
  *
  *   readQuestion({ q, at, base, on, ref }, { vocab, lang, rows, gaz }) -> {
  *     q         the question as it was read
+ *     heard     the same with its "quanto costa" in, for what it asks
  *     intent    the parsed question, with its place filled in
  *     kind      { kind, state, near } for an outdoor question, else null
  *     size      'village' | 'city' | null
@@ -114,7 +115,14 @@ export function readQuestion({ q, at, base = [], on = null, ref = null }, { voca
   const scope = lookUp ? null : askScope(q, own, { ...words, towns: gaz?.towns || null, areas: gaz?.areas || null });
   // On a place's page, or about a walk or a lake, no word makes it off topic ("Where can I watch football?").
   if (scope && scope.kind !== 'answer' && !(scope.kind === 'offtopic' && (kind || on || !alone))) {
-    return { q: said, intent, kind: null, size, shape: scope.kind, scope, lookUp: null, outside: scope.kind === 'outside' ? scope.place : null, place: null, about: false };
+    return { q: said, heard, intent, kind: null, size, shape: scope.kind, scope, lookUp: null, outside: scope.kind === 'outside' ? scope.place : null, place: null, about: false };
+  }
+
+  // "Sächsische Schweiz" is in Germany: the Switzerland read from its name goes.
+  if (scope?.region) {
+    const { country: _wrong, ...facets } = intent.facets || {};
+    intent = { ...intent, facets };
+    if (kind) kind = { ...kind, near: kind.near || scope.is?.id || null, state: { ...kind.state, cc: [scope.region] } };
   }
 
   if (kind && !(base || []).length && !kind.near && !kind.state.cc.length) {
@@ -126,10 +134,12 @@ export function readQuestion({ q, at, base = [], on = null, ref = null }, { voca
   if (!kind && alone && shapeOf(heard, intent) !== 'style') {
     // "Tallin" is Tallinn: a covered place under a name only the gazetteer has.
     const to = scope?.is || prev;
-    const bound = to ? bindFollowUp(said, intent, to, { more: !!scope?.is || refines(q, lang) != null }) : intent;
+    const bound = to ? bindFollowUp(said, intent, to, { lang, more: !!scope?.is || refines(q, lang) != null }) : intent;
     about = bound !== intent;
     intent = about ? bound : scoped(intent, on, { vocab, lang, now });
+    // "Villages in the Sächsische Schweiz" are looked for around the place that stands for it.
+    if (!about && scope?.region && scope.is && !intent.facets.near) intent = { ...intent, type: 'near', facets: { ...intent.facets, near: scope.is.id }, around: true };
   }
   const place = placeOf(intent);
-  return { q: said, intent, kind, size, shape: kind ? 'kind' : shapeOf(heard, intent), scope: null, lookUp, outside: null, place, about };
+  return { q: said, heard, intent, kind, size, shape: kind ? 'kind' : shapeOf(heard, intent), scope: null, lookUp, outside: null, place, about };
 }

@@ -1,6 +1,23 @@
 {
  "_about": "RC16 guard (tests/priceConfig.test.mjs): top-level numeric constants in src/lib/ that are NOT price rules, each file with why. A new numeric constant in lib/ fails the guard until it moves to config/pricing.json (or config/*.json) or is added here with a reason. A name under ruleNumbers behaves like a rule number and says which engine wave moves it to config. The price modules are not listed: they are held to the stricter list in the test.",
  "files": {
+  "ai/dayCommands.js": {
+   "why": "Reading a day command (A11): words in the longest place name (9), letters from which a word may be one letter off (6), places sharing a word before it stops telling them apart (4), words in one command (40), and the version of the request body. Reading limits, not a euro amount",
+   "names": [
+    "LONGEST_NAME",
+    "FUZZY_FROM",
+    "COMMON_FROM",
+    "MAX_WORDS",
+    "DAY_BODY_V"
+   ]
+  },
+  "ask/tripNotes.js": {
+   "why": "Ask about your trip (A10): the version of the request body and the longest note in characters; not a euro amount",
+   "names": [
+    "TRIP_BODY_V",
+    "MAX_TRIP_NOTE_CHARS"
+   ]
+  },
   "ask/botCheck.js": {
    "why": "Milliseconds to wait for the bot check before the answer goes on without it; not a euro amount",
    "names": [
@@ -15,6 +32,13 @@
     "MAX_NOTE_CHARS",
     "MAX_QUESTION_CHARS",
     "MAX_ANSWER_TOKENS"
+   ]
+  },
+  "ask/fields.js": {
+   "why": "Reading a question (E1): two records of one town stand at most 30 km apart, as in scope.js; an amount under 300 without a span is read as a day's money, as intent.js reads it. A distance and a reading rule, not a price",
+   "names": [
+    "SAME_KM",
+    "PER_DAY_BELOW"
    ]
   },
   "ask/generate.js": {
@@ -37,7 +61,7 @@
     "NEAR_STOP_KM"
    ],
    "ruleNumbers": {
-    "NEAR_STOP_KM": "E8 trip plans: how far the other stops of a trip may lie from the one place it names; moves to config with E8",
+    "NEAR_STOP_KM": "E8 trip plans: how far the other stops of a trip may lie from the one place it names; moves to config with E8 (ROADMAP G4)",
     "WARM_C": "E5 one month: the warm-day cut-off in Ask; moves to config with E5 (ROADMAP G4)"
    }
   },

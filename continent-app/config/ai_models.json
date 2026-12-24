@@ -100,6 +100,7 @@
    "suggest-city": "minimal",
    "parse-booking": "minimal",
    "ask": null,
+   "ask-read": "minimal",
    "eval-judge": null
   },
   "env_override": "AI_<FEATURE>_THINKING = off | minimal | low | medium | high"
