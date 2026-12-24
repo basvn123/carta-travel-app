@@ -7,6 +7,7 @@ import { readQuestion } from '../../lib/ask/read.js';
 import { asksClimb, findNamed } from '../../lib/ask/kinds.js';
 import { loadAreas, loadTownsFor } from '../../lib/search/gazetteer.js';
 import { useAiStyle } from '../../hooks/useAiStyle.js';
+import { getSupabase, mayHaveSession } from '../../lib/supabaseClient.js';
 import { answerView, townPlan } from './answerView.js';
 import { loadKindRows } from './kindRows.js';
 
@@ -25,6 +26,12 @@ import { loadKindRows } from './kindRows.js';
  *   view      null while it is made (answerView.js)
  *   written   { state, sentences, backend }
  */
+/** The traveller's token, for when the guests' share of the day is used up (generate.js). */
+async function sessionToken() {
+  if (!mayHaveSession) return null;
+  const sb = await getSupabase();
+  return (await sb?.auth.getSession())?.data?.session?.access_token || null;
+}
 const IDLE = { state: 'idle', sentences: [], backend: null };
 /** The town search helps the words along; an answer does not wait longer for it. */
 const SEARCH_MS = 2500;
@@ -159,6 +166,7 @@ export function useAnswer(turn, vocab, ctx) {
       cards: facts.f.picks.slice(0, SHOWN).map((p) => ({ id: p.id, city: p.dest.city })),
       type: facts.f.type,
       signal: ctl.signal,
+      token: sessionToken,
       onSentence: () => {},
     }).then((r) => {
       if (ctl.signal.aborted) return;

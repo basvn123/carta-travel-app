@@ -124,7 +124,8 @@ test("answers, caches, settles the count, and stops at the cap", async () => {
   ASK.m.set(day, String(CAP));
   const capped = await call(env, { ...wirePack(PACK), question: "porto or lisbon in june" });
   assert.equal(capped.res.status, 429);
-  assert.match(capped.text, /cap/);
+  // A guest stops at the guests' share, before CAP (askLimits.test.mjs has the order).
+  assert.match(capped.text, /guests/);
   assert.equal(calls.length, 1);
 });
 

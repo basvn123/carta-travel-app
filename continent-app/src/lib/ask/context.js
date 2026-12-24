@@ -274,12 +274,17 @@ export function wirePack(pack) {
   };
 }
 
+// The same words typed with other capitals, spaces or end marks are one question.
+// No further than that: a key by meaning would let a made-up question store
+// its answer under somebody else's.
+const sameWords = (q) => q.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').replace(/[\s?!.\u2026]+$/, '').trim();
+
 /** A stable key for one pack: same question, notes, language and prompt, same answer. */
 export async function packKey(wire) {
   // The style joins the key only when there is one, so the answers cached
   // before G12 (no style) are still found.
   const st = aiStyleKey(wire.style);
-  const text = JSON.stringify([wire.v, wire.lang, wire.question.toLowerCase(), wire.notes, ...(st ? [st] : [])]);
+  const text = JSON.stringify([wire.v, wire.lang, sameWords(wire.question), wire.notes, ...(st ? [st] : [])]);
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

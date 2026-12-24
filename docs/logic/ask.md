@@ -173,10 +173,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-026 Daily Neurons cap
 - Decides: when the written answer stops for the day and only the facts answer shows.
-- Rule: a KV counter `n:<UTC date>` (kept 2 days); the worst case (input tokens at 1 token per 3.5 characters plus 380 output tokens, priced on the first model) is booked before the call and settled to the real cost after; refused with `429 cap` when used + worst > 9000.
-- Constant: `CAP` in `continent-app/functions/api/ask/answer.js:45` = 9000; booking `answer.js:122` to `:124`
+- Rule: a KV counter `n:<UTC date>` (kept 2 days); the worst case (input tokens at 1 token per 3.5 characters plus 380 output tokens, priced on the first model) is booked before the call and settled to the real cost after. Three ceilings on the same count: guests 7200 (`429 guests`), a free account 9000 (`429 cap`), a Pass 9900. The app sends an account only after a guest refusal, and Supabase says which plan it is; anything unclear reads as a guest.
+- Constant: `CEILINGS` in `continent-app/functions/_lib/askLimits.js:23`; `CAP` in `continent-app/functions/api/ask/answer.js:60`; booking `answer.js:152`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "answers, caches, settles the count, and stops at the cap"
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "every golden question's pack fits about 400 free answers a day"
+- Test: `continent-app/tests/askLimits.test.mjs`
 
 ### ASK-027 No counter, no model
 - Decides: that a missing binding can never run up a bill.
@@ -184,17 +185,18 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Constant: `continent-app/functions/api/ask/answer.js:88` to `:89`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "no counter, no model: the Function refuses without the ASK binding"
 
-### ASK-028 Body size and request rates
+### ASK-028 Body size, request rates and one visitor's day
 - Decides: when a busy or abusive caller is turned away.
-- Rule: an answer body over 8192 bytes is `413 size`; 8 answers a minute per IP and 60 searches a minute per IP, counted per isolate and by the `RATE_LIMIT` binding when the account has one (a failing binding never blocks).
-- Constant: `MAX_BODY` = 8192 and `RATE` = 8 in `continent-app/functions/api/ask/answer.js:47` to `:48`; limiter `max: 60` in `continent-app/functions/api/ask.js:35`
+- Rule: an answer body over 8192 bytes is `413 size`; 8 new answers and 60 requests a minute per IP, and 60 searches a minute per IP, counted per isolate and by the `RATE_LIMIT` binding when the account has one (a failing binding never blocks). 20 written answers a day per visitor (`429 visitor`): an account when one was sent, else the network (an IPv6 /64), kept in KV only as a keyed daily hash. A cached answer is free: it passes only the 60 a minute.
+- Constant: `VISITOR_CAP` in `continent-app/functions/_lib/askLimits.js:21`; `RATE` = 8, `FLOOD` = 60 and `MAX_BODY` = 8192 in `continent-app/functions/api/ask/answer.js:62` to `:65`; limiter `max: 60` in `continent-app/functions/api/ask.js:35`
 - Test: `continent-app/tests/functionGuards.test.mjs` :: "the answer route refuses an oversized body with no content-length, and a missing binding first"
 - Test: `continent-app/tests/functionGuards.test.mjs` :: "the limiter counts per key inside its window and lets the window pass"
+- Test: `continent-app/tests/askLimits.test.mjs`
 
 ### ASK-029 Written answers are cached a week
 - Decides: that the same question with the same notes is answered once.
-- Rule: key `a:g<GUARD_VERSION>:` + SHA-256 of [prompt version, language, lower-cased question, notes]; kept 7 days; only what the output guard let out is stored, and nothing when it withdrew the answer. A cached answer passes the guard again.
-- Constant: `CACHE_TTL` in `continent-app/functions/api/ask/answer.js:46` = 7 x 24 x 3600; `packKey` in `continent-app/src/lib/ask/context.js:251`
+- Rule: key `a:g<GUARD_VERSION>:` + SHA-256 of [prompt version, language, question, notes]; the question counts without its capitals, double spaces and end marks, so "Where is it warm?" and "where is it warm" share one answer, and never by meaning; kept 7 days; only what the output guard let out is stored, and nothing when it withdrew the answer. A cached answer passes the guard again.
+- Constant: `CACHE_TTL` in `continent-app/functions/api/ask/answer.js:61` = 7 x 24 x 3600; `packKey` in `continent-app/src/lib/ask/context.js:283`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "answers, caches, settles the count, and stops at the cap"
 - Test: `continent-app/tests/aiGuard.test.mjs` :: "a guarded Ask answer is cached as shown, and a cached answer passes the guard again"
 

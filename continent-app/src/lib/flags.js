@@ -14,9 +14,12 @@
 import FLAGS from '../../config/flags.json' with { type: 'json' };
 
 export const ENGINES = Object.freeze(Object.keys(FLAGS.engines));
+/** The same switch for work that is no logic engine: 'ask-read' (ROADMAP E1). */
+export const FEATURES = Object.freeze(Object.keys(FLAGS.features));
 export const MODES = Object.freeze(['old', 'new', 'shadow']);
 
-for (const [engine, mode] of Object.entries(FLAGS.engines)) {
+const VALUES = { ...FLAGS.engines, ...FLAGS.features };
+for (const [engine, mode] of Object.entries(VALUES)) {
   if (!MODES.includes(mode)) throw new Error(`config/flags.json: ${engine} is "${mode}", want one of ${MODES.join(', ')}`);
 }
 
@@ -26,7 +29,7 @@ for (const [engine, mode] of Object.entries(FLAGS.engines)) {
 let override = null;
 
 export function flag(engine) {
-  const mode = override?.[engine] ?? FLAGS.engines[engine];
+  const mode = override?.[engine] ?? VALUES[engine];
   if (!mode) throw new Error(`engine "${engine}" is not in config/flags.json`);
   if (!MODES.includes(mode)) throw new Error(`flag ${engine}: "${mode}" is not one of ${MODES.join(', ')}`);
   return mode;

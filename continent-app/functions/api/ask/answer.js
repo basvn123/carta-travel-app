@@ -13,14 +13,19 @@
  *
  * Free, and kept free:
  *   - A daily Neurons counter in KV (binding ASK). Before a call the worst
- *     case is added to the day's count; past CAP the answer is `429 cap` and
- *     the app keeps its facts answer. When every model fails the booking is
- *     handed back. Without the ASK binding the Function
+ *     case is added to the day's count; past the ceiling the answer is
+ *     `429 guests` for a guest, `429 cap` for anyone, and the app keeps its
+ *     facts answer. Guests stop first, then accounts, a Pass holder last
+ *     (_lib/askLimits.js). When every model fails the booking is handed back. Without the ASK binding the Function
  *     refuses to call the model at all (503 nocap), so an account on Workers
  *     Paid can never be billed for overage by a missing counter.
  *   - The same pack answered once is cached in KV for a week, so a popular
- *     question costs nothing after the first time.
- *   - At most RATE answers a minute per address, per isolate (best effort).
+ *     question costs nothing after the first time. A cached answer comes
+ *     before every limit below, so it is never refused.
+ *   - At most RATE new answers a minute per address, per isolate (best
+ *     effort), and VISITOR_CAP a day per visitor (`429 visitor`).
+ *   - A bot check, off until its flag and the owner's keys are there
+ *     (_lib/botCheck.js, `403 check`).
  *
  * AI security (T1117, C8): the question and the notes are fenced as data
  * (aiGuard.askUserPrompt) under the guard's system rules; a question that is
@@ -45,20 +50,26 @@ import {
 import {
   GUARD_VERSION, guardAskInput, askUserPrompt, systemRules, makeNonce, makeStreamGuard,
 } from '../../_lib/aiGuard.js';
-import { createLimiter, overLimit, methodNotAllowed } from '../../_lib/guard.js';
+import { clientIp, createLimiter, overLimit, methodNotAllowed } from '../../_lib/guard.js';
+import { CEILINGS, VISITOR_CAP, audienceOfRequest, createTally, visitorKey } from '../../_lib/askLimits.js';
+import { passBotCheck } from '../../_lib/botCheck.js';
 import { AI_FEATURES, modelAccess, callModel, neuronPrice } from '../../_lib/aiModels.js';
 import { hashQuery } from '../../_lib/aiEvents.mjs';
 
 /** The free allowance is 10,000 Neurons a day (00:00 UTC); stop well short. */
-export const CAP = 9000;
+export const CAP = CEILINGS.free;
 const CACHE_TTL = 7 * 24 * 3600;
 const RATE = 8;
+// Cached answers are free but not a door for a flood: each costs a KV read.
+const FLOOD = 60;
 const MAX_BODY = 8192;
 // The default chain with its Neurons per million tokens (aiModels.NEURON_PRICES); in, out.
 export const MODELS = AI_FEATURES.ask.models.map((id) => ({ id, ...neuronPrice(id) }));
 
 // Per-isolate window, plus the RATE_LIMIT binding when the account has one (T1079).
 const limiter = createLimiter({ max: RATE });
+const flood = createLimiter({ max: FLOOD });
+const tally = createTally();
 const HEADERS = {
   'content-type': 'text/event-stream; charset=utf-8',
   'cache-control': 'no-store',
@@ -102,7 +113,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let wire;
   try { wire = readWirePack(JSON.parse(raw)); } catch { wire = null; }
   if (!wire) return fail(400, 'pack');
-  if (await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
+  const ip = clientIp(request);
+  if (flood.hit(ip)) return fail(429, 'rate');
   const input = guardAskInput(wire);
   if (!input.ok) return fail(400, 'unsafe');
 
@@ -121,14 +133,26 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return new Response(body, { headers: HEADERS });
   }
 
+  // From here on the answer costs something.
+  if (await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
+  const checked = await passBotCheck(request, env, ip);
+  if (!checked.ok) return fail(403, 'check');
+  const { audience, userId } = await audienceOfRequest(request, env);
+  const today = day();
+  const visitor = await visitorKey({ ip, userId, day: today, secret: env.ASK_VISITOR_SECRET });
+  const visitorKv = visitor.stored ? env.ASK : null;
+  const visitorCap = audience === 'pass' ? Infinity : VISITOR_CAP;
+  if (!(await tally.reserve(visitorKv, visitor.key, 1, visitorCap, today))) return fail(429, 'visitor');
+
   const user = askUserPrompt(input, nonce);
   const tin = tokensOf(system) + tokensOf(user);
-  const counter = `n:${day()}`;
-  const used = Number(await env.ASK.get(counter)) || 0;
+  const counter = `n:${today}`;
   const worst = neurons(neuronPrice(access.cfg.models[0]), tin, MAX_ANSWER_TOKENS);
-  if (used + worst > CAP) return fail(429, 'cap');
   // Book the worst case first, so two answers at once cannot both pass the cap.
-  await env.ASK.put(counter, String(used + worst), { expirationTtl: 2 * 86400 });
+  if (!(await tally.reserve(env.ASK, counter, worst, CEILINGS[audience], today))) {
+    await tally.settle(visitorKv, visitor.key, -1);
+    return fail(429, audience === 'guest' ? 'guests' : 'cap');
+  }
 
   const ai = await callModel({
     feature: 'ask', env, binding: env.AI, system, user,
@@ -138,10 +162,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   });
   // Every model's budget spent reads as the cap (the app keeps its facts answer).
   // No model wrote anything, so the booking is handed back (T1206, T1137-f):
-  // a run of failures must not eat the day's Neurons.
+  // a run of failures must not eat the day's Neurons, nor the visitor's answers.
   if (!ai.ok) {
-    const now = Number(await env.ASK.get(counter)) || 0;
-    await env.ASK.put(counter, String(Math.max(0, now - worst)), { expirationTtl: 2 * 86400 });
+    await tally.settle(env.ASK, counter, -worst);
+    await tally.settle(visitorKv, visitor.key, -1);
   }
   if (!ai.ok) return fail(ai.status, ai.code === 'global_cap' ? 'cap' : ai.code === 'no_ai' || ai.code === 'config' ? 'off' : 'model');
   const stream = ai.stream;
@@ -182,12 +206,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
       // or not), and keep only what the guard let out.
       const real = neurons(model, tin, tokensOf(text));
       waitUntil((async () => {
-        const now = Number(await env.ASK.get(counter)) || 0;
-        await env.ASK.put(counter, String(Math.max(0, now - worst + real)), { expirationTtl: 2 * 86400 });
+        await tally.settle(env.ASK, counter, real - worst);
         if (shown.trim() && !withdrawn) await env.ASK.put(key, shown, { expirationTtl: CACHE_TTL });
       })());
     },
   });
-  return new Response(stream.pipeThrough(out), { headers: HEADERS });
+  return new Response(stream.pipeThrough(out), {
+    headers: checked.setCookie ? { ...HEADERS, 'set-cookie': checked.setCookie } : HEADERS,
+  });
 }
 

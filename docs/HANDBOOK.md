@@ -2886,7 +2886,10 @@ This section covers the parts of Viantra that sit around the travel content: the
    - On device, if the traveller switched it on and the model is loaded (see below).
    - Server: `POST /api/ask/answer` (`functions/api/ask/answer.js`) on Cloudflare Workers AI. Models in order: `@cf/qwen/qwen3-30b-a3b-fp8`, then fallback `@cf/meta/llama-3.2-3b-instruct`. Temperature 0.2, streamed as server sent events. The client waits at most `FIRST_TOKEN_MS` = 12000 ms for the first piece.
 7. **Caps and cache on the server.**
-   - Daily Neurons cap: `CAP` = 9000 of the free 10,000 a day (resets 00:00 UTC), counted in KV binding `ASK` under `n:<date>`. The worst case is booked before the call and settled to the real cost after. Past the cap the answer is `429 cap` and the facts answer stays.
+   - Daily Neurons, of the free 10,000 a day (resets 00:00 UTC), counted in KV binding `ASK` under `n:<date>`. Three ceilings on that one count (`CEILINGS` in `functions/_lib/askLimits.js`): guests stop at 7200, free accounts at 9000 (`CAP`), a Pass at 9900, so a script without an account cannot use up everybody's answers. The worst case is booked before the call and settled to the real cost after; a booking never has a gap between the check and the count within one isolate. Past a ceiling the answer is `429 guests` or `429 cap` and the facts answer stays.
+   - One visitor: `VISITOR_CAP` = 20 written answers a day (`429 visitor`), a Pass excepted. The count is kept in KV only as a keyed hash of the network and the day, and only when the secret `ASK_VISITOR_SECRET` is set; without it, in the isolate's memory. An answer from the cache never counts and is never refused.
+   - The app sends no account with a question. Only after a guest refusal (`guests` or `visitor`) does `generate.js` ask once more with the traveller's own token, and Supabase (`ai_status`) says which plan it is.
+   - Bot check (`functions/_lib/botCheck.js`, Cloudflare Turnstile, managed): built, off behind the flag `ask-bot-check` and two secrets. Owner step AI-14 in `docs/owner/ai.md`.
    - Without the `ASK` KV binding the Function refuses to call the model (`503 nocap`), so a paid account cannot be billed by a missing counter. Without the `AI` binding: `503 off`.
    - Body at most 8192 bytes. Rate: `RATE` = 8 answers a minute per IP, per isolate (best effort).
    - Cache: the same pack is answered once and kept in KV for 7 days (`CACHE_TTL`).
@@ -2916,7 +2919,7 @@ This section covers the parts of Viantra that sit around the travel content: the
 **Limits.**
 - The index (about 50 MB) is not in git and must be rebuilt in the main checkout before a build (T551-a).
 - Dense retrieval alone is modest (recall@10 0.44), which is why relevance weighs only 0.1 (T554-a).
-- `/api/ask/answer` accepts notes as text, so within the daily cap anyone could use it as a free model (T556-b).
+- `/api/ask/answer` accepts notes as text, so anyone could use it as a free model (T556-b), now for at most 20 answers a day per network and only up to the guest ceiling; the bot check (AI-14) closes most of the rest.
 - 4,331 trails have no destination within 25 km, so a place filter drops them (T551-f).
 - Five held-out questions still miss, for example "two week" read as 7 days (T550-a).
 - The CSP gained `'wasm-unsafe-eval'` for WebLLM and awaits owner review (T557-b).

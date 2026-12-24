@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ENGINES, MODES, flag, inShadow, isOn } from "../src/lib/flags.js";
+import { ENGINES, FEATURES, MODES, flag, inShadow, isOn, withFlags } from "../src/lib/flags.js";
 
 test("G7: ten engines, E1 to E10, every one old until its wave flips it", () => {
   assert.deepEqual(ENGINES, Array.from({ length: 10 }, (_, i) => `E${i + 1}`));
@@ -12,6 +12,15 @@ test("G7: ten engines, E1 to E10, every one old until its wave flips it", () => 
     assert.equal(isOn(e), false, e);
     assert.equal(inShadow(e), false, e);
   }
+});
+
+test("E1: reading an Ask question with fields has its own switch, and it is off", () => {
+  assert.deepEqual(FEATURES, ["ask-read", "ask-bot-check"]);
+  for (const f of FEATURES) assert.equal(flag(f), "old", f);
+  assert.equal(flag("ask-read"), "old");
+  assert.equal(isOn("ask-read") || inShadow("ask-read"), false);
+  withFlags({ "ask-read": "shadow" }, () => assert.equal(inShadow("ask-read"), true));
+  assert.equal(flag("ask-read"), "old");
 });
 
 test("G7: an unknown engine throws, so a typo cannot read as old", () => {

@@ -14,7 +14,9 @@
  * offline) the facts answer simply stays; the reason is returned so the
  * panel can say it in one line.
  *
- *   writeAnswer(pack, { knownPlaces, cards, type, onSentence, signal, onDevice })
+ *   writeAnswer(pack, { knownPlaces, cards, type, onSentence, signal, onDevice, token })
+ *   token: () => the signed-in traveller's access token or null, asked for only
+ *   when the guests' share of the day is used up.
  *   cards (T1101, E6): the cards on screen, [{id, city}] in order. A sentence
  *   naming a place without a card, or a figure from another place's note, is
  *   dropped; a text that reorders a ranking is withdrawn (agree.js).
@@ -29,29 +31,62 @@ const ENDPOINT = '/api/ask/answer';
 /** Waiting longer than this for the first piece gives up on the server. */
 export const FIRST_TOKEN_MS = 12000;
 
-async function* serverStream(pack, signal) {
+/**
+ * One request for the written answer. It carries no account. Only when the
+ * server says the guests' share or this address's share of the day is used up
+ * (`guests`, `visitor`) does a signed-in traveller's token go along, once, so
+ * an account and a Pass still get their answer. `check` asks for the bot
+ * check, off today.
+ */
+async function askServer(pack, signal, token) {
+  const post = (extra = {}) => fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...extra },
+    body: JSON.stringify(wirePack(pack)),
+    signal,
+  });
+  const reasonOf = async (res) => {
+    try { return JSON.parse((await res.text()).split('data:')[1] || '{}').reason || 'error'; } catch { return 'error'; }
+  };
+  const extra = {};
+  let res = await post();
+  // At most one retry for each of the two reasons.
+  for (let i = 0; i < 2 && (!res.ok || !res.body); i++) {
+    const reason = await reasonOf(res);
+    if ((reason === 'guests' || reason === 'visitor') && !extra.authorization) {
+      const jwt = await Promise.resolve(token?.()).catch(() => null);
+      if (!jwt) return { res, reason };
+      extra.authorization = `Bearer ${jwt}`;
+    } else if (reason === 'check' && !extra['x-bot-check']) {
+      const got = await import('./botCheck.js').then((m) => m.botToken()).catch(() => null);
+      if (!got) return { res, reason };
+      extra['x-bot-check'] = got;
+    } else return { res, reason };
+    res = await post(extra);
+  }
+  return { res, reason: res.ok && res.body ? null : await reasonOf(res) };
+}
+
+async function* serverStream(pack, signal, token) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), FIRST_TOKEN_MS);
   const stop = () => ctl.abort();
   signal?.addEventListener('abort', stop);
   let res;
+  let reason;
   try {
-    res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(wirePack(pack)),
-      signal: ctl.signal,
-    });
+    ({ res, reason } = await askServer(pack, ctl.signal, token));
   } catch {
     clearTimeout(timer);
     signal?.removeEventListener('abort', stop);
     throw Object.assign(new Error('offline'), { reason: signal?.aborted ? 'aborted' : 'error' });
   }
-  if (!res.ok || !res.body) {
+  if (reason) {
     clearTimeout(timer);
-    let reason = 'error';
-    try { reason = JSON.parse((await res.text()).split('data:')[1] || '{}').reason || reason; } catch { /* plain error */ }
-    throw Object.assign(new Error(reason), { reason: reason === 'nocap' ? 'off' : reason });
+    signal?.removeEventListener('abort', stop);
+    // The day's words are used up, whoever's share it was: the panel says it one way.
+    const said = { nocap: 'off', guests: 'cap', visitor: 'cap' }[reason] || reason;
+    throw Object.assign(new Error(reason), { reason: said });
   }
   const reader = res.body.getReader();
   const dec = new TextDecoder();
@@ -84,7 +119,7 @@ async function* serverStream(pack, signal) {
 }
 
 /** Write, check and stream one answer. Never throws. */
-export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {}, signal, onDevice = null, cards = null, type = null } = {}) {
+export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {}, signal, onDevice = null, cards = null, type = null, token = null } = {}) {
   // The stream and the final count must run the same rules, or a sentence shows and the answer is withdrawn over it.
   const rules = { citedNotes: ASK_CITED_NOTES_LIVE };
   const check0 = makeChecker(pack, knownPlaces, rules);
@@ -114,7 +149,7 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
       await onDevice.generate({ system: systemPrompt(pack.lang, pack.style), user: userPrompt(pack), onToken: feed, signal });
     } else {
       backend = 'server';
-      for await (const ev of serverStream(pack, signal)) {
+      for await (const ev of serverStream(pack, signal, token)) {
         if (ev.done) { cached = !!ev.meta?.cached; break; }
         feed(ev.t);
       }

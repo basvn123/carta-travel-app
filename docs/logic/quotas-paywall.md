@@ -91,7 +91,7 @@ How plan-day and suggest-city spend units (quota before cache, free refines, gro
 
 ### QUOTA-010 Ask is outside the Pass
 - Decides: that Ask Carta never spends or shows the AI allowance.
-- Rule: no unit is spent; its only limits are its own daily Neurons cap and rates (ASK-026, ASK-028).
+- Rule: no unit is spent and no paywall shows; its limits are its own daily Neurons ceilings, a day count per visitor and rates (ASK-026, ASK-028). A Pass has no visitor count and the highest ceiling.
 - Constant: none (no `consume` or paywall call on Ask paths; see ASK-001)
 - Test: no test
 
