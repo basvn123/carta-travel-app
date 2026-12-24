@@ -106,7 +106,7 @@ export async function sweepMinute(env, now = Date.now()) {
   let blocked = 0;
   const started = Date.now();
   const results = await pool(jobs, PARALLEL, async (j) => {
-    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: j.tier === 'find' });
+    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: j.tier === 'find', whole: true });
     if (r && r.blocked) blocked++;
     else await new Promise((ok) => setTimeout(ok, GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0])));
     return r;

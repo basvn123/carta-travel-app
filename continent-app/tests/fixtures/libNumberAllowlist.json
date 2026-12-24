@@ -1013,6 +1013,12 @@
     "ROW_MIN"
    ]
   },
+  "plan/stopParts.js": {
+   "why": "how many day trips one stop keeps when a trip is rebuilt; a count, not a euro amount",
+   "names": [
+    "MAX_DAY_TRIPS"
+   ]
+  },
   "recommend/rows.js": {
    "why": "how many rows and cards the result shows, 20 C as warm and crowd tier 1 as quiet; counts and cut-offs, not a euro amount",
    "names": [

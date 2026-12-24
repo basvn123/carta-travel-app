@@ -67,6 +67,7 @@ test("the found trip asks the two exact days only for a swept Google fare, and s
   assert.equal(exactDayQueries(trip("yours")), null);
   const answer = { checked: "2026-11-26T12:00:00Z", flights: [] };
   assert.deepEqual(exactDayLive(queries, [answer, null]), [["BRU-BCN-2026-12-10", answer]]);
+  assert.deepEqual(exactDayLive(queries, [{ ...answer, partial: true }, null]), [], "an unfinished list sets no price");
   const facts = trip("swept").slots[0].pick.facts;
   const money = (d) => (d > 0 ? `+€${d}` : `-€${-d}`);
   assert.equal(exactDayNote({ facts, statuses: ["loading", "ready"], diff: null, money }).key, "tf.tp.flightEstimate");

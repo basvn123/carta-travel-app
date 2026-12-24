@@ -74,6 +74,26 @@ test("a list Google has not finished says so (l9)", async () => {
   const r = await searchDay({ ...q, fetchImpl: serve(half) });
   assert.equal(r.partial, true);
   assert.ok(r.flights.length > 0, "its flights are real and stay");
+  // The sweep stores prices, so for the sweep it is a failed check.
+  const swept = await searchDay({ ...q, whole: true, fetchImpl: serve(half) });
+  assert.deepEqual([swept.ok, swept.blocked, swept.reason], [false, false, "unfinished"]);
+  assert.equal((await searchDay({ ...q, whole: true, fetchImpl: serve(page) })).ok, true);
+});
+
+test("a fare on separate tickets is never a plain fare, only a mark (l9)", async () => {
+  const q = { from: "BRU", to: "BCN", date: "2026-11-18" };
+  const DS = /(AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:)([\s\S]*?)(,\s*sideChannel:)/;
+  // The page's cheapest flight (87 euro), turned into a self transfer as Google marks one.
+  const marked = page.replace(DS, (_, a, d, z) => {
+    const x = JSON.parse(d);
+    for (const i of [2, 3]) for (const r of x[i]?.[0] || []) if (r[1]?.[0]?.[1] === 87) r[0][26] = [1];
+    return `${a}${JSON.stringify(x)}${z}`;
+  });
+  const plain = await searchDay({ ...q, fetchImpl: serve(page) });
+  const r = await searchDay({ ...q, fetchImpl: serve(marked) });
+  assert.equal(plain.selfTransfer, undefined);
+  assert.equal(r.selfTransfer, 87);
+  assert.ok(r.flights[0].price > 87);
 });
 
 test("block reasons", () => {

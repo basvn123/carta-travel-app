@@ -39,10 +39,11 @@ export function exactDayQueries(trip) {
   return queries.every((q) => q?.o && q?.d && q?.date) ? queries : null;
 }
 
-/** The answers that came back, keyed as quoteTrip reads them; [] while none did. */
+/** The answers that came back, keyed as quoteTrip reads them; [] while none did.
+ *  A list Google had not finished sets no price: its cheapest can be five times the real one. */
 export function exactDayLive(queries, answers) {
   if (!queries) return [];
-  return queries.map((q, i) => [liveKey(q.o, q.d, q.date), answers[i]]).filter(([, a]) => a && Array.isArray(a.flights));
+  return queries.map((q, i) => [liveKey(q.o, q.d, q.date), answers[i]]).filter(([, a]) => a && Array.isArray(a.flights) && !a.partial);
 }
 
 /**

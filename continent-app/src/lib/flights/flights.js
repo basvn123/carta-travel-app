@@ -81,7 +81,7 @@ export function fitsHours(dep, band = 'any') {
 
 // Flight file v2 (E4d, B-12, B-13), additive on v1: a day is [price, airline, dep, arr, stops, checkedMinute, tier?]; `tier` is
 // 'n', 'f' or 'l', the sweep tier that checked the day (near, far, late), so a fare's age is held to its own tier's limit and not
-// to how far ahead the day is now.
+// to how far ahead the day is now, until the day is close (tierAge).
 // l9 (2026-12-24): a no-flight day stands apart, file.none[to|back][airport][date] = [checkedMinute, tier], written only when
 // Google itself says there is none, and it ages like a fare with every flag. A plain null in a day is from before that proof
 // existed: 10 of the 33 we asked again were failed pages and 5 had a flight, so it reads as not checked. The array form
@@ -90,8 +90,14 @@ const TIER_AGE = { n: AGE.near, f: AGE.far, l: AGE.late };
 const fromDay = (date, v, source = 'swept') => (Array.isArray(v) && v[0] != null
   ? { date, price: v[0], airline: v[1], dep: v[2], arr: v[3], stops: v[4], checked: v[5] * 60000, source }
   : null);
-const noneFresh = (date, minute, tier, now) => now - minute * 60000 <= (TIER_AGE[tier] ? TIER_AGE[tier] * DAY_MS : maxAgeMs(date, now));
-const limitFor = (date, v, now) => (isOn('E4') && TIER_AGE[v?.[6]] ? TIER_AGE[v[6]] * DAY_MS : maxAgeMs(date, now));
+// A day that has come close goes by the near limit whatever tier checked it: of 121 fares 10 to 16 days old for a day at most
+// 3 days off, 16% were still within 10% and 74% were too cheap; 14 to 30 days off it was 82% within 10% (2026-12-24).
+const tierAge = (date, tier, now) => {
+  const byDay = maxAgeMs(date, now);
+  return TIER_AGE[tier] && byDay > MAX_AGE_MS ? TIER_AGE[tier] * DAY_MS : byDay;
+};
+const noneFresh = (date, minute, tier, now) => now - minute * 60000 <= tierAge(date, tier, now);
+const limitFor = (date, v, now) => (isOn('E4') ? tierAge(date, v?.[6], now) : maxAgeMs(date, now));
 
 /** The swept cheapest flight for one day: a leg, null (no flight that day, and Google says so) or undefined (not checked). */
 export function sweptDay(file, dir, airport, date, now = Date.now()) {

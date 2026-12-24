@@ -7,6 +7,7 @@ import {
   sweptDay, sweptNear, sweptCheapest, pickLeg, legCost, fitsHours, cheapestReturn, roundTripNear, MAX_AGE_MS,
 } from "../src/lib/flights/flights.js";
 import { bagFee, bagTier } from "../src/lib/flights/bagFees.js";
+import { withFlags } from "../src/lib/flags.js";
 import { existsSync, readFileSync } from "node:fs";
 import { quoteTrip, tripLines } from "../src/lib/tripTotal.js";
 import { withOriginRoutes, destAnchor } from "../src/lib/origins.js";
@@ -72,6 +73,22 @@ test("a fare at day 300, from the late tier's last weeks, is kept and found near
   assert.equal(sweptNear(file, "out", "BCN", "2027-08-19", { now: NOW }).date, day300, "two days off");
   const old = { v: 1, from: "BRU", to: { BCN: { [day300]: [88, "VY", "07:00", "09:00", 0, age(33)] } }, back: {} };
   assert.equal(sweptDay(old, "out", "BCN", day300, NOW), undefined, "day 300, over 32 days");
+});
+
+test("D10: a fare or an empty day from a far tier goes by the near limit once its day is close, with E4 old and new", () => {
+  const age = (d) => Math.floor((NOW - d * 86400000) / 60000);
+  const near = "2026-10-28";
+  const f = { v: 2, from: "BRU",
+    to: { BCN: { [near]: [30, "VY", "07:00", "09:00", 0, age(12), "f"], "2027-01-09": [50, "VY", "07:00", "09:00", 0, age(20), "l"] } }, back: {},
+    none: { to: { LIS: { [near]: [age(12), "f"], "2026-12-01": [age(12), "f"] } }, back: {} } };
+  for (const mode of ["old", "new"]) {
+    withFlags({ E4: mode }, () => {
+      assert.equal(sweptDay(f, "out", "BCN", near, NOW), undefined, `${mode}: a week off, checked 12 days ago`);
+      assert.equal(sweptDay(f, "out", "LIS", near, NOW), undefined, `${mode}: an old empty day is not checked`);
+      assert.equal(sweptDay(f, "out", "LIS", "2026-12-01", NOW), null, `${mode}: further off it still stands`);
+    });
+  }
+  assert.equal(withFlags({ E4: "new" }, () => sweptDay(f, "out", "BCN", "2027-01-09", NOW)).price, 50, "new: the late tier's own limit, 80 days off");
 });
 
 test("the cheapest return in a month", () => {
