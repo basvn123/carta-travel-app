@@ -361,6 +361,20 @@ HANDOFF_REASONS = ("not_in_wire", "not_in_catalogue", "not_enriched",
                    "no_osm_relation")
 HANDOFF_KINDS = ("mountains", "lakes", "beaches", "cycling")
 
+# Read by hand on 2026-12-24 (D25): the row the matcher found next door is
+# another beach, or the same sand under a name nobody uses (Elafonisi shipped
+# as "Pink Beach"). Cala Mariolu is tier B by Wikipedia languages and still one
+# of the best known coves of Italy.
+REVIEWED_MISS = frozenset((
+    "Q1053014",    # Barceloneta Beach
+    "Q3329668",    # Platja de la Nova Mar Bella
+    "Q10352428",   # Praia Formosa, Funchal
+    "Q7237760",    # Praia da Adraga
+    "Q53630572",   # Elafonisi
+    "Q6126237",    # Ses Illetes, Formentera
+    "Q3649989",    # Cala Mariolu
+))
+
 
 def seed_sane(kind, ref):
     """A famous item fit to seed: a mountain stands above the sea and its
@@ -394,15 +408,16 @@ def handoff(kind, res, path=None):
     except (OSError, ValueError):
         before = []
     tier_a = {r["qid"]: r for r in res["_refs"].values()
-              if r.get("tier") == "A" and r.get("qid")}
+              if r.get("qid") and (r.get("tier") == "A" or r["qid"] in REVIEWED_MISS)}
     out = {r["wd"]: r for r in before if r.get("wd") in tier_a
            and seed_sane(kind, tier_a[r["wd"]])}
     for row in res["rows"]:
-        if (row["tier"] != "A" or row["status"] != "missing"
-                # "dropped_at_export:photo:not_listed" is a dropped_at_export
-                or (row.get("reason") or "").split(":")[0] not in HANDOFF_REASONS):
-            continue
         ref = res["_refs"][row["id"]]
+        if row["status"] != "missing" or (ref.get("qid") not in REVIEWED_MISS and (
+                row["tier"] != "A"
+                # "dropped_at_export:photo:not_listed" is a dropped_at_export
+                or (row.get("reason") or "").split(":")[0] not in HANDOFF_REASONS)):
+            continue
         # Points for the place kinds; a cycle route may have none (its OSM
         # relation or its name finds it).
         if not ref.get("qid") or ref["qid"] in out or (

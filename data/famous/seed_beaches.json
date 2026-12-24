@@ -76,6 +76,24 @@
    "lon": -7.1572
   },
   {
+   "n": "Barceloneta Beach",
+   "cc": "ES",
+   "wd": "Q1053014",
+   "why": "famous",
+   "note": "famous coverage: 11 Wikipedia languages, missing from the wire",
+   "lat": 41.3784,
+   "lon": 2.1924
+  },
+  {
+   "n": "Platja de la Nova Mar Bella",
+   "cc": "ES",
+   "wd": "Q3329668",
+   "why": "famous",
+   "note": "famous coverage: 8 Wikipedia languages, missing from the wire",
+   "lat": 41.4034,
+   "lon": 2.2166
+  },
+  {
    "n": "Playa El Tarajal",
    "cc": "ES",
    "wd": "Q4806593",
@@ -121,6 +139,15 @@
    "lon": -5.6549
   },
   {
+   "n": "Ses Illetes",
+   "cc": "ES",
+   "wd": "Q6126237",
+   "why": "famous",
+   "note": "famous coverage: None Wikipedia languages, missing from the wire",
+   "lat": 38.75,
+   "lon": 1.4333
+  },
+  {
    "n": "Calanques de Piana",
    "cc": "FR",
    "wd": "Q1026237",
@@ -139,6 +166,15 @@
    "lon": -1.2117
   },
   {
+   "n": "Sword Beach",
+   "cc": "FR",
+   "wd": "Q1138519",
+   "why": "famous",
+   "note": "famous coverage: 28 Wikipedia languages, missing from the wire",
+   "lat": 49.3064,
+   "lon": -0.3211
+  },
+  {
    "n": "Bedruthan Steps",
    "cc": "GB",
    "wd": "Q813950",
@@ -155,6 +191,24 @@
    "note": "famous coverage: 12 Wikipedia languages, missing from the wire",
    "lat": 50.604,
    "lon": -2.516
+  },
+  {
+   "n": "Durdle Door",
+   "cc": "GB",
+   "wd": "Q1267296",
+   "why": "famous",
+   "note": "famous coverage: 24 Wikipedia languages, missing from the wire",
+   "lat": 50.6211,
+   "lon": -2.2767
+  },
+  {
+   "n": "Orford Ness",
+   "cc": "GB",
+   "wd": "Q2029730",
+   "why": "famous",
+   "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
+   "lat": 52.0814,
+   "lon": 1.5586
   },
   {
    "n": "Red Wharf Bay",
@@ -184,6 +238,15 @@
    "lon": -4.7944
   },
   {
+   "n": "Whitesands Bay",
+   "cc": "GB",
+   "wd": "Q7996233",
+   "why": "famous",
+   "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
+   "lat": 51.8944,
+   "lon": -5.2958
+  },
+  {
    "n": "Agios Ioannis Peristeron",
    "cc": "GR",
    "wd": "Q21555199",
@@ -191,6 +254,15 @@
    "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
    "lat": 39.5076,
    "lon": 19.924
+  },
+  {
+   "n": "Elafonisi",
+   "cc": "GR",
+   "wd": "Q53630572",
+   "why": "famous",
+   "note": "famous coverage: None Wikipedia languages, missing from the wire",
+   "lat": 35.2706,
+   "lon": 23.5395
   },
   {
    "n": "Ftelia",
@@ -238,6 +310,15 @@
    "lon": -9.9784
   },
   {
+   "n": "Arenella",
+   "cc": "IT",
+   "wd": "Q18470459",
+   "why": "famous",
+   "note": "famous coverage: 6 Wikipedia languages, missing from the wire",
+   "lat": 37.0033,
+   "lon": 15.262
+  },
+  {
    "n": "Cala Burantino",
    "cc": "IT",
    "wd": "Q123182940",
@@ -245,6 +326,15 @@
    "note": "famous coverage: 6 Wikipedia languages, missing from the wire",
    "lat": 40.5083,
    "lon": 8.3376
+  },
+  {
+   "n": "Cala Mariolu",
+   "cc": "IT",
+   "wd": "Q3649989",
+   "why": "famous",
+   "note": "famous coverage: 3 Wikipedia languages, missing from the wire",
+   "lat": 40.1233,
+   "lon": 9.6764
   },
   {
    "n": "Scala dei Turchi",
@@ -265,6 +355,24 @@
    "lon": 19.2958
   },
   {
+   "n": "Praia Formosa",
+   "cc": "PT",
+   "wd": "Q10352428",
+   "why": "famous",
+   "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
+   "lat": 32.6405,
+   "lon": -16.9528
+  },
+  {
+   "n": "Praia da Adraga",
+   "cc": "PT",
+   "wd": "Q7237760",
+   "why": "famous",
+   "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
+   "lat": 38.8036,
+   "lon": -9.485
+  },
+  {
    "n": "Praia da Arrifana",
    "cc": "PT",
    "wd": "Q7237764",
@@ -281,6 +389,15 @@
    "note": "famous coverage: 5 Wikipedia languages, missing from the wire",
    "lat": 37.2522,
    "lon": -8.8658
+  },
+  {
+   "n": "Praia do Burgau",
+   "cc": "PT",
+   "wd": "Q7237784",
+   "why": "famous",
+   "note": "famous coverage: 7 Wikipedia languages, missing from the wire",
+   "lat": 37.0717,
+   "lon": -8.7753
   },
   {
    "n": "Santo André Beach",

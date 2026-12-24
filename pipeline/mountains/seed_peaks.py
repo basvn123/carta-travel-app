@@ -806,6 +806,7 @@ SEED = [
 
     # ---------------------------------------------------------------- IT ----
     {"n": "Tre Cime di Lavaredo", "alt": ["Drei Zinnen"], "cc": "IT", "kind": "rock",
+     "wd": "Q1257207",   # without the id it matched Torre Lavaredo, the needle next door
      "lift": "road", "lat": 46.62, "lon": 12.3, "why": "brief",
      "note": "the three towers, a toll road to the hut and a level loop around them"},
     {"n": "Matterhorn", "alt": ["Cervino", "Monte Cervino"], "cc": "IT", "kind": "peak",
@@ -1354,6 +1355,25 @@ def famous_entries():
         return []
     hand = {e.get("wd") for e in SEED if e.get("wd")}
     return [r for r in rows if r.get("wd") and r["wd"] not in hand]
+
+
+def famous_ids():
+    """Wikidata ids of the famous mountains (data/famous/mountains.json, tier A)."""
+    import json
+    try:
+        rows = json.loads(FAMOUS_FILE.with_name("mountains.json").read_text(encoding="utf-8"))["rows"]
+    except (OSError, ValueError, KeyError):
+        return frozenset()
+    return frozenset(r["qid"] for r in rows if r.get("tier") == "A" and r.get("qid"))
+
+
+FAMOUS_IDS = famous_ids()
+
+
+def is_famous(peak):
+    """The one test for "a famous mountain is never left out" (D25), by id: a
+    hand seed wins over the famous one and says "brief" or "editorial"."""
+    return (peak.get("seed") or {}).get("why") == "famous" or peak.get("wd") in FAMOUS_IDS
 
 
 def by_country():
