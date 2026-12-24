@@ -74,6 +74,25 @@ The sweep could not apply migrations or write secrets: the session's permission 
    A day later: the query of step AI-2 in `docs/owner/ai.md`.
    Way back, in this order: deploy the three functions again from the commit before the merge (`git worktree add ../wt/before-088 ab7f21231c`, then the same three deploy lines there, each with `--project-ref ntssxktaduxzpsmejwyv`, because a new worktree is not linked to the project), then, back in the main checkout, `supabase db query --linked -f supabase/migrations/088_ai_hygiene_down.sql`. The down file is one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants. The functions alone are the lighter way back: with 088 in place the old ones still work, because `ai_consume` is untouched.
 
+5. **Migration 089, the account decides which change is newer (logic program, rows l14 E9B-mig and J-10; written 2026-12-24, NOT applied).** Today a phone with a wrong clock can overwrite newer work from a laptop. With 089 the server compares the changes by its own clock. It adds two functions and two columns on `user_settings`; no row changes. It does not depend on 088, and the app works before and after it, so there is nothing to ship at the same moment.
+   - Apply:
+     ```
+     supabase db query --linked -f supabase/migrations/089_merge_on_server.sql
+     ```
+     Applying it twice is safe. It runs in one transaction, so it goes on whole or not at all.
+   - Check:
+     ```
+     supabase db query --linked "select proname, prosecdef, proconfig, has_function_privilege('anon', oid, 'execute') as anon, has_function_privilege('authenticated', oid, 'execute') as signed_in from pg_proc where proname in ('merge_account_things', 'merge_user_settings')"
+     ```
+     It answers two rows, each with `prosecdef` false, `search_path=""`, `anon` false and `signed_in` true. Then, in `continent-app/`, `node scripts/verify_live_policies.mjs` passes. Last, with an app version that has the J-10 change: sign in on two devices, set one clock an hour ahead, keep a trip there, then remove it on the other. It is gone on both after both tabs were opened again.
+   - Undo:
+     ```
+     supabase db query --linked -f supabase/migrations/089_merge_on_server_down.sql
+     ```
+     No kept trip and no setting is lost. One-way only for the record of when each settings key last changed. The app merges on the device again by itself.
+   - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. The settings function is there and tested, but the app does not call it yet; only kept trips, bookmarks, trips in progress and the device trip use the new merge.
+   - Tested on 2026-12-24 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards: `T089 all passed` (089 twice, the scenarios as the signed-in role, down twice with every row kept, 089 again). It used stand-ins for `auth`, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql`.
+
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 
 T1110-b and T1205-b were merged into steps 2 and 3 by owner sweep round 2.

@@ -4,7 +4,7 @@
 // without an account, one row per thing, deleted_at a tombstone.
 //
 // accountSync.js takes this object as its `cloud`, so the node test hands it
-// a stub with the same two calls. Callers handle errors: a project that has
+// a stub with the same calls. Callers handle errors: a project that has
 // not run 065 yet answers PGRST205 or 42P01, and the sync turns itself off.
 import { getSupabase } from '../lib/supabaseClient.js';
 import { settleRows, storedRows } from './accountRows.js';
@@ -33,5 +33,19 @@ export const accountThingsCloud = {
       .from('account_things')
       .upsert(storedRows(rows), { onConflict: 'user_id,kind,item_id' });
     if (error) throw error;
+  },
+
+  /**
+   * J-10: let the account decide which change is newer (migration 089), so no
+   * device's clock does. Each change is { kind, item_id, body, deleted,
+   * age_ms, seen_at }; one row comes back per change, in order. Throws
+   * PGRST202 or 42883 on a project without 089, and accountSync.js then
+   * merges on the device.
+   */
+  async merge(changes) {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase.rpc('merge_account_things', { p_changes: changes });
+    if (error) throw error;
+    return data || [];
   },
 };
