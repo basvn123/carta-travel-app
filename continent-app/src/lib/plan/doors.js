@@ -20,6 +20,7 @@
  * It rides in the Plan tab's first load, so it imports nothing heavy.
  */
 import { arrivalFromImports, staysFromImports } from '../../planner/flow/importStays.js';
+import { ownStayKeys } from './ownStays.js';
 
 /** The four doors, in their order on the screen (the trip settings' TRIP_DOORS; tests/doors pins them equal). */
 export const DOORS = ['guide', 'flight', 'know', 'booked'];
@@ -128,7 +129,7 @@ export function bookedTrip(s, destinations, { label = '' } = {}) {
     outDate: start || null,
     retDate: start ? addDays(start, total) : null,
   } : null;
-  const ownStays = Object.fromEntries(stays.filter((r) => r.eur > 0).map((r) => [r.id, r.eur]));
+  const ownStays = Object.fromEntries(ownStayKeys(stays.map((r) => r.id)).map((k, i) => [k, stays[i].eur]).filter(([, eur]) => eur > 0));
   return {
     selection: {
       startDate: start,
