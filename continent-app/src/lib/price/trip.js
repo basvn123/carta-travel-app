@@ -37,6 +37,7 @@ import { vignetteBook } from './tolls.js';
 import { tripRequest, quoteStay } from './stay.js';
 import { sumParts } from './gaps.js';
 import { extrasFor, hasExtras } from './extras.js';
+import { ownStayKeys } from '../plan/ownStays.js';
 
 const CAR = rule('car.model');   // T691: the one car model's fallbacks
 
@@ -169,11 +170,12 @@ export function tripParty(state) {
 export function stayCostsOf(stopDetails, state, destinations = NO_DESTINATIONS) {
   const ownStays = state?.ownStays || {};
   const request = tripRequest(state);
-  return stopDetails.map((s) => {
+  const keys = ownStayKeys(stopDetails.map((s) => s.destinationId));
+  return stopDetails.map((s, i) => {
     if (!s.dest) return null;
     const req = s.stayTier ? { ...request, stay: s.stayTier } : request;
     const est = quoteStay(s.dest, s.nights, s.arriveDate, req, destinations);
-    const own = paidEur(ownStays?.[s.destinationId]);
+    const own = paidEur(ownStays?.[keys[i]]);
     if (!est || !own) return est ? { ...est, ownAccom: false } : est;
     return {
       ...est,
