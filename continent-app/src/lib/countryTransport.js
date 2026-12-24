@@ -123,6 +123,7 @@ const MAINLAND_OVERRIDES = new Set([
  *  be joined overland iff their landmass ids are equal. */
 export function landmassOf(dest) {
   if (!dest) return 'continent';
+  if (dest.landmass) return dest.landmass; // a home, read off the nearest catalogue place (price/car.js onLandmass)
   const city = dest.city || '';
   const iso = dest.iso2;
   if (iso === 'IE') return IE_ISLANDS.has(city) ? `ie:${city}` : 'ireland';

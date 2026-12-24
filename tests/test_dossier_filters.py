@@ -58,6 +58,18 @@ def test_an_old_site_is_a_highlight_whatever_it_is_called():
         assert bd.is_highlight_ok(it), it["name"]
 
 
+def test_a_burial_place_people_travel_for_stays():
+    """The full replay with types lost these from places 1 to 3 of their town."""
+    for it in ({"name": "Merry Cemetery", "_types": "cemetery", "_sitelinks": 26},
+               {"name": "Sedlec Ossuary", "_types": "church building|ossuary|cemetery chapel"},
+               {"name": "St Machar's Cathedral", "_types": "cathedral|cemetery"},
+               {"name": "Partisan cemetery in Mostar", "_types": "cemetery|memorial|national monument"},
+               {"name": "Sferisterio di Macerata", "_types": "stadium|sylvan theater|sphaeristerium"}):
+        assert bd.is_highlight_ok(it), it["name"]
+    assert not bd.is_highlight_ok({"name": "Monaco Cemetery", "_types": "cemetery", "_sitelinks": 8})
+    assert not bd.is_highlight_ok({"name": "Crystal Palace National Sports Centre", "_types": "Multi-purpose stadium"})
+
+
 def test_the_old_site_rule_does_not_let_the_modern_ones_back():
     for it in ({"name": "Viking Stadion", "desc": "Football stadium in Stavanger"},
                {"name": "Holker Street", "desc": "Stadium in Barrow-in-Furness"},

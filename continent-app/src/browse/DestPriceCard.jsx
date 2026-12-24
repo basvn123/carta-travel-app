@@ -37,6 +37,8 @@ import { AirlineMark, PassEnds, PassHead } from '../components/flights/Flights.j
 import { stopsText } from '../lib/flights/flightText.js';
 import { useAirlines } from '../lib/flights/useAirlines.js';
 import { homeFlightSetup, withEnds } from './cartaFlight.js';
+import { cardHire } from './placeWays.js';
+import { partyOf } from '../lib/party.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { rule } from '../lib/price/config.js';
 import { isOn } from '../lib/flags.js';
@@ -163,13 +165,18 @@ export function DestPriceCard({
   const mode = rows.some((w) => w.mode === modePick) ? modePick
     : fare || !rows.length ? 'plane' : (ways.pick || ways.cheapest || rows[0].mode);
   const pickedWay = rows.find((w) => w.mode === mode) || null;
+  // E4c: the hire inside the plane plate is in the total too, also beside a typed fare (0 with E4 at old).
+  const hire = cardHire({
+    dest, mode, row: pickedWay, nights, start: from,
+    party: partyOf({ group_size: people, children: choices?.children, babies: choices?.babies }),
+  });
   const price = React.useMemo(
     // T695: a flight switched off in the opened price leaves the receipt.
     () => (flightOff
       ? quoteNights(costRow, nights, people, null, null, chosenActs)
       : quoteNights(costRow, nights, people, fare, carta, chosenActs,
-        pickedWay && mode !== 'plane' ? { mode, total: pickedWay.perPerson * people } : null)),
-    [costRow, nights, people, fare, carta, flightOff, chosenActs, mode, pickedWay],
+        pickedWay && mode !== 'plane' ? { mode, total: pickedWay.perPerson * people } : null, hire)),
+    [costRow, nights, people, fare, carta, flightOff, chosenActs, mode, pickedWay, hire],
   );
   // Re-render when a country's stays arrive (T1074: the live Xotelo ask is gone).
   useStaysVersion();
@@ -438,7 +445,7 @@ export function DestPriceCard({
               </PlateGroup>
               {pickNote && <p className="tcard-note">{pickNote}</p>}
               {ways?.chosenMissing && <p className="tcard-note" data-testid="way-chosen-missing">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
-              {rows.length > 0 && ways?.needsFerry && <p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p>}
+              {ways?.needsFerry && <p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p>}
               {Number.isFinite(ways?.km) && (
                 <p className="tcard-fp-note">
                   <a href={methodUrl()} target="_blank" rel="noopener noreferrer">{t('footprint.note')}</a>

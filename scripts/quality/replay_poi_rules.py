@@ -69,7 +69,8 @@ MUST_KEEP = [
 
 
 # Highlights that must survive: name pattern and the dossier it leads.
-MUST_KEEP_HL = [("VRN", r"^verona arena$|^arena di verona$"), ("VAR", r"^varna necropolis$"), (None, r"\bpantalica\b")]
+MUST_KEEP_HL = [("VRN", r"^verona arena$|^arena di verona$"), ("VAR", r"^varna necropolis$"), (None, r"\bpantalica\b"),
+                (None, r"^merry cemetery$"), (None, r"^sedlec ossuary$")]
 
 
 def sid(path):
@@ -131,13 +132,14 @@ def main():
     wikidata = load(Path(a.repo) / "cache" / "poi_wikidata.json") if a.repo else {}
 
     # place meta from the dossiers (iso2, class) and the dossier checks
-    types = {}
+    types, fame = {}, {}
     if a.repo:
         lm_path = Path(a.repo) / "cache" / "dossier" / "landmarks.json"
         if lm_path.exists():
             for dest, rows_ in load(lm_path).items():
                 for lm in rows_ or []:
                     types[(dest.replace(":", "-"), lm.get("name"))] = lm.get("types") or ""
+                    fame[(dest.replace(":", "-"), lm.get("name"))] = lm.get("sitelinks") or 0
     meta, hl_all, hl_bad, hl_left = {}, Counter(), Counter(), Counter()
     fest_all = fest_bad = fest_left = 0
     fest_samples, hl_samples, bru = [], [], {}
@@ -153,7 +155,8 @@ def main():
         def hl_row(h):
             r = rows_by_name.get(h.get("name")) or {}
             return {"name": h.get("name"), "kind": h.get("kind"), "desc": h.get("desc") or r.get("desc"),
-                    "heritage": h.get("heritage") or r.get("heritage"), "_types": types.get((f.stem, h.get("name")), "")}
+                    "heritage": h.get("heritage") or r.get("heritage"), "_types": types.get((f.stem, h.get("name")), ""),
+                    "_sitelinks": fame.get((f.stem, h.get("name")), 0)}
         for rank, h in enumerate(d.get("highlights") or [], 1):
             hl_all[iso] += 1
             bad = bool(BAD_HL.search(h.get("name") or ""))

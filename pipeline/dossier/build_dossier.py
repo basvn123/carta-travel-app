@@ -156,6 +156,14 @@ HL_OLD_RE = re.compile(
     r"|etruscan|viking(?!\s+(?:stadi|fk))|barrow(?!-in)|burial mound|archaeolog\w*|early christian|necropol\w*)\b", re.I)
 # A bridge or square named after an event is still a bridge or a square.
 HL_NAMED_AFTER_RE = re.compile(r"^(?:the\s+)?(bridge|square|monument|museum|memorial|gate|park)\b", re.I)
+# A burial place or ground that is also something to see: Sedlec Ossuary, a
+# cathedral with a churchyard, the opera arena of Macerata, a listed cemetery.
+HL_BUILT_RE = re.compile(
+    r"\b(cathedral|church|abbey|ossuary|castle|palace|theat(?:er|re)|museum|sphaeristerium|architectural ensemble"
+    r"|heritage monument|national monument|cultural property)\b", re.I)
+# Wikipedia languages that make a cemetery a sight in itself (Merry Cemetery 26,
+# Skogskyrkogarden 44, Worms 16; a town cemetery has fewer than 15).
+HL_FAMOUS_CEMETERY = 15
 # A castle that once held prisoners (Konigstein Fortress, the Tower of London).
 HL_KEEP_RE = re.compile(r"\b(castle|chateau|fort|fortress|fortification|citadel|palace|tower|museum)\b", re.I)
 
@@ -179,8 +187,10 @@ def is_highlight_ok(it):
         return site
     if HL_PRISON_RE.search(what) and not HL_KEEP_RE.search(what):
         return site
+    if HL_CEMETERY_RE.search(text) and (it.get("_sitelinks") or 0) >= HL_FAMOUS_CEMETERY:
+        return True
     if HL_CEMETERY_RE.search(text) or HL_GROUND_RE.search(text):
-        return site or bool(HL_OLD_RE.search(text))
+        return site or bool(HL_OLD_RE.search(text)) or bool(HL_BUILT_RE.search(types or name))
     return True
 
 

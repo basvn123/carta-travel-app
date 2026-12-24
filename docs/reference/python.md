@@ -1280,7 +1280,7 @@ Tier: Scheduled (run_pipeline task dossier)
 
 | Kind | Name | Summary |
 |---|---|---|
-| def | `is_highlight_ok(it)` | False for a highlight that is an event, a cemetery, a prison or a stadium. Heritage keeps a cemetery or a stadium (Pere Lachaise); a memorial or museum word keeps an event's site or a prison museum. |
+| def | `is_highlight_ok(it)` | False for a highlight that is an event, a cemetery, a prison or a stadium. Heritage keeps a cemetery or a stadium (Pere Lachaise); a memorial or museum word keeps an event's site or a prison museum; an old site stays whatever it is called.  |
 | def | `infer_kind(name, desc)` |  |
 | class | `UnionFind` |  |
 | method | `UnionFind.find(self, i)` |  |

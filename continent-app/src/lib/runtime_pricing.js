@@ -193,6 +193,9 @@ function drivingEstimateE4(dest, home, choices, m) {
     fuel_price_eur_per_l: t.fuelPrice,
     fuel_total: t.fuel,
     toll_total: round2(t.tolls + t.vignettes),
+    // The vignettes in that toll, by country: a planned trip buys each once over all its drives (price/trip.js).
+    vignette_total: t.vignettes,
+    vignette_items: t.vignetteItems,
     ferry_total: t.ferry,
     toll_notes: t.notes.length ? t.notes : null,
     total: t.eur,

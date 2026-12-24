@@ -1,5 +1,5 @@
 {
- "_about": "The way-there golden set catalogue (E4, G1): real places cut from public/app_data.json (generated 2026-06-07) by scripts/eval/build-way-fixture.mjs. The homes are towns with the airport their sweep file flies from. Fares are NOT in here: way-engine.mjs builds a stand-in sweep file from FARE_EUR (a distance stand-in, not a measured price).",
+ "_about": "The way-there golden set catalogue (E4, G1): real places cut from public/app_data.json (generated 2026-06-07; Interlaken, Salzburg and Ljubljana from the wire of 2026-11-08) by scripts/eval/build-way-fixture.mjs. The homes are towns with the airport their sweep file flies from. Fares are NOT in here: way-engine.mjs builds a stand-in sweep file from FARE_EUR (a distance stand-in, not a measured price).",
  "homes": {
   "BRU": {
    "name": "Brussels",
@@ -465,6 +465,127 @@
     "road_connected": false,
     "car_needed": false,
     "rental_eur_per_day": 60
+   }
+  },
+  "gem:interlaken": {
+   "id": "gem:interlaken",
+   "city": "Interlaken",
+   "country": "Switzerland",
+   "iso2": "CH",
+   "tier": "gem",
+   "lat": 46.6863,
+   "lon": 7.8632,
+   "city_lat": 46.6863,
+   "city_lon": 7.8632,
+   "anchor_airport": "ZRH",
+   "iata": null,
+   "transfer": {
+    "transfer_minutes_one_way": 130,
+    "transfer_eur_one_way_pp": 35,
+    "summary": "~130 min from ZRH; €35/person one-way"
+   },
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 69
+   },
+   "driving_toll": {
+    "toll_rt_eur": 56.61,
+    "vignettes_eur": 43,
+    "crossings_eur": 0,
+    "total_rt_eur": 99.61,
+    "countries": {
+     "BE": 216,
+     "FR": 354,
+     "CH": 138
+    },
+    "vignettes": [
+     "Switzerland annual vignette (only option)"
+    ],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-11-08"
+   }
+  },
+  "SZG": {
+   "id": "SZG",
+   "city": "Salzburg",
+   "country": "Austria",
+   "iso2": "AT",
+   "tier": "airport",
+   "lat": 47.7933,
+   "lon": 13.0043,
+   "city_lat": 47.79973,
+   "city_lon": 13.02878,
+   "anchor_airport": null,
+   "iata": "SZG",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 47
+   },
+   "driving_toll": {
+    "toll_rt_eur": 0,
+    "vignettes_eur": 12.8,
+    "crossings_eur": 0,
+    "total_rt_eur": 12.8,
+    "countries": {
+     "BE": 197,
+     "DE": 730,
+     "AT": 20
+    },
+    "vignettes": [
+     "Austria 10-day vignette"
+    ],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-11-08"
+   }
+  },
+  "LJU": {
+   "id": "LJU",
+   "city": "Ljubljana",
+   "country": "Slovenia",
+   "iso2": "SI",
+   "tier": "airport",
+   "lat": 46.2237,
+   "lon": 14.4576,
+   "city_lat": 46.05082,
+   "city_lon": 14.5062,
+   "anchor_airport": null,
+   "iata": "LJU",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 38
+   },
+   "driving_toll": {
+    "toll_rt_eur": 2.54,
+    "vignettes_eur": 28.8,
+    "crossings_eur": 23,
+    "total_rt_eur": 54.34,
+    "countries": {
+     "BE": 196,
+     "LU": 20,
+     "DE": 626,
+     "AT": 235,
+     "IT": 20,
+     "SI": 117
+    },
+    "vignettes": [
+     "Austria 10-day vignette",
+     "Slovenia 7-day e-vignette"
+    ],
+    "crossings": [
+     "Brenner pass (A13)"
+    ],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-11-08"
    }
   }
  }

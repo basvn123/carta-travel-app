@@ -13,6 +13,7 @@
 import { interCityGroundEstimate } from './trip_planner_pricing.js';
 import { legTransportOptions } from './transport.js';
 import { haversineKm, cityCoords } from './runtime_pricing.js';
+import { vignetteBook } from './price/tolls.js';
 
 /** Total estimated overland cost of visiting `ids` in that order, priced with
  *  the SAME country-profile leg engine the itinerary shows. The old flat
@@ -22,12 +23,14 @@ import { haversineKm, cityCoords } from './runtime_pricing.js';
  *  that need a ferry from looking cheap. */
 function groundCost(ids, destinations, groupSize, ctx = {}) {
   let total = 0;
+  const book = vignetteBook(); // E4b: a vignette once an order, so crossing a border twice is no second vignette
   for (let i = 0; i < ids.length - 1; i++) {
     const a = destinations[ids[i]];
     const b = destinations[ids[i + 1]];
     const opts = legTransportOptions(a, b, groupSize, ctx);
     if (opts && opts.recommended && opts.modes[opts.recommended]) {
-      total += opts.modes[opts.recommended].eur_total;
+      const m = opts.modes[opts.recommended];
+      total += m.eur_total - (m.vignette_eur || 0) + book.buy(m.vignette_items);
     } else if (!opts) {
       const est = interCityGroundEstimate(a, b, groupSize);
       if (est) total += est.ground_total;
