@@ -1575,6 +1575,10 @@ def main():
         t["country"] = extract_quirk_country(t.get("rg"), t["country"], known)
     by_country = defaultdict(list)
     for t in trips:
+        # D7 (data4): titled from the row's own tags here as well, so the
+        # quarterly trails_fields export ships the current name rules even
+        # when trails_attributes has not rewritten trips.title since.
+        t["title"] = names.export_title(t.get("raw_tags"), t["title"], t["country"])
         by_country[t["country"]].append(t)
 
     # Every requested country gets a file even when it has nothing published,
@@ -1595,7 +1599,9 @@ def main():
     # D7 (wave 1, 0.4): two walks of one country never ship the same name;
     # before the treks, so a trek lists its stages by their shipped names.
     renamed = names.dedupe_names([i for items in items_of.values() for i in items],
-                                 {t["id"]: t["title"] for t in trips})
+                                 {t["id"]: names.source_name(t.get("raw_tags") if isinstance(t.get("raw_tags"), dict) else {},
+                                                             t["title"], t["country"]) for t in trips},
+                                 facts={t["id"]: t.get("raw_tags") for t in trips})
     if renamed:
         print(f"  names: {len(renamed)} same-name row(s) told apart")
     trek_list, trek_refs, trek_report = treks.build(

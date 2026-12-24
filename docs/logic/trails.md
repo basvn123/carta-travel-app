@@ -230,19 +230,19 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-030 Title ladder, network prefixes and transliteration
 - Decides: the name a traveller reads on a walk.
-- Rule: Wikidata label, then the relation's name (`name:en`, a Latin `name`, the local language, `int_name`, any Latin `name:*`), then from and to, then the best landmark, then shape and place; a code moves to the ref chip. E-path phrases in 13 languages fold to the code ("E7"), "Sentier de Grande Randonnee 10" to "GR 10". Cyrillic or Greek is transliterated only when no Latin name exists, by the country's national system.
-- Constant: `title_ladder` in `pipeline/trails/names.py:547`; `strip_network` at `:395`; `LOCAL_LANGS` at `:245`
-- Test: `tests/test_trail_titles.py` :: "test_wikidata_label_is_the_first_rung"
+- Rule: the relation's name (`name:en`, a Latin `name`, the local language, `int_name`, any Latin `name:*`), then the Wikidata label when that name is only a code, then from and to, then the best landmark, then shape and place; a code moves to the ref chip. E-path phrases in 13 languages fold to the code ("E7"), "Sentier de Grande Randonnee 10" to "GR 10". Cyrillic or Greek is transliterated only when no Latin name exists, by the country's national system.
+- Constant: `title_ladder` in `pipeline/trails/names.py:1946`; `strip_network` at `:867`; `LOCAL_LANGS` at `:677`
+- Test: `tests/test_trail_titles.py` :: "test_wikidata_label_names_a_row_whose_own_name_is_only_a_code"
 - Test: `tests/test_trail_titles.py` :: "test_name_en_beats_a_cyrillic_name"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_network_prefixes_fold_to_the_code"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_cyrillic_and_greek_are_transliterated_per_country"
 
 ### TRAIL-031 Title length and the source name
 - Decides: how long a walk's name may be and when "Also called ..." shows.
-- Rule: at most 42 characters, cut between segments (when one sits in the second half) or words, no open bracket or quote, no dangling joining word, no ellipsis. The relation's own `name` ships as `src_name` (at most 64 characters) only when it differs from the shown name.
-- Constant: `TITLE_MAX` in `pipeline/trails/names.py:101` = 42
-- Constant: `ORIGINAL_MAX` in `pipeline/trails/names.py:103` = 64
-- Test: `tests/test_trail_titles.py` :: "test_cap_is_42_on_a_word_boundary"
+- Rule: at most 72 characters, shortened by whole places (the first and the last of a chain stay); a name that is no chain ships whole up to 120; no open bracket or quote, no dangling joining word, no ellipsis. The relation's own `name` ships as `src_name` (at most 64 characters) only when it differs from the shown name.
+- Constant: `TITLE_MAX` in `pipeline/trails/names.py:109` = 72
+- Constant: `ORIGINAL_MAX` in `pipeline/trails/names.py:112` = 64
+- Test: `tests/test_trail_titles.py` :: "test_a_name_that_fits_a_card_ships_whole"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_shortening_never_leaves_a_broken_end"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_the_source_name_rides_apart_only_when_it_differs"
 

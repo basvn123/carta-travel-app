@@ -1,8 +1,8 @@
 """Trail name replay: the name code run over the shipped trail names (D7, wave 1 item 0.4).
 
 Read-only. For every walk on the trails wire it runs what the next export and
-the title ladder would do to the shipped name (wire_name, then split_code
-and cap_title, then dedupe_names over each country) and counts:
+the title ladder would do to the shipped name (export_title, then wire_name,
+then dedupe_names over each country) and counts:
 
 - unclean      names with any problem by pipeline/trails/names.name_problems
 - end losses   a two-part name "A - B" (or "X: A - B") whose end B no longer
@@ -78,11 +78,9 @@ names = _names()
 
 
 def run_one(n0: str, cc: str) -> str:
-    """The export's wire_name, then the ladder's code split and cap."""
-    n1 = names.wire_name(n0, cc) or ""
-    s, _code = names.split_code(n1)
-    if s and not names.is_code(s):
-        n1 = names.cap_title(s)
+    """What the export does since D7 (data4): the title from the row's own name
+    (names.export_title), then wire_name."""
+    n1 = names.wire_name(names.export_title({"name": n0}, n0, cc), cc) or ""
     return names.never_worse(n0, n1, cc)     # the last step, as in the export
 
 
@@ -106,7 +104,8 @@ def end_lost(n0: str, n1: str, cc: str | None = None) -> bool:
     # D7 (wave 3b): a note in brackets after the end place is not the place;
     # "Concise - Vaumarcus" keeps its end when "(par Le Camp ...)" goes.
     bare = re.sub(r"\s*[\(\[][^()\[\]]*[\)\]]\s*$", "", end).strip()
-    return names.squash(bare or end) not in names.squash(n1)
+    # Data4: "h. Ray" ships as "Hizha Ray"; the place is what must be there.
+    return names.squash(names.spell_place_marks(bare or end, cc)) not in names.squash(n1)
 
 
 def head_cut(n0: str, n1: str, cc: str | None = None) -> bool:
@@ -215,6 +214,8 @@ def dangling_end(n1: str, n0_readable: str = "") -> bool:
     t = re.sub(r", (?:[\d.]+ km|no\. \d+|#\d+)$", "", t)    # the dedupe suffix is not the cut's end
     if re.search(r"\w-,\s[^\s]+-$", t):
         return False        # a suspended hyphen is a word
+    if names.squash(n0_readable).endswith(names.squash(" ".join(t.split()[-3:]))):
+        return False        # it ends on the source's own last words: "dw. kol.", "aut. m."
     if t[-1] in ">_|-:,/&(":
         return True
     # The cut's own rule (names.trim_dangling), so the rule and the counter cannot drift apart.
@@ -279,7 +280,7 @@ def fragment_start(n0: str, n1: str) -> bool:
     if not m or n1 == n0:
         return False
     w = m.group(0)
-    toks = re.findall(r"[^\W\d_]+(?:-[^\W\d_]+)*", n0)
+    toks = re.findall(r"(?<!\d)[^\W\d_]+(?:-[^\W\d_]+)*", n0)     # "14a-Sentiero" is a stage number, not a word
     return (w not in re.findall(r"(?<![-\w])[^\W\d_]+", n0)
             and any(t.endswith("-" + w) or ("-" + w + "-") in t for t in toks))
 
