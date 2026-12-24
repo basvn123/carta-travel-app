@@ -457,7 +457,7 @@
    },
    "date": "2027-02-13",
    "want": {
-    "price": "none",
+    "price": "unknown",
     "date": null
    },
    "slices": {
@@ -465,7 +465,7 @@
     "class": "pick",
     "persona": "friends-out"
    },
-   "source": "B-13: a v1 file's no-flight day carries no check time; it stays a no-flight day"
+   "source": "l9, 2026-12-24: a plain null is from before the sweep could tell a failed page from an empty day (of 35 asked again 10 were unproven and 5 had a flight), so it is not checked. Until then this case expected 'none' (B-13)"
   },
   {
    "id": "E4-pick-null-fresh-v2",

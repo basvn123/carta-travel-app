@@ -704,19 +704,28 @@ one file per home airport, both directions:
   "checked": "2026-10-21T21:07:00Z", // when the file was published
   "to": {                        // home -> DEST
     "<DEST>": {
-      "2026-11-18": [87, "VY", "21:55", "23:59", 0, 29355847],
-      "2026-11-19": null        // searched, no flight that day
+      "2026-11-18": [87, "VY", "21:55", "23:59", 0, 29355847, "n"]
     }
   },
-  "back": { "<DEST>": { } }      // DEST -> home, same shape
+  "back": { "<DEST>": { } },     // DEST -> home, same shape
+  "none": {                      // days Google itself says have no flight
+    "to": { "<DEST>": { "2026-11-19": [29355847, "n"] } },
+    "back": { }
+  }
 }
 ```
 
-Per day: `[price, airline, dep, arr, stops, checkedMinute]`, the cheapest
+Per day: `[price, airline, dep, arr, stops, checkedMinute, tier]`, the cheapest
 flight's price on Google Flights (EUR, one adult, one way), the airline's
 IATA code, local departure and arrival, the number of stops and the minute
-it was checked (minutes since 1970). `null` means searched with no flight;
-a missing date was not searched. Writer: `workers/flight-sweep/src/publish.mjs`.
+it was checked (minutes since 1970). `tier` is how far ahead the day was at
+that check (`n` to 14 days, `f` to 104, `l` past it) and sets how long the
+fare lives (`flights.max_age_days`); a file from before 2026-12-24 has none.
+A missing date was not checked, or the check failed. `none` holds the days
+with proof that nothing flies: Google's page then offers other days or
+airports (`provenNone`, `workers/shared/flightSearch.mjs`); they age like a
+fare. A plain `null` among the fares is from before that proof existed and
+reads as not checked. Writer: `workers/flight-sweep/src/publish.mjs`.
 
 `data/flights/_index.json`: `{ checked, origins: { IATA: n }, airlines:
 { code: { name, logo } } }`, the airports that have a file and every airline
@@ -727,7 +736,8 @@ once from Google's 70 px logos.
 
 `continent-app/functions/api/flights.js`: `GET /api/flights?o=&d=&date=`
 returns every flight of that day for one route, cached at the edge for one
-hour; 502 when Google refuses the search.
+hour; 502 when Google refuses the search or its page comes back empty
+without proof that nothing flies that day.
 
 ### What the app shows (T517, T518)
 
