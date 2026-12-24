@@ -15,6 +15,7 @@
  * the options as before.
  */
 import { quoteStay } from '../../price/stay.js';
+import { tierQuality } from '../../stayPrice.js';
 import { rule } from '../../price/config.js';
 import { SLEEP_GROUPS } from '../../sleepGroups.js';
 import { tradeoffsOf } from '../../../planner/flow/tripSettings.js';
@@ -62,8 +63,8 @@ function bedsAt(quote, tier, destinations) {
   return sum;
 }
 
-const qualityOf = (quote) => {
-  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => s.dest.accommodation?.q);
+const qualityOf = (quote, tier) => {
+  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => tierQuality(s.dest, tier));
   return qs.length && qs.every((q) => q === 'measured') ? 'measured' : 'modelled';
 };
 
@@ -91,7 +92,7 @@ export const stay = {
       pick: { id: tier, labelKey: `tf.opt.stay.${tier}`, facts: facts(tier), eurGroup: quote.parts.beds },
       options: stayOptions(options, tier, hostelOk(ctx)),
       because: ctx.stayTier && TIERS.has(ctx.stayTier) ? `sleep:${tier}` : `priority:${ctx.priority || 'balance'}`,
-      quality: qualityOf(quote),
+      quality: qualityOf(quote, tier),
     };
   },
 };

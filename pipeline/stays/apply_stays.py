@@ -64,12 +64,20 @@ def compact(rec, medians=None):
 
     A build made before bed_rules (or by hand) may carry tiers out of order, a
     figure under the floor or a country outlier; the block every first paint
-    reads never does. Same clean_all as build_stays.build()."""
+    reads never does. Same clean_all as build_stays.build().
+
+    `est` names the tiers the country and the town's other tiers priced more
+    than its own few hotels did (src[tier].q "modelled"), so the first paint,
+    which has no stays wire yet, does not call them measured."""
     rec, _ = clean_all(rec, medians)
     if not rec["beds"]:
         return None
-    return {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
-            "supply": rec.get("supply", {})}
+    block = {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
+             "supply": rec.get("supply", {})}
+    est = [k for k in rec["beds"] if ((rec.get("src") or {}).get(k) or {}).get("q") == "modelled"]
+    if est:
+        block["est"] = est
+    return block
 
 
 TIER_OF = {"dorm": "dorm", "private": "private", "bnb_room": "room", "bnb_home": "home",

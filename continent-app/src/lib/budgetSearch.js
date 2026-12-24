@@ -27,6 +27,7 @@ import { quoteTrip, MAX_PARTY } from './tripTotal.js';
 import { addDays } from './dates.js';
 import { roundTripNear, cheapestWeekIn } from './flights/flights.js';
 import { destAnchor } from './origins.js';
+import { tierQuality } from './stayPrice.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { standingOf, leftOutOf } from './price/gaps.js';
@@ -162,10 +163,10 @@ export function budgetTripState(destId, q, { lifestyle = null, stayTier = 'home'
 }
 
 /** A figure is an estimate when it stands in for the town (isNational()'s
- *  rule in CostSummary.jsx): a bed not measured in the town (v18 q), or a
+ *  rule in CostSummary.jsx): a bed tier not measured in the town, or a
  *  basket read at country level. */
-export function isEstimate(dest) {
-  return dest?.accommodation?.q !== 'measured' || dest?.costs?.level !== 'city';
+export function isEstimate(dest, tier) {
+  return tierQuality(dest, tier) !== 'measured' || dest?.costs?.level !== 'city';
 }
 
 /**
@@ -233,7 +234,7 @@ export function priceForBudget(dest, q0, opts = {}) {
     // and drink, the same basis as the Explore card, without the buffer and
     // without the flight.
     dayPp: Math.round((beds + days) / Math.max(1, q.head) / Math.max(1, q.nights)),
-    est: isEstimate(dest),
+    est: isEstimate(dest, stay.day?.stayUnits?.tier || opts.stayTier),
     // The trip's own dates: the month's cheapest week when the flights found one.
     start: q.start,
     end: q.end,

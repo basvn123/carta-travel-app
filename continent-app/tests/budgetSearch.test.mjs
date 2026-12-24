@@ -44,6 +44,14 @@ const MID = place("mid", { night: 45, meal: 15, score: 8.4, foodLevel: "country"
 const DEAR = place("dear", { night: 120, meal: 30, score: 8.9, best: [6, 7, 8] });
 const ALL = [CHEAP, MID, DEAR];
 
+test("D10: a budget result on a modelled bed tier is marked an estimate", () => {
+  const q = { start: "2027-06-07", end: "2027-06-11", nights: 4, head: 2, sleepers: 2, buffer: 0, adults: 2, children: 0 };
+  const est = { ...CHEAP, accommodation: { ...CHEAP.accommodation, est: ["private"] } };
+  assert.equal(priceForBudget(CHEAP, q, { stayTier: "private" }).est, false);
+  assert.equal(priceForBudget(est, q, { stayTier: "private" }).est, true);
+  assert.equal(priceForBudget(est, q, { stayTier: "home" }).est, false);
+});
+
 test("parseBudget reads a typed total as whole euros", () => {
   assert.equal(parseBudget("1500"), 1500);
   assert.equal(parseBudget("1.500"), 1500);

@@ -4,6 +4,7 @@ for a town OpenStreetMap knows no bed in.
 Run:  python -m pytest pipeline/stays/tests -q
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -37,3 +38,9 @@ def test_a_town_without_mapped_beds_gets_one_page_and_more_only_with_a_result(tm
                currency="EUR", unit="room", tax_included=1, from_or_discount=0)
     assert S.stars_seen(con, "gem:lofoten", "2027-03-09") == {3: 1}
     assert not S.probe_first(con, {"id": "gem:lofoten"}, supply)
+
+
+def test_a_place_with_a_namesake_is_searched_with_its_region():
+    text = json.loads((Path(S.__file__).with_name("search_text.json")).read_text(encoding="utf-8"))["text"]
+    assert S.search_text({"id": "gem:civita", "city": "Civita", "country": "Italy"}, text) == "Civita, Cosenza, Calabria, Italy"
+    assert S.search_text({"id": "gem:x", "city": "X", "country": "Italy"}, text) == "X, Italy"

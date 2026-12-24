@@ -72,7 +72,10 @@ V = OUT / "v1"
 # The first build after a change of method (bed_model.MODEL): prices move everywhere at once, so
 # the per-town limits say nothing about the scrape. These wider ones still stop a broken one.
 METHOD_COUNTRY_X = 2.0        # a country's tier median may at most double or halve
-METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose
+METHOD_LOOSE = ("dorm", "private")   # the tiers the method re-prices; the others keep JUMP_COUNTRY
+METHOD_TOWNS = 5              # a country tier with fewer towns is too thin to judge
+METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose, overall and per country
+METHOD_LOSES = ("private",)   # except where the method drops towns on purpose (real_hostel)
 METHOD_PLACES_DROP = 0.02     # share of the places with any price
 # The labels of a tier the town's own scraped properties stand behind.
 PRICED = ("measured", "modelled")
@@ -329,7 +332,17 @@ def build(dests, obs):
     """{dest_id: record} for every destination the scrape priced."""
     by_dest = defaultdict(lambda: defaultdict(list))
     dorm_keys = {o["key"] for o in obs if o["bed"] == "dorm"}
+    listed = defaultdict(set)
     for o in obs:
+        if o["src"] == "booking":
+            listed[o["dest"]].add(o["key"])
+    elsewhere = pm.strangers(listed, {d["id"]: (d["lat"], d["lon"]) for d in dests if d.get("lat") is not None},
+                             {d["id"]: d.get("city") for d in dests})
+    if elsewhere:
+        print(f"another town's hotels left out for {len(elsewhere)} places: {', '.join(sorted(elsewhere))}")
+    for o in obs:
+        if o["key"] in elsewhere.get(o["dest"], ()):
+            continue
         k = bed_key(o)
         if k == "private" and o["kind"] == "hostel" and o["src"] == "booking" \
                 and not pm.real_hostel(o["key"], dorm_keys):
@@ -558,11 +571,12 @@ def gates(records, iso_of, stats=None, prev=None, prev_manifest=None, explain=()
             if before and now < before * (1 - COVERAGE_DROP):
                 fails.append(f"coverage {k}: priced destinations fell {before} -> {now}")
     if prev_manifest and prev_manifest.get("model", 1) != pm.MODEL:
-        fails, notes = method_change(fails, notes, rep, levels, p_levels or {}, records, prev_manifest)
+        fails, notes = method_change(fails, notes, rep, levels, p_levels or {}, records, prev_manifest,
+                                     cc_cov, p_cov or {})
     return fails, notes, rep
 
 
-def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest):
+def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest, cc_cov, p_cov):
     """The gate for the first build of a new method: contract fails stay fails, the
     moves and losses become notes, and three wider limits take their place."""
     hard = [f for f in fails if f.startswith("contract")]
@@ -570,8 +584,12 @@ def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest):
     for cc, kk in sorted(p_levels.items()):
         for k, old in kk.items():
             new = (levels.get(cc) or {}).get(k)
-            if old and new and not old / METHOD_COUNTRY_X <= new <= old * METHOD_COUNTRY_X:
-                hard.append(f"method {cc} {k}: {old:.0f} -> {new:.0f}, more than x{METHOD_COUNTRY_X:g}")
+            had, has = ((c.get(cc) or {}).get(k, 0) for c in (p_cov, cc_cov))
+            most = 1 + JUMP_COUNTRY if k not in METHOD_LOOSE and had >= METHOD_TOWNS else METHOD_COUNTRY_X
+            if old and new and not old / most <= new <= old * most:
+                hard.append(f"method {cc} {k}: {old:.0f} -> {new:.0f}, more than x{most:g}")
+            if k not in METHOD_LOSES and had >= METHOD_TOWNS and has < had * (1 - METHOD_COVERAGE_DROP):
+                hard.append(f"method {cc} {k}: {had} -> {has} priced towns")
         if kk and not levels.get(cc):
             hard.append(f"method {cc}: the country lost every price")
     for k, v in coverage(records).items():
@@ -584,7 +602,7 @@ def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest):
         hard.append(f"method places: {n} -> {len(records)}")
     rep.append(f"\n## 5. New method (model {prev_manifest.get('model', 1)} -> {pm.MODEL}): "
                f"{len(soft)} moves are notes this once, {len(hard)} blocking\n")
-    rep += [f"- {f}" for f in soft[:60]]
+    rep += [f"- {f}" for f in soft]      # accepted once, so the owner sees every one
     return hard, notes + [f"method changed: {len(soft)} moves and losses accepted once, see section 5"]
 
 

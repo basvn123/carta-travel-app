@@ -434,6 +434,13 @@
           "x-presence": "some",
           "description": "app_data.json block; Schema v18. `some` until ROADMAP D10 fills bed prices for the 515 places that lack them (T1057); then back to `every`",
           "properties": {
+            "est": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "the bed tiers whose price leans more on the country and the town's other tiers than on its own properties (D10); absent when there are none"
+            },
             "_src": {
               "$ref": "#/$defs/src"
             },
@@ -668,6 +675,25 @@
           "minimum": 1,
           "x-presence": "every",
           "description": "not yet described (`country_context_layer.py`)"
+        },
+        "country_top_pct": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100,
+          "x-presence": "pending",
+          "description": "the n of \"top n%\" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`)"
+        },
+        "country_tied": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "x-presence": "pending",
+          "description": "how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`)"
         },
         "country_percentile": {
           "type": [
@@ -1044,6 +1070,11 @@
             },
             "scope": {
               "const": "europe"
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
             }
           }
         },
