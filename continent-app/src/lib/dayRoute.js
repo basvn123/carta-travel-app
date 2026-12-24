@@ -25,11 +25,12 @@
  * island) is flagged on the stop itself (`offPathM`). There is no straight
  * line dressed up as a walk anywhere: a leg that was not routed says so.
  *
- * What this cannot check is opening hours, because the catalogue does not hold
- * them yet; the day says "Check hours" on each stop instead of guessing.
+ * The day as a whole (open, in time, nothing twice) is judged in dayCheck.js.
  */
 import { fetchWalkingRoute } from './routing.js';
 import { kmBetween } from './daySpread.js';
+import { isOn } from './flags.js';
+import { DAY, paceOf, walkMinutesFor } from '../planner/daySchedule.js';
 
 // The longest leg on foot between two sights, by pace (km). Past it the leg
 // is still a walk, but the day offers the bus beside it.
@@ -53,7 +54,7 @@ export const OFF_PATH_M = 350;
 export const UNREACHABLE_M = OFF_PATH_M;
 
 /** Judge one routed leg. `leg` is routing.js's leg (or null when unrouted). */
-export function legStatus({ from, to, leg, maxLegKm, start = null }) {
+export function legStatus({ from, to, leg, maxLegKm, start = null, maxWalkKm = Infinity }) {
   if (start && kmBetween(start, to) > FAR_KM) return 'far';
   if (!leg) return 'unrouted';
   const straight = kmBetween(from, to);
@@ -61,6 +62,8 @@ export function legStatus({ from, to, leg, maxLegKm, start = null }) {
   if (Number.isFinite(straight) && km > straight * DETOUR_RATIO && km - straight > DETOUR_EXTRA_KM) return 'detour';
   if (leg.ferry) return 'ferry';
   const walked = Number.isFinite(leg.walkKm) && leg.walkKm > 0 ? leg.walkKm : km;
+  // E8: past what this party walks in one go it is a ride, not a long walk.
+  if (walked > maxWalkKm) return 'far';
   if (walked > maxLegKm) return 'long';
   return 'ok';
 }
@@ -90,6 +93,21 @@ export function walkFactor({ groupSize = 2, stepFree = false } = {}) {
   return 5 / 4.5;
 }
 
+// Nobody strolls faster than this. The router times a few mapped ways (a lift, a
+// moving belt) as if they were walked at 15 km/h: "2.3 km on foot, 9 min" (26 of
+// 1,474 legs, 2026-12-24).
+const TOO_FAST_KMH = 6;
+const STROLL_KMH = 5;
+
+/** The router's minutes on foot, or an honest stroll when they cannot be a walk. */
+export function routedWalkMin(leg) {
+  const min = leg.walkMin || leg.min || 0;
+  const km = Number(leg.walkKm || leg.km) || 0;
+  const strollMin = Math.round((km / STROLL_KMH) * 60);
+  // Under a few minutes the router's rounding alone looks like running.
+  return strollMin - min > 2 && km > (min * TOO_FAST_KMH) / 60 ? strollMin : min;
+}
+
 /**
  * Route and judge one day.
  *
@@ -97,6 +115,7 @@ export function walkFactor({ groupSize = 2, stepFree = false } = {}) {
  *   start     where the day leaves from ({ lat, lon }) or null
  *   pace      'relaxed' | 'balanced' | 'packed'
  *   stepFree  shorter legs and a slower walk
+ *   smallChild  E8 only: a child who sets the pace (I-12)
  *   startsAtStart  false when the first hop from the start is a ride already
  *             (the stay is far from the first sight); that hop is then not
  *             routed on foot at all
@@ -107,16 +126,10 @@ export function walkFactor({ groupSize = 2, stepFree = false } = {}) {
  * straightKm, ferry }. `checked` is false when not one leg could be routed
  * (offline), so the caller can say "Route not checked" rather than imply it.
  */
-export async function routeDay(points, {
-  start = null, pace = 'balanced', stepFree = false, groupSize = 2,
-  startsAtStart = true, fetchRoute = fetchWalkingRoute,
-} = {}) {
-  const stops = (points || []).filter((p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon));
-  const lead = start && startsAtStart && Number.isFinite(start.lat) ? [start] : [];
-  const pts = [...lead, ...stops];
-  const maxLegKm = stepFree ? STEP_FREE_LEG_KM : (PACE_LEG_KM[pace] || PACE_LEG_KM.balanced);
-  const factor = walkFactor({ groupSize, stepFree });
-  if (pts.length < 2) return { legs: [], offPath: [], checked: true, walkKm: 0, walkMin: 0, maxLegKm };
+export async function routeDay(points, options = {}) {
+  const { fetchRoute = fetchWalkingRoute } = options;
+  const { pts, judge } = dayToRoute(points, options);
+  if (pts.length < 2) return judge([], []);
 
   const key = cacheKey(pts);
   let r = recall(key);
@@ -147,15 +160,46 @@ export async function routeDay(points, {
     }
   }
 
+  return judge(legsRaw, snap);
+}
+
+/** The same answer from what this session has already routed, or null: for a file that
+ *  cannot wait for the network (the calendar), so it says the times the screen says. */
+export function knownRouteDay(points, options = {}) {
+  const { pts, judge } = dayToRoute(points, options);
+  if (pts.length < 2) return judge([], []);
+  const r = recall(cacheKey(pts));
+  return r && Array.isArray(r.legs) && r.legs.length === pts.length - 1 ? judge(r.legs, r.snapM || []) : null;
+}
+
+/** The points to route for a day, and the judge of what the router says about them. */
+function dayToRoute(points, {
+  start = null, pace = 'balanced', stepFree = false, groupSize = 2, smallChild = false, startsAtStart = true,
+} = {}) {
+  const stops = (points || []).filter((p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon));
+  const lead = start && startsAtStart && Number.isFinite(start.lat) ? [start] : [];
+  const pts = [...lead, ...stops];
+  const maxLegKm = stepFree ? STEP_FREE_LEG_KM : (PACE_LEG_KM[pace] || PACE_LEG_KM.balanced);
+  const factor = walkFactor({ groupSize, stepFree });
+  // E8: minutes from the street length and one speed table, for every clock alike.
+  const oneClock = isOn('E8');
+  const party = { groupSize, stepFree, smallChild };
+  const maxWalkKm = oneClock ? DAY.maxWalkKm[paceOf(party)] : Infinity;
+  return { pts, judge: (legsRaw, snap) => judgeDay({ pts, stops, lead, start, maxLegKm, maxWalkKm, factor, oneClock, party }, legsRaw, snap) };
+}
+
+function judgeDay({ pts, stops, lead, start, maxLegKm, maxWalkKm, factor, oneClock, party }, legsRaw, snap) {
+  if (pts.length < 2) return { legs: [], offPath: [], checked: true, walkKm: 0, walkMin: 0, maxLegKm };
   let walkKm = 0;
   let walkMin = 0;
   const legs = legsRaw.map((leg, i) => {
     const from = pts[i];
     const to = pts[i + 1];
     const farFromPath = [snap[i], snap[i + 1]].some((m) => Number.isFinite(m) && m > UNREACHABLE_M);
-    const status = leg && farFromPath ? 'unreachable' : legStatus({ from, to, leg, maxLegKm, start });
+    const status = leg && farFromPath ? 'unreachable' : legStatus({ from, to, leg, maxLegKm, start, maxWalkKm });
     const straightKm = kmBetween(from, to);
-    const min = leg ? Math.max(1, Math.round((leg.walkMin || leg.min || 0) * factor) + (leg.ferryMin || 0)) : null;
+    const onFoot = leg && (oneClock ? walkMinutesFor(Number(leg.walkKm || leg.km) || 0, party) : Math.round(routedWalkMin(leg) * factor));
+    const min = leg ? Math.max(1, onFoot + (leg.ferryMin || 0)) : null;
     if (leg && isWalkable(status)) {
       walkKm += Number(leg.walkKm || leg.km) || 0;
       walkMin += min || 0;
@@ -193,27 +237,4 @@ export function routeSegments(day) {
     mode: l.status === 'ferry' ? 'ferry' : isWalkable(l.status) ? 'walk' : 'ride',
     coordinates: isWalkable(l.status) ? l.coords : [l.coords[0], l.coords[l.coords.length - 1]],
   }));
-}
-
-/**
- * The day's own checks, beyond the legs: nothing twice, nothing without a
- * position, done before the traveller said they wanted to be back.
- *   items   the day's stops ({ name, lat, lon, key? })
- *   endMin  when the schedule finishes; backBy the traveller's answer (min)
- */
-export function dayChecks(items, { endMin = null, backBy = null } = {}) {
-  const seen = new Set();
-  const dupes = [];
-  const unplaced = [];
-  (items || []).forEach((it, i) => {
-    const k = (it?.key || `${(it?.name || '').toLowerCase()}|${it?.lat?.toFixed?.(4)}`);
-    if (seen.has(k)) dupes.push(i);
-    seen.add(k);
-    if (!Number.isFinite(it?.lat) || !Number.isFinite(it?.lon)) unplaced.push(i);
-  });
-  return {
-    dupes,
-    unplaced,
-    late: Number.isFinite(endMin) && Number.isFinite(backBy) && endMin > backBy,
-  };
 }

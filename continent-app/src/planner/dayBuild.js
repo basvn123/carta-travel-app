@@ -13,6 +13,8 @@
  * (daySpread.js).
  */
 import { spreadIntoDays, kmBetween } from '../lib/daySpread.js';
+import { isOn } from '../lib/flags.js';
+import { clockDay, dayLegs, returnLegFor, stayLegFor } from './dayClock.js';
 
 // The clock a preview reads, the same defaults the timeline uses.
 const DAY_START = 9 * 60 + 30;
@@ -108,7 +110,8 @@ export function buildDays({
  * The planner's own timeline re-times it on the routed streets afterwards; this
  * is the shape, said honestly as "about".
  */
-export function previewClock(picks, { start = null, startMin = DAY_START } = {}) {
+export function previewClock(picks, { start = null, startMin = DAY_START, party = {} } = {}) {
+  if (isOn('E8') && picks.length) return oneClockPreview(picks, { start, startMin, party });
   let t = startMin;
   let prev = start;
   let km = 0;
@@ -131,4 +134,21 @@ export function previewClock(picks, { start = null, startMin = DAY_START } = {})
     return { ...p, arriveMin };
   });
   return { rows, endMin: t, km: Math.round(km * 10) / 10 };
+}
+
+/** E8: the preview on the day's own clock, so the tray says what the day will say. */
+function oneClockPreview(picks, { start, startMin, party }) {
+  const legs = dayLegs(picks, null, party);
+  const stayLeg = stayLegFor({ stay: start, first: picks[0], party });
+  const back = returnLegFor({ stay: start, last: picks[picks.length - 1], stayLeg, party });
+  const s = clockDay({
+    items: picks, legMin: (i) => legs[i]?.min ?? null, dwellMin: (p) => Number(p.minutes) || 60,
+    stayLegMin: stayLeg?.min || 0, returnLegMin: back?.min || 0, startMin,
+  });
+  const onFoot = [stayLeg, ...legs].filter((l) => l && !l.mode);
+  return {
+    rows: picks.map((p, i) => ({ ...p, arriveMin: s.rows[i].arriveMin })),
+    endMin: s.endMin,
+    km: Math.round(onFoot.reduce((n, l) => n + l.km, 0) * 10) / 10,
+  };
 }

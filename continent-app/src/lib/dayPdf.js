@@ -17,8 +17,9 @@
 import { createPdf, fileSlug, clean } from './pdfKit.js';
 import { formatMoney } from './money.js';
 import { routeDay, isWalkable } from './dayRoute.js';
-import { buildDaySchedule, fmtClockLoose, placedIndex } from '../planner/daySchedule.js';
-import { googleMapsDirParts, GMAPS_STOPS_PHONE } from './routing.js';
+import { fmtClockLoose } from '../planner/daySchedule.js';
+import { dayTimes, stayAnchorFor, startsWithRide } from '../planner/dayClock.js';
+import { fetchDrivingRoute, googleMapsDirParts, GMAPS_STOPS_PHONE } from './routing.js';
 import { addDays } from './dates.js';
 import { fmtKm } from '../planner/dayFormat.js';
 
@@ -30,18 +31,18 @@ function longDate(iso, lang) {
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-const rideMin = (km) => Math.max(10, Math.round(((km || 1) * 1.4 / 20) * 60) + 8);
-
 /**
  * label, stops [{ destination_id, dest, nights, arrive_date }], assignments
  * { [si]: { [di]: [idx] } }, itemsForStop(stop) => { items }, dwellOf(item),
- * startMin, stay { label, lat, lon } | null, pace, stepFree, groupSize,
+ * startMin, stay { label, lat, lon } | null, pace, stepFree, groupSize, smallChild,
+ * pinsOf(si, di) => { [idx]: band }, paceOfDay(si, di) => pace, dayTripMinOf(si) => minutes,
  * dayFig(destId) => { eur, est } | null, t, lang, cityLabel(name)
  */
 export async function downloadDayPdf({
   label = '', stops = [], assignments = {}, itemsForStop, dwellOf, startMin = 9 * 60 + 30,
   stay = null, pace = 'balanced', stepFree = false, groupSize = 2, dayFig = () => null,
   t, lang = 'en', cityLabel = (s) => s,
+  smallChild = false, pinsOf = () => null, paceOfDay = () => null, dayTripMinOf = () => 0,
 }) {
   if (!stops.length) return;
   const name = clean(label || stops.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean).join(', '));
@@ -96,27 +97,23 @@ export async function downloadDayPdf({
         continue;
       }
       const placed = dayItems.filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lon));
-      const startsAtStart = Boolean(stay) && placed.length > 0
-        && Math.hypot(stay.lat - placed[0].lat, (stay.lon - placed[0].lon) * Math.cos((stay.lat * Math.PI) / 180)) * 111 <= 2.5;
+      const anchor = stayAnchorFor(stay, s.dest);
+      const rides = Boolean(anchor) && placed.length > 0 && startsWithRide(anchor, placed[0]);
+      const startsAtStart = Boolean(anchor) && placed.length > 0 && !rides;
+      const party = { groupSize, stepFree, smallChild };
       // eslint-disable-next-line no-await-in-loop -- one day at a time: the routing service is shared and public
-      const route = await routeDay(placed, { start: stay, startsAtStart, pace, stepFree, groupSize });
-      const lead = route.lead || 0;
-      // I-14: a leg joins two placed stops; a row without coordinates has none, and the
-      // rows after it read their own leg, not the one that happens to share their row number.
-      const at = placedIndex(dayItems);
-      const legOf = (i) => {
-        if (at[i] < 0 || at[i + 1] === undefined || at[i + 1] < 0) return null;
-        const l = route.checked ? route.legs[at[i] + lead] : null;
-        if (!l) return null;
-        return isWalkable(l.status) ? l : { ...l, ride: true, min: rideMin(l.straightKm) };
-      };
-      const schedule = buildDaySchedule({
-        items: dayItems,
-        legMin: (i) => legOf(i)?.min ?? null,
-        dwellMin: dwellOf,
-        stayLegMin: startsAtStart && route.checked ? (route.legs[0]?.min || 0) : 0,
-        startMin,
+      const route = await routeDay(placed, { start: anchor, startsAtStart, pace: paceOfDay(si, di) || pace, ...party });
+      // The same drive the screen asks for.
+      const road = rides ? await fetchDrivingRoute([anchor, placed[0]]) : null;
+      // I-4: the screen's own clock: the ride from the stay and the parts of the day too.
+      const order = (assignments[si]?.[di] || []).filter((i) => items[i]);
+      const pins = pinsOf(si, di) || {};
+      const { legs, schedule } = dayTimes({
+        items: dayItems, dest: s.dest, stay, route, road, dwellMin: dwellOf, startMin, party,
+        pinOf: (_, i) => pins[order[i]] || null, dayTripMin: dayTripMinOf(si) || 0,
       });
+      // A leg nobody could route is timed, but not printed as if it were a known way.
+      const legOf = (i) => (route.checked && legs[i] ? { ...legs[i], ride: !isWalkable(legs[i].status) } : null);
       const facts = [
         t('dayws.timeSpan', { from: fmtClockLoose(startMin), to: fmtClockLoose(schedule.endMin) }),
         t(dayItems.length === 1 ? 'day.statStop' : 'day.statStops', { n: dayItems.length }),
