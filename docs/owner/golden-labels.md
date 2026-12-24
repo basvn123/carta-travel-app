@@ -44,7 +44,7 @@ Later waves update the status column. About 10 percent of your rows come back bl
 1. `node scripts/ask-eval-live.mjs --endpoint http://localhost:8799 --out ../.work/live-answers.json`
 2. `node scripts/eval/golden/ask/claims.mjs --answers ../.work/live-answers.json --out ../evals/golden/ask/claims-live.json`
 
-That writes `claims-live.json` and a `*-claims-live.csv` sheet next to the others, with the same columns. The faithful draft is checked in code against the notes the model was given. To score recorded answers on the behaviour set instead, give `cli.mjs run ask --answers <file>` a file `{ "<row id>": { "kind": "...", "text": "...", "places": ["LIS"] } }`.
+That writes `claims-live.json` and a `*-claims-live.csv` sheet next to the others, with the same columns; another `--out` gives another sheet. Read a filled one back with `node scripts/eval/golden/ask/claims.mjs --apply ../evals/golden/ask/sheets/<sheet>.csv`: it goes into the file it was made from and prints the shares with their 95% interval. The faithful draft is checked in code against the notes the model was given. To score recorded answers on the behaviour set instead, give `cli.mjs run ask --answers <file>` a file `{ "<row id>": { "kind": "...", "text": "...", "places": ["LIS"] } }`.
 
 ## Paid recording run (t1)
 

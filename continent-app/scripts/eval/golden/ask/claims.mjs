@@ -10,7 +10,9 @@
  *   node scripts/eval/golden/ask/claims.mjs                      the offline path: no model, 30 dev cases
  *   node scripts/eval/golden/ask/claims.mjs --answers file.json  live model answers, from
  *                                                                node scripts/ask-eval-live.mjs --endpoint ... --out file.json
- *   node scripts/eval/golden/ask/claims.mjs --apply filled.csv --key <the sheet's key file>
+ *   node scripts/eval/golden/ask/claims.mjs --apply filled.csv [--key <the sheet's key file>] [--claims file.json]
+ *                                                                reads a filled sheet back into the claims file it
+ *                                                                was made from (the key names it) and prints the shares
  *
  * The offline path is the one scripts/ask-eval-live.mjs builds the pack with (parseIntent, answerFacts,
  * composeAnswer, buildPack) and needs the shipped catalogue: continent-app/public, or CARTA_PUBLIC
@@ -18,12 +20,12 @@
  * It uses no retrieval, so the notes are the fact rows and the composed answer only. The answer
  * text is the composed facts answer (lead, picks with their reasons, table cells, notes).
  *
- * Outputs: evals/golden/ask/claims.json and sheets/<date>-claims.csv (+ its private key file).
+ * Outputs: evals/golden/ask/claims.json, or --out, and sheets/<date>-<that name>.csv (+ its private key file).
  * No model, no network.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { REPO } from '../../lib/results.mjs';
 import { goldenDir, guidelineSha, loadSurface, readJson, today, validateRow, writeJson } from '../lib/rows.mjs';
@@ -118,9 +120,9 @@ export function claimRow(caseRow, claim, n, ans, ctx) {
 
 const COLUMNS = ['code', 'question', 'answer', 'claim', 'notes_the_answer_was_built_from', 'source_url', 'evidence', 'faithful', 'correct', 'note'];
 
-export function claimsSheet(claims, answers, date = today()) {
+export function claimsSheet(claims, answers, date = today(), claimsFile = null) {
   const byCase = new Map(answers.map((a) => [a.case_id, a]));
-  const key = { surface: 'ask', mode: 'claims', date, codes: {} };
+  const key = { surface: 'ask', mode: 'claims', date, ...(claimsFile ? { claims: claimsFile } : {}), codes: {} };
   const body = claims.map((r, i) => {
     const code = `C${String(i + 1).padStart(3, '0')}`;
     key.codes[code] = r.id;
@@ -207,6 +209,27 @@ export function validateClaims(file, dir = goldenDir()) {
   return errors;
 }
 
+/** k of n with its 95% Wilson interval; the lower bound is what a bar is held against. */
+export function shareOf(k, n) {
+  if (!n) return { k, n, share: null, low: null, high: null };
+  const z = 1.96;
+  const p = k / n;
+  const mid = (p + (z * z) / (2 * n)) / (1 + (z * z) / n);
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / (1 + (z * z) / n);
+  return { k, n, share: p, low: Math.max(0, mid - half), high: Math.min(1, mid + half) };
+}
+
+/** What the owner's labels of a claims file say, in lines. A claim marked irrelevant is not right and not wrong. */
+export function ownerShares(file) {
+  const done = file.rows.filter((r) => r.label === 'verified');
+  const real = done.filter((r) => r.expect.correct !== 'irrelevant');
+  const say = (name, s) => (s.n ? `${name}: ${s.k} of ${s.n}, ${(s.share * 100).toFixed(2)}% (95%: ${(s.low * 100).toFixed(2)} to ${(s.high * 100).toFixed(2)}%)` : `${name}: nothing labelled yet`);
+  return [
+    say('faithful to the notes', shareOf(done.filter((r) => r.expect.faithful).length, done.length)),
+    say('right in the world', shareOf(real.filter((r) => r.expect.correct === 'right').length, real.length)),
+  ];
+}
+
 /** Read a filled claims sheet back into claims.json: the owner's two labels, next to the drafts. */
 export function applyClaims(file, csvText, key, date = today()) {
   const t = parseCsv(csvText);
@@ -238,12 +261,14 @@ export async function main(argv) {
   const dir = goldenDir();
   const base = join(dir, 'ask');
   if (arg('--apply')) {
-    const claimsPath = join(base, 'claims.json');
+    const key = readJson(resolve(arg('--key', arg('--apply').replace(/\.csv$/i, '.key.json'))));
+    // The key names its claims file; a sheet from before that belongs to claims.json.
+    const claimsPath = arg('--claims') ? resolve(arg('--claims')) : key.claims ? (isAbsolute(key.claims) ? key.claims : resolve(REPO, key.claims)) : join(base, 'claims.json');
     const file = readJson(claimsPath);
-    const keyPath = resolve(arg('--key', arg('--apply').replace(/\.csv$/i, '.key.json')));
-    const sum = applyClaims(file, readFileSync(resolve(arg('--apply')), 'utf8'), readJson(keyPath));
+    const sum = applyClaims(file, readFileSync(resolve(arg('--apply')), 'utf8'), key);
+    if (!sum.labelled) { console.error(`no label could be read into ${claimsPath} (${sum.skipped} rows skipped): nothing was written`); process.exit(1); }
     writeJson(claimsPath, file);
-    console.log(`applied: ${JSON.stringify(sum)}`);
+    console.log(`applied to ${claimsPath}: ${JSON.stringify(sum)}\n${ownerShares(file).join('\n')}`);
     return;
   }
   const file = await build({ answersFile: arg('--answers'), per: Number(arg('--per', '4')), n: Number(arg('--n', '30')), dir });
@@ -251,13 +276,14 @@ export async function main(argv) {
   if (errors.length) { console.error(`claims are not valid: ${errors.slice(0, 5).join('; ')}`); process.exit(1); }
   const live = !!arg('--answers');
   const claimsPath = live ? resolve(arg('--out', join(base, 'claims-live.json'))) : join(base, 'claims.json');
-  if (!live && existsSync(claimsPath) && readJson(claimsPath).rows.some((r) => r.label !== 'draft')) { console.error('claims.json has rows the owner labelled: not overwritten. Pass --answers to build a separate file.'); process.exit(1); }
+  if (existsSync(claimsPath) && readJson(claimsPath).rows.some((r) => r.label !== 'draft')) { console.error(`${basename(claimsPath)} has rows the owner labelled: not overwritten. Pass --answers with another --out to build a separate file.`); process.exit(1); }
   mkdirSync(dirname(claimsPath), { recursive: true });
   writeJson(claimsPath, file);
-  const { csv, key } = claimsSheet(file.rows, file.answers);
+  const inRepo = relative(REPO, claimsPath).replace(/\\/g, '/');
+  const { csv, key } = claimsSheet(file.rows, file.answers, today(), inRepo.startsWith('..') ? claimsPath : inRepo);
   const sheetsDir = join(base, 'sheets');
   mkdirSync(sheetsDir, { recursive: true });
-  const csvPath = join(sheetsDir, `${today()}-claims${live ? '-live' : ''}.csv`);
+  const csvPath = join(sheetsDir, `${today()}-${basename(claimsPath, '.json')}.csv`);
   writeFileSync(csvPath, csv);
   writeJson(csvPath.replace(/\.csv$/i, '') + '.key.json', key);
   const fa = file.rows.filter((r) => r.expect.draft_faithful === false).length;
