@@ -41,6 +41,16 @@ def cfg(key):
     return node
 
 
+def switch(key):
+    """A model change that waits for the owner: true only once rating.json turns
+    it on. Unlike cfg() a missing key is not an error but "off", so a change can
+    ship in the code before its key exists."""
+    try:
+        return cfg(key) is True
+    except KeyError:
+        return False
+
+
 def section(key):
     """A config block without its "_about" notes."""
     return {k: v for k, v in cfg(key).items() if not k.startswith("_")}

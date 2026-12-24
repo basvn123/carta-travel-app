@@ -55,6 +55,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
+import city_slot  # noqa: E402
 from pipeline_io import atomic_write_json  # noqa: E402
 
 if sys.platform == "win32":
@@ -360,6 +361,33 @@ def embed_documents(docs):
     return {k: cached[k][1] for k in ids}, model
 
 
+def place_rows(dests, layers):
+    """{id: {nb, a, _trails8}}: what is close to each place, and its areas.
+
+    One row per city, measured from the city (city_slot.py, E11): an airport
+    row's lat/lon is the runway, 40 km from Milan at Malpensa, so a city was
+    credited with the beach or trail beside its airport. Gateways get no row.
+    """
+    rows = {}
+    for did in city_slot.slots(dests):
+        d = dests[did]
+        lat, lon = city_slot.centre(d)
+        if lat is None or lon is None:
+            continue
+        cc = d.get("iso2") or ""
+        nb = {}
+        trail_ends = 0
+        for layer, by_cc in layers.items():
+            k, n = near(lat, lon, by_cc.get(cc, []), 8.0)
+            if k is not None and k <= NB_MAX_KM:
+                nb[layer] = round(k, 1)
+            if layer == "trail":
+                trail_ends = n
+        areas = [aid for aid, a in AREAS.items() if in_area(lon, lat, a, cc)]
+        rows[did] = {"nb": nb, "a": areas, "_trails8": trail_ends}
+    return rows
+
+
 def build():
     import numpy as np
 
@@ -379,22 +407,7 @@ def build():
     for k, v in layers.items():
         print(f"  {k}: {sum(len(p) for p in v.values())} points in {len(v)} countries")
 
-    rows = {}
-    for did, d in dests.items():
-        lat, lon = d.get("lat"), d.get("lon")
-        if lat is None or lon is None:
-            continue
-        cc = d.get("iso2") or ""
-        nb = {}
-        trail_ends = 0
-        for layer, by_cc in layers.items():
-            k, n = near(lat, lon, by_cc.get(cc, []), 8.0)
-            if k is not None and k <= NB_MAX_KM:
-                nb[layer] = round(k, 1)
-            if layer == "trail":
-                trail_ends = n
-        areas = [aid for aid, a in AREAS.items() if in_area(lon, lat, a, cc)]
-        rows[did] = {"nb": nb, "a": areas, "_trails8": trail_ends}
+    rows = place_rows(dests, layers)
 
     # Facts first.
     facts = {}
