@@ -561,6 +561,7 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **Where it lives.** App: `continent-app/src/lib/rating.js`, `continent-app/config/rating.json`, `continent-app/src/components/RatingBadge.jsx`. Pipeline: `pipeline/rating_layer.py`, `pipeline/apply_rating_layer.py`, `pipeline/appeal_scale.py`, `pipeline/rating_config.py`. Docs: `archive/execution-2026-11-11:archive/docs-2026-11/RATING_RUBRIC.md`.
 
 **Limits.**
+- About a third of the places (1,396 of 3,855) sit under 6.0 and carry no band word. That is by construction (the class averages lie between 6.2 and 7.0), not missing data.
 - `rating_layer.py`'s module docstring still describes rating v4 (weights 0.70/0.13/0.06/0.11). That is the rollback path (`formula: "v4"`), not what runs.
 - `rating.month_scores` (a score per month) is read by `lib/match.js` and `lib/placeOverview.js` but no pipeline code writes it, so the base score is always used. Not found in code (register T504-d).
 - POI lists are cut at 52 items for 1,674 places, which skews depth for large places (T761-c).
@@ -632,7 +633,9 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 
 **Where it lives.** `pipeline/rating_layer.py`.
 
-**Limits.** No shipped POI kind is food, drink or market, so those categories are empty (T761-f). The 52-item POI cap truncates big cities (T761-c).
+**Evidence v2 (E11, built, OFF, not recommended yet).** `evidence_v2.live` in `rating.json`, absent = off (`rating_config.switch`). It measures a lake to its shore instead of its middle point, and adds to the raw depth the sights of note no cap has cut (`sights_of_note`, the landmark harvest, each sight counted for one place). Depth then agrees better with the hand scores (rank correlation for metros 0.31 to 0.62, cities 0.08 to 0.31, villages 0.05 to 0.17), but the sourced pairs do not improve: dev 63 to 64 of 69, fresh 57 to 56 of 60, while about 1,800 places move 0.3 or more. A reference measured the other way is refused, so turning it on needs a recalibration in the same run.
+
+**Limits.** No shipped POI kind is food, drink or market, so those categories are empty (T761-f). The 52-item POI cap truncates big cities (T761-c): it is why Berlin and Lisbon score low on depth.
 
 ---
 
@@ -678,8 +681,9 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 
 **How it works.**
 - Reason: `ratingWhy` loads the reader's language file, English as fallback.
-- In Europe: from `rating.class_rank.pct`. Inside the top 10% (`CLASS_RANK_MIN_PCT` 90) it reads "Top n% of villages" with `n = max(1, round(100 - pct))`; otherwise "above n%".
-- In the country: `share = country_rank / country_n`. Rank 1 reads "best in the country"; share at most 0.1 reads "top n%"; otherwise "above (1 - share) x 100%".
+- In Europe: from `rating.class_rank.top` (E11). At 10 or less (`TOP_SHARE_MAX`) it reads "Top n% of villages"; otherwise "above (100 - n)%". Data without `top` shows no line.
+- In the country (`countryStanding`): from `country_top_pct`. Alone at rank 1 (`country_tied` 1) reads "best in the country"; 10 or less reads "top n%"; otherwise "above (100 - n)%". Data without the field shows no line.
+- The "Top of {country}" tag on the place page and the PDF cover also asks for `country_tied` 1 (`isTopOfCountry`); a shared or uncounted first place carries no country tag (`countryTag`), and the static pages leave out "Rated 1 of n" for it.
 - Parts in order appeal, depth, beauty, recognition, each value out of 10 (`ratingPart`). Labels carry the reach: beauty 5 km, depth 30 minutes (`PART_REACH`).
 - No "Measured" word is shown.
 
@@ -695,11 +699,12 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **What it does.** Next to the absolute score, each place knows its rank in its own country and its percentile within its class across Europe. This keeps a country with few high scorers readable ("one of the best in Finland").
 
 **How it works.** (`country_context_layer.py`)
-- One slot per city (airports share it), slot score = best score of its rows.
+- One slot per city (`city_slot.py`, the one grouping that beauty, registers, rating, standings and vibes all use): the primary airport row stands for the city, the others are gateways and get nulls.
 - Competition ranking, ties share a rank.
-- `country_percentile = round(100 x (n - rank) / (n - 1))`.
+- `country_top_pct` and `rating.class_rank.top` (`standing.py`, E11): `ceil(100 x places scoring at least as high / places)`, so a tie shares the lower claim. `country_tied` counts the places on that score. Before this, 410 of 442 "Top n%" lines on the site claimed more than the truth.
+- `country_percentile = round(100 x (n - rank) / (n - 1))`; kept one release for old readers, never to be printed as "top n%".
 - `country_badge`: `top_of_country` for rank 1, `best_of_country` for ranks up to `max(3, round(0.08 x slots))` (`MIN_BADGED`, `TOP_SHARE`).
-- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe"}`.
+- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe", top}`.
 - The layer reads `rating.score` only and refuses to write if any score moved.
 
 **Data behind it.** `python run_pipeline.py --only country_context`, weekly.

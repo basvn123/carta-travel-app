@@ -44,7 +44,7 @@ import { routePageUrlHere } from './routeLinks.js';
 import { destShareUrl } from './dossier.js';
 import { trailClimbUp, gradeLabelKey } from './trailStory.js';
 import { pdfOutdoorRows } from './destOverview.js';
-import { classRankLine, isTopOfCountry, natureRating, poiLabelWord, ratingWhy, ratingWords } from './rating.js';
+import { classRankLine, countryTag, natureRating, poiLabelWord, ratingWhy, ratingWords } from './rating.js';
 
 const TIPPING = ['round', '5-10', '10-15', 'included', 'none'];
 const TAP = ['safe', 'bottled', 'varies'];
@@ -145,8 +145,8 @@ export async function downloadDestinationPdf({
   const cover = (d.gallery || []).find((g) => g?.url && g.ok_print === true);
   const rankBits = [];
   if (words?.word) rankBits.push(words.word);
-  if (isTopOfCountry(verdict)) rankBits.push(T('card.topOf', { country }));
-  else if (verdict?.country_badge && verdict?.country_rank) rankBits.push(T('card.rankIn', { n: verdict.country_rank, country }));
+  if (countryTag(verdict) === 'top') rankBits.push(T('card.topOf', { country }));
+  else if (countryTag(verdict)) rankBits.push(T('card.rankIn', { n: verdict.country_rank, country }));
   if (classRank) rankBits.push(clean(classRank));
   const coverFacts = [];
   if (best.length) coverFacts.push({ label: T('pdf.factBest'), value: monthSpan(best) });
