@@ -35,7 +35,8 @@ export function useFlightTab({ place, data, request, way = null, active }) {
   const selected = data?.flights?.from || null;
   const [home, setHome] = useState(selected);
   const file = fileFor(data, home);
-  const airport = destAnchor(data?.destinations?.[place?.id]) || null;
+  // The airport the row was priced on (E4 names it), or the fares here would be another airport's.
+  const airport = way?.airport || destAnchor(data?.destinations?.[place?.id]) || null;
   const party = useMemo(() => ({ ...(request?.group || {}), seats: seatsOf(request) }), [request]);
   const bagKey = request?.baggage;
   const now = Date.now();

@@ -18,7 +18,7 @@ import { cheapestFlight } from '../price/flight.js';
 import { flightWindow } from '../price/request.js';
 import { destAnchor } from '../origins.js';
 import { isOn } from '../flags.js';
-import { planeRoute, planeWay } from '../price/planeWay.js';
+import { planeRoutes, planeWay, pricedRoute } from '../price/planeWay.js';
 import { legDuration } from '../wayChoice.js';
 
 // Ground ways depend on the start, the party and the place only, never on
@@ -120,28 +120,33 @@ function wayMaker({ destinations, files, request, mode, home, party, now }) {
   const flies = mode === 'plane' || mode === 'any';
   const byAnchor = new Map();
   const ground = groundFor(destinations, home, party);
+  const fareFor = (anchor) => {
+    if (!byAnchor.has(anchor)) {
+      const f = cheapestFlight(files, anchor, request, now);
+      byAnchor.set(anchor, f ? {
+        perSeat: f.perSeat,
+        airline: f.out?.airline || null,
+        // T1100: the air time in the door-to-door weighing (a typical
+        // fare has no clock times, so it weighs on distance).
+        minutes: legDuration(f.out),
+        typical: f.typical,
+        from: f.from,
+        dates: f.typical ? null : { out: f.out.date, back: f.back.date },
+      } : null);
+    }
+    return byAnchor.get(anchor);
+  };
   return (id, p) => {
     const d = destinations?.[id];
     // E4c (B-14): the airport Places flies the place to (its own anchor, else the nearest served one), so a place with
-    // no anchor of its own has a plane way and the airport priced is the airport named.
-    const route = isOn('E4') && d ? planeRoute(d, destinations) : null;
-    const anchor = isOn('E4') ? route?.airport : destAnchor(d);
+    // no anchor of its own has a plane way and the airport priced is the airport named; without a fare there, the
+    // nearest airport that has one (l9).
     let flight = null;
-    if (flies && anchor && files?.length) {
-      if (!byAnchor.has(anchor)) {
-        const f = cheapestFlight(files, anchor, request, now);
-        byAnchor.set(anchor, f ? {
-          perSeat: f.perSeat,
-          airline: f.out?.airline || null,
-          // T1100: the air time in the door-to-door weighing (a typical
-          // fare has no clock times, so it weighs on distance).
-          minutes: legDuration(f.out),
-          typical: f.typical,
-          from: f.from,
-          dates: f.typical ? null : { out: f.out.date, back: f.back.date },
-        } : null);
-      }
-      flight = byAnchor.get(anchor);
+    if (flies && files?.length) {
+      const priced = isOn('E4') && d ? pricedRoute(planeRoutes(d, destinations), fareFor) : null;
+      const route = priced?.route || null;
+      const anchor = isOn('E4') ? null : destAnchor(d);
+      flight = isOn('E4') ? priced?.fare || null : anchor ? fareFor(anchor) : null;
       if (flight && route) {
         const pw = planeWay(d, { route, party, fare: flight.perSeat, nights: request?.nights, start: flight.dates?.out || null });
         flight = { ...flight, door: { hireShare: pw.hireShare, airport: pw.airport, transferMinutes: pw.transferMinutes } };
