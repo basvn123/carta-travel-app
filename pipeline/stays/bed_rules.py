@@ -85,13 +85,17 @@ def bed_stats(dests):
 FLOOR_EUR = 10          # a bed or room under this is a parse error, not a price
 MIN_PROPS = 3           # properties behind a tier; fewer is a thin sample
 OUTLIER_X = 3.0         # a tier this many times the country median is wrong
+WELL, WELL_X = 8, 2     # see DORM_PAIRS below
 MIN_COUNTRY_PLACES = 5  # no country median from fewer places
 STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # The dorm figure is the doubtful one against these (wave 1: Hostelworld lists
 # few dorms in small places and a handful of dear ones set the median), so
-# only the dorm goes. Two star tiers out of order drop both: nothing says
-# which of the two is right. A private room is a room for two and can undercut
-# a 2-star, and bnb_home is a whole home: neither is ordered against hotels.
+# only the dorm goes. Two star tiers out of order drop both, unless one rests on
+# WELL properties and at least WELL_X times those of the other: then the thin one
+# is the doubtful one. A private room is a room for two and can undercut
+# a 2-star, so it is only held against the 4-star: a hostel room dearer than that is
+# mostly one listing that sells a room for four or five (Andorra la Vella 886 euro).
+# bnb_home is a whole home and is not ordered against hotels.
 DORM_PAIRS = (("dorm", "private"), ("dorm", "hotel3"))
 
 
@@ -116,6 +120,10 @@ def order_violations(beds):
         for hi in present[i + 1:]:
             if beds[lo] > beds[hi]:
                 out.append((lo, hi))
+    # Last, so a 4-star that goes itself takes no private room with it.
+    a, b = _tier_value(beds.get("private")), _tier_value(beds.get("hotel4"))
+    if a is not None and b is not None and a > b:
+        out.append(("private", "hotel4"))
     return out
 
 
@@ -128,8 +136,8 @@ def under_floor(beds):
 
 def thin_tiers(src):
     """Tiers whose own record says fewer than MIN_PROPS properties priced them,
-    unless bed_model.py already carried them on their peers (q "modelled"):
-    held out, such a tier misses by 14 to 18 percent, as well as six quotes do.
+    unless the build already labels them q "modelled", which the app calls an
+    estimate: in a village with two hotels those two are the price.
     Only the build's records carry `src` (the master block drops it), which is
     why the rule can only act where the sample size is still known."""
     if not isinstance(src, dict):
@@ -193,8 +201,13 @@ def clean_all(rec_or_beds, medians=None):
     for lo, hi in order_violations(beds):
         if lo not in beds or hi not in beds:
             continue        # an earlier pair already took one: the other is not in doubt
-        drop(lo, "order")
-        if (lo, hi) not in DORM_PAIRS:
+        if lo not in STARS:
+            drop(lo, "order")
+            continue
+        n_lo, n_hi = ((src.get(t) or {}).get("n") or 0 for t in (lo, hi))
+        if not (n_lo >= WELL and n_lo >= WELL_X * n_hi):
+            drop(lo, "order")
+        if not (n_hi >= WELL and n_hi >= WELL_X * n_lo):
             drop(hi, "order")
     if not is_rec:
         return beds, dropped

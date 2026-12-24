@@ -1,0 +1,245 @@
+{
+  "_about": "The rolling price refresh: which question is asked next, how long a price is fresh, how many pages a source gets a day and when it stops. pipeline/refresh/ (Python) and continent-app/functions/_lib/refresh.js read the same numbers; tests/fixtures/refresh_vectors.json holds the cases both must pass. Every number has its reason under the same name in the `why` of its block. A table is a list of [from, value] steps: the last step at or below the input counts.",
+  "version": 1,
+  "demand": {
+    "weights": { "views": 0.4, "class": 0.2, "rating": 0.2, "near": 0.2 },
+    "views_full": 2500,
+    "class_score": { "metro": 1, "city": 0.8, "town": 0.5, "area": 0.5, "village": 0.3 },
+    "rating_range": [3.5, 9],
+    "near_steps": [[0, 1], [91, 0.8], [182, 0.5], [366, 0.2]],
+    "unknown": 0.1,
+    "why": {
+      "weights": "Starting value, not measured: views say most about how many travellers ask. A signal a place lacks is left out and the others are weighed up.",
+      "views_full": "Views a day on Wikipedia (dest.rating.fame) that count as full demand. 1 in 100 places had more than 2,538 in the served data of 2026-12-24. The scale is logarithmic.",
+      "class_score": "Starting value, not measured: a judgement that larger places are asked for more.",
+      "rating_range": "About the 1st and the 98th percentile of dest.rating.score in the served data of 2026-12-24.",
+      "near_steps": "Starting value, not measured: days until the asked night. Most people book within half a year.",
+      "unknown": "Starting value, not measured: a place without any signal is asked last, not never."
+    }
+  },
+  "need": {
+    "fresh_share": 1,
+    "none_days": 180,
+    "odd_retries": 3,
+    "odd_retry_days": 1,
+    "failed_retry_hours": 6,
+    "failed_retry_max_days": 7,
+    "why": {
+      "fresh_share": "The owner's rule of 2026-12-24: never ask the same thing twice within its age limit. 1 means the whole limit. Only the daily sample asks earlier, on purpose.",
+      "none_days": "Starting value, not measured: a stay type that did not exist rarely appears within half a year.",
+      "odd_retries": "Starting value, not measured: after the first odd answer it is asked 3 more times, then a person looks.",
+      "odd_retry_days": "Starting value, not measured: an odd page is often a bad hour of the site, so not the same day.",
+      "failed_retry_hours": "Starting value, not measured: a dropped network is back by then. The wait doubles at each failure in a row of the same question.",
+      "failed_retry_max_days": "Starting value, not measured: the longest that wait gets."
+    }
+  },
+  "gain": {
+    "gain_by_n": [[0, 1], [1, 0.8], [3, 0.6], [8, 0.3], [15, 0.2]],
+    "points_full": 1,
+    "stop_below": 0.1,
+    "why": {
+      "gain_by_n": "Starting value, not measured. The step at 8 follows STARS_ENOUGH in pipeline/stays/scrape_booking.py: 8 properties carry half of a price. To be replaced by the error on held-out halves.",
+      "points_full": "Starting value, not measured: points of accuracy won per 1,000 requests that count as a full gain.",
+      "stop_below": "Starting value, not measured: a kind that wins less than this per 1,000 requests is not asked. A kind without a measured number is asked."
+    }
+  },
+  "drift": {
+    "drift_band": 0.1,
+    "drift_min_pairs": 60,
+    "bucket_min_pairs": 15,
+    "age_buckets": [0, 7, 14, 30, 60, 90, 180, 366],
+    "limit_min_days": 7,
+    "limit_max_days": 365,
+    "max_age_factor": 3,
+    "why": {
+      "drift_band": "The project's yardstick for a right price: within 10%.",
+      "drift_min_pairs": "Starting value, not measured: under this many pairs the starting limit of the kind holds.",
+      "bucket_min_pairs": "Starting value, not measured: a median of fewer pairs moves too much to set a limit.",
+      "age_buckets": "Days between the two prices of a pair: a week, two weeks, a month, then wider because fewer pairs are that old.",
+      "limit_min_days": "A judgement: one noisy bucket may not send the queue round every day.",
+      "limit_max_days": "A judgement: a price of over a year ago is never fresh. The build itself drops prices after 400 days.",
+      "max_age_factor": "Starting value, not measured: past this many times the limit a price is no longer shown."
+    }
+  },
+  "back_off": {
+    "watch": 12,
+    "normal_pages": 200,
+    "slow_factor": 1.6,
+    "odd_share": 0.25,
+    "pause_max_s": 60,
+    "block_days": 1,
+    "block_growth": 2,
+    "block_memory_days": 30,
+    "block_days_max": 14,
+    "fail_stop": 6,
+    "ask_max_s": 240,
+    "why": {
+      "watch": "Starting value, not measured: about two minutes of Booking pages, enough for a median and soon enough to act.",
+      "normal_pages": "Starting value, not measured: the answers before the watched ones whose median time counts as normal.",
+      "slow_factor": "Starting value, not measured: the median page time that counts as slower.",
+      "odd_share": "Starting value, not measured: more than 3 odd pages in 12.",
+      "pause_max_s": "Starting value, not measured. A sign that comes back at this pause stops the source like a block.",
+      "block_days": "The owner's rule of 2026-12-24: stop at least a day.",
+      "block_growth": "Starting value, not measured: each block within the memory doubles the stop.",
+      "block_memory_days": "Starting value, not measured: an older block no longer counts.",
+      "block_days_max": "Starting value, not measured: the longest stop without a person looking.",
+      "fail_stop": "Starting value, not measured: this many network or browser failures in a row end the run; the next start carries on.",
+      "ask_max_s": "One page load may take 60 s, and Booking's page reader waits up to 15 s more; several times that. After this a request of a killed process no longer holds the source."
+    }
+  },
+  "accuracy": {
+    "sample_per_day": 10,
+    "close_share": 0.1,
+    "alarm_window": 14,
+    "alarm_min_n": 60,
+    "alarm_below": 0.5,
+    "why": {
+      "sample_per_day": "Starting value, not measured: per kind and day. With six Booking kinds it takes about 6% of the pages.",
+      "close_share": "The project's yardstick for a right price: within 10%.",
+      "alarm_window": "Starting value, not measured, in days: 10 a day gives about 140 pairs, an interval of about 8 points each way.",
+      "alarm_min_n": "Starting value, not measured: with fewer pairs the interval is so wide that an alarm says nothing.",
+      "alarm_below": "Starting value, not measured: the first weeks of samples must set it. The alarm rings when the lower end of the interval is under it."
+    }
+  },
+  "sources": {
+    "booking": {
+      "hold": "2026-12-24: Booking runs a bot check at the first page, which the browser passes by itself. Nothing is asked until the owner has decided (docs/owner/stays-box.md).",
+      "pages_per_day": 1200,
+      "gap_pages_per_day": 3000,
+      "margin": 0.2,
+      "pace_s": [3, 6],
+      "seconds_per_page": 9.5,
+      "stop_env": "LADDER_STOP_BOOKING_SCRAPE",
+      "why": {
+        "pages_per_day": "A judgement, not a limit Booking publishes. The last big run did 7,244 pages on its best day without a block; a sixth of that, every day, is meant to stay far from one. 960 pages after the margin, about 2.5 hours.",
+        "gap_pages_per_day": "For a --gap list, which ends: 2,400 pages after the margin, about 6.3 hours, a third of the best day of the last big run.",
+        "margin": "The owner's rule of 2026-12-24: stay 20% under every limit.",
+        "pace_s": "The pause of scrape_booking.py. It is the ceiling: the engine only makes it longer.",
+        "seconds_per_page": "Measured in the last big run, loading, reading and pause together.",
+        "stop_env": "The switch of continent-app/config/access-ladder.json (ROADMAP I16): set to 1, nothing is asked."
+      }
+    },
+    "hostelworld": {
+      "hold": "2026-12-24: not checked yet whether Hostelworld has the same kind of check as Booking (docs/owner/stays-box.md).",
+      "pages_per_day": 600,
+      "margin": 0.2,
+      "pace_s": [3, 6],
+      "seconds_per_page": 9.5,
+      "stop_env": "LADDER_STOP_HOSTELWORLD_SCRAPE",
+      "why": {
+        "pages_per_day": "A judgement, not a limit Hostelworld publishes. It did 4,832 pages on its best day without a block; an eighth of that. 480 pages after the margin.",
+        "margin": "The owner's rule of 2026-12-24: stay 20% under every limit.",
+        "pace_s": "The pause of scrape_hostelworld.py. It is the ceiling: the engine only makes it longer.",
+        "seconds_per_page": "Starting value, not measured: taken over from Booking. The scraper pauses the same 3 to 6 s and waits 2.5 s per page on top of loading.",
+        "stop_env": "The switch of continent-app/config/access-ladder.json (ROADMAP I16): set to 1, nothing is asked."
+      }
+    },
+    "liteapi": {
+      "hold": "no key yet, and written permission to store prices is open",
+      "may_store": false,
+      "pages_per_day": 150,
+      "margin": 0.2,
+      "pace_s": [2, 4],
+      "seconds_per_page": 10,
+      "why": {
+        "may_store": "Search extracts of the LiteAPI terms forbid storing (2026-12-24); the terms themselves are not read. True only with their written permission.",
+        "pages_per_day": "A judgement: LiteAPI is free within 5,000 searches to one booking and may bill above that. 120 requests a day after the margin, a question reserves 3, so 40 searches a day: 125 days to 5,000 without one booking.",
+        "margin": "The owner's rule of 2026-12-24: stay 20% under every limit.",
+        "pace_s": "A judgement: LiteAPI does not document its rate limit. One question every few seconds is far from any usual one.",
+        "seconds_per_page": "Starting value, not measured: a search may take up to 30 s by its own time limit."
+      }
+    }
+  },
+  "kinds": {
+    "beds.booking.all": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the lean plan of about 28,000 pages takes 29 days at 960 pages a day, so a full circle fits twice.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.class2": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.class3": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.class4": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.class5": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.apartment": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.booking.hostel": {
+      "source": "booking",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.hostelworld": {
+      "source": "hostelworld",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.liteapi.all": {
+      "source": "liteapi",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.booking.all, and the 60 days the owner asks LiteAPI permission for.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    },
+    "beds.liteapi.dorm": {
+      "source": "liteapi",
+      "start_days": 60,
+      "points_per_1000": null,
+      "why": {
+        "start_days": "Starting value, not measured: the same as beds.liteapi.all.",
+        "points_per_1000": "Not measured yet, so null: the kind is asked at full gain until it is."
+      }
+    }
+  }
+}

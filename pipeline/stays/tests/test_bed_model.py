@@ -5,6 +5,7 @@ Run:  python -m pytest pipeline/stays/tests -q
 
 import math
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -39,22 +40,9 @@ def test_a_card_of_the_hostel_search_must_be_a_hostel():
     assert not pm.real_hostel("booking:fr/grand-hotel-du-lac", set())
 
 
-def test_a_thin_tier_leans_on_its_peers_and_a_full_one_does_not():
-    thin, full = pm.shrink(200.0, 1, 100.0, "hotel3"), pm.shrink(200.0, 60, 100.0, "hotel3")
-    assert 100 < thin < 115
-    assert 180 < full < 200
-    assert pm.shrink(200.0, 3, None, "hotel3") == 200.0
+def test_few_properties_do_not_read_measured():
     assert pm.own_share(2, "hotel3") < pm.OWN_SHARE_MEASURED <= pm.own_share(8, "hotel3")
-
-
-def test_the_peers_read_how_dear_a_town_is_from_its_other_tiers():
-    towns = {f"a{i}": {"hotel3": (100.0, 20), "hotel4": (150.0, 20)} for i in range(10)}
-    towns.update({f"b{i}": {"hotel3": (200.0, 20), "hotel4": (300.0, 20)} for i in range(10)})
-    towns["dear"] = {"hotel4": (300.0, 20)}
-    towns["cheap"] = {"hotel4": (150.0, 20)}
-    p = pm.Peers(towns, {k: "PT" for k in towns})
-    assert p.value("dear", "hotel3") > p.value("cheap", "hotel3") * 1.4
-    assert p.value("dear", "hotel5") is None
+    assert all(pm.own_share(8, t) >= pm.OWN_SHARE_MEASURED > pm.own_share(2, t) for t in pm.TIERS)
 
 
 # -- another town's hotels ---------------------------------------------------
@@ -63,11 +51,16 @@ WHERE = {"civita-a": (39.8, 16.3), "civita-b": (42.6, 12.1), "orvieto": (42.7, 1
          "amiens": (49.9, 2.3), "camon": (43.0, 1.9)}
 
 
-def test_a_namesake_loses_the_hotels_that_stand_in_the_other_town():
-    homes = {f"booking:it/casa-{i}" for i in range(10)}
-    out = pm.strangers({"civita-a": homes | {"booking:it/own"}, "civita-b": set(homes), "orvieto": set(homes)}, WHERE,
+def booking(prefix, n, cc="it"):
+    return {f"booking:{cc}/{prefix}-{i}" for i in range(n)}
+
+
+def test_a_namesake_loses_its_whole_list():
+    # The rest of the list came from the same wrong search, though no other place lists it.
+    homes, rest = booking("casa", 10), booking("bagnoregio", 5)
+    out = pm.strangers({"civita-a": homes | rest, "civita-b": set(homes), "orvieto": set(homes)}, WHERE,
                        {"civita-a": "Civita", "civita-b": "Civita di Bagnoregio", "orvieto": "Orvieto"})
-    assert out == {"civita-a": homes}
+    assert out == {"civita-a": homes | rest}
 
 
 def test_a_hotel_named_after_the_town_settles_it():
@@ -76,12 +69,76 @@ def test_a_hotel_named_after_the_town_settles_it():
     assert out == {"camon": hotels}
 
 
-def test_when_nothing_settles_it_both_lose_the_shared_list_only():
-    shared = {f"booking:it/x-{i}" for i in range(6)}
-    out = pm.strangers({"civita-a": shared | {"booking:it/own"}, "civita-b": shared | {f"booking:it/y-{i}" for i in range(20)}},
+def test_when_nothing_settles_it_a_list_that_is_a_third_in_doubt_goes():
+    shared = booking("x", 6)
+    out = pm.strangers({"civita-a": shared | {"booking:it/own"}, "civita-b": shared | booking("y", 20)},
                        WHERE, {"civita-a": "Civita", "civita-b": "Civita di Bagnoregio"})
-    # A third of the list or more is in doubt for the first town only.
-    assert out == {"civita-a": shared}
+    assert out == {"civita-a": shared | {"booking:it/own"}}
+
+
+TOWNS = {"bautzen": (51.18, 14.42), "usti": (50.66, 14.03), "pirna": (50.96, 13.94), "decin": (50.78, 14.21),
+         "cuneo": (44.39, 7.55), "prato": (43.88, 11.10), "mondovi": (44.39, 7.82), "limone": (44.20, 7.58),
+         "maruggio": (40.32, 17.57), "manduria": (40.40, 17.63), "bevagna": (42.93, 12.61)}
+
+
+def test_a_hotel_with_the_towns_own_name_stays_with_it():
+    # Usti's neighbours list these hotels, so they count for Usti; the seven that say Bautzen do not move.
+    own = {f"booking:de/hotel-{i}-bautzen" for i in range(7)}
+    shared = own | booking("saechsische-schweiz", 8, "de")
+    out = pm.strangers({"bautzen": shared | booking("oberlausitz", 40, "de"), "usti": shared | booking("cz", 40, "cz"),
+                        "decin": set(shared)}, TOWNS, {"bautzen": "Bautzen", "usti": "Ústí nad Labem", "decin": "Decin"})
+    assert not own & out.get("bautzen", set())
+
+
+def test_two_or_three_shared_hotels_flag_nobody():
+    # Cuneo lost three hotels to "Prato", whose list stood in Prato Nevoso next door.
+    three = {"booking:it/best-western-principe", "booking:it/royal-superga", "booking:it/palazzo-lovera"}
+    out = pm.strangers({"cuneo": three | booking("cn", 20), "prato": three | booking("nevoso", 20), "mondovi": set(three)},
+                       TOWNS, {"cuneo": "Cuneo", "prato": "Prato", "mondovi": "Mondovì"})
+    assert out == {}
+
+
+def test_a_list_read_by_hand_is_left_out_until_it_is_asked_again():
+    # Bevagna in Umbria got San Pietro in Bevagna, next to Maruggio in Apulia: once its rows
+    # are out by date, Maruggio keeps its homes.
+    wrong = B.wrong_lists()
+    assert {"gem:trevi", "gem:bevagna", "gem:prato", "LHR", "ORY", "CIA", "LIN", "VCE", "OTP"} <= set(wrong)
+    assert not {"gem:maruggio", "gem:formentera", "gem:edam-volendam"} & set(wrong)
+    assert all(day == "2026-12-24" for day in wrong.values())
+
+
+def test_old_rows_of_a_wrong_list_go_and_new_ones_stay(tmp_path):
+    from common import insert_obs, journal, migrate_scrape
+    con = journal(tmp_path / "j.sqlite")
+    migrate_scrape(con)
+    for key, day in (("it/fontana-di-trevi", "2026-10-25"), ("it/villa-trevi-umbria", "2026-12-25")):
+        for dest in ("gem:trevi", "gem:spello"):
+            insert_obs(con, source="booking", dest_id=dest, prop_key=key, kind="hotel", stars=3, bed="room", adults=2,
+                       chk_in="2027-05-18", nights=1, price_eur=100, captured=day + "T10:00:00Z", currency="EUR",
+                       unit="room", tax_included=1, from_or_discount=0, per_text="1 night, 2 adults")
+    got = B.load_obs(con, {"gem:trevi": "IT", "gem:spello": "IT"}, wrong={"gem:trevi": "2026-12-24"})
+    con.close()
+    assert sorted((o["dest"], o["key"]) for o in got) == [
+        ("gem:spello", "booking:it/fontana-di-trevi"), ("gem:spello", "booking:it/villa-trevi-umbria"),
+        ("gem:trevi", "booking:it/villa-trevi-umbria")]
+
+
+def test_an_undated_from_price_is_never_measured():
+    town = {"dorm": [{"src": "hostelworld", "key": f"hostelworld:{i}", "price": 20, "day": date(2027, m, 12)}
+                     for i in range(12) for m in (1, 7)]}
+    level, n, own = B.price_levels({"prague": town})[0]["prague"]["dorm"]
+    assert n == 12, "a hostel counts once, however many dates were asked"
+    assert level == 20 * pm.FACTOR_FALLBACK["dorm"] and own < pm.OWN_SHARE_MEASURED
+    town["dorm"] += [{"src": "booking", "key": f"booking:{i}", "price": 30, "day": date(2027, 5, 4)} for i in range(3)]
+    assert B.price_levels({"prague": town})[0]["prague"]["dorm"][2] >= pm.OWN_SHARE_MEASURED
+
+
+def test_the_airports_of_one_city_share_its_beds():
+    dests = [{"id": "LIN", "tier": "airport", "iso2": "IT", "city": "Milan (Linate)", "lat": 45.46, "lon": 9.19},
+             {"id": "MXP", "tier": "airport", "iso2": "IT", "city": "Milan (Malpensa)", "lat": 45.46, "lon": 9.19},
+             {"id": "BLQ", "tier": "airport", "iso2": "IT", "city": "Bologna", "lat": 44.49, "lon": 11.34}]
+    out = B.one_city(dests, [{"dest": "LIN", "key": "a"}, {"dest": "BLQ", "key": "b"}])
+    assert sorted((o["dest"], o["key"]) for o in out) == [("BLQ", "b"), ("LIN", "a"), ("MXP", "a")]
 
 
 def test_the_build_does_not_price_a_town_on_its_namesake():
@@ -134,6 +191,17 @@ def test_a_new_method_may_not_lose_a_country_s_tier():
     both = ("dorm", "private")
     assert not [f for f in B.gates(_world(tiers=("dorm",)), ISO, {}, _world(tiers=both), _man(tiers=both))[0]
                 if "PT private" in f]
+
+
+def test_a_named_move_passes_the_method_gate_and_nothing_else_does():
+    new, old = _world(1.6), _world()
+    said = [{"key": "PT:hotel3", "old": 100, "new": 160}]
+    assert not B.gates(new, ISO, {}, old, _man(), explain=said)[0]
+    assert B.gates(_world(1.7), ISO, {}, old, _man(), explain=said)[0], "another value is another move"
+    both = ("dorm", "hotel3")
+    gone = B.gates(_world(tiers=("dorm",)), ISO, {}, _world(tiers=both), _man(tiers=both),
+                   explain=[{"key": "PT:hotel3:towns", "old": 6, "new": 0}])[0]
+    assert any("method PT hotel3: 6 -> 0" in f for f in gone), "a tier that is gone cannot be explained away"
 
 
 def test_a_new_method_does_not_hide_a_broken_scrape():

@@ -35,6 +35,7 @@ import argparse
 import asyncio
 import contextlib
 import random
+import re
 import sys
 import time
 import traceback
@@ -95,7 +96,7 @@ def stars_seen(con, dest_id, day):
 
 # A class counts as covered with this many hotels. One was enough until 2026-12, so a town where the
 # popularity page showed a single 3-star hotel was never searched for more and lost the tier: Bologna,
-# Palermo and Milan had no 3-star price (D10). Eight carry half of a tier's price (bed_model.PEER_WEIGHT).
+# Palermo and Milan had no 3-star price (D10). With eight, every tier reads "measured" (bed_model.FEW).
 STARS_ENOUGH = 8
 # OpenStreetMap often lists a hotel without its stars: in a large town a class it does not know is unknown.
 STARS_POP = 100_000
@@ -122,7 +123,10 @@ def probe_first(con, d, supply):
 
 
 def search_text(d, overrides):
-    return overrides.get(d["id"]) or f"{d['city']}, {d['country']}"
+    """What to type for a place. An airport row is asked by its city alone: "London (Heathrow)"
+    brought the hotels at the runway, and London's price was theirs (D10)."""
+    city = re.sub(r"\s*\(.*?\)", "", d["city"]) if d.get("tier") == "airport" else d["city"]
+    return overrides.get(d["id"]) or f"{city}, {d['country']}"
 
 
 async def visit(page, url):

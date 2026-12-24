@@ -69,6 +69,11 @@ def test_a_dorm_dearer_than_a_private_room_or_hotel3_drops_the_dorm_only():
     assert clean_all({"dorm": 90, "private": 60, "hotel3": 120}) == ({"private": 60, "hotel3": 120}, [("dorm", "order")])
     assert order_violations({"dorm": 90, "private": 60, "hotel3": 80}) == [("dorm", "private"), ("dorm", "hotel3")]
     # A private room under a 2-star is a room for two, not an error; equal is in order.
+    # A private room may undercut a 2-star, but not cost more than a 4-star.
+    assert clean_all({"private": 886, "hotel3": 78, "hotel4": 102}) == ({"hotel3": 78, "hotel4": 102}, [("private", "order")])
+    assert clean_all({"private": 95, "hotel3": 78, "hotel4": 102})[1] == []
+    # A 4-star that goes itself takes no private room with it.
+    assert clean_all({"private": 95, "hotel3": 120, "hotel4": 90}) == ({"private": 95}, [("hotel3", "order"), ("hotel4", "order")])
     assert order_violations({"private": 70, "hotel2": 90, "hotel3": 90, "bnb_home": {"2": 40}}) == []
 
 
@@ -141,3 +146,13 @@ def test_a_fully_reversed_star_chain_leaves_no_pair_out_of_order():
     mixed = {"hotel2": 80, "hotel3": 120, "hotel4": 100, "hotel5": 300}
     cleaned, dropped = clean_all(mixed)
     assert cleaned == {"hotel2": 80, "hotel5": 300} and order_violations(cleaned) == []
+
+
+def test_a_well_measured_star_tier_does_not_fall_with_a_thin_one():
+    beds = {"hotel3": 120, "hotel4": 100}
+    def rec(a, b):
+        return {"beds": dict(beds), "month": {}, "src": {"hotel3": {"q": "measured", "n": a}, "hotel4": {"q": "modelled", "n": b}}}
+    assert clean_all(rec(20, 2))[0]["beds"] == {"hotel3": 120}
+    assert clean_all(rec(3, 9))[0]["beds"] == {"hotel4": 100}
+    # Nothing says which is right: both thin, or both well measured.
+    assert clean_all(rec(4, 3))[0]["beds"] == {} and clean_all(rec(12, 10))[0]["beds"] == {}
