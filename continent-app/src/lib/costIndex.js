@@ -280,7 +280,9 @@ function* countryStayMediansSteps(destinations, tier, party, when) {
     const at = stayAtTier(d, tier, party, when);
     atById.set(id, at);
     const v = at.eur;
-    if (v == null || !d.iso2) continue;
+    // D10: a town without the tier shows another tier's price (at.fallback), so it says nothing about
+    // this one. Counted in, 463 of 591 French towns turned the dorm median into a private room (471).
+    if (v == null || at.fallback || !d.iso2) continue;
     if (!byCc.has(d.iso2)) byCc.set(d.iso2, []);
     byCc.get(d.iso2).push(v);
   }

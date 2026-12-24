@@ -143,3 +143,16 @@ test("a bed from: the cheapest per person of two", () => {
   assert.equal(bedFromPerPerson({ bnb_home: { "2": 90 }, hotel3: 120 }), 45);
   assert.equal(bedFromPerPerson(null), null);
 });
+
+test("D10: a repaired dorm takes the price of real dorms, never of the rooms towns show instead", () => {
+  const town = (id, beds, hostel) => ({ id, city: id, iso2: "FR",
+    accommodation: { beds, q: "measured", supply: { hostel, hotel: true, hotel5: false, bnb: true } } });
+  const FR = { PAR: town("PAR", { dorm: 439, private: 471, hotel3: 328, bnb_home: { "2": 300 } }, true) };
+  for (let i = 0; i < 3; i++) FR[`H${i}`] = town(`H${i}`, { dorm: 30 + i, hotel3: 90, bnb_home: { "2": 80 } }, true);
+  // Six towns without a hostel: a dorm request there shows another stay's price.
+  for (let i = 0; i < 6; i++) FR[`N${i}`] = town(`N${i}`, { hotel3: 200, bnb_home: { "2": 180 } }, false);
+  const rows = computeCosts(FR, { stay_tier: "dorm", adults: 1, children: 0 });
+  assert.equal(rows.get("N0").tierFallback, true);
+  assert.equal(rows.get("PAR").stayRepaired, true);
+  assert.equal(rows.get("PAR").stayEur, 31);
+});

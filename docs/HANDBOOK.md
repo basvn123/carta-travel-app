@@ -1390,13 +1390,15 @@ Worked example: core 1,738, buffer 10% = 174, total 1,912. Budget 1,800: core fi
 3. Hostelworld: the city list for 1 guest, "Dorms from" per bed and "Privates from". A private price per person is doubled to a room (`stays.model.hw_private_unit` = person, `hw_private_guests` = 2).
 4. The laptop uploads `journal_scrape.sqlite` to a private R2 bucket. Each month the build box (`box_stays.py`) downloads it and runs `build_stays.py --gate`:
    - drops rows that break the contract (not EUR, not one night, wrong adults, no price, unknown unit), and observations older than `max_age_days` = 400
-   - divides each property's prices by its own median; monthly medians of those ratios form the season curve, bounded `curve_min` 0.5 to `curve_max` 2.2; a price more than `outlier` = 2.5 times off is dropped; one vote per source
+   - divides each property's prices by its own median; monthly medians of those ratios form the season curve, bounded `curve_min` 0.5 to `curve_max` 2.2; a price more than `outlier` = 2.5 times off is dropped; a Hostelworld price has no date, so it never shapes the curve
+   - one price per tier (`pipeline/stays/price_model.py`, D10, data4 wave 2): every property one vote; a Hostelworld "from" price is raised by the ratio the towns with 4 or more places on both sites show (dorm about 1.47, private 1.8 without enough towns); a card of Booking's hostel search counts only when it sold a dorm bed or is named a hostel, because nine in ten "hostel private rooms" were apartments and hotels
+   - a tier with few properties leans on what the town's other tiers and its country say (`shrink`, `Peers`): 8 properties carry half of a 3-star price. Under 40% own weight the tier is labelled `modelled`, not `measured`
    - a month not scraped takes the nearest scraped month (season_q marks `m` measured, `f` filled)
    - weekend factor: Friday against the Tuesday of the same week, same property
    - hotel2 to hotel5 only where at least 2 hotels of that class were priced (`gate.stays.min_star_props`)
    - entire place: Booking apartments for two, as `bnb_home {"2": ...}`
    - a place the scrape did not reach gets no record
-5. Gate (`gate.stays`): at most 5% rejected rows, 25% move per country and tier, 40% per destination, 2% coverage drop. A failed gate keeps the previous files live (exit 2).
+5. Gate (`gate.stays`): at most 5% rejected rows, 25% move per country and tier, 40% per destination, 2% coverage drop. The manifest names the price method (`model`). The first build of a new method is judged by wider limits once (a country's tier at most halves or doubles, no tier loses over 35% of its towns, at most 2% of the places go); the moves are listed in section 5 of `cache/stays/gate_report.md`. A failed gate keeps the previous files live (exit 2).
 6. On a pass the country files go to `data/stays-live/v1/` on R2. The app loads each country's file when needed; between the baked copy and the live copy, the newer `built` stamp wins, and URLs carry the build (`?b=`) so caches never serve an old build.
 
 **Data behind it.** `r2:carta-stays-state/state/journal_scrape.sqlite`, `data/stays-live/v1/{cc}.json` and `manifest.json`; baked `dest.accommodation` in `app_data.json`. Task `python run_pipeline.py --only stays` (monthly, soft, needs the rclone `r2` remote). To bake a build into the app instead: `build_stays.py --gate`, then `apply_stays.py`.

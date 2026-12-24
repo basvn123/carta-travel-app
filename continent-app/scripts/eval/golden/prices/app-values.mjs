@@ -15,9 +15,14 @@
  *
  * A tier the town cannot price (the engine falls back to another tier, tierFallback)
  * gives no figure: the result says `missing`, it never shows the fallback as the tier's.
+ * The beds are read the way the app reads them: the block in app_data.json, then the stays wire
+ * (stays/v1/{cc}.json, staysData.js) with its months, when that folder is there. A quote for named
+ * months (`months` on the need) is compared with the app's price for those months; the year's
+ * average is kept next to it as `annual`.
+ *
  * No network, no model.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -53,12 +58,46 @@ export function readWire(dir = publicDir()) {
   };
 }
 
+/** The stays wire of a folder ({ id: record }), or null without one: CARTA_STAYS, else <public>/stays/v1. */
+export function readStays(dir = process.env.CARTA_STAYS || join(publicDir(), 'stays', 'v1')) {
+  if (!existsSync(dir)) return null;
+  const out = {};
+  for (const f of readdirSync(dir)) if (/^[A-Z]{2}\.json$/.test(f)) Object.assign(out, JSON.parse(readFileSync(join(dir, f), 'utf8')).dests || {});
+  return Object.keys(out).length ? out : null;
+}
+
+const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** The months a quote was read for, from its `stay_dates`: only a search for named dates counts, an average over a year has none. */
+export function quoteMonths(expect) {
+  const s = String(expect?.stay_dates || '').toLowerCase();
+  if (!/\(20\d\d-\d\d-\d\d to|test date|search dates|^rolling, [a-z]+ 20/.test(s)) return null;
+  const ms = [...new Set([...s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/g)].map((m) => MONTH_NAMES.indexOf(m[1]) + 1))];
+  return ms.length ? ms : null;
+}
+
 /**
- * The app's figures for these needs. `needs` is a list of { id, measure, tier? }
+ * The app's food for a day like the one a quote describes. A quote on the one food formula is 2.5
+ * inexpensive restaurant meals, so the app's own price of that meal goes through the same formula; a
+ * traveller's reported spend on meals is held against the eating part of the app's day. The day the
+ * app shows also holds a drink a day and a night out a week, which no quote here covers: held against
+ * the meals alone it read 47% too dear with meal prices that were 10% off. It stays next to it as `as_shown`.
+ */
+export function foodLikeQuote(costs, breakdown, basis) {
+  if (!breakdown) return null;
+  if (basis === 'formula') return Number.isFinite(costs?.meal_cheap_eur) ? 2.5 * costs.meal_cheap_eur : null;
+  return breakdown.total - (breakdown.drinks || 0) - (breakdown.clubbing || 0);
+}
+/** How a food quote was built: 'formula' (dated meal prices) or 'meals' (reported spend on meals). */
+export const foodBasisOf = (expect) => (/^one food formula/.test(String(expect?.basis || '')) ? 'formula' : 'meals');
+
+/**
+ * The app's figures for these needs. `needs` is a list of { id, measure, tier?, months?, food? }
  * (a double room carries the stay tier to ask). Returns a Map keyed `${id}|${measure}`
  * to { value, tier, quality, default, note }; value is null when the app shows nothing.
  */
-export async function appValues(destinations, needs) {
+export async function appValues(destinations, needs, stays = null) {
+  const { setStayRecords } = await imp('lib/staysData.js');
+  setStayRecords(stays || {});
   const [{ priceDays, foodBreakdown }, { DEFAULT_PRICE_REQUEST }] = await Promise.all([imp('lib/price/priceDay.js'), imp('lib/price/request.js')]);
   const tiers = new Set(['home']);
   for (const n of needs) if (n.measure === 'bed-double') tiers.add(n.tier);
@@ -84,6 +123,23 @@ export async function appValues(destinations, needs) {
     const twins = (twinsOf.get(blockKey(dest?.accommodation?.beds)) || []).filter((x) => x !== id);
     return { repaired: !!row?.stayRepaired, raw: typeof raw === 'number' ? raw : null, bound: BOUNDS[tier] || BOUNDS.default, twins };
   };
+  // The same request for a named month, priced once per tier and month.
+  const byMonth = new Map();
+  const rowIn = (n, tier, month) => {
+    const key = `${tier}|${month}`;
+    if (!byMonth.has(key)) {
+      byMonth.set(key, priceDays(destinations, { ...DEFAULT_PRICE_REQUEST, stay: tier, dateMode: 'month',
+        when: { kind: 'month', month, months: [month], start: null, end: null, ym: null },
+        ...(tier === 'dorm' ? { group: { adults: 1, children: 0, babies: 0 } } : {}) }));
+    }
+    return byMonth.get(key).get(n.id);
+  };
+  // What the app shows for the quote's own months (their mean), or the year's figure without any.
+  const forMonths = (n, tier, annual, seats) => {
+    if (annual == null || !n.months?.length || !stays) return annual;
+    const xs = n.months.map((m) => rowIn(n, tier, m)).filter((r) => r?.stayEur != null && !r.tierFallback).map((r) => r.stayEur * seats);
+    return xs.length === n.months.length ? r2(xs.reduce((a, b) => a + b, 0) / xs.length) : annual;
+  };
   const out = new Map();
   for (const n of needs) {
     const key = `${n.id}|${n.measure}`;
@@ -92,18 +148,20 @@ export async function appValues(destinations, needs) {
     if (n.measure === 'food-day') {
       const fb = foodBreakdown(dest, DEFAULT_PRICE_REQUEST, 1);
       const line = days.get('home').get(n.id);
-      out.set(key, { value: r2(fb?.total), tier: null, quality: line?.lines?.[1]?.quality ?? 'missing', default: null, food_line_eur: r2(line?.foodEur), note: fb ? null : 'no food costs' });
+      out.set(key, { value: r2(foodLikeQuote(dest.costs, fb, n.food)), as_shown: r2(fb?.total), tier: null, quality: line?.lines?.[1]?.quality ?? 'missing', default: null, food_line_eur: r2(line?.foodEur), note: fb ? null : 'no food costs' });
     } else if (n.measure === 'bed-dorm') {
       const row = one.get(n.id);
       const bed = row?.lines?.[0];
       const ok = row && row.stayEur != null && !row.tierFallback;
-      out.set(key, { value: ok ? r2(row.stayEur) : null, tier: 'dorm', quality: ok ? bed.quality : 'missing', default: null, ...bedFacts(n.id, 'dorm', row), note: ok ? null : row?.tierFallback ? 'no dorm supply: the app falls back to another tier' : 'no bed price' });
+      const annual = ok ? r2(row.stayEur) : null;
+      out.set(key, { value: forMonths(n, 'dorm', annual, 1), annual, tier: 'dorm', quality: ok ? bed.quality : 'missing', default: null, ...bedFacts(n.id, 'dorm', row), note: ok ? null : row?.tierFallback ? 'no dorm supply: the app falls back to another tier' : 'no bed price' });
     } else {
       const row = days.get(n.tier).get(n.id);
       const def = days.get('home').get(n.id);
       const ok = row && row.stayEur != null && !row.tierFallback;
+      const annual = ok ? r2(row.stayEur * 2) : null;
       out.set(key, {
-        value: ok ? r2(row.stayEur * 2) : null, tier: n.tier, quality: ok ? row.lines[0].quality : 'missing',
+        value: forMonths(n, n.tier, annual, 2), annual, tier: n.tier, quality: ok ? row.lines[0].quality : 'missing',
         default: def?.stayEur != null ? r2(def.stayEur * 2) : null, ...bedFacts(n.id, n.tier, row),
         note: ok ? null : row?.tierFallback ? `no ${n.tier} supply: the app falls back to another tier` : 'no bed price',
       });

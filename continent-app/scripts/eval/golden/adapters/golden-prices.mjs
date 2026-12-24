@@ -28,7 +28,7 @@ import { agreement, ownerRowsFrom } from '../lib/agreement.mjs';
 import { buildGoldenResult } from '../lib/golden-results.mjs';
 import { goldenDir, loadSurface, surfaceFields, validateSet } from '../lib/rows.mjs';
 import { flatten } from '../../lib/results.mjs';
-import { appValues, readWire, tierForKind } from '../prices/app-values.mjs';
+import { appValues, foodBasisOf, quoteMonths, readStays, readWire, tierForKind } from '../prices/app-values.mjs';
 
 export const title = 'Price truth set: app bed and food prices against dated real quotes';
 export const SURFACE = 'prices';
@@ -49,7 +49,7 @@ export const isBed = (row) => row.input.measure !== 'food-day';
 export const isMeasuredBed = (row) => isBed(row) && row.slice.bed_q === 'measured';
 
 /** What the engine is asked for a row: { id, measure, tier? }. */
-export const needOf = (row) => ({ id: row.input.place_id, measure: row.input.measure, ...(row.input.measure === 'bed-double' ? { tier: tierForKind(row.expect.basis) } : {}) });
+export const needOf = (row) => ({ id: row.input.place_id, measure: row.input.measure, ...(row.input.measure === 'bed-double' ? { tier: tierForKind(row.expect.basis) } : {}), ...(isBed(row) && quoteMonths(row.expect) ? { months: quoteMonths(row.expect) } : {}), ...(isBed(row) ? {} : { food: foodBasisOf(row.expect) }) });
 export const keyOf = (row) => `${row.input.place_id}|${row.input.measure}`;
 
 /**
@@ -171,10 +171,13 @@ export async function run(opts = {}) {
   const s = loadSurface(SURFACE, dir);
   const all = [...s.set.rows, ...s.heldout.rows];
   let { values, wire } = opts;
+  let stays = null;
   if (!values) {
     const w = opts.destinations ? { destinations: opts.destinations, wire: opts.wire ?? null } : readWire();
     wire = w.wire;
-    values = await appValues(w.destinations, all.map(needOf));
+    // Without `destinations` handed in, the beds come with the stays wire, as on the screen (D10).
+    stays = opts.stays ?? (opts.destinations ? null : readStays());
+    values = await appValues(w.destinations, all.map(needOf), stays);
   }
   const sc = scoreRows({ dir, values });
   const scoredOnly = (list) => list.filter((x) => !x.missing);
@@ -197,6 +200,9 @@ export async function run(opts = {}) {
   const devT = tables(sc.dev);
   const heldT = tables(sc.heldout);
   const gate = gateCheck(devT.measured_beds);
+  // The older way of scoring, next to the new one: every quote against the year's average.
+  const annualOf = (list) => summarize(list.filter((x) => isMeasuredBed(x.row)).map((x) => scoreOne(x.row, x.v ? { ...x.v, value: x.v.annual ?? x.v.value } : x.v)));
+  const foodShown = (list) => summarize(list.filter((x) => !isBed(x.row)).map((x) => scoreOne(x.row, x.v ? { ...x.v, value: x.v.as_shown ?? x.v.value } : x.v)));
   const headline = devT.measured_beds.in_range;
   const heldHeadline = heldT.measured_beds.in_range;
   g.score.value = headline;
@@ -209,6 +215,10 @@ export async function run(opts = {}) {
     request: 'DEFAULT_PRICE_REQUEST: 2 adults, the year\'s average, 7 nights, Easygoing lifestyle',
     dev: devT,
     heldout: heldT,
+    beds_source: stays ? 'app_data block plus the stays wire (months)' : 'app_data block only',
+    // The older way for food: the whole food and drink day against a quote for meals alone.
+    food_whole_day: { dev: foodShown(sc.dev), heldout: foodShown(sc.heldout) },
+    measured_beds_year_average: { dev: annualOf(sc.dev), heldout: annualOf(sc.heldout) },
     proposed_gate: gate,
     gated: false,
     assumed_ranges: [...sc.dev, ...sc.heldout].filter((x) => x.range.assumed).length,
