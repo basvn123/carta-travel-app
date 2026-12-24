@@ -14,7 +14,8 @@
  * them (critic correctness). The lists are read from the one state table
  * (lib/stateKeys.js, wave 2 E9); this module keeps the pure functions.
  */
-import { shareViewKeys } from './stateKeys.js';
+import { isOn } from './flags.js';
+import { legacyFilterKeys, shareViewKeys } from './stateKeys.js';
 
 /** The address keys an Explore "share this view" link keeps: the table's
  * `share` keys (lib/stateKeys.js), the place and category, the filters and
@@ -35,15 +36,27 @@ export function shareBase(href = hrefNow()) {
   return String(href || '').split('#')[0].split('?')[0];
 }
 
-/** The Explore view as a link: the page plus only the SHARE_VIEW_KEYS. */
-export function shareViewUrl(href = hrefNow()) {
-  const raw = String(href || '').split('#')[0];
-  const cut = raw.indexOf('?');
-  const from = new URLSearchParams(cut >= 0 ? raw.slice(cut + 1) : '');
+// What a sent list leaves out of the shared view: the older country filters,
+// the picked pin, and "fits my style", which reads the sender's taste and
+// would leave somebody without one an empty list. Its name search and its
+// month are the list itself, so they do go.
+const NOT_IN_LIST = ['cf', 'cn', 'dm', 'un', 'gem', 'xr', 'xi', 'xall', 'xs'];
+const listKeys = () => [
+  ...SHARE_VIEW_KEYS.filter((k) => !NOT_IN_LIST.includes(k) && !(isOn('E9') && legacyFilterKeys().includes(k))),
+  'xq', 'xm',
+];
+
+/**
+ * The address of a list, to send to somebody (K1): its kind, name search,
+ * filters, order and whether it is on the map. The reader sees the same list
+ * at their own prices. `loc`: a Location, or { origin, pathname, search }.
+ */
+export function listLink(loc) {
+  const keep = new Set(listKeys());
   const q = new URLSearchParams();
-  for (const [k, v] of from) if (SHARE_VIEW_KEYS.includes(k)) q.append(k, v);
-  const qs = q.toString();
-  return `${shareBase(href)}${qs ? `?${qs}` : ''}`;
+  for (const [k, v] of new URLSearchParams(loc.search || '')) if (keep.has(k) && v) q.set(k, v);
+  if (!q.has('tab')) q.set('tab', 'explore');
+  return `${loc.origin}${loc.pathname}?${q.toString()}`;
 }
 
 /** A sanitized trip draft without the sender's own fields; null stays null. */
