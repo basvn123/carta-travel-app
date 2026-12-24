@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchUserSettings, saveUserSettings } from '../auth/tripStorage.js';
+import { fetchUserSettings, mergeUserSettings, saveUserSettings } from '../auth/tripStorage.js';
+import { settingsPush } from '../auth/settingsPush.js';
 import { clampRatingRange, rangeFromMinTier } from '../lib/rating.js';
 import { readFavList, writeFavList } from '../lib/favorites.js';
 import { useI18n, LANG_PICKED_EVENT } from '../i18n/index.jsx';
@@ -75,6 +76,12 @@ export function useAccountSync({
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
   const [writeBack, setWriteBack] = useState(0);
+  // J-10: only what changed on this device goes up (auth/settingsPush.js). `settingsRef` is the blob as it stands.
+  const settingsRef = useRef({});
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const pushRef = useRef(null);
+  if (!pushRef.current) pushRef.current = settingsPush({ merge: mergeUserSettings, save: saveUserSettings });
 
   // Pull the signed-in user's saved settings once, right after login (never
   // when a shared link is already driving the view, see cameFromUrl above).
@@ -93,6 +100,8 @@ export function useAccountSync({
       // T764: the taste is the traveller's, not the view's, so it still
       // merges; hydration waits for it so the push cannot overwrite the
       // account's taste with this device's.
+      // The link's view is in sync with nothing and is not the traveller's own: only what they change from here is sent.
+      pushRef.current.start({ ...settingsRef.current, lang: langRef.current });
       fetchUserSettings(user.id).then((settings) => {
         const accountTaste = settings?.choices?.taste;
         const localTaste = choicesRef.current?.taste;
@@ -106,13 +115,18 @@ export function useAccountSync({
           ...mergeStylesForLink(prev, settings?.choices?.travel_styles, { e9: isOn('E9') }),
         }));
         // So is the passport: without this the push below would clear the account's.
-        if (passportNeedsWriteBack(loadPassport(), settings?.passport)) setWriteBack((n) => n + 1);
+        if (passportNeedsWriteBack(loadPassport(), settings?.passport)) {
+          pushRef.current.start({ ...settingsRef.current, lang: langRef.current, passport: settings?.passport });
+          setWriteBack((n) => n + 1);
+        }
         mergePassportIntoDevice(settings?.passport);
         if (tasteNeedsWriteBack(localTaste, accountTaste)) setWriteBack((n) => n + 1);
       }).catch(() => {}).finally(() => { hydratedRef.current = true; });
       return;
     }
+    pushRef.current.start(settingsRef.current);
     fetchUserSettings(user.id).then((settings) => {
+      pushRef.current.start(settings);
       const localTaste = choicesRef.current?.taste;
       if (tasteNeedsWriteBack(localTaste, settings?.choices?.taste)) setWriteBack((n) => n + 1);
       if (passportNeedsWriteBack(loadPassport(), settings?.passport)) setWriteBack((n) => n + 1);
@@ -186,31 +200,30 @@ export function useAccountSync({
   // Keep the signed-in user's settings synced (debounced) so they carry over
   // to their next visit/device. Gated on hydratedRef so it never runs before
   // the initial pull, which would clobber the account's saved preferences.
+  settingsRef.current = {
+    choices, priceMode, countryFilter, tripKinds, gemOnly, unescoOnly, sortKey,
+    // E-3, V-6 (E9): filters with no chip are never written back.
+    ...(isOn('E9') ? {} : { ratingRange, topBeachOnly }),
+    // The shortlist rides in the same settings blob rather than a table
+    // of its own: it is small and per user, so it needs no RLS surface.
+    //
+    // The push sends THIS device's shortlist, while the pull unions. That
+    // asymmetry is deliberate but not free: a star removed on one device
+    // can be revived by a second one whose own shortlist changes later.
+    // The alternative, letting the account replace the local list, loses
+    // stars that were never anywhere else, which is the worse of the two.
+    favorites: writeFavList(favorites),
+    visitedCountries,
+    savedLists,
+    passport,
+  };
   useEffect(() => {
     if (!user || !hydratedRef.current) return;
     const t = setTimeout(() => {
-      const e9 = isOn('E9');
-      saveUserSettings(user.id, {
-        choices, priceMode, countryFilter, tripKinds, gemOnly, unescoOnly, sortKey,
-        // E-3, V-6 (E9): filters with no chip are never written back.
-        ...(e9 ? {} : { ratingRange, topBeachOnly }),
+      pushRef.current.push(user.id, {
+        ...settingsRef.current,
         // G-16, J-13 (E9): the language only after the picker was used.
-        lang: langToPush({ lang, picked: langPickedRef.current, accountLang: accountLangRef.current, e9 }),
-        // The shortlist rides in the same settings blob rather than a table
-        // of its own: it is small, it is per-user, and user_settings already
-        // syncs on this debounce, so this needs no migration (several are
-        // still unapplied) and no new RLS surface.
-        //
-        // The push is a straight overwrite of THIS device's shortlist, while
-        // the pull unions. That asymmetry is deliberate but not free: a star
-        // removed on one device while a second device is open can be revived
-        // by the second device's next push. The alternative, letting the
-        // account replace the local list, loses stars that were never
-        // anywhere else, which is the worse of the two.
-        favorites: writeFavList(favorites),
-        visitedCountries,
-        savedLists,
-        passport,
+        lang: langToPush({ lang, picked: langPickedRef.current, accountLang: accountLangRef.current, e9: isOn('E9') }),
       }).catch(() => {});
     }, 1200);
     return () => clearTimeout(t);
