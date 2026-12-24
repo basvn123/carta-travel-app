@@ -13,7 +13,7 @@ How to use it:
 | `docs/owner/owner-checks.md` | other checks and clean-ups | 60 |
 | `docs/owner/cloudflare.md` | Pages, R2, Workers, email routing | 21 |
 | `docs/owner/translation-review.md` | native-reader review of the six languages | 6 |
-| `docs/owner/data-and-pipeline-runs.md` | phone, people and drive checks left from the data runs | 6 |
+| `docs/owner/data-and-pipeline-runs.md` | the box runs that bring measured beds, names and grades live, plus phone, people and drive checks | 16 |
 | `docs/owner/legal.md` | legal, tax and brand | 4 |
 | `docs/owner/hetzner-box.md` | the Hetzner box and workers | 4 |
 | `docs/owner/supabase-migrations.md` | migrations, Edge Functions and secrets | 5 (063 to 078 and 080 to 087 applied, 076 to 078 on 2026-11-24; 079 and 088 open; K1-c-mail) |
@@ -21,7 +21,9 @@ How to use it:
 | `docs/owner/accounts-and-signups.md` | accounts, mailboxes and programme sign-ups | 7 |
 | `docs/owner/google-and-search.md` | Google, Gemini billing, Search Console | 1 |
 | `docs/owner/golden-labels.md` | The check sheets of the golden sets: which to fill, how long each takes, how to read them back | 8 sheets |
-| `docs/owner/ai.md` | Viantra's AI: live facts, thinking check, migration 088 and deploys, DPA, Turnstile cookies, labels, recorded runs, capacity triggers | 10 |
+| `docs/owner/ai.md` | Viantra's AI: live facts, thinking check, migration 088 and deploys, DPA, Turnstile cookies, labels, recorded runs, capacity triggers | 12 |
+| `docs/owner/w2-sw.md` | one stored copy of a page per path in the service worker (J-16): the patch, ready to paste | 5 |
+| `docs/owner/flight-file-v2.md` | the Worker and box half of flight file version 2 (B-12, B-13) | procedure |
 | `docs/owner/auth-settings.md` | Supabase Auth settings and admin MFA | procedure |
 | `docs/owner/secrets-rotation.md` | secrets rotation and MFA | procedure |
 | `docs/owner/web-hardening.md` | web and API hardening | procedure |
