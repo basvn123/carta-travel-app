@@ -64,7 +64,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### RATING-009 Five band words
 - Decides: the word beside every score (cards, page, pins, PDF, planner).
-- Rule: best first, the first band whose lower cutoff the score reaches; under 6.0 no band. The pipeline writes `rating.band` with the same cutoffs the app reads (`bandForScore`), so both agree.
+- Rule: best first, the first band whose lower cutoff the score reaches; under 6.0 no band. The pipeline writes `rating.band` with the same cutoffs the app reads (`bandForScore`), so both agree. About a third of the places (1,396 of 3,855) fall under 6.0 and carry no word: by construction, not missing data.
 - Constant: `bands.cutoffs` in `continent-app/config/rating.json:38` = exceptional 9.0, excellent 8.3, very_good 7.6, good 6.9, pleasant 6.0
 - Constant: `band_of` in `pipeline/rating_layer.py:1018`; `bandForScore` in `continent-app/src/lib/rating.js:39`
 - Test: no test
@@ -85,11 +85,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### RATING-012 Hidden gem and fame
 - Decides: the "hidden gem" flag (never the score).
-- Rule: fame = average daily Wikipedia views; its percentile is read on frozen breakpoints (201 knots) built from one slot per city. Gem when tier 2 or 3 and fame percentile at most 0.40; or tier 1 and at most 0.20; or curated as a gem with score at least 7.0 and fame percentile at most 0.6. Reads the v4 tier, not the v5 band.
+- Rule: fame = average daily Wikipedia views; its percentile is read on frozen breakpoints (201 knots) built from one slot per city. Gem when Very good or better and fame percentile at most 0.40; or Good and at most 0.20; or curated as a gem with score at least 7.0 and fame percentile at most 0.40 (E11: the code takes the lower of the config's 0.6 and 0.40). Never without a pageview count.
 - Constant: `hidden_gem` in `continent-app/config/rating.json:82` = {2: 0.40, 1: 0.20}, curated_min_score 7.0, curated_max_fame_pctl 0.6
 - Constant: `fame.knots` in `continent-app/config/rating.json:189` = 201
-- Constant: rule at `pipeline/rating_layer.py:972`
-- Test: no test
+- Constant: `is_hidden_gem` in `pipeline/rating_layer.py`
+- Test: `tests/test_rating_rules.py` :: "test_hidden_gem"
 
 ### RATING-013 Gateways: one rated row per city
 - Decides: that a multi-airport city appears once in every list.
@@ -175,16 +175,16 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### RATING-023 Standing in Europe (class rank line)
 - Decides: the "Top 2% of villages" line and the sheet's "In Europe" row.
-- Rule: from `rating.class_rank.pct`. At 90 or more the line reads "Top n%" with `n = max(1, round(100 - pct))`; below it the place page shows no line and the sheet reads "Rated above {pct}% of {class}".
-- Constant: `CLASS_RANK_MIN_PCT` in `continent-app/src/lib/rating.js:114` = 90
-- Constant: `classRank` in `continent-app/src/lib/rating.js:127`; sheet at `continent-app/src/browse/RatingSheet.jsx:50`
-- Test: no test
+- Rule: from `rating.class_rank.top`, the share of the class scoring at least as high, rounded up (`pipeline/standing.py`, E11). At 10 or less the line reads "Top n%"; above it the place page shows no line and the sheet reads "Rated above {100 - top}% of {class}". Data without `top` gets no standing.
+- Constant: `TOP_SHARE_MAX` in `continent-app/src/lib/rating.js` = 10
+- Constant: `classRank` in `continent-app/src/lib/rating.js`; sheet in `continent-app/src/browse/RatingSheet.jsx`
+- Test: `tests/test_standing.py`; `continent-app/tests/standing.test.mjs`
 
 ### RATING-024 Standing in the country (sheet)
 - Decides: the sheet's "In {country}" row.
-- Rule: `share = country_rank / country_n`; rank 1 reads "The highest-rated place"; share at most 0.1 reads "In the top n% of places" with `n = max(1, round(share x 100))`; otherwise "Rated above n%" with `n = round((1 - share) x 100)`. Never "#176 of 300".
-- Constant: `inCountry` in `continent-app/src/browse/RatingSheet.jsx:53`
-- Test: no test
+- Rule: from `country_top_pct` (E11). Alone at rank 1 (`country_tied` 1) reads "The highest-rated place"; 10 or less reads "In the top n% of places"; otherwise "Rated above {100 - n}%". Data without the field gets no line. The "Top of {country}" tag asks for `country_tied` 1 too. Never "#176 of 300".
+- Constant: `countryStanding`, `isTopOfCountry` in `continent-app/src/lib/rating.js`
+- Test: `continent-app/tests/standing.test.mjs`
 
 ### RATING-025 Parts in the sheet
 - Decides: the four bars that explain a score.
@@ -195,7 +195,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### RATING-026 Country rank, badge and class percentile
 - Decides: "one of the best in Finland" badges and the class percentile behind RATING-023.
-- Rule: one slot per city, slot score the best of its rows; competition ranking (ties share a rank). `country_percentile = round(100 x (n - rank) / (n - 1))` (100 for a single slot); badge `top_of_country` for rank 1, `best_of_country` for rank up to `max(3, round(0.08 x slots))`. `class_percentile` the same within the class across Europe, also written as `rating.class_rank`. Gateways get nulls. The layer refuses to write if any score moved.
+- Rule: one slot per city, its primary row (`pipeline/city_slot.py`); competition ranking (ties share a rank). `country_top_pct` and `class_rank.top` are the share scoring at least as high, rounded up; `country_tied` counts the places on the score. `country_percentile = round(100 x (n - rank) / (n - 1))` (100 for a single slot); badge `top_of_country` for rank 1, `best_of_country` for rank up to `max(3, round(0.08 x slots))`. `class_percentile` the same within the class across Europe, also written as `rating.class_rank`. Gateways get nulls. The layer refuses to write if any score moved.
 - Constant: `TOP_SHARE` / `MIN_BADGED` in `pipeline/country_context_layer.py:53` = 0.08 / 3
 - Constant: `compute` in `pipeline/country_context_layer.py:105`
 - Test: `tests/test_rating_distribution.py` :: "test_rating_distribution" (no country under 3 badged places)
@@ -284,7 +284,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ## Rules with no test
 
-RATING-001, RATING-002, RATING-003, RATING-004, RATING-008, RATING-009, RATING-011, RATING-012, RATING-014, RATING-017, RATING-019, RATING-021, RATING-022, RATING-023, RATING-024, RATING-025, RATING-027, RATING-028, RATING-037
+RATING-001, RATING-002, RATING-003, RATING-004, RATING-008, RATING-009, RATING-011, RATING-014, RATING-017, RATING-019, RATING-021, RATING-022, RATING-025, RATING-027, RATING-028, RATING-037
 
 ## HANDBOOK disagreements
 

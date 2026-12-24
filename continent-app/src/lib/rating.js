@@ -109,12 +109,17 @@ export function ratingWords(rating, t) {
   };
 }
 
-// Only the top tenth of a class gets a rank line; below it the line says
-// nothing a traveller can use.
-const CLASS_RANK_MIN_PCT = 90;
+// Only the top tenth gets a "Top n%"; below it that line says nothing a
+// traveller can use.
+const TOP_SHARE_MAX = 10;
+
+/** A "top n%" figure from the wire: a whole number 1 to 100, else null. */
+function topShare(v) {
+  return Number.isInteger(v) && v >= 1 && v <= 100 ? v : null;
+}
 
 /**
- * "Top 2% of villages in Europe" from rating.class_rank ({ class, pct,
+ * "Top 2% of villages in Europe" from rating.class_rank ({ class, top, pct,
  * scope }), or '' outside the top 10% of the class.
  */
 export function classRankLine(rating, t) {
@@ -122,13 +127,42 @@ export function classRankLine(rating, t) {
   return r?.top ? t('rating.classRank', { pct: r.top, cls: t(`rating.class.${r.cls}`) }) : '';
 }
 
-/** The class rank as numbers: { cls, pct, top }, `top` (the "Top n%")
- *  only inside the top tenth; null without a rank. */
+/**
+ * The class rank as numbers: { cls, pct, top }. `top` (the "Top n%") only
+ * inside the top tenth; `pct` is the share of the class rated lower.
+ *
+ * Read from class_rank.top, the share scoring at least as high, rounded up
+ * (E11, pipeline/standing.py). The older class_rank.pct gives a tie group its
+ * best position and cannot say how many share it, so 410 of 442 "Top n%" lines
+ * claimed too much: a wire without `top` gets no standing at all.
+ */
 export function classRank(rating) {
   const cr = rating?.class_rank;
-  const pct = Number(cr?.pct);
-  if (!cr?.class || !Number.isFinite(pct)) return null;
-  return { cls: cr.class, pct: Math.round(pct), top: pct >= CLASS_RANK_MIN_PCT ? Math.max(1, Math.round(100 - pct)) : null };
+  const top = topShare(cr?.top);
+  if (!cr?.class || top == null) return null;
+  return { cls: cr.class, pct: 100 - top, top: top <= TOP_SHARE_MAX ? top : null };
+}
+
+/** Alone at the top of its country. Five places of Spain once shared rank 1 and
+ *  each said "Top of Spain"; a record that does not count its ties says no. */
+export function isTopOfCountry(v) {
+  return v?.country_rank === 1 && v?.country_tied === 1;
+}
+
+/**
+ * Where a place stands in its country, for the rating sheet: { kind, pct } with
+ * kind 'best' (nothing rates higher or as high), 'top' (in the top pct%) or
+ * 'above' (rated above pct% of its places); null when the record cannot say so
+ * honestly. Takes the first source that carries the E11 fields, so a dossier
+ * built before the last ranking never overrules the place's own record.
+ */
+export function countryStanding(...sources) {
+  const s = sources.find((x) => topShare(x?.country_top_pct) != null);
+  if (!s) return null;
+  if (isTopOfCountry(s)) return { kind: 'best', pct: null };
+  const top = s.country_top_pct;
+  if (top <= TOP_SHARE_MAX) return { kind: 'top', pct: top };
+  return top < 100 ? { kind: 'above', pct: 100 - top } : null;
 }
 
 /**

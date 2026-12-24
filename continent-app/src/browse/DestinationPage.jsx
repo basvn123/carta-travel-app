@@ -15,7 +15,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
-import { classRankLine, poiLabel, ratingWhy } from '../lib/rating.js';
+import { classRankLine, isTopOfCountry, poiLabel, ratingWhy } from '../lib/rating.js';
 import { fetchDestPois } from '../lib/appData.js';
 import { visitLength } from '../lib/nearby.js';
 import { countryName } from '../lib/countryName.js';
@@ -540,7 +540,7 @@ export function DestinationPage({
   const tags = [
     verdict?.hidden_gem && <li key="gem"><HiddenGemTag /></li>,
     verdictClassRank && <PlaceTag key="class">{verdictClassRank}</PlaceTag>,
-    verdict?.country_rank === 1
+    isTopOfCountry(verdict)
       ? <PlaceTag key="country">{t('card.topOf', { country: countryLabel })}</PlaceTag>
       : verdict?.country_badge
         ? <PlaceTag key="country">{t('card.rankIn', { n: verdict.country_rank, country: countryLabel })}</PlaceTag>

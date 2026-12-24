@@ -13,14 +13,21 @@ Adds to every destination (and mirrors onto the served copy):
 
   country_rank        1-based position within its country by rating.score
   country_n           how many ranked slots the country holds
-  country_percentile  0-100, higher is better
+  country_top_pct     1-100, the honest n of "top n%" in the country: the
+                      share of slots scoring at least as high, rounded up, so
+                      a tie group shares the lower claim (standing.py, E11)
+  country_tied        how many slots hold this score (1 = alone)
+  country_percentile  0-100, higher is better; gives a tie group its best
+                      position, so never a "top n%": kept one release for old
+                      readers
   country_badge       "top_of_country"  - the country's highest-scoring slot
                       "best_of_country" - the rest of the top
                                           max(3, round(0.08 x slots))
                       null              - everyone else
   class_percentile    0-100 within its place class across the whole
                       catalogue, so "one of the best villages in Europe"
-                      is expressible too
+                      is expressible too (same tie caveat; the honest
+                      figure is rating.class_rank.top)
 
 Multi-airport cities hold ONE slot (same convention as fame percentiles and
 the beauty layer): London is a city, not four competitors, and its airports
@@ -38,7 +45,8 @@ import json
 import sys
 from pathlib import Path
 
-import beauty_layer
+import city_slot
+import standing
 from pipeline_io import atomic_write_json
 from wire_stamp import build_stamp
 
@@ -54,8 +62,8 @@ TARGETS = [
 TOP_SHARE = 0.08
 MIN_BADGED = 3
 
-FIELDS = ("country_rank", "country_n", "country_percentile",
-          "country_badge", "class_percentile")
+FIELDS = ("country_rank", "country_n", "country_top_pct", "country_tied",
+          "country_percentile", "country_badge", "class_percentile")
 
 COUNTRY_CONTEXT_MODEL = {
     "version": "country_context_v1",
@@ -63,6 +71,9 @@ COUNTRY_CONTEXT_MODEL = {
             "hold one slot; ties share a rank",
     "badge_rule": f"rank 1 = top_of_country; rank <= max({MIN_BADGED}, "
                   f"round({TOP_SHARE} x slots)) = best_of_country; else null",
+    "country_top_pct": "ceil(100 x slots scoring at least as high / slots): "
+                       "a tie group shares the lower claim (standing.py); "
+                       "rating.class_rank.top is the same within the class",
     "class_percentile": "0-100 within the place class, whole catalogue",
     "never_moves_scores": "the absolute scale is the spine; this layer only "
                           "answers where a place stands within the country "
@@ -70,46 +81,12 @@ COUNTRY_CONTEXT_MODEL = {
 }
 
 
-def slot_groups(dests):
-    """[(slot_key, [dest ids])] - one slot per city, airports unified.
-
-    T755: a gateway row (gateway_of, no rating) is not a slot at all; its
-    city's own row holds the rank.
-    """
-    groups = {}
-    for did, d in dests.items():
-        if d.get("gateway_of"):
-            continue
-        if d.get("tier") == "airport":
-            key = ("air", d.get("iso2"), beauty_layer._base_city(d.get("city")))
-        else:
-            key = ("one", did)
-        groups.setdefault(key, []).append(did)
-    return list(groups.values())
-
-
-def shared_ranks(scores):
-    """score list (desc order irrelevant) -> {index: 1-based shared rank}."""
-    order = sorted(range(len(scores)), key=lambda i: -scores[i])
-    ranks = {}
-    i = 0
-    while i < len(order):
-        j = i
-        while j + 1 < len(order) and scores[order[j + 1]] == scores[order[i]]:
-            j += 1
-        for k in range(i, j + 1):
-            ranks[order[k]] = i + 1          # competition ranking: ties share
-        i = j + 1
-    return ranks
-
-
 def compute(dests):
-    slots = slot_groups(dests)
-    slot_score = [max(dests[i]["rating"]["score"] for i in ids)
-                  for ids in slots]
-    slot_country = [dests[ids[0]].get("country") for ids in slots]
-    slot_class = [(dests[ids[0]].get("place") or {}).get("class")
-                  for ids in slots]
+    # One slot per city; a gateway row is not a slot, its city holds the rank.
+    slots = [head for head in city_slot.slots(dests)]
+    slot_score = [dests[i]["rating"]["score"] for i in slots]
+    slot_country = [dests[i].get("country") for i in slots]
+    slot_class = [(dests[i].get("place") or {}).get("class") for i in slots]
 
     # per-country shared ranks over slots
     by_country = {}
@@ -118,7 +95,8 @@ def compute(dests):
     out = {}
     badged_per_country = {}
     for country, sis in by_country.items():
-        ranks = shared_ranks([slot_score[si] for si in sis])
+        scores = [slot_score[si] for si in sis]
+        ranks = standing.shared_ranks(scores)
         n = len(sis)
         top_k = max(MIN_BADGED, round(TOP_SHARE * n))
         badged = 0
@@ -133,10 +111,11 @@ def compute(dests):
             if badge:
                 badged += 1
             pctl = round(100.0 * (n - rank) / max(1, n - 1)) if n > 1 else 100
-            for did in slots[si]:
-                out[did] = {"country_rank": rank, "country_n": n,
-                            "country_percentile": pctl,
-                            "country_badge": badge}
+            out[slots[si]] = {
+                "country_rank": rank, "country_n": n,
+                "country_top_pct": standing.top_share(slot_score[si], scores),
+                "country_tied": standing.tied(slot_score[si], scores),
+                "country_percentile": pctl, "country_badge": badge}
         badged_per_country[country] = badged
 
     # class percentile across the whole catalogue, slot-unified
@@ -144,19 +123,22 @@ def compute(dests):
     for si, cls in enumerate(slot_class):
         by_class.setdefault(cls, []).append(si)
     for cls, sis in by_class.items():
-        ranks = shared_ranks([slot_score[si] for si in sis])
+        scores = [slot_score[si] for si in sis]
+        ranks = standing.shared_ranks(scores)
         n = len(sis)
         for local_i, si in enumerate(sis):
             pctl = (round(100.0 * (n - ranks[local_i]) / max(1, n - 1))
                     if n > 1 else 100)
-            for did in slots[si]:
-                out[did]["class_percentile"] = pctl
-                # Schema v19 (T762): the same rank as part of the rating, for
-                # "Top 2% of villages in Europe" (T763 shows it).
-                out[did]["_class_rank"] = {"class": cls, "pct": pctl,
-                                           "scope": "europe"}
-    for did, d in dests.items():
-        if d.get("gateway_of"):
+            row = out[slots[si]]
+            row["class_percentile"] = pctl
+            # Schema v19 (T762): the same rank as part of the rating. `top` is
+            # the n of "Top n% of villages in Europe" (E11); `pct` rides along
+            # one release and must not be turned into a "top n%".
+            row["_class_rank"] = {
+                "class": cls, "pct": pctl, "scope": "europe",
+                "top": standing.top_share(slot_score[si], scores)}
+    for did in dests:
+        if did not in out:              # a gateway
             out[did] = {f: None for f in FIELDS}
     return out, badged_per_country
 
