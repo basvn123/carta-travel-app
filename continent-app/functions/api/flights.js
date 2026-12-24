@@ -53,6 +53,10 @@ async function handleGet({ request, env, waitUntil }) {
     checked: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
     link: r.link,
     flights: r.flights,
+    // Google had not finished the list: the flights are real, the cheapest may be missing.
+    ...(r.partial ? { partial: true } : {}),
+    // Below every normal fare, on separate tickets; no screen shows it yet.
+    ...(r.selfTransfer ? { selfTransfer: r.selfTransfer } : {}),
   }), {
     status: 200,
     headers: {
