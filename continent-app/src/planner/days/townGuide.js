@@ -8,6 +8,8 @@
  *
  *   rows: [{ key, items: [...] }] in a fixed order, items empty when unknown
  */
+import { bestMonthsFor } from '../../lib/heatRisk.js';
+
 export const GUIDE_KEYS = ['vibe', 'sleep', 'when', 'getting', 'know', 'on', 'tip'];
 
 /** The dossier's rule tips that read as an insider's advice (T734). The
@@ -18,8 +20,10 @@ export const INSIDER_TIPS = [
   'crowdWarning', 'wholeCentreListed', 'freeParking', 'beachDays', 'gatewayFor', 'warmWinter',
 ];
 
-export function townGuide(dossier, { month = null } = {}) {
+/** `destination` is the town's catalogue row: with E5 the best months come from its one month score. */
+export function townGuide(dossier, { month = null, destination = null } = {}) {
   const d = dossier || {};
+  const best = bestMonthsFor({ best: d.when?.best }, false, destination).best;
   const items = {
     vibe: d.intro?.short ? [{ text: d.intro.short }] : [],
     sleep: (d.sleep?.neighbourhoods || [])
@@ -27,7 +31,7 @@ export function townGuide(dossier, { month = null } = {}) {
       .slice(0, 3)
       .map((n) => ({ text: n.name, eur: Number.isFinite(n.night_eur) ? n.night_eur : null })),
     when: [
-      ...(Array.isArray(d.when?.best) && d.when.best.length ? [{ months: d.when.best }] : []),
+      ...(best.length ? [{ months: best }] : []),
       ...(d.when?.crowding?.label ? [{ crowd: d.when.crowding.tier ?? null, label: d.when.crowding.label }] : []),
     ],
     getting: (() => {

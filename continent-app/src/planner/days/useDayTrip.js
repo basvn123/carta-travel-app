@@ -1,8 +1,10 @@
 import { useMemo, useState, useEffect } from 'react';
 import { localIntelFor } from '../../lib/localIntel.js';
-import { cityCoords, haversineKm, withCityCoords } from '../../lib/runtime_pricing.js';
+import { haversineKm, withCityCoords } from '../../lib/runtime_pricing.js';
 import { legTransportOptions } from '../../lib/transport.js';
 import { fetchDrivingRoute } from '../../lib/routing.js';
+import { isOn } from '../../lib/flags.js';
+import { stayAnchorFor } from '../dayClock.js';
 
 export function useDayTrip({ activities, countryInsights, data, destinations, plan, stop }) {
   // Curated "where it's actually nicest" guide for this city (localIntel.js),
@@ -24,12 +26,7 @@ export function useDayTrip({ activities, countryInsights, data, destinations, pl
   // at the traveller's door, Viantra orders stops from there, and the Google
   // Maps handoff includes it, it never has to be typed again.
   const stayAnchor = useMemo(() => {
-    const p = plan?.stayPoint;
-    if (!p || p.lat == null || p.lon == null || !stop?.dest) return null;
-    const c = cityCoords(stop.dest);
-    if (c.lat == null) return null;
-    const km = haversineKm(p.lat, p.lon, c.lat, c.lon);
-    return km != null && km <= 12 ? p : null;
+    return stayAnchorFor(plan?.stayPoint, stop?.dest);
   }, [plan, stop]);
 
   // ---- Day-trip transport: stay -> this city, ONE source of truth ----
@@ -122,13 +119,15 @@ export function useDayTrip({ activities, countryInsights, data, destinations, pl
       };
       v.modes.bus = {
         ...v.modes.bus,
-        hours: r2(rideMinutes('bus', road.km, road.min) / 60),
+        // E8 (I-8): the trip planner's own hours for this pair of towns, on the real road's length.
+        hours: isOn('E8') ? r2((v.modes.bus?.hours ?? 0) * ratio) : r2(rideMinutes('bus', road.km, road.min) / 60),
         eur_pp: r2(Math.max(5, 0.075 * road.km)),
       };
       if (v.modes.train) {
         v.modes.train = {
           ...v.modes.train,
-          hours: r2(rideMinutes('train', road.km, road.min) / 60),
+          // A train does not follow the road, so its shared hours stand (country speed, station access).
+          hours: isOn('E8') ? v.modes.train.hours : r2(rideMinutes('train', road.km, road.min) / 60),
           eur_pp: r2(Math.max(8, 0.15 * road.km)),
         };
       }

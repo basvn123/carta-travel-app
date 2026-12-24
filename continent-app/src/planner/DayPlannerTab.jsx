@@ -24,12 +24,15 @@ import {
   fetchDrivingRoute, googleMapsDirUrl, googleMapsDirParts, GMAPS_STOPS_PHONE, GMAPS_STOPS_DESKTOP,
 } from '../lib/routing.js';
 import { routeDay, routeSegments, isWalkable } from '../lib/dayRoute.js';
+import { isOn } from '../lib/flags.js';
+import { clockDay, dayLegs, guessedLeg, judgedLeg, returnLegFor, STAY_WALK_MAX_KM } from './dayClock.js';
+import { pickDays, settleDays } from './dayPicks.js';
 import { useI18n } from '../i18n/index.jsx';
 import { geocodeAddress, reverseGeocode, geoLines } from '../lib/geocode.js';
 import { scenicWalksFor } from '../lib/scenicWalks.js';
 import { useCountryInsights } from '../hooks/useCountryInsights.js';
 import { addDays, todayISO, useToday, fmtDate as fmtDateFull } from '../lib/dates.js';
-import { draftDays, optimizeOrder, pickerDeck, walkableIdxSet, feasibilityLimits, isMustSee, dwellMinutes, scenicSuggestions, poiKind, canonicalPoiIndices, DAY_STYLES } from './dayDraft.js';
+import { draftDays, optimizeOrder, pickerDeck, walkableIdxSet, feasibilityLimits, isMustSee, dwellMinutes, itemDwell, scenicSuggestions, poiKind, canonicalPoiIndices, DAY_STYLES } from './dayDraft.js';
 import { DayBotChat } from './days/DayBotChat.jsx';
 import { AutoPlanBar } from './days/AutoPlanBar.jsx';
 import { TripDaysOverview } from './days/TripDaysOverview.jsx';
@@ -38,7 +41,7 @@ import { AI_PLAN_MOCK, buildAiCandidates, requestAiDayPlan, decorateAiStops } fr
 import { useAiStyle } from '../hooks/useAiStyle.js';
 import { estimateWalkMinutes, fmtDur } from './dayFormat.js';
 import {
-  buildDaySchedule, GAP_SUGGEST_MIN, DAY_START_MIN,
+  GAP_SUGGEST_MIN, DAY_START_MIN,
   rowBands, moveStopInDay, canMoveStop, insertStopInBand, optimizeWithinBands, prunePins,
 } from './daySchedule.js';
 import { loadDayDetail, saveDayDetail } from './dayDetail.js';
@@ -969,14 +972,34 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       : walkable;
     const dwellFn = (kind) => dwellMinutes(kind, limits.dwellFactor);
     const next = { ...assignments };
+    // E8: the days are picked on what they are worth near the door, timed, checked, and
+    // checked again on the real footpaths before they are laid down (dayPicks.js).
+    const checkedDays = async (numDays, fromDay, eligibleIdx) => {
+      const centre = cityCoords(stop?.dest);
+      const opts = {
+        items, numDays, interests, eligibleIdx, stopsMax: limits.stopsMax, factor: limits.dwellFactor,
+        stay: stayAnchor || (centre.lat != null ? { lat: centre.lat, lon: centre.lon } : null),
+        dates: days.slice(fromDay, fromDay + numDays), party: dayParty, town: stop?.dest?.city,
+        startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+      };
+      const picked = pickDays(opts);
+      const settled = settleDays(picked, {
+        ...opts,
+        routeOf: (points, from) => routeDay(points, { ...from, pace: dayPace, ...dayParty }),
+        roadOf: (a, b) => fetchDrivingRoute([a, b]),
+      });
+      // The public router has no time limit of its own; a slow one costs the footpath check, not the draft.
+      return Promise.race([settled, new Promise((done) => { setTimeout(() => done(picked), 8000); })]);
+    };
     if (p.scope === 'stay') {
-      const lists = draftDays({
+      const lists = isOn('E8') ? await checkedDays(stop?.nights || 1, 0, eligibleBase) : draftDays({
         items,
         numDays: stop?.nights || 1,
         interests,
         paceKey: 'balanced',
         dwellFn,
         eligibleIdx: eligibleBase,
+        town: stop?.dest?.city,
         ...limits,
       });
       next[stopIdx] = {};
@@ -987,13 +1010,14 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         if (Number(di) !== dayIdx) (lst || []).forEach((i) => usedElsewhere.add(i));
       });
       const eligible = new Set([...eligibleBase].filter((i) => !usedElsewhere.has(i)));
-      const lists = draftDays({
+      const lists = isOn('E8') ? await checkedDays(1, dayIdx, eligible) : draftDays({
         items,
         numDays: 1,
         interests,
         paceKey: 'balanced',
         dwellFn,
         eligibleIdx: eligible,
+        town: stop?.dest?.city,
         ...limits,
       });
       next[stopIdx] = { ...(next[stopIdx] || {}), [dayIdx]: lists[0] || [] };
@@ -1246,14 +1270,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const bandsForOrder = (order, pins) => {
     const items = order.map((i) => activities.items[i]);
     const leg = (a, b) => {
+      if (isOn('E8')) return guessedLeg(a, b, dayParty)?.min ?? null;
       const km = a && b && Number.isFinite(a.lat) && Number.isFinite(b.lat)
         ? haversineKm(a.lat, a.lon, b.lat, b.lon) : null;
       return km == null ? null : estimateWalkMinutes(km * 1.3);
     };
-    return rowBands(buildDaySchedule({
+    return rowBands(clockDay({
       items,
       legMin: (i) => leg(items[i], items[i + 1]),
-      dwellMin: (it) => dwellMinutes(poiKind(it), visitFactor),
+      dwellMin: (it) => itemDwell(it, visitFactor),
       stayLegMin: stayLeg?.min || 0,
       startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
       pinOf: (_, k) => pins[order[k]] || null,
@@ -1305,7 +1330,6 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // Door -> first sight distance decides how the day STARTS: on foot when the
   // first stop is genuinely walkable from the stay, otherwise as a ride in the
   // chosen day-trip mode. Nobody walks three hours to their first sight.
-  const STAY_WALK_MAX_KM = 2.5;
   const stayGapKm = (() => {
     if (!stayAnchor || !assignedItems.length) return null;
     const first = assignedItems[0];
@@ -1347,11 +1371,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayPace = prefs?.dayPace?.[`${stopIdx}-${dayIdx}`] || prefs?.pace || 'balanced';
   const dayStepFree = !!prefs?.stepFree;
   const dayGroup = prefs?.groupSize || aiGroupSize();
+  // E8 (I-12): a child along sets the pace. Only the trip draft knows of one here.
+  const draftTrip = isOn('E8') && plan?.id === TRIP_DRAFT_PLAN_ID ? loadTripDraft() : null;
+  const daySmallChild = Boolean(draftTrip && ((draftTrip.children || 0) + (draftTrip.babies || 0)) > 0);
+  const dayParty = { groupSize: dayGroup, stepFree: dayStepFree, smallChild: daySmallChild };
   const startsAtStart = Boolean(stayAnchor) && !stayLegRide;
   const routeKey = [
     ...(startsAtStart ? [`${stayAnchor.lat.toFixed(5)},${stayAnchor.lon.toFixed(5)}`] : []),
     ...mapPins.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`),
-    dayPace, dayStepFree ? 'sf' : '', dayGroup,
+    dayPace, dayStepFree ? 'sf' : '', dayGroup, ...(daySmallChild ? ['kid'] : []),
   ].join(';');
   const [dayRoute, setDayRoute] = useState(null); // { key, pending?, ...routeDay() }
   useEffect(() => {
@@ -1359,7 +1387,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     let alive = true;
     setDayRoute((cur) => (cur && cur.key === routeKey && !cur.pending ? cur : { key: routeKey, pending: true }));
     routeDay(mapPins, {
-      start: stayAnchor, startsAtStart, pace: dayPace, stepFree: dayStepFree, groupSize: dayGroup,
+      start: stayAnchor, startsAtStart, pace: dayPace, ...dayParty,
     }).then((r) => { if (alive) setDayRoute({ key: routeKey, ...r }); });
     return () => { alive = false; };
   }, [routeKey]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by the rounded coordinates and the answers that change a verdict
@@ -1368,29 +1396,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const allPlaced = assignedItems.every((it) => it.lat != null && it.lon != null);
   const routeLead = routeOk ? (dayRoute.lead || 0) : 0;
 
-  // A ride's minutes where no footpath serves: the straight line, street-
-  // corrected, at a city bus's door-to-door pace plus a wait. An estimate,
-  // and the row says so.
-  const rideMin = (km) => Math.max(10, Math.round(((km || 1) * 1.4 / 20) * 60) + 8);
-
-  const judged = (l) => (isWalkable(l.status)
-    ? { ...l, checked: true }
-    : { ...l, mode: 'transit', min: rideMin(l.straightKm) });
-
-  const walkLeg = (i) => {
-    const it = assignedItems[i];
-    const next = assignedItems[i + 1];
-    if (!next) return null;
-    if (routeChecked && allPlaced) {
-      const l = dayRoute.legs[i + routeLead];
-      if (l) return judged(l);
-    }
-    if (it.lat != null && it.lon != null && next.lat != null && next.lon != null) {
-      const km = haversineKm(it.lat, it.lon, next.lat, next.lon) * 1.25;
-      return { status: 'ok', km, min: estimateWalkMinutes(km), checked: false };
-    }
-    return null;
-  };
+  // The legs every clock of this day reads (dayClock.js): the judged footpath, else an
+  // estimate, and the row says so.
+  const legsNow = dayLegs(assignedItems, routeChecked && (allPlaced || isOn('E8')) ? dayRoute : null, dayParty);
+  const walkLeg = (i) => legsNow[i] || null;
 
   // Door to first sight: a ride in the chosen mode beyond walking range,
   // otherwise the first routed leg.
@@ -1414,12 +1423,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         ),
       };
     }
-    if (routeChecked && routeLead && dayRoute.legs[0]) return judged(dayRoute.legs[0]);
-    const first = assignedItems[0];
-    if (first.lat == null || first.lon == null) return null;
-    const km = haversineKm(stayAnchor.lat, stayAnchor.lon, first.lat, first.lon) * 1.25;
-    return km == null ? null : { status: 'ok', km, min: estimateWalkMinutes(km), checked: false };
+    if (routeChecked && routeLead && dayRoute.legs[0]) return judgedLeg(dayRoute.legs[0]);
+    return guessedLeg(stayAnchor, assignedItems[0], dayParty);
   })();
+  // E8 (I-8): a stay in another town is a day trip, and its ride out and back is part of the
+  // day. The minutes are the ones the "Getting there" card shows for the chosen way.
+  const dayTripMin = isOn('E8') && !stayAnchor && dayTripView && !dayTripView.local
+    ? Math.round((dayTripView.modes?.[tripMode]?.hours || 0) * 60) : 0;
+  const wayBackMin = dayTripMin || (isOn('E8') && stayAnchor
+    ? returnLegFor({ stay: stayAnchor, last: assignedItems[assignedItems.length - 1], stayLeg, party: dayParty })?.min || 0 : 0);
 
   const flaggedLegs = routeChecked
     ? dayRoute.legs.filter((l) => !isWalkable(l.status)).length
@@ -1543,11 +1555,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // honestly still unscheduled. Cheap (a handful of stops), so it simply
   // recomputes with the render it describes.
   const schedule = assignedItems.length
-    ? buildDaySchedule({
+    ? clockDay({
       items: assignedItems,
       legMin: (i) => walkLeg(i)?.min ?? null,
-      dwellMin: (it) => dwellMinutes(poiKind(it), visitFactor),
-      stayLegMin: stayLeg?.min || 0,
+      dwellMin: (it) => itemDwell(it, visitFactor),
+      stayLegMin: stayLeg?.min || dayTripMin,
+      returnLegMin: wayBackMin,
       // A traveller who said "late start" gets a day that starts late: the
       // chat's answer follows the plan onto the timeline rather than being
       // spent once on the prompt and then forgotten.
@@ -1595,7 +1608,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const freeMin = schedule ? schedule.freeMin : 0;
   const gapIdeas = useMemo(() => (freeMin >= GAP_SUGGEST_MIN
     ? mapDeck
-      .filter(({ item }) => dwellMinutes(poiKind(item), visitFactor) + 15 <= freeMin)
+      .filter(({ item }) => itemDwell(item, visitFactor) + 15 <= freeMin)
       .slice(0, 3)
     : []), [freeMin, mapDeck, visitFactor]);
 
@@ -1629,7 +1642,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     ...gapIdeas.map(({ item, idx }) => ({
       item,
       idx,
-      note: t('day.gapFits', { dur: fmtDur(dwellMinutes(poiKind(item), visitFactor)) }),
+      note: t('day.gapFits', { dur: fmtDur(itemDwell(item, visitFactor)) }),
     })),
     ...scenic.map((s) => ({
       item: s.item,
@@ -2062,7 +2075,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     ? () => (plan.tripDraft || !onOpenTrip ? onPlanTrip?.() : onOpenTrip(plan.id))
     : null;
 
-  const dwellOf = (it) => dwellMinutes(poiKind(it), visitFactor);
+  const dwellOf = (it) => itemDwell(it, visitFactor);
   const startInfo = stayAnchor
     ? { label: stayLabel, lat: stayAnchor.lat, lon: stayAnchor.lon }
     : null;
@@ -2380,7 +2393,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       if (!r?.item || seen.has(r.idx)) continue;
       seen.add(r.idx);
       const kind = poiKind(r.item);
-      rows.push({ idx: r.idx, item: r.item, line: [kind, fmtDur(dwellMinutes(kind, visitFactor))].filter(Boolean).join(', ') });
+      rows.push({ idx: r.idx, item: r.item, line: [kind, fmtDur(itemDwell(r.item, visitFactor))].filter(Boolean).join(', ') });
     }
     return <DayIdeas rows={rows} weekday={dayWeekday} onAdd={toggleStopWithUndo} />;
   })() : null;

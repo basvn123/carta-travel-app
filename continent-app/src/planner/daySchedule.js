@@ -254,6 +254,129 @@ export function buildDaySchedule({
   };
 }
 
+// ---- E8: the one day clock ----
+// Behind flag E8 (planner/dayClock.js picks). The old buildDaySchedule above stays the
+// path that ships until the flag flips.
+
+/**
+ * The numbers every clock of a day shares.
+ *   streetFactor  street km for a straight km. Measured on the walking router, 1,520 legs
+ *                 between sights in 200 towns: median 1.37 (2026-12-24); it was 1.25, 1.3 or
+ *                 nothing, by screen
+ *   walkKmh       strolling speed by who walks
+ *   betweenMin    out of one sight and into the next, on top of the way: the door, a photo, a hill.
+ *                 Nothing here knows heights, and a longer walk climbs more often: 50 m or more
+ *                 on 3% of walks under 1 km, 8% to 1.5 km, 14% past that (1,801 walks, 2026-12-24)
+ *   strollMin     so past this many minutes on the way, half of every extra minute comes on top
+ *   maxWalkKm     the longest single walk before a bus is the honest answer
+ */
+export const DAY = Object.freeze({
+  streetFactor: 1.35,
+  betweenMin: 6,
+  strollMin: 13,
+  walkKmh: Object.freeze({ adults: 4.5, group: 3.8, smallChild: 3.5, stepFree: 3.4 }),
+  maxWalkKm: Object.freeze({ adults: 3, group: 3, smallChild: 2, stepFree: 0.9 }),
+  maxDayWalkKm: Object.freeze({ adults: 12, group: 12, smallChild: 6, stepFree: 3 }),
+  rideKmh: 20,
+  rideStreetFactor: 1.4,
+  rideWaitMin: 8,
+  rideFloorMin: 10,
+  lunchFromMin: 11 * 60 + 30,
+  lunchUntilMin: 14 * 60 + 30,
+});
+
+/** Who sets the pace of the day: { stepFree, smallChild, groupSize } to a key of DAY.walkKmh. */
+export function paceOf({ stepFree = false, smallChild = false, groupSize = 2 } = {}) {
+  if (stepFree) return 'stepFree';
+  if (smallChild) return 'smallChild';
+  return groupSize >= 5 ? 'group' : 'adults';
+}
+
+/** The way itself plus what it takes to leave one sight and be in the next. */
+const wayMin = (min) => min + DAY.betweenMin + Math.round(Math.max(0, min - DAY.strollMin) / 2);
+
+const EARTH_KM = 6371;
+const rad = (d) => (d * Math.PI) / 180;
+const placedAt = (p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon);
+function straightKm(a, b) {
+  const s = Math.sin(rad(b.lat - a.lat) / 2) ** 2
+    + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+/** Minutes for a bus or tram hop nobody has looked up, from the straight line. */
+export function rideMinutesFor(km) {
+  return Math.max(DAY.rideFloorMin, Math.round(((km || 1) * DAY.rideStreetFactor / DAY.rideKmh) * 60) + DAY.rideWaitMin);
+}
+
+/** Minutes for a walk of so many street km. */
+export const walkMinutesFor = (km, party = {}) => Math.max(1, Math.round((km / DAY.walkKmh[paceOf(party)]) * 60));
+
+/** The leg between two points when no router has answered: a walk, or a ride past what this party walks. */
+export function estimateLeg(a, b, party = {}) {
+  if (!placedAt(a) || !placedAt(b)) return null;
+  const straight = straightKm(a, b);
+  const km = straight * DAY.streetFactor;
+  return km > DAY.maxWalkKm[paceOf(party)]
+    ? { mode: 'ride', status: 'far', km, straightKm: straight, min: rideMinutesFor(straight), estimated: true }
+    : { mode: 'walk', status: 'ok', km, straightKm: straight, min: walkMinutesFor(km, party), estimated: true };
+}
+
+/**
+ * The day's clock. Same input and rows as buildDaySchedule, with three rules it lacks:
+ *   returnLegMin  the way back is part of the day: homeMin, and freeMin counts to it (I-4)
+ *   lunch         the pause between two visits closest to 12:30 inside 11:30 to 14:30, so a long
+ *                 visit is eaten before or after, never at four in the afternoon (I-5)
+ *   nothing wraps: an end past midnight is over 1440 (I-3)
+ */
+export function timeDay({
+  items, legMin, dwellMin, stayLegMin = 0, returnLegMin = 0, startMin = DAY_START_MIN, pinOf = null,
+}) {
+  const list = items || [];
+  const dwell = list.map((it) => Math.max(0, Math.round(dwellMin(it) || 0)));
+  const legs = list.map((_, i) => (i < list.length - 1 ? wayMin(Math.max(0, Math.round(legMin(i) ?? UNKNOWN_LEG_MIN))) : 0));
+  const pins = list.map((it, i) => bandStartMin(pinOf ? pinOf(it, i) : null));
+  const wayThere = Math.max(0, Math.round(stayLegMin || 0));
+  const run = (lunchAfter, dinnerAfter) => {
+    let t = startMin + (wayThere ? wayMin(wayThere) : 0);
+    return list.map((_, i) => {
+      const arriveMin = Math.max(t, pins[i]);
+      const departMin = arriveMin + dwell[i];
+      t = departMin + (i === lunchAfter ? LUNCH_BREAK_MIN : 0) + (i === dinnerAfter ? DINNER_BREAK_MIN : 0) + legs[i];
+      return { arriveMin, departMin };
+    });
+  };
+  const last = list.length - 1;
+  let rows = run(-1, -1);
+  let lunchAfter = -1;
+  // A morning that ends by itself before half past one eats afterwards.
+  if (last > 0 && rows[last].departMin > 13 * 60 + 30) {
+    let far = Infinity;
+    for (let i = 0; i < last; i += 1) {
+      const at = rows[i].departMin;
+      if (at >= DAY.lunchFromMin && at <= DAY.lunchUntilMin && Math.abs(at - LUNCH_EARLIEST_MIN) < far) {
+        far = Math.abs(at - LUNCH_EARLIEST_MIN);
+        lunchAfter = i;
+      }
+    }
+    if (lunchAfter < 0) lunchAfter = rows.findIndex((r, i) => i < last && r.departMin > DAY.lunchUntilMin && (i === 0 || rows[i - 1].departMin < DAY.lunchFromMin));
+    if (lunchAfter >= 0) rows = run(lunchAfter, -1);
+  }
+  const dinnerAfter = rows.findIndex((r, i) => i < last && r.departMin >= DINNER_EARLIEST_MIN);
+  if (dinnerAfter >= 0) rows = run(lunchAfter, dinnerAfter);
+  const endMin = rows.length ? rows[last].departMin : startMin + wayThere;
+  const homeMin = endMin + Math.max(0, Math.round(returnLegMin || 0));
+  const lunch = lunchAfter >= 0
+    ? { afterIndex: lunchAfter, startMin: rows[lunchAfter].departMin, endMin: rows[lunchAfter].departMin + LUNCH_BREAK_MIN } : null;
+  let dinner = null;
+  if (rows.length) {
+    const i = dinnerAfter >= 0 ? dinnerAfter : last;
+    const at = Math.max(rows[i].departMin, DINNER_EARLIEST_MIN);
+    dinner = { afterIndex: i, startMin: at, endMin: at + DINNER_BREAK_MIN };
+  }
+  return { rows, lunch, dinner, endMin, homeMin, freeMin: Math.max(0, DAY_END_MIN - homeMin) };
+}
+
 // I-16: how many candidates a chat plan sends, by days. A multi-day plan chose from about
 // three places a day at a flat 24; 12 plus 10 a day is capped at what the server reads.
 export const DECK_BASE = 12;
