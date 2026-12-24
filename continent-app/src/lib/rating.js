@@ -150,6 +150,16 @@ export function isTopOfCountry(v) {
 }
 
 /**
+ * Which country tag a place may carry: 'top' alone at the top, 'rank' for "#4 in
+ * Spain", null for none. A shared first place gets none: five places of Spain
+ * would each read "#1 in Spain".
+ */
+export function countryTag(v) {
+  if (isTopOfCountry(v)) return 'top';
+  return v?.country_badge && v.country_rank > 1 ? 'rank' : null;
+}
+
+/**
  * Where a place stands in its country, for the rating sheet: { kind, pct } with
  * kind 'best' (nothing rates higher or as high), 'top' (in the top pct%) or
  * 'above' (rated above pct% of its places); null when the record cannot say so
