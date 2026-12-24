@@ -1196,8 +1196,13 @@ def main():
     # RC_KNOWN_QUALITY instead of 1: still red, but the box goes on to the
     # publish guard, which makes the same check on the wire it uploads (D10).
     quality = ROOT / "scripts" / "quality"
-    if run_cmd([sys.executable, "-I", str(quality / "engine.py"), "--write"]) != 0:
-        known = run_cmd([sys.executable, "-I", str(quality / "publish_guard.py"), "--engine-known-only"]) == 0
+    # Exit 1 is a gate that failed; 2 is an engine that stopped before it wrote a
+    # result. --since keeps a crash (also 1) from being read off an older result.
+    engine_start = int(time.time())
+    engine_rc = run_cmd([sys.executable, "-I", str(quality / "engine.py"), "--write"])
+    if engine_rc != 0:
+        known = engine_rc == 1 and run_cmd([sys.executable, "-I", str(quality / "publish_guard.py"),
+                                            "--engine-known-only", "--since", str(engine_start)]) == 0
         failed.append(KNOWN_QUALITY if known else "quality")
 
     # Evals (F6, T1201 from row T1181-j): every offline eval through the one

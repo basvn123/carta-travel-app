@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -279,6 +280,26 @@ def test_the_engine_s_result_is_known_only_when_every_failure_is(guard, tmp_path
     assert ask([bed, other]) == 1 and ask([{**bed, "value": 0.0018}]) == 1 and ask([]) == 1
     (tmp_path / "panel.json").unlink()
     assert guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)]) == 1
+
+
+def test_an_older_engine_result_says_nothing_about_this_run(guard, tmp_path):
+    """An engine that crashes leaves the last run's panel.json behind."""
+    p = rules(guard, tmp_path, [state(value=0.002)])
+    panel = tmp_path / "panel.json"
+    panel.write_text(json.dumps({"gate": {"failures": [{"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}]}}), encoding="utf-8")
+    args = ["--engine-known-only", "--rules", str(p), "--out", str(tmp_path), "--since"]
+    os.utime(panel, (1000, 1000))
+    assert guard.main([*args, "1001"]) == 1
+    assert guard.main([*args, "1000"]) == 0
+
+
+def test_the_engine_check_never_says_to_remove_a_state_it_does_not_check(guard, tmp_path, capsys):
+    """The engine does not count dorms; only the guard itself knows whether that state is over."""
+    p = rules(guard, tmp_path, [state(value=0.002), state(rule="beds.dorm_above_hotel3", value=589)])
+    (tmp_path / "panel.json").write_text(json.dumps({"gate": {"failures": [{"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}]}}), encoding="utf-8")
+    assert guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "KNOWN STATE" in out and "remove the entry" not in out
 
 
 def test_a_fall_against_the_last_card_is_never_a_known_state(guard):

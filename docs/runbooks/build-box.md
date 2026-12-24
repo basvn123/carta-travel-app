@@ -45,7 +45,7 @@ sudo bash infra/hetzner/cron/install.sh                                     # in
 systemctl list-timers 'carta-*' --no-pager                                  # weekly, monthly, quarterly, reboot
 ```
 
-Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
+Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0; exit 6 until the measured beds are back: a known quality state in `scripts/quality/rules.yaml`, the data still went out). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
 
 ## No laptop-only steps (T1161, ROADMAP H10)
 

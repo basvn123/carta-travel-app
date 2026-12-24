@@ -75,6 +75,20 @@ test("E4a: a home far from every catalogue place still stands on its island, and
   assert.equal(islandAt({}), null);
 });
 
+test("E4a: a home on the shore beside an island stays on its own side", () => {
+  const near = Object.fromEntries([
+    at("Procida", "IT", 40.76, 14.02, true), at("Monte Isola", "IT", 45.71, 10.08, true), at("Messina", "IT", 38.19, 15.55),
+    at("Scilla", "IT", 38.25, 15.72), at("Spetses", "GR", 37.26, 23.15, true), at("Korčula", "HR", 42.96, 17.13, true),
+    at("Marstrand", "SE", 57.885, 11.58, true), at("Belfast", "GB", 54.6, -5.93),
+  ].map((d) => [d.id, d]));
+  const land = (lat, lon, iso2) => NEW(() => landmassOf(onLandmass({ name: "Home", lat, lon, iso2 }, near)));
+  for (const [name, lat, lon, iso2] of [["Bacoli", 40.8, 14.08, "IT"], ["Monte di Procida", 40.8, 14.05, "IT"], ["Iseo", 45.66, 10.05, "IT"],
+    ["Sulzano", 45.69, 10.1, "IT"], ["Villa San Giovanni", 38.22, 15.64, "IT"], ["Porto Cheli", 37.33, 23.14, "GR"],
+    ["Orebić", 42.98, 17.18, "HR"], ["Tjuvkil", 57.9, 11.67, "SE"]]) assert.equal(land(lat, lon, iso2), "continent", name);
+  for (const [id, lat, lon, iso2] of [["sicily", 38.27, 15.65, "IT"], ["procida", 40.76, 14.03, "IT"], ["korcula", 42.96, 16.72, "HR"],
+    ["la-graciosa", 29.23, -13.5, "ES"], ["lanzarote", 29.22, -13.45, "ES"], ["ireland", 54.18, -6.34, "GB"]]) assert.equal(land(lat, lon, iso2), id);
+});
+
 test("with E4 at old every place reads as it did", () => {
   assert.equal(OLD(() => landmassOf(SAME[3][1])), "continent");
   assert.equal(OLD(() => landmassOf(SAME[3][0])), "mallorca");

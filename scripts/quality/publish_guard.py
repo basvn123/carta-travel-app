@@ -173,14 +173,22 @@ def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
     return left, lines
 
 
-def engine_known_only(out: Path, cfg: dict, today: date) -> int:
+def engine_known_only(out: Path, cfg: dict, today: date, since: float = 0.0) -> int:
     """0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1.
+    A result written before `since` (epoch seconds) is another run's and says nothing.
     run_pipeline.py asks this after a red engine, so a fault that is live already does not stop the box's upload."""
+    panel = out / "panel.json"
     try:
-        failures = json.loads((out / "panel.json").read_text(encoding="utf-8"))["gate"]["failures"]
+        if panel.stat().st_mtime < since:
+            print(f"publish guard: {panel} is older than this run, so the engine wrote no result")
+            return 1
+        failures = json.loads(panel.read_text(encoding="utf-8"))["gate"]["failures"]
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"publish guard: cannot read the engine's result in {out}: {e}", file=sys.stderr)
         return 1
+    # The engine does not check the beds.* states, so it cannot say that one of them passes by itself.
+    rules = {r["id"] for r in cfg["rules"]}
+    cfg = {**cfg, "known_states": [k for k in cfg.get("known_states") or [] if k["rule"] in rules]}
     left, lines = known_states([{**f, "id": f"D2.{f['id']}"} for f in failures], cfg, today)
     for line in lines:
         print(f"  {line}")
@@ -206,6 +214,8 @@ def main(argv=None) -> int:
     ap.add_argument("--override", default="", help="publish anyway; give the reason (it is printed in the run log)")
     ap.add_argument("--engine-known-only", action="store_true", help="check no wire: exit 0 when the engine's last "
                     "written result (--out panel.json) fails on known states only")
+    ap.add_argument("--since", type=float, default=0.0, help="with --engine-known-only: the result must be written "
+                    "at or after this time (epoch seconds)")
     a = ap.parse_args(argv)
     public, staged = Path(a.public).resolve(), Path(a.staged).resolve()
     seed = os.environ.get("CARTA_PUBLISH_SEED_BREAK", "")
@@ -223,7 +233,7 @@ def main(argv=None) -> int:
         return 2
     now = datetime.now(timezone.utc)
     if a.engine_known_only:
-        return engine_known_only(Path(a.out), cfg, now.date())
+        return engine_known_only(Path(a.out), cfg, now.date(), a.since)
     failures, warnings = [], []
     app_data = public / "app_data.json"
     if not app_data.is_file():

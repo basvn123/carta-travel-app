@@ -120,7 +120,7 @@ const landMemo = new WeakMap();
 /**
  * A point with no road flag of its own (a home, a journey's start) with the landmass it stands on (E4a): the island box
  * it falls in (config/islands.json), else the landmass of the nearest catalogue place within `way.choice`
- * home_landmass_km. A home in Manacor is on Mallorca, a home in Belfast on Ireland. A place counts from its town and from its airport, so a home that is only a home airport resolves too. Further
+ * home_landmass_km. A place inside a box says nothing about a home outside it: Bacoli lies nearest to Procida, over the water. A home in Manacor is on Mallorca, a home in Belfast on Ireland. A place counts from its town and from its airport, so a home that is only a home airport resolves too. Further
  * off, or with E4 at old, the point comes back as it was and reads by its country (landmassOf).
  */
 export function onLandmass(point, destinations) {
@@ -134,6 +134,7 @@ export function onLandmass(point, destinations) {
     let best = null;
     let km = rule('way.choice').home_landmass_km;
     for (const d of Object.values(destinations)) {
+      if (islandAt(d)) continue;
       for (const [lat, lon] of [[d?.city_lat, d?.city_lon], [d?.lat, d?.lon]]) {
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
         const far = haversineKm(point.lat, point.lon, lat, lon);
