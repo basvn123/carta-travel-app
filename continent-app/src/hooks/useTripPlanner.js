@@ -9,6 +9,7 @@ import { styleOverrideOf } from '../lib/groupTripStyle.js';
 import { addDays } from '../lib/dates.js';
 import { isOn } from '../lib/flags.js';
 import { rule } from '../lib/price/config.js';
+import { stopParts } from '../lib/plan/stopParts.js';
 import { useLiveFlights } from '../lib/flights/useLiveFlights.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import {
@@ -380,6 +381,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
       destinationId: s.destinationId,
       nights: Math.max(1, s.nights || 1),
       activities: s.activities || [],
+      ...stopParts(s),
     })));
     // Never clobber a name the traveller already typed ("Bas en Noa" must
     // survive picking France in the wizard), the wizard label is a fallback.
