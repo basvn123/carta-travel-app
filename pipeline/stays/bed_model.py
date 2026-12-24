@@ -3,8 +3,9 @@
 Three faults this repairs, all measured on the journal of 2026-10 (743,916 rows,
 `.work/2026-11-19-fix-data4/w2/`):
 
-1. Hostelworld's list price is an undated "from" price: the same hostel shows the
-   same figure for January and for August. Against Booking's dated prices, in the
+1. Hostelworld's list price is an undated "from" price: 2,772 of 2,786 hostel beds
+   asked for several dates showed the same figure on all of them. It is a floor, it holds
+   no season, and a tier that rests on it is never "measured". It lies under Booking's dated prices: in the
    towns where both list enough places, it is about two thirds for a dorm bed and
    just over half for a private room. `source_factors` learns that ratio from those
    towns on every build and `pool` applies it.
@@ -16,8 +17,9 @@ Three faults this repairs, all measured on the journal of 2026-10 (743,916 rows,
 2. One vote per source let two misread Booking rows (121 euro for a "dorm" in
    Dublin) weigh as much as fifteen hostels. `pool` gives every property one vote.
 3. A tier with a handful of properties swings: two random halves of a town with
-   four to seven differ by 22 percent. `shrink` pulls such a tier toward what the
-   town's other tiers and its country say, less so the more properties it has.
+   four to seven differ by 22 percent. The price is still those properties' own
+   median (owner, 2026-12-24: measured, nothing estimated); `own_share` decides
+   from their number whether the tier may read "measured".
 
 Pure and stdlib only: the box build, the tests and the replay call the same code.
 """
@@ -40,14 +42,13 @@ FACTOR_FALLBACK = {"dorm": 1.47, "private": 1.8}
 FACTOR_RANGE = (1.0, 3.5)
 UNDATED = "hostelworld"
 
-# How many properties the borrowed value is worth, per tier. Chosen where the held-out error is
-# lowest in both tests: large towns cut down to a few properties, and small towns split in two.
-PEER_WEIGHT = {"dorm": 4.0, "private": 4.0, "hotel2": 6.0, "hotel3": 8.0, "hotel4": 6.0, "hotel5": 6.0, "bnb_home": 4.0}
-# The town's own properties must carry at least this share for the tier to read "measured".
+# How many properties count as few, per tier: with this many, what the country and the town's other
+# tiers say helped the held-out price as much as the town's own median did (large towns cut down to
+# a few properties, small towns split in two).
+FEW = {"dorm": 4.0, "private": 4.0, "hotel2": 6.0, "hotel3": 8.0, "hotel4": 6.0, "hotel5": 6.0, "bnb_home": 4.0}
+# Under this share the tier reads "modelled", which the app calls an estimate.
 OWN_SHARE_MEASURED = 0.4
-# A country's own level counts as this many towns against the Europe-wide one.
-COUNTRY_WEIGHT = 4.0
-TIERS = tuple(PEER_WEIGHT)
+TIERS = tuple(FEW)
 
 
 HOSTEL_NAME = re.compile(r"host[ae]l|albergue|ostello|jugend|youth|backpack|auberge-de-jeun|schronisko", re.I)
@@ -67,6 +68,8 @@ NEAR_KM = 40.0
 SHARED_MIN = 1 / 3
 # How many hotels must point to a place (see `strangers`) before that settles it.
 ROOTED_MIN = 5
+# Two far places that share fewer than this many are left alone.
+SHARED_FEW = 4
 
 
 def _km(a, b):
@@ -83,42 +86,62 @@ def strangers(listed, where, names=None):
 
     Booking answers a small place's name with its namesake: Civita in Calabria got
     the 40 homes of Civita di Bagnoregio, 475 km away. A property listed for two
-    places over FAR_KM apart is in one of them at most. Two things point to its home:
-    the neighbours list it too, or its own name says so ("grand-hotel-amiens"). The
-    place with clearly more of that keeps the shared list. When neither has it, both
-    lose the list if it is a third or more of what they have: no price is better than
-    another town's.
+    places over FAR_KM apart is in one of them at most. For each such pair the
+    evidence is counted on the properties the two share: a property that carries one
+    place's name ("grand-hotel-amiens"), or that a neighbour of that place lists too.
+    The place with clearly more of it keeps them; undecided, both lose them when they
+    are a third or more of the list. A property named after a place stays with it.
+
+    A place that loses a third of its list loses all of it: the rest came from the
+    same wrong search. Trevi kept the hotels around the Trevi fountain that no other
+    place listed. No price is better than another town's.
 
     `listed`: {place: {property key}}, `where`: {place: (lat, lon)}, `names`: {place: name}."""
     listed = {i: ks for i, ks in listed.items() if where.get(i)}
+    # Whole words: "bagno" is not in "bagnoregio".
     word = {i: next((w for w in _slug((names or {}).get(i)).split("-") if len(w) >= 5), None) for i in listed}
     towns = {}
     for i, ks in listed.items():
         for k in ks:
             towns.setdefault(k, []).append(i)
-    rooted, shared = {}, {}
+    shared, near = {}, {}
     for k, ids in towns.items():
         if len(ids) < 2:
             continue
-        for i in ids:
-            others = [(j, _km(where[i], where[j])) for j in ids if j != i]
-            named = word[i] and word[i] in k and not any(d > FAR_KM and word[j] == word[i] for j, d in others)
-            if named or any(d <= NEAR_KM for _, d in others):
-                rooted[i] = rooted.get(i, 0) + 1
-            for j, d in others:
+        for a, i in enumerate(ids):
+            for j in ids[a + 1:]:
+                d = _km(where[i], where[j])
                 if d > FAR_KM:
                     shared.setdefault((i, j), set()).add(k)
-    out, unsure = {}, {}
+                elif d <= NEAR_KM:
+                    near.setdefault(i, set()).add(k)
+                    near.setdefault(j, set()).add(k)
+
+    def named(i, j, ks):
+        """The shared properties with this place's name and not the other's."""
+        if not word[i] or word[i] == word[j]:
+            return set()
+        return {k for k in ks if word[i] in _words(k) and word[j] not in _words(k)}
+
+    out = {}
     for (i, j), ks in shared.items():
-        ri, rj = rooted.get(i, 0), rooted.get(j, 0)
-        if rj >= ROOTED_MIN and rj >= 3 * ri:
-            out.setdefault(i, set()).update(ks)
-        elif not (ri >= ROOTED_MIN and ri >= 3 * rj):
-            unsure.setdefault(i, set()).update(ks)
-    for i, ks in unsure.items():
-        if len(ks) >= SHARED_MIN * len(listed[i]):
-            out.setdefault(i, set()).update(ks)
-    return out
+        if len(ks) < SHARED_FEW:
+            continue            # a chain's page or one stray hotel says nothing about the list
+        ni, nj = named(i, j, ks), named(j, i, ks)
+        ri, rj = len(ni | (near.get(i, set()) & ks)), len(nj | (near.get(j, set()) & ks))
+        lose_i = rj >= ROOTED_MIN and rj >= 3 * ri
+        lose_j = ri >= ROOTED_MIN and ri >= 3 * rj
+        if not lose_i and not lose_j:
+            lose_i, lose_j = (len(ks) >= SHARED_MIN * len(listed[p]) for p in (i, j))
+        if lose_i:
+            out.setdefault(i, set()).update(ks - ni)
+        if lose_j:
+            out.setdefault(j, set()).update(ks - nj)
+    return {i: (set(listed[i]) if len(ks) >= SHARED_MIN * len(listed[i]) else ks) for i, ks in out.items() if ks}
+
+
+def _words(key):
+    return set(key.split("/")[-1].split("-"))
 
 
 def source_factors(levels):
@@ -150,75 +173,6 @@ def pool(by_source, factor=1.0):
     return st.median(ps), len(ps), undated / len(ps)
 
 
-def _wmean(pairs):
-    w = sum(b for _, b in pairs)
-    return sum(a * b for a, b in pairs) / w if w else None
-
-
-class Peers:
-    """What a town's tier should cost, judged by everything except that tier.
-
-    log price = Europe's level of the tier + the country's step + how dear the town
-    is, the last read from the town's OTHER tiers. `slope` says how strongly each
-    tier follows the town (a hostel bed moves less than a hotel room)."""
-
-    def __init__(self, towns, country_of):
-        """`towns`: {id: {tier: (level, n)}}."""
-        self.towns, self.cc = towns, country_of
-        self.base = {}
-        self.step = {}
-        for t in TIERS:
-            xs = [(math.log(v[t][0]), country_of.get(i)) for i, v in towns.items() if t in v]
-            if not xs:
-                continue
-            self.base[t] = st.median(x for x, _ in xs)
-            by = {}
-            for x, c in xs:
-                by.setdefault(c, []).append(x - self.base[t])
-            for c, rs in by.items():
-                self.step[(c, t)] = st.median(rs) * len(rs) / (len(rs) + COUNTRY_WEIGHT)
-        self.slope = {t: self._slope(t) for t in self.base}
-
-    def usual(self, i, t):
-        """The country's usual log price for the tier."""
-        return self.base[t] + self.step.get((self.cc.get(i), t), 0.0)
-
-    def dear(self, i, skip=None):
-        """How dear the town is against its country, from every tier but `skip`: (log step, weight)."""
-        rs = [(math.log(v) - self.usual(i, t), n / (n + 3.0)) for t, (v, n) in self.towns.get(i, {}).items()
-              if t != skip and t in self.base]
-        if not rs:
-            return 0.0, 0.0
-        w = sum(b for _, b in rs)
-        return _wmean(rs) * w / (w + 0.5), w
-
-    def _slope(self, t):
-        num = den = 0.0
-        for i, v in self.towns.items():
-            if t not in v or v[t][1] < 3:
-                continue
-            d, w = self.dear(i, skip=t)
-            if w:
-                y = max(-1.0, min(1.0, math.log(v[t][0]) - self.usual(i, t)))
-                num, den = num + y * d, den + d * d
-        return max(0.0, min(1.5, num / den)) if den else 0.0
-
-    def value(self, i, t):
-        """The price the peers suggest, or None for a tier nobody has."""
-        if t not in self.base:
-            return None
-        return math.exp(self.usual(i, t) + self.slope[t] * self.dear(i, skip=t)[0])
-
-
-def shrink(level, n, peer, tier, weight=None):
-    """The town's own level pulled toward its peers, on the log scale."""
-    if peer is None or not level:
-        return level
-    k = PEER_WEIGHT[tier] if weight is None else weight
-    w = n / (n + k)
-    return math.exp(w * math.log(level) + (1 - w) * math.log(peer))
-
-
 def own_share(n, tier):
-    """How much of the published price the town's own properties carry, 0 to 1."""
-    return n / (n + PEER_WEIGHT[tier])
+    """0 to 1: how firmly n properties settle the tier."""
+    return n / (n + FEW[tier])
