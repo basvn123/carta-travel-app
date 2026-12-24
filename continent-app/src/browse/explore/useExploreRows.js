@@ -126,7 +126,7 @@ export function useExploreRows({
   // G-13: "avoid heat" counts in the match here as it does in the trip finder.
   const avoidHeat = isOn('E5') && who.avoid.includes('heat');
   const fitOf = React.useMemo(
-    () => (taste ? (p) => fit(taste, p.taste, matchMonth, { avoidHeat }) : null), [taste, matchMonth, avoidHeat]);
+    () => (taste ? (p) => fit(taste, p.taste, matchMonth, { avoidHeat, place: p }) : null), [taste, matchMonth, avoidHeat]);
   const countries = React.useMemo(() => {
     const n = new Map();
     for (const p of allRows) n.set(p.iso2, (n.get(p.iso2) || 0) + 1);

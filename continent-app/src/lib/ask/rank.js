@@ -58,7 +58,7 @@ export function localRanks(cands, retrieved) {
 // T766: fame left the ranking (rating v5 folds recognition into the score);
 // its weight is the traveller's fit (lib/match.js), which counts only when
 // the traveller has a taste, so Ask and Explore order places alike.
-const fitOf = (p, ctx, month) => (ctx.taste ? fit(ctx.taste, p.taste, month) : null);
+const fitOf = (p, ctx, month) => (ctx.taste ? fit(ctx.taste, p.taste, month, { place: p }) : null);
 
 /** One month of a place, from climate.m: [day high, night low, rain mm, score]. */
 export function monthRow(dest, m) {
