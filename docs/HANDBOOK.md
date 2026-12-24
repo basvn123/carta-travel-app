@@ -683,7 +683,7 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 - Reason: `ratingWhy` loads the reader's language file, English as fallback.
 - In Europe: from `rating.class_rank.top` (E11). At 10 or less (`TOP_SHARE_MAX`) it reads "Top n% of villages"; otherwise "above (100 - n)%". Data without `top` shows no line.
 - In the country (`countryStanding`): from `country_top_pct`. Alone at rank 1 (`country_tied` 1) reads "best in the country"; 10 or less reads "top n%"; otherwise "above (100 - n)%". Data without the field shows no line.
-- The "Top of {country}" tag on the place page and the PDF cover also asks for `country_tied` 1 (`isTopOfCountry`); a shared first place reads "#1 in {country}".
+- The "Top of {country}" tag on the place page and the PDF cover also asks for `country_tied` 1 (`isTopOfCountry`); a shared or uncounted first place carries no country tag (`countryTag`), and the static pages leave out "Rated 1 of n" for it.
 - Parts in order appeal, depth, beauty, recognition, each value out of 10 (`ratingPart`). Labels carry the reach: beauty 5 km, depth 30 minutes (`PART_REACH`).
 - No "Measured" word is shown.
 
@@ -701,7 +701,7 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **How it works.** (`country_context_layer.py`)
 - One slot per city (`city_slot.py`, the one grouping that beauty, registers, rating, standings and vibes all use): the primary airport row stands for the city, the others are gateways and get nulls.
 - Competition ranking, ties share a rank.
-- `country_top_pct` and `rating.class_rank.top` (`standing.py`, E11): `ceil(100 x places scoring at least as high / places)`, so a tie shares the lower claim. `country_tied` counts the places on that score. Before this, 406 of 434 "Top n%" lines claimed more than the truth.
+- `country_top_pct` and `rating.class_rank.top` (`standing.py`, E11): `ceil(100 x places scoring at least as high / places)`, so a tie shares the lower claim. `country_tied` counts the places on that score. Before this, 410 of 442 "Top n%" lines on the site claimed more than the truth.
 - `country_percentile = round(100 x (n - rank) / (n - 1))`; kept one release for old readers, never to be printed as "top n%".
 - `country_badge`: `top_of_country` for rank 1, `best_of_country` for ranks up to `max(3, round(0.08 x slots))` (`MIN_BADGED`, `TOP_SHARE`).
 - `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe", top}`.
