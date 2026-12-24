@@ -178,12 +178,12 @@ known_states:
   - rule: prices.accommodation_measured
     value: 0.002  # 8 of 3,855 places, counted 2026-12-24 on the wire that is live
     until: 2027-01-31
-    owner_step: T1021-a
+    owner_step: step 6 of docs/owner/data-and-pipeline-runs.md
     reason: the November bed loss is live since 2026-11; the stays run on the box brings the measured beds back
   - rule: beds.dorm_above_hotel3
     value: 589  # places, counted 2026-12-24 on the wire that is live; the box master had 589 on 2026-11-19 too
     until: 2027-01-31
-    owner_step: T1021-a
+    owner_step: step 6 of docs/owner/data-and-pipeline-runs.md
     reason: the same November bed loss; the stays run drops a dorm price above the 3-star hotel
 # Drift gate (D2, wave 2 step 8, G3): scripts/quality/drift.py compares the last
 # published wire with a new build (publish_guard.py --previous). PSI is over 10

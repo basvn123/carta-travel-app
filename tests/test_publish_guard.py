@@ -326,6 +326,6 @@ def test_the_shipped_known_states_leave_the_rules_alone(guard):
     cfg = guard._engine().load_rules()
     assert {k["rule"]: k["value"] for k in cfg["known_states"]} == {
         "prices.accommodation_measured": 0.002, "beds.dorm_above_hotel3": 589}
-    assert all(k["until"].isoformat() == "2027-01-31" and k["owner_step"] == "T1021-a" for k in cfg["known_states"])
+    assert all(k["until"].isoformat() == "2027-01-31" and k["owner_step"] == "step 6 of docs/owner/data-and-pipeline-runs.md" for k in cfg["known_states"])
     engine_src = (ROOT / "scripts/quality/engine.py").read_text(encoding="utf-8")
     assert 'cfg["known_states"]' not in engine_src and 'cfg.get("known_states")' not in engine_src

@@ -54,14 +54,21 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      `source_header` must be `cf-connecting-ip`. That also closes T068-c.
 
-4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, NOT applied).** Apply the migration, then deploy the functions:
+4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, NOT applied).** The order, on 2026-12-24: the live project has 001 to 078 and 080 to 087. Only 088 and 079 are open. Do 088 now, on its own; 079 stays separate, because nothing in the app needs it yet and its privacy line (K1-079-e) comes first. Neither needs the other.
+   Before: `main` holds 088, and you are in the main checkout. Note the time, so the check below can tell old rows from new. Apply the migration, then deploy the functions:
    ```
    supabase db query --linked -f supabase/migrations/088_ai_hygiene.sql
    supabase functions deploy plan-day
    supabase functions deploy suggest-city
    supabase functions deploy parse-booking
    ```
-   Until then the app and the functions work without it: `consume` falls back to `ai_consume` when `ai_consume_v2` is missing, a call event is written without the four new columns, and the two Ask funnel steps are not counted. The checks are steps AI-1 and AI-2 in `docs/owner/ai.md`. Undo: `088_ai_hygiene_down.sql` (one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants).
+   Until then the app and the functions work without it: `consume` falls back to `ai_consume` when `ai_consume_v2` is missing, a call event is written without the four new columns, and the two Ask funnel steps are not counted. The file has no transaction of its own; every statement can run twice, so after an error halfway, repair the cause and run it again.
+   Check:
+   ```
+   supabase db query --linked "select (select count(*) from pg_proc where proname = 'ai_consume_v2') as fn, (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'ai_model_events' and column_name in ('tokens_thought','tokens_cached','grounded_queries','thinking')) as event_columns, has_function_privilege('anon', 'public.ai_consume_v2(uuid,text,integer,integer,boolean)', 'execute') as anon_may_call"
+   ```
+   It answers 1, 4 and false. Then plan one day in the app with a signed-in account: it still answers, and the newest `ai_model_events` row has `thinking` filled. A day later: the query of step AI-2 in `docs/owner/ai.md`.
+   Way back, in this order: deploy the three functions again from the commit before the merge (`git worktree add ../wt/before-088 ab7f21231c`, then the same three deploy lines there), then `supabase db query --linked -f supabase/migrations/088_ai_hygiene_down.sql`. The down file is one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants. The functions alone are the lighter way back: with 088 in place the old ones still work, because `ai_consume` is untouched.
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 

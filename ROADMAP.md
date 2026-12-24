@@ -646,7 +646,7 @@ docs/
 - Text fields: LLM-as-judge against cited sources (offline in a Claude Code session or via Gemini), calibrated on 50 human judgments.
 
 **D5. Scraper and source health**
-- First fix what is broken today: the Hostelworld parser (677 pages, 0 prices), the Booking block since Oct 30 (paused in N1), and switch on the box's monthly stays build (T1021-a). Remove the inert Xotelo path from `functions/api/stays.js` and `src/lib/liveStays.js`.
+- First fix what is broken today: the Hostelworld parser (677 pages, 0 prices), the Booking block since Oct 30 (paused in N1), and run the box's first stays build (its bucket access, T1021-a, is done since 2026-12-24). Remove the inert Xotelo path from `functions/api/stays.js` and `src/lib/liveStays.js`.
 - Yield alert below 70% of the 7-run median; drift alert when a city's median price moves more than 25%; staleness alerts from D2.
 
 **D6. Coverage fairness**
@@ -677,7 +677,7 @@ docs/
 - Goal (owner, 2026-11-27): measured sources cover as many places as possible (the Google Flights sweep, Airbnb, hostels, food prices) and model estimates are kept to a minimum. Each layer reports its share of measured, cached and modelled figures in the admin Prices view, and every D10 change says how it moved that share.
 - Local transport: a curated single-ticket and day-pass table per city (source decided: the operators' own fare pages, I-c), 127 metros and 614 cities first.
 - Beds: re-scrape the 515 missing places (FR 94, IT 77, GB 56, GR 40) once D5's parser fix lands; places with 2 or fewer observations flagged.
-- November bed loss (counted 2026-12-24): the live wire has 8 of 3,855 places measured and 589 dorms above a 3-star hotel. The publish guard lets exactly that through until 2027-01-31 (`known_states` in `scripts/quality/rules.yaml`) and refuses anything worse. Owner step T1021-a, then the stays run on the box; then the two entries go. The evals job stays red until then.
+- November bed loss (counted 2026-12-24): the live wire has 8 of 3,855 places measured and 589 dorms above a 3-star hotel. The publish guard lets exactly that through until 2027-01-31 (`known_states` in `scripts/quality/rules.yaml`) and refuses anything worse. The bucket access (T1021-a) is done since 2026-12-24; next the stays run on the box; once it has published, the two entries go. The evals job stays red until then.
 - Follow-up (T099-c, decided 2026-11-12): hut-to-hut weeks: hut nights leave the bed total and the trip receipt says in one line that hut nights are not priced; a hut price tier only once hut prices have a licensed source.
 - Follow-up (T534-a with T514-a, decided 2026-11-12): re-cut `bands.cuts` (day, stay, food) in `continent-app/config/pricing.json` from the shipped day-price distribution at measured beds and food model v2, keeping the fat middle band; rebaseline `tests/priceGolden.test.mjs` and update the DESIGN and HANDBOOK band text.
 - Follow-up (T597-a, decided 2026-11-12): under Plane, a place with no swept flight on the chosen dates shows "No flight on these dates" in its price slot (cards, pins tooltip, place page), six languages, instead of no total.
