@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { withFlags } from "../src/lib/flags.js";
-import { planeRoutes, pricedRoute } from "../src/lib/price/planeWay.js";
+import { planeRoutes, pricedAirport, pricedRoute } from "../src/lib/price/planeWay.js";
 import { waysThere } from "../src/browse/placeWays.js";
 import { wayRowsFor } from "../src/lib/settings/ways.js";
 import { DEFAULT_PRICE_REQUEST } from "../src/lib/price/request.js";
@@ -70,4 +70,28 @@ test("with E4 at old only its own airport counts", () => {
   const { row, page } = screens({ CCC: 40 }, "old");
   assert.equal(row.perPerson, null);
   assert.equal(page, null);
+});
+
+test("a town on an island no list names is flown to its own island, never over the sea (Deia, Syracuse)", () => {
+  const isle = { local_transport: { road_connected: false } };
+  const I = {
+    PMI: airport("PMI", 39.55, { city: "Palma de Mallorca", iso2: "ES", ...isle, routes: { BRU: { anchor_airport: "PMI" } } }),
+    BCN: airport("BCN", 41.3, { iso2: "ES", routes: { BRU: { anchor_airport: "BCN" } } }),
+    JER: airport("JER", 48.8, { iso2: "JE", ...isle, routes: { BRU: { anchor_airport: "JER" } } }),
+    RNS: airport("RNS", 48.3, { iso2: "FR", routes: { BRU: { anchor_airport: "RNS" } } }),
+    // Its anchor's country is not its own: a coast town is not put on the island across the water.
+    malo: { id: "malo", iso2: "FR", city: "Saint-Malo", lat: 48.65, lon: 6, anchor_airport: "JER", airports: [{ iata: "JER", transfer_min: 76 }, { iata: "RNS", transfer_min: 81 }] },
+    deia: { id: "deia", iso2: "ES", city: "Deia", lat: 39.75, lon: 6, anchor_airport: "PMI", airports: [{ iata: "PMI", transfer_min: 28 }, { iata: "BCN", transfer_min: 214 }] },
+  };
+  withFlags({ E4: "new" }, () => {
+    assert.deepEqual(planeRoutes(I.deia, I).map((r) => r.airport), ["PMI"]);
+    assert.deepEqual(planeRoutes(I.malo, I).map((r) => r.airport), ["RNS"]);
+  });
+});
+
+test("the flights screen and the price card name one airport, also when the car wins the row", () => {
+  const { page } = screens({ BBB: 30, CCC: 40 });
+  const fares = { BBB: 30, CCC: 40 };
+  assert.equal(withFlags({ E4: "new" }, () => pricedAirport(D.town, D, (a) => fares[a])), page.iata);
+  assert.equal(pricedAirport(null, D, () => 1), null);
 });

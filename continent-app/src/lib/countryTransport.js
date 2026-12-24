@@ -168,3 +168,13 @@ export function landmassOf(dest) {
   }
   return 'continent';
 }
+
+/**
+ * The same with the catalogue at hand: a town on an island the lists above do not name (Deia, Syracuse, Rethymno) reads
+ * as the continent, so its own airport in the same country says where it is. The country check keeps Saint-Malo off Jersey.
+ */
+export function landmassIn(dest, allDests) {
+  const own = landmassOf(dest);
+  const airport = own === 'continent' ? allDests?.[dest?.anchor_airport] : null;
+  return airport && airport.iso2 === dest.iso2 ? landmassOf(airport) : own;
+}

@@ -161,6 +161,11 @@ test("the trip page: the exact day's live flight replaces a held nearby-day fare
   assert.equal(exact.cartaFlight.out.date, q.date, "the exact day");
   assert.equal(exact.cartaFlight.out.price, 77);
   assert.equal(exact.cartaFlight.out.source, "live");
+  // A list Google had not finished: 838 for a seat of 167. The trip keeps its price.
+  const half = new Map([[`${q.o}-${q.d}-${q.date}`, { ...[...live.values()][0], partial: true, flights: [{ price: 838, airline: "LH", dep: "10:00", arr: "18:00", stops: 1 }] }]]);
+  const kept = quoteTrip({ ...state, liveFlights: half }, { data: appData, countryInsights });
+  assert.equal(kept.cartaFlight.out.price, held.cartaFlight.out.price);
+  assert.equal(kept.perPerson, held.perPerson);
 });
 
 test("an open slot fills by itself when both ways have a flight, and stays open when one way has none (l9)", { skip }, () => {

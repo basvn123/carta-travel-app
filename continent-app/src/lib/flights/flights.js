@@ -161,9 +161,11 @@ export function rankFlights(flights, rank = 'price') {
  * hours wanted, in the order the trip's rank wants them (the cheapest when
  * price comes first), else the swept one if it fits those hours.
  * live: the /api/flights answer for that day ({checked, flights}) or null.
+ * A `partial` one (Google had not finished its list) counts as no answer: its
+ * cheapest can be five times the real one, so the swept fare stays.
  */
 export function pickLeg({ file, live, dir, airport, date, hours = 'any', rank = 'price', prefs = null, now = Date.now() }) {
-  if (live && Array.isArray(live.flights)) {
+  if (live && Array.isArray(live.flights) && !live.partial) {
     const f = rankFlights(live.flights, rank).find((x) => fitsHours(x.dep, hours) && fitsPrefs(x, prefs));
     if (f) {
       return {
