@@ -72,14 +72,28 @@ function sources(dir) {
   return out;
 }
 
-test('no Pages Function reads a user token or cookie, or holds a Supabase key', () => {
+test('no Pages Function reads a user token or cookie beyond the two pinned ones, or holds a Supabase key', () => {
   // fileURLToPath, not .pathname: on Windows .pathname gives "/C:/..." and the walk fails.
   const root = fileURLToPath(new URL('../functions', import.meta.url));
   const files = sources(root);
   assert.ok(files.length >= 10, `only ${files.length} function files found`);
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    assert.ok(!/headers\.get\(\s*['"](authorization|cookie)['"]/i.test(src), `${f} reads a credential header`);
+    // Two known readers (a6), pinned like the service key below. askLimits asks
+    // Supabase whose plan a token is, with the public key and nothing but
+    // ai_status, after the guests' share is used up; it never logs or stores it.
+    // botCheck reads its own cookie, a signed end time that names nobody.
+    const reads = (src.match(/headers\.get\(\s*['"](?:authorization|cookie)['"]/gi) || []).join();
+    if (f.endsWith('/_lib/askLimits.js')) {
+      assert.equal(reads, "headers.get('authorization'", 'askLimits reads more than the token');
+      assert.equal((src.match(/\/rest\/v1\/[a-z_/]+/g) || []).join(), '/rest/v1/rpc/ai_status', 'askLimits asks Supabase for more than the plan');
+      assert.ok(!/console\./.test(src), 'askLimits logs');
+    } else if (f.endsWith('/_lib/botCheck.js')) {
+      assert.equal(reads, "headers.get('cookie'", 'botCheck reads more than its own cookie');
+      assert.match(src, /COOKIE = 'vt_ask'/);
+    } else {
+      assert.equal(reads, '', `${f} reads a credential header`);
+    }
     // One known holder (T1139): the AI event sink writes ai_model_events with
     // the service role. Pinned here so no second use appears unreviewed; the
     // least-privilege fix is register row T1164-c.

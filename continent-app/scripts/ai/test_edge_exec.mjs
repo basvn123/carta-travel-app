@@ -480,7 +480,8 @@ async function modelEventNotBlocking() {
   ]);
   check('model event: the response arrives while the insert is still pending', raced !== 'BLOCKED' && raced.status === 200);
   check('model event: the insert was started', modelEvents().length === 1);
-  check('model event: the pending insert was handed to EdgeRuntime.waitUntil', world.waited.length === 1);
+  // Two: the event, and the quality count beside it (a7, _shared/quality.mjs).
+  check('model event: the pending insert was handed to EdgeRuntime.waitUntil', world.waited.length === 2);
   const row = modelEvents()[0];
   check('model event: the row names the user, the model, the kind and the fallback flag',
     row && row.user_id === 'u1' && row.model === 'm1' && row.kind === 'plan' && row.fell_back === false);
