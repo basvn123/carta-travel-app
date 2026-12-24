@@ -86,9 +86,38 @@ def bookable(d, supply):
 
 
 def stars_seen(con, dest_id, day):
-    return {r[0] for r in con.execute(
-        "select distinct stars from obs where source=? and dest_id=? and chk_in=? and stars is not null",
-        (SOURCE, dest_id, day))}
+    """{star class: hotels seen that night}."""
+    return dict(con.execute(
+        "select stars, count(distinct prop_key) from obs where source=? and dest_id=? and chk_in=? "
+        "and stars is not null group by stars", (SOURCE, dest_id, day)))
+
+
+# A class counts as covered with this many hotels. One was enough until 2026-12, so a town where the
+# popularity page showed a single 3-star hotel was never searched for more and lost the tier: Bologna,
+# Palermo and Milan had no 3-star price (D10). Eight carry half of a tier's price (bed_model.PEER_WEIGHT).
+STARS_ENOUGH = 8
+# OpenStreetMap often lists a hotel without its stars: in a large town a class it does not know is unknown.
+STARS_POP = 100_000
+
+
+def wants_star_search(stars, sup, seen, pop=0, full=False):
+    """True when one more search for this star class is worth a page: there are more hotels
+    of the class than the pages so far showed."""
+    n = seen.get(stars, 0)
+    if full:
+        return True
+    if n >= STARS_ENOUGH:
+        return False
+    return sup is None or (sup.get(f"hotel{stars}") or 0) > n or (pop or 0) >= STARS_POP
+
+
+def probe_first(con, d, supply):
+    """True while a town without beds in OpenStreetMap has shown nothing on the first date either.
+    511 of the 518 places without a bed price were skipped for that empty count alone (D10); one
+    page each now decides, and only a town with a result gets the other dates."""
+    if bookable(d, supply)[0]:
+        return False
+    return not con.execute("select 1 from obs where source=? and dest_id=? limit 1", (SOURCE, d["id"])).fetchone()
 
 
 def search_text(d, overrides):
@@ -180,8 +209,8 @@ async def run(a):
     overrides = read_json(DEST_MAP, {}) or {}
     supply = (read_json(STATE / "supply.json", {}) or {}).get("dests", {})
     anchors = read_json(STATE / "xotelo_anchors.json", {}) or {}
-    if not a.full:
-        dests = [d for d in dests if bookable(d, supply)[0] or d["id"] in overrides]
+    # Towns OpenStreetMap knows no bed in come last: they get one page each (probe_first).
+    dests.sort(key=lambda d: not (a.full or bookable(d, supply)[0] or d["id"] in overrides))
     start = date.fromisoformat(a.run + "-01")
     probes = probe_dates(start, full=a.full)
     months = {int(m) for m in a.months.split(",") if m}
@@ -215,6 +244,8 @@ async def run(a):
                 _, hostels = bookable(d, supply)
                 sup = supply.get(d["id"])
                 for i, (what, day) in enumerate(probes):
+                    if i and not a.full and d["id"] not in overrides and probe_first(con, d, supply):
+                        break
                     out = (day + timedelta(days=1)).isoformat()
                     jobs = [("all", None, 2, None)]
                     if what == "month" and (hostels or a.full) and (
@@ -223,11 +254,8 @@ async def run(a):
                     if i == 0:
                         jobs += [(f"class{s}", "hotel", 2, s) for s in (2, 3, 4, 5)]
                     for name, kind, adults, stars in jobs:
-                        # A star search only when the town has that class (OSM)
-                        # and the popularity page did not already show one.
-                        if stars and not a.full and (
-                                (sup is not None and not sup.get(f"hotel{stars}"))
-                                or stars in stars_seen(con, d["id"], day.isoformat())):
+                        if stars and not wants_star_search(
+                                stars, sup, stars_seen(con, d["id"], day.isoformat()), d.get("pop"), a.full):
                             continue
                         task = f"{a.run}|{d['id']}|{day}|{name}"
                         if con.execute("select 1 from done where source=? and task=?",

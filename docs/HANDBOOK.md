@@ -661,14 +661,14 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **How it works.**
 1. Fame = average daily Wikipedia pageviews over a rolling 12 months (`cache/dest_pageviews.json`), stored as `rating.fame`.
 2. The fame percentile is read on frozen breakpoints per city slot (`fame.knots` 201), so new places do not move it.
-3. Hidden gem (`hidden_gem` config, using the legacy v4 tier): tier 2 or 3 and fame percentile at most 0.40; or tier 1 and at most 0.20; or curated as a gem with score at least 7.0 and fame percentile at most 0.6.
+3. Hidden gem (`is_hidden_gem`, E11, read on the v5 bands): Very good or better and fame percentile at most 0.40; or Good and at most 0.20; or curated as a gem with score at least 7.0 and fame percentile at most 0.40. Never without a pageview count. The curator limit was 0.60: against 90 drafted labels (45 used to choose, 45 scored once) 15 of 28 flagged places were lesser known before and 8 of 10 after, and known places called a gem went from 7 to 0. The price is fewer gems: 380 to 312.
 4. Fame is also used by the taste profile ("hidden" like, and the food rule: metro or city with fame 1,200 or more) and by the validation gate's obscure-star check.
 
 **Data behind it.** Wikipedia pageviews API via `pipeline/harvest_pageviews.py dests`, after `pipeline/resolve_dest_articles.py --all`. `python run_pipeline.py --only fame`, monthly.
 
 **Where it lives.** `pipeline/rating_layer.py`, `pipeline/apply_rating_layer.py`.
 
-**Limits.** Places whose name resolves to no single article (Keswick, Richmond) have no fame measurement and score fame 0. The hidden gem rule still reads the v4 tiers, not the v5 bands.
+**Limits.** Places whose name resolves to no single article (Keswick, Richmond) have no fame measurement and score fame 0; they are never called a hidden gem. The gem labels are drafted by a session, not verified by the owner.
 
 ---
 
@@ -678,12 +678,13 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 
 **How it works.**
 - Reason: `ratingWhy` loads the reader's language file, English as fallback.
-- In Europe: from `rating.class_rank.pct`. Inside the top 10% (`CLASS_RANK_MIN_PCT` 90) it reads "Top n% of villages" with `n = max(1, round(100 - pct))`; otherwise "above n%".
-- In the country: `share = country_rank / country_n`. Rank 1 reads "best in the country"; share at most 0.1 reads "top n%"; otherwise "above (1 - share) x 100%".
+- In Europe: from `rating.class_rank.top` (E11). At 10 or less (`TOP_SHARE_MAX`) it reads "Top n% of villages"; otherwise "above (100 - n)%". Data without `top` shows no line.
+- In the country (`countryStanding`): from `country_top_pct`. Alone at rank 1 (`country_tied` 1) reads "best in the country"; 10 or less reads "top n%"; otherwise "above (100 - n)%". Data without the field shows no line.
+- The "Top of {country}" tag on the place page and the PDF cover also asks for `country_tied` 1 (`isTopOfCountry`); a shared first place reads "#1 in {country}".
 - Parts in order appeal, depth, beauty, recognition, each value out of 10 (`ratingPart`). Labels carry the reach: beauty 5 km, depth 30 minutes (`PART_REACH`).
 - No "Measured" word is shown.
 
-**Data behind it.** `dest.rating` plus `country_rank`, `country_n`, `rating.class_rank` from the country context layer.
+**Data behind it.** `dest.rating` plus `country_rank`, `country_top_pct`, `country_tied`, `rating.class_rank` from the country context layer.
 
 **Where it lives.** `continent-app/src/browse/RatingSheet.jsx`, `continent-app/src/lib/rating.js`.
 
@@ -695,16 +696,17 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **What it does.** Next to the absolute score, each place knows its rank in its own country and its percentile within its class across Europe. This keeps a country with few high scorers readable ("one of the best in Finland").
 
 **How it works.** (`country_context_layer.py`)
-- One slot per city (airports share it), slot score = best score of its rows.
+- One slot per city (`city_slot.py`, the one grouping that beauty, registers, rating, standings and vibes all use): the primary airport row stands for the city, the others are gateways and get nulls.
 - Competition ranking, ties share a rank.
-- `country_percentile = round(100 x (n - rank) / (n - 1))`.
+- `country_top_pct` and `rating.class_rank.top` (`standing.py`, E11): `ceil(100 x places scoring at least as high / places)`, so a tie shares the lower claim. `country_tied` counts the places on that score. Before this, 406 of 434 "Top n%" lines claimed more than the truth.
+- `country_percentile = round(100 x (n - rank) / (n - 1))`; kept one release for old readers, never to be printed as "top n%".
 - `country_badge`: `top_of_country` for rank 1, `best_of_country` for ranks up to `max(3, round(0.08 x slots))` (`MIN_BADGED`, `TOP_SHARE`).
-- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe"}`.
+- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe", top}`.
 - The layer reads `rating.score` only and refuses to write if any score moved.
 
 **Data behind it.** `python run_pipeline.py --only country_context`, weekly.
 
-**Where it lives.** `pipeline/country_context_layer.py`, `continent-app/src/lib/rating.js` (`classRank`, `classRankLine`).
+**Where it lives.** `pipeline/country_context_layer.py`, `pipeline/standing.py`, `pipeline/city_slot.py`, `continent-app/src/lib/rating.js` (`classRank`, `classRankLine`, `countryStanding`, `isTopOfCountry`).
 
 **Limits.** None found beyond those of the score itself.
 
@@ -723,8 +725,10 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
    | Wikidata sitelinks (log, z-scored) | 0.30 |
    | Heritage designation (1, or up to 1.5 from visitor counts: `0.5 + log10(visitors) / 6`) | 0.15 |
    | Wikivoyage See/Do listing, weighted by listing position | 0.15 |
-   | Old harvest rate / 3 (prior) | 0.10 |
+   | Old rate / 3 (prior); retired by the next recalibration, see below | 0.10 |
    | Documentation: 0.5 for an image + 0.5 for a description | 0.06 |
+
+   The prior fed the score its own last answer (the rate is derived from the label, the label from this score). The frozen reference now names the signals it was measured on (`inputs`): one without that list still gets the prior, the next `--recalibrate` measures without it and is the switch (E11). The same recalibration reads the landmark descriptions by their noun (`names_a_sight`), so "church in Warsaw" no longer falls to the word "war".
 
    Articles about a town, admin area or station have their views and sitelinks zeroed. POIs without a wiki link can borrow sitelinks from `cache/wikidata_landmarks.json` (shared name within 160 m, or any name within 70 m).
 2. `sig = 3 x Europe-wide percentile` on frozen breakpoints (401 knots): the absolute 0 to 3 significance.
@@ -732,12 +736,14 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 4. Labels (`poi_labels.py`, which runs after significance and sets the final rate):
    - POIs inside the place (`depth.poi_own_km` radius) are sorted by `sig`.
    - Must-see: the top ones with at least national recognition (a heritage listing, or Wikipedia in 3 or more languages, `national_min_wiki_languages`), up to the class cap (`must_see_cap`: metro 8, city 5, town 3, village 2, area 3; default 3).
+   - An article about the town, an area or a station does not count as recognition, unless the POI's name says what the sight is (`borrowed_fame`, E11).
    - Recommended: the next POIs by sig, up to 3 x the cap (`recommended_factor`).
+   - Close by (`close_by`, E11): a recognised sight outside the place but within 25 km, at least as significant as its weakest own must-see, gets `nearby` and `km` and keeps Worth a look. At most the must-see cap. No page shows it yet.
    - Worth a look: every other POI. Duplicates get no label.
    - `rate` is then derived: must_see 3, recommended 2, worth_a_look 1 (`label_rate`).
    - Each POI also gets a category from `poi_categories.kind_category` and a `free` tag only where OSM fee data exists.
 5. In the app, `poiLabel()` reads `label`, or falls back to `rate` (3, 2, 1) for POIs from live city research.
-6. The run refuses to write if the anchor validation gate fails (`gate_min_anchor_recall` 0.80).
+6. The run refuses to write if the anchor validation gate fails (`gate_min_anchor_recall` 0.80). Since E11 the gate reads the labels a traveller gets, not the quota rate: on the shipped data 86.4% of 1,664 famous monuments and 84.8% of 2,559 Wikivoyage top picks are must-see or recommended, and no must-see may be without evidence of its own.
 
 **Kinds and non-places (D15, D23, data wave 4, 2026-11-23).** Before scoring, `pipeline/pois/normalize_poi_kinds.py` runs `classify_poi(item, wd)`, a pure function that returns `{kind, noise_reason}`. A POI row has no P31, so it reads, in order, the Wikidata short description (`desc`, leading noun phrase), the name words, then the `cache/poi_wikidata.json` flags (`sitelinks`, `admin`, `station`) when the `wiki` URL joins.
 - Kind: only rows filed Square, Attraction, Landmark, Palace, Theatre or with no kind are retyped. A town hall or city hall is a Palace, never a Town. A Square stays one when the name has a square word or desc says square (Dam is a Square, not a Palace); with no evidence at all it becomes Attraction. A kind the config does not know yet falls back to the nearest known one (`KIND_FALLBACK`), so `category_of` never raises.
@@ -1386,7 +1392,7 @@ Worked example: core 1,738, buffer 10% = 174, total 1,912. Budget 1,800: core fi
 
 **How it works.**
 1. The owner's laptop scrapes Booking.com and Hostelworld (Booking blocks datacenter addresses). One plain browser tab, 3 to 6 seconds between pages, cookie banner declined, a 403, 429 or challenge stops that source for 20 hours. No proxies and no CAPTCHA solving. Planned twice a year (March and September): Task Scheduler starts `CartaStaysBooking` and `CartaStaysHostelworld` (`scripts/stays_scrape.bat booking` and `hostelworld`) every hour in those two months only; a start never overlaps a running one, works at most 6 hours, tags the run with its month (`2027-03`) and resumes that plan from `cache/stays/journal_scrape.sqlite`. Once every town and date of the month's plan is done, the remaining starts read 0 pages, which is not a block. The box also scrapes Hostelworld in those months (`carta-stays-scrape.timer`); which one keeps doing it is open in ROADMAP I16.
-2. Booking: per place and probe date, one search for 2 adults (25 to 50 cards with price, star class, unit) and one hostel search for 1 adult; extra star class searches on the first date. Lean mode uses 6 probe dates (January, March, May, August and October Tuesdays, one May Friday).
+2. Booking: per place and probe date, one search for 2 adults (25 to 50 cards with price, star class, unit) and one hostel search for 1 adult; extra star class searches on the first date, while there are more hotels of the class than the pages showed (up to 8, D10). A town without a mapped bed gets one page, and the other dates only when that page shows something. Lean mode uses 6 probe dates (January, March, May, August and October Tuesdays, one May Friday).
 3. Hostelworld: the city list for 1 guest, "Dorms from" per bed and "Privates from". A private price per person is doubled to a room (`stays.model.hw_private_unit` = person, `hw_private_guests` = 2).
 4. The laptop uploads `journal_scrape.sqlite` to a private R2 bucket. Each month the build box (`box_stays.py`) downloads it and runs `build_stays.py --gate`:
    - drops rows that break the contract (not EUR, not one night, wrong adults, no price, unknown unit), and observations older than `max_age_days` = 400
