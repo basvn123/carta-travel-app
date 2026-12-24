@@ -43,8 +43,8 @@ function measured(place, k) {
 }
 
 /** Lake Bled's islet does not make it an island to hop to: an island in a lake, with no sea by it. */
-const lakeIsland = (place) => tagged(place, C.known_tags.lakes)
-  && !tagged(place, [...C.known_tags.beach, ...C.near_tags.beach]);
+const SEA_TAGS = [...C.known_tags.beach, ...C.near_tags.beach];
+const lakeIsland = (place) => tagged(place, C.known_tags.lakes) && !tagged(place, SEA_TAGS);
 
 /** 0 for a place nobody looks up, 1 for a world city, by Wikipedia views. */
 const renown = (place) => clamp01(Math.log1p(Math.max(0, Number(place?.rating?.fame) || 0)) / Math.log1p(C.fame_full));
@@ -57,7 +57,9 @@ export function evidence(place, k) {
   if (k === 'islands') return m > 0 && !lakeIsland(place) ? 1 : 0;
   if (k === 'hidden') return clamp01((1 - renown(place) + (m ?? C.unmeasured)) / 2);
   // No tag in the catalogue says cycling: a witness we do not have counts as
-  // not measured, so one route nearby cannot settle it alone.
+  // not measured, so one route nearby cannot settle it alone. A tag that could
+  // be there and is not speaks against: "food" with no value means no source
+  // calls the place known for it, and must not beat a measured 0.9.
   const tag = !C.known_tags[k] ? C.unmeasured
     : tagged(place, C.known_tags[k]) ? 1 : tagged(place, C.near_tags[k]) ? C.near_share : 0;
   return C.tag_weight * tag + (1 - C.tag_weight) * (m ?? C.unmeasured);
@@ -74,7 +76,8 @@ export function inSeason(place, k, month) {
   return S.low_share + (1 - S.low_share) * Math.min(ramp(t, S.chill_c, S.mild_c), 1 - ramp(t, S.hot_c, S.too_hot_c));
 }
 
-const rarity = (k) => Math.log(1 / C.have_share[k]) ** C.rarity_power;
+// Worked out once: the order asks for it on every place of the catalogue.
+const RARITY = Object.fromEntries(Object.entries(C.have_share).map(([k, share]) => [k, Math.log(1 / share) ** C.rarity_power]));
 
 /**
  * The fit before quality, 0 to 1. `t` is a clean taste (lib/taste.js
@@ -87,8 +90,8 @@ export function wishFit(t, place, month, { crowd = null, heat = false } = {}) {
   let w = 0;
   for (const k of t.likes) {
     const v = C.floor + (1 - C.floor) * evidence(place, k) * inSeason(place, k, month);
-    sum += rarity(k) * Math.log(v);
-    w += rarity(k);
+    sum += RARITY[k] * Math.log(v);
+    w += RARITY[k];
   }
   let F = w ? Math.exp(sum / w) : 1;
   const size = place?.taste?.size;
