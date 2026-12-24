@@ -4,7 +4,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { budgetKind, budgetRulerFor, dayBasisSpend, tripSpendOn } from "../src/lib/budgetBasis.js";
-import { budgetCheck } from "../src/planner/flow/budget.js";
+import { budgetCheck, daySpent } from "../src/planner/flow/budget.js";
+import { withFlags } from "../src/lib/flags.js";
 import { budgetBadge, withSlot } from "../src/planner/finder/finderText.js";
 
 const quote = { perPerson: 1400, parts: { beds: 840, days: 560, flights: 600 } };
@@ -64,4 +65,13 @@ test("a swap on a trip without its pricing context keeps the ruler's basis", () 
   // Flight 300 + stay 420 + food 380 = 1,100 a person, 400 under.
   const swapped = withSlot(t, { id: "food", eur: 380, eurGroup: 760 });
   assert.deepEqual(swapped.budget, { eur: 1500, kind: "total", delta: -400 });
+});
+
+test("a day budget counts the same people on the finder's ruler and the trip page: babies too today, not with E2 (H-8, V-9)", () => {
+  const parts = { beds: 700, days: 700 };
+  const trip = { nights: 7, party: { head: 3, babies: 1 }, quote: { parts } };
+  const both = (E2) => withFlags({ E2 }, () => [tripSpendOn(trip, "day"), daySpent({ parts, party: { babies: 1 } }, 3, 7)]);
+  assert.deepEqual(both("new"), [100, 100]);
+  assert.equal(both("old")[0], both("old")[1]);
+  assert.ok(Math.abs(both("old")[0] - 200 / 3) < 1e-9);
 });
