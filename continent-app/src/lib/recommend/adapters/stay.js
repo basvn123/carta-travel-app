@@ -16,6 +16,7 @@
  */
 import { quoteStay } from '../../price/stay.js';
 import { rule } from '../../price/config.js';
+import { bedBlock } from '../../stayPrice.js';
 import { SLEEP_GROUPS } from '../../sleepGroups.js';
 import { tradeoffsOf } from '../../../planner/flow/tripSettings.js';
 
@@ -63,7 +64,7 @@ function bedsAt(quote, tier, destinations) {
 }
 
 const qualityOf = (quote) => {
-  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => s.dest.accommodation?.q);
+  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => bedBlock(s.dest)?.q);
   return qs.length && qs.every((q) => q === 'measured') ? 'measured' : 'modelled';
 };
 

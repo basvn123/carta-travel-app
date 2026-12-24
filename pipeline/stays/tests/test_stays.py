@@ -185,3 +185,15 @@ def test_outlier_rate_stays_out_of_the_curve():
     obs.append(_obs("PMI", "h0", "hotel", "room", date(2027, 10, 12), 80 * 25, 3))
     h3 = B.build([_dest("PMI", 39.57, 2.65)], obs)["PMI"]["month"]["hotel3"]
     assert max(h3) < 3 * min(h3)
+
+
+def test_a_home_price_says_when_it_leaves_its_charges_out():
+    """The app adds cleaning and service only where the record says so."""
+    def rec(tax):
+        rows = _scraped_obs()
+        for o in rows:
+            o["tax_included"] = tax
+        return B.build([_dest("PMI", 39.57, 2.65)], rows)["PMI"]["src"]["bnb_home"]
+    assert "charges" not in rec(1)
+    assert "charges" not in rec(None)
+    assert rec(0)["charges"] == "out"

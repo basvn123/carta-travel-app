@@ -23,7 +23,7 @@ import { paths, canonicalFor } from '../../src/lib/urlScheme.js';
 import { fmtHours } from '../../src/lib/format.js';
 import { foodBreakdown, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { cheapestStayMonths } from '../../src/lib/costIndex.js';
-import { seasonCurve } from '../../src/lib/stayPrice.js';
+import { bedBlock, seasonCurve } from '../../src/lib/stayPrice.js';
 import { ratingWords } from '../../src/lib/rating.js';
 import * as B from '../../src/lib/beachStory.js';
 import * as L from '../../src/lib/lakeStory.js';
@@ -656,7 +656,7 @@ export function costPage(dos, ctx) {
   const where = countryName(cc);
   const bedMeasured = cost.stayLevel === 'city';
   const foodMeasured = cost.foodLevel === 'city';
-  const a = row?.accommodation || {};
+  const a = bedBlock(row) || {};
   // computeCosts prices a party of two: an entire place for two, shared.
   const shared = cost.stayLevel !== 'region' && cost.stayTier === 'home' && !!a.beds?.bnb_home;
   const sleeps = 2;

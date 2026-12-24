@@ -42,6 +42,9 @@ test("E3: children get one bed each in a dorm", () => {
 });
 
 test("E3: cleaning grows with the number of units", () => {
+  // Only a price that leaves the fees out has any (stayPrice.js chargesIn).
+  const MAD = { ...TOWNS.MAD, accommodation: { ...TOWNS.MAD.accommodation, charges: "out" } };
+  const bed = (_, tier, adults, children = 0) => bedPrice({ dest: MAD, tier, adults, children, nights: 3 });
   const couple = NEW(() => bed("MAD", "home", 2));
   const eight = NEW(() => bed("MAD", "home", 4, 4));
   assert.ok(eight.cleaning > couple.cleaning);

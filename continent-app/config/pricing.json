@@ -11,7 +11,7 @@
       },
       "unit": "percent / fraction of a night / nights",
       "kind": "estimate",
-      "source": "Viantra estimate of Airbnb guest fees (T534); the stays wire ships the same table as meta.stays.fees",
+      "source": "Viantra estimate of Airbnb guest fees (T534); the stays wire ships the same table as meta.stays.fees. The two fees go only on a home price that leaves them out (stayPrice.js chargesIn, 2026-12-24): the scraped Booking price holds them already",
       "date": "2026-10-21",
       "review": "2027-04-24",
       "test": "tests/stayPrice.test.mjs"

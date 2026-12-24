@@ -1083,7 +1083,8 @@ old scripts are in `pipeline/archive/`.
   unit, measured per month), `weekend` (Friday and Saturday factor), `peak`
   (`xmas`, `easter`, `aug15` factors), `single.hotel` (1-adult room ratio),
   `season_q` (one letter per month: `m` measured, `f` filled), `src[bed]`
-  (`q`, `from`, `km`, `n`, `scaled`). The old optional `xk` (Xotelo property keys for a live price)
+  (`q`, `from`, `km`, `n`, `scaled`; `src.bnb_home.charges` is `"out"` only when the source leaves
+  cleaning and service out of the price, absent when they are in, as on Booking). The old optional `xk` (Xotelo property keys for a live price)
   was removed in T1082: nothing writes or reads it. The app keeps the newer of the baked copy
   (`public/stays/v1/`) and the monthly refresh (`meta.stays.url`).
 - **Observation contract (T643):** every journal row says `currency`, `unit`

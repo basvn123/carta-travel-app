@@ -28,6 +28,7 @@ import { addDays } from './dates.js';
 import { roundTripNear, cheapestWeekIn } from './flights/flights.js';
 import { destAnchor } from './origins.js';
 import { rule } from './price/config.js';
+import { bedBlock } from './stayPrice.js';
 import { isOn } from './flags.js';
 import { standingOf, leftOutOf } from './price/gaps.js';
 
@@ -165,7 +166,7 @@ export function budgetTripState(destId, q, { lifestyle = null, stayTier = 'home'
  *  rule in CostSummary.jsx): a bed not measured in the town (v18 q), or a
  *  basket read at country level. */
 export function isEstimate(dest) {
-  return dest?.accommodation?.q !== 'measured' || dest?.costs?.level !== 'city';
+  return bedBlock(dest)?.q !== 'measured' || dest?.costs?.level !== 'city';
 }
 
 /**

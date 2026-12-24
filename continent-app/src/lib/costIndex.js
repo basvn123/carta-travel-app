@@ -64,7 +64,7 @@
 import {
   DEFAULT_LIFESTYLE, CLUB_DRINKS_PER_NIGHT, groundSpendPerPerson,
 } from './runtime_pricing.js';
-import { bedPrice, cheapestMonths, isMeasured } from './stayPrice.js';
+import { bedPrice, bedBlock, cheapestMonths, isMeasured } from './stayPrice.js';
 import { isOn } from './flags.js';
 import { staysDataVersion } from './staysData.js';
 import { foodShare, partyOf } from './party.js';
@@ -375,7 +375,7 @@ export function costRow(d, ctx) {
   const foodBase = foodPerDay(d, lifestyle);
   const foodEur = foodBase != null ? foodBase * eatShare : null;
   const dayEur = stayEur != null && foodEur != null ? stayEur + foodEur : null;
-  const a = d.accommodation || {};
+  const a = bedBlock(d) || {};
   return {
     stayEur,
     foodEur,

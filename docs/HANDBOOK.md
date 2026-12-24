@@ -1134,25 +1134,26 @@ Worked example at the catalogue's frozen median prices (`bands.ref_prices`: dinn
 
 ### Bed price per night
 
-**What it does.** Prices one person's share of a bed per night at the stay type you chose (dorm, room, entire place, hotel by stars), for your party and your dates or month. It includes Airbnb style fees for an entire place, weekend nights and peak weeks.
+**What it does.** Prices one person's share of a bed per night at the stay type you chose (dorm, room, entire place, hotel by stars), for your party and your dates or month. It includes the cleaning and service of an entire place, weekend nights and peak weeks.
 
 **How it works.**
 1. Tiers, cheapest first (`STAY_TIERS`): `dorm` (one hostel bed), `private` (hostel or guesthouse double), `room` (private room in a home), `home` (entire place), `hotel2` to `hotel5` (a double room by star class). Old ids `hotel`, `bnb_home`, `bnb_room` map to `hotel3`, `home`, `room`.
 2. A tier the town cannot price (no hostel, no 5 star hotel, supply flag false) is not offered. The engine then falls back to `home`, else the first tier offered, and says so (`fallback: true`). With flag `E3` new (owner default 3, `lib/price/ladder.js` `pickTier`, config `stay.fallback_order`) it walks one ladder instead: a dorm request falls to a private room, a 2-star, a 3-star and only then the entire place; a 5-star request to 4-star, then 3-star; an entire place to a 3-star. Cleaning is charged for every place the party books (A-3). The price notes name the fallback ("No Hostel dorm here: priced as Hotel, 3 stars") and say "Not yet measured" next to a bed that is modelled, not measured (REQ-data-2, `bedIsModelled`, the pipeline rule `is_measured`: q measured, beds, a capture date). Bands: with flag `E3` new the day band reads the engine's bed and food lines that are on, food at the adult basis (`dayBandOf`, `foodAdultEur`; A-7), so a child's meals or a switched-off item does not move it. Re-cutting `bands.ref_stay` from the engine's medians with a band-spread test (A-5) needs the shipped wire, which is not committed (protected `public/`), so it is a ROADMAP D10 follow-up.
 3. Units: a dorm is priced per sleeper; rooms per `ceil(people / 2)`; an entire place picks the smallest measured place that sleeps the group from caps `stay.home_caps` = 2, 4, 6, 8, else the largest, and books `ceil(people / cap)` of them.
 4. Night by night (`nightFor`):
-   - base = that month's measured price from the stays wire, else the annual median in `dest.accommodation.beds`.
+   - Which prices: `bedBlock(dest)`. The stays wire record when its scrape is newer than the block in the catalogue, for the kinds of bed on offer, the yearly price and the source; else `dest.accommodation`. Read a place's beds through it, never from `dest.accommodation` (D10, 2026-12-24: the months came from the new file and the rest from the old one, so homes and hotels were priced from a model where a measurement was at hand). Two exceptions: a home for 4, 6 or 8 is the measured price for two times the size step of the older block, and a dorm keeps its older yearly price unless that is above the hotel measured there.
+   - base = that month's measured price from the stays wire, else the annual median in that block. A home's month curve is read at the size it was measured for: two in a scraped record, four in an Airbnb one.
    - One traveller in a hotel pays `base x min(1, single.hotel)` where a single room ratio was measured.
    - Friday and Saturday nights (`stay.weekend_nights` = UTC weekdays 5, 6) are multiplied by the place's `weekend` factor when it is above 1.
    - Peak weeks (`stay.peaks`): Christmas 23 Dec to 1 Jan, mid August 12 to 17 Aug, Easter Sunday minus 3 days to plus 1 day. A night in one is multiplied by the place's measured `peak` factor when above 1.
-5. Entire place fees (`stay.fees`): 7 nights or more get an 8% weekly discount (`weekly_discount_pct`, `min_nights_for_weekly`); cleaning = 0.5 x one annual night (`cleaning_fee_frac_of_night`); service fee = 14% of (lodging + cleaning) (`service_fee_pct`). The pipeline may ship its own copy as `meta.stays.fees`, which wins.
+5. Entire place fees (`stay.fees`): 7 nights or more get an 8% weekly discount (`weekly_discount_pct`, `min_nights_for_weekly`; an Airbnb rule, not measured on Booking). Cleaning and service are added only to a price that leaves them out (`chargesIn`): never to a scraped one, because Booking shows the total (328,654 of the 329,934 home rows that say anything, 99.6%, read "Includes taxes and charges"); always to an Airbnb block from before the scrape; and to a later source that marks itself `src.bnb_home.charges: "out"`. `tests/stayCharges.test.mjs` fails when a price that holds its charges gets a fee. Then cleaning = 0.5 x one annual night (`cleaning_fee_frac_of_night`); service fee = 14% of (lodging + cleaning) (`service_fee_pct`). The pipeline may ship its own copy as `meta.stays.fees`, which wins.
 6. Per person per night = total / heads / nights.
 7. Sanity bounds per person per night (`stay.bounds_pp_night`): dorm EUR 6 to 150, hotel5 EUR 6 to 900, every other tier EUR 6 to 500.
 8. A scraped bed outside its bounds borrows the median of its country's places for the same tier, party and dates (`stay.repair`). A place the scrape never reached has no bed price ("Not available yet"), never a borrowed one (T1021).
 9. Without dates the bed is the month (Explore month filter) or the annual figure.
 10. Thin tiers (T1075): a tier whose `src[tier].n` is `stay.thin_obs` = 2 or fewer is flagged `thin` on the bed line (with `basis.observations`); 2,684 of 12,696 priced tiers are thin today, and 5 places are thin in every tier. `python scripts/missing_beds.py` writes the re-scrape target list (the 515 places with no bed price grouped by country, FR 94, IT 77, GB 56, GR 40, and the thin places) to `cache/stays/missing_beds.json`. Local transport fares wait on the owner's source choice (T714-b); the table is not built.
 
-Worked example: an entire place for two, annual price EUR 90 a night, 7 nights, no measured month curve.
+Worked example: an entire place for two from an Airbnb block, annual price EUR 90 a night, 7 nights, no measured month curve (a scraped place would stop at the 579.60).
 - lodging = 7 x 90 = 630.00; weekly discount 8% gives 579.60
 - cleaning = 0.5 x 90 = 45.00
 - service = 14% x (579.60 + 45.00) = 87.44
@@ -1160,7 +1161,7 @@ Worked example: an entire place for two, annual price EUR 90 a night, 7 nights, 
 
 **Data behind it.** `dest.accommodation` (`beds`, `q`, `captured`, `supply`) baked into the first paint, plus the stays wire per country (month curves, weekend and peak factors, single ratio), loaded by `staysData.js`. See Stays below.
 
-**Where it lives.** `continent-app/src/lib/stayPrice.js` (`bedPrice`, `tiersAt`, `monthRates`, `cheapestMonths`, `seasonCurve`), `continent-app/src/lib/costIndex.js` (`stayAtTier`, `countryStayMedians`, `costRow`).
+**Where it lives.** `continent-app/src/lib/stayPrice.js` (`bedPrice`, `bedBlock`, `chargesIn`, `tiersAt`, `monthRates`, `cheapestMonths`, `seasonCurve`), `continent-app/src/lib/costIndex.js` (`stayAtTier`, `countryStayMedians`, `costRow`).
 
 **Limits.** The scrape prices an entire place for two only, so groups book several two person places. 173,754 Booking hotel rows have no star class and price no tier; the owner chose to leave them out (2026-11-12, T1021-c). 515 places have no scrape (T1021-d). Peak windows are Viantra estimates; the pipeline measures single days (T690-c). Hostelworld prices may leave out city tax (T643-c).
 

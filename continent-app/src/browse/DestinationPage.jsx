@@ -9,7 +9,7 @@ import { useDossier, destShareUrl } from '../lib/dossier.js';
 import { activityLink } from '../lib/activityAffiliates.js';
 import { packingList, packMonth } from '../lib/packing.js';
 import { useStaysVersion } from '../lib/staysData.js';
-import { seasonCurve } from '../lib/stayPrice.js';
+import { bedBlock, seasonCurve } from '../lib/stayPrice.js';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
@@ -139,11 +139,12 @@ function photoFile(url) {
 /** The Where to stay data (T534): beds, the measured month shape and the
  *  neighbourhood medians, or null when there is none of it. */
 function destSleep(destination, d, version) {
-  const beds = destination?.accommodation?.beds || null;
+  const block = bedBlock(destination);
+  const beds = block?.beds || null;
   const curve = version >= 0 ? seasonCurve(destination) : null;
   const hoods = d?.sleep?.neighbourhoods || destination?.accommodation?.neighbourhoods || null;
   return beds || curve || hoods?.length
-    ? { beds, curve, neighbourhoods: hoods, q: destination?.accommodation?.q || null } : null;
+    ? { beds, curve, neighbourhoods: hoods, q: block?.q || null } : null;
 }
 
 // Only the reasons that tell one card from the next (end check): every

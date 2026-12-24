@@ -191,6 +191,12 @@ def bed_key(o):
 
 # ------------------------------------------------------------ per bed type -- #
 
+def charges_out(obs):
+    """True when most rows say the price leaves taxes and charges out."""
+    said = [o.get("tax_included") for o in obs if o.get("tax_included") is not None]
+    return bool(said) and sum(1 for v in said if v == 0) * 2 > len(said)
+
+
 def is_weekend_probe(day):
     return day.weekday() == 4
 
@@ -312,6 +318,11 @@ def build(dests, obs):
         if lvl:
             rec["beds"]["bnb_home"] = {"2": round(lvl)}
             put("bnb_home", lvl, cur, n)
+            # The app adds cleaning and service only to a price that leaves them
+            # out (stayPrice.js chargesIn). Booking's says they are in; a source
+            # that says they are not must carry this mark.
+            if charges_out(groups["apt"]):
+                rec["src"]["bnb_home"]["charges"] = "out"
 
         if not rec["beds"]:
             continue
