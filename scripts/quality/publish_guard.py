@@ -173,6 +173,24 @@ def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
     return left, lines
 
 
+def engine_known_only(out: Path, cfg: dict, today: date) -> int:
+    """0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1.
+    run_pipeline.py asks this after a red engine, so a fault that is live already does not stop the box's upload."""
+    try:
+        failures = json.loads((out / "panel.json").read_text(encoding="utf-8"))["gate"]["failures"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"publish guard: cannot read the engine's result in {out}: {e}", file=sys.stderr)
+        return 1
+    left, lines = known_states([{**f, "id": f"D2.{f['id']}"} for f in failures], cfg, today)
+    for line in lines:
+        print(f"  {line}")
+    for f in left:
+        print(f"  FAIL {f['id']}: {f['why']}")
+    ok = bool(failures) and not left
+    print(f"publish guard: the engine's failures are {'all known states' if ok else 'not all known states'}")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     eng = _engine()
     ap = argparse.ArgumentParser(description="Publish guard: contract + D2 + bed checks before a data publish")
@@ -186,6 +204,8 @@ def main(argv=None) -> int:
     ap.add_argument("--previous", default="", help="the last published wire (dir or app_data.json): the drift gate "
                     "(scripts/quality/drift.py) compares it with --public; left out, drift is not checked")
     ap.add_argument("--override", default="", help="publish anyway; give the reason (it is printed in the run log)")
+    ap.add_argument("--engine-known-only", action="store_true", help="check no wire: exit 0 when the engine's last "
+                    "written result (--out panel.json) fails on known states only")
     a = ap.parse_args(argv)
     public, staged = Path(a.public).resolve(), Path(a.staged).resolve()
     seed = os.environ.get("CARTA_PUBLISH_SEED_BREAK", "")
@@ -202,6 +222,8 @@ def main(argv=None) -> int:
         print(f"publish guard: rules.yaml has no {MEASURED_RULE} rule", file=sys.stderr)
         return 2
     now = datetime.now(timezone.utc)
+    if a.engine_known_only:
+        return engine_known_only(Path(a.out), cfg, now.date())
     failures, warnings = [], []
     app_data = public / "app_data.json"
     if not app_data.is_file():

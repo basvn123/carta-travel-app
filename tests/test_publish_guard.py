@@ -257,6 +257,30 @@ def test_a_seeded_break_fails_with_the_known_states_too(guard, tmp_path, monkeyp
     assert call(guard, tmp_path, pub, known=known) == 1
 
 
+def test_a_tree_with_no_places_is_no_known_state(guard, tmp_path):
+    pub = make_public(tmp_path / "pub", n=0, measured=0)
+    assert call(guard, tmp_path, pub, known=[state(value=0)]) == 1
+    f = {"id": "wire.prices.accommodation_measured", "value": None, "why": "not measured"}
+    cfg = {"rules": [{"id": "prices.accommodation_measured"}], "drop_points": 2.0, "known_states": [state(value=0)]}
+    assert guard.known_states([f], cfg, datetime.now(timezone.utc).date())[0] == [f]
+
+
+def test_the_engine_s_result_is_known_only_when_every_failure_is(guard, tmp_path):
+    """run_pipeline.py asks this after a red engine; 0 lets the box go on to the guard."""
+    bed = {"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}
+    other = {"id": "core.blurb", "value": 0.5, "why": "x"}
+    p = rules(guard, tmp_path, [state(value=0.002)])
+
+    def ask(failures):
+        (tmp_path / "panel.json").write_text(json.dumps({"gate": {"failures": failures}}), encoding="utf-8")
+        return guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)])
+
+    assert ask([bed]) == 0
+    assert ask([bed, other]) == 1 and ask([{**bed, "value": 0.0018}]) == 1 and ask([]) == 1
+    (tmp_path / "panel.json").unlink()
+    assert guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)]) == 1
+
+
 def test_a_fall_against_the_last_card_is_never_a_known_state(guard):
     cfg = {"rules": [{"id": "prices.accommodation_measured"}], "drop_points": 2.0, "known_states": [state()]}
     f = {"id": "D2.prices.accommodation_measured", "value": 0.5, "delta_points": -36.0, "why": "fell 36.0 points"}
@@ -270,7 +294,7 @@ def test_a_known_state_that_is_over_says_so(guard, tmp_path, capsys):
     assert "remove the entry from rules.yaml" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("bad", [{"rule": "nope"}, {"value": None}, {"until": "soon"}, {"reason": ""}, {"owner_step": None}])
+@pytest.mark.parametrize("bad", [{"rule": "nope"}, {"value": None}, {"value": float("nan")}, {"value": float("inf")}, {"until": "soon"}, {"reason": ""}, {"owner_step": None}])
 def test_a_known_state_must_be_complete(guard, tmp_path, bad):
     with pytest.raises(ValueError, match="known_states"):
         guard._engine().load_rules(rules(guard, tmp_path, [{**state(), **bad}]))

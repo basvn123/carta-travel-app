@@ -85,8 +85,9 @@
 #
 # Exit codes: the pipeline's own (0 ok, 1 a task failed, 2 refused to start),
 # 3 the pipeline succeeded but an archive, publish or deploy step failed, 4 the venv could not be
-# synced, 5 the environment is broken (no venv, no repo), 75 another run holds
-# the lock.
+# synced, 5 the environment is broken (no venv, no repo), 6 the pipeline ran and
+# only a quality fault named in scripts/quality/rules.yaml known_states is red
+# (live already, with an end date), 75 another run holds the lock.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -457,6 +458,16 @@ if [ $ARCHIVE -eq 0 ]; then
   exit $rc
 fi
 
+# D10: exit 6 is a run that did all its work, with a red engine whose only
+# failures are known states. The archive and the publish go on as after a good
+# run, and the publish guard below judges the wire by the same list. The run
+# still ends as 6, so the heartbeat and the admin panel stay red.
+KNOWN_QUALITY=0
+if [ $rc -eq 6 ]; then
+  KNOWN_QUALITY=1; rc=0
+  say "the quality gate is red on known states only (rules.yaml known_states); archive and publish go on, the run still ends as 6"
+fi
+
 # --- weekly database dumps (T045, section "Database dump commands") --------------
 # Both dumps are encrypted to a public key; the box never holds the secret
 # half. pg_dump must be 17 or newer for Supabase's Postgres 17, and Ubuntu
@@ -667,6 +678,8 @@ if r2_configured || [ $DRY_RUN -eq 1 ]; then
   STATUS_RC=$rc
   if [ $rc -eq 0 ] && { [ $ARCHIVE_FAILED -ne 0 ] || [ $PUBLISH_FAILED -ne 0 ] || [ $DEPLOY_FAILED -ne 0 ]; }; then
     STATUS_RC=3
+  elif [ $rc -eq 0 ] && [ $KNOWN_QUALITY -eq 1 ]; then
+    STATUS_RC=6
   fi
   "$PY" infra/hetzner/cax11/push_status.py --tier "$CADENCE" --rc "$STATUS_RC" --started "$t0" "${ARCHIVE_DRY[@]}" \
     || archive_fail "push status"
@@ -685,6 +698,10 @@ fi
 if [ $ARCHIVE_FAILED -ne 0 ] || [ $PUBLISH_FAILED -ne 0 ] || [ $DEPLOY_FAILED -ne 0 ]; then
   say "pipeline ok, but an archive, publish or deploy step failed (exit 3)"
   exit 3
+fi
+if [ $KNOWN_QUALITY -eq 1 ]; then
+  say "done, with the quality gate red on known states (exit 6): see the owner step in scripts/quality/rules.yaml"
+  exit 6
 fi
 say "done"
 exit 0

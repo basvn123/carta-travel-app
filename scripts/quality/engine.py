@@ -251,7 +251,8 @@ def load_rules(path: Path = RULES) -> dict:
         if rid in seen_ks:
             errors.append(f"known_states: {rid} is named twice")
         seen_ks.add(rid)
-        if isinstance(k.get("value"), bool) or not isinstance(k.get("value"), (int, float)) or k["value"] < 0:
+        if isinstance(k.get("value"), bool) or not isinstance(k.get("value"), (int, float)) \
+                or not 0 <= k["value"] < float("inf"):
             errors.append(f"known_states {rid}: value must be a number of at least 0")
         # yaml reads 2027-01-31 as a date and a time as a datetime, which is a date too.
         if type(k.get("until")) is not date:
