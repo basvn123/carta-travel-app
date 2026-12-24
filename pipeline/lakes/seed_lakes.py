@@ -1364,7 +1364,8 @@ def is_famous(lake):
     the seed's own `why`: a hand seed wins over the famous one and says "brief"
     or "editorial", so Garda and Jokulsarlon counted as ordinary and fell to the
     photo gate. A second tier lake counts when a person also put it on the seed
-    list: the two agree on 38, Derwentwater, Buttermere and Lovatnet among them."""
+    list: the two agree on 38 to 46 by how names are
+    matched, Derwentwater, Buttermere and Lovatnet among them."""
     seed, wd = lake.get("seed") or {}, lake.get("wd")
     return seed.get("why") == "famous" or wd in FAMOUS_IDS or bool(seed and wd in SECOND_IDS)
 

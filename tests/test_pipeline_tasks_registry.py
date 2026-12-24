@@ -86,6 +86,17 @@ def test_every_task_module_is_registered():
     assert on_disk - helpers == set(DOMAINS)
 
 
+def test_every_outdoor_export_runs_with_the_pass_that_owns_its_page_fields():
+    # A bare export has no `routes` or `access.parking`: the gate refuses it.
+    for task in rp.TASKS:
+        for cmd in task.get("cmds") or []:
+            flat = " ".join(str(c) for c in cmd)
+            for script, layer in (("export_peaks.py", "mountains"), ("export_lakes.py", "lakes"),
+                                  ("export_beaches.py", "beaches")):
+                if "publish.py" in flat and script in flat:
+                    assert flat.endswith(f"derive_outdoor_pages.py --layers {layer}"), task["key"]
+
+
 def test_the_ast_view_agrees_with_the_import():
     tree = task_source.task_tree(ROOT)
     node = tree.body[-1]
