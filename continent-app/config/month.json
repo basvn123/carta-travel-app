@@ -1,0 +1,74 @@
+{
+  "_about": "The month score's numbers (engine E5, ROADMAP G4), read by src/lib/monthScore.js only. `scale` is the one scale for hot, warm and warm water: a reader that says 'hot' or 'warm' takes it from here. The curves are pairs of points: a ramp [a, b] is 0 at a and 1 at b; a hill [a, b, c, d] rises from a to b, is 1 between b and c and falls to 0 at d. Tuned on the dev half of tests/fixtures/logic-golden/month-truth.json (drafted by a model from published sources, not checked by the owner).",
+  "version": 1,
+  "scale": {
+    "warm_c": 20,
+    "hot_c": 30,
+    "extreme_c": 35,
+    "warm_sea_c": 22,
+    "warm_lake_c": 18,
+    "quiet_tier": 0,
+    "busy_tier": 2,
+    "_source": "Daytime high in C, water in C. hot_c 30 is what config/rating.json (heat_max_c) and lib/countryMatch.js use; pricing.json when.guide said 31. extreme_c is pricing.json when.heat. quiet_tier and busy_tier: the crowd tiers (0 to 3) the words quiet and busy are true for."
+  },
+  "words": {
+    "best": 0.92,
+    "good": 0.7,
+    "fine": 0.45,
+    "_source": "Cut points on the score, which is 1 in a place's own top month, so every place has a best month."
+  },
+  "weather": {
+    "wet_days": [6, 21],
+    "wet_mm": [40, 170],
+    "light_h": [7, 13],
+    "ski_light_h": [0, 9],
+    "winter_light_h": [0, 7],
+    "dark_h": [13, 17],
+    "mm_per_wet_day": 5,
+    "lapse_c_per_km": 6.5,
+    "coast_lift_m": 150,
+    "sea_lag": 0.55,
+    "sea_offset_c": 0.5
+  },
+  "profiles": {
+    "general": {"high": [2, 19, 25, 36], "wet": 0.45, "light": 0.3, "crowd": 0.08},
+    "beach": {"high": [15, 25, 30, 40], "water": [14, 21], "water_w": 0.45, "wet": 0.5, "light": 0.15, "crowd": 0.05},
+    "lakes": {"high": [6, 22, 30, 40], "water": [10, 20], "water_w": 0.45, "wet": 0.4, "light": 0.25, "crowd": 0.08},
+    "hiking": {"high": [3, 15, 24, 34], "wet": 0.4, "light": 0.3, "crowd": 0.08, "trail_up_m": 800, "snowfree": [0, 5]},
+    "cycling": {"high": [4, 16, 25, 34], "wet": 0.5, "light": 0.3, "crowd": 0.05},
+    "wellness": {"high": [-12, 18, 30, 42], "wet": 0.25, "light": 0.2, "crowd": 0.05},
+    "ski": {"cold": [2, 9], "up_m": 700, "up_low_m": 200, "high_from_m": 500, "base_w": 0.65, "light": 0.3, "crowd": 0.05},
+    "winter": {"cold": [0, 5], "base_w": 0.65, "light": 0.3, "crowd": 0.05}
+  },
+  "like_profile": {
+    "beach": ["beach"], "islands": ["general", "beach"], "lakes": ["lakes"], "hiking": ["hiking"], "cycling": ["cycling"],
+    "ski": ["ski"], "winter": ["winter"], "wellness": ["wellness"], "culture": ["general"], "city": ["general"], "food": ["general"], "nightlife": ["general"], "hidden": ["general"]
+  },
+  "category_like": {
+    "beach": ["beach"], "islands": ["island"], "lakes": ["lake"], "hiking": ["hiking"], "ski": ["skiing"], "wellness": ["spa", "thermal"], "winter": ["winter", "northern-lights", "arctic"]
+  },
+  "place": {
+    "like_min": 0.5,
+    "strong_like": 0.9,
+    "ski_like": 0.97,
+    "mountain_m": 700,
+    "season_min": 0.6,
+    "city_beach_w": 0.35,
+    "island_beach_w": 0.6,
+    "second_season": 0.9
+  },
+  "guard": {
+    "extreme": 0.5,
+    "hot": 0.75,
+    "fire": 0.85,
+    "crowd_avoided": 0.25
+  },
+  "order": {
+    "lambda": 2
+  },
+  "december": {
+    "score": 0.85,
+    "places": ["DRS", "CGN", "gem:koln", "gem:strasbourg", "gem:colmar", "VIE", "ZRH", "NUE", "TLL", "PRG", "WRO", "gem:valkenburg", "BUD", "BSL", "GDN", "ZAG", "gem:bath"],
+    "_source": "Towns whose Christmas market of several weeks at least two travel guides name as a reason to go (happytowander.com/best-christmas-markets-in-europe, inyourpocket.com/global/best-christmas-markets-in-europe_82033f, theculturetrip.com, read 2026-12-24). A town only one of them names is left out."
+  }
+}

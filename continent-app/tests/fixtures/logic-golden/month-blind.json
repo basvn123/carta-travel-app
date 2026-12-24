@@ -1,0 +1,535 @@
+{
+ "_about": "Blind month truth for engine E5 (ROADMAP G4), places that are in neither month-truth.json nor places.json. DRAFTED BY A MODEL on 2026-12-24 from web search results, before any look at the wire or the engine for these places; not checked by the owner. Scored once per frozen engine, never tuned on.",
+ "drafted_by": "model",
+ "checked_by_owner": false,
+ "asof": "2026-12-24",
+ "cases": [
+  {
+   "place": "FCO",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    5,
+    9,
+    10
+   ],
+   "poor": [
+    7,
+    8
+   ],
+   "why": "April to June and September to October; July and August hottest and most crowded",
+   "url": "https://www.ricksteves.com/europe/italy/best-time-to-go-to-rome"
+  },
+  {
+   "place": "NAP",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    11,
+    12
+   ],
+   "why": "May named most, then June and early autumn; November and December the rainiest",
+   "url": "https://www.weather-atlas.com/en/italy/naples-climate"
+  },
+  {
+   "place": "CDG",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    5,
+    9,
+    10
+   ],
+   "poor": [
+    1,
+    2
+   ],
+   "why": "Spring and early autumn; winter cold, dark and wet",
+   "url": "https://www.lonelyplanet.com/articles/best-time-to-visit-paris"
+  },
+  {
+   "place": "BOD",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Spring and early autumn; winter wet with the least sun",
+   "url": "https://www.lonelyplanet.com/articles/best-time-to-visit-bordeaux"
+  },
+  {
+   "place": "VNO",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Late June to late August for warmth, May and September without crowds; freezing from December to February",
+   "url": "https://weatherspark.com/y/92695/Average-Weather-in-Vilnius-Lithuania-Year-Round"
+  },
+  {
+   "place": "ARN",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    8
+   ],
+   "poor": [
+    11,
+    1,
+    2
+   ],
+   "why": "May to September, longest light from late June to August; November and winter dark and cold",
+   "url": "https://www.lonelyplanet.com/articles/best-time-to-visit-stockholm"
+  },
+  {
+   "place": "OSL",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    8
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "June to August for light and warmth; December to February cold with short days",
+   "url": "https://www.weather-atlas.com/en/norway/oslo-climate"
+  },
+  {
+   "place": "GOT",
+   "kind": "city",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    8
+   ],
+   "poor": [
+    11,
+    12,
+    1
+   ],
+   "why": "June to August best outdoors; November the wettest, December the darkest",
+   "url": "https://www.weather-atlas.com/en/sweden/gothenburg-climate"
+  },
+  {
+   "place": "DRS",
+   "kind": "christmas",
+   "split": "blind",
+   "best": [
+    12
+   ],
+   "poor": [],
+   "why": "Striezelmarkt from 25 November to 24 December; the sources read name no poor month",
+   "url": "https://striezelmarkt.dresden.de/en/"
+  },
+  {
+   "place": "gem:rothenburg",
+   "kind": "christmas",
+   "split": "blind",
+   "best": [
+    12,
+    6,
+    9
+   ],
+   "poor": [
+    1,
+    2,
+    3
+   ],
+   "why": "Christmas market in December, May to June and September to October otherwise; January to April cold and damp off-season",
+   "url": "https://www.tripbase.com/destinations/rothenburg-germany/when-to-visit/"
+  },
+  {
+   "place": "gem:nesebar",
+   "kind": "beach",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    8
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Beach season June to September, water 21 to 26 C (sources for Sunny Beach next door)",
+   "url": "https://www.weather2travel.com/bulgaria/sunny-beach"
+  },
+  {
+   "place": "RMI",
+   "kind": "beach",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Beach from mid-June to early September; beach services closed in winter",
+   "url": "https://allinmap.app/en/city-guides/best-time-rimini"
+  },
+  {
+   "place": "gem:san-sebastian",
+   "kind": "beach",
+   "split": "blind",
+   "best": [
+    7,
+    8,
+    9
+   ],
+   "poor": [
+    11,
+    12,
+    1
+   ],
+   "why": "June to September, September the single best month; November the wettest",
+   "url": "https://www.lonelyplanet.com/articles/best-time-to-visit-san-sebastian"
+  },
+  {
+   "place": "CAG",
+   "kind": "beach",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "June to September the sunniest and driest, sea over 19 C from June to October; December the most rain days",
+   "url": "https://climatestotravel.com/climate/italy/cagliari"
+  },
+  {
+   "place": "LCA",
+   "kind": "beach",
+   "split": "blind",
+   "best": [
+    6,
+    9,
+    10
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Sea over 22 C from June to November; August the hottest; December the wettest",
+   "url": "https://www.seatemperatu.re/europe/cyprus/larnaca/when.html"
+  },
+  {
+   "place": "ACE",
+   "kind": "island",
+   "split": "blind",
+   "best": [
+    4,
+    9,
+    10
+   ],
+   "poor": [
+    1,
+    2
+   ],
+   "why": "Spring and September to November with less wind; January to March coolest",
+   "url": "https://www.lavozdelanzarote.com/en/things-to-do-in-lanzarote/when-is-the-best-time-to-travel-lanzarote_213686_102.html"
+  },
+  {
+   "place": "FUE",
+   "kind": "island",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    10
+   ],
+   "poor": [
+    2,
+    3
+   ],
+   "why": "Late spring and early summer sunniest, October and November calm; sandstorms from February to April",
+   "url": "https://weather.metoffice.gov.uk/travel/holiday-weather/europe/canary-islands/fuerteventura"
+  },
+  {
+   "place": "MAH",
+   "kind": "island",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "September named most, sea warm from June to October; sea 14 C in winter",
+   "url": "https://www.responsibletravel.com/holidays/menorca/travel-guide/menorca-weather-and-climate"
+  },
+  {
+   "place": "KGS",
+   "kind": "island",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "June to September for the sea, September best all round; December to February the least good",
+   "url": "https://www.weather-atlas.com/en/greece/kos-climate"
+  },
+  {
+   "place": "CFU",
+   "kind": "island",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "May, June and September; December to February the wettest",
+   "url": "https://www.responsibletravel.com/holidays/corfu/travel-guide/best-time-to-visit"
+  },
+  {
+   "place": "gem:solden",
+   "kind": "ski",
+   "split": "blind",
+   "best": [
+    1,
+    2,
+    3
+   ],
+   "poor": [
+    6,
+    7,
+    8
+   ],
+   "why": "Valley lifts from mid-November to early May, February to March best; no skiing in summer",
+   "url": "https://www.tripbase.com/destinations/soelden-austria/when-to-visit/"
+  },
+  {
+   "place": "gem:verbier",
+   "kind": "ski",
+   "split": "blind",
+   "best": [
+    1,
+    2,
+    3
+   ],
+   "poor": [
+    5,
+    6,
+    10
+   ],
+   "why": "Lifts 5 December 2026 to 25 April 2027, early March named good",
+   "url": "https://www.seeverbier.com/lifts/dates"
+  },
+  {
+   "place": "gem:kranjska-gora",
+   "kind": "ski",
+   "split": "blind",
+   "best": [
+    1,
+    2,
+    12
+   ],
+   "poor": [
+    5,
+    9,
+    10
+   ],
+   "why": "January and February the most reliable, then December; season mid-December to about the end of March",
+   "url": "https://www.responsibletravel.com/holidays/julian-alps/travel-guide/winter-activities"
+  },
+  {
+   "place": "gem:theth",
+   "kind": "hiking",
+   "split": "blind",
+   "best": [
+    7,
+    8,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Pass free of snow from mid-June to October; guesthouses closed in winter",
+   "url": "https://wander-lush.org/valbona-theth-hike-albanian-alps/"
+  },
+  {
+   "place": "gem:picos-de-europa",
+   "kind": "hiking",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "May to October, June and September named best; snow in winter",
+   "url": "https://www.responsibletravel.com/holidays/picos-de-europa/travel-guide/best-time-to-visit-picos-de-europa"
+  },
+  {
+   "place": "gem:lake-district",
+   "kind": "hiking",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "May the driest, September to October good; snow and ice from December to March",
+   "url": "https://www.responsibletravel.com/holidays/lake-district/travel-guide/best-time-to-visit"
+  },
+  {
+   "place": "gem:lauterbrunnen",
+   "kind": "hiking",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Late May to mid-September for open trails and full waterfalls; most trails closed in winter",
+   "url": "https://championtraveler.com/dates/best-time-to-visit-lauterbrunnen-ch/"
+  },
+  {
+   "place": "gem:lugano",
+   "kind": "lake",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "May, June and September; winter the least popular",
+   "url": "https://www.climatestotravel.com/climate/switzerland/lugano"
+  },
+  {
+   "place": "gem:lago-maggiore",
+   "kind": "lake",
+   "split": "blind",
+   "best": [
+    4,
+    5,
+    6
+   ],
+   "poor": [
+    12,
+    1,
+    2
+   ],
+   "why": "Gardens at their best from April to June; most hotels closed in winter",
+   "url": "https://www.audleytravel.com/us/italy/italian-lakes/best-time-to-visit"
+  },
+  {
+   "place": "gem:zell-am-see",
+   "kind": "lake",
+   "split": "blind",
+   "best": [
+    6,
+    7,
+    8
+   ],
+   "poor": [],
+   "why": "Lake 20 to 24 C in July and August, June warm enough to swim",
+   "url": "https://weatherspark.com/y/148264/Average-Weather-at-Zell-Am-See-Austria-Year-Round"
+  },
+  {
+   "place": "gem:plitvice",
+   "kind": "lake",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    7,
+    8
+   ],
+   "why": "Late spring the fullest waterfalls, September calm; July and August the most crowded with the least water",
+   "url": "https://www.nationalgeographic.com/travel/article/everything-you-should-know-about-plitvice-lakes-national-park-croatia"
+  },
+  {
+   "place": "gem:marianske-lazne",
+   "kind": "thermal",
+   "split": "blind",
+   "best": [
+    5,
+    6,
+    9
+   ],
+   "poor": [
+    1,
+    2
+   ],
+   "why": "Spa season and Singing Fountain from May to October; dead season between New Year and Easter",
+   "url": "https://www.marianskelazne.cz/en/tourist-attractions/colonnades-and-fountains/singing-fountain/"
+  }
+ ]
+}

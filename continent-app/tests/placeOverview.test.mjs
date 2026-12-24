@@ -41,22 +41,15 @@ test('the region line names the region and the country, or the country alone', (
   assert.ok(!regionLine(p, null, t).startsWith('overview.'));
 });
 
-test('the score is the base Score until the wire carries a month score', () => {
+test('the score is the base Score, with or without a month', () => {
   const base = { score: 8.4, tier: 2 };
-  assert.equal(overviewScore({ rating: base }, 10), base);
-  assert.equal(overviewScore({ rating: base }, null), base);
-  const withMonths = { rating: { ...base, month_scores: { 11: 6.1 } } };
-  assert.equal(overviewScore(withMonths, 11).score, 6.1);
-  assert.equal(overviewScore(withMonths, 11).month, 11);
-  assert.equal(overviewScore(withMonths, 7).score, 8.4);
-  assert.equal(overviewScore(withMonths, null).score, 8.4);
-  assert.equal(overviewScore({}, 3), null);
+  assert.equal(overviewScore({ rating: base }), base);
+  assert.equal(overviewScore({}), null);
 });
 
 test('one reason, the first that exists', () => {
-  const p = { climate: { best: [5, 6, 7, 8, 9] }, rating: { month_why: { 11: 'Huts and lifts closed' } } };
+  const p = { climate: { best: [5, 6, 7, 8, 9] } };
   assert.deepEqual(overviewReason(p, { why: 'Beach 3 km away', month: 7 }), { kind: 'why', text: 'Beach 3 km away' });
-  assert.deepEqual(overviewReason(p, { month: 11 }), { kind: 'monthWhy', text: 'Huts and lifts closed' });
   assert.deepEqual(overviewReason(p, { month: 7 }), { kind: 'goodIn', month: 7 });
   assert.deepEqual(overviewReason(p, { month: 2 }), { kind: 'bestIn', months: [5, 6, 7, 8, 9] });
   assert.deepEqual(overviewReason(p, {}), { kind: 'bestIn', months: [5, 6, 7, 8, 9] });

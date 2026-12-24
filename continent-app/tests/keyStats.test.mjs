@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolveWhen, whenMonth, busiestMonth, xmFromSearch } from '../src/lib/when.js';
+import { priceRequest } from '../src/lib/price/request.js';
 import { crowdFor, crowdTierFor, quietFor } from '../src/lib/crowdMonth.js';
 import { mobilityOf, carFreeOf, noCarOk, mobilityStat, gettingAroundRows } from '../src/lib/mobility.js';
 import { pickAirport, airportLine, flyLine, airportOptionLabel } from '../src/lib/airportPick.js';
@@ -22,6 +23,27 @@ test('when: exact dates read the start month, a span holds both', () => {
   const span = resolveWhen({ departDate: '2026-07-28', returnDate: '2026-08-04', ownDates: true });
   assert.deepEqual(span, { kind: 'exact', month: 7, months: [7, 8] });
   assert.equal(whenMonth(span), 7);
+});
+
+test('F-15: a long trip holds every month it touches, over New Year too', () => {
+  const at = (departDate, returnDate) => resolveWhen({ departDate, returnDate, ownDates: true }).months;
+  assert.deepEqual(at('2026-06-20', '2026-09-05'), [6, 7, 8, 9]);
+  assert.deepEqual(at('2026-11-20', '2027-02-02'), [11, 12, 1, 2]);
+  assert.equal(at('2026-01-31', '2027-06-01').length, 12);
+});
+
+test('F-17: own dates without a second day are any time, as the price reads them', () => {
+  for (const returnDate of [undefined, '', '2026-08-12', '2026-08-01']) {
+    const w = resolveWhen({ departDate: '2026-08-12', returnDate, ownDates: true });
+    const choices = { date_mode: 'dates', start_date: '2026-08-12', end_date: returnDate };
+    const price = priceRequest({ choices, departDate: '2026-08-12', returnDate, ownDates: true, today: '2026-07-01' });
+    assert.equal(w.kind, 'any', String(returnDate));
+    assert.equal(price.when.kind, w.kind, String(returnDate));
+  }
+  const pair = { departDate: '2026-08-12', returnDate: '2026-10-02', ownDates: true };
+  const price = priceRequest({ ...pair, today: '2026-07-01' });
+  assert.deepEqual(price.when.months, resolveWhen(pair).months);
+  assert.deepEqual(price.when.months, [8, 9, 10]);
 });
 
 test('when: a span uses the busiest month by crowd share', () => {

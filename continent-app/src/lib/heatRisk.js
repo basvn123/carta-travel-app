@@ -8,6 +8,7 @@
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { normalizeStyles, activeStyle } from './travelStyles.js';
+import { bestMonthsOf } from './monthScore.js';
 
 const { min_best: MIN_BEST } = rule('when.heat');
 
@@ -48,8 +49,17 @@ export function guardsHeat({ children = 0, babies = 0, avoid = [] } = {}) {
  * Guarded ones get it minus heat and fire months, unless that would leave
  * fewer than min_best months (then the shipped list stands and the note
  * carries the warning). `dropped` lists what was removed.
+ *
+ * With E5 and the `place` itself, both lists come from the one month score, so
+ * the page names the months Explore filters on.
  */
-export function bestMonthsFor(climate, guard = false) {
+export function bestMonthsFor(climate, guard = false, place = null) {
+  if (place && isOn('E5')) {
+    const open = bestMonthsOf(place);
+    if (!guard) return { best: open, dropped: [] };
+    const kept = bestMonthsOf(place, { avoid: ['heat'] });
+    return { best: kept, dropped: open.filter((m) => !kept.includes(m)) };
+  }
   const best = list(climate?.best);
   if (!guard) return { best, dropped: [] };
   const { any } = riskMonths(climate);
