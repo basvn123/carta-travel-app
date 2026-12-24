@@ -31,6 +31,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sortForYou } from '../../../src/lib/match.js';
 import { bestMonthsFor } from '../../../src/lib/heatRisk.js';
+import { goodIn } from '../../../src/lib/monthScore.js';
 import { buildDaySchedule, DAY_END_MIN, DINNER_EARLIEST_MIN } from '../../../src/planner/daySchedule.js';
 import { flag } from '../../../src/lib/flags.js';
 import { totalsPaths } from './totals-engine.mjs';
@@ -63,6 +64,11 @@ export function ndcgAtK(ranked, gains, k) {
 /** E5 today: a month is "fine" when the pipeline's climate.best holds it (heat months dropped for a guarded party). */
 const monthFitOld = (place, month, { guard = false } = {}) => bestMonthsFor(place.climate, guard).best.includes(month);
 
+/** E5 new: the one month score (lib/monthScore.js) calls the month good or best. Its fields (latitude,
+ *  rain days, height) sit in month-places.json; a guarded party is one with a child. */
+const MONTH_PLACES = Object.fromEntries(read('month-places.json').places.map((p) => [p.id, p]));
+const monthFitNew = (place, month, { guard = false } = {}) => goodIn(MONTH_PLACES[place.id] || place, month, { children: guard ? 1 : 0 });
+
 /** E6 today: sortForYou over the pool; with no taste it keeps the pool's own order. */
 const rankOld = (pool, taste, month) => sortForYou(pool, taste || {}, month ?? null).map((p) => p.id);
 
@@ -84,7 +90,7 @@ function dayOld(c) {
 }
 
 /** The registry: a wave registers its engine's new path here and flips config/flags.json. */
-export const ENGINE_PATHS = { E1: totalsPaths, E2: partyPaths, E3: stayPaths, E4: wayPaths, E5: { old: monthFitOld, new: null }, E6: { old: rankOld, new: null }, E8: { old: dayOld, new: null } };
+export const ENGINE_PATHS = { E1: totalsPaths, E2: partyPaths, E3: stayPaths, E4: wayPaths, E5: { old: monthFitOld, new: monthFitNew }, E6: { old: rankOld, new: null }, E8: { old: dayOld, new: null } };
 
 export function pathFor(engine, which) {
   const p = which || (flag(engine) === 'new' ? 'new' : 'old');

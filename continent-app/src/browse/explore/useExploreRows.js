@@ -4,7 +4,9 @@ import { resolveWhen } from '../../lib/when.js';
 import { partyOf } from '../../lib/party.js';
 import { homePoint } from '../../lib/travelWay.js';
 import { wayRowsFor, wayKey, flightFiles, waysReady, wayRowsPending, warmWays } from '../../lib/settings/ways.js';
-import { makeLabels, matchGuided, guidedComparator } from '../../lib/guidedSearch.js';
+import { makeLabels, matchGuided, monthOk, guidedComparator } from '../../lib/guidedSearch.js';
+import { monthOrder } from '../../lib/monthScore.js';
+import { isOn } from '../../lib/flags.js';
 import { bandAtLeast, minVerdict } from '../../lib/rating.js';
 import { fit } from '../../lib/match.js';
 import { sortByPrice } from '../../lib/settings/prices.js';
@@ -103,19 +105,28 @@ export function useExploreRows({
     [t, lang, guided, availableCountries],
   );
 
+  // Who travels, for the month: children and "avoid heat" move the good months (E5).
+  const who = React.useMemo(
+    () => ({ avoid: settingsLine?.avoid || [], children: settingsLine?.children || 0, babies: settingsLine?.babies || 0 }),
+    [settingsLine?.avoid, settingsLine?.children, settingsLine?.babies],
+  );
+
   // What the pane does not draw. The same array comes back when none of it is
   // on, so the filter's index (kept on the array) is built once.
   const base = React.useMemo(() => {
     const bands = ownVerdicts(dxf.verdicts);
     const asked = !!(dxf.vibe || dxf.area || dxf.near || dxf.nb.length);
     if (!asked && !bands.length && !dxf.month) return rows;
+    const inMonth = monthOk(dxf.month, who);
     return rows.filter((p) => (!bands.length || bandAtLeast(p.rating, minVerdict(bands)))
-      && (!dxf.month || (p.climate?.best || []).includes(dxf.month))
+      && (!dxf.month || inMonth(p))
       && (!asked || matchGuided(p, dxf, gctx)));
-  }, [rows, dxf, gctx]);
+  }, [rows, dxf, gctx, who]);
 
+  // G-13: "avoid heat" counts in the match here as it does in the trip finder.
+  const avoidHeat = isOn('E5') && who.avoid.includes('heat');
   const fitOf = React.useMemo(
-    () => (taste ? (p) => fit(taste, p.taste, matchMonth) : null), [taste, matchMonth]);
+    () => (taste ? (p) => fit(taste, p.taste, matchMonth, { avoidHeat }) : null), [taste, matchMonth, avoidHeat]);
   const countries = React.useMemo(() => {
     const n = new Map();
     for (const p of allRows) n.set(p.iso2, (n.get(p.iso2) || 0) + 1);
@@ -146,9 +157,9 @@ export function useExploreRows({
     // A pick with a vibe behind it (Hiking bases, Islands) orders its list
     // the way the same typed word does, strongest first.
     const rank = !dxf.vibe && !dxf.near ? rankVibe(dxf.picks) : null;
-    const cmp = guidedComparator(rank ? { ...dxf, vibe: rank } : dxf, gctx);
+    const cmp = guidedComparator(rank ? { ...dxf, vibe: rank } : dxf, gctx) || monthOrder(dxf.month, who);
     return cmp ? [...kept].sort(cmp) : kept;
-  }, [kept, dxf, gctx, sortKey, home, priceModel]);
+  }, [kept, dxf, gctx, sortKey, home, priceModel, who]);
 
   return { settingsLine, allRows, base, list, nearRow, gLabels, home, ctx };
 }
