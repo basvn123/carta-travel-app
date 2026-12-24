@@ -435,7 +435,8 @@ export function DestinationPage({
   // D20: a family or a heat avoider is not sent to a heat or fire month.
   const heatGuard = shownGuard({ children: settingsCtx?.children, babies: settingsCtx?.babies, avoid: settingsCtx?.avoid });
   // F-6: the dossier's best months pass the same heat guard as the shipped ones.
-  const bestMonths = bestMonthsFor({ ...destination.climate, best: d?.when?.best?.length ? d.when.best : destination.climate?.best }, heatGuard).best;
+  // E5: with the place itself the month score answers and the dossier's list is not read.
+  const bestMonths = bestMonthsFor({ ...destination.climate, best: d?.when?.best?.length ? d.when.best : destination.climate?.best }, heatGuard, destination).best;
   const keyFacts = [
     bestMonths?.length > 0 && { key: 'best', label: t('dest.keyBest'), value: monthList(bestMonths) },
     crowdText && { key: 'crowds', label: t('dest.keyCrowds'), value: crowdText },
@@ -480,6 +481,7 @@ export function DestinationPage({
         dossier: { ...d, highlights, sleep: sleep || d.sleep }, destination, cost: costRow, t, lang,
         lifestyleLabel: lifestyleLine,
         stayDays: stayLen?.n || null,
+        heatGuard,
       });
     } catch (e) {
       console.error('pdf export failed', e);

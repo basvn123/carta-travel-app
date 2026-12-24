@@ -225,7 +225,9 @@ export const RANK_FIELDS = Object.freeze({
   beauty: { omit: ['components'] },
   bathing_water: { omit: ['nearest'] },
   image: { pick: ['url', 'w', 'h'] },
-  climate: { pick: ['best'] },
+  // E5: `good` exists only on records scored by lib/monthCatalogue.js, which
+  // sync-data.mjs does before it builds the tier while the flag is new.
+  climate: { pick: ['best', 'good'] },
   // T1202 (D18): the plan flow's candidates skip a place shut in the trip's
   // month (lib/season.js openIn) before the country files land.
   season: { pick: ['open', 'conf'] },
@@ -264,8 +266,8 @@ export function projectField(value, how) {
 }
 
 /**
- * The rank tier for a boot index and the records it was split from (the
- * shard records, keyed by id, without the fields the boot row carries).
+ * The rank tier for a boot index and the records it was split from, keyed by
+ * id (the shard records, or the whole ones: no boot row field is in the tier).
  * `key` is the caller's hash of boot.d (sync-data.mjs uses sha256), stored
  * in both files.
  */

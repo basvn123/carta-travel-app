@@ -144,6 +144,8 @@ for (const f of list('region')) {
 // Destinations: costs over the whole catalogue (the national medians need every row).
 const destRows = {};
 for (const f of list('dest')) if (f.endsWith('.json')) Object.assign(destRows, readJson(`dest/${f}`));
+// E5: the month score reads the day's length, and a shard leaves the position to the boot index.
+const destLat = new Map((readJson('boot.json')?.d || []).map(([id, lat]) => [id, lat]));
 // T534: the month curves and sources the bed price reads, from the baked copy.
 setStayRecords(mergeStayFiles(list('stays/v1').filter((f) => f.endsWith('.json') && f !== 'manifest.json')
   .map((f) => readJson(`stays/v1/${f}`))));
@@ -222,6 +224,7 @@ const ctx = {
   destByCity: (cc, city) => destByCity.get(`${cc}|${clean(city).toLowerCase()}`) || null,
   costOf: (id) => costs.get(id) || null,
   destRow: (id) => destRows[id] || null,
+  destLat: (id) => destLat.get(id) ?? null,
   pricedOf: (cc) => pricedBy.get(cc) || [],
   daysOf: (cc) => daysBy.get(cc) || [],
   // Up to n places in the country, within NEAR_KM, whose week is cheaper than perDay, nearest first.
