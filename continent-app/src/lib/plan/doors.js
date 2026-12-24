@@ -65,7 +65,7 @@ export function selectionOfPlan(plan, { label = '' } = {}) {
     anchorId: plan.anchorId || null,
     returnAnchorId: plan.returnAnchorId || null,
     anchorOrigin: plan.anchorOrigin || null,
-    ownFlight: null,
+    ownFlight: plan.ownFlight || null,
     carHome: plan.carHome || null,
     legModes: {},
     ownLegs: {},
