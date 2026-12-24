@@ -23,6 +23,8 @@
  * fares; every consumer already labels these legs as estimates.
  */
 import { rule } from './price/config.js';
+import { isOn } from './flags.js';
+import ISLANDS from '../../config/islands.json' with { type: 'json' };
 
 // T690: the profiles and the fallback live in config/pricing.json
 // (ground.country_profiles), the one copy the app and the pipeline read.
@@ -119,6 +121,23 @@ const MAINLAND_OVERRIDES = new Set([
   'Nagu (Turku Archipelago)',                           // FI archipelago ring road
 ]);
 
+const BRIDGED = new Set([...MAINLAND_OVERRIDES, ...ISLANDS.bridged]);
+const islandMemo = new WeakMap();
+
+/** The island a point stands on by its position (config/islands.json), or null: the mainland, or an island with no box. */
+export function islandAt(point) {
+  if (!point || typeof point !== 'object') return null;
+  if (islandMemo.has(point)) return islandMemo.get(point);
+  const lat = point.city_lat ?? point.lat;
+  const lon = point.city_lon ?? point.lon;
+  const hit = Number.isFinite(lat) && Number.isFinite(lon)
+    ? ISLANDS.boxes.find(({ iso2, box: [s, n, w, e] }) => lat >= s && lat <= n && lon >= w && lon <= e && (!point.iso2 || point.iso2 === iso2))
+    : null;
+  const id = hit ? hit.id : null;
+  islandMemo.set(point, id);
+  return id;
+}
+
 /** Landmass id for a stop: 'continent', or a shared island id. Two stops can
  *  be joined overland iff their landmass ids are equal. */
 export function landmassOf(dest) {
@@ -135,6 +154,12 @@ export function landmassOf(dest) {
   if (iso === 'MT') return (city === 'Gozo' || city === 'Comino') ? `mt:${city}` : 'malta';
   if (iso === 'CY') return 'cyprus';
   if (iso === 'FO') return FO_FERRY_ONLY.has(city) ? `fo:${city}` : 'fo-main';
+  if (isOn('E4')) {
+    // E4a (B-2): the position decides, for the flag is set on the island airports only.
+    if (BRIDGED.has(city)) return 'continent';
+    const island = islandAt(dest);
+    if (island) return island;
+  }
   if ((dest.local_transport || {}).road_connected === false) {
     if (MAINLAND_OVERRIDES.has(city)) return 'continent';
     return ISLAND_GROUP[city] || `island:${city}`;

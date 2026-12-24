@@ -414,12 +414,15 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     };
   })();
 
+  // E2 (G-9): a baby needs a seat in the car between stops too, and pays no fare.
+  const carSeats = isOn('E2') ? seats : groupSize;
+
   // ---- Stop to stop -------------------------------------------------------
   const legs = [];
   for (let i = 0; i < stopDetails.length - 1; i++) {
     const a = stopDetails[i].dest;
     const b = stopDetails[i + 1].dest;
-    const opts = a && b ? legTransportOptions(a, b, groupSize, { carModel, countryInsights, hasCar: tripHasCar }) : null;
+    const opts = a && b ? legTransportOptions(a, b, groupSize, { carModel, countryInsights, hasCar: tripHasCar, carSeats }) : null;
     const own = ownLegs[i];
     const ownEntry = own && OWN_LEG_MODES.has(own.mode) ? (() => {
       const total = Math.max(0, Math.min(99999, Number(own.eur) || 0));
@@ -460,7 +463,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     for (const dt of s.dayTrips || []) {
       const to = destinations[dt.destinationId];
       if (!s.dest || !to) continue;
-      const opts = legTransportOptions(s.dest, to, groupSize, { carModel, countryInsights, hasCar: tripHasCar });
+      const opts = legTransportOptions(s.dest, to, groupSize, { carModel, countryInsights, hasCar: tripHasCar, carSeats });
       const base = { stopIndex: i, destinationId: dt.destinationId, day: dt.day || 1, dest: to };
       if (!opts || opts.no_road || !opts.recommended) {
         dayTrips.push({ ...base, no_road: true, mode: null, hours: null, eur_total: 0 });

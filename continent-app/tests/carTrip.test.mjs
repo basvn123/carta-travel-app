@@ -152,6 +152,22 @@ test("E4a: a home on an island drives on its own island and not to the continent
   assert.equal(withFlags({ E4: "old" }, () => homePoint({ origin: "PMI" }, ISLE)).landmass, undefined);
 });
 
+test("E2 with E4: a baby has a seat in the car between stops and on a day trip too, and pays no fare", () => {
+  const place = (id, lat, lon, iso2) => ({ id, city: id, iso2, country: iso2, lat, lon, local_transport: { road_connected: true } });
+  const SWISS = { destinations: Object.fromEntries([place("interlaken", 46.69, 7.86, "CH"), place("zermatt", 46.02, 7.75, "CH"), place("lucerne", 47.05, 8.31, "CH")].map((d) => [d.id, d])), meta: {} };
+  const q = (babies, E2 = "new", pref = "owncar") => withFlags({ E2, E4: E2 }, () => quoteTrip({ stops: [
+    { destinationId: "interlaken", nights: 2, activities: [], dayTrips: [{ destinationId: "lucerne", day: 1, mode: pref === "owncar" ? "car" : "train" }] },
+    { destinationId: "zermatt", nights: 2, activities: [] }], tripStart: "2027-02-12", groupSize: 4, babies, transportPref: pref, carHome: { name: "Brussels", ...BRU }, stayTier: "home" }, { data: SWISS }));
+  const four = q(0);
+  const baby = q(1);
+  const near = (a, b) => assert.ok(Math.abs(a - b) <= 0.03, `${a} and ${b}`);
+  assert.equal(baby.driveLegs.out.cars, 2);
+  near(baby.legs[0].modes.car.fuel_eur, 2 * four.legs[0].modes.car.fuel_eur);
+  near(baby.dayTrips[0].eur_total, 2 * four.dayTrips[0].eur_total);
+  near(baby.legs[0].modes.train.eur_total, four.legs[0].modes.train.eur_total);
+  near(q(1, "old").legs[0].modes.car.eur_total, q(0, "old").legs[0].modes.car.eur_total); // as main, while the flags are old
+});
+
 test("E4a: the planner's own-car drive from an island home follows the same rule", () => {
   const q = (id) => NEW(() => quoteTrip({ stops: [{ destinationId: id, nights: 3, activities: [] }], tripStart: "2027-02-12", groupSize: 2,
     transportPref: "owncar", carHome: { name: "Palma", lat: 39.57, lon: 2.65 }, stayTier: "home" }, { data: ISLE }));
