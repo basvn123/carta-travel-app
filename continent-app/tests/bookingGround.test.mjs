@@ -52,6 +52,11 @@ test('a labelled 00 reference is kept and a real phone number is masked, in six 
     assert.ok(!/\d{4}/.test(r.text.replace(/AB12CD/g, '')), r.text);
   }
 });
+test('phone numbers with dashes, dots and brackets are masked as well', () => {
+  for (const s of ['+31-6-1234-5678', '+33.1.42.34.56.78', '+32-470-12-34-56', '+39-06-1234-5678', '0044-20-7946-0958', '00.33.1.42.34.56.78', 'Tel/+31612345678', '+49 (0)30 123 4567', '+49/30/1234567', '+32 (0)2-123.45.67', 'tel:+34-912-345-678', 'T:+31(0)20-1234567']) {
+    assert.ok(!/\d{3}|\d\D\d/.test(scrubPii(s).text), `${s} -> ${scrubPii(s).text}`);
+  }
+});
 test('the phone mask leaves prices and dates alone', () => {
   for (const s of ['Total HUF 45.000 14.05.2027 check-in', 'Total EUR 1,000.00 14.05.2027', 'Ref PSP/2027/00880 12.04.2027 09:15']) assert.equal(scrubPii(s).text, s);
   assert.equal(scrubPii('Tel. +49 30 555 0199 14.05.2027 Anreise').text, 'Tel. [phone] 14.05.2027 Anreise');
@@ -72,6 +77,21 @@ test('dates are read as mails print them', () => {
   }
   // French June never reads as July.
   assert.ok(!printedDates('3 juin 2027').full.has('2027-07-03'));
+});
+test('the first day of a range that shares its month is a date too', () => {
+  for (const s of ['12-14 May 2027', '12 to 14 May 2027', '12. bis 14. Mai 2027', '12.–14. Mai 2027', 'van 12 t/m 14 mei 2027', 'dal 12 al 14 maggio 2027', 'du 12 au 14 mai 2027', 'del 12 al 14 de mayo de 2027', '12th until 14th May 2027', '12 et 14 mai 2027']) {
+    const { full } = printedDates(s);
+    assert.ok(full.has('2027-05-12') && full.has('2027-05-14') && full.size === 2, `${s} -> ${[...full]}`);
+  }
+  // A time or an amount before a date is no day of it.
+  for (const s of ['room 3, 14 May 2027', '€ 12 14 May 2027', '10:30 - 14 May 2027']) assert.deepEqual([...printedDates(s).full], ['2027-05-14'], s);
+  assert.deepEqual([...printedDates('30 to 2 May 2027').full], ['2027-05-02'], 'that 30 is of April');
+});
+test('a currency in small letters beside its number stands', () => {
+  const b = (over) => ({ code: '', date: '', eur: null, amount: null, currency: '', ...over });
+  assert.equal(groundBookings([b({ eur: 100 })], 'total eur 100').bookings[0].eur, 100);
+  assert.equal(groundBookings([b({ amount: 100, currency: 'GBP', eur: 118 })], 'paid 100 gbp').bookings[0].currency, 'GBP');
+  assert.equal(groundBookings([b({ amount: 100, currency: 'TRY', eur: 3 })], 'try 2 or call 100').bookings[0].currency, '');
 });
 test('numbers are read in both ways of writing', () => {
   for (const [s, n] of [['€ 1.234,56', 1234.56], ['1,234.56 GBP', 1234.56], ['1 234,56 €', 1234.56], ["CHF 1'180.–", 1180], ['€ 118,-', 118],

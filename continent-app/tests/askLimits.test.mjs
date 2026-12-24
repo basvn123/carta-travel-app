@@ -23,12 +23,12 @@ const fakeAI = (calls) => ({
     return new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: {"response":"Lisbon gets 31 mm of rain in May [2]."}\n\ndata: [DONE]\n\n')); c.close(); } });
   },
 });
-async function ask(env, question, ip, headers = {}) {
+async function ask(env, question, ip, headers = {}, opts = undefined) {
   const pending = [];
   const res = await onRequestPost({
     request: new Request('https://x.test/api/ask/answer', { method: 'POST', body: JSON.stringify(wire(question)), headers: { 'cf-connecting-ip': ip, ...headers } }),
     env, waitUntil: (p) => pending.push(p),
-  });
+  }, opts);
   const text = await res.text();
   await Promise.all(pending);
   return { status: res.status, reason: /"reason":"(\w+)"/.exec(text)?.[1] || null, cached: text.includes('"cached":true'), res };
@@ -74,6 +74,25 @@ test('one visitor stops at 20 a day, a cached answer still comes, and the next v
   assert.equal((await ask(env, 'is porto cheap', '10.8.0.1')).cached, true);
   assert.equal((await ask(env, 'another question', '10.8.0.2')).status, 200);
   assert.ok(![...env.ASK.m.keys()].some((k) => k.includes('10.8.0')), 'no address is stored');
+});
+
+test('a refusal hands over the bot check cookie, so an account gets through on the same one-time token', async () => {
+  const env = { AI: fakeAI([]), ASK: fakeKV(), ASK_VISITOR_SECRET: 's', SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'k', TURNSTILE_SECRET: 't', ASK_COOKIE_SECRET: 'c' };
+  const db = supabase();
+  let used = 0;
+  const net = async (url, init) => (String(url).includes('siteverify') ? Response.json({ success: used++ === 0 }) : db(url, init));
+  // The flag is read before the check's first await, so it is forced for that call only.
+  const on = { botCheck: (...a) => withFlags({ 'ask-bot-check': 'new' }, () => passBotCheck(...a)) };
+  await withFetch(net, async () => {
+    env.ASK.m.set(`n:${TODAY}`, String(CEILINGS.guest));
+    assert.equal((await ask(env, 'q one', '10.9.1.1', {}, on)).reason, 'check');
+    const guest = await ask(env, 'q one', '10.9.1.1', { [TOKEN_HEADER]: 'tok' }, on);
+    assert.equal(guest.reason, 'guests');
+    const cookie = guest.res.headers.get('set-cookie').split(';')[0];
+    const account = await ask(env, 'q one', '10.9.1.1', { cookie, authorization: `Bearer ${jwt({ role: 'authenticated', sub: 'free-1' })}` }, on);
+    assert.equal(account.status, 200);
+    assert.equal(used, 1, 'the token was spent once');
+  });
 });
 
 test('guests stop first, then accounts, a Pass holder last', async () => {

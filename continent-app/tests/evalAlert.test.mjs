@@ -40,6 +40,16 @@ test('a missing result is not a pass', () => {
   assert.match(judge([...line([0.9, 0.9]), run('truth', 0, 1)], 1)[0], /truth: no result this time/);
 });
 
+test('a number that is gone rings once: skipped, broken without a gate, or most cases lost', () => {
+  const skipped = { status: 'skipped', headline: head(null) };
+  assert.match(judge([run('ask', 0, 0.9), run('ask', 1, null, skipped)], 1)[0], /skipped, no number, it had a number/);
+  assert.deepEqual(judge([run('ask', 0, 0.9), run('ask', 1, null, skipped), run('ask', 2, null, skipped)], 2), []);
+  assert.deepEqual(judge([run('new', 0, null, skipped)], 0), [], 'never had one');
+  assert.match(judge([run('truth', 0, 0.9, { gated: false }), run('truth', 1, null, { gated: false, status: 'error' })], 1)[0], /truth: error/);
+  assert.match(judge([run('ask', 0, 0.4), run('ask', 1, 0.4, { cases: { n: 5 } })], 1)[0], /only 5 cases, 100 the run before/);
+  assert.deepEqual(judge([run('ask', 0, 0.9), run('ask', 1, 0.9, { cases: { n: 80 } })], 1), []);
+});
+
 test('the weekly unit is in every list of the installer', () => {
   const root = new URL('../../infra/hetzner/cron/', import.meta.url);
   const sh = fs.readFileSync(new URL('install.sh', root), 'utf8');

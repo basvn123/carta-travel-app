@@ -42,6 +42,9 @@ const NUMERIC_RE = /(?<![\d.,])(\d{1,2}) ?[./-] ?(\d{1,2})(?: ?[./-] ?(\d{4}|\d{
 const DAY_MONTH_RE = new RegExp(String.raw`(?<!\d)(\d{1,2})(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(${MONTH_WORD})(?![a-z])\.?,?(?: ?(?:de |del |- ?)?(\d{4}|'?\d{2}(?![\d:.])))?`, 'g');
 const MONTH_DAY_RE = new RegExp(String.raw`(?<![a-z])(${MONTH_WORD})\.? (\d{1,2})(?:st|nd|rd|th)?(?![\d:])(?:,? (\d{4}))?`, 'g');
 
+// The first day of a range shares its month: "12-14 May 2027", "van 12 t/m 14 mei", "dal 12 al 14 maggio".
+const RANGE_RE = new RegExp(String.raw`(?<![\d.,/])(\d{1,2})(?:st|nd|rd|th|er|o|º|\.)? ?(?:-|–|—|/|&|to|until|till|through|and|bis|und|t/m|tot|en|au|et|al?|y|e)(?: zum| de[nr]?| the| le| el| il)? ?(?=\d{1,2}(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))`, 'g');
+
 /**
  * Every date the text prints: full as YYYY-MM-DD, and md as MM-DD for a day
  * and month without a year. "03/04/2027" is read both ways; the trip decides.
@@ -60,6 +63,12 @@ export function printedDates(text) {
   for (const m of t.matchAll(COMPACT_RE)) add(+m[1], +m[2], +m[3]);
   for (const m of t.matchAll(NUMERIC_RE)) { add(+(m[3] || 0), +m[2], +m[1]); add(+(m[3] || 0), +m[1], +m[2]); }
   for (const m of t.matchAll(DAY_MONTH_RE)) add(+(m[3] || '').replace("'", ''), MONTHS[m[2]], +m[1]);
+  for (const r of t.matchAll(RANGE_RE)) {
+    DAY_MONTH_RE.lastIndex = r.index + r[0].length;
+    const m = DAY_MONTH_RE.exec(t);
+    if (m && +r[1] < +m[1]) add(+(m[3] || '').replace("'", ''), MONTHS[m[2]], +r[1]);
+  }
+  DAY_MONTH_RE.lastIndex = 0;
   for (const m of t.matchAll(MONTH_DAY_RE)) add(+(m[3] || 0), MONTHS[m[1]], +m[2]);
   return { full, md };
 }
@@ -100,7 +109,9 @@ const SYMBOL = {
   SEK: /\bkr\b/i, NOK: /\bkr\b/i, DKK: /\bkr\b/i, ISK: /\bkr\b/i, PLN: /zł|\bzl\b/i, CZK: /Kč/i, HUF: /\bFt\b/,
   RON: /\blei\b/i, BGN: /лв/i, TRY: /₺|\bTL\b/,
 };
-const currencyStands = (text, c) => new RegExp(`(?<![A-Z])${c}(?![A-Z])`).test(text) || !!SYMBOL[c]?.test(text);
+// In small letters a code counts only beside a number: "eur 100", "100 gbp"; "try 2" is English.
+const currencyStands = (text, c) => new RegExp(`(?<![A-Z])${c}(?![A-Z])`).test(text)
+  || (c !== 'TRY' && new RegExp(String.raw`(?<![a-z])${c} ?\d|\d ?${c}(?![a-z])`, 'i').test(text)) || !!SYMBOL[c]?.test(text);
 
 /** The code as a whole: "AB 12" matches "AB12", "AB1" never matches in "AB12". */
 export function codeStands(text, code) {

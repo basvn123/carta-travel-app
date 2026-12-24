@@ -37,7 +37,7 @@
  */
 import { ask, frag, securityRules } from './prompts.js';
 
-export const GUARD_VERSION = 2;
+export const GUARD_VERSION = 3;
 
 /** Per-call caps (characters). Inputs above are refused or cut before a model sees them. */
 export const LIMITS = {
@@ -233,10 +233,10 @@ const CARD_RE = /\b[3-6]\d{2,3}(?:[ -]?\d{3,4}){2,4}\b/g;
 // ("45.000") and the date behind them. So here: a country code starts with
 // 1 to 9, nothing may tie the zeros to a longer value ("45.000",
 // "PSP/2027/00880"), 7 to 15 digits (E.164), and never on into a date.
-const NOT_DATE = String.raw`(?!\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})\b)`;
+const NOT_DATE = String.raw`(?!(?<= )(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:20\d{2}|\d{2})(?![./-]?\d))`;
 const PHONE_DIGIT = String.raw`(?:[ .()/-]{0,3}${NOT_DATE}\d)`;
 const PHONE_IN_RE = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])(?<!\p{N}[.,'’/-])(?<!\p{L}[/-])(?:\+ ?[1-9]${PHONE_DIGIT}{6,14}|00 ?[1-9]${PHONE_DIGIT}{7,14})(?!\d)`, 'gu',
+  String.raw`(?:(?<!\d)\+ ?[1-9]${PHONE_DIGIT}{6,14}|(?<![\p{L}\p{N}])(?<!\p{N}[.,'’/-])(?<!\p{L}[/-])00[ .-]?[1-9]${PHONE_DIGIT}{7,14})(?!\d)`, 'gu',
 );
 // A printed label right before a number, in the six languages: "Reservation
 // number:", "Buchungsnummer", "N° de dossier", also when the headers of the

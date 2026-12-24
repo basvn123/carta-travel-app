@@ -143,7 +143,11 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       supabase db query --linked -f supabase/migrations/091_ai_quality_counts.sql
       ```
    2. Deploy the three functions after it, so they count too: `supabase functions deploy plan-day`, `suggest-city`, `parse-booking`.
-   Check: ask one question on the live site, then `select * from public.ai_quality_counts;` shows a row for `ask`. Read it any week: save what `select public.admin_ai_quality_weekly(10);` answers as `rows.json`, then `cd continent-app && node scripts/eval/ai-quality.mjs rows.json`. Undo: `supabase/migrations/091_ai_quality_counts_down.sql` (the counts are lost, nothing else). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_quality_counts.mjs` (14 checks).
+   Check: ask one question on the live site, then `select * from public.ai_quality_counts;` shows a row for `ask`. Read it any week: run this in the SQL editor and save its answer as `rows.json` (the function `admin_ai_quality_weekly` is for a signed-in admin with a second factor; the editor gets `forbidden` from it):
+      ```
+      select jsonb_build_object('rows', jsonb_agg(s)) from (select date_trunc('week', day)::date as week, feature, prompt_version as version, metric, sum(n) as n from public.ai_quality_counts group by 1, 2, 3, 4) s;
+      ```
+      Then then `cd continent-app && node scripts/eval/ai-quality.mjs rows.json`. Undo: `supabase/migrations/091_ai_quality_counts_down.sql` (the counts are lost, nothing else). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_quality_counts.mjs` (14 checks).
 
 16. **AI-16 · Switch on the weekly quality run on the box (t3; about 10 minutes, once this is on `main`).** Every Thursday at 05:00 the box runs all offline evals and golden sets and rings when a number got worse. It calls no model and costs nothing.
    1. healthchecks.io (where the pipeline's own check lives): add a check "Viantra quality", period 7 days, grace 1 day. Copy its ping address.
@@ -167,3 +171,8 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    2. After your yes a session sets `ask-report-keep` to `new` in `continent-app/config/flags.json`, puts "30 days" for "180 days" in the AI page and the privacy page where they speak of reports, and deploys. Check: report an answer on the live site with the box ticked, then `select keep, place_ids from public.ai_reports order by id desc limit 1;` shows `t` and the places.
    3. The weekly run on the box (AI-16) then writes the drafts to `~/report-inbox/`. By hand, from a machine with the two keys of the box: `node continent-app/scripts/eval/golden/export-reports.mjs --out <folder>`. A session finds the right answer with a source and moves the row to `evals/golden/ask/set.json`; the check refuses it in the held-out set.
    Undo: set the flag to `old` and deploy, then `supabase/migrations/090_ai_reports_keep_down.sql` (text that was already deleted does not come back). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_reports_keep.mjs` (17 checks).
+
+18. **AI-18 · May a question about someone's own trip be kept in their chat history? (E1; one answer, no work).** Ask can now answer from the traveller's own trip ("when does my train leave?") and change a day by chat. Both are built and off (flags `ask-trip` and `day-op`). A signed-in traveller's chats are kept in `ask_chats`, so a question like that, with a hotel or a train in it, would be kept too. Choose:
+   - **No, not kept** (what I would do): the turn is shown and gone when the page closes. Nothing changes in the privacy page.
+   - **Yes, kept like any other question**: the traveller finds it back. The privacy page and `docs/legal/ARTICLE30.md` then have to say that trip details are in the chat history.
+   Until you answer, a session that switches the flags on must take the first.

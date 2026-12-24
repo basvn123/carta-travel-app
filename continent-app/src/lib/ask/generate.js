@@ -54,6 +54,7 @@ async function askServer(pack, signal, token) {
     try { return JSON.parse((await res.text()).split('data:')[1] || '{}').reason || 'error'; } catch { return 'error'; }
   };
   const extra = {};
+  let proved = false;
   let res = await post();
   // At most one retry for each of the two reasons.
   for (let i = 0; i < 2 && (!res.ok || !res.body); i++) {
@@ -62,7 +63,10 @@ async function askServer(pack, signal, token) {
       const jwt = await Promise.resolve(token?.()).catch(() => null);
       if (!jwt) return { res, reason };
       extra.authorization = `Bearer ${jwt}`;
-    } else if (reason === 'check' && !extra['x-bot-check']) {
+      // The check's token works once; from here its cookie speaks for it.
+      delete extra['x-bot-check'];
+    } else if (reason === 'check' && !proved) {
+      proved = true;
       const got = await import('./botCheck.js').then((m) => m.botToken()).catch(() => null);
       if (!got) return { res, reason };
       extra['x-bot-check'] = got;
@@ -138,6 +142,7 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
   let shown = 0;
   let firstMs = null;
   let torn = false;
+  let ended = false;
   const sentences = [];
   const failed = [];
   const release = steady ? createRelease({ order: agree ? (list) => agree.order(list, type) : undefined }) : null;
@@ -165,9 +170,11 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
     } else {
       backend = 'server';
       for await (const ev of serverStream(pack, signal, token)) {
-        if (ev.done) { cached = !!ev.meta?.cached; break; }
+        if (ev.done) { cached = !!ev.meta?.cached; torn = !!ev.meta?.cut; ended = true; break; }
         feed(ev.t);
       }
+      // A line that closes without saying it is done stopped somewhere in the middle.
+      if (!ended) torn = true;
     }
   } catch (e) {
     if (signal?.aborted) return { state: 'aborted', sentences, backend, cached };

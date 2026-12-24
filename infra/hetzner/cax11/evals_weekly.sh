@@ -21,8 +21,9 @@ main() {
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 HOME_DIR="${CARTA_HOME:-/home/carta}"
-ENV_FILE="${CARTA_ENV_FILE:-$HOME_DIR/.config/carta/env}"
-if [ -f "$ENV_FILE" ]; then set -a; . "$ENV_FILE"; set +a; fi
+export CARTA_ENV_FILE="${CARTA_ENV_FILE:-$HOME_DIR/.config/carta/env}"
+# Blank lines of the file must mean "not set" (why: load-env.sh).
+. "$HERE/load-env.sh"
 
 export CARTA_EVAL_OUT="${CARTA_EVAL_OUT:-$HOME_DIR/eval-out}"
 [ -x "$HOME_DIR/venv/bin/python" ] && export CARTA_PYTHON="${CARTA_PYTHON:-$HOME_DIR/venv/bin/python}"

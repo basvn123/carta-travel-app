@@ -245,3 +245,34 @@ How to undo it:
 1. `git revert` the app commit that uses 086 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/086_circle_plan_down.sql`. Nothing is lost (since 2026-12-13): before it drops anything it copies the voting end time, the closed mark, the tie pick, the group style, its approvals and every note into the private schema `archive` (not served by the API, no app role can read it). Every group, member, proposal, vote, date range, budget and cover stays in place.
 3. To bring 086 back, paste `086_circle_plan.sql` again: its last block puts the copy back and drops it. To throw the copy away instead, drop the three `archive.circle_plan_086_*` tables. Tested on a throwaway cluster on 2026-12-13 (`T086 down keeps the data`, `T086 restore passed`, `T086 all passed`). The live database needs no change for this: only the files changed.
+
+## ai4: migrations 090 and 091, reported answers and AI quality counts (written 2026-12-24, NOT applied)
+
+Both are on branch `p15-fix-ai4` until it is merged and judged. They do not need each other and nothing needs them: the app and the functions of today go on working before and after. What each is for: `docs/owner/ai.md` AI-17 (090) and AI-15 (091). 089 belongs to another session.
+
+Order: 088 first (step 4 above), then 091, then 090, each from the main checkout with `main` holding the file.
+
+1. **091, quality counts.**
+   ```
+   supabase db query --linked -f supabase/migrations/091_ai_quality_counts.sql
+   supabase functions deploy plan-day
+   supabase functions deploy suggest-city
+   supabase functions deploy parse-booking
+   ```
+   If 088 goes the same day, one deploy after both is enough.
+   Check:
+   ```
+   supabase db query --linked "select (select count(*) from pg_class where relname = 'ai_quality_counts' and relrowsecurity) as tbl, has_table_privilege('anon', 'public.ai_quality_counts', 'select') as anon_reads, has_table_privilege('authenticated', 'public.ai_quality_counts', 'insert') as user_writes"
+   ```
+   It answers 1, false and false. Then ask Ask one question on the live site: `select * from public.ai_quality_counts` shows a row for `ask`.
+   Way back: `supabase db query --linked -f supabase/migrations/091_ai_quality_counts_down.sql`. One-way for the counts, nothing else is touched; the functions ignore the missing counter, so they need no new deploy.
+2. **090, reported answers.** The day it runs, the text of every report older than 30 days is emptied (today it lives 180 days). To read old reports first: `select id, created_at, reason, question, answer, note from public.ai_reports order by id;`.
+   ```
+   supabase db query --linked -f supabase/migrations/090_ai_reports_keep.sql
+   ```
+   Check:
+   ```
+   supabase db query --linked "select (select count(*) from pg_proc where proname = 'ai_report') as fn, (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'ai_reports' and column_name in ('place_ids','keep','text_gone_at')) as cols, has_function_privilege('anon', 'public.ai_reports_export(int)', 'execute') as anon_exports"
+   ```
+   It answers 1, 3 and false. Then report an answer on the live site: it still says thank you.
+   Way back: `supabase db query --linked -f supabase/migrations/090_ai_reports_keep_down.sql`. Text that was emptied does not come back.

@@ -162,6 +162,29 @@ test("writeAnswer streams only checked sentences from the server", async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+test("a text cut at the token limit, or a line that just closes, shows no half sentence and is not kept", async () => {
+  const realFetch = globalThis.fetch;
+  const whole = "Lisbon gets 31 mm of rain in May [2].";
+  const half = " Porto gets 60";
+  const sse = (extra) => ({ run: async () => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: whole + half })}\n\n${extra}`)); c.close(); } }) });
+  try {
+    for (const steady of [false, true]) {
+      for (const end of ['data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n', `data: {"response":"","usage":{"completion_tokens":${MAX_ANSWER_TOKENS}}}\n\n`]) {
+        const env = { AI: sse(end), ASK: fakeKV() };
+        const pending = [];
+        globalThis.fetch = async (url, init) => onRequestPost({ request: new Request(`https://carta.test${url}`, { ...init, headers: { ...init.headers, "cf-connecting-ip": "10.1.1.2" } }), env, waitUntil: (p) => pending.push(p) });
+        const r = await writeAnswer(PACK, { knownPlaces: KNOWN, steady });
+        await Promise.all(pending);
+        assert.deepEqual(r.sentences.map((s) => s.text), ["Lisbon gets 31 mm of rain in May."]);
+        assert.ok(![...env.ASK.m.keys()].some((k) => k.startsWith("a:")), "a cut answer is not kept for the next one");
+      }
+      globalThis.fetch = async () => new Response(`data: ${JSON.stringify({ t: whole + half })}\n\n`);
+      const r = await writeAnswer(PACK, { knownPlaces: KNOWN, steady });
+      assert.deepEqual(r.sentences.map((s) => s.text), ["Lisbon gets 31 mm of rain in May."]);
+    }
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test("writeAnswer says why when the server cannot write", async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('event: error\ndata: {"reason":"cap"}\n\n', { status: 429 });

@@ -13,8 +13,9 @@
  *     listens to the bell)
  *   - a number falls more than BIG in one run, or more than SMALL twice in a
  *     row, under the middle of its four runs before; at least MIN cases
- *   - an eval that ran the time before is missing now: no result is no pass
- * Skipped evals and those without a gate only show in the text.
+ *   - an eval that ran the time before is missing, skipped or broken now, or
+ *     judged less than half as many cases: no result is no pass
+ * An eval that never had a number, and a red one without a gate, only show in the text.
  */
 import { pathToFileURL } from 'node:url';
 import { readHistory } from './lib/results.mjs';
@@ -42,6 +43,15 @@ function fall(runs, i) {
   return up ? by : -by;
 }
 
+/** Why this run says less than the one before it, or null. It rings once: after that the lost number is no longer the run before. */
+function lostResult(now, last) {
+  if (!good(last)) return null;
+  if (!good(now)) return 'it had a number the run before';
+  const n = now.cases?.n;
+  const was = last.cases?.n;
+  return n != null && was >= MIN && n < was / 2 ? `only ${n} cases, ${was} the run before` : null;
+}
+
 /** { alerts, notes }: lines of text; since is when this run started. */
 export function judgeHistory(history, since) {
   const by = new Map();
@@ -56,6 +66,8 @@ export function judgeHistory(history, since) {
     const now = runs.at(-1);
     if (now.at < since) { alerts.push(`${name}: no result this time (last one ${now.at.slice(0, 10)})`); continue; }
     const line = `${name}: ${now.status}, ${pct(now.headline?.value)}`;
+    const lost = lostResult(now, runs.at(-2));
+    if (lost) { alerts.push(`${line}, ${lost}`); continue; }
     if (red(now)) {
       if (red(runs.at(-2))) notes.push(`${line}, was red before`);
       else alerts.push(`${line}, gate failed`);

@@ -261,6 +261,7 @@ export async function generate({ system, user, onToken = () => {}, signal } = {}
   signal?.addEventListener('abort', stop, { once: true });
   const job = (async () => {
     let text = '';
+    let cut = false;
     const stream = await eng.chat.completions.create({
       messages: messagesFor(system, user),
       stream: true,
@@ -271,7 +272,10 @@ export async function generate({ system, user, onToken = () => {}, signal } = {}
       if (signal?.aborted) break;
       const piece = chunk?.choices?.[0]?.delta?.content;
       if (piece) { text += piece; onToken(piece); }
+      cut ||= chunk?.choices?.[0]?.finish_reason === 'length';
     }
+    // Stopped at the token limit: the last sentence is half, and generate.js then leaves it out.
+    if (cut) throw Object.assign(new Error('cut'), { reason: 'cut' });
     return text;
   })();
   running = job;

@@ -148,6 +148,7 @@ grant execute on function public.ai_report(text, text, text, text, text, text, t
 
 -- The weekly export (continent-app/scripts/eval/golden/export-reports.mjs), for
 -- the server key only: ticked questions that still have their text.
+-- The tick speaks of the question, so the answer and the note stay behind.
 create or replace function public.ai_reports_export(p_limit int default 200)
 returns jsonb
 language sql
@@ -157,7 +158,7 @@ set search_path = ''
 as $$
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', r.id, 'day', r.created_at::date, 'feature', r.feature, 'reason', r.reason,
-    'question', r.question, 'answer', r.answer, 'note', r.note, 'lang', r.lang, 'places', r.place_ids) order by r.id), '[]'::jsonb)
+    'question', r.question, 'lang', r.lang, 'places', r.place_ids) order by r.id), '[]'::jsonb)
   from (select * from public.ai_reports
          where keep and status = 'new' and text_gone_at is null and question <> ''
          order by id limit least(greatest(coalesce(p_limit, 200), 1), 500)) r;

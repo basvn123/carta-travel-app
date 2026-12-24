@@ -80,8 +80,10 @@ const day = () => new Date().toISOString().slice(0, 10);
 const tokensOf = (s) => Math.ceil(String(s).length / 3.5);
 export const neurons = (m, tin, tout) => Math.ceil((tin * m.in + tout * m.out) / 1e6);
 
-function fail(status, reason) {
-  return new Response(`event: error\ndata: ${JSON.stringify({ reason })}\n\n`, { status, headers: HEADERS });
+// A bot check that was just passed is told to the browser with a refusal too: its token works once.
+function fail(status, reason, setCookie = null) {
+  const headers = setCookie ? { ...HEADERS, 'set-cookie': setCookie } : HEADERS;
+  return new Response(`event: error\ndata: ${JSON.stringify({ reason })}\n\n`, { status, headers });
 }
 
 /** One piece of text out of a Workers AI stream line (two shapes exist). */
@@ -98,9 +100,19 @@ export function pieceOf(line) {
   } catch { return null; }
 }
 
+/** True for a stream line that says the model stopped at its token limit, so its last sentence is half. */
+export function isCut(line) {
+  if (!line.startsWith('data:')) return false;
+  try {
+    const j = JSON.parse(line.slice(5));
+    return (j?.finish_reason ?? j?.choices?.[0]?.finish_reason) === 'length' || j?.usage?.completion_tokens >= MAX_ANSWER_TOKENS;
+  } catch { return false; }
+}
+
 export const onRequest = () => methodNotAllowed('POST');
 
-export async function onRequestPost({ request, env, waitUntil }) {
+/** botCheck is for the tests: Pages gives one argument. */
+export async function onRequestPost({ request, env, waitUntil }, { botCheck = passBotCheck } = {}) {
   const access = modelAccess('ask', env, env.AI);
   if (access.refusal) return fail(503, 'off');
   if (!env.ASK) return fail(503, 'nocap');
@@ -135,14 +147,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // From here on the answer costs something.
   if (await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
-  const checked = await passBotCheck(request, env, ip);
+  const checked = await botCheck(request, env, ip);
   if (!checked.ok) return fail(403, 'check');
   const { audience, userId } = await audienceOfRequest(request, env);
   const today = day();
   const visitor = await visitorKey({ ip, userId, day: today, secret: env.ASK_VISITOR_SECRET });
   const visitorKv = visitor.stored ? env.ASK : null;
   const visitorCap = audience === 'pass' ? Infinity : VISITOR_CAP;
-  if (!(await tally.reserve(visitorKv, visitor.key, 1, visitorCap, today))) return fail(429, 'visitor');
+  if (!(await tally.reserve(visitorKv, visitor.key, 1, visitorCap, today))) return fail(429, 'visitor', checked.setCookie);
 
   const user = askUserPrompt(input, nonce);
   const tin = tokensOf(system) + tokensOf(user);
@@ -151,7 +163,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // Book the worst case first, so two answers at once cannot both pass the cap.
   if (!(await tally.reserve(env.ASK, counter, worst, CEILINGS[audience], today))) {
     await tally.settle(visitorKv, visitor.key, -1);
-    return fail(429, audience === 'guest' ? 'guests' : 'cap');
+    return fail(429, audience === 'guest' ? 'guests' : 'cap', checked.setCookie);
   }
 
   // The call's event is written when the stream has ended, so it counts the answer too.
@@ -170,7 +182,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await tally.settle(env.ASK, counter, -worst);
     await tally.settle(visitorKv, visitor.key, -1);
   }
-  if (!ai.ok) return fail(ai.status, ai.code === 'global_cap' ? 'cap' : ai.code === 'no_ai' || ai.code === 'config' ? 'off' : 'model');
+  if (!ai.ok) return fail(ai.status, ai.code === 'global_cap' ? 'cap' : ai.code === 'no_ai' || ai.code === 'config' ? 'off' : 'model', checked.setCookie);
   const stream = ai.stream;
   const model = { id: ai.model, ...neuronPrice(ai.model) };
 
@@ -179,6 +191,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let text = '';
   let shown = '';
   let buf = '';
+  let cut = false;
   const guard = makeStreamGuard({ systemText: system });
   const send = (ctl, safe) => {
     if (!safe) return;
@@ -204,6 +217,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const lines = buf.split('\n');
       buf = lines.pop();
       for (const line of lines) {
+        cut ||= isCut(line.trim());
         const p = pieceOf(line.trim());
         if (p == null) continue;
         text += p;
@@ -211,14 +225,15 @@ export async function onRequestPost({ request, env, waitUntil }) {
       }
     },
     flush(ctl) {
+      cut ||= isCut(buf.trim());
       const p = pieceOf(buf.trim());
       if (p != null) { text += p; send(ctl, guard.push(p)); }
       send(ctl, guard.end());
       const { withdrawn, dropped } = guard.state;
       ctl.enqueue(enc.encode(`event: done\ndata: ${JSON.stringify({
-        cached: false, model: model.id, ...(withdrawn || dropped ? { guard: withdrawn ? 'withdrawn' : 'dropped' } : {}),
+        cached: false, model: model.id, ...(cut ? { cut: true } : {}), ...(withdrawn || dropped ? { guard: withdrawn ? 'withdrawn' : 'dropped' } : {}),
       })}\n\n`));
-      close(shown.trim() && !withdrawn);
+      close(shown.trim() && !withdrawn && !cut);
     },
     // The traveller left half way: what was written still counts, and is not kept.
     cancel() { close(false); },

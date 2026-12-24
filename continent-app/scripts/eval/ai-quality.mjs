@@ -7,8 +7,8 @@
  *   node scripts/eval/ai-quality.mjs rows.json            print it
  *   node scripts/eval/ai-quality.mjs rows.json --write    also write latest/ai-quality.json and history.jsonl
  *
- * rows.json is what `select public.admin_ai_quality_weekly(10);` answers. The
- * counts hold no question, answer or person, and neither does the result.
+ * rows.json is what admin_ai_quality_weekly answers a signed-in admin, or the
+ * query of docs/owner/ai.md AI-15 in the SQL editor. The counts hold no question, answer or person, and neither does the result.
  *
  * A share needs MIN answers before it is a number: with fewer it stays null
  * and only n shows. Nothing here is gated: online numbers start an alarm only
