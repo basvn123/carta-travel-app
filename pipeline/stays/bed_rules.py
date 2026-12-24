@@ -127,13 +127,15 @@ def under_floor(beds):
 
 
 def thin_tiers(src):
-    """Tiers whose own record says fewer than MIN_PROPS properties priced them.
+    """Tiers whose own record says fewer than MIN_PROPS properties priced them,
+    unless price_model.py already carried them on their peers (q "modelled"):
+    held out, such a tier misses by 14 to 18 percent, as well as six quotes do.
     Only the build's records carry `src` (the master block drops it), which is
     why the rule can only act where the sample size is still known."""
     if not isinstance(src, dict):
         return []
     return [t for t, s in src.items()
-            if isinstance(s, dict) and _num(s.get("n")) and s["n"] < MIN_PROPS]
+            if isinstance(s, dict) and _num(s.get("n")) and s["n"] < MIN_PROPS and s.get("q") != "modelled"]
 
 
 def country_medians(beds_by_id, country_of):

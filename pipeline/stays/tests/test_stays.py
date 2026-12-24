@@ -134,7 +134,7 @@ def test_model_season_weekend_and_stars():
     assert h3[7] > 2 * h3[0]                          # August vs January
     assert h3[6] == h3[7] and h3[11] == h3[9]         # Jul takes Aug, Dec takes Oct
     assert rec["season_q"] == "mfmfmffmfmff"
-    assert rec["src"]["hotel3"] == {"q": "measured", "n": 3}
+    assert rec["src"]["hotel3"] == {"q": "modelled", "n": 3}   # three hotels: the peers carry most of it
     assert rec["beds"]["hotel4"] > rec["beds"]["hotel3"]
     assert "hotel5" not in rec["beds"] and "hotel2" not in rec["beds"]   # never scaled in
     assert rec["weekend"] > 1.1

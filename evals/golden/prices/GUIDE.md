@@ -56,7 +56,8 @@ The adapter (`continent-app/scripts/eval/golden/adapters/golden-prices.mjs`, hel
 
 - **Double room** (2 adults): `priceDays` in `continent-app/src/lib/price/priceDay.js` with the default request (`DEFAULT_PRICE_REQUEST`, `request.js`: 2 adults, year average, 7 nights) at the stay tier closest to the quote's `kind`; the figure is the line `stayEur` (per person per night) times 2 seats. Mapping, first match wins: `private room` gives `private`; `budget hotel range` and `2 to 3 star` give `hotel2`; everything else (3-star, 3 to 4 star, all stars, mid-range, average, median) gives `hotel3`. The same figure at the default stay tier (`home`, an entire place) is stored next to it as `app_default`, for information; it is not scored.
 - **Dorm bed**: the same call with one adult and tier `dorm`; the figure is `stayEur`.
-- **Food**: `foodBreakdown(dest, DEFAULT_PRICE_REQUEST, 1).total` (`priceDay.js`), euros per person for one day at the default lifestyle.
+- **Food** (changed 2026-12-24): like against like (`foodLikeQuote`). A quote on the one food formula is 2.5 inexpensive meals, so the app's own `meal_cheap_eur` goes through the same formula. A traveller's reported spend on meals is held against the app's food day without drinks and nights out. Before, the app's whole food and drink day (a drink a day and a night out a week included) was held against a quote for meals alone; that older number stays in the report as `food_whole_day`.
+- **Named months** (2026-12-24): a bed quote for named dates (`stay_dates`) is held against the app's price for those months, read from the stays wire when it is there; the year's average stays in the report as `measured_beds_year_average`.
 - A tier the town cannot price (the engine falls back to another tier: `tierFallback`) counts as `missing`, not as the fallback figure.
 
 The quote's season may differ from the app's year average; the report lists it as a caveat.
