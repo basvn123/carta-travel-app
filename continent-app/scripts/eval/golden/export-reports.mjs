@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/*
+ * Reported answers come back as draft test cases (t6, ROADMAP F8, E1).
+ *
+ *   node scripts/eval/golden/export-reports.mjs --out <folder>          write <folder>/reports-<date>.json, mark the rows
+ *   node scripts/eval/golden/export-reports.mjs --out <folder> --keep   write, mark nothing (a look)
+ *   node scripts/eval/golden/export-reports.mjs --rows rows.json --out <folder>   from a saved ai_reports_export answer, no network
+ *
+ * Reads ai_reports_export (migration 090) with the server key from
+ * CARTA_SUPABASE_URL and CARTA_SUPABASE_SERVICE_KEY: only questions whose
+ * traveller ticked that it may become a test question. Weekly on the box
+ * (infra/hetzner/cax11/evals_weekly.sh), into a folder that is not copied anywhere.
+ *
+ * What comes out is a draft with an empty answer: a report says that something
+ * was wrong, not what is right. A person or a session finds the right answer
+ * with a source, and only then does the row move to evals/golden/ask/set.json.
+ * It can never go to the held-out set (lib/rows.mjs refuses it): the answer it
+ * was reported for has been read by the people who tune.
+ *
+ * Personal data is taken out once more here (scrubPii); a row that held any is
+ * marked, so whoever reads it looks twice.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { scrubPii } from '../../../functions/_lib/aiGuard.js';
+import { REPORT_ID, guidelineSha, loadSurface } from './lib/rows.mjs';
+
+const fold = (s) => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Reports to draft rows. `known` holds the folded questions the set already has. Pure. */
+export function draftRows(reports, { known = new Set(), date, guideSha }) {
+  const rows = [];
+  const skipped = { known: 0, twice: 0, empty: 0, plan: 0 };
+  const seen = new Set();
+  for (const r of reports) {
+    // A day plan is no question; its report is counted and read by hand.
+    if (r.feature !== 'ask') { skipped.plan++; continue; }
+    const q = scrubPii(r.question || '');
+    const note = scrubPii(r.note || '');
+    const key = `${r.lang}|${fold(q.text)}`;
+    if (!fold(q.text)) { skipped.empty++; continue; }
+    if (known.has(key)) { skipped.known++; continue; }
+    if (seen.has(key)) { skipped.twice++; continue; }
+    seen.add(key);
+    rows.push({
+      id: `${REPORT_ID}${r.id}`,
+      input: { q: q.text, lang: r.lang, type: 'report' },
+      expect: { kind: '', places: [], answer: '', facts: [] },
+      source_url: [],
+      evidence: '',
+      label: 'draft',
+      drafted_by: `export ${date}`,
+      verified_by: null,
+      verified_on: null,
+      guideline_sha: guideSha,
+      split: 'dev',
+      provenance: 'real',
+      slice: { language: r.lang, reason: r.reason },
+      why: `reported as ${r.reason}`,
+      relevance: 'common',
+      confidence: 'low',
+      reported: {
+        day: r.day, shown: scrubPii(r.answer || '').text, places: r.places || [], note: note.text,
+        ...(q.pii.length || note.pii.length ? { had_personal_data: true } : {}),
+      },
+    });
+  }
+  return { rows, skipped };
+}
+
+/** The questions of the golden set, folded: a report on one of them brings nothing new. */
+function knownQuestions() {
+  const { set, heldout } = loadSurface('ask');
+  return new Set([...(set?.rows || []), ...(heldout?.rows || [])].map((r) => `${r.input.lang}|${fold(r.input.q)}`));
+}
+
+async function rpc(name, body) {
+  const url = String(process.env.CARTA_SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = process.env.CARTA_SUPABASE_SERVICE_KEY;
+  if (!url || !key) throw new Error('CARTA_SUPABASE_URL and CARTA_SUPABASE_SERVICE_KEY are not set');
+  const res = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}${res.status === 404 ? ' (is migration 090 applied?)' : ''}`);
+  return res.json();
+}
+
+async function main(argv) {
+  const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
+  if (!arg('--out')) { console.error('usage: node scripts/eval/golden/export-reports.mjs --out <folder> [--keep] [--rows rows.json]'); return 2; }
+  const reports = arg('--rows') ? JSON.parse(readFileSync(arg('--rows'), 'utf8')) : await rpc('ai_reports_export', { p_limit: 200 });
+  const date = new Date().toISOString().slice(0, 10);
+  const { rows, skipped } = draftRows(reports, { known: knownQuestions(), date, guideSha: guidelineSha('ask') });
+  if (rows.length) {
+    mkdirSync(resolve(arg('--out')), { recursive: true, mode: 0o700 });
+    writeFileSync(join(resolve(arg('--out')), `reports-${date}.json`), `${JSON.stringify({ surface: 'ask', about: 'Drafts from reported answers. Not test cases yet: the right answer and its source are missing.', rows }, null, 2)}\n`, { mode: 0o600 });
+  }
+  // Marked only once the file stands, so a failed write loses nothing.
+  if (!arg('--rows') && !argv.includes('--keep') && reports.length) await rpc('ai_reports_mark', { p_ids: reports.map((r) => r.id), p_status: 'added' });
+  console.log(`${reports.length} reports, ${rows.length} drafts; left out: ${Object.entries(skipped).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(e.message); process.exitCode = 1; });
+}

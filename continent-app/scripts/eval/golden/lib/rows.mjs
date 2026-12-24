@@ -20,6 +20,8 @@ export const PROVENANCE = ['real', 'drafted', 'synthetic'];
 export const RELEVANCE = ['common', 'hard', 'edge'];
 export const CONFIDENCE = ['low', 'normal'];
 export const VERIFIED_LABELS = ['verified', 'adjudicated'];
+/** Ids of rows that began as a traveller's report (export-reports.mjs). People who tune have read them, so never held-out. */
+export const REPORT_ID = 'aq-report-';
 /** A source_url that points at the project's own data cannot back a label. */
 export const OWN_SOURCE_TOKENS = ['viantra', 'carta', 'app_data', 'continent-app/public', 'r2.dev'];
 export const IRRELEVANT_HEADING = '## Irrelevant rows';
@@ -223,6 +225,7 @@ export function validateSet(set, opts = {}) {
     if (!Array.isArray(f.rows)) { errors.push(`${name}: rows must be a list`); continue; }
     for (const r of f.rows) {
       rows.push(r);
+      if (isObj(r) && split === 'heldout' && (String(r.id).startsWith(REPORT_ID) || r.input?.type === 'report' || r.reported)) errors.push(`${r.id}: a reported question cannot be held out`);
       if (isObj(r) && r.split !== undefined && r.split !== split) errors.push(`${r.id}: split is ${r.split} but the row is in ${name}`);
     }
   }

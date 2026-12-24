@@ -10,16 +10,24 @@
  * No account id, no trip or plan id. The server adds a salted hash of the
  * address for its rate limit (5 an hour) and keeps rows 180 days.
  *
+ * With the flag ask-report-keep on (t6, migration 090) an Ask report also says
+ * which places the answer showed, by catalogue id, and whether the traveller
+ * ticked that the question may become a test question. The text of a report is
+ * then emptied after 30 days. The flag stays off until 090 is applied: the
+ * older function does not know these two arguments.
+ *
  * NOT LIVE YET: until 074 is pasted the RPC does not exist (PGRST202). The
  * first such answer turns sending off for the page load and every call
  * answers { ok: false, code: 'not_live' }; the button then offers the mail.
  * Never throws.
  */
+import { isOn } from './flags.js';
+
 export const FEATURES = ['ask', 'plan'];
 export const REASONS = ['wrong_fact', 'wrong_place', 'unsafe', 'other'];
 const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it'];
 const MISSING = ['PGRST202', 'PGRST205', '42P01', '42883'];
-export const LIMITS = Object.freeze({ question: 300, answer: 2000, model: 60, note: 500 });
+export const LIMITS = Object.freeze({ question: 300, answer: 2000, model: 60, note: 500, places: 7 });
 
 let off = false;
 let sender = null;
@@ -27,7 +35,7 @@ let sender = null;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** The RPC arguments for a report, or null when it cannot be sent. Pure. */
-export function reportArgs({ feature, reason, question = '', answer = '', lang = 'en', model = null, note = '' } = {}) {
+export function reportArgs({ feature, reason, question = '', answer = '', lang = 'en', model = null, note = '', places = [], keep = false } = {}) {
   if (!FEATURES.includes(feature) || !REASONS.includes(reason)) return null;
   const a = clip(answer, LIMITS.answer);
   if (!a) return null;
@@ -39,6 +47,10 @@ export function reportArgs({ feature, reason, question = '', answer = '', lang =
     p_lang: LANGS.includes(lang) ? lang : 'en',
     p_model: clip(model, LIMITS.model) || null,
     p_note: clip(note, LIMITS.note) || null,
+    ...(feature === 'ask' && isOn('ask-report-keep') ? {
+      p_places: places.length ? places.slice(0, LIMITS.places) : null,
+      p_keep: keep === true,
+    } : {}),
   };
 }
 

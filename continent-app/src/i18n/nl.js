@@ -11198,6 +11198,8 @@ export const nl = {
   "aiReport.reason.other": "Iets anders",
   "aiReport.noteLabel": "Wat had je verwacht? (optioneel)",
   "aiReport.what": "Je vraag en dit antwoord gaan naar Viantra, zonder je account. Meldingen bewaren we 180 dagen.",
+  "aiReport.what30": "Je vraag en dit antwoord gaan naar Viantra, zonder je account. De tekst wissen we na 30 dagen.",
+  "aiReport.keep": "Viantra mag mijn vraag bewaren als testvraag",
   "aiReport.send": "Melding versturen",
   "aiReport.cancel": "Annuleren",
   "aiReport.sent": "Bedankt. Met meldingen zoals deze testen we de antwoorden van Viantra.",

@@ -157,3 +157,13 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       This installs every unit again and restarts the late sweep and the late fill, which go on where they were.
    4. First run now: `sudo systemctl start --no-block carta-evals.service`, follow it with `tail -f ~/logs/evals.log`.
    Check: the log ends with `alert.mjs exit 0` or a list of lines that start with `LOOK`, and `rclone ls r2:carta/status/evals` shows `history.jsonl`. The first run will name `data-quality` as long as the bed prices are not refilled. Not tried on the box: if the `injection` eval breaks there, install pytest in the box's Python (`~/venv/bin/pip install pytest`). Undo: `sudo systemctl disable --now carta-evals.timer`.
+
+17. **AI-17 · Reported answers become test cases (t6, ROADMAP F8; about 10 minutes).** Opens: the text of a report is deleted after 30 days instead of 180, and questions whose traveller ticked "may keep my question as a test question" come back every week as drafts. Wants your yes on one new tick box in the report form (before and after: `.work/2026-11-19-fix-ai4/preview/report-before.png` and `report-after.png`, not in git).
+   1. Apply the migration, before the flag. The app of today goes on working with it:
+      ```
+      supabase db query --linked -f supabase/migrations/090_ai_reports_keep.sql
+      ```
+      Check: `select count(*) from pg_proc where proname = 'ai_report';` answers 1.
+   2. After your yes a session sets `ask-report-keep` to `new` in `continent-app/config/flags.json`, puts "30 days" for "180 days" in the AI page and the privacy page where they speak of reports, and deploys. Check: report an answer on the live site with the box ticked, then `select keep, place_ids from public.ai_reports order by id desc limit 1;` shows `t` and the places.
+   3. The weekly run on the box (AI-16) then writes the drafts to `~/report-inbox/`. By hand, from a machine with the two keys of the box: `node continent-app/scripts/eval/golden/export-reports.mjs --out <folder>`. A session finds the right answer with a source and moves the row to `evals/golden/ask/set.json`; the check refuses it in the held-out set.
+   Undo: set the flag to `old` and deploy, then `supabase/migrations/090_ai_reports_keep_down.sql` (text that was already deleted does not come back). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_reports_keep.mjs` (17 checks).

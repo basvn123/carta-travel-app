@@ -1,5 +1,5 @@
 {
-  "_about": "Which path each logic engine runs (G7, ROADMAP G4). One key per engine of the logic audit (E1 honest totals ... E10 entitlement, docs/logic/). 'old' runs the code that ships today, 'new' runs the engine, 'shadow' runs both, shows old and logs the diff (scripts/eval/shadow-diff.mjs shows it offline). The app reads this file only; a traveller cannot flip an engine from the address or from storage. A wave flips its own key in the commit that wires the engine, and flips it back here to undo. 'features' holds the same switch for work that is no logic engine: ask-read is the model call that reads an Ask question into closed fields (src/lib/ask/fields.js, functions/api/ask/read.js, ROADMAP E1). It sends the question to Google, so it stays 'old' until the privacy texts say so (docs/owner/ai.md). ask-bot-check is Cloudflare Turnstile before a written Ask answer (functions/_lib/botCheck.js, ROADMAP E3); on, it still does nothing without the owner's two secrets. ask-stream shows each checked sentence of a written Ask answer as it comes and never takes one back (src/lib/ask/release.js, ROADMAP A4).",
+  "_about": "Which path each logic engine runs (G7, ROADMAP G4). One key per engine of the logic audit (E1 honest totals ... E10 entitlement, docs/logic/). 'old' runs the code that ships today, 'new' runs the engine, 'shadow' runs both, shows old and logs the diff (scripts/eval/shadow-diff.mjs shows it offline). The app reads this file only; a traveller cannot flip an engine from the address or from storage. A wave flips its own key in the commit that wires the engine, and flips it back here to undo. 'features' holds the same switch for work that is no logic engine: ask-read is the model call that reads an Ask question into closed fields (src/lib/ask/fields.js, functions/api/ask/read.js, ROADMAP E1). It sends the question to Google, so it stays 'old' until the privacy texts say so (docs/owner/ai.md). ask-bot-check is Cloudflare Turnstile before a written Ask answer (functions/_lib/botCheck.js, ROADMAP E3); on, it still does nothing without the owner's two secrets. ask-stream shows each checked sentence of a written Ask answer as it comes and never takes one back (src/lib/ask/release.js, ROADMAP E6). ask-report-keep adds the tick 'may become a test question' and the 30 days line to the report form (src/lib/aiReport.js, ROADMAP F8); it needs migration 090 first. ask-trip lets Ask answer from the traveller's own trip, by rules over an allow-list of notes (src/lib/ask/tripNotes.js, functions/api/ask/trip.js, ROADMAP A10). day-op turns one sentence into one edit of a planned day, by rules (src/lib/ai/dayCommands.js, functions/api/day-op.js, ROADMAP A11).",
   "version": 1,
   "engines": {
     "E1": "old",
@@ -16,6 +16,9 @@
   "features": {
     "ask-read": "old",
     "ask-bot-check": "old",
-    "ask-stream": "old"
+    "ask-stream": "old",
+    "ask-report-keep": "old",
+    "ask-trip": "old",
+    "day-op": "old"
   }
 }

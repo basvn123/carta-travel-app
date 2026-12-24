@@ -11198,6 +11198,8 @@ export const de = {
   "aiReport.reason.other": "Etwas anderes",
   "aiReport.noteLabel": "Was hast du erwartet? (optional)",
   "aiReport.what": "Deine Frage und diese Antwort gehen an Viantra, ohne dein Konto. Meldungen bewahren wir 180 Tage auf.",
+  "aiReport.what30": "Deine Frage und diese Antwort gehen an Viantra, ohne dein Konto. Den Text löschen wir nach 30 Tagen.",
+  "aiReport.keep": "Viantra darf meine Frage als Testfrage behalten",
   "aiReport.send": "Meldung senden",
   "aiReport.cancel": "Abbrechen",
   "aiReport.sent": "Danke. Mit Meldungen wie deiner testen wir Viantras Antworten.",

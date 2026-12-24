@@ -11198,6 +11198,8 @@ export const it = {
   "aiReport.reason.other": "Altro",
   "aiReport.noteLabel": "Cosa ti aspettavi? (facoltativo)",
   "aiReport.what": "La tua domanda e questa risposta vengono inviate a Viantra, senza il tuo account. Conserviamo le segnalazioni per 180 giorni.",
+  "aiReport.what30": "La tua domanda e questa risposta vengono inviate a Viantra, senza il tuo account. Cancelliamo il testo dopo 30 giorni.",
+  "aiReport.keep": "Viantra può conservare la mia domanda come domanda di prova",
   "aiReport.send": "Invia segnalazione",
   "aiReport.cancel": "Annulla",
   "aiReport.sent": "Grazie. Con segnalazioni come la tua testiamo le risposte di Viantra.",

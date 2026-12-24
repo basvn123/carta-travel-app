@@ -9,6 +9,9 @@
 # 3. alert.mjs compares with the weeks before
 # 4. results to R2 (r2:carta/status/evals/), and a ping to
 #    CARTA_EVAL_HEARTBEAT_URL: plain when all is well, /fail with the text when not
+# 5. reported questions whose traveller ticked the box become draft test cases in
+#    ~/report-inbox (t6, once migration 090 is applied). They hold what a
+#    traveller typed, so they are never copied to R2, and go after 60 days.
 #
 # Results live outside the clone (~/eval-out): weekly.sh resets the clone.
 # Exit: 0 fine, 1 something got worse, 2 the run itself broke, 75 lock still held.
@@ -57,6 +60,14 @@ say "run.mjs exit $ran, alert.mjs exit $rc"
 if command -v rclone >/dev/null 2>&1; then
   rclone copy "$CARTA_EVAL_OUT" "${CARTA_EVAL_REMOTE:-r2:carta/status/evals}" --s3-no-check-bucket >> "$LOG_DIR/evals.log" 2>&1 \
     || say "copy to R2 failed; the results stay in $CARTA_EVAL_OUT"
+fi
+
+if [ -n "${CARTA_SUPABASE_SERVICE_KEY:-}" ]; then
+  inbox="$HOME_DIR/report-inbox"
+  mkdir -p "$inbox" && chmod 700 "$inbox"
+  find "$inbox" -name 'reports-*.json' -mtime +60 -delete
+  # Its own trouble only: a missing migration must not ring for the numbers.
+  say "reports: $(node scripts/eval/golden/export-reports.mjs --out "$inbox" 2>&1 | tail -n 1)"
 fi
 
 if [ "$rc" -eq 0 ]; then ping_monitor "" "$text"; else ping_monitor "/fail" "$text"; fi

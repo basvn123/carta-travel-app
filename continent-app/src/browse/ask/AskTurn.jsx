@@ -72,7 +72,7 @@ function GoOn({ t, items, onAsk }) {
 function reportOf(turn, view, written) {
   const said = replyText(written?.sentences || []);
   const names = (view.cards || []).map((c) => c.vm.name);
-  return { feature: 'ask', question: turn.q, answer: said || [view.say, names.join(', ')].filter(Boolean).join(' '), model: said ? written.backend || null : null };
+  return { feature: 'ask', question: turn.q, answer: said || [view.say, names.join(', ')].filter(Boolean).join(' '), model: said ? written.backend || null : null, places: (view.cards || []).map((c) => c.vm.id).filter(Boolean) };
 }
 
 function Body({ turn, view, ctx }) {

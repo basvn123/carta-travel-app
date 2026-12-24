@@ -4,6 +4,7 @@ import { Button, Chip, ChipGroup, WarnLine } from './ui/index.js';
 import { AiTag } from './AiTag.jsx';
 import { SUPPORT_EMAIL } from '../lib/contact.js';
 import { REASONS, LIMITS, sendAiReport } from '../lib/aiReport.js';
+import { isOn } from '../lib/flags.js';
 import '../styles/95-ai-mark.css';
 
 /**
@@ -42,11 +43,14 @@ export function AiMark({ report = null, className = '', plain = false }) {
  * what was shown (lib/aiReport.js, migration 074), never an account id.
  * Before 074 is live, or when sending fails, it offers the mail instead.
  */
-export function AiReport({ feature, question = '', answer = '', model = null }) {
+export function AiReport({ feature, question = '', answer = '', model = null, places = [] }) {
   const { t, lang } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [reason, setReason] = React.useState(null);
   const [note, setNote] = React.useState('');
+  // Off until ticked: keeping a question longer than the report itself is the traveller's choice (t6).
+  const [keep, setKeep] = React.useState(false);
+  const asksKeep = feature === 'ask' && isOn('ask-report-keep');
   const [state, setState] = React.useState('idle'); // idle | sending | sent | not_live | too_many | error
   const id = React.useId();
 
@@ -63,7 +67,7 @@ export function AiReport({ feature, question = '', answer = '', model = null }) 
   const send = async () => {
     if (!reason || state === 'sending') return;
     setState('sending');
-    const r = await sendAiReport({ feature, reason, question, answer, lang, model, note });
+    const r = await sendAiReport({ feature, reason, question, answer, lang, model, note, places, keep });
     setState(r.ok ? 'sent' : r.code === 'too_many' ? 'too_many' : r.code === 'not_live' ? 'not_live' : 'error');
   };
   const mail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('aiPage.mailSubject'))}`
@@ -83,7 +87,13 @@ export function AiReport({ feature, question = '', answer = '', model = null }) 
       <label className="ai-report-note-label" htmlFor={`${id}-note`}>{t('aiReport.noteLabel')}</label>
       <textarea id={`${id}-note`} className="ai-report-note" rows={2} maxLength={LIMITS.note}
         value={note} onChange={(e) => setNote(e.target.value)} />
-      <p className="ai-report-what">{t('aiReport.what')}</p>
+      {asksKeep && (
+        <label className="auth-check" htmlFor={`${id}-keep`}>
+          <input id={`${id}-keep`} type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+          <span>{t('aiReport.keep')}</span>
+        </label>
+      )}
+      <p className="ai-report-what">{t(asksKeep ? 'aiReport.what30' : 'aiReport.what')}</p>
       {(state === 'not_live' || state === 'error') && (
         <WarnLine as="p" className="ai-report-fail" role="alert">
           {t('aiReport.failed')} <a href={mail}>{t('aiReport.mail')}</a>
