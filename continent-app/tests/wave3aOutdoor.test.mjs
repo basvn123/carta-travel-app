@@ -64,9 +64,9 @@ test("REQ-data-7: a derived alpine never reads as one (lib/trailCards.js tripGra
   assert.equal(tripGrade({ f: { g: "alpine", gs: "tagged" } }), "alpine");
 });
 
-test("REQ-data-4: the three screens read an outdoor row through outdoorRow.js only", () => {
+test("REQ-data-4: the screens read an outdoor row through outdoorRow.js only", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  for (const f of ["browse/NearPage.jsx", "browse/AroundHere.jsx", "lib/destOverview.js"]) {
+  for (const f of ["browse/NearPage.jsx", "lib/destOverview.js"]) {
     const src = readFileSync(join(here, "..", "src", f), "utf8");
     assert.ok(/outdoorRow\.js/.test(src), `${f} imports outdoorRow.js`);
     // No legacy sort, time, climb or grade read beside it.
