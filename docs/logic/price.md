@@ -238,11 +238,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-028 Live first, then swept, within hours and preferences
 - Decides: which flight the planner prices for an exact day.
-- Rule: with a live answer, the first flight in rank order (PRICE-029) that fits the hours band and the trip's preferences; a live answer with no flights at all means no flight (null). Otherwise the swept leg of that day if it fits; a day searched with no flight is null; a day not searched or stale is unknown. Hours bands: any 0 to 24, morning 5 to 12, midday 12 to 17, evening 17 to 24. Preferences: direct only drops flights with a stop; after / before whole hours bound the departure.
+- Rule: with a live answer, the first flight in rank order (PRICE-029) that fits the hours band and the trip's preferences; a live answer with no flights at all means no flight (null), and the search only answers that when Google itself says so. Otherwise the swept leg of that day if it fits; a day in the file's `none` list is null; a day not searched, stale, or empty without that proof is unknown (l9). Hours bands: any 0 to 24, morning 5 to 12, midday 12 to 17, evening 17 to 24. Preferences: direct only drops flights with a stop; after / before whole hours bound the departure.
 - Constant: `HOURS` in `continent-app/src/lib/flights/flights.js:45`; `fitsPrefs`, `sweptDay`, `pickLeg` in `:59`, `:82`, `:141`
 - Test: `continent-app/tests/flights.test.mjs` :: "live beats swept, and the hours filter picks inside the window"
 - Test: `continent-app/tests/flights.test.mjs` :: "hours bands"
-- Test: `continent-app/tests/flights.test.mjs` :: "a swept day is a leg, a searched day with no flight is null, an unsearched one undefined"
+- Test: `continent-app/tests/flights.test.mjs` :: "a swept day is a leg, a proven day without a flight is null, anything else undefined (l9)"
 - Test: `continent-app/tests/changeFlight.test.mjs` :: "fitsPrefs: direct only, and a departure window in whole hours"
 
 ### PRICE-029 Flight rank: price, balanced, comfort

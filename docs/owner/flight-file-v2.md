@@ -1,12 +1,21 @@
-# Flight file v2 (logic wave 4, E4d, B-12 and B-13)
+# Flight file v2: deploy the sweep that no longer says "no flight" by mistake
 
-The app already reads the flight file as v1 and v2. v2 changes only the day value, additively:
+Ready since 2026-12-24 (program logic4, wave 1, ROADMAP D10). Nothing here runs without you. The app half goes out with the site and already helps before these steps: it no longer believes an old "no flight".
 
-- a fare day: `[price, airline, dep, arr, stops, checkedMinute, tier]` with `tier` one of `n` (near), `f` (far), `l` (late), the sweep tier that checked it. With flag `E4` on, the app holds a fare to its tier's age limit (`flights.max_age_days`) and no longer to how far ahead the day is, which closes the gap just before day 90, where the app switches to the late limit (`late_after_days`).
-- a no-flight day: `[null, null, null, null, null, checkedMinute, tier]` instead of a plain `null`. With `E4` on, it counts as "no flight" for as long as a fare of that tier would and is unknown again after that. A v1 `null` (no check time) never ages, as before.
+## What was wrong
+Google's page sometimes comes back empty although there are flights. The sweep stored that as "no flight", over a price it already had. In the files of 2026-12-23 that is 147,652 days (6,093 in the next two weeks, 33,615 up to day 104, 107,944 later), next to 643,472 with a price. Of 35 of them asked again, 18 were really empty.
 
-Steps (owner, nothing here runs without you):
-1. `workers/flight-sweep/src/publish.mjs`: write the tier as the 7th element of a fare day and publish null days as the 6-element array above (the Worker change, a code change in `workers/`, not made by the logic program).
-2. Box: run the sweep publish for one home airport, check `data/flights/BRU.json` days have 7 elements, then publish all.
-3. `node scripts/eval/run.mjs logic-engines --check` still passes; `E4-pick-late-tier` and `E4-pick-null-fresh-v2` in `tests/fixtures/logic-golden/way.json` describe the shapes.
-4. B-15 (`continent-app/functions/api/flightSearch.mjs`: apply the traveller's preferences before the 12-cheapest cut, `priceOk` on live fares) is the ai program's: requested in the run's `requests.md` 2026-11-24, not edited here.
+## Steps, in this order
+1. Ship the site as usual (it carries `/api/flights` and the app's reader).
+2. Deploy the Worker, from `continent-app/`: `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`
+3. Restart the box's sweep so it sends the proof along: on the box, in the repo: `git pull`, then `sudo systemctl restart carta-late-sweep.service`. Do this after step 2. A box on the old code only loses its "no flight" rows, never a price.
+4. Wake the routes that were put to sleep by mistake (once): `npx wrangler d1 execute carta_flights --remote --command "DELETE FROM misses"`. See first how many it is: `npx wrangler d1 execute carta_flights --remote --command "SELECT COUNT(*) FROM misses WHERE n >= 6"`. Every 1,000 routes add about 2,500 searches a day until they fall asleep again after 12 weeks. If it is more than 1,500 routes, leave this step out and tell the next session.
+
+The old "no flight" days need no job of their own. The new Worker leaves them out of the files at once, and each is searched again on its normal turn: within 3 days for the next two weeks, 2 weeks up to day 104, 4 weeks after that.
+
+## Check afterwards
+- `curl https://data.carta-europetravel.com/data/flights/BRU.json`: a `none` block is there within an hour, fares have 7 values, no `null` is left.
+- `/status` of the Worker: `lastHour.failed` goes up (failed pages were counted as empty before), `lastHour.blocked` stays 0. Missed minutes are made up now, so `lastHour.jobs` can reach about 2,200 after a pause, was about 1,500. If refusals get more frequent than before, lower `MINUTE_CAP` in `plan.mjs` to 30 and deploy again.
+
+## Undo
+`npx wrangler rollback -c workers/flight-sweep/wrangler.toml`. No table changed. Rows the new Worker wrote stay readable; the two keys `owed` and `swept_to` in the table `state` are then ignored.
