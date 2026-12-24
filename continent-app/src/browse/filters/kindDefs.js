@@ -21,6 +21,7 @@ import { bandAtLeast } from '../../lib/rating.js';
 import { noCarOk, quietOk } from '../../lib/guidedSearch.js';
 import { sacBand, transitModes } from '../../lib/routeEffort.js';
 import { tripSuitability } from '../../lib/trailCards.js';
+import { trailClimb } from '../../lib/trailStory.js';
 import { cycleClimbBand, cycleSurfaceBand } from '../../lib/cycleStory.js';
 import { lakeDoings } from '../../lib/lakeStory.js';
 import { PICKS } from './filterModel.js';
@@ -74,7 +75,7 @@ const trails = {
     { range: { id: 'km', labelKey: 'kf.length', unit: 'km', edges: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 40, 50, 75, 100, 150, 200], get: (tr) => (tr.distance_m == null ? null : tr.distance_m / 1000) } },
     { drawn: 'kf.grade', any: 'grade', options: [grade('easy', 'kf.o.light'), grade('moderate'), grade('hard'), grade('very_hard')] },
     { range: { id: 'h', labelKey: 'kf.walking', unit: 'hour', edges: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 30, 50], get: (tr) => (tr.duration_min ? tr.duration_min / 60 : null) } },
-    { range: { id: 'up', labelKey: 'kf.climbing', unit: 'm', edges: [0, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 3000, 4000], get: (tr) => tr.ascent_m } },
+    { range: { id: 'up', labelKey: 'kf.climbing', unit: 'm', edges: [0, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 3000, 4000], get: (tr) => trailClimb(tr).up } },
     { facts: 'kf.onTheWay', options: [
       o('loop', 'kf.o.loop', (tr) => !!tr.is_loop, { icon: 'loop', any: 'shape' }),
       trailFact('huts', ['hut', 'huts'], { icon: 'hut' }),
