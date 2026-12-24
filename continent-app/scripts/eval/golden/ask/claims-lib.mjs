@@ -114,7 +114,9 @@ const wordsOf = (s) => {
  * appear in the notes, and at least 70 percent of the words of its value (50 percent for a model's free sentence) (3 letters or more,
  * accents folded; the label before ": " is not checked). This is a draft: the owner decides.
  */
-export function draftFaithful(claim, notes, part = 'cell') {
+export function draftFaithful(cited, notes, part = 'cell') {
+  // The citation mark is not part of the claim: read as a figure, the 1 of [1] is in no note.
+  const claim = String(cited || '').replace(/\s*\[\d+\]/g, '');
   const hay = fold((notes || []).join(' ')).replace(/(\d),(\d)/g, '$1.$2');
   const missingNums = numbersOf(claim).filter((x) => !new RegExp(`(^|[^0-9.])${x.replace('.', '\\.')}([^0-9]|$)`).test(hay));
   const words = wordsOf(claim);

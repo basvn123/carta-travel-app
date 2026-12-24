@@ -21,12 +21,15 @@ const CASES = [
   { from: "BRU", to: "gem:annecy", mode: "plane", why: "Brussels to Annecy by plane: the airport and the fare are one price (B-3, B-14)" },
   { from: "BRU", to: "PMI", mode: "any", why: "Brussels to Palma: a plane, one price on every screen (B-3)" },
   { from: "BRU", to: "gem:annecy", mode: "any", why: "Brussels to Annecy under any way: one mode and one price (B-1)" },
+  { from: "BRU", to: "gem:interlaken", mode: "car", party: { adults: 4 }, why: "Brussels to Interlaken: one Swiss vignette on all four screens (325 and 282 before)" },
+  { from: "BRU", to: "LJU", mode: "car", party: { adults: 5 }, why: "Brussels to Ljubljana for five: two cars, one Austrian and one Slovenian vignette each" },
+  { from: "LON", to: "SZG", mode: "car", party: { adults: 4 }, why: "London to Salzburg: the Channel and one Austrian vignette on all four screens" },
   { from: "BRU", to: "gem:bruges", mode: "train", why: "A train choice: every screen prices the train (K-11)" },
 ];
 
 for (const c of CASES) {
   test(`E4: ${c.why}`, () => {
-    const s = NEW(() => surfaces({ from: c.from, to: c.to, mode: c.mode }));
+    const s = NEW(() => surfaces({ from: c.from, to: c.to, mode: c.mode, party: c.party }));
     const list = Object.values(s).filter(Boolean);
     assert.ok(list.length >= 3, `three screens price it: ${JSON.stringify(s)}`);
     assert.equal(new Set(list.map((w) => w.mode)).size, 1, `one mode: ${JSON.stringify(s)}`);
@@ -80,6 +83,18 @@ test("E4c: the chosen way is the way priced, never a silent swap (K-2, K-11)", (
   const was = OLD(() => wayPaths.old({ kind: "named", from: "BRU", to: "gem:annecy", mode: "plane" }));
   assert.equal(was.explore, "car");
   assert.equal(was.place, null);
+});
+
+test("E4c: a baby fills a car seat in the hire too: four adults and a baby hire two cars on every screen, shared over the seats (B-9)", () => {
+  const eur = (E2, party) => withFlags({ E4: "new", E2 }, () => surfaces({ from: "BRU", to: "PMI", mode: "plane", party }));
+  const lap = 60; // the baby's lap fee there and back (party.baby_lap_fee_leg twice)
+  for (const k of ["explore", "place", "places"]) {
+    const four = eur("new", { adults: 4 })[k].eur;
+    // One four-seat car costs 102 for these nights, so the second car adds 102 beside the lap fee.
+    assert.ok(Math.abs(eur("new", { adults: 4, babies: 1 })[k].eur - (four + lap + 102)) <= 0.05, `${k}: two cars with E2 on`);
+    assert.ok(Math.abs(eur("old", { adults: 4, babies: 1 })[k].eur - (four + lap)) <= 0.05, `${k}: one car while E2 is old`);
+    assert.ok(Math.abs(eur("new", { adults: 2, babies: 1 })[k].eur - eur("old", { adults: 2, babies: 1 })[k].eur) <= 0.05, `${k}: three fit one car`);
+  }
 });
 
 const PICK = { sweep: { "2027-02-12": 80, "2027-02-14": 95 }, date: "2027-02-13", kind: "pick" };

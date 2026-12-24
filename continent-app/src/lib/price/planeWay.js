@@ -17,6 +17,7 @@ import { airRoute } from '../runtime_pricing.js';
 import { round2 } from '../math.js';
 import { carHire } from './car.js';
 import { BABY_LAP_FEE_LEG } from '../party.js';
+import { isOn } from '../flags.js';
 
 /**
  * The airport and the last leg a place is flown to, or null when no served airport reaches it.
@@ -30,10 +31,13 @@ export function planeRoute(dest, allDests = null, originPref = 'auto') {
   return { airport: route.anchor_airport, transferMinutes: route.ground_minutes || 0, via };
 }
 
+/** The car seats a hire counts its cars over (B-9): a baby fills one too, with E2 on; the cost is still shared over the seats. */
+const hireSeats = (seats, babies) => seats + (isOn('E4') && isOn('E2') ? Math.max(0, babies || 0) : 0);
+
 /** The hire car of a place that needs one: the engine's hire for the trip's nights, or null. */
-export function hireFor(dest, nights, seats, start = null) {
+export function hireFor(dest, nights, seats, start = null, babies = 0) {
   if (!dest?.local_transport?.car_needed) return null;
-  const h = carHire(dest.iso2, Math.max(1, nights || 1), start, seats);
+  const h = carHire(dest.iso2, Math.max(1, nights || 1), start, hireSeats(seats, babies));
   if (!h) return null;
   return {
     cars: h.cars, days: h.days, rate: round2(h.eur_per_day / h.cars),
@@ -57,7 +61,7 @@ export function planeWay(dest, { route, party, fare = null, nights = 7, start = 
   const seats = Math.max(1, party?.seats || 1);
   const babies = party?.babies || 0;
   const lapFee = round2((babies * BABY_LAP_FEE_LEG * 2) / seats);
-  const hire = hireFor(dest, nights, seats, start);
+  const hire = hireFor(dest, nights, seats, start, babies);
   const hireShare = hire ? hire.per_person : 0;
   const noFare = !(fare > 0);
   return {

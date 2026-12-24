@@ -16,6 +16,7 @@ import { atDates, priceRequest } from './request.js';
 import { priceDay } from './priceDay.js';
 import { isOn } from '../flags.js';
 import { hireFor, planeWay } from './planeWay.js';
+import { onLandmass } from './car.js';
 import { extrasFor, hasExtras } from './extras.js';
 import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.js';
 
@@ -23,7 +24,7 @@ import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.j
  *  for a composed plane trip: the engine's car (lib/price/car.js) for the
  *  party, or null. Was runtime_pricing.js rentalEstimate, the second hire
  *  table (T702: one hire model). */
-const needHire = (dest, nights, groupSize, departDate) => hireFor(dest, nights, groupSize, departDate);
+const needHire = (dest, nights, groupSize, departDate, babies) => hireFor(dest, nights, groupSize, departDate, babies);
 
 /** Full trip cost for these dates + choices. Prices the trip two ways and picks
  *  the one in `choices.transport_mode` ('plane' | 'car'):
@@ -50,7 +51,7 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
 
   const groupSize = Math.max(1, choices.group_size || 1);
   const nights = Math.max(1, tripDaysBetween(departDate, returnDate));
-  const home = driveOrigin(choices);
+  const home = onLandmass(driveOrigin(choices), allDests);
   const carModel = choices.car_model || null;
 
   // The stay is the engine's day at these dates (T702): the bed and the food
@@ -74,7 +75,7 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
 
   // --- Plane option, and a rental if a car is needed there.
   const { route, via: viaAirport } = airRoute(dest, choices, allDests);
-  const rental = needHire(dest, nights, groupSize, departDate); // null if not needed
+  const rental = needHire(dest, nights, groupSize, departDate, choices.babies); // null if not needed
   const rentalTotal = rental ? rental.total : 0;
 
   // The return flight (T518): out near the first day, home near the last,

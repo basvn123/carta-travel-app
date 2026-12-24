@@ -33,7 +33,7 @@ import { isGateway } from '../rating.js';
 import { pickAirport } from '../airportPick.js';
 import { destAnchor } from '../origins.js';
 import { isOn } from '../flags.js';
-import { carReach } from '../price/car.js';
+import { carReach, onLandmass } from '../price/car.js';
 import { haversineKm } from '../runtime_pricing.js';
 import { sweptNear, sweptCheapest, cheapestWeekIn } from '../flights/flights.js';
 import { tripTaste, normalizeTaste } from '../taste.js';
@@ -457,7 +457,7 @@ export function buildCandidates(input) {
     // E4a (H-4): an own-car trip to a place across water the car cannot cross (a ferry the app does not price) is not
     // suggested: it used to be priced with no drive in it.
     if (isOn('E4') && transportFor(shape, settings) === 'owncar' && origin?.lat != null
-      && placeIds.some((id) => carReach({ lat: origin.lat, lon: origin.lon }, destinations[id]).ok === false)) return null;
+      && placeIds.some((id) => carReach(onLandmass({ lat: origin.lat, lon: origin.lon }, destinations), destinations[id]).ok === false)) return null;
     const nights = splitNights(dates.nights, n);
     return make(c, shape, placeIds.map((id, i) => ({ id, nights: nights[i] })), month, dates);
   };

@@ -144,24 +144,53 @@ KIND_RES = [(k, re.compile(p, re.I)) for k, p in KIND_PATTERNS]
 HL_EVENT_RE = re.compile(
     r"\b(disaster|massacre|bombing|shooting|crash|stampede|riot|uprising)\b"
     r"|^(?:the\s+)?(?:battle|siege|raid|treaty|sack|capture)\s+(?:of|for|at)\b", re.I)
-HL_CEMETERY_RE = re.compile(r"\b(cemetery|graveyard|burial ground|necropolis|cimeti[e\u00e8]re|friedhof)\b", re.I)
+HL_CEMETERY_RE = re.compile(r"\b(cemetery|graveyard|burial ground|cimeti[e\u00e8]re|friedhof)\b", re.I)
 HL_PRISON_RE = re.compile(r"\b(prison|jail|gaol|penitentiary|detention centre|detention center)\b", re.I)
 HL_GROUND_RE = re.compile(r"\b(stadium|stadion|stade|estadio|stadio|arena|velodrome|racecourse|ballpark)\b", re.I)
 HL_SITE_RE = re.compile(r"\b(museum|memorial|monument|battlefield|mound|site)\b", re.I)
+# An old ground or burial place is a sight, not a venue: Verona Arena, the
+# necropolis of Pantalica. The look-aheads keep a Roman Catholic cemetery, the
+# Viking Stadion and Barrow-in-Furness out of it.
+HL_OLD_RE = re.compile(
+    r"\b(amphitheat(?:re|er)|roman[oa]?(?!\s+catholic)|ancient|pre-?historic|iron[- ]age|bronze[- ]age|neolithic"
+    r"|etruscan|viking(?!\s+(?:stadi|fk))|barrow(?!-in)|burial mound|archaeolog\w*|early christian|necropol\w*)\b", re.I)
+# A bridge or square named after an event is still a bridge or a square.
+HL_NAMED_AFTER_RE = re.compile(r"^(?:the\s+)?(bridge|square|monument|museum|memorial|gate|park)\b", re.I)
+# A burial place or ground that is also something to see: Sedlec Ossuary, a
+# cathedral with a churchyard, the opera arena of Macerata, a listed cemetery.
+HL_BUILT_RE = re.compile(
+    r"\b(cathedral|church|abbey|ossuary|castle|palace|theat(?:er|re)|museum|sphaeristerium|architectural ensemble"
+    r"|heritage monument|national monument|cultural property)\b", re.I)
+# Wikipedia languages that make a cemetery a sight in itself (Merry Cemetery 26,
+# Skogskyrkogarden 44, Worms 16; a town cemetery has fewer than 15).
+HL_FAMOUS_CEMETERY = 15
+# A castle that once held prisoners (Konigstein Fortress, the Tower of London).
+HL_KEEP_RE = re.compile(r"\b(castle|chateau|fort|fortress|fortification|citadel|palace|tower|museum)\b", re.I)
 
 
 def is_highlight_ok(it):
     """False for a highlight that is an event, a cemetery, a prison or a
     stadium. Heritage keeps a cemetery or a stadium (Pere Lachaise); a
-    memorial or museum word keeps an event's site or a prison museum."""
+    memorial or museum word keeps an event's site or a prison museum; an old
+    site stays whatever it is called. `fact` is not read: a prison or a
+    stadium mentioned in a fact line says nothing about what the place is."""
     name = it.get("name") or ""
-    text = " | ".join(str(it.get(k) or "") for k in ("name", "desc", "fact", "_types"))
+    types = str(it.get("_types") or "")
+    what = f"{name} | {types}"
+    text = f"{name} | {it.get('desc') or ''} | {types}"
+    site = bool(HL_SITE_RE.search(name))
+    if HL_EVENT_RE.search(name):
+        return site or bool(HL_NAMED_AFTER_RE.search(name))
     if it.get("heritage"):
-        return not HL_EVENT_RE.search(name)
-    if HL_EVENT_RE.search(name) or (it.get("_types") and re.search(r"\bdisaster\b", it["_types"], re.I)):
-        return bool(HL_SITE_RE.search(name))
-    if HL_CEMETERY_RE.search(text) or HL_PRISON_RE.search(text) or HL_GROUND_RE.search(text):
-        return bool(HL_SITE_RE.search(name))
+        return True
+    if re.search(r"\bdisaster\b", types, re.I):
+        return site
+    if HL_PRISON_RE.search(what) and not HL_KEEP_RE.search(what):
+        return site
+    if HL_CEMETERY_RE.search(text) and (it.get("_sitelinks") or 0) >= HL_FAMOUS_CEMETERY:
+        return True
+    if HL_CEMETERY_RE.search(text) or HL_GROUND_RE.search(text):
+        return site or bool(HL_OLD_RE.search(text)) or bool(HL_BUILT_RE.search(types or name))
     return True
 
 

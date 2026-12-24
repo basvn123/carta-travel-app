@@ -187,12 +187,14 @@ ORG_DESC_RE = re.compile(
     r"company|corporation|political party|school district|supermarket chain|supermarket|"
     r"retailer|bank|record label|newspaper|band|musical group|organization|organisation|"
     r"roman catholic diocese|diocese|archdiocese|state archival institution|"
-    r"commercial offices|office building|public school|private school|primary school|"
+    r"office building|public school|private school|primary school|"
     r"secondary school|hospital|trade union|association|foundation|"
     r"parafia\b[\w\s]*|parish of the roman catholic church)\b", re.IGNORECASE)
 SHOP_NAME_RE = re.compile(
     r"^(waitrose|tesco|lidl|aldi|carrefour|sainsbury|mcdonald|starbucks|primark|ikea|asda|"
     r"morrisons|spar|co-op|marks & spencer|boots|burger king|kfc|subway|decathlon)\b", re.IGNORECASE)
+# "Co-Op Mural" in Hull and a "Spar Cave" only start like a shop.
+SHOP_PLACE_RE = re.compile(r"\b(mural|mosaic|cave|library|museum|bridge|tower)\b", re.IGNORECASE)
 FONDALI_RE = re.compile(r"^Fondali\b")
 # Names that are only a code: digits, or letters and digits, no desc, no wiki,
 # no heritage. "Dam" has a wiki and desc, so it never matches.
@@ -262,7 +264,7 @@ def noise_reason(item, wd=None):
     desc = (item.get("desc") or "").strip()
     # A chain's name with a museum desc is the Sainsbury Centre for Visual Arts,
     # not a supermarket: the name rule gives way to a site word in desc.
-    if SHOP_NAME_RE.search(name) and not SITE_DESC_RE.search(desc):
+    if SHOP_NAME_RE.search(name) and not SHOP_PLACE_RE.search(name) and not SITE_DESC_RE.search(desc):
         return "shop"
     if FONDALI_RE.search(name):
         return "seabed"

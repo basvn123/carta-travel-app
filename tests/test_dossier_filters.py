@@ -46,6 +46,39 @@ def test_heritage_keeps_a_cemetery_and_a_stadium_but_not_an_event():
     assert not bd.is_highlight_ok({"name": "Central Prison", "desc": "Prison in X"})
 
 
+def test_an_old_site_is_a_highlight_whatever_it_is_called():
+    """The judge of 2026-12-24: 18 shipped rows were lost, three of them number 1."""
+    for it in ({"name": "Verona Arena", "desc": "Ancient Roman amphitheater in Verona, Italy", "_types": "Roman amphitheatre|arena"},
+               {"name": "Varna Necropolis", "desc": "Archaeological site in Bulgaria"},
+               {"name": "necropolis of Pantalica", "desc": "Cemetery"},
+               {"name": "K\u00f6nigstein Fortress", "desc": "Hilltop fortification and former state prison", "_types": "fortress|prison"},
+               {"name": "Bridge of the Slovak National Uprising", "heritage": True},
+               {"name": "Bridge of the Slovak National Uprising"},
+               {"name": "Sagrada Fam\u00edlia", "fact": "The body of a man was moved here from a cemetery."}):
+        assert bd.is_highlight_ok(it), it["name"]
+
+
+def test_a_burial_place_people_travel_for_stays():
+    """The full replay with types lost these from places 1 to 3 of their town."""
+    for it in ({"name": "Merry Cemetery", "_types": "cemetery", "_sitelinks": 26},
+               {"name": "Sedlec Ossuary", "_types": "church building|ossuary|cemetery chapel"},
+               {"name": "St Machar's Cathedral", "_types": "cathedral|cemetery"},
+               {"name": "Partisan cemetery in Mostar", "_types": "cemetery|memorial|national monument"},
+               {"name": "Sferisterio di Macerata", "_types": "stadium|sylvan theater|sphaeristerium"}):
+        assert bd.is_highlight_ok(it), it["name"]
+    assert not bd.is_highlight_ok({"name": "Monaco Cemetery", "_types": "cemetery", "_sitelinks": 8})
+    assert not bd.is_highlight_ok({"name": "Crystal Palace National Sports Centre", "_types": "Multi-purpose stadium"})
+
+
+def test_the_old_site_rule_does_not_let_the_modern_ones_back():
+    for it in ({"name": "Viking Stadion", "desc": "Football stadium in Stavanger"},
+               {"name": "Holker Street", "desc": "Stadium in Barrow-in-Furness"},
+               {"name": "St Mary's", "desc": "Roman Catholic cemetery in Leeds"},
+               {"name": "Tay Bridge disaster", "heritage": True},
+               {"name": "Central Prison"}):
+        assert not bd.is_highlight_ok(it), it["name"]
+
+
 def test_an_event_site_with_a_memorial_word_stays():
     assert bd.is_highlight_ok({"name": "Waterloo Battlefield Memorial", "desc": "Memorial"})
 

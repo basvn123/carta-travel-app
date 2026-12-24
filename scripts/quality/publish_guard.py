@@ -17,6 +17,11 @@ too (a request to the orchestrator: ship.mjs is not data-owned). It runs:
    (scripts/quality/drift.py): PSI or a measured-share drop over rules.yaml
    `drift` refuses the publish.
 
+A fault that is already live can be named in rules.yaml `known_states`, with
+the value it has today and an end date. The guard then lets that one rule pass,
+with a warning, while the value is no worse and the date has not passed; every
+other failure still refuses. The list may only shrink: see the comment there.
+
 The staged tree has no app_data.json (stage-data.mjs cuts it into dest/
 shards), so steps 1 and 2 read public/, the tree this run's build staged
 from, and step 3 reads both.
@@ -46,7 +51,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -104,7 +109,8 @@ def seed_break(dests: dict, seed: str, br) -> str:
     for k in ids:
         acc = dests[k].get("accommodation") or {}
         h3 = (acc.get("beds") or {}).get("hotel3")
-        if isinstance(h3, (int, float)):
+        # A place that is wrong already would leave the count as it is.
+        if isinstance(h3, (int, float)) and not br.dorm_above_hotel3(acc.get("beds")):
             dests[k]["accommodation"] = {**acc, "beds": {**acc["beds"], "dorm": 2 * h3}}
             return f"{k} got a dorm at twice its hotel3"
     return "no place with a hotel3 price to break"
@@ -128,11 +134,69 @@ def bed_checks(label: str, data: dict, floor: float, invariants: list, now: date
     # A tree with no places has nothing measured: a pass there would be vacuous.
     if not stats["places"] or stats["measured_share"] < floor:
         failures.append({"id": f"{label}.{MEASURED_RULE}", "kind": "hard",
+                         "value": stats["measured_share"] if stats["places"] else None,
                          "why": f"measured beds {stats['measured_share']:.1%} of {stats['places']} places, "
                                 f"under the floor {floor:.0%}"})
     ifail, iwarn = eng.invariants_gate(invariants, data, now, public, label)
     failures += [{**f, "id": f"{label}.{f['id']}"} for f in ifail]
     return failures, [{**w, "id": f"{label}.{w['id']}"} for w in iwarn]
+
+
+def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
+    """(failures that still refuse, lines to print) after rules.yaml known_states.
+
+    Only a value that breaks its floor or limit can be excused. A fall against
+    the last good card (the drop gate) is news, not a known state, so it
+    refuses even when the value is above the recorded one.
+    """
+    shares = {r["id"] for r in cfg["rules"]}
+    left, lines = list(failures), []
+    for k in cfg.get("known_states") or []:
+        rid, v0 = k["rule"], k["value"]
+        fmt = (lambda v: f"{v:.2%}") if rid in shares else (lambda v: f"{v:g}")
+        mine = [f for f in left if f["id"].partition(".")[2] == rid]
+        if not mine:
+            lines.append(f"known state {rid}: the rule passes by itself, remove the entry from rules.yaml")
+            continue
+        for f in mine:
+            v, delta = f.get("value"), f.get("delta_points")
+            if today > k["until"]:
+                f["why"] += f"; its known state ended on {k['until']} ({k['owner_step']})"
+            elif v is None or (v < v0 if rid in shares else v > v0):
+                f["why"] += f"; worse than the known state {fmt(v0)}"
+            elif delta is not None and -delta > cfg["drop_points"]:
+                f["why"] += "; a known state does not cover a fall"
+            else:
+                left.remove(f)
+                lines.append(f"WARNING, KNOWN STATE {f['id']}: {f['why']}. Let through until {k['until']} because it is "
+                             f"no worse than {fmt(v0)}, which is live already: {k['reason']} (owner step {k['owner_step']})")
+    return left, lines
+
+
+def engine_known_only(out: Path, cfg: dict, today: date, since: float = 0.0) -> int:
+    """0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1.
+    A result written before `since` (epoch seconds) is another run's and says nothing.
+    run_pipeline.py asks this after a red engine, so a fault that is live already does not stop the box's upload."""
+    panel = out / "panel.json"
+    try:
+        if panel.stat().st_mtime < since:
+            print(f"publish guard: {panel} is older than this run, so the engine wrote no result")
+            return 1
+        failures = json.loads(panel.read_text(encoding="utf-8"))["gate"]["failures"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"publish guard: cannot read the engine's result in {out}: {e}", file=sys.stderr)
+        return 1
+    # The engine does not check the beds.* states, so it cannot say that one of them passes by itself.
+    rules = {r["id"] for r in cfg["rules"]}
+    cfg = {**cfg, "known_states": [k for k in cfg.get("known_states") or [] if k["rule"] in rules]}
+    left, lines = known_states([{**f, "id": f"D2.{f['id']}"} for f in failures], cfg, today)
+    for line in lines:
+        print(f"  {line}")
+    for f in left:
+        print(f"  FAIL {f['id']}: {f['why']}")
+    ok = bool(failures) and not left
+    print(f"publish guard: the engine's failures are {'all known states' if ok else 'not all known states'}")
+    return 0 if ok else 1
 
 
 def main(argv=None) -> int:
@@ -148,6 +212,10 @@ def main(argv=None) -> int:
     ap.add_argument("--previous", default="", help="the last published wire (dir or app_data.json): the drift gate "
                     "(scripts/quality/drift.py) compares it with --public; left out, drift is not checked")
     ap.add_argument("--override", default="", help="publish anyway; give the reason (it is printed in the run log)")
+    ap.add_argument("--engine-known-only", action="store_true", help="check no wire: exit 0 when the engine's last "
+                    "written result (--out panel.json) fails on known states only")
+    ap.add_argument("--since", type=float, default=0.0, help="with --engine-known-only: the result must be written "
+                    "at or after this time (epoch seconds)")
     a = ap.parse_args(argv)
     public, staged = Path(a.public).resolve(), Path(a.staged).resolve()
     seed = os.environ.get("CARTA_PUBLISH_SEED_BREAK", "")
@@ -164,6 +232,8 @@ def main(argv=None) -> int:
         print(f"publish guard: rules.yaml has no {MEASURED_RULE} rule", file=sys.stderr)
         return 2
     now = datetime.now(timezone.utc)
+    if a.engine_known_only:
+        return engine_known_only(Path(a.out), cfg, now.date(), a.since)
     failures, warnings = [], []
     app_data = public / "app_data.json"
     if not app_data.is_file():
@@ -211,8 +281,11 @@ def main(argv=None) -> int:
         failures += f
         warnings += w
 
+    failures, known = known_states(failures, cfg, now.date())
     for w in warnings:
         print(f"  warn {w['id']}: {w['why']}")
+    for line in known:
+        print(f"  {line}")
     for f in failures:
         print(f"  FAIL {f['id']}: {f['why']}")
     if not failures:

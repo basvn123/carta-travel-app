@@ -13,7 +13,8 @@ import { round2 } from '../math.js';
 import { rule } from './config.js';
 import { carsOf } from '../party.js';
 import { haversineKm } from '../nearby.js';
-import { landmassOf } from '../countryTransport.js';
+import { islandAt, landmassOf } from '../countryTransport.js';
+import { isOn } from '../flags.js';
 import { resolveGroundFare } from '../groundFares.js';
 import { tollOf, countryAt } from './tolls.js';
 
@@ -110,21 +111,54 @@ export function carHours(roadKm) {
 
 const pointOf = (p) => ({
   lat: p?.city_lat ?? p?.lat, lon: p?.city_lon ?? p?.lon,
-  iso2: p?.iso2 ?? null, name: p?.name || p?.city || '', local_transport: p?.local_transport || null,
+  iso2: p?.iso2 ?? null, name: p?.name || p?.city || '', local_transport: p?.local_transport || null, landmass: p?.landmass || null,
 });
 const finite = (p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon);
+
+const landMemo = new WeakMap();
+
+/**
+ * A point with no road flag of its own (a home, a journey's start) with the landmass it stands on (E4a): the island box
+ * it falls in (config/islands.json), else the landmass of the nearest catalogue place within `way.choice`
+ * home_landmass_km. A place inside a box says nothing about a home outside it: Bacoli lies nearest to Procida, over the water. A home in Manacor is on Mallorca, a home in Belfast on Ireland. A place counts from its town and from its airport, so a home that is only a home airport resolves too. Further
+ * off, or with E4 at old, the point comes back as it was and reads by its country (landmassOf).
+ */
+export function onLandmass(point, destinations) {
+  if (!isOn('E4') || !destinations || point?.landmass || !Number.isFinite(point?.lat) || !Number.isFinite(point?.lon)) return point;
+  const island = islandAt(point);
+  if (island) return { ...point, landmass: island };
+  let memo = landMemo.get(destinations);
+  if (!memo) { memo = new Map(); landMemo.set(destinations, memo); }
+  const key = `${point.lat},${point.lon}`;
+  if (!memo.has(key)) {
+    let best = null;
+    let km = rule('way.choice').home_landmass_km;
+    for (const d of Object.values(destinations)) {
+      if (islandAt(d)) continue;
+      for (const [lat, lon] of [[d?.city_lat, d?.city_lon], [d?.lat, d?.lon]]) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const far = haversineKm(point.lat, point.lon, lat, lon);
+        if (far < km) { km = far; best = d; }
+      }
+    }
+    memo.set(key, best ? landmassOf(best) : null);
+  }
+  const landmass = memo.get(key);
+  return landmass ? { ...point, landmass } : point;
+}
 
 /**
  * Can the car go from `from` to `to`? One reach rule (E4a, B-2): the same landmass, never the raw
  * `road_connected` flag (it called all of Great Britain and Ireland islands). Britain and the continent, and
  * Britain and Ireland, are crossed by the Channel Tunnel or a ferry deck, priced in the trip;
- * any other pair of landmasses (Mallorca, Sicily, Crete) needs a ferry the app does not price.
+ * any other pair of landmasses (Mallorca, Sicily, Crete) needs a ferry the app does not price. A home is read by the
+ * landmass onLandmass gave it, else by its country.
  *   -> { ok: true, sea: null | 'channel' | 'irishsea' } or { ok: false, why: 'ferry' }
  */
 export function carReach(from, to) {
   const a = pointOf(from);
   const b = pointOf(to);
-  const home = { iso2: a.iso2 || (finite(a) ? countryAt(a.lat, a.lon) : null) || null, city: a.name, local_transport: a.local_transport };
+  const home = { iso2: a.iso2 || (finite(a) ? countryAt(a.lat, a.lon) : null) || null, city: a.name, local_transport: a.local_transport, landmass: a.landmass, lat: a.lat, lon: a.lon };
   const lmA = landmassOf(home);
   const lmB = landmassOf(to);
   if (lmA === lmB) return { ok: true, sea: null };
@@ -144,9 +178,10 @@ export function carReach(from, to) {
  *   opts       roundTrip: there and back (a vignette is bought once);
  *              roadKm: a road distance the caller already has (the leg engine's);
  *              sea: 'channel' | 'irishsea' to add the crossing, else carReach says
- *   -> { roadKm, straightKm, hours, cars, fuelPrice, fuel, tolls, vignettes, ferry, eur, notes, countries, sea }
+ *   -> { roadKm, straightKm, hours, cars, fuelPrice, fuel, tolls, vignettes, vignetteItems, ferry, eur, notes, countries, sea }
  *      or null: no road (a landmass needing a ferry) or no position.
- *   `tolls` is the distance toll and the crossings, `vignettes` the vignettes, both for every car.
+ *   `tolls` is the distance toll and the crossings, `vignettes` the vignettes, both for every car;
+ *   `vignetteItems` the vignettes by country, [{ iso2, eur }], for a trip that buys each once (tolls.js vignetteBook).
  */
 export function carTrip(from, to, party = { seats: 1 }, model = ENGINE_CAR_MODEL, { roundTrip = false, roadKm = null, sea = undefined } = {}) {
   const a = pointOf(from);
@@ -178,12 +213,14 @@ export function carTrip(from, to, party = { seats: 1 }, model = ENGINE_CAR_MODEL
   // Tolls: the countries the line crosses; with no positions the model's flat allowance.
   let tolls;
   let vignettes = 0;
+  let vignetteItems = [];
   let notes = [];
   let countries = null;
   if (placed) {
     const t = tollOf(a, b, b.iso2);
     tolls = cars * legs * (t.distanceOneWay + t.crossingsOneWay);
     vignettes = cars * t.vignettesEur;
+    vignetteItems = t.vignettes.map((v) => ({ iso2: v.iso2, eur: round2(cars * v.eur) }));
     notes = t.notes;
     countries = t.countries;
   } else {
@@ -197,7 +234,7 @@ export function carTrip(from, to, party = { seats: 1 }, model = ENGINE_CAR_MODEL
   const hours = carHours(road) + (SEA ? SEA.extra_hours : 0);
   return {
     roadKm: Math.round(road), straightKm: straightKm == null ? null : Math.round(straightKm), hours: round2(hours), cars,
-    fuelPrice: round2(fuelPrice), fuel: round2(fuel), tolls: round2(tolls), vignettes: round2(vignettes), ferry: round2(ferry),
+    fuelPrice: round2(fuelPrice), fuel: round2(fuel), tolls: round2(tolls), vignettes: round2(vignettes), vignetteItems, ferry: round2(ferry),
     eur: round2(fuel + tolls + vignettes + ferry), notes, countries, sea: crossing,
   };
 }

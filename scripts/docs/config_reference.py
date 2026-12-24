@@ -511,7 +511,7 @@ def clean(s):
 def compact(v, limit=90):
     if isinstance(v, dict):
         v = {k: x for k, x in v.items() if not skip_name(k)}
-    s = json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+    s = json.dumps(v, ensure_ascii=False, separators=(", ", ": "), default=str)  # yaml reads a date as a date
     if len(s) > limit:
         s = s[: limit - 4].rstrip() + " ..."
     return "`" + clean(s).replace("`", "'") + "`"
@@ -707,7 +707,7 @@ HANDBOOK_SECTION = {
         ("poi_", "POI significance and labels (must-see, recommended, worth a look)"),
         ("nature", "Nature ratings on the place ladder (beaches, lakes, peaks, walks, cycle routes)"),
         ("appeal_scale", "Appeal: hand scores and the rubric"),
-        ("", "Place rating (Carta rating v5)"),
+        ("", "Place rating (Viantra rating v5)"),
     ],
     "rating_anchors.json": [("", "Appeal: hand scores and the rubric")],
     "recommend.json": [("", "Trip finder (\"Trips for you\")")],

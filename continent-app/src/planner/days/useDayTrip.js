@@ -113,11 +113,12 @@ export function useDayTrip({ activities, countryInsights, data, destinations, pl
       const ratio = dayTrip.road_km > 0 ? road.km / dayTrip.road_km : 1;
       v.road_km = Math.round(road.km);
       v.real_road = true;
+      const vig = v.modes.car?.vignette_eur || 0; // E4b: the road's length moves the fuel and tolls, not the vignette
       v.modes.car = {
         ...v.modes.car,
         hours: r2(rideMinutes('car', road.km, road.min) / 60),
-        eur_pp: r2((v.modes.car.eur_pp ?? 0) * ratio),
-        eur_total: r2((v.modes.car.eur_total ?? 0) * ratio),
+        eur_pp: r2(((v.modes.car.eur_pp ?? 0) - vig) * ratio + vig),
+        eur_total: r2(((v.modes.car.eur_total ?? 0) - vig) * ratio + vig),
       };
       v.modes.bus = {
         ...v.modes.bus,

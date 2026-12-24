@@ -32,7 +32,8 @@ import { round2 } from '../math.js';
 import { ticketShare, carsOf, partyOf, BABY_LAP_FEE_LEG } from '../party.js';
 import { isOn } from '../flags.js';
 import { rule } from './config.js';
-import { carHire, carLocalCost, carModelOf } from './car.js';
+import { carHire, carLocalCost, carModelOf, onLandmass } from './car.js';
+import { vignetteBook } from './tolls.js';
 import { tripRequest, quoteStay } from './stay.js';
 import { sumParts } from './gaps.js';
 import { extrasFor, hasExtras } from './extras.js';
@@ -182,6 +183,47 @@ export function stayCostsOf(stopDetails, state, destinations = NO_DESTINATIONS) 
       total: round2(own + est.groundTotal),
     };
   });
+}
+
+/**
+ * Each country's vignette once a trip (E4b, D13): the drives in the order they are driven (out, each stop's day trips, the
+ * hop on, home) each pay only for the vignettes not bought yet, and a day trip there and back pays them once. A figure
+ * the traveller typed for the drive (fuel, tolls, the lot) covers the vignettes of that drive; one typed for a hop says
+ * nothing about them. A hop's car option shows what it would add, also when another way is picked. Updates in place.
+ */
+function buyVignettesOnce({ driveLegs, legs, dayTrips, groupSize, seats }) {
+  const book = vignetteBook();
+  const drive = (dir) => {
+    const leg = driveLegs?.[dir];
+    if (!leg?.vignette_items) return;
+    const eur = book.buy(leg.vignette_items);
+    driveLegs[dir] = {
+      ...leg, toll_eur: round2(leg.toll_eur + eur), ground_total: round2(leg.ground_total + eur),
+      ground_eur_per_person: round2((leg.ground_total + eur) / seats),
+    };
+  };
+  drive('out');
+  const stops = Math.max(legs.length, ...dayTrips.map((d) => d.stopIndex + 1), 0);
+  for (let i = 0; i < stops; i++) {
+    dayTrips.forEach((d, k) => {
+      if (d.stopIndex !== i || !d.vignette_items) return;
+      dayTrips[k] = { ...d, eur_total: round2(d.eur_total - 2 * d.vignette_eur + book.buy(d.vignette_items)) };
+    });
+    const leg = legs[i];
+    const car = leg?.modes?.car;
+    if (!car?.vignette_items) continue;
+    const driven = leg.mode === 'car';
+    const eur = driven ? book.buy(car.vignette_items) : book.due(car.vignette_items);
+    const off = car.vignette_eur - eur;
+    const total = round2(car.eur_total - off);
+    const each = round2(total / groupSize);
+    legs[i] = {
+      ...leg,
+      modes: { ...leg.modes, car: { ...car, eur_total: total, eur_pp: each, toll_eur: round2(car.toll_eur - off), vignette_eur: eur } },
+      ...(driven ? { ground_total: total, ground_eur_per_person: each } : {}),
+    };
+  }
+  drive('home');
 }
 
 export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
@@ -372,12 +414,15 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     };
   })();
 
+  // E2 (G-9): a baby needs a seat in the car between stops too, and pays no fare.
+  const carSeats = isOn('E2') ? seats : groupSize;
+
   // ---- Stop to stop -------------------------------------------------------
   const legs = [];
   for (let i = 0; i < stopDetails.length - 1; i++) {
     const a = stopDetails[i].dest;
     const b = stopDetails[i + 1].dest;
-    const opts = a && b ? legTransportOptions(a, b, groupSize, { carModel, countryInsights, hasCar: tripHasCar }) : null;
+    const opts = a && b ? legTransportOptions(a, b, groupSize, { carModel, countryInsights, hasCar: tripHasCar, carSeats }) : null;
     const own = ownLegs[i];
     const ownEntry = own && OWN_LEG_MODES.has(own.mode) ? (() => {
       const total = Math.max(0, Math.min(99999, Number(own.eur) || 0));
@@ -418,7 +463,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     for (const dt of s.dayTrips || []) {
       const to = destinations[dt.destinationId];
       if (!s.dest || !to) continue;
-      const opts = legTransportOptions(s.dest, to, groupSize, { carModel, countryInsights, hasCar: tripHasCar });
+      const opts = legTransportOptions(s.dest, to, groupSize, { carModel, countryInsights, hasCar: tripHasCar, carSeats });
       const base = { stopIndex: i, destinationId: dt.destinationId, day: dt.day || 1, dest: to };
       if (!opts || opts.no_road || !opts.recommended) {
         dayTrips.push({ ...base, no_road: true, mode: null, hours: null, eur_total: 0 });
@@ -435,6 +480,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
         hours: chosen?.hours ?? null,
         // There and back.
         eur_total: round2(2 * (chosen?.eur_total || 0)),
+        ...(chosen?.vignette_items ? { vignette_eur: chosen.vignette_eur, vignette_items: chosen.vignette_items } : {}),
       });
     }
   });
@@ -442,25 +488,28 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   // ---- Their own car, from their own door --------------------------------
   let driveLegs = null;
   if (transportPref === 'owncar' && stopDetails.length) {
-    const home = (carHome && carHome.lat != null ? carHome : null)
-      || originHome(data, data?.meta?.selected_origin) || data?.meta?.home || null;
+    const home = onLandmass((carHome && carHome.lat != null ? carHome : null)
+      || originHome(data, data?.meta?.selected_origin) || data?.meta?.home || null, destinations);
     if (home) {
       const model = { ...(carModel || {}), max_drive_km: CAR.max_drive_km };
       const half = (dest) => {
         if (!dest) return null;
         const rt = drivingEstimate(dest, home, { group_size: seats }, model, data?.meta?.home || null);
         if (!rt) return null;
+        // One way of a round trip is half of it, but the vignettes are bought once (below), so they stand apart.
+        const vig = rt.vignette_total || 0;
         return {
           road_km: rt.road_km,
           hours: rt.drive_hours_one_way,
           cars: rt.cars,
           fuel_eur: round2(rt.fuel_total / 2),
-          toll_eur: round2(rt.toll_total / 2),
+          toll_eur: round2((rt.toll_total - vig) / 2),
           toll_notes: rt.toll_notes,
-          ground_total: round2(rt.total / 2),
-          ground_eur_per_person: round2(rt.per_person / 2),
+          ground_total: round2((rt.total - vig) / 2),
+          ground_eur_per_person: vig ? round2((rt.total - vig) / 2 / seats) : round2(rt.per_person / 2),
           mode: 'car',
           estimated: true,
+          ...(rt.vignette_items?.length ? { vignette_items: rt.vignette_items } : {}),
         };
       };
       driveLegs = {
@@ -472,6 +521,8 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     }
   }
 
+  if (isOn('E4')) buyVignettesOnce({ driveLegs, legs, dayTrips, groupSize, seats });
+
   const carRental = transportPref === 'car' && stopDetails.length
     ? carHire(first.dest?.iso2, Math.max(1, plannedNights), tripStart || first.arriveDate, seats, engineCar)
     : null;
@@ -480,8 +531,9 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   // nothing in their place. Same cars as the hire.
   const carLocal = carRental ? carLocalCost(stopDetails, carRental.cars, engineCar) : null;
 
+  // The wire's own vignette table (E4 at old): with E4 on every drive above already holds its vignettes.
   let vignettes = null;
-  const prices = carModel?.toll_model?.vignettes_eur;
+  const prices = isOn('E4') ? null : carModel?.toll_model?.vignettes_eur;
   if (prices) {
     const isoSet = new Set();
     legs.forEach((l, i) => {

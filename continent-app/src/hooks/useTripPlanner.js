@@ -534,9 +534,9 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // not price flights.
   const cheaperOrder = useMemo(
     () => reorderSavings(stops, destinations, groupSize, {
-      carModel, countryInsights, hasCar: tripHasCar,
+      carModel, countryInsights, hasCar: tripHasCar, carSeats: isOn('E2') ? groupSize + children + babies : null,
     }),
-    [stops, destinations, groupSize, carModel, countryInsights, tripHasCar],
+    [stops, destinations, groupSize, children, babies, carModel, countryInsights, tripHasCar],
   );
 
   // Apply the cheaper stop order suggested by reorderSavings.

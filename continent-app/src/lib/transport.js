@@ -58,13 +58,18 @@ function omioLeg(a, b, mode) {
 
 // The speed curve is lib/price/car.js carHours (E4b: one curve for every screen).
 
+/** The vignettes inside a car mode's toll, on the mode only when it has any (E4 on). */
+const vignetteFields = ({ vignettes = 0, vignetteItems = [] }) => (vignettes > 0
+  ? { vignette_eur: round2(vignettes), vignette_items: vignetteItems } : {});
+
 /** Fuel + tolls for a road leg, split into as many cars as the group fills. */
 function carCosts(destA, destB, roadKm, group, carModel) {
   // E4b (D13): the one car trip. Fuel at the two countries' average price, the toll of the countries the line crosses,
-  // vignettes bought once for the leg (the planner takes a second leg's repeat off, price/trip.js).
+  // vignettes bought once for the leg. A caller that drives the leg again (there and back, the next hop) takes the
+  // repeat off by `vignette_eur` and `vignette_items` on the car mode (travelWay.js groundReturn, price/trip.js).
   if (isOn('E4')) {
     const t = carTrip(destA, destB, { seats: group }, carModel, { roadKm, sea: null });
-    if (t) return { cars: t.cars, fuelEur: t.fuel, tollEur: t.tolls + t.vignettes, vignettes: t.vignettes, notes: t.notes };
+    if (t) return { cars: t.cars, fuelEur: t.fuel, tollEur: t.tolls + t.vignettes, vignettes: t.vignettes, vignetteItems: t.vignetteItems, notes: t.notes };
   }
   const cm = carModel || {};
   const fuelByIso = cm.fuel_price_by_iso2 || {};
@@ -91,7 +96,7 @@ function carCosts(destA, destB, roadKm, group, carModel) {
 // varied to estimate honestly and a flight usually wins anyway.
 const EUROSTAR_COUNTRIES = new Set(['FR', 'BE', 'NL', 'DE']);
 
-function seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carModel = null, hasCar = false } = {}) {
+function seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carModel = null, hasCar = false, seats = group } = {}) {
   const pair = [lmA, lmB].sort().join('|');
   const channel = pair === 'britain|continent';
   const irishSea = pair === 'britain|ireland';
@@ -171,7 +176,8 @@ function seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carMode
     };
   }
 
-  const { cars, fuelEur, tollEur } = carCosts(destA, destB, roadKm, group, carModel);
+  const costs = carCosts(destA, destB, roadKm, seats, carModel);
+  const { cars, fuelEur, tollEur } = costs;
   const ferryFare = resolveGroundFare({ mode: 'ferry', sea, km: roadKm, straightKm });
   const ferryEur = cars * ferryFare.eur;
   const carTotal = fuelEur + tollEur + ferryEur;
@@ -180,6 +186,7 @@ function seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carMode
     eur_total: round2(carTotal),
     fuel_eur: round2(fuelEur),
     toll_eur: round2(tollEur),
+    ...vignetteFields(costs),
     ferry_eur: round2(ferryEur),
     hours: round2(carHours(roadKm) + (channel ? 2 : 3.5)),
     links: [
@@ -226,10 +233,11 @@ export function insightFor(dest, countryInsights) {
  *
  * @param carModel        data.meta.car_model (petrol/toll/rental tables)
  * @param countryInsights country name -> insight record (may be null; links degrade)
+ * @param carSeats        every seat a car must hold, a baby's too (E2); tickets stay on groupSize, the default
  * @returns null when either endpoint has no coordinates; `{ ferry: true }`-ish
  *          shape (modes: {}) when there's no road link (sea crossing).
  */
-export function legTransportOptions(destA, destB, groupSize = 1, { carModel = null, countryInsights = null, hasCar = false } = {}) {
+export function legTransportOptions(destA, destB, groupSize = 1, { carModel = null, countryInsights = null, hasCar = false, carSeats = null } = {}) {
   // Ground legs run town to town: for airport-tier stops the raw lat/lon is
   // the runway (Skavsta is 90 km from Stockholm), so measure from the city
   // centre instead, the flight is the only leg that belongs at the airport.
@@ -240,6 +248,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   if (!destA || !destB || !isNum(destA.lat) || !isNum(destA.lon)
     || !isNum(destB.lat) || !isNum(destB.lon)) return null;
   const group = Math.max(1, groupSize || 1);
+  const seats = Math.max(group, carSeats || 0);
 
   const straightKm = haversineKm(destA.lat, destA.lon, destB.lat, destB.lon);
   if (!isNum(straightKm)) return null;
@@ -253,7 +262,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   const lmA = landmassOf(destA);
   const lmB = landmassOf(destB);
   if (lmA !== lmB) {
-    const sea = seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carModel, hasCar });
+    const sea = seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carModel, hasCar, seats });
     if (sea) return sea;
     const irelandContinent = [lmA, lmB].sort().join('|') === 'continent|ireland';
     return {
@@ -338,7 +347,8 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   // Car -----------------------------------------------------------------
   // Big groups fill more than one car, fuel and tolls scale with car count;
   // toll rates come from the toll layer's real per-country figures.
-  const { fuelEur, tollEur, vignettes: vignetteEur = 0 } = carCosts(destA, destB, roadKm, group, carModel);
+  const costs = carCosts(destA, destB, roadKm, seats, carModel);
+  const { fuelEur, tollEur } = costs;
   const carTotal = fuelEur + tollEur;
   const vignettes = [];
   for (const ins of crossBorder ? [insA, insB] : [insA]) {
@@ -350,7 +360,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
     eur_total: round2(carTotal),
     fuel_eur: round2(fuelEur),
     toll_eur: round2(tollEur),
-    ...(vignetteEur ? { vignette_eur: round2(vignetteEur) } : {}),
+    ...vignetteFields(costs),
     hours: round2(carHours(roadKm)),
     links: [{ label: 'Google Maps (drive)', url: gmapsDir(destA, destB, 'driving') }],
     vignettes,

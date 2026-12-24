@@ -21,8 +21,9 @@ import { cheapestFlight } from '../lib/price/flight.js';
 import { groundReturn, flightPerSeat, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
 import { isOn } from '../lib/flags.js';
-import { planeRoute, planeWay } from '../lib/price/planeWay.js';
-import { carReach } from '../lib/price/car.js';
+import { hireFor, planeRoute, planeWay } from '../lib/price/planeWay.js';
+import { carReach, onLandmass } from '../lib/price/car.js';
+import { round2 } from '../lib/math.js';
 
 const hhmm = (s) => {
   const m = typeof s === 'string' ? /^(\d{1,2}):(\d{2})/.exec(s) : null;
@@ -31,8 +32,20 @@ const hhmm = (s) => {
 
 export { legDuration };
 
-export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = null, home = null, party = null, flights = null, request = null, bagKey } = {}) {
+/**
+ * The hire car in the place card's total (E4c, D13), for the party: what the plane plate already holds, so the total and
+ * the plate are one price. `row` is the plane way picked (waysThere), or null when the traveller typed a fare the sweep
+ * has no flight for: the hire is then worked out for the stay. 0 by any other way, where no car is needed and with E4 at old.
+ */
+export function cardHire({ dest, mode, row = null, party, nights, start = null } = {}) {
+  if (!isOn('E4') || mode !== 'plane') return 0;
+  if (row) return round2((row.hireShare || 0) * party.seats);
+  return hireFor(dest, nights, party.seats, start, party.babies)?.total || 0;
+}
+
+export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = null, home: homeIn = null, party = null, flights = null, request = null, bagKey } = {}) {
   if (!dest) return null;
+  const home = onLandmass(homeIn, allDests);
   const rows = [];
   // E4c (B-14): with the catalogue the airport is the one Places flies to, so a place with no anchor of its own still
   // has a plane way (with the hire where the place needs one), and the airport named is the priced one.
@@ -67,15 +80,15 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
   if (!choice) return null;
   // E4c (K-2, K-11): the way the traveller chose is the way the card opens on and prices; when it cannot be priced for this place
   // the card says so (`chosenMissing`) and shows the way it does price, never one swapped in silently.
-  // E4a (H-4): a car to a place that needs a ferry is named, not left out without a word.
-  const e4 = isOn('E4');
-  const asked = e4 && chosen && chosen !== 'any' ? chosen : null;
+  // E4a (H-4): the car chosen for a place that needs a ferry says that instead (`needsFerry`): one line, never both.
+  const asked = isOn('E4') && chosen && chosen !== 'any' ? chosen : null;
   const chosenRow = asked ? choice.rows.find((r) => r.mode === asked) : null;
+  const ferry = asked === 'car' && !chosenRow && home && carReach(home, dest).ok === false;
   return {
     from: home?.name || '', km: wayKm(home, dest), rows: choice.rows,
     cheapest: choice.cheapest, fastest: choice.fastest,
     pick: chosenRow ? asked : choice.pick, reason: chosenRow ? 'chosen' : choice.reason,
-    ...(asked && !chosenRow ? { chosenMissing: asked } : {}),
-    ...(e4 && home && carReach(home, dest).ok === false ? { needsFerry: true } : {}),
+    ...(asked && !chosenRow && !ferry ? { chosenMissing: asked } : {}),
+    ...(ferry ? { needsFerry: true } : {}),
   };
 }
