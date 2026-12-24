@@ -1076,7 +1076,7 @@ def _tidy(text):
     s = re.sub(r"^[KPSZ], (?=(?:OKT|KDP|DDP|RPDDK)\b)", "", s)
     s = re.sub(r"^OKT (\d+)\.?\s*(?=\()", lambda m: f"Orsz\u00e1gos K\u00e9kt\u00fara {int(m.group(1))} ", s)
     # "K, Balatoni K\u00e9kt\u00fara", "P sz\u00edv, Szerr\u0151l szerre": the waymark's colour and shape.
-    s = re.sub(r"^[KPSZ][^\w\s,(]?(?: (?:sz\u00edv|kereszt|h\u00e1romsz\u00f6g|k\u00f6r))?, (?=[^\W\d_]{3,}[ -])", "", s)
+    s = re.sub(r"^[KPSZ][^\w\s,(]?(?: (?:sz\u00edv|kereszt|h\u00e1romsz\u00f6g|k\u00f6r))?, (?=[^\W\d_]{3,}(?:[ -]|$))", "", s)
     m = re.match(r"^(?:KDP|DDP|RPDDK)\s*[\d/]*\.?\s*(\(.+\))$", s)
     if m and _one_bracket(m.group(1)):
         s = m.group(1)[1:-1].strip()
@@ -1088,16 +1088,20 @@ def _one_bracket(s):
     """True when the bracket that opens `s` closes at its last character."""
     depth = 0
     for i, ch in enumerate(s):
-        depth += {"(": 1, ")": -1}.get(ch, 0)
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(ch, 0)
         if depth == 0:
             return i == len(s) - 1
     return True
 
 
+# "(incomplete)", "(\u00e4ndringar p\u00e5g\u00e5ende, update in progress)": the state of the map, not of the walk.
+_EDIT_NOTE_RE = re.compile(r"\s*\([^()]*\b(?:in progress|incomplete|p\u00e5g\u00e5ende)\b[^()]*\)", re.IGNORECASE)
+
+
 def _strip_fixme(text):
     """The mapper's "fixme" placeholder taken out, with the separator it
     hung on: "Saulcy - fixme" is "Saulcy", "fixme - fixme" is ""."""
-    s = str(text or "")
+    s = _EDIT_NOTE_RE.sub("", str(text or ""))
     if not _FIXME_RE.search(s):
         return s
     s = _FIXME_RE.sub(" ", s)
@@ -1182,7 +1186,7 @@ _GENERIC_PART = frozenset({
     "route", "routes", "circuit", "circuito", "rundweg", "rundwanderweg", "wanderweg", "weg", "pfad",
     "variante", "variant", "alternative", "alternatief", "itinerario", "principale", "sentiero",
     "sentier", "trail", "loop", "walk", "path", "runde", "tour", "section", "connect", "connection",
-    "versantul", "drept", "st\u00e2ng", "traseu", "traseul", "wandelroute", "wandeling", "lus", "pad",
+    "country", "versantul", "drept", "st\u00e2ng", "traseu", "traseul", "wandelroute", "wandeling", "lus", "pad",
     "streep", "ruit", "ronde", "grote", "kleine", "gro\u00dfer", "kleiner", "gro\u00dfe", "kleines",
     "bewegung", "motivation", "entspannung", "ern\u00e4hrung", "vitalwanderweg",
     "blue", "red", "green", "yellow", "black", "white", "orange", "purple", "brown", "grey", "gray",
@@ -1553,13 +1557,14 @@ def dedupe_names(rows, originals=None, facts=None):
         return None
 
     def fact(r, _original):
-        return route_facts(facts.get(r.get("id")), r.get("country"))
+        return [f for f in route_facts(facts.get(r.get("id")), r.get("country")) if squash(f) not in squash(r["name"])]
 
     def pair(r, _original):
-        return [f for f in fact(r, None) if " - " in f and squash(f) not in squash(r["name"])]
+        return [f for f in fact(r, None) if " - " in f]
 
-    levels = ([(lv, False) for lv in (pair, _sfx_code, _sfx_stage, _sfx_end)] + [("note", False)]
-              + [(fact, False), (_sfx_km, False)]
+    # The code comes after the distance: it is on the chip already (data4, judge 1).
+    levels = ([(lv, False) for lv in (pair, _sfx_stage, _sfx_end)] + [("note", False)]
+              + [(fact, False), (_sfx_km, False), (_sfx_code, False)]
               + [("tail", False)]
               + [(lv, True) for lv in (_sfx_code, _sfx_stage, _sfx_end, _sfx_km)]
               + [("whole", True)] + [("quoted", True)]
@@ -1701,7 +1706,9 @@ def _lead_number(s, country, ref, symbol=None):
     if not m or is_code(s[m.end():]):
         return s
     rest = s[m.end():]
-    known = (str(ref or "").strip().lstrip("0") == m.group(1)
+    # A ref the name says again further on is that number, not this one: ref 1 of
+    # "1. Th\u00fcr. Kultur- und Landschaftsweg, Runde 1" is the round.
+    known = (str(ref or "").strip().lstrip("0") == m.group(1) and not re.search(r"(?<!\w)0*" + m.group(1) + r"(?!\w)", rest)
              or bool(re.search(r"(?<!\w)0*" + m.group(1) + r"(?!\w)", str(symbol or ""))))
     if known or m.group(2) in (":", ",", "-", "\u2013") or (m.group(2) == "." and str(country or "").upper() not in _ORDINAL_CC):
         if not _PIECE_RE.match(rest):
@@ -1709,19 +1716,54 @@ def _lead_number(s, country, ref, symbol=None):
     return s
 
 
-def _code_last(s):
-    """"A12 Lienen" is "Lienen, A12": a code and one place. The place leads and
-    the mark on the signpost stays, because the place alone names no walk."""
+# A mark behind the last comma: "Lennetalweg, L2", "Landschaftstour, Tour04". A
+# word and a number ("etapp 6", "Runde 1") is no mark.
+_END_MARK_RE = re.compile(r"^(.{3,}), ([A-Za-z]{1,4}\d{1,4}[a-z]?|[A-Z]{1,4}[ \-]\d{1,4}[a-z]?)$")
+
+
+_SIZE_RE = re.compile(r"\d\s*(?:km|h|m|min|mi)\b", re.IGNORECASE)     # "(10km)" is a length, no code
+
+
+def _mark_off(s, ref=None):
+    """"A12 Lienen" and "Lienen, A12" are "Lienen": (name, mark, alone). The
+    mark on the signpost rides the ref chip (_join_ref), never the name. `alone`
+    says the name is one place or one piece, which its from and to can help."""
+    ref = str(ref or "").strip()
+    if re.search(r"[A-Za-z]", ref) and re.search(r"\d", ref):
+        # "Rundwanderweg Freudenberg, F3, D\u00fcrrhof-Weg", "Ischlwelle Runde (Jainzen Runde, B2)"
+        s = re.sub(r", " + re.escape(ref) + r"(?:, |\s?- )(?=\S)", ", ", s)
+        s = re.sub(r", " + re.escape(ref) + r"\)$", ")", s)
+    m = _END_MARK_RE.match(s)
+    if m and not _FAMILY_RE.match(m.group(2)) and _WORD_RE.search(m.group(1)) and not _only_generic(m.group(1)):
+        return m.group(1), m.group(2), True
     m = _LEAD_CODE_RE.match(s)
     if not m or _FAMILY_RE.match(s) or _STAGE_LEAD_RE.match(s) or re.match(r"^\d+(?![\w./-])", s) \
             or re.match(r"^[A-Z][a-z]{2,}\b", s):
-        return s
+        return s, None, False
     rest, code = s[m.end():].strip(_TRAIL_PUNCT), s[:m.end()].strip(_TRAIL_PUNCT)
     if not _WORD_RE.search(rest) or _only_generic(rest):
-        return s
-    if "-" in rest or _is_descriptor(rest.split(" ")[0]) and len(rest) > 8 and not _PIECE_RE.match(rest):
-        return rest                     # "Schneegrund-Route", "Turmweg": a name on its own
-    return f"{rest}, {code}"
+        return s, None, False
+    # "Schneegrund-Route", "Turmweg": a name on its own
+    whole = "-" in rest or _is_descriptor(rest.split(" ")[0]) and len(rest) > 8 and not _PIECE_RE.match(rest)
+    return rest, code, not whole
+
+
+def _join_ref(ref, mark):
+    """The chip with the mark a name gave up. A tagged ref that is part of the
+    mark gives way to it ("E7", "E7-12a"); another code keeps both ("LAW 2, TVP
+    09"), and past REF_MAX the tagged one stays: it is what the sign says."""
+    if not mark:
+        return ref
+    if not ref:
+        return mark[:REF_MAX]
+    r, m = (squash(x).replace(" ", "") for x in (ref, mark))
+    # "E7-7" is "E7-07" and "VA05" is "VA 05".
+    r1, m1 = (re.sub(r"(?<!\d)0+(?=[1-9])", "", squash(x)).replace(" ", "") for x in (ref, mark))
+    if not m or m in r or m1 in r1 or r.isdigit() and re.match(r"^[A-Za-z]+\s", mark):
+        return ref                      # "7" says as much as "Tour 7"
+    if r and (m.startswith(r) or m.endswith(r)) and len(mark) <= REF_MAX:
+        return mark
+    return f"{ref}, {mark}" if len(ref) + 2 + len(mark) <= REF_MAX else ref
 
 
 def _shorten(s, limit=TITLE_MAX):
@@ -1738,9 +1780,12 @@ def _shorten(s, limit=TITLE_MAX):
         if len(s) <= limit:
             return s
     head, body, tail = "", s, ""
-    m = re.match(r"^(.{3,48}?)\s*([(\[])(.+)([)\]])$", s)
-    if m and len(_CHAIN_SEP_RE.findall(m.group(3))) >= 2 and _WORD_RE.search(m.group(1)):
-        head, body, tail = m.group(1) + " " + m.group(2), m.group(3), m.group(4)
+    # The one bracket that closes the name: "Melanes (Agioi Apostoloi) - ... - Vivlos
+    # (Tripodes)" has two, and the first does not hold the chain.
+    at = next((m.start() for m in re.finditer(r"[(\[]", s) if _one_bracket(s[m.start():]) and s[-1] in ")]"), 0)
+    before = s[:at].rstrip()
+    if 3 <= len(before) <= 48 and len(_CHAIN_SEP_RE.findall(s[at + 1:-1])) >= 2 and _WORD_RE.search(before):
+        head, body, tail = before + " " + s[at], s[at + 1:-1], s[-1]
     else:
         m = _HEAD_RE.match(s)
         if m and len(_CHAIN_SEP_RE.findall(s[m.end():])) >= 1:
@@ -1781,7 +1826,8 @@ def spell_place_marks(s, country=None):
     return _PLACE_ABBREV_RE.sub(lambda m: _PLACE_ABBREV[m.group(1)], s)
 
 
-_SYMBOL_LEAD_RE = re.compile(r"^(?:[(\[]([^()\[\]\s]{1,3})[)\]]\s*(?=\S)|([A-Z][A-Za-z]?[^\w\s(,]?),?\s*(?=\())")
+_SYMBOL_LEAD_RE = re.compile(r"^(?:[(\[]([^()\[\]\s]{1,3})[)\]]\s*(?=\S)|([A-Z][A-Za-z]?[^\w\s(,]?),?\s*(?=\()|"
+                             r"([KPSZ][^\w\s,(]?), (?!(?:OKT|KDP|DDP|RPDDK)\b)(?=[^\W\d_]{3,}(?:[ -]|$)))")
 
 
 def _spell_out(s, tags):
@@ -1797,19 +1843,27 @@ def _spell_out(s, tags):
 
 def clean_name(text, country=None, tags=None):
     """A tagged name as a traveller reads it (D7, data4): readable, the walk's
-    code off or behind the place, every place kept. `tags` are the row's own:
-    its ref, symbol and article say what a number or a shorthand in the name
-    is. "" when nothing is left."""
+    code off, every place kept. `tags` are the row's own: its ref, symbol and
+    article say what a number or a shorthand in the name is. "" when nothing is
+    left."""
+    return _clean(text, country, tags)[0]
+
+
+def _clean(text, country=None, tags=None):
+    """(clean_name, the mark it took off the name for the ref chip, or None)."""
     tags = tags or {}
     s = readable(text, country)
     if not s or is_code(s):
-        return s
+        return s, None
     s = _CODE_BODY_RE.sub(lambda m: f", stage {int(m.group(1))}{m.group(2)[1:] if m.group(2)[:1] == 'V' else m.group(2)}: ", s)
     if ", stage " in s:
         s = " ".join(w.replace("_", " - ").replace("-", " ").replace("   ", " - ") if "_" in w else w for w in s.split(" ")).rstrip(": ")
+    way = _HW_BODY_RE.search(s)         # "Via Sancti Martini HW-40-02 Junglinster - Luxembourg"
     s = _HW_BODY_RE.sub(": ", s, count=1)
     s = _spell_out(s, tags)
-    s = re.sub(r"^(E\d{1,2})-\d{1,3}\s*:\s*(?=\S)", r"\1: ", s)     # "E7-13: Sjenica - Gradac": the leg is the chip
+    leg = re.match(r"^((E\d{1,2})-\d{1,3}[a-z]?)\s*:\s*(?=\S)", s)
+    if leg:
+        s = f"{leg.group(2)}: {s[leg.end():]}"      # "E7-12a: Brija\u010d - Uvac": the leg is the chip
     ref = str(tags.get("ref") or "").strip()
     if re.match(r"^(?=\S*[A-Za-z])(?=\S*\d)\S{5,}$", ref):                      # "Via Mariae M01-MSc (Valea - releu)"
         s = s.replace(f" {ref} (", " (")
@@ -1817,14 +1871,32 @@ def clean_name(text, country=None, tags=None):
         s = s[:1].upper() + s[1:]       # "hiking trail 10 in Rattenberg, Germany"
     s = spell_place_marks(s, country)
     s = _lead_number(s, country, tags.get("ref"), tags.get("symbol"))
-    s = split_code(s)[0] or s
-    s = _code_last(s)
+    bare = re.match(r"^(\d{3,})\s+(?=[^\W\d_])", s)
+    peeled = None
+    # "8000 Jahre Landwirtschaft" with the ref \u2318 4, "1066 Country Walk - Bexhill Link": the number is the name.
+    if not (bare and (ref and bare.group(1).lstrip("0") != ref.lstrip("0")
+                      or _only_generic(_DASH_SEP_RE.split(s[bare.end():])[0]))):
+        free, peeled = split_code(s)
+        if not (peeled and (s.startswith(peeled) or s.rstrip(")] ").endswith(peeled))):
+            peeled = None               # "Urbeltza (GR12) - Burdin hesiak": where a place lies, not this walk's code
+        s = free or s
+    if s[:1] in ("(", "[") and _one_bracket(s) and _WORD_RE.search(s):
+        s = s[1:-1].strip()             # "7 [Selb]" without its board number is Selb
+    s, mark, alone = _mark_off(s, ref)
+    if alone:
+        # One place or one piece names no walk; where it goes does ("Aporthianos: Skala - Chora").
+        ends = route_facts({k: tags.get(k) for k in ("from", "to")}, country)
+        ends = [f for f in ends if (" - " in f and " - " not in s or _PIECE_RE.match(s)) and squash(f) not in squash(s)]
+        if ends and len(s) + 2 + len(ends[0]) <= TITLE_MAX:
+            s = _join(s, ends[0])
     if s[:1].islower() and readable(text, country)[:1].isupper():
         s = s[:1].upper() + s[1:]
     segs = _DASH_SEP_RE.split(s)
     if len(segs) == 2 and squash(segs[0].split(": ")[-1]) == squash(segs[1]):
         s = segs[0]                     # "Royen - Royen": the walk is back where it began
-    return _shorten(s)
+    if not mark and peeled and re.search(r"[A-Za-z]", peeled) and re.search(r"\d", peeled) and not _SIZE_RE.search(peeled):
+        mark = peeled                   # "TVP 08 OV-route Bussum Zuid" with the ref LAW 2
+    return _shorten(s), leg.group(1) if leg else way.group(0).strip() if way else mark
 
 
 _SAYS_NOTHING_RE = re.compile(
@@ -1850,7 +1922,7 @@ _TOWN_RE = re.compile(
 def _fact_place(text):
     """A from or to tag as a place: its height, car park note or second half off."""
     s = _tidy(_PLACE_NOTE_RE.sub(" ", str(text or "")).split(";")[0].split(",")[0])
-    s = re.sub(r"\s+", " ", s).strip(_TRAIL_PUNCT + " ")
+    s = re.sub(r"\s+", " ", s).strip(_TRAIL_PUNCT + " ?")
     return s if 2 < len(s) <= 34 and _WORD_RE.search(s) and not is_code(s) and not is_raw_osm(s) else ""
 
 
@@ -1859,7 +1931,8 @@ def route_facts(tags, country=None):
     `from` and `to`, or from a description that is nothing but a list of
     places; then one place (a round walk's start, the town that runs it)."""
     tags = tags or {}
-    a, b = (_fact_place(readable(tags.get(k), country)) for k in ("from", "to"))
+    # "Bolzano - Bozen" is one place with two names, not two stops.
+    a, b = (_fact_place(readable(tags.get(k), country)).replace(" - ", "/") for k in ("from", "to"))
     out = []
     if a and b and squash(a) != squash(b):
         out.append(f"{a} - {b}")
@@ -1928,6 +2001,17 @@ def export_title(tags, title=None, country=None):
     return title
 
 
+def export_ref(tags, ref=None, country=None):
+    """The chip the export ships: the stored one, plus the mark export_title
+    took off the name. Without it a quarterly export that runs before
+    trails_attributes would drop "TVP 09" from the name and show it nowhere."""
+    tags = tags if isinstance(tags, dict) else {}
+    src = source_name(tags, country=country)
+    if not src or is_raw_osm(_tidy(src)):
+        return ref
+    return _join_ref(ref, _clean(src, country, tags)[1])
+
+
 def source_label(tags, title=None, shown=None):
     """The source name, as the mapper wrote it, for its own wire field.
 
@@ -1935,12 +2019,42 @@ def source_label(tags, title=None, shown=None):
     None when it reads the same as `shown` (the display name), so the page
     prints it only when it adds something."""
     tags = tags or {}
-    src = str(tags.get("name") or title or "").strip()
+    src = _EDIT_NOTE_RE.sub("", str(tags.get("name") or title or "")).strip()
     if not src or is_raw_osm(src):
         return None
     if shown is not None and squash(src) == squash(shown):
         return None
+    ref = str(tags.get("ref") or "").strip()
+    if is_code(src) and ref and _join_ref(ref, src) != ref:
+        return src[:ORIGINAL_MAX]       # named "PR 3", signed PR 2bis: the chip has the other one
+    # "VA 05 : Brioude - Blesle" is stage 5: treks.py reads the number from here.
+    stage = re.match(r"^\D*[A-Za-z]\s+#?\d{1,3}[a-z]?\s*:\s*\S", src)
+    if shown and is_latin(src) and not stage:
+        # "[M] Mikulov - Rendezvous", "4. Sn\u00e9ri", "TVP 09 Alternatieve route": only the
+        # symbol, the board number or the code is missing, and the chip has those.
+        have = " " + squash(shown) + " "
+        lost = [w for w in re.findall(r"[^\W_]+", _tidy(src)) if " " + squash(w) + " " not in have]
+        if all(len(w) <= 2 or any(c.isdigit() for c in w) and not re.search(r"[a-z]{4,}", w)    # "Kommiezenpad3" is a name
+               or len(w) <= 5 and w[0].isupper() and re.search(re.escape(w) + r"[\s\-_.]?\w{0,3}\d", src) for w in lost):
+            return None
     return src[:ORIGINAL_MAX]
+
+
+# "Roslagsleden, etapp 6": the route and the number of the day, and no place.
+_STAGE_END_RE = re.compile(r"\b(?:" + _STAGE_RE.pattern[len(r"(?i)\b("):-len(r")\b")]
+                           + r"|etapp|part|day|dag|tag)\s*\d{1,3}[a-z]?$", re.IGNORECASE)
+
+
+def _stage_ends(name, src, tags, country=None):
+    """A name the source ends on a stage number, with the row's own from and to
+    behind it: "Roslagsleden, etapp 6: Wira Bruk - Penningby". Judged on the
+    source, so a number the cleaner moved to the back is not a stage name."""
+    if not (_STAGE_END_RE.search(readable(src, country)) and _STAGE_END_RE.search(name)):
+        return name
+    for f in route_facts({k: tags.get(k) for k in ("from", "to")}, country):
+        if " - " in f and len(name) + 2 + len(f) <= TITLE_MAX:
+            return _join(name, f)
+    return name
 
 
 def title_ladder(tags=None, *, title=None, features=None, passes=None,
@@ -1976,16 +2090,19 @@ def title_ladder(tags=None, *, title=None, features=None, passes=None,
         # T1092: "European long distance path E7, Andorra" folds to "E7,
         # Andorra", and a name only in Cyrillic or Greek is transliterated.
         code = split_code(readable(src, country))[1]
-        name = _usable(clean_name(src, country, tags))
+        cleaned, mark = _clean(src, country, tags)
+        name = _usable(cleaned)
         if name and says_nothing(name):
             name = with_fact(name, tags, country) if with_fact(name, tags, country) != name else label or name
         if name:
+            name = _stage_ends(name, src, tags, country)
             if code and not ref:
                 ref = code[:REF_MAX]
+            ref = _join_ref(ref, mark)
             lead = _SYMBOL_LEAD_RE.match(original)
             if lead and not ref:
-                ref = (lead.group(1) or lead.group(2)).strip()     # "[M] Bohnice": the mark on the tree is the chip
-            if not ref and is_latin(original) and all(squash(w) in squash(name) for w in re.findall(r"[^\W_]+", original)):
+                ref = next(g for g in lead.groups() if g).strip()     # "[M] Bohnice": the mark on the tree is the chip
+            if not ref and is_latin(original) and all(squash(w) in squash(name) for w in re.findall(r"[^\W_]+", _strip_fixme(original))):
                 return {**_finish(name, "name", "-", original), "ref": None}   # only tidied: no second copy as a chip
             return _finish(name, "name", ref, original)
 

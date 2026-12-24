@@ -1579,6 +1579,7 @@ def main():
         # quarterly trails_fields export ships the current name rules even
         # when trails_attributes has not rewritten trips.title since.
         t["title"] = names.export_title(t.get("raw_tags"), t["title"], t["country"])
+        t["waymark_ref"] = names.export_ref(t.get("raw_tags"), t.get("waymark_ref"), t["country"])
         by_country[t["country"]].append(t)
 
     # Every requested country gets a file even when it has nothing published,

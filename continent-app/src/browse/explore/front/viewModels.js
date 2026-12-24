@@ -62,7 +62,8 @@ export function outdoorVm(kind, row, { t, lang, month = null, pool = null }) {
   const at = pointOfOutdoor(kind, row);
   const own = photoOf(LAYER[kind], row) || '';
   return {
-    kind, id: String(row.id), name: kind === 'cycling' ? routeTitle(row, t) : displayName(row.name), cc,
+    kind, id: String(row.id), cc,
+    name: kind === 'cycling' ? routeTitle(row, t) : displayName(row.name, { bracket: kind === 'trails' }),
     country: cc ? countryName(cc, '', lang) : '', rating: natureRating(row),
     img: kind === 'trails' ? walkPhoto(own, row, at, pool) : own, photo: null, place: null, figure: figureOf(kind, row, month),
     lat: at?.lat ?? null, lon: at?.lon ?? null,

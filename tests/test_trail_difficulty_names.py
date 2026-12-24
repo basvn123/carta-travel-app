@@ -805,7 +805,8 @@ def test_a_prefix_never_ends_at_an_in_word_hyphen_and_a_cut_is_at_a_boundary():
 # -- D7 (data4): the golden set ------------------------------------------------
 # 120 real rows: 60 the old code shipped cut, coded or under another name, and
 # 60 it had right. "want" is typed from the row's own tags. The rules were made
-# on the dev half; the held-out half was only run at the end.
+# on the dev half; the held-out half was only run at the end. judge_1 holds the 21
+# rows the first judge (2026-12) found worse, coded or cut, each with its cause.
 GOLDEN = json.loads((ROOT / "tests" / "fixtures" / "trail_name_golden.json").read_text(encoding="utf-8"))["rows"]
 
 
@@ -830,10 +831,10 @@ def golden_names(rows):
 GOLDEN_MISSES = {62602: "E7: Murtenica – Sjenica", 67962: "E7: Sjenica – Gradac"}
 
 
-@pytest.mark.parametrize("half", ["dev", "held_out"])
+@pytest.mark.parametrize("half", ["dev", "held_out", "judge_1"])
 def test_the_golden_rows_ship_the_name_their_tags_say(half):
     rows = [r for r in GOLDEN if r["half"] == half]
-    assert len(GOLDEN) == 120 and len(rows) == 60
+    assert len(rows) == {"dev": 60, "held_out": 60, "judge_1": 21}[half]
     got = golden_names(rows)
     wrong = {r["id"]: (got[r["id"]], r["want"]) for r in rows if got[r["id"]] != r["want"]}
     assert {i: g for i, (g, _want) in wrong.items()} == {r["id"]: GOLDEN_MISSES[r["id"]] for r in rows if r["id"] in GOLDEN_MISSES}
@@ -887,3 +888,84 @@ def test_the_golden_names_are_a_fixed_point():
         once = names.wire_name(names.export_title(r["tags"], r.get("title") or r["tags"].get("name"), r["country"]), r["country"])
         assert names.wire_name(once, r["country"]) == once, r["id"]
         assert names.wire_name(names.export_title({"name": once}, once, r["country"]), r["country"]) == once, r["id"]
+
+
+# -- D7 (data4): what judge 1 found -------------------------------------------
+
+def test_a_code_rides_the_chip_and_never_the_end_of_the_name():
+    """"A12 Lienen" shipped as "Lienen, A12": moved, not gone."""
+    def row(tags, cc):
+        return shipped_tags(tags, cc), names.title_ladder(tags, country=cc)["ref"]
+    assert row({"name": "PRC04FAI Caldeira", "ref": "PRC04FAI"}, "PT") == ("Caldeira", "PRC04FAI")
+    assert row({"name": "Lennetalweg, L2", "ref": "L2"}, "DE") == ("Lennetalweg", "L2")
+    assert row({"name": "VI 3 (Vianden)"}, "LU") == ("Vianden", "VI 3")
+    assert row({"name": "Ischlwelle Runde (Jainzen Runde, B2)", "ref": "B2"}, "AT") == ("Ischlwelle Runde (Jainzen Runde)", "B2")
+    # Another code in the ref: the chip carries both.
+    tvp = {"name": "TVP 20 Alternatieve route Brinkhorsterveer", "ref": "LAW 2", "from": "Brummen", "to": "Wichmond"}
+    assert row(tvp, "NL") == ("Alternatieve route Brinkhorsterveer: Brummen - Wichmond", "LAW 2, TVP 20")
+    assert row({"name": "E7-12a: Brija\u010d - Uvac", "ref": "E7"}, "RS") == ("E7: Brija\u010d - Uvac", "E7-12a")
+    # A word and a number is a name, not a code.
+    assert row({"name": "Avala, staza 1", "ref": "2-3-2"}, "RS") == ("Avala, staza 1", "2-3-2")
+
+
+def test_the_export_keeps_the_mark_the_name_gave_up():
+    tvp = {"name": "TVP 09 Alternatieve route met hond", "ref": "LAW 2"}
+    once = names.export_ref(tvp, "LAW 2", "NL")
+    assert once == "LAW 2, TVP 09" and names.export_ref(tvp, once, "NL") == once
+    assert names.export_ref({"name": "Veluwe Zwerfpad"}, "VZP", "NL") == "VZP"
+    # Too long for a chip together: the tagged ref stays, it is what the sign says.
+    assert names._join_ref("SL-PR 123 Montejaque", "TVP 09") == "SL-PR 123 Montejaque"
+
+
+def test_also_called_is_silent_when_only_a_code_or_a_symbol_differs():
+    for src, shown in (("[M] Mikulov - Rendezvous", "Mikulov - Rendezvous"), ("4. Sn\u00e9ri", "Sn\u00e9ri"),
+                       ("P (Tokaj \u2013 Tarcal)", "Tokaj \u2013 Tarcal"), ("SdG 1 Variante Nord", "Variante Nord")):
+        assert names.source_label({"name": src}, None, shown) is None, src
+    # Another script, a longer chain or another name does add something.
+    for src, shown in (("\u0410\u0432\u0430\u043b\u0430", "Avala"), ("Alpenp\u00e4sse-Weg", "Alpine Passes Trail, stage 4"),
+                       ("Pasul Prislop - Valea Furului - Bor\u0219a", "Pasul Prislop - Bor\u0219a")):
+        assert names.source_label({"name": src}, None, shown) == src
+
+
+def test_a_stage_without_a_place_takes_its_own_from_and_to():
+    tags = {"from": "Domarudden", "to": "Wira bruk"}
+    assert shipped_tags({"name": "Roslagsleden, etapp 5", **tags}, "SE") == "Roslagsleden, etapp 5: Domarudden - Wira bruk"
+    assert shipped_tags({"name": "Roslagsleden, etapp 5"}, "SE") == "Roslagsleden, etapp 5"
+    # Stages of one route stay one trek: the base in front of the marker is the same.
+    import treks
+    assert treks.parse_stage_name("Roslagsleden, etapp 5: Domarudden - Wira bruk") == ("Roslagsleden", 5, "")
+
+
+def test_the_map_makers_note_is_no_part_of_the_name():
+    assert names.readable("Blindensee-H\u00fcflih\u00fctte (incomplete)", "CH") == "Blindensee-H\u00fcflih\u00fctte"
+
+
+def test_a_number_that_is_the_name_stays():
+    assert shipped_tags({"name": "8000 Jahre Landwirtschaft", "ref": "\u2318 4"}, "DE") == "8000 Jahre Landwirtschaft"
+    assert shipped_tags({"name": "1066 Country Walk - Bexhill Link"}, "GB") == "1066 Country Walk - Bexhill Link"
+    assert shipped_tags({"name": "432 Goldbrunnenweg", "ref": "432"}, "DE") == "Goldbrunnenweg"     # its own ref
+
+
+def test_a_long_chain_in_the_last_bracket_is_shortened_inside_it():
+    src = "\u0150rz\u0151k \u00f6r\u00f6me \u00fat (S\u00e1rga kereszt) (Kercaszomor - Szent Vencel-templom helye (Pusztatemet\u0151) - Szerdahely)"
+    assert len(src) > names.TITLE_MAX
+    assert shipped(src, "HU") == "\u0150rz\u0151k \u00f6r\u00f6me \u00fat (S\u00e1rga kereszt) (Kercaszomor - Szerdahely)"
+
+
+def test_one_place_with_two_names_reads_as_one_stop():
+    tags = {"name": "Cammino del beato Enrico - Tappa 1", "from": "Bolzano - Bozen", "to": "Caldaro - Kaltern"}
+    assert shipped_tags(tags, "IT") == "Cammino del beato Enrico - Tappa 1: Bolzano/Bozen - Caldaro/Kaltern"
+
+
+def test_a_stage_number_and_another_code_stay_in_also_called():
+    # treks.py reads the stage number of "Brioude - Blesle" from the source name.
+    assert names.source_label({"name": "VA 05 : Brioude - Blesle", "ref": "VA05"}, None, "Brioude - Blesle") == "VA 05 : Brioude - Blesle"
+    assert names.source_label({"name": "PR 3", "ref": "PR 2bis"}, None, "Plage du Loc'h loop") == "PR 3"
+    assert names.source_label({"name": "PR 3", "ref": "PR3"}, None, "Plage du Loc'h loop") is None
+
+
+def test_same_name_walks_take_the_distance_before_a_code_and_no_place_twice():
+    rows = [{"id": 1, "country": "GR", "name": "Agapi-Skalados", "distance_m": 11300},
+            {"id": 2, "country": "GR", "name": "Agapi-Skalados", "distance_m": 9400}]
+    names.dedupe_names(rows, {1: "M4 Agapi-Skalados", 2: "M4A Agapi-Skalados"}, facts={1: {"from": "Agapi", "to": "Agapi"}})
+    assert [r["name"] for r in rows] == ["Agapi-Skalados, 11 km", "Agapi-Skalados, 9.4 km"]
