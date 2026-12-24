@@ -1,0 +1,20 @@
+# The weekly quality run (t3, ROADMAP G10): every offline eval on the newest
+# code and data of the box, results to R2, a ping that fails when a number got
+# worse. No model is called and nothing secret is sent. Owner steps: docs/owner/ai.md AI-16.
+[Unit]
+Description=Carta weekly quality run (t3)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=carta
+Group=carta
+WorkingDirectory=/home/carta/carta
+Environment=LANG=C.UTF-8
+ExecStart=/bin/bash /home/carta/carta/infra/hetzner/cax11/evals_weekly.sh
+# The wait for a pipeline run that is still going (12 h), then a few minutes.
+TimeoutStartSec=14h
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

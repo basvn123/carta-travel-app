@@ -51,6 +51,7 @@ import { sanitizeTownCandidates, sanitizeSuggestions, cacheKeyInput } from './lo
 import { LANG_NAMES, RESPONSE_SCHEMA, buildPrompt } from './prompt.mjs';
 import { capRefusalBody, consume, logCapRejection, refund, resolveTier } from '../_shared/passes.mjs';
 import { globalCapFrom } from '../_shared/aiCapacity.mjs';
+import { countQuality, endedOf } from '../_shared/quality.mjs';
 
 import { withCors, readJson, bodyProblem } from '../_shared/http.mjs';
 
@@ -190,6 +191,7 @@ Deno.serve(withCors(async (req) => {
   const spentKind = useGrounding ? 'ground' : 'plan';
   const failed = async (st: number, b: Record<string, unknown>) => {
     await refund(service, user.id, spentKind);
+    countQuality(service, 'suggest-city', endedOf(b));
     return json(st, b);
   };
 
@@ -255,6 +257,8 @@ Deno.serve(withCors(async (req) => {
   if (!payload || !payload.suggestions.length) return await failed(502, { code: 'ai_bad_output' });
 
   try { await service.from('ai_plan_cache').upsert({ hash, payload, model: usedModel }); } catch { /* ignore */ }
+
+  countQuality(service, 'suggest-city', ['ok']);
 
   // Entitlement facts stay outside the cached payload: that row is shared.
   return json(200, { ...payload, pass: { tier: quota.tier, left: quota.left ?? null } });

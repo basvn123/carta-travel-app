@@ -1,12 +1,14 @@
 import React from 'react';
 import { answerFacts } from '../../lib/ask/rank.js';
 import { composeAnswer, unknownNote } from '../../lib/ask/compose.js';
-import { buildPack } from '../../lib/ask/context.js';
+import { buildPack, wirePack } from '../../lib/ask/context.js';
 import { writeAnswer } from '../../lib/ask/generate.js';
 import { readQuestion } from '../../lib/ask/read.js';
 import { asksClimb, findNamed } from '../../lib/ask/kinds.js';
 import { loadAreas, loadTownsFor } from '../../lib/search/gazetteer.js';
 import { useAiStyle } from '../../hooks/useAiStyle.js';
+import { isOn } from '../../lib/flags.js';
+import { countAnswer, countTurn } from '../../lib/ai/quality.js';
 import { getSupabase, mayHaveSession } from '../../lib/supabaseClient.js';
 import { answerView, townPlan } from './answerView.js';
 import { loadKindRows } from './kindRows.js';
@@ -24,7 +26,8 @@ import { loadKindRows } from './kindRows.js';
  *
  *   useAnswer(turn, vocab, ctx) -> { view, answer, facts, written, writing }
  *   view      null while it is made (answerView.js)
- *   written   { state, sentences, backend }
+ *   written   { state, sentences, backend }; while it writes, the sentences
+ *             that may already be read (only with the flag ask-stream on)
  */
 /** The traveller's token, for when the guests' share of the day is used up (generate.js). */
 async function sessionToken() {
@@ -148,18 +151,36 @@ export function useAnswer(turn, vocab, ctx) {
   }, [read, turn.on, turn.within, plan, facts, answer, kinds.ready, kinds.rows, item, today, town,
     ctx.t, ctx.lang, ctx.model, ctx.trip, ctx.byId]);
 
+  // A question from a saved chat was counted when it was asked.
+  const declined = !!read?.scope;
+  React.useEffect(() => {
+    if (view && !turn.v) countTurn(turn.id, { declined });
+  }, [view, declined, turn.id, turn.v]);
+
   // The words, from the same facts, once the picture stands.
   const [written, setWritten] = React.useState(turn.written || IDLE);
   const had = !!turn.written;
   const writes = !!facts?.f.picks?.length && !!answer && !!view?.writes && found !== undefined;
+  // The run now writing. The effect below can run again with the very same
+  // notes (a label object made anew): the text then goes on as it was.
+  const run = React.useRef(null);
+  React.useEffect(() => () => { run.current?.ctl.abort(); run.current = null; }, []);
   React.useEffect(() => {
-    if (had || !writes) return undefined;
-    const ctl = new AbortController();
+    if (had || !writes) {
+      if (!had && run.current) { run.current.ctl.abort(); run.current = null; setWritten(IDLE); }
+      return;
+    }
     const monthsText = (d) => (d.climate?.best || []).map((m) => labels.month(m)).join(', ');
     const pack = buildPack({
       question: turn.q, lang, facts: facts.f, answer, passages: found?.passages || [],
       labels: { monthsText, estWord: t('money.est') }, style: aiStyle,
     });
+    const key = JSON.stringify(wirePack(pack));
+    if (run.current?.key === key) return;
+    run.current?.ctl.abort();
+    const ctl = new AbortController();
+    run.current = { key, ctl };
+    const steady = isOn('ask-stream');
     setWritten({ state: 'writing', sentences: [], backend: null });
     writeAnswer(pack, {
       knownPlaces: (ctx.rows || []).map((p) => p.city),
@@ -167,14 +188,19 @@ export function useAnswer(turn, vocab, ctx) {
       type: facts.f.type,
       signal: ctl.signal,
       token: sessionToken,
-      onSentence: () => {},
+      steady,
+      onSentence: (s) => {
+        if (steady && !ctl.signal.aborted) setWritten((w) => ({ ...w, sentences: [...w.sentences, s] }));
+      },
     }).then((r) => {
       if (ctl.signal.aborted) return;
-      const w = { state: r.state, sentences: r.state === 'done' ? r.sentences : [], backend: r.backend };
+      countAnswer(r);
+      // A part that stays is a whole answer to the reader: it is saved and drawn the same way.
+      const kept = r.state === 'done' || r.state === 'partial';
+      const w = { state: kept ? 'done' : r.state, sentences: kept ? r.sentences : [], backend: r.backend };
       setWritten(w);
-      if (r.state === 'done') ctx.onWritten?.(turn.id, w);
+      if (kept) ctx.onWritten?.(turn.id, w);
     }).catch(() => { if (!ctl.signal.aborted) setWritten({ state: 'error', sentences: [], backend: null }); });
-    return () => ctl.abort();
     // The words follow the answer itself, not every label object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer, writes, had]);

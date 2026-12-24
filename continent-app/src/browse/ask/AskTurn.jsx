@@ -137,7 +137,8 @@ function Body({ turn, view, ctx }) {
 function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
   const { t } = ctx;
   const { land, isNew } = useArrival(turn, !!view, ctx.onLand);
-  const words = written?.state === 'done' ? replyText(written.sentences) : '';
+  // While it writes there are sentences only when they stay (flag ask-stream).
+  const words = written?.state === 'done' || writing ? replyText(written?.sentences) : '';
   const notes = [...(view?.notes || []), ...(turn.within ? [t('askChat.within', { filters: turn.within })] : [])];
   return (
     <li className={`xc-t${isNew ? ' is-new' : ''}`} data-type={land ? view.type : undefined}>
@@ -148,8 +149,8 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
           <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} />
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}
-          {writing && <Walk t={t} small />}
-          {words && <p className="xc-tx xc-late">{words}</p>}
+          {writing && !words && <Walk t={t} small />}
+          {words && <p className="xc-tx xc-late" aria-busy={writing || undefined}>{words}</p>}
           {notes.length > 0 && <ul className="xc-notes">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
           {!writing && (
             <div className="xc-ai">

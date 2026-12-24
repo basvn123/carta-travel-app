@@ -54,7 +54,7 @@ import { clientIp, createLimiter, overLimit, methodNotAllowed } from '../../_lib
 import { CEILINGS, VISITOR_CAP, audienceOfRequest, createTally, visitorKey } from '../../_lib/askLimits.js';
 import { passBotCheck } from '../../_lib/botCheck.js';
 import { AI_FEATURES, modelAccess, callModel, neuronPrice } from '../../_lib/aiModels.js';
-import { hashQuery } from '../../_lib/aiEvents.mjs';
+import { hashQuery, withStreamOutput, writeEvent } from '../../_lib/aiEvents.mjs';
 
 /** The free allowance is 10,000 Neurons a day (00:00 UTC); stop well short. */
 export const CAP = CEILINGS.free;
@@ -154,11 +154,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return fail(429, audience === 'guest' ? 'guests' : 'cap');
   }
 
+  // The call's event is written when the stream has ended, so it counts the answer too.
+  let event = null;
   const ai = await callModel({
     feature: 'ask', env, binding: env.AI, system, user,
     // The event keeps a salted hash of the question, never its text (T1139, E4).
     queryHash: await hashQuery(input.question, env.AI_EVENTS_SALT || 'carta-ask'), waitUntil,
     stream: true, temperature: 0.2, maxOutputTokens: MAX_ANSWER_TOKENS,
+    eventSink: (ev) => (['ok', 'fallback'].includes(ev.outcome) ? void (event = ev) : writeEvent(env, ev, { waitUntil })),
   });
   // Every model's budget spent reads as the cap (the app keeps its facts answer).
   // No model wrote anything, so the booking is handed back (T1206, T1137-f):
@@ -182,6 +185,19 @@ export async function onRequestPost({ request, env, waitUntil }) {
     shown += safe;
     ctl.enqueue(enc.encode(`data: ${JSON.stringify({ t: safe })}\n\n`));
   };
+  // Settle the booking at what the answer really took (all of it, shown or
+  // not), write its event, and keep only what the guard let out.
+  let closed = false;
+  const close = (keep) => {
+    if (closed) return;
+    closed = true;
+    const real = neurons(model, tin, tokensOf(text));
+    waitUntil((async () => {
+      await tally.settle(env.ASK, counter, real - worst);
+      if (keep) await env.ASK.put(key, shown, { expirationTtl: CACHE_TTL });
+      if (event) await writeEvent(env, withStreamOutput(event, { outputChars: text.length, neurons: neuronPrice(ai.model) }));
+    })());
+  };
   const out = new TransformStream({
     transform(chunk, ctl) {
       buf += dec.decode(chunk, { stream: true });
@@ -202,14 +218,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
       ctl.enqueue(enc.encode(`event: done\ndata: ${JSON.stringify({
         cached: false, model: model.id, ...(withdrawn || dropped ? { guard: withdrawn ? 'withdrawn' : 'dropped' } : {}),
       })}\n\n`));
-      // Settle the booking at what the answer really took (all of it, shown
-      // or not), and keep only what the guard let out.
-      const real = neurons(model, tin, tokensOf(text));
-      waitUntil((async () => {
-        await tally.settle(env.ASK, counter, real - worst);
-        if (shown.trim() && !withdrawn) await env.ASK.put(key, shown, { expirationTtl: CACHE_TTL });
-      })());
+      close(shown.trim() && !withdrawn);
     },
+    // The traveller left half way: what was written still counts, and is not kept.
+    cancel() { close(false); },
   });
   return new Response(stream.pipeThrough(out), {
     headers: checked.setCookie ? { ...HEADERS, 'set-cookie': checked.setCookie } : HEADERS,

@@ -52,6 +52,7 @@ import {
 } from './logic.mjs';
 import { capRefusalBody, consume, logCapRejection, logModelEvent, refund } from '../_shared/passes.mjs';
 import { globalCapFrom } from '../_shared/aiCapacity.mjs';
+import { countQuality, endedOf } from '../_shared/quality.mjs';
 
 import { withCors, readJson, bodyProblem } from '../_shared/http.mjs';
 // AI security (T1117, C8): traveller and client-sent text is scrubbed and
@@ -370,6 +371,7 @@ Deno.serve(withCors(async (req) => {
   const spent: string[] = freeRefine ? [] : ['plan'];
   const failed = async (status: number, body: Record<string, unknown>) => {
     for (const kind of spent) await refund(service, user.id, kind);
+    countQuality(service, 'plan-day', endedOf(body));
     return json(status, body);
   };
 
@@ -549,6 +551,8 @@ Deno.serve(withCors(async (req) => {
     kind: kindUsed,
     fell_back: fellBack,
   }, edge?.waitUntil ? (p: Promise<unknown>) => edge.waitUntil!(p) : undefined);
+
+  countQuality(service, 'plan-day', ['ok', dropped > 0 ? 'rules_dropped' : 'rules_clean']);
 
   // Entitlement facts ride OUTSIDE payload so they never reach the cache: the
   // cached row is shared between users, and one traveller's remaining balance

@@ -100,6 +100,29 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    4. Grounding at least 0.9985 is a separate check this command does not make: run the claims on the same files (`docs/owner/golden-labels.md`, "Re-run the claims on live model answers").
    When both pass, a session flips the constant, with its test in `continent-app/tests/askVerify.test.mjs`. If it fails, change the prompt so the model cites the note it quotes (v3 already asks it to name a place only next to a note that names it); never loosen the verifier. Stand-in result (not the answer): a model that names the place while citing a row that never names it is dropped almost always (see `.work/2026-11-19-fix-ai-w4/results.md`).
 
+
+13. **AI-13 · Read questions with the small Gemini model (E1; status OPEN, no call was made yet).** Opens: the choice whether Ask reads a question with rules, with closed fields from Gemini 3.5 Flash-Lite, or with rules first and the fields when they are unsure (flag `ask-read`, now `old`). What is measured so far came from Gemini in a browser, not from this model, and says nothing about its speed or price. It is a paid run: 471 calls, about USD 0.37, at most USD 0.68 (241 dev questions USD 0.19 and 230 blind ones USD 0.18, from the prices in `continent-app/config/ai_models.json` and the real length of the prompt, 2026-12-24). About 8 to 16 minutes at 1 to 2 seconds a call; the speed is a guess until the first run.
+   1. In PowerShell, from `continent-app/` of a checkout that has the branch and its run folder (`wt/fix-ai4` until it is merged). The key is typed at the prompt, never on the command line:
+      ```
+      $env:GEMINI_API_KEY = Read-Host "Gemini key"
+      node scripts/eval/ask-reader.mjs --record dev --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt
+      ```
+      This prints the price and sends nothing. Then the two runs:
+      ```
+      node scripts/eval/ask-reader.mjs --record dev --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt --out ../.work/2026-11-19-fix-ai4/ask-read-dev.jsonl --max-usd 0.5 --yes
+      node scripts/eval/ask-reader.mjs --record blind --prompt ../.work/2026-11-19-fix-ai4/browser/ask-parse-prompt.txt --out ../.work/2026-11-19-fix-ai4/ask-read-blind.jsonl --max-usd 0.5 --yes
+      Remove-Item Env:GEMINI_API_KEY
+      ```
+      A run stops by itself at the amount of `--max-usd` and after five failures in a row; the same command goes on where it stopped. Leave `--prompt` out once `ask-read` is in `prompts/registry.json`. The harmful test questions are not sent.
+   2. Score both, offline and free. `CARTA_PUBLIC` points at a checkout with the catalogue:
+      ```
+      $env:CARTA_PUBLIC = "C:/Users/Gebruiker/Documents/Portfolio/Travel App/continent-app/public"
+      node scripts/eval/ask-reader.mjs --replay ../.work/2026-11-19-fix-ai4/ask-read-dev.jsonl
+      node scripts/eval/ask-reader.mjs --replay ../.work/2026-11-19-fix-ai4/ask-read-blind.jsonl
+      ```
+      Each prints the four ways: how many right with the 95% interval, per language, wrong without a hedge, milliseconds and USD per 1,000 questions. Decide on the blind file. The recordings hold ids and fields, no question.
+   Before the flag may leave `old`: the privacy page, the Ask lines of the AI page (`aiPage.askDoes`, `aiPage.askModel`) and `docs/legal/ARTICLE30.md` row 5b must say that the question and the last place's name go to Google Gemini. Undo: delete the two `.jsonl` files; nothing in the app changes.
+
 14. **AI-14 · Keep one visitor from using up Ask (a6, ROADMAP E3; about 25 minutes).** The day limits work without this step, but the count per visitor then lives in one server's memory only. Parts A and B are safe to do right after the deploy; part C shows a new thing to travellers.
    First, your yes on one sentence for the privacy page, after "with no account attached" (`continent-app/src/components/PrivacyPolicy.jsx`): "To share the answers fairly we count how many each visitor gets in a day, with a coded form of the network address that we cannot read back and that is deleted after two days. If you are signed in and the guest answers are used up, we check your account to give you your own share." A session puts it in.
    A. The count per visitor (5 minutes). In `continent-app/`: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`, then `npx wrangler pages secret put ASK_VISITOR_SECRET --project-name <the Pages project>` and paste it. Keep it nowhere else: a new one only starts the day's counts again.
@@ -113,3 +136,24 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       5. A session sets `ask-bot-check` to `new` in `continent-app/config/flags.json`; then deploy.
       Check: a normal question is answered without a puzzle; `curl -X POST https://<live site>/api/ask/answer` with a valid body and no token gives `403`.
    Undo: set the flag back to `old`, or delete the secret `TURNSTILE_SECRET`; for A, delete `ASK_VISITOR_SECRET`.
+
+15. **AI-15 · Apply migration 091, the AI quality counts (a7; about 5 minutes).** Opens: how many Ask answers are kept, taken back or used up, and how many day plans and bookings came back broken, per week. Counts only: no question, answer or person. The app and the functions work without it.
+   1. Paste `supabase/migrations/091_ai_quality_counts.sql` in the SQL editor, or:
+      ```
+      supabase db query --linked -f supabase/migrations/091_ai_quality_counts.sql
+      ```
+   2. Deploy the three functions after it, so they count too: `supabase functions deploy plan-day`, `suggest-city`, `parse-booking`.
+   Check: ask one question on the live site, then `select * from public.ai_quality_counts;` shows a row for `ask`. Read it any week: save what `select public.admin_ai_quality_weekly(10);` answers as `rows.json`, then `cd continent-app && node scripts/eval/ai-quality.mjs rows.json`. Undo: `supabase/migrations/091_ai_quality_counts_down.sql` (the counts are lost, nothing else). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_quality_counts.mjs` (14 checks).
+
+16. **AI-16 · Switch on the weekly quality run on the box (t3; about 10 minutes, once this is on `main`).** Every Thursday at 05:00 the box runs all offline evals and golden sets and rings when a number got worse. It calls no model and costs nothing.
+   1. healthchecks.io (where the pipeline's own check lives): add a check "Viantra quality", period 7 days, grace 1 day. Copy its ping address.
+   2. On the box: `nano ~/.config/carta/env`, add `CARTA_EVAL_HEARTBEAT_URL=<that address>`.
+   3. On the box, bring the code up to date outside a pipeline run, look, then install:
+      ```
+      git -C /home/carta/carta fetch -q --depth 1 origin main && git -C /home/carta/carta reset -q --hard FETCH_HEAD
+      sudo bash /home/carta/carta/infra/hetzner/cron/install.sh --dry-run
+      sudo bash /home/carta/carta/infra/hetzner/cron/install.sh
+      ```
+      This installs every unit again and restarts the late sweep and the late fill, which go on where they were.
+   4. First run now: `sudo systemctl start --no-block carta-evals.service`, follow it with `tail -f ~/logs/evals.log`.
+   Check: the log ends with `alert.mjs exit 0` or a list of lines that start with `LOOK`, and `rclone ls r2:carta/status/evals` shows `history.jsonl`. The first run will name `data-quality` as long as the bed prices are not refilled. Not tried on the box: if the `injection` eval breaks there, install pytest in the box's Python (`~/venv/bin/pip install pytest`). Undo: `sudo systemctl disable --now carta-evals.timer`.

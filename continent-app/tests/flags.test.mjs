@@ -15,7 +15,7 @@ test("G7: ten engines, E1 to E10, every one old until its wave flips it", () => 
 });
 
 test("E1: reading an Ask question with fields has its own switch, and it is off", () => {
-  assert.deepEqual(FEATURES, ["ask-read", "ask-bot-check"]);
+  assert.deepEqual(FEATURES, ["ask-read", "ask-bot-check", "ask-stream"]);
   for (const f of FEATURES) assert.equal(flag(f), "old", f);
   assert.equal(flag("ask-read"), "old");
   assert.equal(isOn("ask-read") || inShadow("ask-read"), false);

@@ -20,12 +20,17 @@
  *   cards (T1101, E6): the cards on screen, [{id, city}] in order. A sentence
  *   naming a place without a card, or a figure from another place's note, is
  *   dropped; a text that reorders a ranking is withdrawn (agree.js).
- *     -> { state: 'done'|'withdrawn'|'cap'|'off'|'error'|'aborted',
- *          sentences, backend, cached }
+ *   steady: onSentence fires only for a sentence that stays, and an answer that
+ *   goes wrong half way keeps what was shown (release.js, flag ask-stream).
+ *     -> { state: 'done'|'partial'|'withdrawn'|'cap'|'off'|'error'|'aborted',
+ *          sentences, backend, cached, leftOut, why, firstMs }
+ *   why: the checkers' reasons for what was left out, for the counters
+ *   (lib/ai/quality.js takes the word before the colon and nothing else).
  */
 import { systemPrompt, userPrompt, wirePack } from './context.js';
-import { splitSentences, makeChecker, verifyAnswer, WITHDRAW, ASK_CITED_NOTES_LIVE } from './verify.js';
+import { splitSentences, makeChecker, WITHDRAW, ASK_CITED_NOTES_LIVE } from './verify.js';
 import { makeAgreement } from './agree.js';
+import { createRelease } from './release.js';
 
 const ENDPOINT = '/api/ask/answer';
 /** Waiting longer than this for the first piece gives up on the server. */
@@ -119,10 +124,9 @@ async function* serverStream(pack, signal, token) {
 }
 
 /** Write, check and stream one answer. Never throws. */
-export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {}, signal, onDevice = null, cards = null, type = null, token = null } = {}) {
-  // The stream and the final count must run the same rules, or a sentence shows and the answer is withdrawn over it.
-  const rules = { citedNotes: ASK_CITED_NOTES_LIVE };
-  const check0 = makeChecker(pack, knownPlaces, rules);
+export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {}, signal, onDevice = null, cards = null, type = null, token = null, steady = false } = {}) {
+  const t0 = Date.now();
+  const check0 = makeChecker(pack, knownPlaces, { citedNotes: ASK_CITED_NOTES_LIVE });
   const agree = cards ? makeAgreement(pack, cards, knownPlaces) : null;
   const check = (sent) => {
     const r = check0(sent);
@@ -132,15 +136,26 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
   };
   let text = '';
   let shown = 0;
+  let firstMs = null;
+  let torn = false;
   const sentences = [];
+  const failed = [];
+  const release = steady ? createRelease({ order: agree ? (list) => agree.order(list, type) : undefined }) : null;
   let backend = null;
   let cached = false;
+  const show = (s) => {
+    firstMs ??= Date.now() - t0;
+    sentences.push(s);
+    onSentence(s, sentences.length - 1);
+  };
   const feed = (piece, final = false) => {
     text += piece;
     const { sentences: done } = splitSentences(text, final);
     for (; shown < done.length; shown++) {
       const s = check(done[shown]);
-      if (s.ok) { sentences.push(s); onSentence(s, sentences.length - 1); }
+      if (!s.ok) failed.push(s);
+      if (release) release.push(s).forEach(show);
+      else if (s.ok) show(s);
     }
   };
   try {
@@ -157,16 +172,21 @@ export async function writeAnswer(pack, { knownPlaces = [], onSentence = () => {
   } catch (e) {
     if (signal?.aborted) return { state: 'aborted', sentences, backend, cached };
     if (!sentences.length) return { state: e.reason === 'cap' ? 'cap' : e.reason === 'off' ? 'off' : 'error', sentences, backend, cached };
+    torn = true;
   }
-  // The last sentence may end without a mark; close it and check it too.
-  feed(/[.!?]\s*(\[\d+\]\s*)*$/.test(text.trim()) ? '' : '.', true);
-  const all = verifyAnswer(text, pack, knownPlaces, rules);
-  // verifyAnswer counts only verify.js; the agreement drops count too.
-  if (agree) {
-    const kept = sentences.length;
-    if (!kept || (all.total - kept) / Math.max(1, all.total) > WITHDRAW) all.withdrawn = true;
+  // The last sentence may end without a mark; close it and check it too. Not
+  // when the line broke: half a sentence can end in half a figure ("from 8").
+  if (!torn) feed(/[.!?]\s*(\[\d+\]\s*)*$/.test(text.trim()) ? '' : '.', true);
+  const why = failed.flatMap((s) => s.why);
+  if (release) {
+    const end = release.end();
+    end.released.forEach(show);
+    return { state: end.state, sentences, backend, cached, failed, leftOut: end.leftOut, why: end.why, reordered: end.why.includes('reordered'), firstMs };
   }
-  const reordered = agree && !agree.order(sentences, type);
-  if (all.withdrawn || reordered) return { state: 'withdrawn', sentences: [], backend, cached, failed: all.failed, reordered: !!reordered };
-  return { state: 'done', sentences, backend, cached };
+  const withdrawn = !sentences.length || failed.length / shown > WITHDRAW;
+  const reordered = !!agree && !agree.order(sentences, type);
+  if (withdrawn || reordered) {
+    return { state: 'withdrawn', sentences: [], backend, cached, failed, reordered, leftOut: shown, why: reordered ? [...why, 'reordered'] : why, firstMs };
+  }
+  return { state: 'done', sentences, backend, cached, leftOut: failed.length, why, firstMs };
 }

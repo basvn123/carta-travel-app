@@ -45,6 +45,7 @@ import { fetchPublic } from './fetchGuard.mjs';
 import { groundBookings } from './ground.mjs';
 import { capRefusalBody, consume, logCapRejection, refund } from '../_shared/passes.mjs';
 import { globalCapFrom } from '../_shared/aiCapacity.mjs';
+import { countQuality, endedOf } from '../_shared/quality.mjs';
 // The prompt and the response schema, from the prompt registry (T1140, E5).
 import { LANG_NAMES, RESPONSE_SCHEMA, buildPrompt } from './prompt.mjs';
 
@@ -218,6 +219,7 @@ Deno.serve(withCors(async (req) => {
 
   const failed = async (status: number, body: Record<string, unknown>) => {
     await refund(service, user.id, 'plan');
+    countQuality(service, 'parse-booking', endedOf(body));
     return json(status, body);
   };
 
@@ -286,6 +288,8 @@ Deno.serve(withCors(async (req) => {
   };
 
   try { await service.from('ai_plan_cache').upsert({ hash, payload, model: usedModel }); } catch { /* ignore */ }
+
+  countQuality(service, 'parse-booking', ['ok', Object.keys(cleared).length ? 'rules_dropped' : 'rules_clean']);
 
   return json(200, {
     ...payload,

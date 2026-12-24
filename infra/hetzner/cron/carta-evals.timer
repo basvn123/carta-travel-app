@@ -1,0 +1,15 @@
+# Thursday 05:00 Brussels (t3): after the Monday run, which takes up to 48 h,
+# and clear of the Saturday tiers and the Sunday reboot window.
+# Persistent=true: a slot missed while the box was off runs at next boot.
+[Unit]
+Description=Carta weekly quality run timer (Thursday, 05:00 Europe/Brussels)
+
+[Timer]
+OnCalendar=Thu *-*-* 05:00:00 Europe/Brussels
+RandomizedDelaySec=15min
+Persistent=true
+AccuracySec=1min
+Unit=carta-evals.service
+
+[Install]
+WantedBy=timers.target

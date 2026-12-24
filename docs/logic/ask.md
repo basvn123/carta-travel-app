@@ -216,8 +216,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-032 Withdrawal of the written answer
 - Decides: when the whole written answer is taken away and only the facts answer stays.
-- Rule: withdrawn when no sentence passes or more than 30 percent fail (sentences dropped by ASK-033 count too).
-- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:33` = 0.3; `continent-app/src/lib/ask/generate.js:130` to `:133`
+- Rule: withdrawn when no sentence passes or more than 30 percent fail (sentences dropped by ASK-033 count too). With the flag `ask-stream` on (default old), what was shown stays: after the first failure the rest waits, and shows at the end only when at most 30 percent of that waiting part failed.
+- Constant: `WITHDRAW` in `continent-app/src/lib/ask/verify.js:33` = 0.3; `createRelease` in `continent-app/src/lib/ask/release.js:29`
+- Test: `continent-app/tests/askRelease.test.mjs` :: "10,000 streams: what was shown stays, in order, and only checked sentences show"
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "the checker drops invented figures, places and uncited sentences"
 - Test: `continent-app/tests/askAgree.test.mjs` :: "the live failure: a note-named place without a card never reaches the traveller"
 

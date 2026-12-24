@@ -56,6 +56,7 @@ approval, row T319-a).
 | 13 | Launch counters | None identifiable | One integer per day per event, partner and surface; no account, time, page or device | Count finished trips, partner clicks, AI calls | Not personal data (`048` header, T315) | `launch_counts` (048) | Not limited |
 | 13b | Channel counts | None identifiable | One integer per day per utm_source and medium bucket; no account, time, page, referrer or device, no cookie or local identifier | Know which campaign brings visits | Not personal data (same basis as row 13, T1109) | `channel_counts`, `channel_daily_total` (067) | Not limited |
 | 13c | Product funnel counts | None identifiable | One integer per day per funnel step (Explore opened, place opened, plan started, priced draft, trip saved, shared); no account, time, page, place, trip, referrer or device, no cookie or local identifier | Know where visits drop out of the planning path | Not personal data (same basis as rows 13 and 13b, T1129) | `funnel_counts`, `funnel_daily_total` (070) | Not limited |
+| 13e | AI answer counts | None identifiable | One integer per day per AI feature, prompt version and outcome from a closed list (kept, withdrawn, invalid, why a sentence was left out, speed band); no question, answer, account, place, page, time or device, no cookie or local identifier | Know how good the AI answers are | Not personal data (same basis as row 13c) | `ai_quality_counts`, `ai_quality_daily_total` (091, once applied) | 400 days, removed by `ai_quality_add` |
 | 13d | Taste chip counts | None identifiable | One integer per day per event (chip shown, accepted, rejected), taxonomy facet and position bucket; no account, node, place, trip, time, page, referrer or device, no cookie or local identifier | Know how often the taste profile is right (acceptance rate) | Not personal data (same basis as rows 13 to 13c, T1152) | `taste_counts`, `taste_daily_total` (072) | Not limited |
 
 ePrivacy note on rows 13 to 13d (self-review T1152-f, 2026-11-12): not personal data under the GDPR, but EDPB Guidelines 2/2023 read ePrivacy Directive Art 5(3) to cover a ping that a script makes the browser send, and none of these counts is strictly necessary for the service asked for. Decision: no consent banner; the counts move server-side, derived from requests that are part of the service itself (follow-up in ROADMAP C9). Until then the risk is recorded here: no identifier, no cookie, one integer per day.
@@ -109,6 +110,8 @@ legal review (T1118-a); each is one constant in 069.
 | `channel_daily_total` | 067 | No | Not limited | None needed |
 | `funnel_counts` | 070 | No | Not limited | None needed |
 | `funnel_daily_total` | 070 | No | Not limited | None needed |
+| `ai_quality_counts` | 091 | No | 400 days | `ai_quality_add` on each count |
+| `ai_quality_daily_total` | 091 | No | 400 days | `ai_quality_add` on each count |
 | `content_overrides` | 018 | Admin id only | While the override is in force | By hand (admins) |
 | `content_report_salt` | 037 | No (a secret) | Not limited | None needed |
 | `content_reports` | 037 | Yes | 12 months after the decision; contact address cleared on decision (051); reporter id, address and name cleared when the reporter's account goes | 051 purge in the sweep, erase |
