@@ -45,7 +45,7 @@ import importlib.util
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -242,6 +242,25 @@ def load_rules(path: Path = RULES) -> dict:
             errors.append(f"{rid}: on must be wire or staged")
     if errors:
         raise ValueError("rules.yaml: " + "; ".join(errors))
+    known = d.get("known_states") or []
+    seen_ks = set()
+    for k in known:
+        rid = k.get("rule")
+        if rid not in seen and rid not in {c.get("id") for c in invariants}:
+            errors.append(f"known_states: {rid} is not a rule or an invariant")
+        if rid in seen_ks:
+            errors.append(f"known_states: {rid} is named twice")
+        seen_ks.add(rid)
+        if isinstance(k.get("value"), bool) or not isinstance(k.get("value"), (int, float)) or k["value"] < 0:
+            errors.append(f"known_states {rid}: value must be a number of at least 0")
+        # yaml reads 2027-01-31 as a date and a time as a datetime, which is a date too.
+        if type(k.get("until")) is not date:
+            errors.append(f"known_states {rid}: until must be a date (YYYY-MM-DD)")
+        for f in ("reason", "owner_step"):
+            if not isinstance(k.get(f), str) or not k[f]:
+                errors.append(f"known_states {rid}: {f} must be a non-empty string")
+    if errors:
+        raise ValueError("rules.yaml: " + "; ".join(errors))
     gate = d.get("gate") or {}
     lk = d.get("links")
     if lk is not None:
@@ -254,7 +273,7 @@ def load_rules(path: Path = RULES) -> dict:
             errors.append("links.max_broken_share must not exceed hard_broken_share")
     if errors:
         raise ValueError("rules.yaml: " + "; ".join(errors))
-    return {"links": lk, "invariants": invariants, "rules": rules, "texts": texts, "layer_rules": layer_rules, "reports": reports, "drop_points": float(gate.get("must_see_drop_points", 2)),
+    return {"links": lk, "invariants": invariants, "known_states": known, "rules": rules, "texts": texts, "layer_rules": layer_rules, "reports": reports, "drop_points": float(gate.get("must_see_drop_points", 2)),
             "trend_days": int(gate.get("trend_days", 90))}
 
 

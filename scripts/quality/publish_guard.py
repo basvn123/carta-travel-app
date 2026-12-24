@@ -17,6 +17,11 @@ too (a request to the orchestrator: ship.mjs is not data-owned). It runs:
    (scripts/quality/drift.py): PSI or a measured-share drop over rules.yaml
    `drift` refuses the publish.
 
+A fault that is already live can be named in rules.yaml `known_states`, with
+the value it has today and an end date. The guard then lets that one rule pass,
+with a warning, while the value is no worse and the date has not passed; every
+other failure still refuses. The list may only shrink: see the comment there.
+
 The staged tree has no app_data.json (stage-data.mjs cuts it into dest/
 shards), so steps 1 and 2 read public/, the tree this run's build staged
 from, and step 3 reads both.
@@ -46,7 +51,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -104,7 +109,8 @@ def seed_break(dests: dict, seed: str, br) -> str:
     for k in ids:
         acc = dests[k].get("accommodation") or {}
         h3 = (acc.get("beds") or {}).get("hotel3")
-        if isinstance(h3, (int, float)):
+        # A place that is wrong already would leave the count as it is.
+        if isinstance(h3, (int, float)) and not br.dorm_above_hotel3(acc.get("beds")):
             dests[k]["accommodation"] = {**acc, "beds": {**acc["beds"], "dorm": 2 * h3}}
             return f"{k} got a dorm at twice its hotel3"
     return "no place with a hotel3 price to break"
@@ -128,11 +134,43 @@ def bed_checks(label: str, data: dict, floor: float, invariants: list, now: date
     # A tree with no places has nothing measured: a pass there would be vacuous.
     if not stats["places"] or stats["measured_share"] < floor:
         failures.append({"id": f"{label}.{MEASURED_RULE}", "kind": "hard",
+                         "value": stats["measured_share"] if stats["places"] else None,
                          "why": f"measured beds {stats['measured_share']:.1%} of {stats['places']} places, "
                                 f"under the floor {floor:.0%}"})
     ifail, iwarn = eng.invariants_gate(invariants, data, now, public, label)
     failures += [{**f, "id": f"{label}.{f['id']}"} for f in ifail]
     return failures, [{**w, "id": f"{label}.{w['id']}"} for w in iwarn]
+
+
+def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
+    """(failures that still refuse, lines to print) after rules.yaml known_states.
+
+    Only a value that breaks its floor or limit can be excused. A fall against
+    the last good card (the drop gate) is news, not a known state, so it
+    refuses even when the value is above the recorded one.
+    """
+    shares = {r["id"] for r in cfg["rules"]}
+    left, lines = list(failures), []
+    for k in cfg.get("known_states") or []:
+        rid, v0 = k["rule"], k["value"]
+        fmt = (lambda v: f"{v:.2%}") if rid in shares else (lambda v: f"{v:g}")
+        mine = [f for f in left if f["id"].partition(".")[2] == rid]
+        if not mine:
+            lines.append(f"known state {rid}: the rule passes by itself, remove the entry from rules.yaml")
+            continue
+        for f in mine:
+            v, delta = f.get("value"), f.get("delta_points")
+            if today > k["until"]:
+                f["why"] += f"; its known state ended on {k['until']} ({k['owner_step']})"
+            elif v is None or (v < v0 if rid in shares else v > v0):
+                f["why"] += f"; worse than the known state {fmt(v0)}"
+            elif delta is not None and -delta > cfg["drop_points"]:
+                f["why"] += "; a known state does not cover a fall"
+            else:
+                left.remove(f)
+                lines.append(f"WARNING, KNOWN STATE {f['id']}: {f['why']}. Let through until {k['until']} because it is "
+                             f"no worse than {fmt(v0)}, which is live already: {k['reason']} (owner step {k['owner_step']})")
+    return left, lines
 
 
 def main(argv=None) -> int:
@@ -211,8 +249,11 @@ def main(argv=None) -> int:
         failures += f
         warnings += w
 
+    failures, known = known_states(failures, cfg, now.date())
     for w in warnings:
         print(f"  warn {w['id']}: {w['why']}")
+    for line in known:
+        print(f"  {line}")
     for f in failures:
         print(f"  FAIL {f['id']}: {f['why']}")
     if not failures:
