@@ -30,13 +30,16 @@ const file = {
     },
   },
   back: { BCN: { "2026-11-25": [70, "VY", "19:10", "21:15", 0, fresh] } },
+  none: { to: { BCN: { "2026-11-21": [fresh, "f"], "2026-11-23": [farStale, "f"] } }, back: {} },
 };
 
-test("a swept day is a leg, a searched day with no flight is null, an unsearched one undefined", () => {
+test("a swept day is a leg, a proven day without a flight is null, anything else undefined (l9)", () => {
   assert.deepEqual(sweptDay(file, "out", "BCN", "2026-11-18", NOW), {
     date: "2026-11-18", price: 87, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: fresh * 60000, source: "swept",
   });
-  assert.equal(sweptDay(file, "out", "BCN", "2026-11-20", NOW), null);
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-21", NOW), null, "Google said none");
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-23", NOW), undefined, "said so too long ago");
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-20", NOW), undefined, "a null from before the proof is not checked");
   assert.equal(sweptDay(file, "out", "BCN", "2026-11-19", NOW), undefined);
   assert.equal(sweptDay(file, "back", "BCN", "2026-11-25", NOW).price, 70);
 });

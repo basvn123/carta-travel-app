@@ -179,7 +179,7 @@ async function runJobs(jobs, gap) {
       if (f) counts.ok++; else counts.empty++;
       if (j.direct) { if (r.flights.some((x) => x.stops === 0)) direct.push(j); }
       else {
-        rows.push({ o: j.o, d: j.d, date: j.date, price: f ? f.price : null, airline: f?.airline,
+        rows.push({ o: j.o, d: j.d, date: j.date, price: f ? f.price : null, none: !f, airline: f?.airline,
           airlineName: f?.airlineName, flightNo: f?.flightNo, dep: f?.dep, arr: f?.arr, stops: f?.stops });
       }
     }

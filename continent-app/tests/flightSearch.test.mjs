@@ -4,7 +4,7 @@
 import test, { before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { searchDay, blockReason, googleLink } from "../workers/shared/flightSearch.mjs";
+import { searchDay, blockReason, googleLink, provenNone } from "../workers/shared/flightSearch.mjs";
 
 const page = readFileSync(new URL("./fixtures/gflights-BRU-BCN-2026-11-18.txt", import.meta.url), "utf8");
 // fli refuses a past travel date, and the saved page is of 2026-11-18: the
@@ -38,6 +38,26 @@ test("a refusal is reported as blocked, never as no flights", async () => {
   assert.equal(sorry.blocked, true);
   const limited = await searchDay({ from: "BRU", to: "BCN", date: "2026-11-18", fetchImpl: serve("", 429) });
   assert.equal(limited.blocked, true);
+});
+
+const saved = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+
+test("a day Google itself says has no flight is a none, with the days and airports it offers instead (l9)", async () => {
+  const r = await searchDay({ from: "MAD", to: "AOI", date: "2027-06-18", fetchImpl: serve(saved("gflights-none-MAD-AOI-2027-06-18.txt")) });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.flights, []);
+  assert.deepEqual(r.none.days[0], { date: "2027-06-17", price: 31 });
+  assert.deepEqual(r.none.airports.find((a) => a.iata === "FCO"), { iata: "FCO", side: "to", price: 40 });
+});
+
+test("an empty page without that proof is a failed check, never a none (l9: 12 flights were on sale)", async () => {
+  const body = saved("gflights-failed-BRU-NCL-2027-04-17.txt");
+  assert.equal(provenNone(body), null);
+  const r = await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", fetchImpl: serve(body) });
+  assert.deepEqual([r.ok, r.blocked, r.reason], [false, false, "empty-unproven"]);
+  // The find tier asks for direct flights only: "none direct" is an answer, not a "no flight".
+  const direct = await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", directOnly: true, fetchImpl: serve(body) });
+  assert.deepEqual([direct.ok, direct.flights.length, direct.none], [true, 0, null]);
 });
 
 test("block reasons", () => {
