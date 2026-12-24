@@ -17,6 +17,8 @@
  * "A tie: the owner decides" is never said (owner NO): at a tie the owner's
  * pill stays "Choose <first in rank>" and everyone else reads that it is tied.
  */
+import { monthOk } from '../../lib/monthScore.js';
+
 export function whereView(ranked, votes, members) {
   const list = ranked || [];
   const people = members || [];
@@ -153,7 +155,7 @@ export function placeView({ tally = null, fare = null, dayEur = null, nights = n
 
 /**
  * "Goed in <maand>" in Stel een plek voor (comp v13 board G): places whose
- * best months hold the trip's month (climate.best, as Ontdek reads it),
+ * best months hold the trip's month (monthOk, as Ontdek reads it),
  * with a photo, not proposed yet, the best rated first.
  */
 export function goodInMonth(destinations, month, { skip = [], limit = 12 } = {}) {
@@ -162,7 +164,7 @@ export function goodInMonth(destinations, month, { skip = [], limit = 12 } = {})
   const rows = [];
   for (const d of Object.values(destinations)) {
     if (!d?.city || !d?.image?.url || out.has(d.id) || d.gateway_of) continue;
-    if (!Array.isArray(d.climate?.best) || !d.climate.best.includes(month)) continue;
+    if (!monthOk(d, month)) continue;
     rows.push(d);
   }
   const score = (d) => (Number.isFinite(d.rating?.score) ? d.rating.score : -1);

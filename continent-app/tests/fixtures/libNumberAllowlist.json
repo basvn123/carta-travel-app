@@ -26,12 +26,8 @@
   "ask/rank.js": {
    "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps); not a euro amount",
    "names": [
-    "WARM_C",
     "PICKS"
-   ],
-   "ruleNumbers": {
-    "WARM_C": "E5 one month: the warm-day cut-off in Ask; moves to config with E5 (ROADMAP G4)"
-   }
+   ]
   },
   "ask/scope.js": {
    "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Viantra lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Two records of one town stand at most 30 km apart. Counts, head counts and km, not a euro amount",

@@ -32,7 +32,7 @@
   },
   "profiles": {
     "general": {"high": [2, 19, 25, 36], "wet": 0.45, "light": 0.3, "crowd": 0.08},
-    "beach": {"high": [15, 25, 30, 40], "water": [14, 21], "water_w": 0.45, "wet": 0.5, "light": 0.15, "crowd": 0.05},
+    "beach": {"high": [15, 25, 30, 40], "water": [14, 21], "water_w": 0.45, "wind_ms": [6, 9], "wind_w": 0.3, "wet": 0.5, "light": 0.15, "crowd": 0.05},
     "lakes": {"high": [6, 22, 30, 40], "water": [10, 20], "water_w": 0.45, "wet": 0.4, "light": 0.25, "crowd": 0.08},
     "hiking": {"high": [3, 15, 24, 34], "wet": 0.4, "light": 0.3, "crowd": 0.08, "trail_up_m": 800, "snowfree": [0, 5]},
     "cycling": {"high": [4, 16, 25, 34], "wet": 0.5, "light": 0.3, "crowd": 0.05},

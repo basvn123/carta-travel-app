@@ -40,6 +40,7 @@ import { tripTaste, normalizeTaste } from '../taste.js';
 import { quizAnswers, spendFor } from '../../planner/flow/tripSettings.js';
 import { arrivalFromImports, staysFromImports } from '../../planner/flow/importStays.js';
 import { openIn } from '../season.js';
+import { monthScore } from '../monthScore.js';
 
 export const CANDIDATES = Object.freeze(RECOMMEND.candidates);
 const DATES = RECOMMEND.dates;
@@ -91,7 +92,8 @@ function monthsAhead(today) {
 /**
  * The best month for these places: the mean high closest to what the
  * weather answer asks (config month.tmaxByWeather), or with no weather
- * answer the best month score. Earlier months win ties. T1202 (D18): a
+ * answer the best month score. Earlier months win ties, so while E5 is old
+ * (one quality for all months) next month always wins. T1202 (D18): a
  * month the first place is shut (lib/season.js openIn) is not chosen while
  * another month is open.
  */
@@ -107,7 +109,7 @@ export function bestMonth(dests, weather, today) {
       const highs = dests.map((d) => d?.taste?.tmax_by_month?.[m - 1]).filter(Number.isFinite);
       if (highs.length) score = -Math.abs(highs.reduce((s, v) => s + v, 0) / highs.length - target);
     } else {
-      const qs = dests.map((d) => qualityOf(d, m)).filter(Number.isFinite);
+      const qs = dests.map((d) => (isOn('E5') ? monthScore(d, m) : qualityOf(d, m))).filter(Number.isFinite);
       if (qs.length) score = qs.reduce((s, v) => s + v, 0) / qs.length;
     }
     if (score != null && (!best || score > best.score)) best = { m, score };

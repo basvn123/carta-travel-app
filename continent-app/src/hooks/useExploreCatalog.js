@@ -106,6 +106,8 @@ export function useExploreCatalog({
         // H12 (T1105): the whole record, so the card can ask for our own copy.
         photo: dupHeroes.has(destId) ? null : (d.image || null),
         climate: d.climate || null,
+        // E5: a month filter for a family scores the year again, and a shut month never passes.
+        season: d.season || null,
         // T765: the place taste profile the "For you" sort and the match read.
         taste: d.taste || null,
         cost: null,

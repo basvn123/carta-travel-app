@@ -27,9 +27,11 @@ import { fit, qualityOf } from '../match.js';
 import { budgetSearch, normalizeQuery, priceForBudget } from '../budgetSearch.js';
 import { planRoute } from '../cartaRoute.js';
 import { cheapestStayMonths } from '../costIndex.js';
+import { SCALE, monthScore } from '../monthScore.js';
+import { isOn } from '../flags.js';
 
 /** Warm means a day high of at least this many degrees in the month. */
-export const WARM_C = 20;
+export const WARM_C = SCALE.warm_c;
 /** How many picks an answer leads with, and how many it hands the model. */
 export const PICKS = 6;
 /** The weights of a find answer (shared out over what a question reads).
@@ -123,8 +125,9 @@ function rankScore(p, intent, ctx, months) {
   const r = hit ? (REL.local && ctx.localRank ? ctx.localRank.get(p.id) : hit.rank) : null;
   const rel = r != null ? 1 / (1 + r / REL.scale) : 0;
   const vibe = f.vibe ? vibeScore(ctx.guided, p.id, f.vibe) / 100 : 0;
-  const ms = months.length ? months.map((m) => monthRow(p, m)?.score ?? 0) : [];
-  const month = ms.length ? Math.max(...ms) / 100 : 0;
+  // E5: the month's score for the place; the old comfort figure puts every ski town last in January.
+  const ms = months.map((m) => (isOn('E5') ? monthScore(p, m) : (monthRow(p, m)?.score ?? 0) / 100) ?? 0);
+  const month = ms.length ? Math.max(...ms) : 0;
   const rating = (qualityOf(p) ?? 0) / 10;
   const fv = fitOf(p, ctx, months[0] || null);
   // A weight with nothing to read is shared out over the others.

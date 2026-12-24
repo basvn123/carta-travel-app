@@ -88,6 +88,7 @@ function weatherOf(place) {
     // The sea follows the air by a month or so.
     water: YEAR.map((i) => num(c.water_c?.[i]) ?? mean[i] * (1 - W.sea_lag) + mean[prev(i)] * W.sea_lag + W.sea_offset_c),
     crowd: YEAR.map((i) => (busiest > 0 ? share[i] / busiest : 0)),
+    wind: YEAR.map((i) => num(c.wind?.[i]) ?? 0),
     mean,
     elev: num(c.elev) ?? 0,
     hills: ['alps', 'mountains', 'skiing'].some((k) => cats.includes(k)) || c.elev >= KIND.mountain_m,
@@ -111,6 +112,8 @@ function activity(key, w, { crowdsAvoided }) {
   return YEAR.map((i) => {
     let s = hill(p.high, w.high[i]) * (1 - p.wet * w.wet[i]) * (1 - p.light * (1 - ramp(W.light_h, w.light[i]))) * (1 - crowdW * w.crowd[i]);
     if (p.water) s *= 1 - p.water_w * (1 - ramp(p.water, w.water[i]));
+    // The trade winds and the meltemi blow hardest in July and August: sand in the air on the beach.
+    if (p.wind_ms) s *= 1 - p.wind_w * ramp(p.wind_ms, w.wind[i]);
     if (p.trail_up_m && w.hills) {
       // Snow leaves the high trails late: this month's and last month's mean up there.
       const at = (w.mean[i] + w.mean[prev(i)]) / 2 - (p.trail_up_m / 1000) * W.lapse_c_per_km;

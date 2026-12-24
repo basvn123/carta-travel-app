@@ -49,6 +49,16 @@ test('winter is good where winter is the reason to go', () => {
   assert.ok(!monthYear(at('SPU')).good.includes(1), 'Split in January');
 });
 
+test('wind counts on a beach only: Gran Canaria in July, not an inland town', () => {
+  const calm = (p) => ({ ...p, climate: { ...p.climate, wind: null } });
+  const lpa = at('LPA');
+  assert.ok(lpa.climate.wind[6] > lpa.climate.wind[8], 'the trade wind peaks in July');
+  assert.ok(monthScores(lpa)[6] < monthScores(calm(lpa))[6]);
+  assert.ok(monthYear(lpa).good.includes(7), 'less good, still good');
+  const inland = PLACES.find((p) => !p.categories.includes('beach') && p.climate.wind);
+  assert.deepEqual(monthScores(inland), monthScores(calm(inland)));
+});
+
 test('children or "avoid heat" move the best months off the hottest ones', () => {
   const larnaca = at('LCA');
   const open = monthScores(larnaca);
