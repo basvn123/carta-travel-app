@@ -42,6 +42,7 @@ import {
   safeFetchUrl, htmlToText,
 } from './logic.mjs';
 import { fetchPublic } from './fetchGuard.mjs';
+import { groundBookings } from './ground.mjs';
 import { capRefusalBody, consume, logCapRejection, refund } from '../_shared/passes.mjs';
 import { globalCapFrom } from '../_shared/aiCapacity.mjs';
 // The prompt and the response schema, from the prompt registry (T1140, E5).
@@ -263,6 +264,10 @@ Deno.serve(withCors(async (req) => {
   const { repaired, ...safe } = guardBookingOutput(shaped, {
     sourceText, textOnly: docFiles.length === 0, systemText: `${security}\n${prompt}`,
   });
+  // A code, date or amount that is not printed in the text comes back empty
+  // (a12). A PDF or photo has no text here to check against.
+  let cleared: Record<string, number> = {};
+  if (!docFiles.length) ({ bookings: safe.bookings, cleared } = groundBookings(safe.bookings, sourceText));
   if (!safe.bookings.length && !safe.activities.length) {
     // The model read the documents and found no trip facts in them. That is
     // an answer, not an error; the client says "nothing recognisable".
@@ -276,7 +281,7 @@ Deno.serve(withCors(async (req) => {
       fellBack: ai.fellBack,
       files: files.length,
       cached: false,
-      guard: { input: inGuard.flags, repaired },
+      guard: { input: inGuard.flags, repaired, cleared },
     },
   };
 

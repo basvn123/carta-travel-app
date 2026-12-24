@@ -82,7 +82,15 @@ export const BOOKING_KINDS = new Set([
 const round2 = (n) => Math.round(n * 100) / 100;
 const money = (v, max = 99999) => {
   const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? round2(Math.min(max, n)) : null;
+  // Over the cap is a misread, not a price of exactly the cap.
+  return Number.isFinite(n) && n > 0 && n <= max ? round2(n) : null;
+};
+/** A date that exists: the pattern alone let 2027-02-31 through. */
+const realDate = (v) => {
+  const s = String(v);
+  if (!ISO_DATE.test(s)) return '';
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : '';
 };
 
 /** Only a printed http(s) URL survives; anything else becomes ''. */
@@ -129,7 +137,7 @@ export function sanitizeParsed(parsed, { totalDays = 60 } = {}) {
       amount: money(b.amount, 9_999_999),
       currency: /^[A-Z]{3}$/.test(String(b.currency)) ? String(b.currency) : '',
       link: safeLink(b.link),
-      date: ISO_DATE.test(String(b.date)) ? String(b.date) : '',
+      date: realDate(b.date),
     });
   }
   const activities = [];

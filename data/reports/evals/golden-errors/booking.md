@@ -2,7 +2,7 @@
 
 # Booking documents: field precision, recall and F1 of parse-booking: failing rows
 
-Surface `booking`, set version 2, run 2026-12-23. Up to 50 rows the eval got wrong. Read them, then name the category: the most common one is the next thing to fix (error analysis).
+Surface `booking`, set version 2, run 2026-12-24. Up to 50 rows the eval got wrong. Read them, then name the category: the most common one is the next thing to fix (error analysis).
 
 | id | split | category | input | expected | got | why |
 |---|---|---|---|---|---|---|

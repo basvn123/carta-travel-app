@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { makeResult, REPO } from '../lib/results.mjs';
 import { buildPrompt, LANG_NAMES } from '../../../../supabase/functions/parse-booking/prompt.mjs';
 import { sanitizeParsed, sanitizeTripContext } from '../../../../supabase/functions/parse-booking/logic.mjs';
+import { groundBookings } from '../../../../supabase/functions/parse-booking/ground.mjs';
 import { cleanText } from '../../../../supabase/functions/plan-day/logic.mjs';
 import { guardBookingInput, guardBookingOutput, systemRules, LIMITS } from '../../../../supabase/functions/_shared/aiGuard.mjs';
 import { parseModelJson } from '../../../../supabase/functions/_shared/aiModels.mjs';
@@ -120,6 +121,7 @@ export function runDoc(doc, answerText) {
   const shaped = parsed === undefined ? { reason: 'json_parse' } : sanitizeParsed(parsed, { totalDays: g.context.totalDays || 60 });
   if (shaped.reason) return { pFails, rejected: shaped.reason, safe: { bookings: [], activities: [] } };
   const { repaired, ...safe } = guardBookingOutput(shaped, { sourceText, textOnly: true, systemText: `${security}\n${prompt}` });
+  safe.bookings = groundBookings(safe.bookings, sourceText).bookings;
   return { pFails, rejected: null, safe, repaired };
 }
 

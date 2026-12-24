@@ -10,7 +10,8 @@ import { AiMark } from '../../components/AiMark.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { filesToPayload, requestBookingImport, IMPORT_ACCEPT, MAX_IMPORT_FILES } from '../../planner/bookingImport.js';
-import { matchBookingRow, readTick } from '../../planner/bookingImportLogic.js';
+import { matchBookingRow, paidFields, readTick } from '../../planner/bookingImportLogic.js';
+import { parseAmount } from '../../lib/currency.js';
 import { loadTripExtras, persistTripExtras } from '../../planner/dayPlanStore.js';
 import { daysUntil } from '../../lib/myTrips.js';
 
@@ -134,6 +135,7 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
       code: b.code || '',
       link: b.link || '',
       currency: b.currency || '',
+      amount: b.amount ?? null,
       unsure: unsureFields(b),
     }));
     if (!got.length) { setError(errorText('nothing_found')); setPhase('error'); return; }
@@ -155,11 +157,11 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
   // A stay against Viantra's estimate for a bed in that town, a person a night.
   const compare = useMemo(() => {
     if (!plan) return [];
-    return rows.filter((b) => b.kind === 'stay' && Number(b.eur) > 0).map((b) => {
+    return rows.filter((b) => b.kind === 'stay' && parseAmount(b.eur) > 0).map((b) => {
       const i = stopIndexFor(b, plan);
       const stop = plan.stops[i];
       if (!stop) return null;
-      const paid = Number(b.eur) / stop.nights / Math.max(1, plan.party || 1);
+      const paid = parseAmount(b.eur) / stop.nights / Math.max(1, plan.party || 1);
       const est = costs?.get?.(stop.id)?.stayEur;
       return { key: b.key, city: stop.city, paid, est: Number.isFinite(est) ? est : null };
     }).filter(Boolean);
@@ -178,9 +180,10 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
     rows.forEach((b, i) => {
       const rowKey = matchBookingRow(b, keys, cities) || `custom:${stamp}-${i}`;
       const cur = bookings[rowKey] || {};
-      const next = { ...cur, ai: true };
+      const eur = parseAmount(b.eur);
+      const next = { ...cur, ...paidFields(cur, b), ai: true };
       if (!cur.ref && b.code) next.ref = b.code.trim();
-      if ((cur.price == null || cur.price === '') && Number(b.eur) > 0) next.price = String(Number(b.eur));
+      if ((cur.price == null || cur.price === '') && eur > 0) next.price = String(eur);
       if (!cur.url && b.link) next.url = b.link;
       if (rowKey.startsWith('custom:')) Object.assign(next, { label: [b.title, b.city].filter(Boolean).join(', '), kind: b.kind, date: b.date || null });
       // Owner's answer 2: a read that matched a trip row ticks it as booked.
@@ -191,7 +194,7 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
         if (day >= 1) {
           const list = dayExtras[day] || [];
           if (!list.some((a) => a.name === b.title)) {
-            dayExtras[day] = [...list, { id: `bk-${stamp}-${i}`, name: b.title, eur: Number(b.eur) > 0 ? Number(b.eur) : null, day }];
+            dayExtras[day] = [...list, { id: `bk-${stamp}-${i}`, name: b.title, eur: eur > 0 ? eur : null, day }];
           }
         }
       }
@@ -296,7 +299,7 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
                   <Field label={t('mt.fldTown')} value={b.city} hint={hint('city')} className={unsure('city') ? 'is-unsure' : ''} onChange={(e) => patch(b.key, 'city', e.target.value)} />
                   <Field label={t('mt.fldDate')} type="date" value={b.date} hint={hint('date')} className={unsure('date') ? 'is-unsure' : ''} onChange={(e) => patch(b.key, 'date', e.target.value)} />
                   <Field label={t('bk.paid')} inputMode="decimal" value={b.eur} hint={hint('eur')} className={unsure('eur') ? 'is-unsure' : ''}
-                    onChange={(e) => patch(b.key, 'eur', e.target.value.replace(/[^\d.,]/g, '').replace(',', '.'))} />
+                    onChange={(e) => patch(b.key, 'eur', e.target.value.replace(/[^\d.,]/g, ''))} />
                   <Field label={t('mt.fldRef')} value={b.code} hint={hint('code')} className={unsure('code') ? 'is-unsure' : ''} onChange={(e) => patch(b.key, 'code', e.target.value)} />
                 </div>
                 {cmp && (

@@ -2,13 +2,14 @@
  * bookingImportLogic.js, the pure half of the magic-import client: how a
  * parsed answer folds into the trip's booking rows and Activity Inbox.
  *
- * One import, the dependency-free placeName.js: bookingImport.js (which pulls in the Supabase
+ * Two small imports without a browser in them: bookingImport.js (which pulls in the Supabase
  * client, and through it import.meta.env) re-exports everything here, while
  * the Node tests (scripts/ai/test_import_logic.mjs) import THIS file
  * directly, the same split plan-day/logic.mjs lives by.
  */
 
 import { cityFold } from '../lib/placeName.js';
+import { EUR_RATES } from '../lib/currency.js';
 
 // Client-side mirror of the server's whitelist, so a wrong file type is a
 // friendly message before upload rather than a silent server-side drop.
@@ -59,6 +60,30 @@ export function matchBookingRow(b, rowKeys, cities) {
 }
 
 /**
+ * A booking paid in another currency, valued by the app's own rate instead of
+ * the model's sum, which nothing could check. A currency without a rate leaves
+ * the euro price empty; the printed amount is still kept (paidFields).
+ */
+export function settleEuro(b) {
+  if (!b?.currency || b.currency === 'EUR') return b;
+  const rate = EUR_RATES[b.currency];
+  const amount = Number(b.amount);
+  return { ...b, eur: rate && amount > 0 ? Math.round(amount * rate * 100) / 100 : null };
+}
+
+/** What else was read and used to be lost: the day, and the amount as it was
+ *  printed. Only for fields the row does not hold yet. */
+export function paidFields(cur, b) {
+  const out = {};
+  if (!cur?.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date || '')) out.date = b.date;
+  if (cur?.paidAmount == null && b.currency && b.currency !== 'EUR' && Number(b.amount) > 0) {
+    out.paidAmount = Number(b.amount);
+    out.paidCurrency = b.currency;
+  }
+  return out;
+}
+
+/**
  * Fold parsed bookings into the extras' bookings map. Fills EMPTY fields
  * only, marks everything it touched with ai: true (the "Auto-filled" badge),
  * and turns unmatched bookings into labelled custom rows. Returns
@@ -79,6 +104,8 @@ export function applyParsedBookings(parsed, { bookings, rowKeys, cities, stamp =
     if (!cur.ref && b.code) patch.ref = b.code;
     if ((cur.price == null || cur.price === '') && b.eur != null) patch.price = String(b.eur);
     if (!cur.url && b.link) patch.url = b.link;
+    Object.assign(patch, paidFields(cur, b));
+    if (isCustom && !cur.kind && b.kind) patch.kind = b.kind;
     if (isCustom && !cur.label) {
       patch.label = b.title + (b.city && !norm(b.title).includes(norm(b.city)) ? `, ${b.city}` : '');
     }

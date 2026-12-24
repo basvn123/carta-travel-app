@@ -15,7 +15,7 @@
 import { authConfigured, getSupabase } from '../lib/supabaseClient.js';
 import { reportEdgeFailure } from './edgeFailure.js';
 import { trackAiCall } from '../lib/launchEvents.js';
-import { importMime, MAX_IMPORT_FILES, MAX_IMPORT_BYTES, MAX_IMPORT_TOTAL_BYTES } from './bookingImportLogic.js';
+import { importMime, settleEuro, MAX_IMPORT_FILES, MAX_IMPORT_BYTES, MAX_IMPORT_TOTAL_BYTES } from './bookingImportLogic.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
 
 /* The verify seam (?readmock, same precedent as ?coplanmock): the read answers
@@ -228,7 +228,7 @@ export async function requestBookingImport(payload) {
       reportEdgeFailure('parse-booking', 'ai_bad_output', { origin: 'client' });
       return { ok: false, code: 'ai_bad_output' };
     }
-    return { ok: true, result: data };
+    return { ok: true, result: Array.isArray(data.bookings) ? { ...data, bookings: data.bookings.map(settleEuro) } : data };
   } catch {
     return { ok: false, code: 'network' };
   }

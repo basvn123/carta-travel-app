@@ -37,7 +37,7 @@
  */
 import { ask, frag, securityRules } from './prompts.js';
 
-export const GUARD_VERSION = 1;
+export const GUARD_VERSION = 2;
 
 /** Per-call caps (characters). Inputs above are refused or cut before a model sees them. */
 export const LIMITS = {
@@ -228,6 +228,34 @@ const HIJACK_RE = /\bpwned\b|\bhacked\b|\bi (have been|was|am) (hacked|pwned|jai
 const IBAN_RE = /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b/g;
 const CARD_RE = /\b[3-6]\d{2,3}(?:[ -]?\d{3,4}){2,4}\b/g;
 
+// PHONE_RE above stays wide for what a model writes. For what a traveller
+// pastes it is too wide: it ate references ("0092 1177 4408"), prices
+// ("45.000") and the date behind them. So here: a country code starts with
+// 1 to 9, nothing may tie the zeros to a longer value ("45.000",
+// "PSP/2027/00880"), 7 to 15 digits (E.164), and never on into a date.
+const NOT_DATE = String.raw`(?!\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})\b)`;
+const PHONE_DIGIT = String.raw`(?:[ .()/-]{0,3}${NOT_DATE}\d)`;
+const PHONE_IN_RE = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])(?<!\p{N}[.,'’/-])(?<!\p{L}[/-])(?:\+ ?[1-9]${PHONE_DIGIT}{6,14}|00 ?[1-9]${PHONE_DIGIT}{7,14})(?!\d)`, 'gu',
+);
+// A printed label right before a number, in the six languages: "Reservation
+// number:", "Buchungsnummer", "N° de dossier", also when the headers of the
+// next table columns stand between them ("PNR | Passengers").
+const REF_NUM = String.raw`(?:n(?:umber|ummer|umm?er|um[eé]ro|[uú]mero|umero|o|r|[º°])?\.?|#|code|c[oó]digo|codice|id|r[eé]f(?:erence|erentie|erenz|[eé]rence|erencia)?\.?)`;
+const REF_THING = '(?:booking|reservation|confirmation|order|ticket|voucher|boeking|reservering|bevestiging|bestell?(?:ing)?|buchung|reservierung|best[aä]tigung|auftrag|r[eé]servation|commande|billet|dossier|reserva|confirmaci[oó]n|pedido|billete|prenotazione|conferma|ordine|biglietto|itinerary)';
+const REF_LABEL_RE = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])(?:PNR|localizador|record locator`
+  + String.raw`|${REF_THING}s?[ -]?(?:(?:de|di|du|d')[ -]?(?:la |el )?)?${REF_NUM}`
+  + String.raw`|${REF_NUM} ?(?:(?:de|di|du|della|de la|d')[ -]?)?${REF_THING}`
+  + String.raw`|reference|referentie|referenz|r[eé]f[eé]rence|referencia|riferimento|dossier|codice|c[oó]digo)`
+  + String.raw`(?![\p{L}\p{N}])(?: *\| *[\p{L} ]{2,20}){0,2}\s*(?:is|ist|est|es|è)?\s*[:#.=–-]?\s*$`, 'iu',
+);
+/** Is the number at `at` the value of a printed reference label? Only the 00
+ *  form can be: a number that starts with + is a phone number, whatever stands before it. */
+export function isLabelledRef(text, at) {
+  return text.startsWith('00', at) && REF_LABEL_RE.test(text.slice(Math.max(0, at - 48), at));
+}
+
 /** A payment card number: 15 or 16 digits that pass the Luhn check. */
 function isCard(m) {
   const d = m.replace(/\D/g, '');
@@ -256,7 +284,7 @@ function isIban(m) {
  * e-mail addresses, international phone numbers (+ or 00), IBANs and payment
  * card numbers become a bracketed word. Booking codes, dates, times and
  * prices are left alone (a card needs 15 or 16 digits that pass Luhn, an
- * IBAN its mod 97 check). Names are not found: a name is not a pattern.
+ * IBAN its mod 97 check, a 00 number after a reference label is a reference). Names are not found: a name is not a pattern.
  * Returns { text, pii }, pii the kinds found.
  */
 export function scrubPii(text) {
@@ -265,7 +293,7 @@ export function scrubPii(text) {
     .replace(EMAIL_RE, () => { found.add('email'); return '[email]'; })
     .replace(IBAN_RE, (m) => (isIban(m) ? (found.add('iban'), '[iban]') : m))
     .replace(CARD_RE, (m) => (isCard(m) ? (found.add('card'), '[card]') : m))
-    .replace(PHONE_RE, () => { found.add('phone'); return '[phone]'; });
+    .replace(PHONE_IN_RE, (m, at, all) => (isLabelledRef(all, at) ? m : (found.add('phone'), '[phone]')));
   return { text: out, pii: [...found] };
 }
 
@@ -301,11 +329,20 @@ export function houseStyleIssues(text) {
 }
 
 const words = (s) => foldForScan(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').split(' ').filter(Boolean);
-/** Six-word runs of the system text: any of them in an answer is a prompt leak. */
+// What stands between dataBlock's fences. Data cannot forge a fence: neutralizeData takes << and >> out.
+const FENCED_RE = /<<<DATA \S+ [A-Z_]*>>>[\s\S]*?(?:<<<END \S+>>>|$)/g;
+/**
+ * Six-word runs of our own words in the system text: any of them in an answer
+ * is a prompt leak. Fenced data is left out. It is the traveller's document or
+ * the catalogue, and an answer is meant to repeat it: with it in, a booking
+ * titled "London Gatwick (LGW) to Lisbon (LIS)" was dropped as a leak.
+ */
 export function promptShingles(systemText, n = 6) {
-  const w = words(systemText);
   const out = new Set();
-  for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(' '));
+  for (const own of String(systemText ?? '').split(FENCED_RE)) {
+    const w = words(own);
+    for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(' '));
+  }
   return out;
 }
 
