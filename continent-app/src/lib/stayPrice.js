@@ -67,6 +67,16 @@ export function isMeasured(acc) {
   return !!acc && typeof acc === 'object' && acc.q === 'measured' && !!acc.beds && Object.keys(acc.beds).length > 0 && !!acc.captured;
 }
 
+/** What stands behind one tier's price here: the stays wire's own label once it is loaded, before
+ *  that the block's `est` list (apply_stays.py compact), else the block's label. */
+export function tierQuality(dest, tier) {
+  const wire = WIRE[normaliseTier(tier)];
+  const own = stayRecord(dest?.id)?.src?.[wire]?.q;
+  if (own) return own;
+  const a = dest?.accommodation;
+  return a?.est?.includes(wire) ? 'modelled' : a?.q || null;
+}
+
 /** The annual nightly of a tier at a destination (EUR, per bed for a dorm,
  *  per room for rooms, per place for 'home' at `cap` sleepers), or null. */
 export function annualRate(dest, tier, cap = 4) {
@@ -265,9 +275,10 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     cleaning: round2(cleaning),
     service: round2(service),
     weeklyDiscount: weekly < 1,
-    q: src.q || dest.accommodation.q || null,
-    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture date.
-    measured: isMeasured(dest.accommodation),
+    q: tierQuality(dest, t),
+    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture
+    // date; and the tier itself is not a modelled one.
+    measured: isMeasured(dest.accommodation) && tierQuality(dest, t) !== 'modelled',
     from: src.from || null,
     km: src.km ?? null,
     n: src.n ?? null,

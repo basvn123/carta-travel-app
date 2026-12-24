@@ -11,7 +11,8 @@ Three faults this repairs, all measured on the journal of 2026-10 (743,916 rows,
    Booking's own hostel search falls back to everything it has: of 21,343
    "hostel private rooms" nine in ten were apartments and hotels, up to five
    stars. `real_hostel` keeps a card only when it sold a dorm bed or its name
-   says hostel.
+   says hostel ("hostal", a Spanish guesthouse, counts: its rooms sit within a tenth
+   of the other Spanish private rooms).
 2. One vote per source let two misread Booking rows (121 euro for a "dorm" in
    Dublin) weigh as much as fifteen hostels. `pool` gives every property one vote.
 3. A tier with a handful of properties swings: two random halves of a town with
@@ -24,6 +25,7 @@ Pure and stdlib only: the box build, the tests and the replay call the same code
 import math
 import re
 import statistics as st
+import unicodedata
 
 # Written in the manifest. Raise it when the method changes what a town costs: the publish gate
 # then judges the first new build by the wider limits for a change of method (build_stays.gates).
@@ -55,6 +57,68 @@ def real_hostel(key, dorm_keys):
     """True when a card of the hostel search is a hostel: it sold a dorm bed on
     some date, or the name in its link says so ("dk/danhostel-rebild")."""
     return key in dorm_keys or bool(HOSTEL_NAME.search(key.split(":", 1)[-1]))
+
+
+# Two places this far apart cannot share a hotel.
+FAR_KM = 60.0
+# A neighbour this close often lists the same hotels, which shows where they stand.
+NEAR_KM = 40.0
+# When nothing tells which of two places a list belongs to, both lose it from this share on.
+SHARED_MIN = 1 / 3
+# How many hotels must point to a place (see `strangers`) before that settles it.
+ROOTED_MIN = 5
+
+
+def _km(a, b):
+    return 111.2 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(a[0])))
+
+
+def _slug(text):
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z]+", "-", text).strip("-")
+
+
+def strangers(listed, where, names=None):
+    """{place: properties that stand somewhere else}.
+
+    Booking answers a small place's name with its namesake: Civita in Calabria got
+    the 40 homes of Civita di Bagnoregio, 475 km away. A property listed for two
+    places over FAR_KM apart is in one of them at most. Two things point to its home:
+    the neighbours list it too, or its own name says so ("grand-hotel-amiens"). The
+    place with clearly more of that keeps the shared list. When neither has it, both
+    lose the list if it is a third or more of what they have: no price is better than
+    another town's.
+
+    `listed`: {place: {property key}}, `where`: {place: (lat, lon)}, `names`: {place: name}."""
+    listed = {i: ks for i, ks in listed.items() if where.get(i)}
+    word = {i: next((w for w in _slug((names or {}).get(i)).split("-") if len(w) >= 5), None) for i in listed}
+    towns = {}
+    for i, ks in listed.items():
+        for k in ks:
+            towns.setdefault(k, []).append(i)
+    rooted, shared = {}, {}
+    for k, ids in towns.items():
+        if len(ids) < 2:
+            continue
+        for i in ids:
+            others = [(j, _km(where[i], where[j])) for j in ids if j != i]
+            named = word[i] and word[i] in k and not any(d > FAR_KM and word[j] == word[i] for j, d in others)
+            if named or any(d <= NEAR_KM for _, d in others):
+                rooted[i] = rooted.get(i, 0) + 1
+            for j, d in others:
+                if d > FAR_KM:
+                    shared.setdefault((i, j), set()).add(k)
+    out, unsure = {}, {}
+    for (i, j), ks in shared.items():
+        ri, rj = rooted.get(i, 0), rooted.get(j, 0)
+        if rj >= ROOTED_MIN and rj >= 3 * ri:
+            out.setdefault(i, set()).update(ks)
+        elif not (ri >= ROOTED_MIN and ri >= 3 * rj):
+            unsure.setdefault(i, set()).update(ks)
+    for i, ks in unsure.items():
+        if len(ks) >= SHARED_MIN * len(listed[i]):
+            out.setdefault(i, set()).update(ks)
+    return out
 
 
 def source_factors(levels):

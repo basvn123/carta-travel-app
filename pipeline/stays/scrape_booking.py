@@ -53,6 +53,7 @@ from common import peak_days, probe_day  # noqa: E402
 
 SOURCE = "booking"
 DEST_MAP = STATE / "booking_dest.json"   # optional {dest_id: "search text"} overrides
+SEARCH_TEXT = Path(__file__).with_name("search_text.json")   # the tracked ones: places with a namesake
 
 
 LEAN_MONTHS = (1, 3, 5, 8, 10)     # low, shoulder, spring, high summer, autumn
@@ -206,7 +207,7 @@ async def run(a):
     only = {s for s in a.only.split(",") if s}
     if only:
         dests = [d for d in dests if d["id"] in only]
-    overrides = read_json(DEST_MAP, {}) or {}
+    overrides = {**((read_json(SEARCH_TEXT, {}) or {}).get("text") or {}), **(read_json(DEST_MAP, {}) or {})}
     supply = (read_json(STATE / "supply.json", {}) or {}).get("dests", {})
     anchors = read_json(STATE / "xotelo_anchors.json", {}) or {}
     # Towns OpenStreetMap knows no bed in come last: they get one page each (probe_first).

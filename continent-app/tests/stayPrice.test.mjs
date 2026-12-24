@@ -1,7 +1,7 @@
 // T534: one bed price for every screen (lib/stayPrice.js). Run: npm test (continent-app/)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bedPrice, tiersAt, normaliseTier, peakOf, monthRates, cheapestMonths, seasonCurve, bedFromPerPerson } from "../src/lib/stayPrice.js";
+import { bedPrice, tierQuality, tiersAt, normaliseTier, peakOf, monthRates, cheapestMonths, seasonCurve, bedFromPerPerson } from "../src/lib/stayPrice.js";
 import { setStayRecords } from "../src/lib/staysData.js";
 import { computeCosts } from "../src/lib/costIndex.js";
 import { accommodationPerPerson } from "../src/lib/runtime_pricing.js";
@@ -142,6 +142,21 @@ test("a bed from: the cheapest per person of two", () => {
   assert.equal(bedFromPerPerson(PMI.accommodation.beds), 26);
   assert.equal(bedFromPerPerson({ bnb_home: { "2": 90 }, hotel3: 120 }), 45);
   assert.equal(bedFromPerPerson(null), null);
+});
+
+test("D10: a modelled tier never reads measured, before and after the stays wire is in", () => {
+  const beds = { dorm: 30, hotel3: 90, bnb_home: { "2": 80 } };
+  const town = { id: "EST", city: "Est", iso2: "FR", accommodation: { beds, q: "measured", captured: "2026-10-20",
+    est: ["dorm"], supply: { hostel: true, hotel: true, hotel5: false, bnb: true } } };
+  const of = (tier) => { const b = bedPrice({ dest: town, tier, adults: 2, nights: 2 }); return [b.q, b.measured]; };
+  assert.deepEqual(of("dorm"), ["modelled", false]);
+  assert.deepEqual(of("hotel3"), ["measured", true]);
+  assert.equal(computeCosts({ EST: town }, { stay_tier: "dorm", adults: 2 }).get("EST").stayMeasured, false);
+  // The wire's own label wins once it is loaded.
+  const flat = Array(12).fill(1);
+  setStayRecords({ EST: { month: { dorm: flat, hotel3: flat }, src: { dorm: { q: "modelled", n: 2 }, hotel3: { q: "modelled", n: 4 } } } });
+  assert.deepEqual([tierQuality(town, "dorm"), tierQuality(town, "hotel3"), tierQuality(town, "home")], ["modelled", "modelled", "measured"]);
+  assert.deepEqual(of("hotel3"), ["modelled", false]);
 });
 
 test("D10: a repaired dorm takes the price of real dorms, never of the rooms towns show instead", () => {

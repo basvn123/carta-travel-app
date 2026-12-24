@@ -388,7 +388,10 @@ Rewritten for rating v5 (T762); the section described rating_v2 until then.
                                  //   | good >= 6.9 | pleasant >= 6.0 | null
   "why": "Ancient capital ...",  // v19: the English reason (hand, else rubric); the other
                                  //   five languages are lazy files, see Schema v19
-  "class_rank": { "class": "metro", "pct": 99, "scope": "europe" }   // v19
+  "class_rank": { "class": "metro", "pct": 99, "scope": "europe", "top": 2 }
+                                 // v19; `top` (E11, additive, absent before the first run) is the n of
+                                 //   "Top n%": the share of the class scoring at least as high, rounded
+                                 //   up. `pct` gives a tie its best position: never print it as "top n%"
 }
 ```
 
@@ -765,7 +768,7 @@ written and a pipeline run has not filled the wire yet.
 | trails | `transit` `{rail, bus, ferry}` | country row | stub, `pipeline/field_stubs/t630_routes.py` | stub |
 | trails | `duration_min` | row and detail | DIN 33466 (`elevation.py:duration_min_din33466`: 4 km/h, 300 m/h up, 500 m/h down, the smaller of flat and vertical time counted half), with `elevation.duration_rule` | live |
 | trails | `f.d` | country row and detail, inside `f` | days the walk takes, only when 2 or more: DIN 33466 hours, one day up to 10 h, else 6 h stages (`pipeline/trails/difficulty.py`, `export_wire.days_of_trip`, T1092); the app prints "Long" for it when `f.g` is moderate or easier | awaiting run |
-| trails | `src_name` | country row and detail | the relation's own `name` tag (any script, at most 64 characters), only when it differs from `name`; `name` itself is now `names.wire_name()` (network prefix folded, Cyrillic and Greek transliterated, at most 42 characters), T1092 | awaiting run |
+| trails | `src_name` | country row and detail | the relation's own `name` tag (any script, at most 64 characters), only when it differs from `name`; `name` itself is now `names.wire_name()` (network prefix folded, Cyrillic and Greek transliterated, 72 characters or whole places up to 120), T1092, D7 | awaiting run |
 | trails | `img` `{u, w, h, lic, by?, licUrl?, page?}` | country row, inside the card | the hero photograph with the credit it owes: `lic` the Commons licence (only CC0, CC BY, CC BY-SA, public domain ship, `photo_licence.reusable`), `by` the photographer (absent on CC0 and public domain), `licUrl` the licence text, `page` the Commons file page; `export_wire.card_img` (T1093). The detail file's `images[]` keep `author`, `license`, `license_url`, `page`. The contract check `validateTrailImages` rejects a disallowed licence, a named-licence photo with no `by`, and a half-rebuilt wire | awaiting run |
 | cycling | `rt` `loop` / `out_back` / `point` | country card and detail | `export_cycling.route_shape`, from the line (roundtrip=yes stays `loop`) | awaiting run |
 | cycling | `dur.min`, `dur.rule` = `flat18_climb10` | card and detail | house rule, 18 km/h plus 10 min per 100 m of climb | live |
@@ -1048,6 +1051,8 @@ here yet.
 | `place` | destination | every | not yet described (place class and visit hours, `apply_place_layer.py`) |
 | `country_rank` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_n` | destination | every | not yet described (`country_context_layer.py`) |
+| `country_top_pct` | destination | pending | the n of "top n%" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`) |
+| `country_tied` | destination | pending | how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`) |
 | `country_percentile` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_badge` | destination | every | not yet described (`country_context_layer.py`) |
 | `class_percentile` | destination | every | not yet described (`country_context_layer.py`) |
@@ -1108,6 +1113,18 @@ old scripts are in `pipeline/archive/`.
   reason lands in `meta.stays.override`. Food prices gate inside
   `apply_food_prices.py` (a country basket moving over 25%, key `food:CC` in the
   same explain file) before anything is written.
+  The first build after a change of method (`model` in the manifest differs from
+  `bed_model.MODEL`) is judged once by other limits, because every price moves:
+  the moves and losses above become notes, all of them listed in the report, and
+  it blocks when a country's dorm or private median more than doubles or halves,
+  another tier with 5 or more towns moves over 25%, a country loses over 35% of
+  the towns of such a tier (private rooms excepted), or 2% of the places
+  (`build_stays.method_change`, D10, 2026-12-24).
+- **`src[bed].q`:** `measured` means the town's own properties carry at least 40%
+  of the price (`bed_model.OWN_SHARE_MEASURED`), `modelled` means the country and
+  the town's other tiers carry more than that. `dest.accommodation.est` lists the
+  modelled tiers, absent when there are none, so a screen without the stays wire
+  does not call them measured (`stayPrice.tierQuality`).
 - **Versioned fetch (T646):** the app asks for each country file as
   `stays/v1/{cc}.json?b={built}` (the baked copy with `meta.stays.built`, the
   live copy with its manifest's `built`), so a fixed build reaches browsers at
@@ -1314,6 +1331,10 @@ meaning; R4 replaces the old keys.
   per place class (pipeline/poi_labels.py). `rate` is derived from it (3/2/1,
   1 for a null label). Since T785 the shards ship `label` only and
   `lib/appData.js` `fetchDestPois` derives `rate` on load; the master keeps both.
+- `nearby` (true) and `km` (E11, additive, both absent otherwise): a nationally
+  recognised sight outside the place but within `depth.reach_km` (25 km), at
+  least as significant as the place's own weakest must-see. Its `label` stays
+  `worth_a_look`; at most the class's must-see cap per place. No page reads it yet.
 - `category`: one of the eight of config `poi_categories`.
 - `tags`: practical tags from OpenStreetMap where a harvest answered
   (`free` from the `fee` tag); a key absent is unknown, never false.
