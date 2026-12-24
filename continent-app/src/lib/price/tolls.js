@@ -73,7 +73,7 @@ export function corridorCountries(from, to) {
  *   -> { distanceOneWay, vignettes: [{ iso2, eur, label }], vignettesEur, crossings: [{ key, eur }], crossingsOneWay,
  *        countries: { FR: roadKm }, notes: [string] }
  * `distanceOneWay` and `crossingsOneWay` are one direction; a vignette is
- * bought once whichever way and however often the road is driven.
+ * bought once whichever way and however often the road is driven (vignetteBook).
  */
 export function tollOf(from, to, toIso2 = null) {
   const { km, seq } = corridorCountries(from, to);
@@ -105,5 +105,25 @@ export function tollOf(from, to, toIso2 = null) {
     crossingsOneWay: round2(cross.reduce((t, c) => t + c.eur, 0) / 2),
     countries,
     notes: [...vignettes.map((v) => v.label), ...cross.map((c) => c.label)],
+  };
+}
+
+/**
+ * The vignettes one trip has bought so far. A vignette is bought once a car a trip, so of a drive's vignettes
+ * ([{ iso2, eur }], euros for every car) only what is not yet on the windscreens is due; a later drive with more
+ * cars pays for the cars that have none.
+ *   due(items)  what these would add, nothing bought
+ *   buy(items)  the same, and they are bought
+ */
+export function vignetteBook() {
+  const bought = new Map();
+  const due = (items) => round2((items || []).reduce((n, v) => n + Math.max(0, v.eur - (bought.get(v.iso2) || 0)), 0));
+  return {
+    due,
+    buy: (items) => {
+      const eur = due(items);
+      for (const v of items || []) bought.set(v.iso2, Math.max(v.eur, bought.get(v.iso2) || 0));
+      return eur;
+    },
   };
 }

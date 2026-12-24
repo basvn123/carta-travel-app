@@ -87,7 +87,7 @@ export function DayTripTransport({ fromDest, toDest, opts, mode, onPickMode }) {
               km: opts.road_km,
               dur: fmtDur(cur.hours * 60),
               fare: fareFor(active, cur.eur_pp, true),
-              ret: eurExact(cur.eur_pp * 2),
+              ret: eurExact(cur.eur_pp * 2 - (cur.vignette_eur || 0)), // E4b: one vignette there and back
               split: active === 'car' ? t('day.splitWithGroup') : '',
             })}
           </small>

@@ -37,6 +37,7 @@ import { JourneyRoute, routeStops } from './JourneyRoute.jsx';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
 import { waysThere } from './placeWays.js';
 import { homePoint, partyOf, groundReturn, GROUND_MODES } from '../lib/travelWay.js';
+import { onLandmass } from '../lib/price/car.js';
 import { useItemPdf } from '../hooks/useItemPdf.js';
 import { JumpBar, PSection, PBlock, PriceDock, WayFig, scrollToSection, useWide } from './PageTemplate.jsx';
 import {
@@ -545,8 +546,10 @@ export function JourneyPage({
   const home = homePoint(homeChoices, firstRun?.data || null);
   const request = settings?.priceRequest || firstRun?.priceRequest || null;
   const bagKey = request?.baggage || fl.bagKey;
+  // E4a: the week's start and end stand on a landmass too, as the home does (unchanged with E4 at old).
+  const places = firstRun?.data?.destinations || null;
   const startDest = startPoint && Number.isFinite(startPoint.lat)
-    ? { lat: startPoint.lat, lon: startPoint.lon, city_lat: startPoint.lat, city_lon: startPoint.lon, iso2: trip.countryCode, country: trip.country }
+    ? onLandmass({ lat: startPoint.lat, lon: startPoint.lon, city_lat: startPoint.lat, city_lon: startPoint.lon, iso2: trip.countryCode, country: trip.country }, places)
     : null;
   let ways = null;
   for (const code of gateCodes.length ? gateCodes : [null]) {
@@ -558,7 +561,7 @@ export function JourneyPage({
   const backWays = lastPoint && startPoint && Number.isFinite(lastPoint.lat) && home
     && haversineKm(lastPoint.lat, lastPoint.lon, startPoint.lat, startPoint.lon) > START_KM
     ? GROUND_MODES.map((mode) => {
-      const r = groundReturn({ lat: lastPoint.lat, lon: lastPoint.lon, city_lat: lastPoint.lat, city_lon: lastPoint.lon, iso2: trip.countryCode, country: trip.country }, home, mode, party);
+      const r = groundReturn(onLandmass({ lat: lastPoint.lat, lon: lastPoint.lon, city_lat: lastPoint.lat, city_lon: lastPoint.lon, iso2: trip.countryCode, country: trip.country }, places), home, mode, party);
       return r && r.perPerson > 0 ? { mode, oneWay: r.perPerson / 2, hours: r.hours } : null;
     }).filter(Boolean)
     : [];

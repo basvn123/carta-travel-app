@@ -214,6 +214,213 @@
    "source": "B-1: a short drive: Explore used a flat 1.81 euro a litre, Places the destination country's fuel; one price"
   },
   {
+   "id": "E4-car-interlaken-1",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "gem:interlaken",
+   "party": {
+    "adults": 1
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "CH",
+    "class": "car",
+    "persona": "backpacker"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Interlaken by car for 1: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-interlaken-4",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "gem:interlaken",
+   "party": {
+    "adults": 4
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "CH",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Interlaken by car for 4: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-interlaken-5",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "gem:interlaken",
+   "party": {
+    "adults": 5
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "CH",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Interlaken by car for 5: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-salzburg-1",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "SZG",
+   "party": {
+    "adults": 1
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "AT",
+    "class": "car",
+    "persona": "backpacker"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Salzburg by car for 1: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-salzburg-4",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "SZG",
+   "party": {
+    "adults": 4
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "AT",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Salzburg by car for 4: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-salzburg-5",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "SZG",
+   "party": {
+    "adults": 5
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "AT",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Salzburg by car for 5: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-ljubljana-1",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "LJU",
+   "party": {
+    "adults": 1
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "SI",
+    "class": "car",
+    "persona": "backpacker"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Ljubljana by car for 1: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-ljubljana-4",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "LJU",
+   "party": {
+    "adults": 4
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "SI",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Ljubljana by car for 4: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-ljubljana-5",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "LJU",
+   "party": {
+    "adults": 5
+   },
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "SI",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "Judge of E4 (2026-12-23): Brussels to Ljubljana by car for 5: the return drive doubled the vignette on Explore and the place page, Places and the planner bought it once; one vignette a car, all four within 1 euro"
+  },
+  {
    "id": "E4-car-any-annecy",
    "expect": "target",
    "kind": "agree",

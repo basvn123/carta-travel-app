@@ -25,6 +25,7 @@ import { partyOf, flightPerSeat, CHILD_TICKET_SHARE } from './party.js';
 import { isOn } from './flags.js';
 import { chooseWay, wayKm, transferMinutesOf } from './wayChoice.js';
 import { rule } from './price/config.js';
+import { onLandmass } from './price/car.js';
 
 export { partyOf, foodShare, ticketShare, flightPerSeat, BABY_LAP_FEE_LEG } from './party.js';
 
@@ -65,20 +66,21 @@ function isoForCountry(destinations, name) {
 const finite = (p) => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon);
 
 /** Where the traveller starts: the place they named (drive_home), else the
- *  town of their home airport. { lat, lon, iso2, country, name } or null. */
+ *  town of their home airport. { lat, lon, iso2, country, name } or null;
+ *  with E4 on also the `landmass` it stands on (price/car.js onLandmass). */
 export function homePoint(choices, data) {
   const dests = data?.destinations;
   const h = choices?.drive_home;
   if (finite(h)) {
-    return {
+    return onLandmass({
       lat: h.lat, lon: h.lon, name: h.name || '',
       country: h.country || '',
       iso2: h.iso2 || isoForCountry(dests, h.country) || null,
-    };
+    }, dests);
   }
   const o = data?.meta?.origins?.[choices?.origin];
   if (o && Number.isFinite(o.lat) && Number.isFinite(o.lon)) {
-    return { lat: o.lat, lon: o.lon, name: o.city || o.name || '', country: o.country || '', iso2: isoForCountry(dests, o.country) };
+    return onLandmass({ lat: o.lat, lon: o.lon, name: o.city || o.name || '', country: o.country || '', iso2: isoForCountry(dests, o.country) }, dests);
   }
   return null;
 }
@@ -102,7 +104,7 @@ export function groundReturn(dest, home, mode, party) {
   const m = leg?.modes?.[mode];
   if (!m || !(m.hours > 0) || m.hours > MAX_GROUND_HOURS) return null;
   const total = mode === 'car'
-    ? m.eur_total * 2
+    ? m.eur_total * 2 - (m.vignette_eur || 0) // E4b: a vignette is bought once, there and back (the field exists with E4 on)
     : m.eur_pp * 2 * (p.adults + CHILD_TICKET_SHARE * p.children);
   if (!Number.isFinite(total)) return null;
   return { mode, perPerson: total / p.seats, total, hours: m.hours };
