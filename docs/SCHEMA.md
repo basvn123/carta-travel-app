@@ -737,7 +737,10 @@ once from Google's 70 px logos.
 `continent-app/functions/api/flights.js`: `GET /api/flights?o=&d=&date=`
 returns every flight of that day for one route, cached at the edge for one
 hour; 502 when Google refuses the search or its page comes back empty
-without proof that nothing flies that day.
+without proof that nothing flies that day. Two marks appear only when they
+hold: `partial: true`, Google had not finished the list, so the fares are real
+but none sets a price; `selfTransfer: n`, a fare on separate tickets below
+every normal one, in euro, which no screen shows yet.
 
 ### What the app shows (T517, T518)
 

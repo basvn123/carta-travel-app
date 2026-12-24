@@ -126,3 +126,21 @@ test("the booking link names the route and the day", () => {
     "https://www.google.com/travel/flights?q=Flights%20from%20CRL%20to%20BGY%20on%202026-11-18%20one%20way&curr=EUR&hl=en",
   );
 });
+
+test("an unfinished empty page, or one without its filters, proves no empty day", async () => {
+  const body = saved("gflights-none-CRA-CRL-2027-07-11.txt");
+  const alter = (fn) => {
+    const at = /AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:/.exec(body);
+    const from = at.index + at[0].length;
+    const to = body.indexOf(", sideChannel:", from);
+    const data = JSON.parse(body.slice(from, to));
+    fn(data);
+    return body.slice(0, from) + JSON.stringify(data) + body.slice(to);
+  };
+  assert.ok(provenNone(alter(() => {})), "the page as saved is proof");
+  const day = { from: "CRA", to: "CRL", date: "2027-07-11" };
+  const half = await searchDay({ ...day, fetchImpl: serve(alter((d) => { d[20] = 1; })) });
+  assert.deepEqual([half.ok, half.reason], [false, "unfinished"]);
+  const bare = await searchDay({ ...day, fetchImpl: serve(alter((d) => { d[7] = null; })) });
+  assert.equal(bare.ok, false);
+});

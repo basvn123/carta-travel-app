@@ -451,6 +451,8 @@ export function useExactDayFlights(trip, onEdit, money) {
     return exactDayNote({ facts: done.current.facts, statuses: [], diff: done.current.diff, money });
   }
   if (!asked) return queries ? exactDayNote({ facts, statuses: ['loading'], diff: null, money }) : null;
-  return exactDayNote({ facts, statuses: [out.status, back.status], diff: null, money });
+  // An unfinished list prices nothing, so for the line it is a search that failed: the kept fare names its own day.
+  const heard = (q) => (q.answer?.partial ? 'error' : q.status);
+  return exactDayNote({ facts, statuses: [heard(out), heard(back)], diff: null, money });
 }
 

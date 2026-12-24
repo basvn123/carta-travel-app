@@ -31,7 +31,8 @@
  * `partial` on an answer with flights: Google marked its own list as not
  * finished. Santorini to Helsinki read 838 euro that way and 167 when whole,
  * so such a list never sets a price: the sweep asks with `whole` and gets a
- * failed check ('unfinished'), the app prices from it nowhere (exactDay.js).
+ * failed check ('unfinished'), the app prices from it nowhere (exactDay.js,
+ * pickLeg in src/lib/flights/flights.js).
  *
  * `selfTransfer`: the cheapest fare on separate tickets, when that is below
  * every normal one. The traveller carries the risk of a missed change there,
@@ -99,7 +100,8 @@ const eur = (p) => (Number.isFinite(p?.[0]?.[1]) ? Math.round(p[0][1]) : null);
 export function provenNone(body) {
   const data = pageData(body);
   const offer = data?.[6]?.[0]?.[4];
-  if (!Array.isArray(offer) || changeAirports(data).length) return null;
+  // An unfinished page proves nothing, and without the filters nobody knows whether there is an airport to change at.
+  if (!Array.isArray(offer) || unfinished(data) || !Array.isArray(data[7]) || changeAirports(data).length) return null;
   const days = (Array.isArray(offer[0]) ? offer[0] : [])
     .filter((d) => DATE.test(d?.[0])).map((d) => ({ date: d[0], price: eur(d[2]) }));
   const airports = (Array.isArray(offer[1]) ? offer[1] : [])
@@ -181,7 +183,7 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     // A direct-only search is empty whenever every flight has a stop, so its
     // empty page is an answer ("no direct flight") but never a "no flight".
     if (directOnly) return { ok: true, flights, none: null, link };
-    return { ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : 'empty-unproven' };
+    return { ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : unfinished(data) ? 'unfinished' : 'empty-unproven' };
   } catch (e) {
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
     return { ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };

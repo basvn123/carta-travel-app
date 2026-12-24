@@ -18,7 +18,7 @@ import { round2 } from '../math.js';
 import { carHire } from './car.js';
 import { BABY_LAP_FEE_LEG } from '../party.js';
 import { isOn } from '../flags.js';
-import { landmassOf } from '../countryTransport.js';
+import { landmassIn, landmassOf } from '../countryTransport.js';
 
 /**
  * The airport and the last leg a place is flown to, or null when no served airport reaches it.
@@ -33,13 +33,14 @@ export function planeRoute(dest, allDests = null, originPref = 'auto') {
 }
 
 /**
- * Every airport a place can be priced from, the best first: its own (planeRoute), then the others within 110 km
- * (`dest.airports`), the quickest into town first. One across the water is left out: its road minutes would be a guess.
+ * Every airport a place can be priced from, the best first: its own (planeRoute), then the ones the catalogue lists near
+ * it (`dest.airports`), the quickest into town first. One across the water is left out: its road minutes would be a guess.
  */
 export function planeRoutes(dest, allDests = null) {
   const own = planeRoute(dest, allDests);
+  const land = landmassIn(dest, allDests);
   const near = (dest?.airports || [])
-    .filter((a) => a?.iata && a.iata !== own?.airport && allDests?.[a.iata] && landmassOf(allDests[a.iata]) === landmassOf(dest))
+    .filter((a) => a?.iata && a.iata !== own?.airport && allDests?.[a.iata] && landmassOf(allDests[a.iata]) === land)
     .map((a) => ({ airport: a.iata, transferMinutes: Number.isFinite(a.transfer_min) ? a.transfer_min : null, via: null, nearby: true }))
     .sort((a, b) => (a.transferMinutes ?? Infinity) - (b.transferMinutes ?? Infinity));
   return own ? [own, ...near] : near;
@@ -58,6 +59,9 @@ export function pricedRoute(routes, fareOf) {
   }
   return routes?.length ? { route: routes[0], fare: null } : null;
 }
+
+/** The airport the plane is priced to, for a screen that holds no plane row (the car won there); null when none reaches the place. */
+export const pricedAirport = (dest, allDests, fareOf) => pricedRoute(planeRoutes(dest, allDests), fareOf)?.route.airport || null;
 
 /** The car seats a hire counts its cars over (B-9): a baby fills one too, with E2 on; the cost is still shared over the seats. */
 const hireSeats = (seats, babies) => seats + (isOn('E4') && isOn('E2') ? Math.max(0, babies || 0) : 0);

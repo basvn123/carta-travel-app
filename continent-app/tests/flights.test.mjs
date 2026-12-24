@@ -240,3 +240,11 @@ test("rankFlights: price keeps the cheapest, comfort takes the direct flight at 
   assert.equal(pickLeg({ file: null, live, dir: "out", airport: "PSA", date: "2027-05-03" }).airline, "A");
   assert.equal(pickLeg({ file: null, live, dir: "out", airport: "PSA", date: "2027-05-03", rank: "comfort" }).airline, "B");
 });
+
+test("an unfinished live list prices nothing: the swept fare stays, or the day is unknown (l9)", () => {
+  const live = { checked: "2026-10-21T21:00:00Z", partial: true, flights: [{ price: 838, airline: "LH", dep: "10:00", arr: "12:00", stops: 1 }] };
+  const leg = pickLeg({ file, live, dir: "out", airport: "BCN", date: "2026-11-18", now: NOW });
+  assert.equal(leg.source, "swept");
+  assert.notEqual(leg.price, 838);
+  assert.equal(pickLeg({ file: null, live, dir: "out", airport: "BCN", date: "2026-11-18", now: NOW }), undefined);
+});
