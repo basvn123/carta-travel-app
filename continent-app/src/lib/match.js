@@ -50,6 +50,12 @@ function crowdIn(profile, month) {
   return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
 }
 
+/** True when the traveller avoids heat and the month's mean high is over heat_max_c. */
+function tooHot(profile, m, opts) {
+  const tmax = opts.tmax ?? (m >= 1 && m <= 12 ? profile.tmax_by_month?.[m - 1] : null);
+  return !!opts.avoidHeat && tmax != null && Number(tmax) > MATCH.heat_max_c;
+}
+
 /**
  * The fit of one place: { F, pct, bars[], conflicts[], top } or null when the
  * taste is empty or the place has no profile.
@@ -108,17 +114,14 @@ export function fit(taste, profile, month = null, opts = {}) {
     if (crowd != null && crowd >= MATCH.busy_min_tier) conflicts.push({ key: 'busy', c: MATCH.conflicts.busy, month: m });
   }
   if (t.noCar && profile.car_need === true) conflicts.push({ key: 'car', c: MATCH.conflicts.car });
-  const tmax = opts.tmax ?? (m >= 1 && m <= 12 ? profile.tmax_by_month?.[m - 1] : null);
-  if (opts.avoidHeat && tmax != null && Number(tmax) > MATCH.heat_max_c) {
+  if (tooHot(profile, m, opts)) {
     conflicts.push({ key: 'heat', c: MATCH.conflicts.heat, month: m || null });
   }
 
   const top = bars.filter((b) => b.p >= 0.5).sort((a, b) => b.p - a.p);
   if (place) {
-    const q = qualityOf(place, month);
-    if (q == null) return null;
-    const heat = conflicts.some((x) => x.key === 'heat');
-    const order = orderOf(wishFit(t, place, month, { crowd: crowdIn(profile, month), heat }), q);
+    const order = orderIn(t, place, month, opts);
+    if (order == null) return null;
     const F = chanceOf(order);
     return { F, pct: Math.round(F * 100), order, bars, conflicts, top };
   }
@@ -210,6 +213,13 @@ export function qualityOf(place, month = null) {
   return ms != null && Number.isFinite(Number(ms)) ? Number(ms) : Number(r.score);
 }
 
+/** E6's order figure of a place, or null when it is unrated: the same for the list and for the percent. */
+function orderIn(t, place, month, opts) {
+  const q = qualityOf(place, month);
+  if (q == null) return null;
+  return orderOf(wishFit(t, place, month, { crowd: crowdIn(place.taste, month), heat: tooHot(place.taste, Number(month), opts) }), q);
+}
+
 /**
  * The "For you" order key: Q + lambda (F - 0.5). Null for an empty taste or
  * an unrated place, so the caller keeps its own order. With E6 on it is the
@@ -219,9 +229,10 @@ export function qualityOf(place, month = null) {
 export function forYou(place, taste, month = null, opts = {}) {
   const q = qualityOf(place, month);
   if (q == null) return null;
-  const f = fit(taste, place?.taste, month, { ...opts, place });
+  // The order needs no bars and no reasons, and a phone sorts the whole catalogue.
+  if (isOn('E6')) return hasMatchSignal(taste) && place.taste ? 10 * orderIn(normalizeTaste(taste), place, month, opts) : null;
+  const f = fit(taste, place?.taste, month, opts);
   if (!f) return null;
-  if (f.order != null) return 10 * f.order;
   return q + MATCH.lambda * (f.F - 0.5);
 }
 
@@ -235,6 +246,8 @@ export function sortForYou(list, taste, month = null, opts = {}) {
     const s = forYou(p, taste, month, opts);
     return { p, i, s: s ?? -Infinity, q: qualityOf(p, month) ?? -Infinity };
   });
-  keyed.sort((a, b) => (b.s - a.s) || (b.q - a.q) || (a.i - b.i));
+  // E6: a tie goes to the better known place, not to the one the file lists first.
+  const fame = isOn('E6') ? (p) => Number(p?.rating?.fame) || 0 : () => 0;
+  keyed.sort((a, b) => (b.s - a.s) || (b.q - a.q) || (fame(b.p) - fame(a.p)) || (a.i - b.i));
   return keyed.map((k) => k.p);
 }

@@ -63,6 +63,30 @@ test("a like nobody measured counts low: under a measured one, over a measured n
   assert.ok(good > unknown && unknown > none, `${good} ${unknown} ${none}`);
 });
 
+test("an Alpine village with measured skiing counts without the skiing tag", () => {
+  const likes = { ski: 0.99 };
+  assert.ok(evidence(place("zermatt", { likes, categories: ["alps"] }), "ski") > evidence(place("elsewhere", { likes }), "ski"));
+});
+
+test("the list and the percent use one order figure, heat included", () => {
+  const p = place("p", { likes: { beach: 0.9 }, categories: ["beach"], tmax_by_month: Array(12).fill(34) });
+  const taste = { likes: ["beach"], quiet: "quiet" };
+  NEW(() => {
+    const cool = forYou(p, taste, 7);
+    const hot = forYou(p, taste, 7, { avoidHeat: true });
+    assert.equal(cool, 10 * fit(taste, p.taste, 7, { place: p }).order);
+    assert.equal(hot, 10 * fit(taste, p.taste, 7, { place: p, avoidHeat: true }).order);
+    assert.ok(hot < cool);
+    assert.equal(forYou({ ...p, taste: null }, taste, 7), null);
+  });
+});
+
+test("a tie goes to the better known place under E6, and stays in file order without it", () => {
+  const list = [place("small", { fame: 10 }), place("big", { fame: 900 })];
+  assert.deepEqual(NEW(() => sortForYou(list, { likes: ["beach"] }, 7)).map((p) => p.id), ["big", "small"]);
+  assert.deepEqual(OLD(() => sortForYou(list, { likes: ["beach"] }, 7)).map((p) => p.id), ["small", "big"]);
+});
+
 test("two wishes about as rare: half met on both beats one met and one missed", () => {
   const taste = { likes: ["beach", "food"] };
   const both = place("both", { likes: { beach: 0.5, food: 0.75 }, categories: ["coast"] });
