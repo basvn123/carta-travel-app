@@ -32,7 +32,7 @@ import { cheapestFlight, flightQuote } from '../lib/price/flight.js';
 import { flightFiles } from '../lib/settings/ways.js';
 import { whenText } from '../lib/settings/summary.js';
 import { destAnchor } from '../lib/origins.js';
-import { planeRoute } from '../lib/price/planeWay.js';
+import { planeRoutes, pricedRoute } from '../lib/price/planeWay.js';
 import { AirlineMark, PassEnds, PassHead } from '../components/flights/Flights.jsx';
 import { stopsText } from '../lib/flights/flightText.js';
 import { useAirlines } from '../lib/flights/useAirlines.js';
@@ -135,14 +135,16 @@ export function DestPriceCard({
   // neither the card prices the stay alone, as before.
   const flightFile = ctx?.data?.flights || null;
   const bagKey = homeFlightSetup(ctx).bagKey;
-  // E4c (B-14): the airport the plane way is priced to (the place's own, else the nearest served one), as Places flies it.
-  const airport = isOn('E4') ? (planeRoute(dest, ctx?.data?.destinations)?.airport || null) : destAnchor(dest);
   // fixes-r1 E3: the Explore card's source (cheapestFlight over every home
   // airport file): the same checked pair, else the same typical fare.
   const files = React.useMemo(() => {
     const all = flightFiles(ctx?.data);
     return all.length ? all : (flightFile ? [flightFile] : []);
   }, [ctx?.data, flightFile]);
+  // E4c (B-14, l9): the airport the plane way is priced to: the place's own, or the nearest one with a fare, as the ways do.
+  const airport = React.useMemo(() => (isOn('E4')
+    ? pricedRoute(planeRoutes(dest, ctx?.data?.destinations), (a) => cheapestFlight(files, a, request))?.route.airport || null
+    : destAnchor(dest)), [dest, ctx?.data, files, request]);
   const carta = React.useMemo(() => {
     if (fare) return null;
     const f = cheapestFlight(files, airport, request);

@@ -397,10 +397,32 @@ export function DestinationPage({
   };
   const n1 = (v) => Number(v).toLocaleString(lang, { maximumFractionDigits: 1 });
 
+  // Getting there from the traveller's home, by the app's own travel models.
+  const homeChoices = settingsCtx
+    ? { drive_home: settingsCtx.fromPlace, origin: settingsCtx.origin }
+    : { drive_home: firstRun?.choices?.drive_home, origin: firstRun?.choices?.origin };
+  const partyChoices = settingsCtx
+    ? { group_size: settingsCtx.party, children: settingsCtx.children, babies: settingsCtx.babies }
+    : firstRun?.choices;
+  const request = settingsCtx?.priceRequest || firstRun?.priceRequest || null;
+  const fl = homeFlightSetup(firstRun);
+  const ways = settled ? waysThere({
+    dest: destination,
+    anchor: destAnchor(destination),
+    allDests: data?.destinations || null,
+    chosen: request?.transport || null,
+    home: homePoint(homeChoices, data),
+    party: partyOf(partyChoices),
+    // fixes-r1 E3: every home airport file, as the Explore card prices.
+    flights: flightFiles(data).length ? flightFiles(data) : fl.file,
+    request,
+    bagKey: request?.baggage || fl.bagKey,
+  }) : null;
+
   // The facts row (the owner's spec): best time, crowds, the hours of
   // sights, getting around, the airport. A missing fact is left out.
   const aroundStat = mobilityStat(destination, t, lang);
-  const airportPick = pickAirport(getting, { priced: isOn('E4') ? planeRoute(destination, data?.destinations)?.airport || null : null });
+  const airportPick = pickAirport(getting, { priced: isOn('E4') ? ways?.rows.find((w) => w.mode === 'plane')?.iata || planeRoute(destination, data?.destinations)?.airport || null : null });
   const airportIata = airportPick?.iata || null;
   const airportText = airportPick?.minutes != null && (airportPick.road || airportPick.mode)
     ? airportLine(airportPick, t, '') : null;
@@ -497,28 +519,6 @@ export function DestinationPage({
   const bookPhoto = bookAhead.map(hlPhoto).find(Boolean)
     || highlights.map((h) => (h.image?.url && !NOT_A_VIEW.test(h.image.url) ? thumb500(h.image.url) : h.photo)).find(Boolean)
     || null;
-
-  // Getting there from the traveller's home, by the app's own travel models.
-  const homeChoices = settingsCtx
-    ? { drive_home: settingsCtx.fromPlace, origin: settingsCtx.origin }
-    : { drive_home: firstRun?.choices?.drive_home, origin: firstRun?.choices?.origin };
-  const partyChoices = settingsCtx
-    ? { group_size: settingsCtx.party, children: settingsCtx.children, babies: settingsCtx.babies }
-    : firstRun?.choices;
-  const request = settingsCtx?.priceRequest || firstRun?.priceRequest || null;
-  const fl = homeFlightSetup(firstRun);
-  const ways = settled ? waysThere({
-    dest: destination,
-    anchor: destAnchor(destination),
-    allDests: data?.destinations || null,
-    chosen: request?.transport || null,
-    home: homePoint(homeChoices, data),
-    party: partyOf(partyChoices),
-    // fixes-r1 E3: every home airport file, as the Explore card prices.
-    flights: flightFiles(data).length ? flightFiles(data) : fl.file,
-    request,
-    bagKey: request?.baggage || fl.bagKey,
-  }) : null;
 
   const priceCard = settled ? (
     <DestPriceCard
