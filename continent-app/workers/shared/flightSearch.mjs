@@ -8,9 +8,18 @@
  * embedded in it. One call is one page load.
  *
  * searchDay() never throws. It answers
- *   { ok: true,  flights: [...], link }       a normal page (flights may be [])
+ *   { ok: true,  flights: [...], link }       flights found
+ *   { ok: true,  flights: [], none, link }    no flight that day, and Google
+ *                                             itself says so (provenNone)
  *   { ok: false, blocked: true,  reason }     Google refused us: back off
- *   { ok: false, blocked: false, reason }     anything else (timeout, parse)
+ *   { ok: false, blocked: false, reason }     anything else (timeout, parse,
+ *                                             an empty page without proof)
+ *
+ * An empty page is not an empty day (l9, 2026-12-24): Brussels to Newcastle
+ * on 2027-04-17 came back empty here every time while the site showed 12
+ * flights. Google's page for a day it really has nothing on carries a block
+ * with other days or airports; the failed page has none. Only the block
+ * makes a "none"; without it the day counts as not checked.
  *
  * A flight is { price, airline, airlineName, flightNo, dep, arr, stops, min,
  * via } with dep/arr as the airport's local 'HH:MM' and price in EUR for one
@@ -38,6 +47,29 @@ export function blockReason(status, url, body) {
   if (/unusual traffic/i.test(body)) return 'captcha';
   if (!body.includes('ds:1')) return 'empty';
   return null;
+}
+
+const DS1 = /AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:([\s\S]*?),\s*sideChannel:/;
+const eur = (p) => (Number.isFinite(p?.[0]?.[1]) ? Math.round(p[0][1]) : null);
+
+/**
+ * What Google offers instead on a day it has no flight for, or null when the
+ * page does not say there is none:
+ *   { days: [{ date, price }], airports: [{ iata, side: 'from' | 'to', price }] }
+ * It sits in inner[6][0][4]: other days in [0], airports nearby in [1]
+ * (second value 1: another airport to leave from, 0: to land at).
+ */
+export function provenNone(body) {
+  const m = DS1.exec(body || '');
+  if (!m) return null;
+  let offer;
+  try { offer = JSON.parse(m[1])?.[6]?.[0]?.[4]; } catch { return null; }
+  if (!Array.isArray(offer)) return null;
+  const days = (Array.isArray(offer[0]) ? offer[0] : [])
+    .filter((d) => DATE.test(d?.[0])).map((d) => ({ date: d[0], price: eur(d[2]) }));
+  const airports = (Array.isArray(offer[1]) ? offer[1] : [])
+    .filter((a) => IATA.test(a?.[0])).map((a) => ({ iata: a[0], side: a[1] === 1 ? 'from' : 'to', price: eur(a[2]) }));
+  return days.length || airports.length ? { days, airports } : null;
 }
 
 /** fli's FlightResult to Viantra's compact flight. */
@@ -71,11 +103,13 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
   if (!Airport[from] || !Airport[to]) return { ok: false, blocked: false, reason: 'unknown-airport' };
   const doFetch = fetchImpl || ((u, i) => fetch(u, i));
   let refused = null;
+  let page = '';
   // Workers throw "Illegal invocation" when fetch is called unbound, so fli
   // always gets a wrapper; the wrapper also reads every answer for refusals.
   const watched = async (u, init) => {
     const res = await doFetch(u, init);
     const body = await res.text();
+    page = body;
     refused = refused || blockReason(res.status, res.url || String(u), body);
     return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
   };
@@ -97,7 +131,14 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
     const flights = rows.map(toFlight).filter(Boolean)
       .sort((a, b) => a.price - b.price).slice(0, max);
-    return { ok: true, flights, link: googleLink(from, to, date) };
+    const link = googleLink(from, to, date);
+    if (flights.length) return { ok: true, flights, link };
+    const none = provenNone(page);
+    if (none) return { ok: true, flights, none, link };
+    // A direct-only search is empty whenever every flight has a stop, so its
+    // empty page is an answer ("no direct flight") but never a "no flight".
+    if (directOnly) return { ok: true, flights, none: null, link };
+    return { ok: false, blocked: false, reason: 'empty-unproven' };
   } catch (e) {
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
     return { ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };

@@ -78,7 +78,10 @@ export function fareWindow(req, dir, { outDate = null, today } = {}) {
  * wanted day, when it has no fresh entry).
  */
 export function fareDays(file, dir, airport, { from, to, after = null, wanted = null, now = Date.now() } = {}) {
-  const days = file?.[dir === 'back' ? 'back' : 'to']?.[airport];
+  const way = dir === 'back' ? 'back' : 'to';
+  const fares = file?.[way]?.[airport];
+  const none = file?.none?.[way]?.[airport];
+  const days = fares || none ? { ...none, ...fares } : null;
   if (!days) return wanted ? [{ date: wanted, leg: null, state: 'unchecked' }] : [];
   const out = [];
   for (const date of Object.keys(days)) {

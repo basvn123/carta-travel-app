@@ -11,6 +11,10 @@
  * monthly, from Eurostat), plus routes the find tier discovered (table found).
  * Guard (T780): the first refusal from Google stops that minute and pauses
  * the sweep for an hour, longer when refusals keep coming back (nextPause).
+ * l9 (2026-12-24): the minutes a pause skips, and the searches a run could
+ * not reach, are owed and searched later in the room other minutes leave.
+ * An empty page Google does not vouch for (flightSearch.mjs provenNone) is a
+ * failed check: it stores nothing, so a fare already held stays.
  * GET /status shows the last hour's counts. POST /ingest (T798) takes the
  * late tier's fares from the Hetzner box (ingest.mjs; secret INGEST_TOKEN).
  * T915: /ingest also takes found routes from the box's gap search, and two
@@ -21,9 +25,12 @@
  * allows 10 ms per invocation.
  */
 import { searchDay } from '../../shared/flightSearch.mjs';
-import { denseRoutes, flattenRoutes, jobsForMinute, nextPause, DORMANT_AFTER, FAR_WEEKS } from './plan.mjs';
+import {
+  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, nextPause, oweMinutes, owedJobs, settleOwed, slotsAt,
+  DORMANT_AFTER, FAR_WEEKS, MINUTE_CAP,
+} from './plan.mjs';
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
-import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, ROUTE_MOVE } from './publish.mjs';
+import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
 import { Q } from './queries.mjs';
 
@@ -84,7 +91,15 @@ export async function sweepMinute(env, now = Date.now()) {
     .bind(DORMANT_AFTER).all()).results.map((r) => r.k));
   const list = flattenRoutes(data.routes, found);
   // D10: every day of the next 90 for the busiest routes (_routes.json rank).
-  const jobs = jobsForMinute(list, data.airports, now, dormant, denseRoutes(list, data.rank, dormant));
+  const dense = denseRoutes(list, data.rank, dormant);
+  const jobsOf = (m) => jobsForMinute(list, data.airports, m * 60000, dormant, dense);
+  const minute = Math.floor(now / 60000);
+  const own = jobsOf(minute);
+  const spans = oweMinutes(JSON.parse((await state(env, 'owed')) || '[]'), Number(await state(env, 'swept_to')) || 0, minute);
+  // Nothing is made up at night: the plan has no slot there because Google refuses us then (N6).
+  const room = slotsAt(minute + 1) > slotsAt(minute) ? MINUTE_CAP - own.length : 0;
+  const extra = owedJobs(spans, jobsOf, now, room);
+  const jobs = [...own, ...extra.jobs.map((x) => x.job)];
 
   // T780: counted as results come in, so the first refusal stops the minute
   // (before, the count was taken after the pool and never stopped it).
@@ -101,8 +116,14 @@ export async function sweepMinute(env, now = Date.now()) {
   const writes = [];
   const airlineNames = new Map();
   const routeDirect = new Map(); // 'BRUBCN' -> any direct flight this minute
-  // Jobs left over when the minute stopped are not counted; they wait for the
-  // route's next turn.
+  // Jobs left over when the minute stopped are not counted; they are owed.
+  // One search at a time, so everything before the first gap or refusal ran.
+  const stop = jobs.findIndex((_, k) => !results[k] || results[k].blocked);
+  const ran = stop < 0 ? jobs.length : stop;
+  const owed = settleOwed(spans, ran >= jobs.length ? extra.next
+    : ran >= own.length ? [extra.jobs[ran - own.length].minute, extra.jobs[ran - own.length].index] : null);
+  if (ran < own.length) owed.push([minute, minute, ran]);
+  writes.push(setState(env, 'owed', JSON.stringify(owed)), setState(env, 'swept_to', minute));
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
   jobs.forEach((j, k) => {
     const r = results[k];
@@ -128,11 +149,12 @@ export async function sweepMinute(env, now = Date.now()) {
        ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
          flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
          stops = excluded.stops, checked = excluded.checked`,
-    ).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null, best?.flightNo ?? null,
+    ).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null, best ? best.flightNo ?? null : NONE_FLIGHT,
       best?.dep ?? null, best?.arr ?? null, best?.stops ?? null, checked));
-    // One check per route per minute, however many of its days ran.
+    // One check per route per minute, however many of its days ran. A near
+    // check can wake a route, never put it to sleep (countsAsMiss).
     const key = j.o + j.d;
-    routeDirect.set(key, (routeDirect.get(key) || false) || direct);
+    if (direct || countsAsMiss(j.tier)) routeDirect.set(key, (routeDirect.get(key) || false) || direct);
   });
   for (const [key, direct] of routeDirect) {
     const o = key.slice(0, 3);
