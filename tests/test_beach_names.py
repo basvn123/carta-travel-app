@@ -65,7 +65,8 @@ def test_a_beach_is_a_beach_in_every_language_of_the_layer():
 def test_a_square_a_station_and_a_harbour_are_no_beach():
     for word, cc in (("Plaza Mayor", "ES"), ("Sandvika railway station", "NO"),
                      ("Calais harbour", "FR"), ("Lappeenranta", "FI"),
-                     ("Am Rand der Stadt", "DE"), ("Plaça Reial", "ES")):
+                     ("Am Rand der Stadt", "DE"), ("Amalfi, tra Positano e Salerno", "IT"),
+                     ("Plaça Reial", "ES")):
         assert not eb.shore_word(word, cc), word
 
 

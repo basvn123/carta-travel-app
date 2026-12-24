@@ -232,7 +232,7 @@ def _no_credit_owed(licence):
 # ("Sandstrand", "Skälåkersviken").
 SHORE_WORD_RE = re.compile(
     r"beach|strand|playa|platja|praia|plage|spiagg|pl[aá][žż]|plazh|\bplaj|παραλ|"
-    r"ακτ[ηή]|пл[яа]ж|\btraeth\b|\btr[aá]\b|papl[uū]dim|kąpielisk|koupali[šs]t|kúpalisk|"
+    r"ακτ[ηή]|пл[яа]ж|\btraeth\b|papl[uū]dim|kąpielisk|koupali[šs]t|kúpalisk|"
     r"supelran[dn]|\bramla\b|fjara\b|badplats|havsbad|"
     r"\bcal[ae]s?\b|calanque|pludmale|rannik|(?<!lappeen)(?<!savon)ranta\b|\bbay\b|bucht|"
     r"bukt|bugt|vik(?:en)?\b|\bcove\b|uvala|\bbaai|\bbaie|\bbae\b|\bba[ií]a|\bbajja\b|zatoka|"
@@ -241,6 +241,8 @@ SHORE_WORD_RE = re.compile(
 # Words that mean a beach in one country and a square or an edge in the next.
 SHORE_WORDS_OF = {cc: re.compile(r"\bplaz[aeiu]\b", re.I) for cc in ("HR", "BA", "ME", "SI", "RS", "MK", "PL")}
 SHORE_WORDS_OF["EE"] = re.compile(r"\brand\b|\branna", re.I)
+# "tra" is "between" in Italian ("tra Positano e Salerno").
+SHORE_WORDS_OF["IE"] = re.compile(r"\btr[aá]\b", re.I)
 SHORE_WORDS_OF["SE"] = re.compile(r"sand\b", re.I)
 SHORE_WORDS_OF["NL"] = re.compile(r"\baan zee\b", re.I)
 # Read by hand among the rows the rule would drop (2026-12-24): the beach is

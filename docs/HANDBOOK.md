@@ -69,6 +69,7 @@ Written 2026-11-04 (T1045) from the code, config and migrations on `main` at com
    - [Money formatting](#money-formatting)
    - [Food and drink prices (pipeline) and the Eat and drink section](#food-and-drink-prices-pipeline-and-the-eat-and-drink-section)
    - [Stays: the Booking and Hostelworld scrape](#stays-the-booking-and-hostelworld-scrape)
+   - [Rolling price refresh](#rolling-price-refresh)
    - [Live stays (Xotelo, tonight's hotel prices)](#live-stays-xotelo-tonights-hotel-prices)
    - [Flight sweep (the Worker)](#flight-sweep-the-worker)
    - [Flights and fares in the app (swept and live)](#flights-and-fares-in-the-app-swept-and-live)
@@ -1414,6 +1415,28 @@ Worked example: core 1,738, buffer 10% = 174, total 1,912. Budget 1,800: core fi
 
 ---
 
+### Rolling price refresh
+
+**What it does.** Asks a few prices every day, the most useful ones first, in place of two big rounds a year. It also measures each day how right the shown prices are. Not switched on: a schedule is the owner's to start, and the Booking and Hostelworld sources are written apart from this core.
+
+**How it works.**
+1. A question is one page load that can bring prices. Its worth is how many travellers are likely to ask it, times how old the price is, times how thin it is, per page. The highest goes first.
+2. A price has an age limit per kind. Nothing is asked twice within it, except the daily sample. The limit starts at a set value and moves to the measured one once 60 sampled pairs exist: the age at which the median change passes 10%.
+3. Each source has a fixed number of pages a day, 20% under its limit. The count is in the state file, so a restart or a second process cannot pass it.
+4. One request at a time, at the scraper's present pace or slower. Slower or odd pages double the pause. A 403, a 429 or a challenge page stops the source for a day, and longer when it comes back within 30 days. So do odd or slow pages at the longest pause. No proxies, no changed identity, no challenge solving (ROADMAP I16).
+5. An odd page (no prices, and the page does not say there are none) is never stored as a price or as none. After 3 more tries it waits for a person (`--again <id>`).
+6. Each day 10 questions per kind are drawn at random, asked again and compared with what the app shows. `accuracy.json` holds the share within 10%, its 95% interval, the change per age, the blocks and an alarm. A number without data is null, with the reason.
+
+**Commands.** `python pipeline/refresh/run.py --source booking --plan` counts pages, hours and days and asks nothing. Without `--plan` it asks. `--gap <file>` asks only the questions of a file, in that order.
+
+**Data behind it.** `refresh.sqlite` and `accuracy.json` beside the stays state (`cache/stays/`), or where `--state` or `REFRESH_STATE` says. Never in git.
+
+**Where it lives.** `pipeline/refresh/engine.py` (the rules and the loop), `pipeline/refresh/state.py`, `pipeline/refresh/accuracy.py`, `pipeline/refresh/run.py`, `pipeline/refresh/sources/__init__.py` (what a source must offer). Every number with its reason: `continent-app/config/refresh.json`. The same four rules in JavaScript, for the flight sweep: `continent-app/functions/_lib/refresh.js`. Both languages pass `tests/fixtures/refresh_vectors.json`.
+
+**Limits.** Most numbers in the config are starting values, not measured; each says so.
+
+---
+
 ### Live stays (Xotelo, tonight's hotel prices)
 
 **What it does.** Removed in T1074. Viantra was built to check tonight's hotel prices in the town through Xotelo and nudge a stay's bed price for festival or quiet weeks. The scrape only build (T1021) stopped writing the keys it needed, so it had been inert; the function, the app module, the `stay.live` rule and the test are deleted.
@@ -2590,7 +2613,7 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
    - at least `COUNTRY_FLOOR = 8` per country and `RANGE_FLOOR = 2` per GMBA range;
    - tiers are rated, listed and editorial;
    - a peak the current wire already publishes with a Wikidata id (`-Q…` in its id) is kept like a famous seed: rated beyond the quota and the country cap when it passes the gates, listed when it does not (`published_wikidata_ids`, owner call 2026-12-01, after the D25 re-ranking cut 183 published peaks);
-   - the `mountains` task publishes the export and `derive_outdoor_pages.py --layers mountains` together, because that pass owns `routes`, `lift_info` and `hut_info` and the export never writes them. The `beaches` and `lakes` tasks do the same with `--layers beaches` and `--layers lakes` (2026-12-08: the bare builds failed the gate on `access.parking` and `alt_m` falling to 0, fields that pass owns). The gate allows a sea temperature down to -2 C (`sst`, `sea_temp`), since Baltic winter months read just under 0.
+   - the `mountains` task publishes the export and `derive_outdoor_pages.py --layers mountains` together, because that pass owns `routes`, `lift_info` and `hut_info` and the export never writes them. The `beaches` and `lakes` tasks do the same with `--layers beaches` and `--layers lakes`, and so do `beach_context`, `peak_context`, `lake_detail` and `picture_join` (2026-12-08: the bare builds failed the gate on `access.parking` and `alt_m` falling to 0, fields that pass owns). The gate allows a sea temperature down to -2 C (`sst`, `sea_temp`), since Baltic winter months read just under 0.
    - the lake export leaves out the sea (`export_lakes.sea_beach`, 2026-12-08): a row whose EEA bathing site is `Coastal` or `Transitional` is dropped when its name is a sea inlet (ría, fjord, bay, golfo) within 3 km, or a beach, marina, campsite or car park word within 3 km (Nordic sea compounds too: -satama, -lahti, -ranta, -hamn, -vik, -havn; 2026-12-09), or it is under 50 ha, within 1 km of the site and has fewer than 5 language articles. A lake word in the name (also as a compound ending: -sø, -see, -järvi; salt pans and lagoons: salines, stagno) or a seed keeps it. On the box's caches: 2,756 of 22,394 rows.
 8. **Page sections** (`MountainPage.jsx`): routes to the top, huts and lifts, when to go, before you go (hazards, slope, safety), other peaks. The page never writes a route description.
 
@@ -2603,7 +2626,7 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
 - Monaco's floor cannot be met (only 2 rows).
 - Routes to the top are found for 275 of 2,143 peaks. Lift and hut info are placeholders (T918-d).
 - Storm and crowd data are open (T921-a).
-- Until the next `peak_context` run (it asks again for every mountain whose sweep has no `ride`) a drag lift near the top can still lend its distance to a cable car elsewhere on the same mountain.
+- Until `enrich_peaks.py --context-only` has run once (owner step 19; it asks again for every mountain whose sweep has no `ride`, and the quarterly `peak_context` task runs it too) a drag lift near the top can still lend its distance to a cable car elsewhere on the same mountain.
 
 ### Shared outdoor page pattern
 

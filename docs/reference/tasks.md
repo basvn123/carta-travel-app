@@ -1232,7 +1232,7 @@ Mountains: huts in the context, lift hours -> public/mountains
 ```
 python pipeline/mountains/enrich_peaks.py --context-only
 python pipeline/mountains/harvest_lift_hours.py
-python <PUBLISH> --layer peaks -- python pipeline/mountains/export_peaks.py
+python <PUBLISH> --layer peaks -- python pipeline/mountains/export_peaks.py :: python pipeline/outdoor/derive_outdoor_pages.py --layers mountains
 ```
 
 ### <a id="lake_detail"></a>`lake_detail`
@@ -1253,7 +1253,7 @@ Lakes: re-enrich, outlines, water detail -> public/lakes
 python pipeline/lakes/enrich_lakes.py
 python pipeline/lakes/lake_outlines.py
 python pipeline/lakes/harvest_water_detail.py
-python <PUBLISH> --layer lakes -- python pipeline/lakes/export_lakes.py
+python <PUBLISH> --layer lakes -- python pipeline/lakes/export_lakes.py :: python pipeline/outdoor/derive_outdoor_pages.py --layers lakes
 ```
 
 ### <a id="picture_join"></a>`picture_join`
@@ -1270,9 +1270,9 @@ Beaches, lakes, mountains: re-export with the image ladder from the CDN
 - Commands:
 
 ```
-python <PUBLISH> --layer beaches -- python pipeline/beaches/export_beaches.py --img-manifest cdn
-python <PUBLISH> --layer peaks -- python pipeline/mountains/export_peaks.py --img-manifest cdn
-python <PUBLISH> --layer lakes -- python pipeline/lakes/export_lakes.py --img-manifest cdn
+python <PUBLISH> --layer beaches -- python pipeline/beaches/export_beaches.py --img-manifest cdn :: python pipeline/outdoor/derive_outdoor_pages.py --layers beaches
+python <PUBLISH> --layer peaks -- python pipeline/mountains/export_peaks.py --img-manifest cdn :: python pipeline/outdoor/derive_outdoor_pages.py --layers mountains
+python <PUBLISH> --layer lakes -- python pipeline/lakes/export_lakes.py --img-manifest cdn :: python pipeline/outdoor/derive_outdoor_pages.py --layers lakes
 ```
 
 ### <a id="dest_overlays"></a>`dest_overlays`

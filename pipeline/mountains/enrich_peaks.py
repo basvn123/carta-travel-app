@@ -1724,7 +1724,9 @@ def enrich_country(cc, refresh=False, dests=None, images=True, context=True,
         for i, batch in enumerate(batches, 1):
             found = context_for(batch)
             for peak in batch:
-                got = found.get(row_key(peak))
+                # A batch that fails keeps the lifts and huts already known.
+                got = (found.get(row_key(peak))
+                       or (previous.get(row_key(peak)) or {}).get("osm"))
                 if got:
                     peak["osm"] = got
             if i % 3 == 0:
