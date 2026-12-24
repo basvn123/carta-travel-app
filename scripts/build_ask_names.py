@@ -63,13 +63,14 @@ NEAR_KM = 30
 BIG = 25000
 
 # Travel regions and natural regions, which no administrative list has: English name as GeoNames writes it,
-# countries (the main one first), latitude and longitude of the middle, kilometres round it, more names.
+# countries (the main one first), latitude and longitude of the middle, kilometres round it, more names. A "!" before the name: GeoNames has a
+# bigger one elsewhere (Norfolk Island, the Gold Coast), so only the names given here count.
 LANDS = """
 Vosges;FR;48.05;7.0;50
-Ardennes;BE,FR,LU;50.1;5.5;65
+Ardennes;BE,FR,LU;50.1;5.5;65;ardennen
 Ardèche;FR;44.6;4.4;45
 Dordogne;FR;45.0;0.9;60;périgord,perigord
-Cévennes;FR;44.25;3.7;45
+Cévennes;FR;44.25;3.7;45;cevennen,cevenas,cevenne
 Jura Mountains;FR,CH;46.7;6.1;60;jura,jura français
 Auvergne;FR;45.4;3.0;75
 Burgundy;FR;47.1;4.5;85;bourgogne,bourgondië,burgund,borgoña,borgogna,burgundia,borgonha
@@ -80,10 +81,10 @@ Eifel;DE;50.3;6.7;45
 Harz;DE;51.75;10.7;40;harzgebirge,harz mountains
 Moselle Valley;DE,LU;50.1;7.0;45;mosel,moezel,moselle,moseltal,mosella,mosela,moezelstreek
 Sauerland;DE;51.2;8.3;45
-Swabian Jura;DE;48.4;9.4;50
+Swabian Jura;DE;48.4;9.4;50;schwäbische alb,zwabische alb,jura souabe,jura de suabia,alb svevo
 Lüneburg Heath;DE;53.1;9.9;40;lüneburger heide
 Spreewald;DE;51.9;14.0;30
-Franconia;DE;49.7;11.0;80
+Franconia;DE;49.7;11.0;80;franken,franconie,franconië
 Bavarian Forest;DE;49.0;13.1;40;bayerischer wald,beierse woud
 Upper Middle Rhine Valley;DE;50.15;7.7;35;rhine valley,rheintal,rijndal,vallée du rhin,valle del rin,valle del reno,mittelrhein
 Mecklenburg Lake Plateau;DE;53.4;12.7;45;mecklenburgische seenplatte,mecklenburg lake district
@@ -99,12 +100,12 @@ Veluwe;NL;52.2;5.8;30
 West Frisian Islands;NL;53.25;5.2;55;wadden islands,waddeneilanden,wadden,westfriesische inseln,îles de la frise,islas frisias,isole frisone
 Achterhoek;NL;52.0;6.4;28
 Alentejo;PT;38.3;-7.9;95
-Minho;PT;41.8;-8.4;45
+Minho;PT;41.8;-8.4;45;miño
 Serra da Estrela;PT;40.35;-7.6;35
-Sierra Nevada;ES;37.0;-3.3;40
+!Sierra Nevada;ES;37.0;-3.3;40
 Costa del Sol;ES;36.6;-4.6;55
 Costa Blanca;ES;38.5;-0.2;60
-Costa Dorada;ES;41.1;1.2;40;costa daurada
+!Costa Dorada;ES;41.1;1.2;40;costa daurada
 Costa de la Luz;ES;36.6;-6.2;65
 Rías Baixas;ES;42.3;-8.8;35;rias bajas
 La Mancha;ES;39.2;-3.2;90;castilla la mancha
@@ -116,7 +117,7 @@ Gargano;IT;41.8;16.0;35
 Cilento;IT;40.2;15.2;38
 Aeolian Islands;IT;38.55;14.95;35
 Transylvania;RO;46.3;24.7;130;transsilvanië,transsylvanien,siebenbürgen
-Bukovina;RO;47.6;25.8;50
+Bukovina;RO;47.6;25.8;50;bucovina,bukowina,boekovina,bucovine
 Danube Delta;RO;45.1;29.3;50;donaudelta,delta du danube,delta del danubio,delta dunarii
 Masuria;PL;53.9;21.6;50;mazury,masuren,mazurië,mazurie,masurian lakes,lacs de mazurie,laghi masuri,lagos de masuria
 Tatra Mountains;PL,SK;49.2;20.0;38;tatra,tatry,tatras,tatras mountains,high tatras,hohe tatra,hoge tatra,hautes tatras,altos tatras,alti tatra
@@ -125,7 +126,7 @@ Moravia;CZ;49.1;16.9;90
 Bohemian Forest;CZ,DE;48.95;13.7;40;böhmerwald,šumava
 Julian Alps;SI;46.35;13.8;30
 Kvarner Gulf;HR;45.0;14.5;42;kvarner
-Jutland;DK;56.2;9.2;130;jylland
+Jutland;DK;56.2;9.2;130;jylland,jütland,jutlandia,jutlande
 Funen;DK;55.3;10.4;40;fyn
 Norwegian Fjords;NO;60.9;6.6;150;fjords,fjorden,fjorde,fjord,fiordos,fiordi,fiordy,fiordes,fjordland,noorse fjorden,norwegische fjorde,fjords norvégiens,fiordos noruegos,fiordi norvegesi
 Finnish Lakeland;FI;61.9;28.5;110;finnische seenplatte,finse merengebied
@@ -136,20 +137,26 @@ The Burren;IE;53.0;-9.2;30;burren
 Yorkshire Dales;GB;54.2;-2.1;35
 Peak District;GB;53.3;-1.8;30
 New Forest;GB;50.9;-1.6;20
-Norfolk;GB;52.7;1.0;45
+!Norfolk;GB;52.7;1.0;45
 Devon;GB;50.7;-3.8;50
+Somerset;GB;51.1;-2.9;40
+Kent;GB;51.2;0.8;45
+Sussex;GB;50.9;-0.2;60
+Suffolk;GB;52.2;1.1;40
+Cumbria;GB;54.6;-2.9;50
+Yorkshire;GB;54.0;-1.4;80
 Dorset;GB;50.8;-2.3;35
 Northumberland;GB;55.3;-1.9;45
 Outer Hebrides;GB;57.9;-7.0;75;western isles,hebrides,hebriden,hébrides,hébridas,ebridi
 Pembrokeshire;GB;51.8;-5.0;35
-Dodecanese;GR;36.6;27.3;125
-Sporades;GR;39.2;23.6;40
+Dodecanese;GR;36.6;27.3;125;dodekanes,dodekanesos,dodecaneso,dodécanèse,dodecaneso
+Sporades;GR;39.2;23.6;40;sporaden,espóradas,sporadi
 Pelion;GR;39.35;23.15;25
 Mani Peninsula;GR;36.6;22.4;30
 Lake Scutari;ME,AL;42.2;19.3;35;lake skadar,skadar lake,skadarsee,skutarisee,skadarmeer,meer van skadar,lac de skadar,lago di scutari,lago de skadar,lago di skadar,lago escutari,skadarsko jezero,lake shkodra,shkodrasee
 Bay of Kotor;ME;42.45;18.7;22;bucht von kotor,baai van kotor,bouches de kotor,bocche di cattaro,bahía de kotor,boka kotorska
 Albanian Riviera;AL;40.05;19.8;42;albanische riviera,albanese rivièra,riviera albanaise,riviera albanese,riviera albanesa
-Rhodope Mountains;BG;41.6;24.7;60
+Rhodope Mountains;BG;41.6;24.7;60;rhodopes,rhodopen,rodopen,ródope,rodopi
 Curonian Spit;LT;55.35;21.05;30;kurische nehrung,koerse schoorwal,isthme de courlande,istmo de curlandia,penisola curlandese
 """
 # Long trails a traveller asks for by name. Nothing in the trail files says which are known by it.
@@ -446,8 +453,9 @@ def main():
     taken = set(known) | set(claims) | {n for l in areas.values() for n in l} | {n for l in area_names.values() for n in l}
     lands, seen = [], set()
     for name, ccs, la, lo, r, more, kind in land_rows:
+        lone, name = name[0] == "!", name.lstrip("!")
         hand = {key(name)} | {key(n) for n in more.split(",") if n}
-        ns = {n for n in hand | (set() if kind else flat(best_named([key(name)]))) if n in hand or (re.fullmatch(r"[a-z' ]{4,}", n) and n not in words and not OFFICE.match(n))}
+        ns = {n for n in hand | (set() if kind or lone else flat(best_named([key(name)]))) if n in hand or (re.fullmatch(r"[a-z' ]{4,}", n) and n not in words and not OFFICE.match(n))}
         ns = {n for n in ns if n not in taken and n not in seen}
         seen |= ns
         if ns:

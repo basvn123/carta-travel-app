@@ -12,12 +12,13 @@
  *     kind      { kind, state, near } for an outdoor question, else null
  *     size      'village' | 'city' | null
  *     shape     view.js shapeOf, or 'kind' | null; a declined question has
- *               its scope's kind: 'outside' | 'lacking' | 'refuse' | 'offtopic'
+ *               its scope's kind: 'outside' | 'lacking' | 'refuse' | 'offtopic' | 'talk'
  *     scope     why it is not answered (scope.js askScope), null when it is
  *     lookUp    a name only the gazetteer can place, while it is not asked yet
  *     outside   the place outside Europe it names
  *     place     the one place it is about, an id
  *     about     true when the page or the last answer gave the place
+ *     readAs    [{ said, id, city }] (id null for a country) names that were misspelt and how they were read, else absent
  *   }
  *   goesOn(q, lang, last)   whether a question goes on from the last one
  *
@@ -30,10 +31,13 @@
  * Pure: no React, no fetch.
  */
 import { parseIntent } from './intent.js';
-import { afterNod, bindFollowUp, staysNear } from './followup.js';
+import { afterNod, asksOn, bindFollowUp, staysNear } from './followup.js';
 import { placeCandidate } from './outside.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
 import { inEnglish, plus, withNames } from './names.js';
+import { nearNames, nearPlace } from './nearName.js';
+import { mayLookUp, talkOf } from './talk.js';
+import { isOn } from '../flags.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
 
@@ -83,6 +87,17 @@ export function readQuestion(turn, ctx) {
   return readWith(q === turn.q ? turn : { ...turn, q }, { ...ctx, vocab }, NAMES);
 }
 
+/** The first word that is a misspelt place, or null. A name the catalogue's own text holds (Mürren) is a village, not a slip. */
+function misspelt(q, own, scope, { vocab, rows, lang }) {
+  const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
+  if (scope && scope.kind !== 'answer' && !lost) return null;
+  for (const { name, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
+    const hit = nearPlace(name, { vocab, rows, sure });
+    if (hit) return { said: name, ...hit };
+  }
+  return null;
+}
+
 function readWith(turn, ctx, more) {
   const { q, at, base = [], on = null, ref = null } = turn;
   const { vocab, lang, rows = null, gaz } = ctx;
@@ -124,11 +139,25 @@ function readWith(turn, ctx, more) {
   const notPlace = ({ name, weak, typed }) => climbs || (weak && asksClimb(q)) || isReadWord(name) || ASKING.has(name.toLowerCase().split(' ')[0])
     || (!!on?.name && plain(on.name).includes(plain(name))) || (!alone && (weak || !typed));
   const words = { ref: prev?.id ? prev : null, lang, rows, notPlace };
+  const declined = (scope) => ({ q: said, heard, intent, kind: null, size, shape: scope.kind, scope, lookUp: null, outside: scope.kind === 'outside' ? scope.place : null, place: null, about: false });
+  // A joke, hello, a sum: no question about a trip, and it gets a line of its own (talk.js; flag ask-talk).
+  const chat = { lang, rows, follows: !!prev || !alone || !!on };
+  const talks = isOn('ask-talk');
+  const talk = talks ? talkOf(q, own, chat) : null;
+  if (talk) return declined({ kind: 'talk', talk });
   const lookUp = gaz === undefined ? needsGazetteer(q, own, words.ref, words) : null;
   const scope = lookUp ? null : askScope(q, own, { ...words, towns: gaz?.towns || null, areas: gaz?.areas || null });
+  // "Salzbrug": nothing knows it, and it is one slip from a place. Read as that place, and the chat says so.
+  const slip = more && !lookUp ? misspelt(q, own, scope, { vocab, rows, lang }) : null;
+  if (slip) {
+    const r = readWith(turn, { ...ctx, vocab: plus(vocab, slip.said, slip.entry) }, more - 1);
+    // "Trentino" for Trentino-Alto Adige is no slip: the answer shows the whole name itself.
+    const part = plain(slip.city).includes(plain(slip.said).trim());
+    return part ? r : { ...r, readAs: [{ said: slip.said, id: slip.id, city: slip.city }, ...(r.readAs || [])] };
+  }
   // On a place's page, or about a walk or a lake, no word makes it off topic ("Where can I watch football?").
   if (scope && scope.kind !== 'answer' && !(scope.kind === 'offtopic' && (kind || on || !alone))) {
-    return { q: said, heard, intent, kind: null, size, shape: scope.kind, scope, lookUp: null, outside: scope.kind === 'outside' ? scope.place : null, place: null, about: false };
+    return declined(scope);
   }
 
   // A name that was found ("Digione", "Mecklenburg") is read again as a word that was always known, so
@@ -154,8 +183,9 @@ function readWith(turn, ctx, more) {
   }
   // After an answer about a place, a beach or a village without a place is looked for around it.
   const opens = afterNod(q);
+  const goes = asksOn(q) || refines(opens, lang) != null;
   const stays = !on && alone && !(base || []).length && !!ref?.id && !kind?.state.cc.length
-    && staysNear(opens, intent, ref, { lang, more: refines(opens, lang) != null, outdoor: !!kind });
+    && staysNear(opens, intent, ref, { lang, more: goes, outdoor: !!kind });
   if (stays && kind) kind = { ...kind, near: ref.id };
   let about = false;
   if (stays && !kind) {
@@ -163,12 +193,19 @@ function readWith(turn, ctx, more) {
   } else if (!kind && alone && shapeOf(heard, intent) !== 'style') {
     // "Tallin" is Tallinn: a covered place under a name only the gazetteer has.
     const to = scope?.is || prev;
-    const bound = to ? bindFollowUp(said, intent, to, { lang, more: !!scope?.is || refines(q, lang) != null }) : intent;
+    const bound = to ? bindFollowUp(said, intent, to, { lang, more: !!scope?.is || goes }) : intent;
     about = bound !== intent;
     intent = about ? bound : scoped(intent, on, { vocab, lang, now });
     // "Villages in the Sächsische Schweiz" are looked for around the place that stands for it.
     if (!about && scope?.region && scope.is && !intent.facets.near) intent = { ...intent, type: 'near', facets: { ...intent.facets, near: scope.is.id }, around: true };
   }
   const place = placeOf(intent);
-  return { q: said, heard, intent, kind, size, shape: kind ? 'kind' : shapeOf(heard, intent), scope: null, lookUp, outside: null, place, about };
+  const shape = kind ? 'kind' : shapeOf(heard, intent);
+  // Nothing was read, and nothing in the line is about travelling. With ask-talk it is asked for the rest;
+  // without it a joke or a sum is off topic, and any other line gets "no answer to that yet".
+  if (!shape && !lookUp && !chat.follows && !mayLookUp(q)) {
+    if (talks) return declined({ kind: 'talk', talk: { kind: 'fragment', topic: 'half', wish: null } });
+    if (['joke', 'absurd', 'knowledge'].includes(talkOf(q, own, chat)?.kind)) return declined({ kind: 'offtopic' });
+  }
+  return { q: said, heard, intent, kind, size, shape, scope: null, lookUp, outside: null, place, about };
 }

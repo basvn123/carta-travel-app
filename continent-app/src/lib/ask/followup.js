@@ -72,6 +72,9 @@ const OR_LANG = { nl: /^(?:of|dan) /, es: /^(?:o|u) /, it: /^o / };
 // A yes or a well before the question itself: "vale y cerca algún pueblito?".
 const NOD = /^[\s¿¡]*(?:(?:vale|ok|okay|oke|dann|super|prima|bon|bien|bene|va bene|perfetto|perfecto|parfait|thanks|great|leuk|goed|gut|danke|merci|gracias|grazie)[\s,.!]+)+/i;
 export const afterNod = (text) => String(text || '').replace(NOD, '');
+/** "What about beaches", "hoe zit het met ...": the same as an "and" before it. */
+const WHAT_OF = /^[\s¿¡]*(?:what about|how about|and what about|hoe zit het met|wat met|en qua|qua|was ist mit|wie sieht es (?:mit|aus mit)|wie ist es mit|et pour|et niveau|niveau|qu en est il|qué tal|que tal|qué hay de|e per|che mi dici)\s/i;
+export const asksOn = (text) => WHAT_OF.test(afterNod(text).replace(/['’]/g, ' '));
 const CLOSE = / (?:nearby|close by|around there|round there|in the area|dichtbij|in de buurt|in de omgeving|vlakbij|in der nahe|in der umgebung|in der gegend|drumherum|pas loin|a cote|aux alentours|dans le coin|cerca|alrededor|por la zona|por alli|vicino|nei dintorni|li vicino|in zona) /;
 // Looked for around a town, not in it.
 const OUT = new Set(['beach', 'lake', 'mountain', 'hiking', 'island', 'nature', 'village', 'adventure', 'castles']);
@@ -113,7 +116,9 @@ export function bindFollowUp(text, intent, prev, { more = false, lang = null } =
   const said = asks.list.filter((k) => k !== 'go');
   const asked = said.length > 0 || asks.car;
   const held = (k) => (Array.isArray(f[k]) ? f[k].length > 0 : !!f[k]) && !(asked && (k === 'quiet' || k === 'nocar' || (k === 'vibe' && IN_TOWN.has(f[k]))));
-  const own = OWN.some(held);
+  // "Y para comer bien ?": food is found in the town the last answer was about.
+  const inTown = more && IN_TOWN.has(f.vibe) && !OWN.some((k) => k !== 'vibe' && held(k));
+  const own = !inTown && OWN.some(held);
   if (own && !back) return intent;
   // "Is there a beach in Greece?" names its own ground.
   if (f.country || f.area) return intent;

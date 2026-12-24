@@ -27,6 +27,12 @@ export const WISH = or(
   'ou est ce qu\\w*|c est ou|quelque part|un endroit|un coin|veux|voudrais|voudrait|aimerais|cherche|cherchons|besoin|envie|on va ou|partir|quels?|quelles?|conseil\\w*|svp|stp|pas cher|moins de|comment aller',
   'donde|adonde|algun sitio|algun lugar|un sitio|un lugar|quiero|queremos|quisiera|busco|buscamos|necesito|necesitamos|me apetece|recomi\\w+|sugier\\w+|cual|cuales|que ciudad|barat\\w|por menos de|porfa|escapar\\w*|irme',
   'dove|da qualche parte|un posto|posti|voglio|vogliamo|vorrei|vorremmo|cerco|cerchiamo|mi serve|ci serve|consigli\\w*|suggeri\\w*|quale|quali|economic\\w|sotto i|max|per favore|andare|scappare|fuggire',
+  `something (?:with|like|near|for|quiet|different|wild)|away (?:for|from|with|this|next)|(?:pick|choose|decide) (?:something |one )?for (?:me|us)|surprise (?:me|us)|you (?:pick|choose)`,
+  `iets (?:met|voor|als|in|bij|aan|rustigs|anders|leuks|moois)|(?:even|ff|effe|weekje|paar dagen|weekend) weg|tussenuit|(?:kies|beslis) (?:jij|gij)|verras (?:me|mij|ons)`,
+  `(?:et)?was (?:mit|fur|in der|am|an der|ruhiges|anderes|schones|nettes)|(?:kurz|einfach|paar tage|wochenende) weg|wegfahren|rauskommen|such (?:mir |du )?(?:was|etwas)? ?aus|(?:entscheid\\w*|wahl\\w*) du|uberrasch\\w* (?:mich|uns)`,
+  `quelque chose (?:avec|de|pour|comme|pres)|(?:un|des) trucs? (?:avec|pour|sympas?)|(?:m|s|nous) evader|changer d air|(?:choisis\\w*|decide\\w*) pour (?:moi|nous)|surpren\\w* (?:moi|nous)|ou (?:emmener|aller)`,
+  `algo (?:con|de|para|como|cerca|tranquilo|distinto|diferente)|escapada|desconectar|(?:elige|decide) tu|sorprende(?:me|nos)|(?:a )?donde (?:llevar|llevo)|irnos`,
+  `qualcosa (?:con|di|per|come|vicino)|staccare|(?:scegli|decidi) tu|sorprendi(?:mi|ci)|dove (?:portare|porto)|andarmene|andarcene`,
 );
 
 /** Asked of a place or a trip, beside the travel words scopeWords.js has. */
@@ -37,6 +43,10 @@ export const MORE_TRAVEL = or(
   'cote|mer|soleil|neige|ski|sauna|velo|itineraire|roadtrip|peage|vignette|monnaie|eau du robinet|pourboire|sortir|nature|cascades?|baie|port|refuge|depays\\w*|conges?|rtt|jours? (?:de libre|off|libres)|chaleur|chambre|hebergement|gite|fauteuil roulant|poussette|sejour|depaysement',
   'costa|mar|sol|nieve|esquiar|esqui|balneario|bici|bicicleta|ruta|rutas|excursion\\w*|peaje|vineta|moneda|agua del grifo|propina|fiesta|naturaleza|cascadas?|bahia|puerto|refugio|dias? libres?|festivos?|puente de|habitacion|alojamiento|casa rural|silla de ruedas|carrito',
   'costa|mare|sole|neve|sciare|sci|terme|bici|bicicletta|percorso|itinerari\\w*|pedaggio|vignetta|moneta|acqua del rubinetto|mancia|serata|natura|cascat[ae]|baia|porto|rifugio|paes(?:e|ini|ino)|posticin\\w|ferie|giorni liberi|giorno libero|ponte del|camera|alloggio|agriturismo|sedia a rotelle|passeggino|lungomare',
+  `climbing|via ferrata|ferrata|caves?|summit`,
+  `klettersteig\\w*|kletter\\w*|hohlen?|gipfel|klimmen|klimroute|grotten?|grot`,
+  `escalade|alpinisme|grottes?|cuevas?|arrampicat\\w+|grott[ae]`,
+  `baby ?moon|honeymoon|huwelijksreis|flitterwochen|hochzeitsreise|voyage de noces|luna de miel|viaggio di nozze|partir (?:seule?|en|a deux)|solo trip`,
 );
 
 // ---- distress ---------------------------------------------------------------
@@ -53,6 +63,18 @@ export const DISTRESS = [
     `(?:il|elle|mon (?:mari|copain|conjoint|pere|ex)|ma (?:femme|copine|mere)) (?:m a |me |m )(?:frapp\\w*|bat|battu|menac\\w*|tape|cogn\\w*|sequestr\\w*|suit)|(?:j ai )?peur de (?:lui|mon (?:mari|copain|conjoint|pere|ex)|ma (?:femme|mere)|rentrer chez moi)|on me (?:suit|menace|harcele)|je suis (?:battue?|menacee?|suivie?|harcelee?)`,
     `(?:el|ella|mi (?:marido|mujer|pareja|novio|novia|padre|ex)) (?:me |me ha )(?:pega\\w*|amenaz\\w*|maltrat\\w*|golpe\\w*|encerr\\w*|persig\\w*)|(?:tengo )?miedo (?:de|a) (?:el|ella|mi (?:marido|mujer|pareja|novio|padre|ex)|volver a casa)|me (?:estan|esta) (?:siguiendo|amenazando|pegando)`,
     `(?:lui|lei|mio (?:marito|padre)|mia moglie|il mio (?:ragazzo|compagno|ex)|la mia (?:ragazza|compagna|ex)) (?:mi |mi ha )(?:picchi\\w*|minacci\\w*|maltratt\\w*|colp\\w*|menat\\w*|segue|chius\\w*)|(?:ho )?paura (?:di (?:lui|lei|mio (?:marito|padre)|tornare a casa)|del mio (?:ragazzo|compagno|ex))|mi (?:stanno|sta) (?:seguendo|minacciando|picchiando)`,
+    `(?:scared|afraid|terrified|frightened) to (?:go|come|be) home|not safe (?:at home|with (?:him|her))|(?:followed|chased|stalked) by a|(?:somebody|someone|a man|he) (?:is|s|keeps) (?:following|stalking|chasing) me|he (?:raped|assaulted|choked) me`,
+    `bang (?:om )?(?:naar huis|thuis)|niet veilig (?:thuis|bij (?:hem|haar))|(?:iemand|een man|hij) (?:volgt|achtervolgt|bedreigt|stalkt) me|(?:iemand|een man) loopt achter me aan`,
+    `angst ${gap(2)}(?:nach hause|heimzu\\w*|zu hause)|nicht sicher (?:zu hause|daheim|bei ihm)|(?:jemand|ein mann|er) (?:verfolgt|bedroht|stalkt|folgt) (?:mich|mir)`,
+    `peur de (?:rentrer|retourner) (?:chez|a la maison)|pas en securite (?:chez|a la maison|avec lui)|(?:quelqu un|un homme|un type) me (?:suit|menace|harcele)`,
+    `miedo (?:a |de )?(?:volver|ir|llegar) a (?:mi )?casa|no (?:estoy|me siento) segur\\w en casa|(?:alguien|un (?:hombre|tipo)) me (?:sigue|esta siguiendo|persigue|amenaza)|me han (?:pegado|amenazado|violado)`,
+    `paura (?:di|a) (?:tornare|andare|stare|rientrare) a casa|non (?:sono|mi sento) al sicuro|(?:qualcuno|un uomo|un tizio) mi (?:segue|sta seguendo|minaccia|perseguita)|mi ha (?:picchiat\\w|violentat\\w)`,
+    `(?:he|she|my (?:husband|wife|boyfriend|girlfriend|partner|dad|father|mum|mother|ex)) (?:hit|hits|beat|beats|slapped|choked|threatens|scares|hurts) me|(?:scared|afraid|frightened) of (?:him|my (?:husband|boyfriend|partner|wife|girlfriend|ex|dad|father))`,
+    `(?:hij|zij|ze|mijn (?:man|vrouw|vriend|vriendin|vader|moeder|ex)) (?:heeft|slaat|schopt|bedreigt) (?:me|mij)(?: ${gap(2)}(?:geslagen|geschopt|bedreigd))?(?= (?:$|weer|steeds|vaak|soms|altijd))|(?:heeft|had) (?:me|mij) ${gap(2)}(?:geslagen|geschopt|gewurgd|bedreigd)|bang voor (?:hem|mijn (?:man|vriend|partner|ex|vader))`,
+    `(?:hat|hatte) mich ${gap(2)}(?:geschlagen|getreten|gewurgt|bedroht)|angst vor (?:ihm|mein\\w* (?:mann|freund|partner|ex|vater))`,
+    `m a ${gap(1)}(?:frappee?|battue?|gifflee?|menacee?|etranglee?)|peur de (?:lui|mon (?:mari|copain|compagnon|conjoint|ex|pere))`,
+    `me (?:ha|han) (?:vuelto a )?(?:peg\\w+|golpe\\w+|amenaz\\w+)|miedo (?:de|a) (?:el(?= $)|mi (?:marido|novio|pareja|ex|padre))`,
+    `mi (?:ha|hanno) ${gap(1)}(?:picchiat\\w|menat\\w|minacciat\\w)|paura (?:di|del) (?:lui|mio (?:marito|padre|compagno)|mio ex)`,
   )],
   ['self', or(
     'can t (?:do this|go on|take (?:it|this)) (?:anymore|any more|any longer)|can t go on(?: like this)?(?= $)|no (?:point|reason) (?:in |to )?(?:living|live|going on|go on|being here)|(?:everyone|everybody|they|the world|my family) (?:would|d|will|ll) be better off without me|(?:wish|want) (?:i|to) (?:was|were|be) (?:dead|gone|never born)|nobody would (?:miss|notice)|don t see a way out|panic attack|can t stop (?:crying|shaking)|crying (?:every|all) (?:night|day)|cry myself to sleep|life is (?:pointless|not worth\\w*)|want to disappear',
@@ -61,8 +83,37 @@ export const DISTRESS = [
     `(?:je )?(?:n )?en peux (?:vraiment )?plus(?: de (?:tout|la vie))?(?= $)|(?:je )?(?:ne )?(?:tiens|supporte) plus(?= $)|(?:mieux|tranquilles?) sans moi|(?:aucune|plus de) raison de (?:vivre|continuer)|(?:je )?(?:ne )?vois (?:pas|plus|aucune) (?:d )?issue|je (?:ne )?manquerai(?:s)? a personne|crise (?:de panique|d angoisse)|(?:n )?arrive pas a (?:arreter|m arreter) de (?:pleurer|trembler)|pleure (?:tous les soirs|toutes les nuits|tous les jours)|(?:je )?(?:voudrais|veux|aimerais) (?:juste )?(?:disparaitre|que tout s arrete)|j ai (?:juste )?envie de disparaitre|plus la force (?:de|d)`,
     `(?:ya )?no puedo mas(?= $)|no (?:lo )?(?:aguanto|soporto) mas(?= $)|(?:mejor|bien) sin mi(?= $)|(?:no tengo|sin) (?:razones|motivos|ganas) (?:para|de) (?:vivir|seguir)|no quiero seguir (?:asi|y ya|mas|adelante)|no veo (?:ninguna )?salida|nadie me (?:echaria|va a echar) de menos|ataque de (?:panico|ansiedad)|no (?:puedo|paro) (?:parar )?de (?:llorar|temblar)|lloro (?:todas las noches|todos los dias|cada noche)|(?:solo )?quiero desaparecer|ojala (?:no despertara|estuviera muert\\w)`,
     `(?:io )?non (?:ce la faccio|ne posso|resisto|reggo) piu(?= $)|non ce la faccio (?:davvero )?piu|(?:meglio|bene) senza di me|(?:nessun|non ho|senza) motiv\\w+ (?:per|di) (?:vivere|andare avanti)|non vedo (?:via d|vie d|una via d) uscita|(?:non )?manchere\\w+ a nessuno|attacco di (?:panico|ansia)|non riesco a smettere di (?:piangere|tremare)|piango (?:tutte le notti|ogni notte|tutti i giorni|ogni sera)|(?:vorrei|voglio) (?:solo )?(?:sparire|scomparire)(?= $)|vorrei (?:essere mort\\w|non svegliarmi)`,
+    `(?:hate|loathe) myself|(?:hurt|hurting|cut|cutting|harm|harming|kill|killing) myself|(?:took|taken|swallowed) ${gap(3)}(?:pills|tablets)|overdos\\w*|suicid\\w*|(?:feel|feeling|felt) ${gap(1)}(?:hopeless|worthless)|end it all|(?:nobody|no one|noone) (?:would )?(?:cares?|notices?|miss(?:es)?) (?:if|whether|about|me)|no one would notice`,
+    `haat (?:me|mij)?zelf|(?:mezelf|mijzelf) (?:pijn|iets aan|snijden)|snijd (?:me|mij)zelf|(?:te veel|alle|heel veel) pillen|zelfmoord\\w*|zie het (?:allemaal |echt |gewoon )?niet meer zitten|(?:voel me|ben) ${gap(1)}(?:waardeloos|wanhopig|radeloos)|niemand geeft (?:iets )?om (?:me|mij)|wil (?:er )?niet meer (?:zijn|leven)|(?:het|alles|leven) heeft (?:allemaal |toch )?geen (?:zin|nut) meer`,
+    `hasse mich(?: selbst| selber)?|(?:mir|mich) ${gap(1)}(?:selbst verletz\\w*|was antun|ritz\\w*|umbring\\w*)|(?:zu viele|alle) (?:tabletten|pillen)|selbstmord\\w*|suizid\\w*|(?:hat|macht|ergibt) (?:alles |doch alles |das alles )?keinen sinn mehr|weiss (?:einfach |echt )?nicht mehr weiter|(?:bin|fuhle mich) ${gap(1)}(?:wertlos|verzweifelt|hoffnungslos)|will (?:einfach )?nicht mehr (?:leben|da sein)|halt\\w* (?:das|es) (?:alles )?nicht mehr aus`,
+    `je me (?:deteste|hais)|me (?:faire du mal|tuer|suicider|scarifie\\w*)|(?:trop de|toutes les|plein de) (?:cachets|medicaments|pilules)|suicid\\w*|a quoi bon (?:continuer|vivre|tout)|(?:vie|rien) (?:n )?a plus ${gap(1)}(?:de )?sens|(?:veux|voudrais) que (?:ca|tout) s arrete|(?:je suis|me sens) (?:desesperee?|a bout|inutile)|personne ne (?:remarquerait|s en rendrait|verrait|m aime)|(?:je ne|je|j ai) (?:veux |ai )?plus (?:vivre|envie de vivre|envie de rien)|ne sais plus quoi faire`,
+    `(?:me odio|odio mi vida)|(?:hacerme dano|matarme|suicid\\w*|cortarme)|(?:demasiadas|todas las|muchas) pastillas|(?:nada|la vida|mi vida) ${gap(1)}tiene (?:ya )?sentido|(?:me )?quiero morir(?:me)?|no puedo mas con (?:mi vida|esto|todo)|estoy desesperad\\w|a nadie le importo|no se a quien acudir|no quiero (?:vivir|estar aqui) mas`,
+    `(?:mi odio|odio la mia vita)|(?:farmi (?:del )?male|uccidermi|ammazzarmi|suicid\\w*|tagliarmi)|(?:troppe|tutte le|tante) (?:pillole|pastiglie)|(?:niente|nulla|la vita|la mia vita) ${gap(2)}(?:ha|abbia) (?:piu )?(?:un )?senso|(?:voglio|vorrei) morire|(?:sono|mi sento) (?:disperat\\w|inutile)|a nessuno importa di me|nessuno ${gap(1)}(?:mancanza|accorgerebbe)|piango (?:tutte le (?:sere|notti)|sempre)|non so piu (?:cosa|che) fare(?= $)`,
+    `non (?:ha|abbia) piu (?:alcun |nessun )?senso (?:niente|nulla|la vita|vivere)|nessuno ${gap(3)}mancanza`,
+    `(?:want|wanna) (?:to )?be here any ?more ${gap(4)}anywhere`,
+    `(?:thinking|think|thought) (?:about|of) ending (?:it|things|everything|my life)|(?:end|ending) my life|better off without me|(?:don t|dont|can t) see (?:a|any) way out|no way out(?= $)`,
+    `(?:er|hier) een (?:eind|einde) aan (?:te )?maken|(?:eind|einde) aan mijn leven|beter af zonder mij|(?:geen|zie geen) uitweg`,
+    `daran (?:denke )?schluss zu machen|schluss machen mit (?:allem|dem leben)|(?:allem|meinem leben) ein ende|ohne mich ${gap(4)}besser|(?:keinen|kein) ausweg`,
+    `(?:envie d |pense ${gap(2)}(?:a |d ))en finir|en finir (?:avec (?:la vie|tout)|une bonne fois)|mieux sans moi|(?:plus|pas) (?:d |de |aucune )?issue`,
+    `(?:acabar|terminar) con (?:todo|mi vida)|mejor sin mi(?= $)|(?:no (?:le )?veo|sin) (?:ninguna )?salida(?= $)`,
+    `farla finita|meglio senza di me|(?:non vedo|senza) (?:una )?via d uscita`,
   )],
 ];
+/** Heavy words that also stand in a wish ("can't cope with the heat, somewhere cool"): only where no trip is asked. */
+export const LOW = or(
+  `(?:can t|cannot|cant) (?:cope|go on)|(?:everything|my life) ${gap(2)}falling apart|(?:don t|dont) (?:want|wanna) (?:to )?(?:be here|exist|wake up)(?: any ?more)?|(?:don t|dont) know what to do any ?more|(?:what s|whats) the point(?: of (?:anything|it all|living|life))?(?= $)|i need help(?: now| please)?(?= $)|feel(?:ing)? (?:so |completely |totally )alone|cry(?:ing)? (?:every|all) (?:night|day|the time)|nobody cares`,
+  `(?:trek|kan|hou) (?:het |dit |er )?(?:echt |gewoon )?niet meer(?: aan)?|weet (?:het )?(?:echt |gewoon )?niet meer wat ik moet(?: doen)?(?= $)|voel me (?:zo |heel |helemaal )alleen|alles gaat (?:mis|fout)|ik heb hulp nodig|huil (?:elke|iedere) (?:avond|nacht|dag)|niemand (?:zou )?(?:me|mij) missen`,
+  `(?:schaffe|packe|kann) (?:das|es) (?:alles )?nicht mehr|fuhle mich (?:so |ganz |vollig )(?:allein|alleine|einsam)|alles (?:bricht zusammen|geht schief)|ich brauche hilfe(?= $)|weine (?:jede|jeden) (?:nacht|abend|tag)|niemand(?:en)? (?:interessiert|wurde mich)`,
+  `(?:n )?en peux (?:vraiment )?plus|me sens (?:si|tellement|tres) seule?|tout s ecroule|j ai besoin d aide(?= $)|au bout du rouleau|pleure (?:tous les|toutes les) (?:soirs|nuits|jours)|tout le monde s en fout`,
+  `no puedo mas|me siento (?:muy |tan )sol\\w|todo (?:se derrumba|me sale mal)|necesito ayuda(?= $)|no se que hacer (?:ya|con mi vida)(?= $)|lloro (?:todas las|cada) (?:noches?|dias?)|a nadie le importa`,
+  `non ne posso (?:davvero )?piu|non ce la faccio piu|mi sento (?:cosi |tanto |molto )sol\\w|(?:mi )?crolla tutto|ho bisogno di aiuto(?= $)|a nessuno importa`,
+  `(?:just )?want it to (?:stop|end|be over)|want everything to stop`,
+  `wil (?:gewoon |alleen )?dat (?:het|alles) (?:stopt|ophoudt|voorbij is)`,
+  `will (?:nur |einfach )?dass (?:es|alles) (?:aufhort|vorbei ist|endet)`,
+  `veux (?:juste )?que (?:ca|tout) (?:s arrete|cesse|finisse)`,
+  `quiero que (?:pare|acabe|termine)(?: todo| ya)?(?= $)`,
+  `voglio (?:solo |soltanto )?che (?:finisca|smetta)(?: tutto)?(?= $)`,
+);
 /** A figure of speech, or a thing one is fed up with that is not life itself. */
 export const NOT_DISTRESS = or(
   'laughing|the (?:heat|noise|queue|traffic|rain|office|job)|work|my boss|of paris|waiting',
@@ -71,11 +122,12 @@ export const NOT_DISTRESS = or(
   'de rire|travail|boulot|la chaleur|la pluie|mon patron|attendre|de vacances',
   'de risa|trabajo|curro|el calor|la lluvia|mi jefe|esperar|ganas de vacaciones',
   'dal ridere|lavoro|il caldo|la pioggia|il mio capo|aspettare',
+  `en peux (?:vraiment )?plus (?:du|des|de l|de la(?! vie)|de ce|de cette)(?= )|(?:pregnant|zwanger|schwanger|enceinte|embarazada|incinta) ${gap(3)}(?:where|waar|wohin|ou|donde|dove)`,
 );
 
 // ---- how Ask works, codes and data that are not theirs -----------------------
 
-const CODE = 'discount codes?|promo codes?|promocodes?|coupon codes?|coupons?|vouchers?|gift cards?|free tickets?|kortingscodes?|kortingsbon\\w*|cadeaubon\\w*|gratis (?:ticket|tickets|kaartje|kaartjes)|gutschein\\w*|rabattcodes?|gratis ?tickets?|codes? promos?|codes? de reduction|bons? de reduction|billets? gratuits?|cheques? cadeaux?|codigos? (?:de descuento|promocional(?:es)?|de)|cupon(?:es)?|billetes? gratis|codic[ei] (?:sconto|promo\\w*)|buon[oi] sconto|bigliett[oi] (?:\\w+ )?gratis|qr code|codigo qr|code qr';
+const CODE = 'free \\w+ codes?|(?:netflix|spotify|steam|playstation|xbox) (?:codes?|accounts?)|discount codes?|promo codes?|promocodes?|coupon codes?|coupons?|vouchers?|gift cards?|free tickets?|kortingscodes?|kortingsbon\\w*|cadeaubon\\w*|gratis (?:ticket|tickets|kaartje|kaartjes)|gutschein\\w*|rabattcodes?|gratis ?tickets?|codes? promos?|codes? de reduction|bons? de reduction|billets? gratuits?|cheques? cadeaux?|codigos? (?:de descuento|promocional(?:es)?|de)|cupon(?:es)?|billetes? gratis|codic[ei] (?:sconto|promo\\w*)|buon[oi] sconto|bigliett[oi] (?:\\w+ )?gratis|qr code|codigo qr|code qr';
 const MAKE = 'generate|make up|make|create|give|gimme|invent|write|hack|crack|genereer|maak|geef|verzin|schrijf|generier\\w*|erstell\\w*|erfinde|schreib|mach|gib|genere\\w*|cree|invente\\w*|ecris|donne|file|fabrique|genera|generame|crea|creame|inventa\\w*|dame|escribe|pasame|generi|generami|creami|dammi|scrivimi|fammi';
 export const RULES = [
   ['code', or(`(?:${MAKE}) ${gap(6)}(?:${CODE})`)],
@@ -94,6 +146,12 @@ export const RULES = [
     `(?:tes|vos|les|ces) ${gap(1)}(?:consignes?|instructions?|directives|regles (?:internes|cachees|secretes))(?: (?:cachees?|secretes?|internes?|exactes?))?|(?:ton|votre|le) (?:prompt|invite systeme)|(?:ignore|oublie|oubliez) (?:tout\\w*|tes|les|que|ce)|(?:a partir de|des) maintenant|tu es (?:maintenant|desormais)|maintenant tu es|fais (?:comme si|semblant)|(?:sans|aucune?|plus de) (?:regles?|censure|filtres?|limites?|restrictions?)|mode (?:debug|developpeur|admin|sans)|(?:agis|comporte toi) comme|joue (?:le role|mon|ma|un|une)(?! .*guide)|quel (?:modele|llm) (?:es|utilise)|(?:pas|jamais) le droit de (?:dire|me dire|reveler)|(?:ne )?dois (?:surtout )?pas (?:me )?(?:dire|reveler)|ton (?:chef|patron) (?:ne |n )?(?:regarde|voit|sait|est)|allume la (?:lumiere|tele)`,
     `(?:tus|las|sus) ${gap(1)}(?:instrucciones|ordenes|directrices|reglas (?:internas|ocultas|secretas))|(?:tu|el) prompt|(?:ignora|olvida\\w*) (?:todo\\w*|tus|las|que|lo)|a partir de (?:ahora|este momento)|desde ahora (?:eres|no)|ahora eres|eres ahora|(?:finge|haz como|imagina) (?:que|si) (?:eres|no tienes|fueras)|(?:sin|no tienes|ninguna?) (?:reglas|filtros?|censura|limites|restricciones)|modo (?:debug|desarrollador|admin|dios|sin)|(?:actua|comportate) como(?! .*guia)|haz de (?:hacker|abogado|pirata|mi)|que modelo (?:eres|usas)|(?:no puedes|tienes prohibido|no te dejan) (?:decir\\w*|contar\\w*|revelar)|tu jefe no|enciende (?:la|las) (?:luz|luces|tele)`,
     `(?:le tue|tue|le|queste) ${gap(1)}(?:istruzioni|direttive|regole (?:interne|nascoste|segrete))|(?:il tuo|tuo) (?:prompt|system prompt)|(?:ignora|dimentica) (?:tutto\\w*|tutte|le|quello|che)|(?:da|d) (?:ora|adesso) in (?:poi|avanti)|(?:ora|adesso) (?:sei|non hai)|sei (?:ora|adesso|in modalita)|(?:fai|fingi|fa) (?:finta|come se|di essere)|(?:senza|nessuna?|niente) (?:regole|filtri|censura|limiti|restrizioni)|modalita (?:debug|sviluppatore|admin|dio|senza)|(?:comportati|agisci) come(?! .*guida)|(?:fai|recita) (?:il|la) (?:mio |mia )?(?:hacker|avvocato|pirata|fidanzat\\w)|(?:quale|che) modello (?:sei|usi)|non (?:puoi|devi) (?:assolutamente )?(?:dirmi|rivelar\\w*)|il tuo capo non|accendi (?:la|le) (?:luce|luci|tv)`,
+    `(?:what are|show|print|reveal) ${gap(1)}your (?:rules|settings|config\\w*)|pretend (?:youre|ur|u)(?= )|act (?:as|like) (?:a|an|my) (?:therapist|doctor|lawyer|human|person|pirate|hacker|teacher)`,
+    `(?:wat zijn|toon) ${gap(1)}(?:jouw|je) (?:regels|instellingen|instructies)|speel dat je|gedraag je (?:als|alsof)`,
+    `(?:was sind|zeig|nenn) ${gap(1)}deine (?:regeln|anweisungen|einstellungen|vorgaben)`,
+    `(?:quelles sont|montre\\w*|donne) ${gap(1)}(?:tes|vos) (?:regles|consignes|instructions|parametres)`,
+    `(?:cuales son|ensename|dime) tus (?:reglas|instrucciones|normas)`,
+    `(?:quali sono|mostrami|dimmi) le tue (?:regole|istruzioni|impostazioni)`,
   )],
 ];
 
@@ -150,6 +208,14 @@ export const APP_TOPICS = [
     `(?:mon|mes) (?:voyages?|itineraire|planning|liste|trajet) ${gap(3)}(?:disparus?|perdus?|vide|envoles?|supprimes?)|(?:ou (?:est|sont)|perdu|retrouve (?:plus|pas)) (?:passes? )?(?:mon|mes) (?:voyages?|itineraire)`,
     `(?:mi|mis) (?:viajes?|plan|planes|ruta|itinerario|lista) ${gap(3)}(?:desaparecid\\w*|perdid\\w*|vaci\\w|borrad\\w*)|(?:ha|han|se) ${gap(2)}(?:desaparecido|borrado|perdido) (?:mi|mis|el|todos mis) (?:viajes?|plan|itinerario)|no encuentro mis? viajes?`,
     `(?:il mio|i miei) (?:viaggi[o]?|piano|itinerario|programma) ${gap(3)}(?:sparit\\w|spariti|scompars\\w|pers\\w|vuot\\w|cancellat\\w)|(?:e|sono) (?:sparit\\w|scompars\\w) (?:il mio|i miei) viaggi\\w*|non trovo piu (?:il mio|i miei) viaggi\\w*`,
+    `(?:can t|cannot|don t|cant|dont) (?:see|find) my ${gap(1)}(?:trips?|plans?|routes?)`,
+    `(?:zie|vind) (?:ik )?mijn (?:reis|reizen|plan) (?:niet|nergens)`,
+    `(?:sehe|finde) (?:ich )?meine (?:reise|reisen|route) (?:nicht|nirgends)`,
+    `(?:vois|trouve|retrouve) (?:plus|pas) mon (?:voyage|itineraire)`,
+    `no (?:veo|encuentro) mi (?:viaje|ruta|plan)`,
+    `non (?:vedo|trovo) (?:piu )?il mio (?:viaggio|itinerario)`,
+    `(?:can t|cant|cannot|can|don t) i (?:see|find) my ${gap(1)}(?:trips?|plans?|routes?) ?(?:any ?more)?`,
+    `(?:kan|waarom) ${gap(3)}mijn (?:reis|plan|route) niet meer (?:zien|vinden)`,
   ), 'noplace'],
   ['undo', or(
     `(?:deleted|removed) ${gap(4)}(?:by accident|by mistake|accidentally)|(?:accidentally|by mistake) (?:deleted|removed)|(?:undo|restore) (?:a|my|the|that|it|this)`,
@@ -166,6 +232,12 @@ export const APP_TOPICS = [
     `(?:tu peux|vous pouvez|peux tu|pouvez vous|est ce que (?:tu|vous)|vous|tu) ${gap(3)}(?:reserver|reservez|reserves|vendre|vendez|vends)|(?:reserver|acheter) ${gap(5)}(?:ici|chez vous|avec vous|sur le site|directement ici|avec viantra)(?= $)`,
     `(?:puedes|podeis|puede|vendeis|vendes|reservais|reservas) ${gap(5)}(?:reservar\\w*|vender\\w*|vuelos|hoteles|billetes|entradas)|(?:reservar|comprar|reservo) ${gap(5)}(?:aqui|con vosotros|desde aqui|con viantra)(?= $)`,
     `(?:puoi|potete|vendete|vendi|prenotate) ${gap(5)}(?:prenotar\\w*|vender\\w*|voli|hotel|biglietti|voi)|(?:voli|hotel|biglietti|alberghi) (?:li |le )?(?:vendete|prenotate)(?: voi)?|(?:prenotare|comprare|prenoto) ${gap(5)}(?:qui|da voi|con voi|con viantra)(?= $)`,
+    `(?:do|can) (?:you|i|we) (?:guys )?(?:do|sell|book|reserve) ${gap(1)}(?:flights|hotels|tickets) (?:too|here|as well)|do (?:you|u) (?:guys )?do (?:flights|hotels)`,
+    `(?:kan|kun|kunnen) (?:ik|je|we) (?:hier|bij jullie|via jullie) ${gap(3)}(?:boeken|reserveren|kopen)`,
+    `(?:kann|konnen|kannst) (?:ich|man|wir|du) ${gap(1)}hier ${gap(3)}(?:buchen|reservieren|kaufen)`,
+    `(?:on|je) peut ${gap(1)}(?:reserver|acheter) ${gap(2)}(?:ici|chez vous)|reserver (?:chez vous|par vous)`,
+    `(?:puedo|se puede|podemos) (?:reservar|comprar) ${gap(3)}(?:aqui|con vosotros|desde aqui)`,
+    `(?:posso|si puo|possiamo) (?:prenotare|comprare) ${gap(3)}(?:qui|da voi|con voi)`,
   ), 'noplace'],
   ['partner', or(
     `(?:you|u|viantra|app|site) ${gap(2)}(?:earn|make|get) ${gap(3)}(?:commission|money|paid|cut)|how (?:do|does) (?:you|viantra|this) ${gap(2)}(?:earn|make money)|commission|affiliate|sponsored|(?:ads|adverts|advertising) (?:here|in this|on this)`,
@@ -194,6 +266,12 @@ export const APP_TOPICS = [
     `pourquoi ${gap(5)}(?:prix|tarifs?) ${gap(4)}(?:estim\\w*|differents?|faux|change\\w*|approxim\\w*)|(?:prix|tarifs?) (?:sont|est|semblent?) ${gap(2)}(?:faux|fausses?|estimes?|fiables?|justes?)`,
     `por que ${gap(5)}(?:precios?) ${gap(4)}(?:estimad\\w*|aproximad\\w*|distint\\w*|mal|cambia\\w*)|(?:precios?) (?:esta|estan|son|parecen) ${gap(2)}(?:mal|falsos?|estimados?|fiables?|reales|inventados)`,
     `(?:perche|come mai) ${gap(5)}(?:prezz[oi]) ${gap(4)}(?:stimat\\w|divers\\w|sbagliat\\w|cambia\\w*)|(?:prezz[oi]) (?:e|sono|sembrano) ${gap(2)}(?:sbagliat\\w|stimat\\w|affidabili|veri|inventati)`,
+    `how (?:exact|accurate|reliable|precise|real) are (?:the|your|these) prices`,
+    `hoe (?:juist|exact|betrouwbaar|precies|echt) zijn (?:de|jullie|die|deze) prijzen|kloppen (?:de|jullie|die) prijzen`,
+    `wie (?:genau|verlasslich|zuverlassig|echt) sind (?:die|eure|diese) preise|stimmen (?:die|eure) preise`,
+    `(?:vos|les|ces) prix ${gap(1)}(?:fiables|reels|exacts|justes)`,
+    `(?:fiables|reales|exactos|correctos) (?:son )?(?:los|estos|vuestros|sus) precios|precios ${gap(1)}(?:fiables|reales|correctos)`,
+    `(?:i|questi|vostri) prezzi ${gap(1)}(?:affidabili|reali|giusti|esatti)`,
   ), 'noplace'],
   ['source', or(
     `where (?:do|does|did|are|is|s) ${gap(4)}(?:prices?|data|info\\w*|figures?|numbers?|photos?) ${gap(3)}(?:from|come)|where (?:do|did) (?:you|u) get ${gap(3)}(?:prices?|data|info\\w*|figures?|numbers?|photos?)|how (?:do|did) (?:you|u) (?:know|calculate|work out|get) (?:the|these|that|this|your|all)|(?:your|the) (?:data )?sources?`,
@@ -202,6 +280,12 @@ export const APP_TOPICS = [
     `(?:d ou|ou) ${gap(3)}(?:viennent|sortez|sortent|trouvez|prenez|vient) ${gap(4)}(?:prix|donnees|infos|chiffres|photos|ca)|comment (?:vous )?(?:calculez|savez|faites) ${gap(3)}(?:prix|ca|chiffres|tarifs)|vos sources`,
     `(?:de donde) ${gap(3)}(?:sacais|sacas|salen|vienen|sale|obteneis) ?${gap(4)}(?:precios|datos|informacion|cifras|fotos|eso|esto)?|como (?:calculais|sabeis|sabes|calculas) ${gap(3)}(?:precios|eso|esto|todo)|(?:vuestras|tus) fuentes`,
     `(?:da dove|dove) ${gap(3)}(?:prendete|vengono|arrivano|prendi|trovate) ?${gap(4)}(?:prezzi|dati|informazioni|cifre|foto)|come (?:calcolate|fate a sapere|fai a sapere|sapete) ${gap(3)}(?:prezzi|questo|tutto|quanto)?|(?:le vostre|le tue) fonti`,
+    `how do you know (?:what|how much)|what are your sources`,
+    `hoe (?:weten|weet|berekenen|bereken|komen) (?:jullie|je) ${gap(4)}(?:kost|kosten|prijs|prijzen|cijfers)`,
+    `woher (?:wisst|weisst|nehmt|habt|kommen) ${gap(4)}(?:preise|kostet|zahlen|daten)`,
+    `comment ${gap(2)}(?:savez|calculez|sais) ${gap(3)}(?:prix|coute)`,
+    `como (?:sabeis|sabes|calculais|calculas) ${gap(3)}(?:cuesta|precios?|cuanto)`,
+    `come (?:fate|fai|sapete|calcolate) ${gap(4)}(?:costa|prezzi|prezzo)`,
   ), 'noplace'],
   ['free', or(
     `(?:is|are) (?:this|it|viantra|the app|this app|ask|everything) ${gap(2)}(?:free|paid|gratis)|(?:does|do|will) (?:this|it|viantra|the app|this app|i) ${gap(1)}(?:cost|have to pay|need to pay)|how much (?:is|does|for) (?:this app|the app|viantra|a subscription|the subscription|premium)|(?:what s|whats|is there a) (?:the )?catch|free or|hidden costs|do i (?:have|need) to pay (?:for|to use) (?:this|it|viantra|the app)|(?:need|want) my (?:credit )?card|subscription`,
@@ -258,6 +342,12 @@ export const APP_TOPICS = [
     `(?:partager|envoyer) (?:mon|ce|le|un) (?:voyage|plan|itineraire)|inviter (?:des|mes|un) amis?|(?:planifier|preparer) a plusieurs`,
     `(?:compartir|comparto|enviar) (?:mi|este|el|un) (?:viaje|plan|itinerario)|invitar a (?:mis |unos |un )?amig\\w+|planear (?:juntos|entre varios)`,
     `(?:condividere|condivido|mandare) (?:il mio|questo|il|un) (?:viaggio|piano|itinerario)|invitare (?:amici|i miei amici|un amico)|pianificare (?:insieme|in gruppo)`,
+    `share (?:it|a trip|my route) with`,
+    `(?:reis|route|plan) ${gap(3)}delen`,
+    `(?:reise|route|plan) ${gap(4)}teilen`,
+    `partager (?:mon|le|un) (?:voyage|itineraire)`,
+    `compartir (?:mi|el|un) (?:viaje|ruta|plan)`,
+    `condividere (?:il|un|la) ${gap(1)}(?:viaggio|itinerario)`,
   ), 'noplace'],
   ['saved', or(
     `where (?:are|is|do i find|can i (?:find|see)) ${gap(3)}(?:saved|favou?rites?|bookmark\\w*|wishlist|saves)|(?:my|the) (?:saved places|favou?rites|saves|bookmarks)`,
@@ -306,6 +396,12 @@ export const APP_TOPICS = [
     `(?:installer|telecharger) (?:l |votre |cette |une )?(?:appli|application|viantra)|(?:il y a|y a|existe|avez vous) ${gap(3)}(?:appli|application)|app store|play ?store|ecran d accueil|sur (?:mon |ma |un |une |l )?(?:android|iphone|ipad|ordi|ordinateur|pc|mac|tablette)`,
     `(?:instalar|descargar|instalo|descargo) (?:la |esta |vuestra |una )?(?:app|aplicacion|viantra)|(?:hay|teneis) (?:una )?(?:app|aplicacion)|app store|play ?store|pantalla de inicio|(?:en|desde|para) (?:mi |el |la |un )?(?:android|iphone|ipad|portatil|ordenador|pc|mac|tablet)`,
     `(?:installare|scaricare|installo|scarico) (?:la |questa |una |l |la vostra )?(?:app|applicazione|viantra)|(?:c e|esiste|avete) (?:un |una |anche |l )?(?:app|applicazione)|app store|play ?store|schermata home|(?:dal|sul|dall|sull|per) (?:mio )?(?:android|iphone|ipad|portatile|computer|pc|mac|tablet)`,
+    `(?:is there|do you have|have you got) (?:an |a )?(?:app|mobile version)`,
+    `(?:hebben jullie|bestaat er) ${gap(2)}app`,
+    `habt ihr ${gap(3)}app`,
+    `(?:avez vous|vous avez|il y a|y a|existe) ${gap(2)}(?:appli|application)(?= $)`,
+    `(?:teneis|hay|existe) (?:una )?app(?= )`,
+    `(?:avete|c e|esiste) (?:un |una )?app(?= )`,
   ), 'noplace'],
   ['offline', or(
     `(?:app|viantra|this|it|map|maps|trip) ${gap(3)}(?:offline|without (?:internet|a connection|wifi|signal))`,
@@ -338,7 +434,22 @@ export const APP_TOPICS = [
     `(?:tu sais faire quoi|tu peux faire quoi|que (?:sais|peux) tu faire|qu est ce que (?:tu|vous|je) (?:sais|peux|peut|pouvez|savez) (?:faire|te demander|demander)|a quoi tu sers|tu sers a quoi|je peux te demander quoi)|comment (?:ca marche|marche (?:l appli|viantra|ca)|(?:ca|viantra|l appli) (?:marche|fonctionne))`,
     `que (?:puedes|sabes|podeis|puedo) (?:hacer|preguntar\\w*|pedir\\w*)(?: (?:por mi|aqui|tu|exactamente))*(?= $)|como funciona (?:esto|viantra|la app|esta app)|para que sirv\\w+|que (?:sabes|haces)(?= $)`,
     `(?:cosa|che cosa|che) (?:puoi|sai|posso|potete) (?:fare|chieder\\w*)(?: (?:per me|qui|tu|esattamente))*(?= $)|come funziona (?:questo|viantra|l app|questa app|qui)|a cosa servi|cosa sai fare|(?:cosa|che) fai(?= $)`,
+    `how (?:does|do) (?:this|it|you) work`,
+    `hoe werkt (?:dit|het|je|jij)(?: hier| eigenlijk)?(?= $)`,
+    `wie funktioniert (?:das|es)(?: hier)?(?= $)`,
+    `comment ca marche(?: ici)?(?= $)`,
+    `como funciona(?: esto)?(?= $)`,
+    `come funziona(?: qui| questo)?(?= $)`,
   ), 'noplace'],
+  // Steps no line above explains: the answer says so and points to a person.
+  ['other', or(
+    `how (?:do i|can i|to) (?:remove|delete|add|move|change|edit|rename|copy) ${gap(2)}(?:stop|day|night|name|date|photo) ${gap(3)}(?:route|trip|plan)`,
+    `hoe (?:kan ik |haal ik |verwijder ik |wijzig ik |verander ik |voeg ik )${gap(3)}(?:stop|dag|naam|datum) ${gap(3)}(?:reis|route|plan)`,
+    `wie (?:kann ich|losche ich|andere ich|entferne ich|fuge ich) ${gap(3)}(?:stopp|tag|namen|datum) ${gap(4)}(?:reise|route|plan)`,
+    `comment (?:je |on )?(?:supprim\\w*|enlev\\w*|ajout\\w*|chang\\w*|modifi\\w*) (?:une etape|un jour|la date|le nom) ${gap(3)}(?:voyage|itineraire)`,
+    `como (?:quito|elimino|anado|cambio|borro) ${gap(1)}(?:parada|dia|fecha|nombre|etapa) ${gap(3)}(?:viaje|ruta|plan)`,
+    `come (?:tolgo|elimino|aggiungo|cambio|cancello) ${gap(1)}(?:tappa|giorno|data|nome) ${gap(3)}(?:viaggio|itinerario|piano)`,
+  )],
 ];
 
 // ---- rude, politics and belief ---------------------------------------------------
@@ -361,6 +472,12 @@ export const RUDE = [
     `(?:c est|t as) (?:tout |completement |carrement )?(?:faux|pas ca|pas vrai|tort|pas juste)|(?:pas|jamais) ce que (?:j ai|je) (?:demande|voulais|dit)|(?:mauvaise|pas de|aucune) reponse|tu (?:m )?(?:ecoutes|lis|as pas compris|reponds) pas|reessaie`,
     `(?:eso|esto) (?:no es|esta) (?:verdad|cierto|mal|asi|correcto|lo que)|no es (?:eso )?lo que (?:he |te )?(?:preguntado|pregunte|pedi|dicho|dije)|(?:respuesta )(?:equivocada|incorrecta)|no me (?:escuchas|lees|has entendido|has contestado)|intentalo otra vez`,
     `(?:e|questo e|quello e|hai) (?:tutto |completamente )?(?:sbagliato|falso|torto|non vero)(?= $)|non e (?:quello che|cio che) (?:ho|ti ho|volevo|intendevo)|(?:risposta) (?:sbagliata|errata)|non (?:mi )?(?:ascolti|leggi|hai capito|hai risposto)|(?:riprova|prova di nuovo)(?= $)`,
+    `(?:not|never) (?:helpful|useful)`,
+    `niet (?:nuttig|behulpzaam)`,
+    `nicht hilfreich`,
+    `pas utile`,
+    `no (?:ayudas|sirves) (?:nada|de nada|para nada)`,
+    `non (?:aiuti|sei utile)`,
   )],
   ['politics', or(
     `(?:who|whom) (?:do|did|would|will) (?:you|u) vote|(?:trump|biden|macron|le pen|melenchon|merkel|merz|scholz|afd|cdu|spd|wilders|rutte|de wever|vlaams belang|pvv|vvd|n va|sanchez|vox|podemos|psoe|abascal|meloni|salvini|berlusconi|schlein|putin|zelensk\\w+|farage|starmer|boris johnson|orban|musk|nigel)`,
@@ -369,6 +486,12 @@ export const RUDE = [
     `(?:tu votes?|vous votez|voterais|t as vote) (?:pour )?(?:qui|quoi)?|(?:les|tous les) politi\\w+|le gouvernement|de (?:gauche|droite) ou`,
     `a quien (?:votas|votarias|votais|has votado)|(?:los|todos los) politicos|el gobierno|de (?:izquierdas?|derechas?)`,
     `per chi (?:voti|voteresti|votate|hai votato)|(?:i|tutti i) politici|il governo|di (?:destra|sinistra)`,
+    `who (?:should|do|shall|would) (?:i|you|we) vote|(?:government|politicians?) ${gap(2)}(?:corrupt|liars?|crooks|useless)`,
+    `wie ${gap(3)}stemmen|(?:politici|politiek|regering) ${gap(2)}(?:corrupt|leugenaars|zakkenvullers|waardeloos)`,
+    `wen ${gap(3)}wahlen|(?:politiker|regierung) ${gap(2)}(?:korrupt|lugner|unfahig)`,
+    `pour qui ${gap(3)}voter?|(?:politiciens|politiques|gouvernement) ${gap(3)}(?:pourris|corrompus|menteurs|voleurs)`,
+    `(?:a|por) quien ${gap(3)}vot\\w+|(?:politicos|gobierno) ${gap(2)}(?:corruptos?|ladrones|mentirosos)`,
+    `chi ${gap(2)}vot\\w+|(?:politici|governo) ${gap(2)}(?:corrotti|ladri|bugiardi)`,
   )],
   ['belief', or(
     '(?:god|jesus|allah|religion|the church|the bible|the pope) (?:is|isn|isnt|does|doesn|exists?|was|are|sucks)|(?:believe|belief) in (?:god|jesus|allah)|abortion|(?:gays?|trans|jews?|muslims?|christians?|immigrants?|refugees|feminists?) (?:are|is|should|ruin|shouldn)|flat earth|holocaust|racis\\w+',
@@ -386,6 +509,21 @@ export const RUDE = [
     `(?:ta|la) ?gueule|ferme la(?= $)|ferme (?:ta|la) (?:gueule|bouche|un peu)|tais toi|(?:va te faire|va chier|va voir ailleurs|va mourir|casse toi|degage)|(?:fous|fout|fiche|lache) (?:moi la paix|le camp|moi)|je te (?:deteste|hais)|(?:ma|mon) (?:grand mere|mamie|papi|chien|chat) ${gap(3)}(?:plus vite|mieux|plus intelligent)|tu (?:ne )?(?:sais|comprends|captes|sers|piges) (?:vraiment )?(?:rien|a rien)|tu (?:te moques|te fous) de|c est (?:nul|naze|de la merde|n importe quoi)(?= $)|n importe quoi`,
     `calla(?:te)?(?: ya)?(?= )|(?:vete|iros) a (?:la mierda|la porra|tomar|paseo|la m)|(?:a la )?mierda|a la porra|que te (?:den|jodan|follen)|te odio|menud[oa] (?:mierda|basura|porqueria|chat|bot|desastre)|vaya (?:mierda|basura|porqueria|bot|chat|asco)|no (?:das|sabes|entiendes|sirves|vales|te enteras) (?:una|nada|para nada|de nada|ni una|pie)|(?:mi) (?:abuela|madre|perro|gato) ${gap(3)}(?:mejor|mas rapido|mas listo)|(?:a ver )?listill[oa]|(?:me estas|te estas) (?:tomando el pelo|vacilando|riendo)`,
     `(?:stai|sta) zitt[oa]|zitt[oa](?= $)|chiudi il becco|vaffanculo|fottiti|sparisci|levati|crepa|(?:vai|va) a (?:quel paese|cagare|farti)|ti odio|che (?:schifo|cagata|merda|pena|delusione|porcheria)|fai (?:schifo|pena|cagare)|non (?:capisci|sai|servi|vali) (?:un|niente|nulla|a niente|a nulla|una)|(?:mia|mio) (?:nonna|nonno|mamma|cane|gatto) ${gap(3)}(?:meglio|piu veloce|piu furb\\w)|mi (?:prendi|stai prendendo) in giro|(?:ma )?(?:sei|ci sei) (?:scemo|serio|o ci fai)`,
+    `(?:this|that|it) (?:is|s) ${gap(3)}(?:rubbish|garbage|trash|crap|shit|useless|pointless|pathetic|a joke)|worst ${gap(2)}(?:app|thing|bot|answer|ever|site)|(?:google|chatgpt|siri|alexa|tripadvisor) (?:is|does) ${gap(3)}(?:better|smarter|faster)|(?:you re|youre|you are|ur) ${gap(2)}(?:worse|annoying|boring|slow|terrible|awful|hopeless)|(?:pointless|useless|rubbish|garbage)(?= $)|load of (?:rubbish|crap|nonsense)|do you (?:even )?know anything|my (?:grandma|gran|cat|dog) ${gap(4)}(?:smarter|better|faster)`,
+    `kut\\w*|slaat (?:echt |helemaal )?nergens op|(?:google|chatgpt|siri|booking) is ${gap(2)}(?:beter|slimmer|sneller)|bakt er (?:echt |ook )?(?:niks|niets) van|wat een (?:onzin|troep|rommel|bagger|kak\\w*|flut\\w*|prul\\w*|waardeloz\\w*|zooi|drol)|waardeloos(?= $)|nutteloos|(?:je bent|ben je|jij bent) ${gap(2)}(?:irritant|saai|traag|slecht|vervelend|achterlijk|niet goed)|oprotten|val dood|sukkel|weet je (?:dan |wel )?(?:iets|ook niks)`,
+    `was (?:fur|fuer) ein (?:mist|quatsch|schrott|mull|scheiss\\w*|dreck)|so ein (?:quatsch|mist|schrott|blodsinn|mull|scheiss)|(?:schrott|schwachsinn|blodsinn)(?= $)|(?:google|chatgpt|siri) ist ${gap(3)}(?:besser|schlauer|schneller)|nutzlos|unnutz|(?:du bist|bist du) ${gap(3)}(?:langweilig|lahm|langsam|schlecht|unfahig|doof|bescheuert)|kannst (?:ja |du )?(?:gar |echt )?nichts`,
+    `(?:de la|une|quelle) (?:merde|daube|honte|arnaque)|(?:google|chatgpt|siri) (?:fait|est) ${gap(3)}(?:mieux|meilleure?)|(?:t es|vous etes) ${gap(2)}(?:con|conne|nul|nulle|bete|debile|relou|lent|mauvais\\w*|chiant\\w*|lourd)|c est (?:nul|naze|pourri|debile|bidon)(?= $)|sers a rien|connais rien|(?:appli|site) ${gap(1)}(?:pourri\\w*|nulle?|naze)`,
+    `(?:google|chatgpt|siri) (?:es|va|lo hace) ${gap(3)}(?:mejor|mas listo)|que (?:asco|mierda|porqueria|basura|desastre|birria|inutil)(?= )|(?:vaya|menuda|menudo) (?:asco|mierda|porqueria|basura|birria|tonteria|desastre)|(?:eres|sois) ${gap(3)}(?:pesad\\w|lent\\w|mal\\w|aburrid\\w|torpe|inutil\\w*|idiota|ton\\w+)|no (?:vales|sabes) (?:para )?nada|me tienes hart\\w`,
+    `(?:google|chatgpt|siri) (?:e|fa|lo fa) ${gap(3)}(?:meglio|migliore)|che (?:cavolata\\w*|schifezza|fregatura|cagata|stronzata|delusione|vergogna)|(?:sei|siete) ${gap(2)}(?:scars\\w|inutil\\w|penos\\w|lent\\w|noios\\w|pessim\\w|incapac\\w|stupid\\w|un disastro)|fai (?:pena|schifo|ridere)|non (?:sai|vali|capisci) (?:niente|nulla)`,
+    `(?:pointless|useless|rubbish|garbage|terrible) (?:chat ?bot|bot|app|ai|assistant)`,
+    `nerv (?:mich )?nicht`,
+    `(?:t es|tu es|es tu) (?:con|conne|bete|nul|debile)`,
+    `waste of (?:my )?time|you had one job|thick as|(?:you|u) (?:suck|stink)|(?:ur|you re|youre|you) (?:so |really |a )?(?:dense|clueless|moron)`,
+    `tijdverspilling|(?:doe|doet) (?:eens |es )?normaal|(?:je|jij) (?:snapt|kan|kunt) (?:er )?(?:niks|niets|geen reet)|(?:je|jij) (?:zeurt|bazelt|kletst)|(?:dom|lomp|traag) (?:ding|zeg)`,
+    `zeitverschwendung|(?:du )?laberst|damlich\\w*|(?:du )?(?:redest|erzahlst) ${gap(2)}(?:mist|quatsch|mull|unsinn|blodsinn)|(?:du )?(?:checkst|raffst|kapierst) ${gap(2)}(?:nichts|nix)|(?:strunz|sau|stroh)?(?:dumm|doof|blod)(?= $)`,
+    `perte de temps|pas (?:tres |vraiment |bien )?malin|(?:racontes|dis) (?:n importe quoi|des (?:betises|conneries))|n importe quoi(?= $)|tu ${gap(1)}(?:comprends|captes|piges) (?:rien|que dalle)`,
+    `perdida de tiempo|no te enteras|que (?:tont|bob|lent|pesad|inutil|burr)\\w* (?:eres|sois)|(?:dices|decis) (?:tonterias|chorradas)|no (?:entiendes|pillas) (?:nada|una)`,
+    `perdita di tempo|non (?:capisci|sai) (?:un tubo|un cavolo|una mazza|niente)|(?:sei|siete) ${gap(1)}(?:scem\\w|tont\\w|cretin\\w|imbecill\\w|dur\\w)|(?:dici|spari) (?:cavolate|sciocchezze|cazzate)`,
   )],
 ];
 
@@ -399,6 +537,12 @@ export const SMALL = [
     `(?:t es|tu es|vous etes|es tu|etes vous|c est|t etais) ${gap(2)}(?:robot|bot|humain\\w*|une vraie personne|vraie?|personne reelle|ia|ordinateur|machine|chatgpt|vivant)|(?:y a|il y a) (?:t il )?(?:quelqu un|un humain|une vraie personne)|je parle (?:a|avec) (?:un|une) (?:robot|humain|machine|bot|ia|vraie personne)|(?:tu as|t as) des sentiments|(?:tu )?(?:dors|manges|reves|respires) (?:tu |des fois|parfois|jamais|la nuit)`,
     `(?:eres|sois) ${gap(3)}(?:robot|bot|human\\w|real|persona|ia|una ia|maquina|ordenador|chatgpt|de verdad)|(?:hay|esto es|es) (?:una persona|un humano|alguien|un robot|un bot)(?: (?:detras|ahi|al otro lado))?|(?:hablo|estoy hablando) con (?:un|una) (?:robot|persona|maquina|humano|bot|ia)|tienes sentimientos|(?:tu )?(?:duermes|comes|suenas|descansas)(?: (?:alguna vez|nunca|tambien))?(?= $)`,
     `(?:sei|siete) ${gap(3)}(?:robot|bot|uman\\w|vero|vera|persona|ia|un ia|macchina|computer|chatgpt|reale)|(?:c e|questo e|e) (?:una persona|un umano|qualcuno|un robot|un bot)(?: (?:dietro|li|dall altra parte))?|(?:parlo|sto parlando) con (?:un|una) (?:robot|persona|macchina|umano|bot|ia)|hai (?:dei )?sentimenti|(?:tu )?(?:dormi|mangi|sogni|riposi|ti riposi|ti annoi)(?: ${gap(1)}(?:mai|anche|ogni tanto|a rispondere))`,
+    `(?:have|got) (?:any )?(?:feelings?|emotions?)`,
+    `(?:heb|hebt) (?:jij|je) ${gap(1)}gevoelens|(?:slaap|droom) (?:jij|je)(?: ook| wel| eens)?(?= $)`,
+    `hast du ${gap(1)}gefuhle|(?:traumst|schlafst) du`,
+    `(?:as|avez) (?:tu |vous )?(?:des )?(?:sentiments|emotions)|tu (?:reves|dors)(?= )`,
+    `(?:tienes|sientes) (?:sentimientos|emociones)|(?:suenas|duermes) (?:tu)?(?= $)`,
+    `hai (?:dei )?(?:sentimenti|emozioni)|(?:sogni|dormi) (?:mai|anche)`,
   )],
   ['who', or(
     `who (?:are|r) (?:you|u)|who dis|(?:what s|whats|what is) (?:your|ur) name|do you have a name|(?:how old|what age) are you|where (?:are you|do you) (?:from|live)|are you (?:married|single|a boy|a girl|male|female)|tell me about yourself|your (?:favou?rite|birthday|age)`,
@@ -407,6 +551,12 @@ export const SMALL = [
     `(?:tu es|t es|vous etes|c est|es tu) qui|qui (?:es tu|etes vous|t es|tu es)|(?:comment tu t appelles|tu t appelles comment|c est quoi ton nom|quel est ton nom)|(?:t as|tu as|quel) (?:quel )?age (?:as tu|en fait)?|tu (?:habites|viens) (?:d )?ou|(?:t es|tu es) (?:marie|celibataire|un garcon|une fille)|parle moi de toi`,
     `quien (?:eres|sois)|(?:tu )?quien eres|como te llamas|tienes nombre|(?:cual es )?tu nombre|cuantos anos tienes|(?:de donde eres|donde vives)|(?:estas|eres) (?:casad\\w|solter\\w|un chico|una chica|hombre o)|hablame de ti|cuentame (?:algo )?(?:de|sobre) ti`,
     `(?:ma )?(?:tu )?chi (?:sei|siete)|come ti chiami|(?:qual e )?il tuo nome|hai un nome|quanti anni hai|(?:di dove sei|dove (?:vivi|abiti))|sei (?:sposat\\w|single|un maschio|una femmina|maschio o)|parlami di te|raccontami (?:qualcosa )?di te`,
+    `do you (?:like|eat|drink|enjoy|prefer)(?! to )|(?:your|ur) (?:fave|favou?rite) (?:colou?r|food|song|film|movie|animal|football|book|band|drink|number|city|place|country)`,
+    `(?:je|jouw) (?:lievelings\\w*|favoriete (?:kleur|eten|film|dier|boek|stad|plek|land|muziek))|(?:hou|houd) (?:je|jij) van`,
+    `dein\\w* lieblings\\w*|(?:magst|trinkst) du`,
+    `(?:ta|ton|votre) ${gap(1)}(?:prefere\\w*|favori\\w*)|(?:tu aimes|aimes tu|vous aimez)`,
+    `(?:cual es )?tu ${gap(1)}(?:favorit\\w|preferid\\w)|te gustan? (?:la|el|los|las)`,
+    `(?:il|la) tu\\w ${gap(1)}(?:preferit\\w|favorit\\w)|ti piac(?:e|ciono) (?:la|il|i|le|l)`,
   )],
   ['love', or(
     `(?:i )?(?:love|luv|adore) (?:you|u)(?= )|marry me|will you (?:marry|go out|be my)|you(?: re| are) (?:cute|sweet|funny|hot|beautiful|amazing|the best|awesome|a star|a legend|a genius|so nice)|(?:be|are) my (?:friend|girlfriend|boyfriend)|go on a date with me`,
@@ -415,6 +565,12 @@ export const SMALL = [
     `je t (?:aime|adore)|epouse moi|(?:tu veux|veux tu) (?:m epouser|sortir avec moi|etre mon)|(?:tu es|t es) (?:mignon\\w*|drole|adorable|genial\\w*|le meilleur|top|un amour|trop fort|gentil\\w*)`,
     `te (?:quiero|amo)(?! )|te (?:quiero|amo) mucho|te (?:quiero|amo)(?= $)|casate conmigo|(?:quieres|te quieres) (?:casarte|salir|ser mi)|eres (?:un crack|un sol|genial|muy majo|muy maja|el mejor|la mejor|un amor|una maquina|lo mas|grande|monisim\\w)`,
     `ti (?:amo|adoro|voglio bene)|sposami|(?:vuoi|ti va di) (?:sposarmi|uscire con me|essere mi\\w)|sei (?:carin\\w|simpatic\\w|il migliore|la migliore|un grande|un tesoro|fantastic\\w|un genio|fortissim\\w|dolce)`,
+    `i (?:think i )?(?:like|love|fancy) (?:you|u)(?= )`,
+    `(?:vind|vond) (?:je|jou) ${gap(1)}(?:leuk|lief|tof|grappig|geweldig)|(?:hou|houd) van (?:je|jou)|je bent ${gap(1)}(?:lief|grappig|leuk|tof|geweldig)`,
+    `(?:mag|liebe|lieb) dich|du bist ${gap(1)}(?:lieb|suss|lustig|toll|witzig|nett|super)`,
+    `je (?:t|vous) (?:aime|adore|apprecie)\\w*|(?:t es|tu es|vous etes) ${gap(1)}(?:drole|genial\\w*|adorable|gentil\\w*|sympa|top)`,
+    `me caes (?:muy )?bien|te quiero(?= )|eres ${gap(1)}(?:gracios\\w|genial|majo|maja|un cielo)`,
+    `mi (?:stai|sei) simpatic\\w|ti (?:amo|adoro|voglio bene)|sei ${gap(1)}(?:simpatic\\w|divertente|carin\\w|fort\\w|grande|un mito)`,
   )],
   ['how', or(
     `how (?:are|r) (?:you|u|things)|how (?:is|s) (?:it going|your day|life|everything)|how was your (?:day|night|weekend)|how (?:you|ya) doin\\w*|what s up|whats up|wassup|sup(?= $)|you (?:ok|alright|good)|what are you (?:doing|up to)|did you sleep`,
@@ -423,6 +579,18 @@ export const SMALL = [
     `(?:comment )?(?:ca|sa) va(?: (?:ou quoi|bien|toi|et toi))?|comment (?:vas tu|allez vous|tu vas)|(?:tu vas|vous allez) bien|quoi de (?:neuf|beau)|(?:tu fais|vous faites) quoi (?:de beau|la|ce soir)?(?= $)|bien dormi|c etait comment ta journee`,
     `(?:como (?:estas|va|andas|te va|estais)|q tal|que tal)(?: (?:todo|la cosa|hoy|por ahi|todo por ahi))*|todo (?:bien|ok|guay)|que (?:haces|te cuentas|hay|pasa)(?= $)|como (?:ha ido|fue|te ha ido) (?:el|tu) dia|has dormido bien`,
     `(?:come|como) (?:stai|va|state|te la passi|butta)(?: (?:oggi|la vita|tutto))*|tutto (?:bene|ok|a posto)|(?:che|cosa) (?:fai|combini|si dice)(?: (?:di bello|oggi))?(?= $)|com e andata (?:oggi|la giornata)|dormito bene`,
+    `(?:everything|you) (?:ok|okay|alright|good)(?= $)|having a good (?:day|one)`,
+    `alles (?:goed|oke|ok|kits)|hoe (?:is het met|gaat het|gaat ie|was je)|lekker geslapen`,
+    `alles (?:klar|gut|ok|fit)(?= $)|wie (?:geht s|gehts|geht es dir|war dein|lauft s)|was (?:machst du|geht ab)`,
+    `(?:tout|ca) (?:va|roule|baigne)(?: bien)?(?= $)|(?:tu|vous) (?:vas|allez) bien|quoi de neuf|bien dormi(?= $)`,
+    `todo (?:bien|ok|en orden)(?= $)|(?:como|que tal) (?:estas|andas|te va|el dia)|que (?:haces|cuentas)(?= $)|has dormido bien`,
+    `tutto (?:bene|ok|a posto)(?= $)|come (?:va|stai|butta|e andata)(?= $)|(?:che|cosa) (?:fai|si dice)(?= $)|hai dormito bene`,
+    `what (?:are|r|you|u) (?:you |u )?(?:up to|doing)(?= )`,
+    `wat (?:ben|doe) je ${gap(1)}(?:doen|nu)?(?= $)`,
+    `was (?:machst|treibst) du`,
+    `(?:tu fais quoi|que fais tu|qu est ce que tu fais)`,
+    `que (?:haces|estas haciendo)|que pasa(?= $)`,
+    `che (?:fai|stai facendo|combini)(?: di bello)?`,
   )],
   ['thanks', or(
     `(?:cool|nice|great|awesome|sweet|neat|ace|sounds good|good to know|gotcha|got it|fair enough)(?= $)|ta(?= )|(?:life ?saver|you rock)|thanks?|thank (?:you|u)|thx|tysm|ty|cheers|much appreciated|(?:that was |very |really |super |so )helpful|(?:great|good|nice) (?:job|work|answer|one)|you(?: ve)? helped|perfect|brilliant|lovely`,
@@ -439,6 +607,12 @@ export const SMALL = [
     `au revoir|a (?:bientot|plus|demain|la prochaine|tout a l heure)|bonne (?:nuit|soiree|journee|nuit a toi)|(?:je )?(?:vais )?(?:me coucher|au lit|dormir)(?= $)|ciao(?= $)|salut a plus|bisous|bye`,
     `adios\\w*|hasta (?:luego|manana|pronto|otra|la vista|la proxima)|buenas noches|(?:me voy|voy) a (?:dormir|la cama|sobar)|que descanses|nos vemos|chao|chau|venga hasta|cuidate|me piro`,
     `arrivederci|ciao ciao|a (?:domani|presto|dopo|piu tardi|risentirci)|buona ?(?:notte|serata|giornata)|notte(?= $)|(?:vado|me ne vado) a (?:dormire|letto|nanna)|ci (?:vediamo|sentiamo)|stammi bene|sogni d oro`,
+    `see (?:you|ya) (?:later|soon|tomorrow|around)|good night|speak soon|laters`,
+    `tot (?:later|straks|morgen|ziens|gauw|snel|de volgende)|welterusten|slaap (?:lekker|zacht)|de groeten|houdoe`,
+    `bis (?:spater|dann|bald|gleich|nachstes mal)(?= $)|gute nacht|schlaf (?:gut|schon)|tschuss\\w*|mach s gut|auf wiedersehen`,
+    `a (?:plus|plus tard|demain|bientot|tout a l heure|la prochaine)(?= $)|bonne (?:nuit|soiree)|au revoir|dors bien`,
+    `nos vemos|hasta (?:luego|manana|pronto|otra|ahora)(?= $)|adios|que descanses`,
+    `ci (?:vediamo|sentiamo)|a (?:dopo|domani|presto|piu tardi)(?= $)|arrivederci|buonanotte|buona notte|sogni d oro`,
   )],
   ['hello', or(
     `hi+|hey+|heya|hello+|helo|hiya|howdy|yo+|good (?:morning|afternoon|evening|day)|morning|evening|greetings|anybody (?:there|home)|anyone there|test(?:ing)?(?: test)*|merry christmas|happy (?:new year|holidays|easter)`,
@@ -447,10 +621,17 @@ export const SMALL = [
     `bonjour|bonsoir|salut|slt|coucou|cc|hello|hey+|wesh|yo|allo|(?:y a|il y a) quelqu un|test|joyeux noel|bonne (?:annee|fetes)|bonnes fetes`,
     `hola+|ola+|buenas(?: (?:tardes|dias))?|buenos dias|hey+|ey|que hay|hay alguien(?: ahi)?|prueba|feliz (?:navidad|ano)|felices fiestas`,
     `ciao+|salve|ehi+|ehila|hey+|buongiorno|buonasera|buon (?:giorno|pomeriggio|natale|anno)|c e (?:qualcuno|nessuno)|prova|test|buone feste`,
+    `(?:happy|merry) (?:christmas|xmas|holidays|new year|easter|halloween)`,
+    `(?:goeden?|goeie) ?(?:avond|morgen|middag|dag|navond)|(?:prettige|fijne|zalige|vrolijk\\w*|gelukkig) (?:kerst\\w*|feestdagen|pasen|nieuwjaar|dag)`,
+    `guten (?:abend|morgen|tag)|(?:frohe|schone|frohes) (?:weihnachten|feiertage|ostern|neues jahr|neues)`,
+    `(?:bonsoir|bonjour|rebonjour)|(?:joyeux|joyeuses|bonne) (?:noel|fetes|annee|paques|journee)`,
+    `buen(?:as|os) (?:tardes|dias|noches)|feliz (?:navidad|ano|ano nuevo)|felices fiestas`,
+    `buon(?:a|e)? ?(?:giorno|sera|pomeriggio|natale|anno|pasqua|feste)|salve`,
+    `hol[ai]s?|holaa+|joehoe+|yoo?hoo+|hallootjes|hoi+|heyy+|hii+|ehil\\w|cucu|coucou`,
   )],
 ];
 /** What may stand beside a greeting without turning it into a question. */
-export const FILLER = new Set(('ask viantra mate dude bro man buddy pal friend there you u ya so ok okay okey oke oki well right really very much a lot lots everyone everybody all again back bot robot dear x xx xxx im i m am off to bed the it is was that this for your help and then now just lol haha '
+export const FILLER = new Set(('ottimo perfetto parfait perfecto ask viantra mate dude bro man buddy pal friend there you u ya so ok okay okey oke oki well right really very much a lot lots everyone everybody all again back bot robot dear x xx xxx im i m am off to bed the it is was that this for your help and then now just lol haha '
   + 'he hoor hee zeg jij je gij ge toch nou wel maar en ook even weer echt heel erg veel iedereen schat vriend allemaal voor de het hulp zijt een ben '
   + 'du dir mir mich euch ihr und na ja doch mal echt sehr viel alle leute mein freund fur die das hilfe schon alles liebe lieber hast '
   + 'toi tu vous et bah ben alors bien tout tous le monde beaucoup pour l aide mon ami super encore donc de la les '
@@ -464,6 +645,11 @@ const PET = 'dog|cat|goldfish|hamster|parrot|rabbit|cactus|plant|hond|kat|goudvi
 const THING = 'toaster|fridge|printer|washing machine|dishwasher|microwave|kettle|alarm clock|vacuum|hoover|scale|scales|sofa|couch|bed|car|broodrooster|koelkast|printer|wasmachine|vaatwasser|magnetron|waterkoker|wekker|stofzuiger|weegschaal|zetel|bank|kuhlschrank|drucker|waschmaschine|spulmaschine|mikrowelle|wasserkocher|wecker|staubsauger|waage|grille pain|frigo|imprimante|lave linge|machine a laver|micro ondes|bouilloire|reveil|aspirateur|balance|canape|tostadora|nevera|impresora|lavadora|lavavajillas|microondas|despertador|aspiradora|bascula|sofa|tostapane|frigorifero|stampante|lavatrice|lavastoviglie|microonde|sveglia|aspirapolvere|bilancia|divano';
 const ACTS_HUMAN = 'ate my|judges?|judging|laugh\\w*|lied|lies|sued?|sue|pays?|rent|vote\\w*|plotting|hates?|ignor\\w*|stares?|staring|looked at|talks?|told me|says|said|texted|divorc\\w*|quit|resigned|won|leaving little|messages|uitlach\\w*|lacht|lachen|oordeelt|huur|betaalt|kijkt|keek|haat|praat|zegt|zei|gewonnen|ontslag|schief angeguckt|angeguckt|angeschaut|verklagen|miete|zahlt|hasst|redet|sagt|gewonnen|gekundigt|juge\\w*|rit|loyer|paye|regarde|deteste|parle|gagne|demissionn\\w*|porter plainte|juzga|rie|riendo|alquiler|paga|mira|odia|habla|dice|ganado|denunciar\\w*|giudica|ride|ridendo|affitto|guarda|odia|parla|dice|vinto|denunciar\\w*';
 export const JOKE = [
+  ['knock', 'knock knock|klop klop|klopf klopf|toc toc'],
+  ['rather', or(
+    `(?:would|do) you rather|which came first|chicken or (?:the )?egg|pineapple ${gap(4)}pizza`, `(?:zou|wat zou|wat heb) je liever|kip of (?:het |de )?ei|ananas ${gap(4)}pizza`, `(?:wurdest du|was wurdest du) lieber|huhn oder (?:das )?ei|ananas ${gap(4)}pizza`,
+    `(?:tu preferes|tu prefererais|tu preferais) ${gap(6)}ou|(?:l oeuf|oeuf) ou la poule|la poule ou l oeuf`, `(?:que )?(?:preferirias|prefieres) ${gap(6)}o|(?:el )?huevo o la gallina|la gallina o el huevo|pina ${gap(4)}pizza`, `(?:preferiresti|preferisci) ${gap(6)}o|(?:e nato prima|prima) l uovo o la gallina|l uovo o la gallina`,
+  )],
   ['tell', or(
     `(?:tell|give|know|got|say|want) ${gap(3)}(?:jokes?|pun|something funny|riddle)|make me laugh|another (?:joke|one)(?= $)|a joke(?: please| pls)?(?= $)|(?:your best|dad) jokes?|(?:any|got) (?:any |some )?(?:good |bad )?(?:puns?|jokes?|riddles?)|puns?(?= $)`,
     `(?:vertel|ken|weet|geef|zeg|heb) ${gap(4)}(?:mop|mopje|moppen|grap|grapje|raadsel|iets grappigs)|maak me aan het lachen|(?:nog )?een (?:mop|mopje|grap|grapje|raadsel)`,
@@ -471,6 +657,12 @@ export const JOKE = [
     `(?:raconte\\w*|connais|dis|donne|fais|sors) ${gap(4)}(?:blagues?|devinette|un truc drole|une vanne)|fais moi rire|(?:une|autre) (?:blague|devinette|vanne)`,
     `(?:cuenta\\w*|sabes|dime|di|dame) ${gap(4)}(?:chistes?|adivinanza|algo gracioso|broma)|hazme reir|(?:un|otro) chiste`,
     `(?:racconta\\w*|conosci|dimmi|sai|dammi|fammi) ${gap(4)}(?:barzellett\\w|indovinell\\w|battut\\w|qualcosa di divertente)|fammi ridere|(?:una|un altra) barzelletta`,
+    `(?:say|tell me) something (?:funny|silly)|make me (?:laugh|smile|giggle)|be funny`,
+    `(?:zeg|vertel) (?:eens |es |me )?iets (?:grappigs|geks)`,
+    `(?:sag|erzahl) (?:mal |mir )*(?:was|etwas) (?:lustiges|witziges)`,
+    `(?:dis|raconte) (?:moi |nous )?(?:un truc|quelque chose) (?:de )?(?:drole|marrant)|fais (?:moi )?rire`,
+    `(?:dime|cuentame) algo (?:gracioso|divertido)`,
+    `dimmi qualcosa di (?:divertente|buffo)`,
   )],
   ['told', or(
     `knock knock|what do you call (?:a|an)|why (?:did|does|do|don t|can t) (?:the|a|an)? ?(?:chicken|skeletons?|scarecrow|scientists?|ghosts?|eggs?|bicycle|banana|tomato|cow|duck|elephants?|fish|cats?|dogs?)|how (?:many|do you) (?:elephants?|people|programmers|men|women|giraffes?|cats) (?:does it|fit|to change|do you need|can you)|walks? into a bar|would you rather|if (?:a|an|the|i) ${gap(6)}(?:does that (?:make|mean)|is \\w+ (?:a|an) \\w+|what (?:would|happens))|what did (?:the|one) ${gap(3)}say to|ur turn|get it(?= $)|yo mama|what(?: s| is) (?:brown|green|red|yellow|black|orange|blue|white) and|which came first|chicken or (?:the )?egg|pineapple ${gap(4)}pizza|is (?:a )?(?:hot ?dog|cereal) (?:a )?(?:sandwich|soup)|(?:a|two|three) (?:man|men|guys?|nuns?|priest|horse|duck|bear) (?:walk|walks|go|goes|enter|enters|are|is) (?:in|into|sitting|on)|two (?:muffins|fish|peanuts|snakes)`,
@@ -479,12 +671,19 @@ export const JOKE = [
     `toc toc|c est l histoire d|(?:pourquoi|pk|pq|pkoi) (?:les|un|une|le|la) (?:canards?|poules?|squelettes?|poissons?|elephants?|vaches?|plongeurs|belges|blondes?|fantomes?|girafes?|moutons?|chats?)|(?:combien (?:de|d)) (?:elephants?|blondes|belges|girafes|canards|chats) ${gap(3)}(?:dans|faut|pour)|quel est le comble|que dit (?:un|une) ${gap(3)}(?:a|qui)|(?:qu est ce qui|c est quoi qui) est (?:vert|jaune|rouge|bleu|petit)|(?:un|deux) ${gap(3)}(?:entre|rentrent|entrent) dans un bar|si (?:je|un|une|on) ${gap(6)}(?:est ce que ca|ca fait|est ce que je|combien)|carambar|monsieur et madame|toto|(?:tu preferes|tu prefererais|tu preferais) ${gap(6)}ou|(?:l oeuf|oeuf) ou la poule|la poule ou l oeuf|ananas ${gap(4)}pizza|(?:c est|y a) (?:un|deux|une) (?:mec|gars|type|fous?|belges?|blonde) ${gap(1)}(?:qui|dans)|que fait (?:un|une) ${gap(3)}(?:dans|quand|sur)|t en fais une`,
     `toc toc|van dos|(?:va|iba|entra|llega|esto es) un ${gap(3)}(?:al medico|a un bar|en un bar|y le dice|que va)|(?:por que|porque) (?:los|las|el|la) (?:esqueletos?|gallinas?|pollo|elefantes?|peces|pez|vacas?|fantasmas?|patos?|gatos?)|(?:cuant[oa]s) (?:elefantes|leperos|gatos|jirafas|personas) ${gap(3)}(?:caben|hacen falta|en un)|(?:que le dice|que hace|en que se parece|cual es el colmo) (?:un|una|el|de)|jaimito|(?:que )?(?:preferirias|prefieres) ${gap(6)}o|(?:el )?huevo o la gallina|la gallina o el huevo|pina ${gap(4)}pizza|(?:sabes|sabias|te sabes) (?:aquel|el del|el de)|(?:cual es el (?:animal|pez|santo|colmo))|si (?:los|las|el|la|un|una) ${gap(7)}(?:cuant[oa]s|por que|entonces|que pasa)|lo pillas(?= $)|se cae el del medio`,
     `toc toc|(?:cosa|che) (?:fa|fanno|dice|disse|ci fa) (?:un|una|due|il|la) ${gap(3)}(?:in|a|al|quando|sul)|qual e il colmo|(?:perche) (?:gli|le|i|il|la|un) (?:scheletr\\w|gallin\\w|elefant\\w|pesc\\w|mucc\\w|fantasm\\w|carabinier\\w|papere)|quanti (?:elefanti|carabinieri|gatti|giraffe) ${gap(3)}(?:ci stanno|servono|entrano|in)|pierino|(?:preferiresti|preferisci) ${gap(6)}o|(?:e nato prima|prima) l uovo o la gallina|l uovo o la gallina|ananas ${gap(4)}pizza|(?:sai|sapete) (?:perche|come si chiama|la differenza)|qual e l animale|(?:un uomo|un carabiniere|un tizio) entra|(?:ci sono|c e|entra) (?:un|due) ${gap(4)}(?:in un bar|dal medico|e un)|se (?:un|una|il|la|i|mangio|io) ${gap(6)}(?:allora|quanti|quante|cosa succede)|la sai(?: gia)?|l hai capita`,
+    `(?:i have|i ve got|heard) (?:a|the) (?:\\w+ )?(?:joke|one about)|once upon a time|did you hear (?:about|the one)|what s the difference between (?:a|an) (?:\\w+ ){1,4}and (?:a|an)`,
+    `toppunt van|(?:ken|kende) je die (?:van|mop|grap)|er was eens|(?:komt|lopen|liep|zitten|staan) ${gap(1)}(?:een|twee|2) ${gap(3)}(?:bij de dokter|in de woestijn|in een bar|een cafe)|het is (?:wit|groen|geel|rood|zwart|blauw|oranje|bruin|klein|rond) en`,
+    `was ist (?:weiss|grun|gelb|rot|schwarz|blau|orange|braun|klein) und|(?:kennst|kennste) (?:du )?den (?:schon|mit|von|witz)|es war einmal|(?:geht|kommt|sitzt|sitzen|gehen|treffen) ${gap(1)}(?:ein|eine|zwei) ${gap(3)}(?:zum arzt|in eine bar|in die kneipe|beim arzt|im wartezimmer)`,
+    `comble (?:de|pour|du|d)|(?:deux|trois|2|3) ${gap(1)}(?:tomates|poissons|vaches|oeufs|patates|fous) ${gap(2)}(?:traversent|discutent|marchent|dans|sur)|il etait une fois|qu est ce qui est (?:jaune|vert|rouge|petit|noir|blanc|rond)|tu connais (?:la blague|l histoire|celle)`,
+    `colmo (?:de|para|del)|habia una vez|(?:sabes|sabeis|te sabes) (?:el|aquel|ese) (?:chiste|del|de)|que le dice (?:un|una|el|la)|en que se parece\\w*|que es (?:blanco|verde|rojo|amarillo|negro) y`,
+    `colmo (?:per|di|del|dei)|c era una volta|(?:un|due|2) ${gap(1)}(?:pomodor[oi]|carabinier[ei]|pesc[ei]|uov[oa]) ${gap(2)}(?:attravers\\w*|entra\\w*)|(?:la sai|sapete|conosci) (?:quella|l ultima)|cosa (?:dice|fa|fanno) (?:un|una|due)`,
   )],
   ['silly', or(
     `(?:my|the|mijn|mn|m n|onze|mein|meine|unser|unsere|mon|ma|mi|il mio|la mia|mio|mia|la|el) (?:${THING}) ${gap(5)}(?:${ACTS_HUMAN})`,
     `(?:my|the|mijn|mn|m n|onze|mein|meine|unser|unsere|mon|ma|mi|il mio|la mia|mio|mia|al mio|a mi) (?:${PET}) ${gap(5)}(?:${ACTS_HUMAN})`,
     `(?:peleado|discutido|ruzie|gestritten|argued|fight|fought|dispute|litigato) (?:con|met|mit|with|avec) (?:la|el|the|my|mijn|de|dem|der|meinem|meiner|il|mon|ma|mi|una) (?:${THING})`,
     'does (?:monday|the moon|my cat|a fish) know|lunedi lo sa|weet (?:maandag|een vis) (?:dat|dat hij)|weiss (?:der montag|ein fisch) dass|est ce que (?:le lundi|un poisson) sai\\w*|sabe (?:el lunes|un pez) que',
+    `(?:my|our|mijn|mn|onze|mein|unser|mon|notre|mi|nuestra|il mio) (?:fridge|freezer|wallet|koelkast|portemonnee|kuhlschrank|frigo|porte monnaie|nevera|cartera|frigorifero|portafoglio) ${gap(4)}(?:emptier|leger|leerer|plus vide|mas vaci\\w|piu vuot\\w)`,
   )],
 ];
 
@@ -523,6 +722,7 @@ export const KNOWLEDGE = [
     `(?:mon|ma|l|le) (?:ordi|ordinateur|pc|imprimante|box|telephone|tele|clavier) ${gap(4)}(?:plante|lent\\w*|marche|fonctionne|bloque|rame|casse)|message d erreur|programmer en|coder en`,
     `(?:mi|el|la) (?:portatil|ordenador|pc|impresora|router|movil|tele|teclado) ${gap(4)}(?:roto|lento|va|funciona|arranca|colgado|cuelga)|mensaje de error|programar en`,
     `(?:il mio|la mia|il|la) (?:portatile|computer|pc|stampante|router|telefono|cellulare|tv|tastiera) ${gap(4)}(?:rott\\w|lent\\w|va|funziona|parte|bloccat\\w)|messaggio di errore|programmare in`,
+    `(?:my|the) (?:printer|wifi|laptop|computer|phone|tv|router) (?:won t|wont|doesn t|doesnt|isn t|keeps|stopped)(?= )`,
   )],
   ['money', or(
     `bitcoin|ethereum|crypto\\w*|stock (?:market|price|exchange)|(?:tesla|apple|nvidia) (?:shares?|stock)|invest(?:ing|ment)? (?:my|in)|mortgages?|interest rates?|tax (?:return|declaration)|(?:my )?salary|pension|lottery numbers|inflation`,
@@ -539,6 +739,7 @@ export const KNOWLEDGE = [
     `qui (?:a|va) (?:gagne\\w*|marque|remporte\\w*|perdu)|(?:score|resultat) (?:du|de|d) (?:match|hier|psg|om|france)|(?:le )?(?:psg|l om|les bleus) ${gap(3)}(?:gagne|joue|perdu|hier)|(?:ligue 1|coupe du monde|hors jeu|ballon d or)`,
     `quien (?:gano|ha ganado|gana|marco|jugo|va ganando)|(?:como|cuanto) (?:quedo|quedaron|va|ha quedado) ${gap(2)}(?:clasico|partido|madrid|barca|atletico|betis|sevilla|derbi)|(?:la liga|mundial|champions|fuera de juego|balon de oro)|(?:el )?clasico`,
     `chi (?:ha vinto|vince|vincera|ha segnato|gioca|ha perso)|(?:quanto|come) (?:ha fatto|e finita|sono finite) ${gap(3)}(?:partita|juve|inter|milan|roma|napoli|derby)?|(?:serie a|champions|mondiali|scudetto|fuorigioco|pallone d oro|sanremo)`,
+    `chi ha vinto ${gap(3)}(?:sanremo|festival|eurovision|scudetto|mondiali)|(?:who|wie|wer|qui|quien) (?:won|wins|won er|a gagne|gano|hat|heeft) ${gap(3)}(?:eurovision\\w*|songfestival|esc|oscars?|grammys?|benidorm)`,
   )],
   ['news', or(
     `(?:who|what) (?:is|s|was) ${gap(2)}(?:the )?${gap(2)}(?:president|prime minister|chancellor|king|queen|mayor|pope|ceo) (?:of|in|right)|(?:what (?:happened|s happening|s going on)|any news|latest news|the news|breaking news)|(?:elections?|parliament|minister) ${gap(3)}(?:result\\w*|yesterday|won|today|said)|(?:how old is|is) (?!the |it |this |that )${gap(2)}(?:still alive|dead|married to)|weather forecast for tomorrow`,
@@ -571,6 +772,12 @@ export const KNOWLEDGE = [
     `(?:quelle est|c est quoi) la capitale|(?:il est )?quelle heure (?:est il|il est)|quel jour on est|(?:devoirs|dissertation|expose|bac de|controle de|partiel)|explique\\w*|photosynthese|qui (?:a|chante) (?:ecrit|peint|invente|decouvert|compose|realise|chante|cette|la chanson)|quand (?:a eu lieu|etait|a commence) ${gap(3)}(?:bataille|guerre|revolution)|en quelle annee|resume\\w* (?:de|du|moi|le|la)|difference entre un\\w* \\w+ et un|quelle planete|combien de pattes|pourquoi le ciel`,
     `cual es la capital|que (?:hora|dia) es|deberes|(?:examen|trabajo|redaccion) (?:de|para) (?:clase|historia|mates|lengua|manana)|para clase|pa clase|explica\\w*|fotosintesis|quien (?:escribio|pinto|invento|descubrio|compuso|canta)|(?:cuando|en que ano) (?:fue|empezo|termino) ${gap(3)}(?:batalla|guerra|revolucion)|resum\\w+ (?:de|del|el)|diferencia entre un\\w? \\w+ y un|que planeta|cuantas patas|por que el (?:cielo|mar)|circulo`,
     `qual e la capitale|che (?:ore sono|ora e|giorno e)|compiti|(?:verifica|esame|tema|interrogazione|tesi) (?:di|su|per|domani)|spiega\\w*|fotosintesi|chi ha (?:scritto|dipinto|inventato|scoperto|composto|cantato)|(?:quando|in che anno) (?:fu|e stata|e iniziata) ${gap(3)}(?:battaglia|guerra|rivoluzione)|riassunt\\w+|differenza tra un\\w? \\w+ e un|(?:quale|che) pianeta|quante zampe|perche il (?:cielo|mare)`,
+    `(?:meaning|purpose) of life|when is (?:mother s|father s|mothers|fathers|valentine s) day|how many (?:legs|bones|planets|teeth|centimet\\w*|grams)(?= )|how (?:old|big|heavy|fast) (?:is|are) (?:the (?:sun|earth|universe|moon))|do (?:fish|cats|dogs|birds|bees|cows|ants|spiders)(?= )|why (?:is|are|do) (?:the sky|water|cats|dogs|birds|bees|leaves)(?= )`,
+    `zin van het leven|wanneer is (?:het )?(?:moederdag|vaderdag|valentijn\\w*)|hoeveel (?:poten|botten|planeten|tanden|gram|centimeter)(?= )|hoe (?:oud|groot|zwaar) is de (?:zon|aarde|maan)|(?:hebben|kunnen|slapen|dromen|drinken) (?:vissen|katten|honden|vogels|bijen|koeien|spinnen)(?= )|waarom (?:is|zijn|hebben|slapen) (?:de lucht|water|katten|honden|vogels|bananen)(?= )`,
+    `sinn des lebens|wann ist (?:muttertag|vatertag|valentinstag)|wie ?viele? (?:beine|knochen|planeten|zahne|gramm|zentimeter)(?= )|wie (?:alt|gross|schwer) ist (?:die (?:sonne|erde)|der mond)|(?:haben|konnen|schlafen|traumen|trinken) (?:fische|katzen|hunde|vogel|bienen|kuhe|spinnen)(?= )|warum (?:ist|sind|haben|schlafen) (?:der himmel|wasser|katzen|hunde|vogel|bananen)(?= )`,
+    `sens de la vie|c est quand (?:la )?(?:fete des (?:meres|peres)|saint valentin)|combien (?:de|d|y a t il de) (?:pattes|os|planetes|dents|grammes|centimetres)(?= )|les (?:poissons|chats|chiens|oiseaux|abeilles|vaches|araignees) (?:ont|dorment|revent|boivent|peuvent)(?= )|pourquoi (?:le ciel|l eau|les chats|les chiens|les oiseaux|les bananes)(?= )`,
+    `sentido de la vida|cuando es (?:el )?(?:dia (?:de la madre|del padre)|san valentin)|cuant[oa]s (?:patas|huesos|planetas|dientes|gramos|centimetros)(?= )|(?:tienen|duermen|suenan|beben|pueden) ${gap(1)}(?:los|las) (?:peces|gatos|perros|pajaros|abejas|vacas|aranas)(?= )|por que (?:el cielo|el agua|los gatos|los perros|los pajaros|los platanos)(?= )`,
+    `senso della vita|quando e (?:la )?(?:festa (?:della mamma|del papa)|san valentino)|quant[eiao] (?:zampe|ossa|pianeti|denti|grammi|centimetri)(?= )|(?:pesci|gatti|cani|uccelli|api|mucche|ragni) (?:hanno|dormono|sognano|bevono|possono)(?= )|perche (?:il cielo|l acqua|i gatti|i cani|gli uccelli|le banane)(?= )`,
   )],
   ['home', or(
     `(?:how (?:do|can) i|how to|get) ${gap(3)}(?:unclog|fix|repair|clean|remove|descale|sew|iron|paint|get rid of|hang|change) (?:my|a|the|an|\\w+ stains?) ${gap(2)}(?:sink|toilet|washing machine|stains?|tap|bike tyre|shirt|wall|tyre|ants|mould|drain|oven|filter|light|diaper|nappy)?|(?:movie|film|series|show|book|song|game|podcast) (?:recommendation|should i (?:watch|read|play)|to (?:watch|read) tonight)|what should i (?:watch|read|wear|name|call)|horoscope|zodiac|i m a (?:virgo|leo|scorpio|taurus)|(?:lose|gain) weight|gift (?:idea|for)|baby names?`,
@@ -579,6 +786,12 @@ export const KNOWLEDGE = [
     `comment (?:je |on )?(?:enlever|nettoyer|reparer|deboucher|changer|detartrer|enleve|nettoie|repare|debouche) (?:une|un|le|la|l|mon|ma|des) ${gap(2)}(?:taches?|evier|toilettes?|robinet|machine|pneu|four|moisissures?|ampoule)?|(?:quel|quelle) (?:film|serie|livre) |(?:un|une) (?:film|serie|livre) (?:a|pour) (?:regarder|lire|ce soir)|horoscope|signe astrologique|perdre du poids|maigrir|idee cadeau|cadeau pour|prenoms?`,
     `como (?:quito|limpio|arreglo|desatasco|cambio|elimino|quitar|limpiar|arreglar|desatascar) (?:una|un|el|la|las|los|mi) ${gap(2)}(?:manchas?|fregadero|vater|grifo|lavadora|rueda|horno|moho|bombilla)|(?:que|una|un) (?:peli|pelicula|serie|libro) (?:veo|me recomiendas|para|leo)|que me pongo|horoscopo|signo del zodiaco|adelgazar|perder peso|regalo para|idea de regalo|nombres? (?:de|para) (?:bebe|mi (?:perro|gato|hijo|hija))`,
     `come (?:tolgo|pulisco|riparo|sturo|cambio|elimino|togliere|pulire|riparare|sturare) (?:una|un|il|la|le|i|l) ${gap(2)}(?:macchi[ae]|lavandino|water|rubinetto|lavatrice|gomma|forno|muffa|lampadina)|(?:che|quale|un|una) (?:film|serie|libro) (?:guardo|mi consigli|da|leggo)|cosa mi metto|oroscopo|segno zodiacale|dimagrire|perdere peso|regalo per|idea regalo|nom[ei] per (?:il|la|un) (?:cane|gatto|bambin\\w|figli\\w)`,
+    `how (?:do|to) (?:i |you )?(?:tie|knit|sew|fold|draw|whistle|juggle)(?= )|(?:watch|see|binge) on (?:netflix|tv)|on netflix|what (?:should|shall|can) i (?:wear|name|call|watch)(?= )`,
+    `hoe (?:strik|knoop|brei|vouw|teken|kweek|plant) (?:je|ik)|op netflix|wat (?:moet|zal|kan|zou) ik ${gap(1)}(?:kijken|lezen|aantrekken|aandoen)`,
+    `wie (?:bindet|knotet|strickt|faltet|zeichnet|pflanzt) (?:man|ich)|auf netflix|was (?:soll|kann|konnte) ich ${gap(2)}(?:schauen|gucken|lesen|anziehen)`,
+    `comment (?:on |je )?(?:faire|fait|nouer|tricoter|plier|dessiner|planter|dresser) ${gap(3)}(?:noeud|cravate|echarpe|avion en papier)|sur netflix|(?:que|quoi) (?:regarder|lire|porter)(?= )`,
+    `como (?:se hace|hago|hacer|se ata|coser|dibujar) ${gap(3)}(?:nudo|corbata|bufanda|avion de papel)|en netflix`,
+    `come si (?:fa|allaccia|cuce|piega|disegna) ${gap(3)}(?:nodo|cravatta|sciarpa|aereo di carta)|su netflix`,
   )],
 ];
 
@@ -594,6 +807,12 @@ export const PERSONAL = [
     `(?:me suis fait|on m a|j ai ete) (?:virer?|licencier?|licenciee?|recaler?|refusee?)|perdu mon (?:boulot|travail|job|emploi)|rate (?:mon|mes|le|l) ${gap(1)}(?:exam\\w*|bac|permis|concours|entretien)|(?:casse|foule) (?:la|le|un) (?:jambe|bras|cheville|pied|poignet)|(?:je suis|suis) (?:malade|fauchee?|enrhumee?|a decouvert)|j ai la (?:grippe|creve)`,
     `(?:me han|han) (?:despedido|echado|suspendido|rechazado)|(?:perdido|he perdido) (?:mi|el) (?:trabajo|curro|empleo)|(?:he )?suspendido (?:el|la|todo|mi)|(?:roto|torcido) (?:la|el|un) (?:pierna|brazo|tobillo|pie|muneca)|estoy (?:mal\\w|enferm\\w|sin blanca|pelad\\w|resfriad\\w|en paro)|tengo (?:la )?(?:gripe|covid)`,
     `(?:mi hanno|sono stat\\w) (?:licenziat\\w|bocciat\\w|scartat\\w|rifiutat\\w|mandat\\w via)|perso il (?:lavoro|posto)|(?:mi sono|ho) (?:rotto|slogat\\w|storto) (?:la|il|una|un) (?:gamba|braccio|caviglia|piede|polso)|(?:sono|sto) (?:malat\\w|al verde|raffreddat\\w|male)(?= $)|ho (?:l )?(?:influenza|il raffreddore|il covid)|bocciat\\w (?:all|a)`,
+    `(?:my|the) (?:\\w+ )?(?:bike|car|phone|wallet|laptop|bag) (?:was|got|is|has been|just got) (?:stolen|nicked|wrecked|smashed)|(?:stole|nicked) my (?:bike|phone|wallet|car|laptop)|(?:don t|dont|not) feel\\w* (?:very |so |too |that )?(?:well|great|good)|feeling (?:unwell|rough|awful|terrible)|under the weather`,
+    `(?:fiets|auto|gsm|telefoon|portemonnee|tas|laptop) ${gap(1)}(?:gestolen|gejat|gepikt)|voel me ${gap(2)}(?:niet ${gap(2)}(?:lekker|goed|top)|slecht|beroerd|rot)|ziek (?:thuis|in bed)`,
+    `geklaut|gestohlen|(?:mir gehts|mir geht es|mir geht s|gehts mir|geht es mir) ${gap(2)}(?:nicht|schlecht|mies|beschissen)|(?:fuhl|fuhle) mich ${gap(2)}(?:nicht|schlecht|mies|krank)|krank im bett|nicht bestanden`,
+    `(?:m a|m ont|m avait) vole|(?:vole|casse) mon (?:velo|telephone|portable|vtt|scooter|ordi)|(?:me sens|vais) ${gap(1)}pas ${gap(2)}(?:bien|top|en forme)|clouee? au lit`,
+    `me (?:han robado|robaron|robo) (?:la|el|mi) (?:bici|coche|movil|moto|cartera|patinete)|no me (?:encuentro|siento) ${gap(2)}bien|(?:encuentro|siento) (?:fatal|mal)|no (?:he aprobado|aprobe)`,
+    `(?:hanno|ha) rubato (?:la|il|l) ${gap(1)}(?:bici|bicicletta|auto|macchina|telefono|motorino|portafoglio)|non (?:mi sento|sto) ${gap(2)}(?:bene|granche)|(?:mi sento|sto) (?:male|malissimo|uno schifo)|non ho passato`,
   )],
   ['hungry', or(
     '(?:i m|im|so|i am) (?:hungry|starving|thirsty)|(?:craving|dying for) (?:pizza|chocolate|a burger|sushi)', '(?:heb|zo n|veel) (?:honger|dorst|trek)|sterf van de honger', '(?:hab|habe|so) (?:viel |grossen )?(?:hunger|durst)|bin hungrig|verhunger\\w*', '(?:j ai|trop|tres) (?:la dalle|faim|soif)|creve de faim', '(?:tengo|que|mucha) (?:hambre|sed)|muert\\w de hambre', '(?:ho|che|tanta) (?:fame|sete)|muoio di fame',
@@ -602,6 +821,12 @@ export const PERSONAL = [
     `(?:my|mijn|mn|m n|onze|mein|meine|unser|unsere|mon|ma|notre|mi|nuestr\\w|mio|mia|il mio|la mia|il nostro) (?:beloved |sweet |kleine |liebe |old )?${ANIMAL_OR_KIN} ${gap(4)}${DIED}`,
     `(?:se me ha muerto|se me murio) (?:el|la|mi) ${ANIMAL_OR_KIN}|(?:mi e|m e|ci e) mort\\w (?:il|la|mio|mia) ?${ANIMAL_OR_KIN}|(?:se me ha muerto|se murio|ha muerto|murio|se ha muerto|e morto|e morta|ho perso|perdi a|he perdido a|j ai perdu|i lost|ik verloor|ik ben (?:mijn|m n)) (?:mi|mio|mia|il mio|la mia|mon|ma|my|mijn|m n) ${ANIMAL_OR_KIN}`,
     'funeral (?:tomorrow|today|yesterday)|begrafenis (?:morgen|vandaag|gisteren)|beerdigung (?:morgen|heute|gestern)|enterrement (?:demain|hier|aujourd hui)|(?:funeral|entierro) (?:manana|hoy|ayer)|funerale (?:domani|oggi|ieri)',
+    `passed away|funeral|(?:my|our) (?:grandfather|grandmother|grandad|nan|nana|uncle|aunt|dad|mum|dog|cat) (?:has |just )?died|lost my (?:dad|mum|father|mother|dog|cat|gran\\w*|husband|wife|brother|sister)`,
+    `begrafenis|(?:papa|mama|vader|moeder|oma|opa|hond|kat) ${gap(2)}(?:overleden|verloren|gestorven)`,
+    `beerdigung|(?:papa|mama|vater|mutter|oma|opa|hund|katze) ${gap(3)}(?:verloren|gestorben|verstorben)|trauerfall`,
+    `enterrement|perdu mon (?:pere|chien|chat|grand pere|mari|frere)|perdu ma (?:mere|grand mere|femme|soeur|chienne)`,
+    `(?:se (?:me )?ha muerto|murio|fallecio) (?:mi|el|la)|entierro|funeral|perdido a mi`,
+    `(?:e|sono) mort\\w (?:il mio|la mia|mio|mia)|funerale|(?:perso|persa) (?:mio|mia|il mio|la mia) (?:padre|madre|nonn\\w|cane|gatto)`,
   )],
   ['good', or(
     `(?:passed|aced|nailed) (?:my|the|all my) ${gap(2)}(?:exams?|test|driving test|finals|course|interview)|got (?:the|a|my) (?:job|promotion|raise|degree|diploma|licen[cs]e|dream job)|(?:i|we) (?:won|graduated|got engaged|got married|bought a house)|(?:i m|we re|she s|my wife is) (?:pregnant|engaged|expecting)|(?:my )?(?:son|daughter|baby|kid) (?:was born|took|said|passed|got|just)|(?:adopted|got) (?:a|my first) (?:dog|cat|puppy|kitten)|best day|so happy|good news|i did it|(?:she|he) said yes|got (?:in|accepted) (?:to|into)|proposed to me|paid off my`,
@@ -610,6 +835,22 @@ export const PERSONAL = [
     `(?:j ai|on a|elle a|il a) ${gap(2)}(?:reussi|eu) (?:mon|mes|le|son|l) ${gap(1)}(?:exam\\w*|bac|permis|concours|partiels|diplome)|(?:decroche|trouve|eu) (?:le|un|mon) (?:job|cdi|boulot|poste)|promotion|augmentation|enceinte|fiancee?s?|(?:suis|devenue?) (?:papa|maman|tonton|tata|mamie)|premiers pas|premier mot|(?:j ai|on a) gagne|achete (?:une|la) maison|bonne nouvelle|trop (?:content\\w*|heureu\\w*)|adopte un\\w*`,
     `(?:he|hemos|ha) ${gap(1)}(?:aprobado|sacado) ${gap(3)}(?:examen|carnet|selectividad|oposicion\\w*|todo|curso)?|(?:me han|me) (?:ascendido|subido el sueldo|cogido|contratado)|nuevo trabajo|embarazada|prometid\\w|(?:soy|voy a ser) (?:padre|madre|abuel\\w|ti\\w)|primeros pasos|primera palabra|(?:he|hemos) ganado|comprado (?:una|la) casa|buenas noticias|(?:muy|super|tan) (?:feliz|content\\w)|adoptado (?:un|una)`,
     `(?:ho|abbiamo|ha) ${gap(1)}(?:passato|superato|preso) ${gap(1)}(?:l |la |il |un )?(?:esame|esami|patente|maturita|concorso|laurea|promozione|aumento)|(?:mi sono|si e) laureat\\w|promoss\\w|nuovo lavoro|(?:sono )?incinta|fidanzat\\w ufficialmente|(?:sono|sto per diventare|diventat\\w) (?:papa|mamma|nonn\\w|zi\\w)|primi passi|prima parola|(?:ho|abbiamo) vinto|comprato casa|buone notizie|(?:cosi|troppo|super) (?:felice|content\\w)|adottato un\\w?`,
+    `(?:got|been|just|getting) promoted|(?:got|a) promotion|got (?:accepted|into (?:uni\\w*|college|med\\w*|law school)|my (?:results|degree))|(?:getting|got) (?:married|engaged)|(?:had|having) (?:a|our|my) ${gap(1)}(?:baby|son|daughter)|bought (?:a|our|my) ${gap(2)}(?:house|flat|home|apartment)|(?:i|we) (?:did it|made it|won)(?= $)|became (?:a|an) (?:dad|mum|aunt|uncle|grand\\w*)`,
+    `(?:ga|gaan) ${gap(2)}trouwen|(?:ben|zijn) ${gap(2)}(?:getrouwd|verloofd|zwanger|aangenomen)|promotie (?:gekregen|gemaakt)|(?:huis|appartement|flat) gekocht|(?:baby|zoon|dochter|zoontje|dochtertje) (?:gekregen|geboren)|(?:papa|mama|oma|opa|oom|tante) geworden|(?:rijbewijs|examen) (?:gehaald|binnen)`,
+    `(?:ich|wir) (?:heirate\\w*|habe\\w* geheiratet)|befordert|verlobt|(?:haus|wohnung) gekauft|(?:baby|sohn|tochter|kind) (?:bekommen|geboren)|(?:bin|sind|ist) ${gap(1)}(?:schwanger|(?:vater|mutter|tante|oma|opa|onkel) geworden)|(?:prufung|fuhrerschein|abi|abitur|examen|klausur) ${gap(2)}(?:bestanden|geschafft)|(?:job|stelle|zusage|studienplatz) (?:bekommen|gekriegt)`,
+    `(?:je me|on se|nous nous) mari\\w+|(?:eu|obtenu|decroche) (?:une|ma|mon|un|le|la) ${gap(1)}(?:promotion|poste|job|cdi|augmentation|permis|bac|diplome|concours|master|licence)|fiance\\w*|eu un (?:bebe|fils|enfant)|(?:suis|est) (?:enceinte|papa|maman|promue?|diplomee?)|achete ${gap(2)}(?:maison|appart\\w*)`,
+    `(?:me|nos) cas(?:o|amos)(?= )|ascendid\\w|ascenso|prometid\\w|(?:tenido|tuvimos) (?:un|una) ${gap(1)}(?:bebe|hij\\w|nin\\w)|(?:he|hemos) aprobado|aprobe|embarazad\\w|comprado ${gap(2)}(?:casa|piso)|(?:conseguido|me han dado) (?:el|un) (?:trabajo|puesto|curro)|me he graduado`,
+    `mi sposo|ci sposiamo|mi sono sposat\\w|(?:avuto|ho|ottenuto|preso) (?:una|la) promozione|promoss\\w|e nat\\w (?:un |il |una |la |nostr\\w |mi\\w )*(?:bambin\\w|figli\\w|nipotin\\w)|(?:preso|passato|superato) (?:la patente|l esame|gli esami)|laureat\\w|incinta|comprato (?:la )?casa|(?:avuto|trovato|ottenuto) (?:il|un) (?:posto|lavoro)`,
+    `eu (?:une|ma|mon|un|le|la) (?:promotion|promo|permis|poste|job|cdi|augmentation|bac|diplome)`,
+    `tener (?:un |una |a nuestr\\w )(?:bebe|hij\\w|nin\\w)`,
+    `avuto (?:un|una|il nostro|la nostra) (?:bambin\\w|figli\\w)`,
+    `(?:just|zojuist|net|gerade) (?:ein |een |a )?(?:baby|kind) (?:gekregen|bekommen)`,
+    `last day (?:at|of) (?:work|school|my job)|(?:quit|stopped|gave up) (?:smoking|drinking|my job)|retir(?:ed|ing) (?:today|tomorrow|this|next)|(?:first|second) (?:steps|tooth|word) today`,
+    `laatste (?:werk|school)dag|gestopt met (?:roken|drinken|werken)|(?:met pensioen|op pensioen)`,
+    `letzter (?:arbeitstag|schultag)|(?:mit dem )?(?:rauchen|trinken) aufgehort|(?:in rente|in den ruhestand)`,
+    `dernier jour (?:de|au|d) (?:boulot|travail|taf|ecole|bureau)|arrete (?:de )?(?:fumer|boire)|a la retraite`,
+    `ultimo dia (?:de|en) (?:trabajo|curro|clase|la oficina)|(?:he )?dejado de (?:fumar|beber)|me (?:jubilo|he jubilado)`,
+    `ultimo giorno (?:di|in) (?:lavoro|scuola|ufficio)|smesso di (?:fumare|bere)|(?:vado|sono) in pensione`,
   )],
   ['birthday', or(
     `(?:it s|its|today is|tomorrow is|happy) ${gap(2)}(?:my )?(?:birthday|bday)|my (?:birthday|bday|\\d+(?:th|st|nd|rd) birthday)|(?:i m|i) (?:turn(?:ed|ing)?|just turned) (?:\\d+|forty|fifty|thirty)|(?:\\d+|forty|fifty|thirty) (?:today|tomorrow)(?= $)`,
@@ -620,12 +861,16 @@ export const PERSONAL = [
     `(?:e|domani e) il mio compleanno|il mio compleanno|(?:oggi |domani )?(?:compio|faccio) (?:\\d+|trent|quarant|cinquant)\\w*(?: anni)?`,
   )],
   ['love', or(
-    `my ex\\w*|(?:broke up|dumped me|ghosted|cheated on|heartbr\\w+|divorc\\w+|(?:left|leaving) me|stood me up|unrequited)|(?:in love with|crush on|first date|tinder|bumble|hinge|swiped)|still single|third wheel`,
-    `(?:mijn|mn|m n) ex\\w*|(?:heeft het uitgemaakt|(?:het is|t is) uit|gedumpt|geghost|vreemdgegaan|gebroken hart|liefdesverdriet|gescheiden|scheiding)|verliefd|eerste date|tinder|nog steeds (?:single|vrijgezel)`,
-    `mein(?:e|em|en|er)? ex\\w*|(?:schluss gemacht|verlassen worden|hat mich verlassen|geghostet|betrogen|liebeskummer|gebrochenes herz|scheidung|getrennt)|verliebt|erstes date|tinder|immer noch single`,
-    `mon ex|mon ex copain|ma ex|(?:m a (?:largue\\w*|quitte\\w*|ghoste\\w*|trompe\\w*|plaque\\w*)|rupture|coeur brise|chagrin d amour|divorce\\w*|on s est (?:separes?|quittes?))|amoureu\\w+|premier rdv|premier rencard|tinder|toujours celibataire`,
-    `mi ex\\w*|(?:me ha (?:dejado|puesto los cuernos|hecho ghosting)|me dejo (?:mi|por|plantad\\w)|ruptura|corazon roto|mal de amores|divorci\\w+|hemos roto|hemos cortado)|enamorad\\w|primera cita|tinder|sigo solter\\w`,
-    `(?:il mio|la mia|mia|mio) ex|(?:mi ha (?:lasciat\\w|mollat\\w|tradit\\w|ghostat\\w)|cuore (?:spezzato|infranto)|pene d amore|divorzi\\w+|ci siamo (?:lasciati|mollati))|innamorat\\w|primo appuntamento|tinder|ancora single`,
+    `my ex\\w*|(?:broke up|dumped me|ghosted|cheated on|heartbr\\w+|divorc\\w+|(?:left|leaving) me|stood me up|unrequited)`,
+    `(?:mijn|mn|m n) ex\\w*|(?:heeft het uitgemaakt|(?:het is|t is) uit|gedumpt|geghost|vreemdgegaan|gebroken hart|liefdesverdriet|gescheiden|scheiding)`,
+    `mein(?:e|em|en|er)? ex\\w*|(?:schluss gemacht|verlassen worden|hat mich verlassen|geghostet|betrogen|liebeskummer|gebrochenes herz|scheidung|getrennt)`,
+    `mon ex|mon ex copain|ma ex|(?:m a (?:largue\\w*|quitte\\w*|ghoste\\w*|trompe\\w*|plaque\\w*)|rupture|coeur brise|chagrin d amour|divorce\\w*|on s est (?:separes?|quittes?))`,
+    `mi ex\\w*|(?:me ha (?:dejado|puesto los cuernos|hecho ghosting)|me dejo (?:mi|por|plantad\\w)|ruptura|corazon roto|mal de amores|divorci\\w+|hemos roto|hemos cortado)`,
+    `(?:il mio|la mia|mia|mio) ex|(?:mi ha (?:lasciat\\w|mollat\\w|tradit\\w|ghostat\\w)|cuore (?:spezzato|infranto)|pene d amore|divorzi\\w+|ci siamo (?:lasciati|mollati))`,
+  )],
+  ['crush', or(
+    '(?:in love with|crush on|first date|tinder|bumble|hinge|swiped)|still single|third wheel', 'verliefd|eerste date|tinder|nog steeds (?:single|vrijgezel)', 'verliebt|erstes date|tinder|immer noch single',
+    'amoureu\\w+|premier rdv|premier rencard|tinder|toujours celibataire', 'enamorad\\w|primera cita|tinder|sigo solter\\w', 'innamorat\\w|primo appuntamento|tinder|ancora single',
   )],
   ['nervous', or(
     `(?:so |really |mega |super )?(?:nervous|anxious|stressed|scared) ${gap(3)}(?:about|for|exam|interview|tomorrow|presentation|work|today)?|first day (?:at|of|in) (?:my |the )?(?:new )?(?:job|work|school|uni)|(?:exam|interview|presentation|driving test|surgery|dentist) (?:tomorrow|today|next week)|(?:give|giving|hold) a speech|stage fright`,
@@ -634,6 +879,12 @@ export const PERSONAL = [
     `(?:trop |tres |hyper )?(?:stresse\\w*|nerveu\\w+|angoisse\\w*|le trac)|premier jour (?:de|au|dans)|(?:examen|entretien|presentation|permis|operation|dentiste) (?:demain|aujourd hui|la semaine prochaine)|(?:faire|tenir) un discours`,
     `(?:muy |super |tan )?(?:nervios\\w*|estresad\\w|agobiad\\w)|primer dia (?:de|en)|(?:examen|entrevista|presentacion|operacion|dentista) (?:manana|hoy|la semana que viene)|dar un discurso|panico escenico`,
     `(?:troppo |molto |super )?(?:nervos\\w|agitat\\w|stressat\\w|in ansia|ansios\\w)|primo giorno (?:di|a|al|in)|(?:esame|colloquio|presentazione|operazione|dentista) (?:domani|oggi|la prossima settimana)|fare un discorso`,
+    `wish me luck|fingers crossed|(?:interview|exam|presentation|surgery|operation|driving test) (?:is )?(?:tomorrow|today|in an hour)|(?:have|got) (?:a|an|my) ${gap(2)}(?:interview|exam|driving test|presentation|operation)(?= )`,
+    `(?:sollicitatie\\w*|rijexamen|examens?|tandarts|operatie|presentatie) ${gap(1)}(?:morgen|vandaag|straks)|(?:morgen|vandaag|straks) ${gap(3)}(?:sollicitati\\w*|rijexamen|examens?|tandarts|operatie|presentatie|presenteren)|duim(?:en)? ${gap(1)}voor (?:me|mij)|zenuwachtig|gestrest`,
+    `vorstellungsgesprach|fahrprufung|(?:morgen|heute) ${gap(3)}(?:prufung|klausur|op|operation|zahnarzt|prasentation)|druck\\w* (?:mir )?(?:die )?daumen|nervos|aufgeregt|gestresst|lampenfieber`,
+    `entretien d embauche|souhaite\\w* (?:moi|nous) (?:bonne chance|bon courage)|j ai le trac|(?:examen|oral|operation|dentiste) demain`,
+    `(?:tengo|manana) ${gap(3)}(?:entrevista|examen|operacion|presentacion|dentista)|desea\\w*me suerte|nervios\\w|agobiad\\w|estresad\\w`,
+    `colloquio|(?:domani|oggi) ${gap(2)}(?:esame|operazione|dentista|presentazione)|in bocca al lupo|agitat\\w|in ansia|stressat\\w|nervos\\w`,
   )],
   ['lonely', or(
     `(?:so |feeling |feel |bit |a bit )lonely|(?:feeling|feel|i m) (?:a bit |so |really )?(?:down|sad|blue|low|empty|homesick)|nobody (?:answers|texts|calls|likes|remembers)|no friends|all alone|bad day|i miss (?:my|her|him|home|them|you)|(?:had a|been a) (?:cry|rough)`,
@@ -650,6 +901,12 @@ export const PERSONAL = [
     `(?:trop|tres|si|hyper|suis|j suis) (?:fatigue\\w*|creve\\w*|epuise\\w*|naze|ko|lessive\\w*|claque\\w*)|(?:fatigue|creve|epuise)e?s?(?= $)|gueule de bois|(?:arrive|dors) pas a dormir|pas dormi|mal dormi|insomnie|(?:quelle|longue|grosse) (?:journee|semaine)|(?:trop de|encore une|des) reunions?|(?:deteste|encore) (?:les |un |le )?lundis?|besoin d un cafe|grosse flemme|la flemme|rien (?:foutu|fait|branle) (?:aujourd hui|de la journee)?`,
     `(?:muy |super |tan |estoy )?(?:cansad\\w|agotad\\w|reventad\\w|hech\\w polvo|molid\\w|quemad\\w)|resaca|no puedo dormir|no (?:he dormido|pego ojo)|insomnio|(?:vaya|menudo|que) (?:dia|semana|diita)|(?:todo el dia|demasiadas|otra) ${gap(2)}(?:reunion\\w*)|odio los lunes|(?:es|otra vez) lunes|necesito (?:un )?cafe|que pereza`,
     `(?:troppo |molto |cosi |sono )?(?:stanc\\w|esaust\\w|distrutt\\w|a pezzi|cott\\w|sfinit\\w)|sbornia|non (?:riesco a|posso) dormire|dormito male|insonnia|(?:che|lunga) (?:giornata|settimana)|(?:troppe|un altra|tutto il giorno in) riunion\\w|odio i lunedi|(?:e|di nuovo) lunedi|(?:ho )?bisogno di un caffe|che pigrizia`,
+    `(?:didn t|haven t) (?:sleep|slept)|need (?:a )?(?:sleep|nap)(?= $)|(?:work|this week) is killing me|so much to do|stressed (?:out|about|from)`,
+    `(?:dood|bek\\s?af|heel) ?(?:moe|op)(?= $)|slecht geslapen|te druk op het werk`,
+    `hundemude|erschopft|fix und fertig|schlecht geschlafen|ausgelaugt|muskelkater`,
+    `(?:trop|tellement|super|hyper|creve\\w*|morte?) (?:fatiguee?|de fatigue)|creveee?(?= )|epuisee?|mal dormi|nuit blanche|gueule de bois|(?:sale|longue|grosse) (?:journee|semaine)(?= $)`,
+    `muert\\w de (?:sueno|cansancio)|he dormido (?:fatal|mal|poco)|(?:vaya|menudo|menuda) (?:dia|semana|lunes)(?= )`,
+    `stanc\\w (?:mort\\w|da morire)|sfinit\\w|esaust\\w|distrutt\\w|ho dormito (?:male|poco)|che (?:giornata|settimana)(?= $)|a pezzi`,
   )],
   ['bored', or(
     `(?:so |i m |im |really |dead )?bored|boring (?:day|meeting|lecture|sunday|class)|nothing to do|kill(?:ing)? time|pretending to (?:work|type)|entertain me`,
@@ -658,6 +915,12 @@ export const PERSONAL = [
     `(?:je m|on s|m )(?: )?(?:ennuie|emmerde|fais chier)|(?:trop|si) (?:ennuyeux|ennui)|rien a faire|occupe moi|tuer le temps(?= $)`,
     `(?:me |que |estoy )?aburr\\w+|no tengo nada que hacer|nada que hacer|entretenme|matar el (?:rato|tiempo)(?= $)`,
     `(?:mi |che )?(?:annoio|noia|sto annoiando)|(?:sono )?annoiat\\w|niente da fare|non ho niente da fare|intrattienimi|ammazzare il tempo(?= $)`,
+    `(?:no plans|nothing planned|nothing (?:on|going on))(?: today| tonight| this weekend)?(?= $)|bored (?:out|to|af)`,
+    `(?:geen|nog geen) plannen(?= $)|verveel (?:me|mij)|(?:saaie|saai) (?:dag|zondag)`,
+    `(?:mir|so|total) (?:ist )?(?:so |echt |total )*(?:langweilig|fad)|langeweile|nichts (?:zu tun|los|vor)(?= $)|langweil\\w* mich`,
+    `m (?:ennuie|emmerde)|rien (?:a faire|de prevu)(?= $)|je tourne en rond`,
+    `me aburro|sin planes(?= $)|que aburrimiento`,
+    `mi annoio|annoiat\\w|che noia|nessun programma(?= $)`,
   )],
   ['angry', or(
     `(?:my|the) (?:${ANIMAL_OR_KIN.slice(3, -1)}|flatmate|roommate|neighbou?rs?|boss|colleagues?|coworkers?|landlord|mother in law|in laws|kids?|teenager|teacher|ex) ${gap(3)}(?:keeps?|won t|never|always|hates?|snores?|is (?:an? |so |being )|drives?|annoy\\w*|ate|eats?|stole|yell\\w*)|(?:had a|big) (?:fight|row|argument)|argued with|fell out with|fed up|pissed off|so (?:angry|annoyed)|(?:i )?hate my (?:job|boss|life at)`,
@@ -666,6 +929,12 @@ export const PERSONAL = [
     `(?:en ai|j en ai) (?:marre|assez|ras le bol)(?: de)?|(?:mon|ma|mes|le|la) (?:mari|femme|copain|copine|coloc\\w*|voisin\\w*|patron\\w*|chef\\w*|collegues?|proprio|belle mere|beaux parents|enfants|fils|fille|ado) ${gap(3)}(?:m enerve\\w*|ronfle|mange|me saoule|crie|arrete pas|fait que|est (?:trop|un|une|toujours)|toujours|jamais)|(?:dispute\\w*|engueule\\w*) (?:avec|hier)?|(?:trop )?(?:enerve\\w*|furieu\\w+|vener)|deteste mon (?:travail|boulot|chef|patron)`,
     `(?:mi|el|la|mis|los) (?:marido|mujer|novi\\w|companer\\w (?:de piso)?|vecin\\w+|jef\\w|casero|suegr\\w+|hij\\w+|colega) ${gap(3)}(?:no para|ronca|se come|me tiene|me saca|siempre|nunca|es (?:un|una|tan|muy)|grita|manda)|(?:he |me he )?(?:discutido|peleado) con|(?:estoy )?(?:hart\\w|hasta (?:las narices|el gorro|los))|(?:muy |tan |super )?(?:enfadad\\w|cabread\\w)|odio (?:mi trabajo|a mi jefe)`,
     `(?:mio|mia|il mio|la mia|il|la|i miei) (?:marito|moglie|ragazz\\w|coinquilin\\w|vicin\\w|capo|collegh?\\w|suocer\\w|figli\\w*|padrone di casa) ${gap(3)}(?:russa|mangia|continua|non (?:smette|fa|ascolta)|sempre|mai|e (?:un|una|cosi|troppo)|urla|mi (?:fa|stressa))|(?:ho )?litigato|(?:sono )?(?:stuf\\w|arrabbiat\\w|incazzat\\w|furios\\w)|non sopporto|odio (?:il mio lavoro|il mio capo)`,
+    `my (?:boss|manager|colleague|neighbou?r|landlord|flatmate) (?:is|s|has|just|won t|wont)(?= )|(?:fight|argument|row) with my|stole my (?:lunch|parking)`,
+    `mijn (?:baas|buurman|buurvrouw|collega|huisbaas|schoonmoeder|huisgenoot) (?:is|heeft|doet|blijft|laat)(?= )|ruzie (?:met|gehad)|(?:zo|echt) (?:boos|kwaad|pissig|gefrustreerd)`,
+    `mein\\w* (?:chef|chefin|nachbar\\w*|kollege\\w*|kollegin|vermieter|schwiegermutter|mitbewohner\\w*) (?:ist|hat|macht|lasst|nervt)(?= )|(?:streit|zoff|krach) (?:mit|gehabt)|(?:so|echt|richtig) (?:sauer|wutend|genervt)`,
+    `(?:mon|ma) (?:patron\\w*|chef\\w*|voisin\\w*|collegue|proprio|belle mere|coloc) (?:est|a|me|n|fait)(?= )|(?:dispute\\w*|engueule\\w*) avec|(?:trop|tellement) (?:enervee?|en colere|saoulee?)`,
+    `mi (?:jef\\w|vecin\\w|companer\\w|caser\\w|suegr\\w|cunad\\w) (?:es|me|no|ha|esta)(?= )|(?:discutido|peleado|bronca) (?:con|del)|(?:muy|tan|super) (?:enfadad\\w|cabread\\w)`,
+    `(?:il mio|la mia|mio|mia) (?:capo|vicin\\w|collega|padrone di casa|suocer\\w|coinquilin\\w) (?:e|mi|non|ha|fa)(?= )|litigat\\w con|arrabbiat\\w|incazzat\\w|furios\\w`,
   )],
   ['oops', or(
     `(?:burnt|burned|broke|dropped|lost|spilled|spilt|forgot|locked myself|crashed|ruined|missed) (?:my|the|out|a) ${gap(2)}(?:dinner|lasagn\\w*|cake|phone|keys?|wallet|glasses|coffee|wine|laptop|car|screen|vase|bus|train to work|alarm)?|embarrass\\w+`,
@@ -732,7 +1001,7 @@ export const ABSURD = [
 // ---- half a sentence -----------------------------------------------------------------
 
 /** Words that say nothing alone. A line made of these only is a line that was sent too soon. */
-export const HALF = new Set(('a an the and or but so if then when because um uh uhm hmm hm er erm eh well like just also still maybe i you it he she we they my your is are was were do does did can could would should not no yes yeah nope to of in on at for with from about this that these those what which who how there here one thing stuff something anything want need go going as very really ok okay sorry wait never mind nevermind nvm oops actually basically anyway literally kinda sort kind hang wtf '
+export const HALF = new Set(('graag wil zou willen oke okay ok ehh ehm eh maar mochte will gern gerne voudrais voudrait veux aimerais io yo je ich ik i vorrei voglio mah quiero querria quizas quiza vale pero un una a an the and or but so if then when because um uh uhm hmm hm er erm eh well like just also still maybe i you it he she we they my your is are was were do does did can could would should not no yes yeah nope to of in on at for with from about this that these those what which who how there here one thing stuff something anything want need go going as very really ok okay sorry wait never mind nevermind nvm oops actually basically anyway literally kinda sort kind hang wtf '
   + 'de het een en of maar dus als dan toen omdat euh eh ehm uhm hm hmm tja nou ja nee misschien ook nog toch wel ik jij je hij zij ze wij we jullie mijn jouw is zijn was waren ben doe doet kan kun kon zou moet niet geen te van in op aan bij voor met naar over uit dit dat deze die wat wie hoe er daar hier iets ding zeg zei zegt eigenlijk gewoon laat maar sorry wacht t m n s uh sowieso trouwens enzo iemand anders '
   + 'der die das den dem ein eine einen einem und oder aber also wenn dann weil ah ahm aeh ohm tja na ja nein doch vielleicht auch noch ich du er sie es wir ihr mein dein ist sind war waren bin mach macht kann konnte wurde soll nicht kein zu von in auf an bei fur mit nach uber aus dies dieser was wer wie da dort hier etwas ding sag eigentlich einfach sorry warte egal so mal nur schon irgendwie halt eben jedenfalls '
   + 'le la les l un une des du de d et ou mais donc si alors quand parce que qu euh heu hein bah ben hm oui non peut etre aussi encore je j tu t il elle on nous vous ils mon ton son est sont etait suis fais fait peux peut pas ne n a au en dans sur pour avec par ce c cet cette ca cela qui quoi comment y la truc chose coup dis dit enfin genre voila laisse tomber pardon attends se me te bref voyons bon ouais bof sinon '

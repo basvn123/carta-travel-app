@@ -5,13 +5,14 @@
  * place up in Viantra's own catalogue or gazetteer, and makes the same reading
  * read.js makes from the rules, so the answer is drawn as it always was.
  *
- * The model is good with wordings and bad with facts, so nothing it writes is
- * shown: a name it gives is only looked up, and a place Viantra lacks is named
+ * The model is good with wordings and bad with facts, so nothing it writes on a
+ * trip is shown (a friendly `reply` to a joke may be, once talkReply.js lets it
+ * through, and no field below reads it): a name it gives is only looked up, and a place Viantra lacks is named
  * in the traveller's own words. An id from the model is never read.
  *
  *   FIELDS_SCHEMA                 the answer's shape, for a provider that takes one
  *   parseAnswer(text)             the objects in an answer, also with text around them
- *   checkFields(raw, q, { last }) the fields that hold, or null when the reading is no use
+ *   checkFields(raw, q, { last, lang }) the fields that hold, or null when the reading is no use
  *   namesToLookUp(fields, ctx)    names only the gazetteer can place, to load first
  *   readFields(rules, fields, ctx)      a reading from the fields
  *   mergeReadings(rules, fields, ctx)   a reading from both, field by field (MERGE)
@@ -28,12 +29,13 @@
  * Pure, apart from loadFields: no React, no storage.
  */
 import { STOP, kmBetween, words } from '../guidedSearch.js';
-import { asksOf } from './intent.js';
+import { asksOf, parseIntent } from './intent.js';
 import { placeCandidate } from './outside.js';
 import { askScope, borrowedRegion, coveredName, nearestCovered, plain, townNamed } from './scope.js';
 import { TRAVEL_WORDS } from './scopeWords.js';
 import { isReadWord, readKind } from './kinds.js';
 import { pointsBack } from './followup.js';
+import { REPLY_MAX, TALK, checkReply } from './talkReply.js';
 import { placeOf, refines, shapeOf } from './view.js';
 import { emptyState } from '../../browse/filters/kindFilters.js';
 
@@ -63,7 +65,7 @@ const PROPS = {
   transport: oneOf(TRANSPORT, true), outdoor: oneOf(OUTDOOR, true), back: { type: 'BOOLEAN' }, sure: oneOf(SURE),
 };
 /** Said beside the act, and only when it applies: a missing one means "not said", never "it is fine". */
-const OPTIONAL = { refuse: oneOf(REFUSE, true) };
+const OPTIONAL = { refuse: oneOf(REFUSE, true), talk: oneOf(TALK, true), reply: { type: 'STRING', nullable: true } };
 /** Gemini's responseSchema: a list, because the prompt asks for one object per question. */
 export const FIELDS_SCHEMA = { type: 'ARRAY', items: { type: 'OBJECT', properties: { ...PROPS, ...OPTIONAL }, required: Object.keys(PROPS) } };
 
@@ -126,6 +128,11 @@ export function numbersIn(q) {
   return out;
 }
 
+// The rules read a stay typed as weekdays ("Fr-So", "van donderdag tot zondag"). They need no names for it.
+const NO_NAMES = { byKey: new Map(), entries: [] };
+const stayIn = (q) => parseIntent(String(q || ''), { vocab: NO_NAMES }).budget?.days ?? null;
+/** A stay the question holds in another way than as a figure: the length code reads, when the model says about the same (its nights). */
+const readStay = (q, days) => { const n = days == null ? null : stayIn(q); return n != null && Math.abs(n - days) <= 1 ? n : null; };
 const saysDays = (q, days, nums = numbersIn(q)) => nums.has(days) || SPAN.test(plain(q)) || (NIGHT.test(plain(q)) && nums.has(days - 1));
 
 /*
@@ -177,7 +184,7 @@ const wholeIn = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : 
  * not say; a reading with a dropped place is not trusted over the rules.
  * Safe to run on its own result (the server and the app both do).
  */
-export function checkFields(raw, q, { last = false } = {}) {
+export function checkFields(raw, q, { last = false, lang = null } = {}) {
   if (!isObj(raw) || !ACTS.includes(raw.act)) return null;
   const text = plain(q);
   const nums = numbersIn(q);
@@ -201,8 +208,11 @@ export function checkFields(raw, q, { last = false } = {}) {
     else if (!countries.includes(cc)) countries.push(cc);
   }
   const some = (field, ok, value) => (raw[field] == null ? null : ok ? value : drop(field));
-  const days = wholeIn(raw.days, 1, 60);
+  const typed = wholeIn(raw.days, 1, 60);
+  const holds = typed != null && (saysDays(q, typed, nums) || typed === 1);
+  const days = holds ? typed : readStay(q, typed);
   const money = wholeIn(raw.money, 1, 100000);
+  const harmful = raw.act === 'harmful' || raw.refuse === 'harmful';
   const months = uniq(list(raw.months).filter((m) => wholeIn(m, 1, 12)));
   if (months.length < list(raw.months).length) drop('months');
   return {
@@ -213,7 +223,7 @@ export function checkFields(raw, q, { last = false } = {}) {
     areas: uniq(list(raw.areas).filter((a) => typeof a === 'string' && NAME.test(a.trim())).map((a) => a.trim())).slice(0, MAX.areas),
     countries,
     months: months.length === 12 ? [] : months,
-    days: some('days', days != null && (saysDays(q, days, nums) || days === 1), days),
+    days: some('days', days != null, days),
     adults: some('adults', wholeIn(raw.adults, 1, 20) != null, raw.adults),
     children: some('children', wholeIn(raw.children, 0, 12) != null, raw.children),
     money: some('money', money != null && nums.has(money), money),
@@ -226,6 +236,8 @@ export function checkFields(raw, q, { last = false } = {}) {
     back: raw.back === true && !!last,
     sure: SURE.includes(raw.sure) ? raw.sure : 'low',
     refuse: some('refuse', REFUSE.includes(raw.refuse), raw.refuse),
+    talk: harmful ? null : some('talk', TALK.includes(raw.talk), raw.talk),
+    reply: harmful || typeof raw.reply !== 'string' ? null : some('reply', raw.reply.length <= REPLY_MAX && checkReply(raw.reply, { kind: raw.talk, lang }).ok, raw.reply.trim()),
     dropped: uniq(dropped),
   };
 }
@@ -260,7 +272,7 @@ const outsideOf = (name, shown, rows) => {
 const SAME_KM = 30;
 
 /** A name the vocabulary does not hold: the covered place it is, or the proof that Viantra has none. Rules of scope.js, asked of one name. */
-function judgeName(place, { rows, gaz }) {
+function judgeName(place, { rows, gaz, q = '' }) {
   const shown = capital(place.said);
   // "Saxon Switzerland" is Germany: the town that stands for it.
   const region = askScope(place.said, { places: [], compare: [], facets: {}, unknown: words(place.said) }, { rows });
@@ -274,7 +286,12 @@ function judgeName(place, { rows, gaz }) {
   if (same) return { id: same.id };
   if (coveredName(rows, place.name, { areas: gaz?.areas || null, towns: gaz?.towns || null, text: place.name })) return { covered: true };
   if (town) return { scope: { kind: 'lacking', place: shown, cc: town.cc, nearest: nearestCovered(town, rows) } };
-  // A sight, a peak or a hamlet no source has: nothing is proven, so the rules decide.
+  // A hamlet no source has ("Karytaina") is declined the way the rules decline one, by a covered place whose own
+  // text names it. Without such a place nothing is proven: the list stays, and says which word it could not use.
+  if (q.includes(place.said) && /^\p{Lu}/u.test(place.said)) {
+    const s = askScope(`to ${shown}`, { places: [], compare: [], facets: {}, unknown: words(shown) }, { rows });
+    if (s.kind === 'lacking' && s.nearest.length) return { scope: { ...s, place: shown } };
+  }
   return {};
 }
 
@@ -314,17 +331,20 @@ const VIBE_OF_NEARBY = { beach: 'beach', lake: 'lake', trail: 'hiking' };
 const KIND_VIBE = { trails: 'hiking', beaches: 'beach', lakes: 'lake', mountains: 'mountain', cycling: 'adventure' };
 const PER_DAY_BELOW = 300; // "under 90 euro" is a day, "800 euro" is the trip: the same line intent.js draws
 
+/** Asked of one place: when that is the place Viantra lacks, another name in the question is only beside it. */
+const OF_ONE = new Set(['about', 'when', 'days', 'cost', 'reach', 'around', 'practical']);
+
 function slotsOfFields(f, ctx) {
   const { vocab, rows, ref, lang, q } = ctx;
-  const out = { act: f.act, ids: [], origin: null, area: null, country: null, scope: null, bound: false, around: false, doubt: f.dropped.includes('places') };
+  const out = { act: f.act, ids: [], origin: null, area: null, country: null, scope: null, bound: false, around: false, doubt: f.dropped.includes('places'), lacking: [] };
   for (const p of f.places) {
     const hit = lookUp(p, f.act, ctx);
     if (p.role === 'origin') { out.origin = hit.id || null; continue; }
     if (hit.id) { if (!out.ids.length) out.around = p.role === 'near'; if (!out.ids.includes(hit.id)) out.ids.push(hit.id); }
     else if (hit.area) out.area ||= hit.area;
     else if (hit.country) out.country ||= hit.country;
-    else if (hit.scope) out.scope ||= hit.scope;
-    else if (!hit.covered) out.doubt = true;
+    else if (hit.scope) { out.scope ||= hit.scope; out.lacking.push(p); }
+    else if (!hit.covered) { out.doubt = true; out.lacking.push(p); }
   }
   for (const a of f.areas) out.area ||= areaOf(a, q, vocab);
   // A region that carries another country's name does not name that country.
@@ -335,7 +355,13 @@ function slotsOfFields(f, ctx) {
     if (!out.country && !out.scope && f.countries.length) out.scope = outsideOf(nameIn(f.countries[0], 'en'), nameIn(f.countries[0], lang), rows);
   }
   // One covered place answers a question that also names another.
-  if (out.ids.length || out.area || out.country) out.scope = null;
+  // But not when the lacking one is what it asks about ("What is Hallein like, rather sleep there than in Salzburg?"),
+  // and "Rattenberg in Austria" only says where the town is.
+  const lacks = out.scope?.kind === 'lacking';
+  const [main] = f.places.filter((p) => p.role !== 'origin');
+  if (lacks && OF_ONE.has(f.act) && main?.role === 'subject' && out.lacking[0] === main && out.scope.place === capital(main.said)) Object.assign(out, { ids: [], area: null, country: null });
+  if (out.ids.length || out.area || (out.country && !(lacks && (!out.scope.cc || out.scope.cc === out.country)))) out.scope = null;
+  if (out.scope) out.country = null;
   if (f.back && ref?.id && !out.ids.length && !out.area && !out.country && !out.scope) { out.ids = [ref.id]; out.bound = true; }
   const wants = f.wants.filter((w) => !f.avoid.includes(w));
   const total = f.money != null && (f.per === 'trip' || (f.per == null && f.money >= PER_DAY_BELOW));
@@ -386,6 +412,8 @@ function faceOf(s) {
     const stay = n === 1 && !s.total && (s.act === 'days' || (s.days || 3) <= 4);
     return { type: 'plan', shape: stay ? 'trip' : 'plan' };
   }
+  // "Turin, Friday to Sunday" is a stay, whatever the model calls it.
+  if (n === 1 && s.act === 'about' && s.days > 1 && !s.total) return { type: 'plan', shape: s.days <= 4 ? 'trip' : 'plan' };
   if (n && s.act === 'when') return s.months.length ? { type: 'about', shape: 'about' } : { type: 'when', shape: 'when' };
   if (n && s.act === 'cost') return { type: 'about', shape: 'cost' };
   if (n && ['about', 'around', 'reach', 'compare'].includes(s.act)) return { type: 'about', shape: 'about' };
@@ -429,7 +457,7 @@ function readOf(s, rules, fields, ctx) {
   const budget = {};
   for (const k of ['days', 'adults', 'children', 'perDay', 'total', 'mode', 'origin']) if (slots[k] != null) budget[k] = slots[k];
   // Words neither reading could use stay said ("can't search for X yet"); the places' own words are used.
-  const used = new Set((fields?.places || []).flatMap((p) => plain(p.said).trim().split(' ')));
+  const used = new Set((fields?.places || []).filter((p) => !s.lacking?.includes(p)).flatMap((p) => plain(p.said).trim().split(' ')));
   const intent = {
     type, facets, monthRange: months.length > 1 ? months : null, budget,
     places: shape === 'versus' || shape === 'kind' || type === 'near' ? [] : [...ids],
@@ -455,7 +483,8 @@ function readOf(s, rules, fields, ctx) {
 
 // ---- The rules that always hold ----------------------------------------------------
 
-const DECLINED = new Set(['refuse', 'offtopic']);
+// Talk (talk.js) neither: a bad day is told to Ask, so it goes to no other company, and its line is ready.
+const DECLINED = new Set(['refuse', 'offtopic', 'talk']);
 const TRAVEL = new RegExp(` (?:${TRAVEL_WORDS}) `);
 
 /** The model may add a refusal only where the rules saw no covered place, no outdoor kind and no travel word. */
@@ -476,6 +505,19 @@ function settled(rules, fields, ctx) {
   return readOf({ scope }, rules, fields, ctx);
 }
 
+/**
+ * The rules decline a place Viantra lacks, the model names that same place, and
+ * nothing here places it either. Then the country beside it ("Zheravna,
+ * Bulgaria") or a second town ("rather than in Salzburg") is no answer to what
+ * was asked: the rules' decline stands, with its nearest places.
+ */
+function standsDeclined(rules, s) {
+  const { kind, place } = rules.scope || {};
+  if ((kind !== 'lacking' && kind !== 'outside') || !place) return false;
+  const name = plain(place).trim();
+  return s.lacking.some((p) => [p.said, p.name].some((x) => { const w = plain(x).trim(); return w === name || ` ${w} `.includes(` ${name} `) || ` ${name} `.includes(` ${w} `); }));
+}
+
 /** The page the traveller stands on is the last place; its country or region is what the rules put in. */
 const onPage = (ctx) => (ctx.on?.kind === 'place' ? { ...ctx, ref: { id: ctx.on.id, city: ctx.on.name } } : ctx.on ? { ...ctx, ref: null } : ctx);
 
@@ -488,6 +530,7 @@ export function readFields(rules, fields, context) {
   const done = settled(rules, fields, ctx);
   if (done) return done;
   const s = slotsOfFields(fields, ctx);
+  if (standsDeclined(rules, s)) return rules;
   const r = slotsOfRules(rules);
   if (ctx.on && !s.ids.length && !s.area && !s.country && !s.scope) Object.assign(s, { ids: r.ids, area: r.area, country: r.country });
   // A name no source knows, and nothing else to stand on: the rules may have read it (a peak, a hamlet).
@@ -520,7 +563,7 @@ const same = (a, b) => (Array.isArray(a) && Array.isArray(b) ? a.length === b.le
 
 /** The two readings as one set of slots, field by field. */
 function mergeSlots(r, f, fields) {
-  const out = { ...r, bound: r.bound || f.bound };
+  const out = { ...r, bound: r.bound || f.bound, lacking: f.lacking };
   for (const [k, [who]] of Object.entries(MERGE)) {
     const a = r[k]; const b = f[k];
     if (k === 'act') { out.act = b === 'unknown' || (fields.sure === 'low' && a !== 'unknown') ? a : b; continue; }
@@ -555,7 +598,7 @@ export function mergeReadings(rules, fields, context) {
   const done = settled(rules, fields, ctx);
   if (done) return done;
   const f = slotsOfFields(fields, ctx);
-  if (saysNothing(f)) return rules;
+  if (saysNothing(f) || standsDeclined(rules, f)) return rules;
   const r = slotsOfRules(rules);
   const s = spend(mergeSlots(r, f, fields), rules);
   return alike(s, r) || (s.scope && s.scope === r.scope) ? rules : readOf(s, rules, fields, ctx);

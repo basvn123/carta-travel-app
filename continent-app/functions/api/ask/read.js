@@ -25,7 +25,8 @@
  *
  * AI security (C8): an instruction in the question is refused before any call; the
  * question is fenced as data under the guard's rules; and nothing comes back but
- * the closed fields that hold against the question (checkFields).
+ * the closed fields that hold against the question (checkFields), and for a joke
+ * or a bad day one line without a fact in it (src/lib/ask/talkReply.js).
  */
 import { GUARD_VERSION, dataBlock, makeNonce, scanInjection, scrubPii, systemRules } from '../../_lib/aiGuard.js';
 import { hashQuery } from '../../_lib/aiEvents.mjs';
@@ -38,8 +39,8 @@ import { inShadow, isOn } from '../../../src/lib/flags.js';
 
 /** Calls a day. Each books and caches (two KV writes), and the free plan has 1,000 writes for all of Ask. */
 export const CAP = 300;
-/** Room for the longest reading: four places in all eighteen fields. A cut answer is no answer. */
-export const MAX_FIELDS_TOKENS = 400;
+/** Room for the longest reading: four places in all eighteen fields, or a kind of talk with its one line. A cut answer is no answer. */
+export const MAX_FIELDS_TOKENS = 460;
 const CACHE_TTL = 7 * 24 * 3600;
 const RATE = 12;
 const MAX_BODY = 2048;
@@ -117,8 +118,9 @@ export async function onRequestPost({ request, env, waitUntil }, { prompt = prom
     if (!BILLED.has(ai.code)) await tally.settle(env.ASK, counter, -1);
     return no(ai.status, ai.code === 'global_cap' ? 'cap' : 'model');
   }
-  const fields = checkFields(parseAnswer(ai.text).items[0], ask.q, { last: !!ask.prev });
+  const fields = checkFields(parseAnswer(ai.text).items[0], ask.q, { last: !!ask.prev, lang: ask.lang });
   if (!fields) return no(502, 'fields');
-  waitUntil(env.ASK.put(key, JSON.stringify(fields), { expirationTtl: CACHE_TTL }));
+  // The friendly line can hold what somebody told us ("sorry about your exam"), so it is said once and never kept.
+  waitUntil(env.ASK.put(key, JSON.stringify({ ...fields, reply: null }), { expirationTtl: CACHE_TTL }));
   return reply({ ok: true, fields, cached: false });
 }

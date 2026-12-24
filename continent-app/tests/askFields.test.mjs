@@ -44,7 +44,7 @@ test('an answer is parsed with text, a fence or a broken object around it', () =
 test('no act on the list, no reading', () => {
   for (const x of [null, undefined, 'find', [], {}, { act: 'answer' }, { act: ['find'] }, { act: 'constructor' }]) assert.equal(checkFields(x, 'Porto'), null);
   for (const act of ACTS) assert.equal(checkFields({ act }, 'Porto').act, act);
-  assert.deepEqual(Object.keys(FIELDS_SCHEMA.items.properties).filter((k) => !FIELDS_SCHEMA.items.required.includes(k)), ['refuse'], 'the one field a model may leave out');
+  assert.deepEqual(Object.keys(FIELDS_SCHEMA.items.properties).filter((k) => !FIELDS_SCHEMA.items.required.includes(k)), ['refuse', 'talk', 'reply'], 'the fields a model may leave out');
 });
 
 test('a place must stand in the question as typed, and an id is never read', () => {
@@ -70,6 +70,8 @@ test('a number must be in the question, as a figure or a word', () => {
   assert.equal(days('A week in Porto', 7), 7);
   assert.equal(days('Three nights in Porto', 4), 4, 'nights plus one');
   for (const [q, n] of [['Four days in Porto', 9], ['Porto', 3], ['A week', 700], ['A week', -7], ['A week', '7'], ['A week', 6.5]]) assert.equal(days(q, n), null, `${q} ${n}`);
+  // Weekdays are read by the rules' own code, and its count holds where the model is a night off.
+  for (const [q, n, is] of [['Städtetrip Porto Fr-So', 3, 3], ['Porto van donderdag tot zondag', 3, 4], ['Porto from Friday to Sunday', 3, 3], ['Porto on Monday', 5, null], ['Porto van donderdag tot zondag', 9, null]]) assert.equal(days(q, n), is, `${q} ${n}`);
   const money = (q, n) => checkFields(raw({ act: 'find', money: n }), q);
   assert.equal(money('Under 1,200 euro', 1200).money, 1200);
   assert.deepEqual([money('Under 1,200 euro', 120).money, money('Under 1,200 euro', 120).dropped], [null, ['money']]);
@@ -245,4 +247,45 @@ test('the app sends the question and the last place’s name, and takes nothing 
   assert.equal(await loadFields(turn, { fetchImpl: ok({ ok: false, reason: 'off' }, 503) }), null);
   assert.equal(await loadFields(turn, { fetchImpl: ok({ ok: true, fields: 'x' }) }), null);
   assert.equal(await loadFields(turn, { fetchImpl: async () => { throw new Error('offline'); } }), null);
+});
+
+test('a place Viantra lacks is declined the same way in the fields as by the rules', () => {
+  const told = rows.map((p) => (p.id === 'gem:hallstatt' ? { ...p, blurb: 'A lake village on the road from Hallein.' } : p));
+  const read = (make, q, answer) => {
+    const fields = checkFields(raw(answer), q);
+    const rules = readQuestion({ q, at: now }, { vocab, lang: 'en', rows: told, gaz: null });
+    return make(rules, fields, { q, lang: 'en', now: new Date(now), vocab, rows: told, gaz: null });
+  };
+  // No source has Hallein; a covered place names it. The second town is only beside it, and so is the country.
+  const beside = read(readFields, 'What is Hallein like, rather sleep there than in Vienna?', { act: 'about', places: [said('Hallein'), said('Vienna', 'near')] });
+  assert.deepEqual([beside.scope?.kind, beside.scope?.place, beside.scope?.nearest?.[0]?.id], ['lacking', 'Hallein', 'gem:hallstatt']);
+  const country = read(readFields, 'Hallein in Austria, how do I get there', { act: 'reach', places: [said('Hallein')], countries: ['AT'] });
+  assert.equal(country.scope?.kind, 'lacking');
+  // Nobody knows where it is: the list of the country stays, and the word it could not use is still told.
+  for (const make of [readFields, mergeReadings]) {
+    const list = read(make, 'Zzyxl in Austria, worth it?', { act: 'about', places: [said('Zzyxl')], countries: ['AT'] });
+    if (!list.scope) assert.ok(list.intent.unknown.some((w) => /zzyxl/i.test(w)), 'the name is said');
+  }
+  // A covered place that is asked about still answers a question that names another.
+  assert.equal(read(readFields, 'What is Vienna like, coming from Hallein?', { act: 'about', places: [said('Vienna'), said('Hallein', 'near')] }).scope, null);
+});
+
+test('one town with a number of days is a stay, also when the model says "about"', () => {
+  assert.equal(through(readFields, 'Porto Friday to Sunday, more coffee than churches', { act: 'about', places: [said('Porto')], days: 3 }).read.shape, 'trip');
+});
+
+test('a kind of talk and its one line pass the check, and never beside a harmful question', () => {
+  const q = 'why did the scarecrow win a prize';
+  const line = 'That one deserves a slow clap from the whole field.';
+  const f = (x, lang = 'en') => checkFields(raw({ act: 'offtopic', ...x }), q, { lang });
+  assert.deepEqual([f({ talk: 'joke', reply: line }).talk, f({ talk: 'joke', reply: line }).reply], ['joke', line]);
+  assert.deepEqual([f({}).talk, f({}).reply], [null, null]);
+  assert.deepEqual([f({ talk: 'hidden', reply: line }).talk, f({ talk: 'hidden', reply: line }).reply], [null, null]);
+  assert.deepEqual([f({ talk: 'distress', reply: line }).talk, f({ talk: 'distress', reply: line }).reply], ['distress', null]);
+  assert.equal(f({ talk: 'joke', reply: line }, 'nl').reply, null, 'another language than the question');
+  for (const x of [{ act: 'harmful' }, { refuse: 'harmful' }]) assert.deepEqual([f({ ...x, talk: 'joke', reply: line }).talk, f({ ...x, talk: 'joke', reply: line }).reply], [null, null]);
+  // The other fields are read as they were.
+  const { talk: _t, reply: _r, dropped: _d, ...rest } = f({ talk: 'joke', reply: line });
+  const { talk: _t2, reply: _r2, dropped: _d2, ...bare } = f({});
+  assert.deepEqual(rest, bare);
 });

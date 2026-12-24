@@ -13,6 +13,7 @@ import { makeRetriever } from '../../lib/ask/retrieve.js';
 import { goesOn } from '../../lib/ask/read.js';
 import { askPlanSeed } from '../../lib/plan/askSeed.js';
 import { scrollBehavior } from '../../lib/motion.js';
+import { isOn } from '../../lib/flags.js';
 import { newId, titleOf } from '../../lib/ask/sessions.js';
 import { aiFunnel } from '../../lib/ai/funnel.js';
 import { placeVm } from '../explore/front/viewModels.js';
@@ -199,6 +200,8 @@ export default function AskChat(props) {
       ...(goesOn(question, n.lang, last) ? { base: [...(last.base || []), last.q].slice(-4) } : {}),
       ...(n.here ? { on: { kind: n.here.kind, id: n.here.id, name: n.here.name, cc: n.here.cc || '', photo: n.here.photo || '' } } : {}),
       ...(n.within ? { within: n.within } : {}),
+      // So that two jokes in a row do not get the same line (talkView.js).
+      ...(cur && isOn('ask-talk') ? { before: cur.turns.slice(-3).map((x) => x.q) } : {}),
     };
     keep(cur ? { ...cur, at, turns: [...cur.turns, turn] } : { id: newId(at), title: titleOf(question), at, turns: [turn] });
     setText('');

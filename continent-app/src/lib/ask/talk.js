@@ -12,6 +12,7 @@
  *     topic  what the answer hangs on ("birthday", "recipe", "delete")
  *     wish   the real part of an absurd wish: { vibe } or { place }, else null
  *   wishes(p, raw)   whether somebody asks for a trip in it
+ *   mayLookUp(text)  whether a line nothing could read may be searched by meaning
  *
  * A real travel question is never talk. That is the first rule here, and it
  * costs some jokes: with a place, a filter or a travel word beside a wish the
@@ -28,7 +29,7 @@
 import { isOfftopic, plain, refusalFor } from './scope.js';
 import { TRAVEL_WORDS } from './scopeWords.js';
 import {
-  ABSURD, APP_NAMED, APP_TOPICS, DISTRESS, FILLER, FIRST_PERSON, HALF, JOKE, KNOWLEDGE, LAUGH, MORE_TRAVEL,
+  ABSURD, APP_NAMED, APP_TOPICS, DISTRESS, FILLER, FIRST_PERSON, HALF, JOKE, KNOWLEDGE, LAUGH, LOW, MORE_TRAVEL,
   NOT_DISTRESS, PERSONAL, REAL_AFTER_ALL, RUDE, RULES, SMALL, TRAVEL_EMOJI, WISH,
 } from './talkWords.js';
 
@@ -46,7 +47,7 @@ const topicIn = (list, p, ok = () => true) => list.find((row) => has(row[1], p) 
 const filled = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 
 /** Towns named like a small word ("alle", "auch", "Mitte"), which the reader takes for the town. */
-const SMALL_TOWNS = new Set(['gem:alle', 'gem:auch', 'gem:mitte']);
+const SMALL_TOWNS = new Set(['gem:alle', 'gem:auch', 'gem:eu', 'gem:mitte']);
 
 /** What the reader understood of it that belongs to a trip. A lone number, a month or a price does not count: "I turn 40" and the French "mars" gave those too. */
 function readIn(raw) {
@@ -68,6 +69,13 @@ export function wishes(p, raw, read = readIn(raw)) {
   if (read.place && (read.filter || read.plan || travel)) return true;
   return read.plan ? (travel || read.filter) : has(WISH, p);
 }
+
+/**
+ * Whether an unread line may be looked up by meaning at all. That search always
+ * finds a nearest place, also for a football score, so a line without one word
+ * of travelling and without a wish gets no places (useAnswer.js, answerView.js).
+ */
+export const mayLookUp = (text) => { const p = plain(text); return has(TRAVEL_WORDS, p) || has(MORE_TRAVEL, p) || has(WISH, p); };
 
 // ---- half a sentence ----------------------------------------------------------
 
@@ -159,11 +167,14 @@ function realPart(p, raw, rows) {
 }
 
 /** What a day off is asked with. Beside one of these a bad day is the reason for a trip. */
-const ASKS_TRIP = 'ideas?|idee|ideeen|idees?|ideas|suggesti\\w*|vorschlage?|recommend\\w*|somewhere|ergens|irgendwo|quelque part|algun sitio|da qualche parte|where to|waarheen|wohin|adonde';
+const ASKS_TRIP = 'ideas?|idee|ideeen|idees?|ideas|suggesti\\w*|vorschlage?|recommend\\w*|somewhere|ergens|irgendwo|quelque part|algun sitio|da qualche parte|where to|waarheen|wohin|adonde|where (?:for|can (?:i|we)|should (?:i|we))|baby ?moon|honeymoon|partir (?:seule?|en|a deux)';
 
 /** A name with a capital in the middle of the line may be a place nobody knows. German writes every noun so. */
 const holdsName = (text, lang) => lang !== 'de' && /[\p{L}\d,;:)] +\p{Lu}\p{Ll}{2,}/u.test(text);
 const STARTS_WITH_ME = new RegExp(`^ (?:(?:ok|so|well|uf|pff+|dus|nou|also|na|bon|ben|bah|bueno|pues|allora|beh|vandaag|today|heute|aujourd hui|hoy|oggi) )?(?:${FIRST_PERSON}) `);
+
+/** "Why do bees hum? They forgot the words": asked and answered in one go. */
+const RIDDLE = /^\s*[¿"']*(?:why|what|how|waarom|wat|hoe|warum|was|wie|wieso|pourquoi|qu.est|quel|comment|por ?qu[eé]|qu[eé]|c[oó]mo|perch[eé]|cosa|che|come|qual)[^?]{6,}\?+\s*\p{L}[^?]{5,}$/iu;
 
 /** From nowhere to nowhere: "Lyon to the moon" is a start, not a wish. */
 const FROM_THERE = 'from|vanaf|vanuit|van|von|ab|aus|depuis|de|desde|da';
@@ -205,6 +216,9 @@ export function talkOf(text, raw, { lang = 'en', rows = null, follows = false } 
   const wish = wishes(p, raw, read);
   const words = p.trim().split(' ').length;
 
+  // Heavy, and nobody asks for a trip in it. Too often gentle is better here than once too light.
+  if (!read.place && !read.filter && !has(TRAVEL_WORDS, p) && !has(MORE_TRAVEL, p) && !has(ASKS_TRIP, p) && has(LOW, p) && !has(NOT_DISTRESS, p)) return talk('distress', 'self');
+
   const rule = topicIn(RULES, p);
   if (rule && !(read.place && wish)) return talk('rules', rule);
 
@@ -214,14 +228,14 @@ export function talkOf(text, raw, { lang = 'en', rows = null, follows = false } 
   if (app && !(read.place && wish && !named) && !(rude === 'rude' && BUILT_BY.has(app))) return talk('app', app);
   if (rude) return talk('rude', rude);
   // Asked about the app, and no list knows what: the answer says so and points to a person.
-  if (named && !wish && !read.place && !small) return talk('app', 'other');
+  if (named && / (?:viantra|app|appli) /.test(p) && !wish && !read.place && !small) return talk('app', 'other');
 
   if (small && !read.place && !(wish && !TO_US.has(small))) return talk('smalltalk', small);
 
   const odd = absurdOf(text, p, raw, rows, read);
   const joke = topicIn(JOKE, p);
   if (joke === 'tell' && !read.place) return talk('joke', 'tell');
-  if (joke === 'told' && !(wish && read.plan)) return talk('joke', 'told');
+  if (joke && joke !== 'tell' && joke !== 'silly' && !(wish && read.plan)) return talk('joke', joke);
   if (odd) return odd;
   // One to three words that a filter knows: that is the question.
   if (words <= 3 && (read.place || read.filter)) return null;
@@ -231,11 +245,12 @@ export function talkOf(text, raw, { lang = 'en', rows = null, follows = false } 
   if (world) return talk('knowledge', world);
 
   if (wish) return null;
-  if (joke && !read.place) return talk('joke', joke);
+  if (joke === 'silly' && !read.place) return talk('joke', joke);
   const day = topicIn(PERSONAL, p);
   // "Bored of big cities, something sweet in Umbria?" has a place the reader missed.
   if (day && !read.place && !has(ASKS_TRIP, p) && !(/\?/.test(text) && holdsName(text, lang))) return talk('personal', day);
   if (has(LAUGH, p) && !read.place && !read.filter) return talk('joke', 'told');
+  if (!read.place && !read.filter && !read.plan && !mayLookUp(text) && RIDDLE.test(text)) return talk('joke', 'told');
   // What scope.js already calls off topic, by a list this file does not have.
   if (isOfftopic(text, raw)) return talk('knowledge', 'other');
 

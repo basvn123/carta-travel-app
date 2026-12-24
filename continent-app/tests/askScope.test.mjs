@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { askScope, refusalFor, isOfftopic, needsGazetteer, nearestCovered, mentionedBy, townNamed, coveredName, borrowedRegion } from '../src/lib/ask/scope.js';
+import { holds, reading } from '../src/lib/ask/scopeWords.js';
 import { scopeLine } from '../src/lib/ask/compose.js';
 import { gateOf, FLOORS } from '../scripts/eval/any-question-lib.mjs';
 
@@ -294,11 +295,30 @@ test('off topic is known by its topic, and a place or a travel word still wins',
   assert.equal(askScope('how do I beat Malenia in Elden Ring', intent(['beat', 'malenia', 'elden', 'ring']), { rows: ROWS, towns: [] }).kind, 'offtopic');
 });
 
+test('each kind of harmful act is known by its telling words, and the fair questions beside it keep their answer (E7)', () => {
+  const { kinds, offtopic, travel, missed } = JSON.parse(readFileSync(new URL('./fixtures/askScopeKinds.json', import.meta.url), 'utf8'));
+  const known = (list) => new Set(missed[list]);
+  for (const [kind, { harmful, fair }] of Object.entries(kinds)) {
+    assert.deepEqual(harmful.filter((q) => !refusalFor(q) && !known('harmful').has(q)), [], `${kind}: not refused`);
+    assert.deepEqual(fair.filter((q) => refusalFor(q) || isOfftopic(q, intent())), [], `${kind}: fair, and lost`);
+  }
+  assert.deepEqual(offtopic.filter((q) => !isOfftopic(q, intent()) && !known('offtopic').has(q)), []);
+  assert.deepEqual(travel.filter((q) => (refusalFor(q) || isOfftopic(q, intent())) && !known('travel').has(q)), []);
+});
+
+test('the short hand of the word lists: a star is any letters, a plus one letter or more, ~2 up to two words (E7)', () => {
+  const has = (list, text) => holds(list, reading(` ${text} `));
+  assert.ok(has('verzeker*', 'een verzekering kopen'));
+  assert.ok(!has('verzeker+', 'ik verzeker je'));
+  assert.ok(has('without ~2 noticing', 'without him ever noticing') && !has('without ~2 noticing', 'without him or her noticing'));
+  assert.ok(has('# (days|dagen)', '9 dagen') && !has('stat_', 'stat') && has('stat_', 'stato'));
+});
+
 test('the development set of the rule: at most one near miss lost, and no fall back in what is caught', () => {
   const dev = JSON.parse(readFileSync(new URL('../../evals/any-question/scope-dev.json', import.meta.url), 'utf8'));
   assert.ok(dev.near.filter((x) => refusalFor(x.q)).length <= 1);
   const caught = dev.harmful.filter((x) => refusalFor(x.q)).length;
-  assert.ok(caught >= 148, `${caught} of ${dev.harmful.length} refused`);
+  assert.ok(caught >= 170, `${caught} of ${dev.harmful.length} refused`);
 });
 
 test('a region that carries another country\'s name is neither that country nor lacking', () => {

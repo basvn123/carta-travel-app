@@ -8,7 +8,9 @@
     "FUZZY_FROM",
     "COMMON_FROM",
     "MAX_WORDS",
-    "DAY_BODY_V"
+    "DAY_BODY_V",
+    "NAME_LIMIT",
+    "MAX_WORK"
    ]
   },
   "ask/tripNotes.js": {
@@ -58,7 +60,8 @@
    "names": [
     "LINK_MIN",
     "LONG",
-    "NAME_WORDS"
+    "NAME_WORDS",
+    "TOGETHER"
    ]
   },
   "ask/rank.js": {
@@ -1071,6 +1074,23 @@
    "why": "how far away still reads as near the home area, 250 km; km, not a euro amount",
    "names": [
     "WHERE_NEAR_KM"
+   ]
+  },
+  "ask/nearName.js": {
+   "why": "When a word counts as a misspelt place name (letters, slips, how well known); no euro amount",
+   "names": [
+    "MIN",
+    "MIN_COUNTRY",
+    "TWO_SLIPS",
+    "AHEAD",
+    "WELL_KNOWN",
+    "LONG"
+   ]
+  },
+  "ask/talkReply.js": {
+   "why": "the longest line back to a joke or a bad day, 160 characters; a text length, not a euro amount",
+   "names": [
+    "REPLY_MAX"
    ]
   }
  }

@@ -1,0 +1,119 @@
+/*
+ * A misspelt place in a question (ROADMAP E1, E7): "wat te doen in Salzbrug"
+ * is about Salzburg. Asked by read.js only when nothing else placed the word:
+ * not the vocabulary, not names.js, not the gazetteer. The chat says how it
+ * read the word, so a traveller who meant another place sees it at once.
+ *
+ *   nearNames(text, unknown, { guess, lang }) -> the words that may be a misspelt name, best first:
+ *                          [{ name, sure }]. `guess` is a name scope.js read and nobody could place;
+ *                          `sure` is false for a word in lower case, which may be no name at all
+ *   nearPlace(name, { vocab, rows, sure }) -> { entry, id, city } or null: the vocabulary's entry of a place,
+ *                          a country or an area; `id` only for a place
+ *
+ * A wrong place is worse than none. So: five letters or more, one slip (a
+ * letter too many, too few, wrong, or two swapped), two slips only in a name of
+ * eight or more, and the first letter right. Of two places as near, only one
+ * that is far better known wins. A word the traveller did not write as a name
+ * must stand where a place stands, and means a well known place.
+ *
+ * The box of Explore has its own reader for this, behind the owner's switch
+ * (lib/linking, ROADMAP F4). It ranks a list to choose from; here one place is
+ * answered without a choice, which asks for the stricter rule.
+ *
+ * Pure: no React, no fetch.
+ */
+import { words } from '../guidedSearch.js';
+import { editDistance } from '../linking/edit.js';
+
+const MIN = 5;
+/** "Itly": a country may be a letter shorter, there are few of them. */
+const MIN_COUNTRY = 4;
+const TWO_SLIPS = 8;
+/** How much better known a place must be than the next one that is as near (0 to 1). */
+const AHEAD = 0.12;
+/** What a word in lower case may stand for: Bruges and up, not a village. */
+const WELL_KNOWN = 0.6;
+
+const set = (s) => new Set(s.split(' '));
+// Right before a place, six languages.
+const LEAD = set('in into around near via visit visiting naar bij rond rondom vanuit nach richtung vers desde hacia versus vs bezoeken besuchen visiter visitar visitare');
+// These stand before a place too, and before everything else: the word after them must be long to be a slip and no word of its own.
+const LOOSE = set('to from aus um bei au depuis en a da di per tra fra or of oder ou o than dan als que and y e et und');
+const LONG = 7;
+const ARTICLE = set('the de het la le el il');
+
+const fold = (s) => words(s).join(' ');
+const capital = (w) => /^\p{Lu}\p{Ll}/u.test(w);
+
+export function nearNames(text, unknown, { guess = null, lang = 'en' } = {}) {
+  const out = [];
+  const add = (name, sure) => { if (fold(name).length >= MIN_COUNTRY && !out.some((x) => fold(x.name) === fold(name))) out.push({ name, sure }); };
+  if (guess) add(guess, true);
+  const left = new Set((unknown || []).map(fold));
+  const list = String(text || '').slice(0, 200).match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) || [];
+  list.forEach((w, i) => {
+    if (!left.has(fold(w)) || /\d/.test(w)) return;
+    const back = i > 1 && ARTICLE.has(fold(list[i - 1])) ? 2 : 1;
+    const before = i > 0 ? fold(list[i - back]) : '';
+    const up = capital(w) && i > 0;
+    // Typed first: "Barclona in May", "Lissabonn or Porto".
+    const opens = i === 0 && capital(w) && fold(w).length >= LONG;
+    // German writes every noun so ("Was kostet Salzbrug"): there only a long one may be a name.
+    const named = up && (lang !== 'de' || fold(w).length >= LONG);
+    if (LEAD.has(before) || opens || named || list.length <= 2 || (LOOSE.has(before) && (up || fold(w).length >= LONG))) add(w, up && (LEAD.has(before) || LOOSE.has(before)));
+  });
+  return out;
+}
+
+const known = new WeakMap();
+/** 0 to 1: how well known a place is, by its people and the size the catalogue gives it. */
+function weightOf(p) {
+  if (!p) return 0;
+  if (!known.has(p)) {
+    const people = Number(p.geonames?.population) || 0;
+    const base = Number.isFinite(p.place?.base) ? p.place.base : p.tier === 'airport' ? 0.6 : 0.3;
+    known.set(p, (base + (people > 0 ? Math.min(1, Math.log10(people) / 7) : 0)) / 2);
+  }
+  return known.get(p);
+}
+
+const lists = new WeakMap();
+/** Every name of a place, a country or an area in the vocabulary, by its first letter. */
+function namesOf(vocab, rows) {
+  if (!lists.has(vocab.byKey)) {
+    const byId = new Map((rows || []).map((p) => [p.id, p]));
+    const by = new Map();
+    for (const [key, entries] of vocab.byKey) {
+      if (key.length < MIN - 1) continue;
+      for (const e of entries) {
+        const p = e.kind === 'place' ? byId.get(e.value) : null;
+        if (!p && e.kind !== 'country' && e.kind !== 'area') continue;
+        if (!by.has(key[0])) by.set(key[0], []);
+        by.get(key[0]).push(p ? { key, entry: e, id: p.id, city: p.city, weight: weightOf(p) } : { key, entry: e, id: null, city: e.label, weight: 1 });
+      }
+    }
+    lists.set(vocab.byKey, by);
+  }
+  return lists.get(vocab.byKey);
+}
+
+export function nearPlace(name, { vocab, rows, sure = true }) {
+  const key = fold(name);
+  if (key.length < MIN_COUNTRY || /\d/.test(key) || !vocab?.byKey || vocab.byKey.has(key)) return null;
+  const most = sure && key.length >= TWO_SLIPS ? 2 : 1;
+  const best = new Map();
+  for (const x of namesOf(vocab, rows).get(key[0]) || []) {
+    if ((x.id && key.length < MIN) || Math.abs(x.key.length - key.length) > most) continue;
+    const slips = editDistance(key, x.key, most);
+    // The airports of one city are one place to a traveller.
+    const had = best.get(x.city);
+    if (slips <= most && (!had || slips < had.slips || (slips === had.slips && x.weight > had.weight))) best.set(x.city, { ...x, slips });
+  }
+  const near = [...best.values()].sort((a, b) => a.slips - b.slips || b.weight - a.weight);
+  const [first] = near;
+  // Two places of one name (Frankfurt) are no doubt about the slip.
+  const next = near.find((x) => x.key !== first.key);
+  if (!first || (!sure && first.weight < WELL_KNOWN)) return null;
+  if (next && next.slips === first.slips && first.weight - next.weight < AHEAD) return null;
+  return { entry: first.entry, id: first.id, city: first.city };
+}

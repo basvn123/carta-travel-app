@@ -27,6 +27,8 @@ import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
 import { planLead, scopeLine } from '../../lib/ask/compose.js';
+import { mayLookUp } from '../../lib/ask/talk.js';
+import { talkView } from './talkView.js';
 import {
   asksCar, countLine, followUps, landOf, nounOf, tripLine, versusLine, whenLine,
 } from '../../lib/ask/view.js';
@@ -123,6 +125,9 @@ function kindView({ read, kindRows }, ctx, w) {
   }
   // A part of a country has no filter of its own: what lies around its places, else the whole country, said as such.
   let { ground } = read.intent || {};
+  // The same for an area ("playas en Cerdeña"): the pane cannot set it, and Europe's best beaches are no answer.
+  const area = !ground && !at ? read.intent?.facets?.area : null;
+  if (area) ground = { cc: null, name: w.areaName(area), ids: (ctx.rows || []).filter((p) => matchGuided(p, { area }, { guided: ctx.guided, nearRow: null })).map((p) => p.id) };
   if (ground && !at) {
     const spots = ground.ids.map((id) => byId.get(id)).filter(Boolean);
     const mine = rows.filter((r) => { const vm = outdoorVm(kind, r, { t, lang }); return vm.lat != null && spots.some((p) => kmBetween(p, vm) <= GROUND_KM); });
@@ -462,11 +467,20 @@ function scopeView(scope, ctx, w) {
   return { type: 'none', say, cards: near.map((p) => townCard(p, ctx)), follow: near.length ? [] : others };
 }
 
+/** The answer, opened by how a misspelt name was read. */
 export function answerView(made, ctx) {
+  const view = viewOf(made, ctx);
+  const { t, lang, byId } = ctx;
+  const slips = (made.read.readAs || []).map((x) => t('askv.readAs', { said: x.said, place: byId.get(x.id) ? nameOf(byId.get(x.id), lang) : x.city }));
+  return slips.length ? { ...view, notes: [...slips, ...(view.notes || [])] } : view;
+}
+
+function viewOf(made, ctx) {
   const { read, item, facts, turn } = made;
   const { t } = ctx;
   const w = wordsOf(ctx);
   const none = (notes = []) => ({ type: 'none', say: t('askv.h.none'), notes, follow: followUps('none', {}, w) });
+  if (read.scope?.talk) return talkView(read.scope.talk, { q: turn.q || read.q, at: turn.at, before: turn.before }, ctx);
   if (read.scope) return scopeView(read.scope, ctx, w);
   if (item) return itemView(item, ctx, w);
   if (read.kind) return kindView(made, ctx, w);
@@ -477,6 +491,7 @@ export function answerView(made, ctx) {
   if (make) return make(made, ctx, w) || none();
   // Nothing the rules read. The search by meaning may still know; words that
   // only look alike do not count as an answer.
-  if (facts?.semantic || (facts?.dense && facts.f.picks.length)) return findView(made, ctx, w);
-  return none(made.answer?.notes?.slice(0, 1));
+  if (facts?.semantic || (facts?.dense && facts.f.picks.length && mayLookUp(read.q))) return findView(made, ctx, w);
+  // "Can't search for 'how are you'" helps nobody: which word was missed is said of a travel question only.
+  return none(mayLookUp(read.q) ? made.answer?.notes?.slice(0, 1) : []);
 }

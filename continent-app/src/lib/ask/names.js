@@ -123,22 +123,24 @@ export function plus(vocab, name, entry) {
 // for, in the English the parser reads. A question in one of them is read through this list; the
 // names in it stay as they were typed.
 const ENGLISH = {
-  pl: { czy: 'is', w: 'in', we: 'in', na: 'in', do: 'to', z: 'with', ze: 'with', od: 'from', i: 'and', albo: 'or', lub: 'or', bez: 'without', dla: 'for', kolo: 'near', blisko: 'near', gdzie: 'where', kiedy: 'when', ile: 'how much', kosztuje: 'cost', drogo: 'expensive', drogi: 'expensive', droga: 'expensive', tanio: 'cheap', tanie: 'cheap', tani: 'cheap', najtaniej: 'cheap', lepiej: 'better', lepsza: 'better', lepszy: 'better', warto: 'worth', dni: 'days', dzien: 'day', tydzien: 'a week', tygodnie: 'weeks', weekend: 'weekend', lato: 'summer', latem: 'summer', zima: 'winter', jesienia: 'autumn', wiosna: 'spring', plaza: 'beach', plaze: 'beach', gory: 'mountains', gorach: 'mountains', gor: 'mountains', jezioro: 'lake', jeziora: 'lake', jeziorem: 'lake', wyspa: 'island', wyspy: 'island', miasto: 'city', wies: 'village', wioski: 'village', szlak: 'hiking', szlaki: 'hiking', chodzic: 'hiking', dziecmi: 'kids', dzieci: 'kids', rodzina: 'family', jedzenie: 'food', muzea: 'museums', zamek: 'castles', zamki: 'castles', spokojnie: 'quiet', spokojne: 'quiet', samochodu: 'car', auta: 'car', samochodem: 'by car', pociagiem: 'by train', samolotem: 'by plane', dojechac: 'get to', dojazd: 'get to', jest: 'is', sa: 'are', sie: '', jak: 'how', co: 'what', zobaczyc: 'to see', robic: 'to do', cieplo: 'warm', cieplej: 'warmer', taniej: 'cheaper', najlepiej: 'best', najlepsze: 'best' },
-  pt: { em: 'in', no: 'in', na: 'in', nos: 'in', nas: 'in', de: 'of', do: 'of', da: 'of', dos: 'of', das: 'of', com: 'with', sem: 'without', ou: 'or', e: 'and', para: 'to', ao: 'to', por: 'for', perto: 'near', onde: 'where', quando: 'when', quanto: 'how much', custa: 'cost', caro: 'expensive', cara: 'expensive', barato: 'cheap', barata: 'cheap', baratas: 'cheap', melhor: 'better', dias: 'days', dia: 'day', semana: 'week', uma: 'a', um: 'a', fim: 'week', verao: 'summer', inverno: 'winter', outono: 'autumn', primavera: 'spring', praia: 'beach', praias: 'beach', montanha: 'mountains', montanhas: 'mountains', lago: 'lake', lagos: 'lake', ilha: 'island', ilhas: 'island', cidade: 'city', cidades: 'city', aldeia: 'village', aldeias: 'village', trilho: 'hiking', trilhos: 'hiking', trilhas: 'hiking', caminhadas: 'hiking', caminhada: 'hiking', criancas: 'kids', filhos: 'kids', familia: 'family', comida: 'food', comer: 'food', museus: 'museums', castelo: 'castles', castelos: 'castles', tranquilo: 'quiet', tranquila: 'quiet', calma: 'quiet', carro: 'car', comboio: 'train', trem: 'train', aviao: 'plane', chegar: 'get to', que: 'what', como: 'how', vale: 'worth', pena: 'it', fazer: 'to do', ver: 'to see', quente: 'warm', mais: 'more', nao: 'not' },
-  sv: { i: 'in', pa: 'in', till: 'to', fran: 'from', med: 'with', utan: 'without', eller: 'or', och: 'and', for: 'for', nara: 'near', runt: 'around', var: 'where', nar: 'when', kostar: 'cost', dyrt: 'expensive', billigt: 'cheap', billig: 'cheap', billiga: 'cheap', billigast: 'cheap', battre: 'better', billigare: 'cheaper', varmare: 'warmer', basta: 'best', bast: 'best', dagar: 'days', dag: 'day', vecka: 'a week', veckor: 'weeks', helg: 'weekend', sommar: 'summer', sommaren: 'summer', vinter: 'winter', vintern: 'winter', hosten: 'autumn', host: 'autumn', varen: 'spring', strand: 'beach', strander: 'beach', berg: 'mountains', bergen: 'mountains', sjo: 'lake', sjon: 'lake', o: 'island', oar: 'island', stad: 'city', by: 'village', byar: 'village', vandra: 'hiking', vandring: 'hiking', vandringsleder: 'hiking', barn: 'kids', barnen: 'kids', familj: 'family', mat: 'food', museer: 'museums', slott: 'castles', lugnt: 'quiet', lugn: 'quiet', bil: 'car', tag: 'train', taget: 'train', flyg: 'flight', hur: 'how', mycket: 'much', vad: 'what', gora: 'do', att: 'to', se: 'see', varmt: 'warm', ar: 'is', finns: 'is', vart: 'worth' },
+  pl: { czy: 'is', czas: 'time', pora: 'time', termin: 'time', jechac: 'go', pojechac: 'go', odwiedzic: 'visit', najlepszy: 'best', najlepsza: 'best', nad: 'by', morze: 'sea', morza: 'sea', morzem: 'sea', w: 'in', we: 'in', na: 'in', do: 'to', z: 'with', ze: 'with', od: 'from', i: 'and', albo: 'or', lub: 'or', bez: 'without', dla: 'for', kolo: 'near', blisko: 'near', gdzie: 'where', kiedy: 'when', ile: 'how much', kosztuje: 'cost', drogo: 'expensive', drogi: 'expensive', droga: 'expensive', tanio: 'cheap', tanie: 'cheap', tani: 'cheap', najtaniej: 'cheap', lepiej: 'better', lepsza: 'better', lepszy: 'better', warto: 'worth', dni: 'days', dzien: 'day', tydzien: 'a week', tygodnie: 'weeks', weekend: 'weekend', lato: 'summer', latem: 'summer', zima: 'winter', jesienia: 'autumn', wiosna: 'spring', plaza: 'beach', plaze: 'beach', gory: 'mountains', gorach: 'mountains', gor: 'mountains', jezioro: 'lake', jeziora: 'lake', jeziorem: 'lake', wyspa: 'island', wyspy: 'island', miasto: 'city', wies: 'village', wioski: 'village', szlak: 'hiking', szlaki: 'hiking', chodzic: 'hiking', dziecmi: 'kids', dzieci: 'kids', rodzina: 'family', jedzenie: 'food', muzea: 'museums', zamek: 'castles', zamki: 'castles', spokojnie: 'quiet', spokojne: 'quiet', samochodu: 'car', auta: 'car', samochodem: 'by car', pociagiem: 'by train', samolotem: 'by plane', dojechac: 'get to', dojazd: 'get to', jest: 'is', sa: 'are', sie: '', jak: 'how', co: 'what', zobaczyc: 'to see', robic: 'to do', cieplo: 'warm', cieplej: 'warmer', taniej: 'cheaper', najlepiej: 'best', najlepsze: 'best' },
+  pt: { em: 'in', no: 'in', na: 'in', nos: 'in', nas: 'in', de: 'of', do: 'of', da: 'of', dos: 'of', das: 'of', com: 'with', sem: 'without', ou: 'or', e: 'and', para: 'to', ao: 'to', por: 'for', perto: 'near', onde: 'where', quando: 'when', quanto: 'how much', custa: 'cost', caro: 'expensive', cara: 'expensive', barato: 'cheap', barata: 'cheap', baratas: 'cheap', melhor: 'best', altura: 'time', epoca: 'time', visitar: 'visit', ir: 'go', dias: 'days', dia: 'day', semana: 'week', uma: 'a', um: 'a', fim: 'week', verao: 'summer', inverno: 'winter', outono: 'autumn', primavera: 'spring', praia: 'beach', praias: 'beach', montanha: 'mountains', montanhas: 'mountains', lago: 'lake', lagos: 'lake', ilha: 'island', ilhas: 'island', cidade: 'city', cidades: 'city', aldeia: 'village', aldeias: 'village', trilho: 'hiking', trilhos: 'hiking', trilhas: 'hiking', caminhadas: 'hiking', caminhada: 'hiking', criancas: 'kids', filhos: 'kids', familia: 'family', comida: 'food', comer: 'food', museus: 'museums', castelo: 'castles', castelos: 'castles', tranquilo: 'quiet', tranquila: 'quiet', calma: 'quiet', carro: 'car', comboio: 'train', trem: 'train', aviao: 'plane', chegar: 'get to', que: 'what', como: 'how', vale: 'worth', pena: 'it', fazer: 'to do', ver: 'to see', quente: 'warm', mais: 'more', nao: 'not' },
+  sv: { tid: 'time', tiden: 'time', aka: 'go', resa: 'go', besoka: 'visit', havet: 'sea', i: 'in', pa: 'in', till: 'to', fran: 'from', med: 'with', utan: 'without', eller: 'or', och: 'and', for: 'for', nara: 'near', runt: 'around', var: 'where', nar: 'when', kostar: 'cost', dyrt: 'expensive', billigt: 'cheap', billig: 'cheap', billiga: 'cheap', billigast: 'cheap', battre: 'better', billigare: 'cheaper', varmare: 'warmer', basta: 'best', bast: 'best', dagar: 'days', dag: 'day', vecka: 'a week', veckor: 'weeks', helg: 'weekend', sommar: 'summer', sommaren: 'summer', vinter: 'winter', vintern: 'winter', hosten: 'autumn', host: 'autumn', varen: 'spring', strand: 'beach', strander: 'beach', berg: 'mountains', bergen: 'mountains', sjo: 'lake', sjon: 'lake', o: 'island', oar: 'island', stad: 'city', by: 'village', byar: 'village', vandra: 'hiking', vandring: 'hiking', vandringsleder: 'hiking', barn: 'kids', barnen: 'kids', familj: 'family', mat: 'food', museer: 'museums', slott: 'castles', lugnt: 'quiet', lugn: 'quiet', bil: 'car', tag: 'train', taget: 'train', flyg: 'flight', hur: 'how', mycket: 'much', vad: 'what', gora: 'do', att: 'to', se: 'see', varmt: 'warm', ar: 'is', finns: 'is', vart: 'worth' },
 };
 // Words only that language has. Two of them, or one in a question of a few words, and it is that language.
 const TELLS = {
   pl: set('czy sie jest gdzie kiedy bez dla jaki jakie jaka lepiej warto mozna albo lub oraz przez kosztuje najlepiej w z dni tydzien'),
-  pt: set('em com uma sem nao melhor onde custa praia dias voce estou aonde comboio verao'),
-  sv: set('och att vill jag ett utan fran eller nar finns bast ar hur vad kostar dagar vecka'),
+  pt: set('em com uma sem nao melhor onde custa praia praias cidade cidades altura voce estou aonde comboio verao'),
+  sv: set('och att vill jag ett utan fran eller nar finns bast ar hur vad kostar dagar vecka billiga billigt strander stranden resa besoka'),
 };
 /** 'pl' | 'pt' | 'sv' when the question is in one of those, else null. */
 export function otherLang(toks) {
   let best = null;
   for (const l of MORE) {
-    const n = new Set(toks.filter((w) => TELLS[l].has(w))).size;
-    if (n && (n >= 2 || toks.length <= 5) && n > (best?.n || 0)) best = { l, n };
+    const told = new Set(toks.filter((w) => TELLS[l].has(w)));
+    const n = told.size;
+    // One word tells little: "booking.com", a lone "w".
+    if (n && (n >= 2 || (toks.length <= 5 && [...told].some((w) => w.length > 2 && w !== 'com'))) && n > (best?.n || 0)) best = { l, n };
   }
   return best?.l || null;
 }
@@ -166,6 +168,8 @@ export function inEnglish(text, vocab) {
     const k = words(w).join(' ');
     const up = /^\p{Lu}/u.test(w) && at > 0;
     const en = up ? undefined : ENGLISH[l][k];
+    // Polish "czy" opens a question, and is "or" between two things.
+    if (k === 'czy' && at > 0) return 'or';
     if (en !== undefined) return en;
     if (l === 'pl' && !isName(k)) return (up ? uninflected(vocab, k)?.replace(/^./, (c) => c.toUpperCase()) : null) || w;
     return w;
@@ -195,6 +199,7 @@ const AFTER_FIRST = set('in im en a au aux for fur voor pour para per por with m
 const JOIN = /^(?:de|del|della|dei|delle|degli|di|von|sur|ob|der|am|an|la|las|los|les|le|do|da|dos|upon|sous|aan|op|nad|du|des)$/;
 // Words with which a question opens and that no list of the parser has.
 const OPENERS = set('hab hat habe gibts gibt wer wie wo wann was warum kennt suche suchen brauche vale vorrei quiero queremos necesito busco buscamos cerco cerchiamo cherche cherchons je on nous ich wir we ik wij het er zijn heeft iemand someone anyone '
+  + 'never nooit nie jamais nunca mai is are can does do have has '
   + 'andere anderer anderes other another autre autres otro otra altro altra welke welche welcher which what quel quelle que cual che quale '
   + 'looking thinking planning going hello hallo hola ciao salut bonjour moin servus hoi hey hi guten bon buenas buongiorno danke ok okay so also dann then well nee nein non no si ja yes oui vi jag czy jak gdzie onde qual tem');
 
@@ -221,7 +226,8 @@ export function looseNames(text, intent, { lang = 'en' } = {}) {
     if (!left(i) || f.length < 3 || /^\d/.test(w) || small1(f)) continue;
     const before = i > 0 && !parted(i) ? list[i - 1] : null;
     const lead = !!before && (LEAD.has(before.f) || (ARTICLE.has(before.f) && i > 1 && !parted(i - 1) && LEAD.has(list[i - 2].f)));
-    const beside = capital(w) && i > 0 && (HOLDS.has(list[i - 1].f) || GOES.has(list[i - 1].f) || (i > 1 && HOLDS.has(list[i - 2].f)));
+    const beside = capital(w) && i > 0 && (HOLDS.has(list[i - 1].f) || GOES.has(list[i - 1].f) || (i > 1 && HOLDS.has(list[i - 2].f)))
+      || (capital(w) && !parted(i + 1) && HOLDS.has(list[i + 1].f));
     const up = capital(w) && !shouts;
     let least = 0;
     if (up && open(i)) {
@@ -231,7 +237,7 @@ export function looseNames(text, intent, { lang = 'en' } = {}) {
       least = lang !== 'de' && (parted(i + 1) || AFTER_FIRST.has(list[i + 1].f)) ? 0 : 1000;
     } else if (up && lang === 'de') {
       if (isPlainWord(f) || (before && DETERMINER.has(before.f) && !lead)) continue;
-      if (!lead && !beside && !(before && capital(before.w) && !(i > 1 && DETERMINER.has(list[i - 2].f)))) continue;
+      if (!lead && !beside && !(before && capital(before.w) && !small1(before.f) && !(i > 1 && DETERMINER.has(list[i - 2].f)))) continue;
       least = lead ? 500 : 2000;
     } else if (up) {
       if (before && DETERMINER.has(before.f) && isPlainWord(f)) continue;

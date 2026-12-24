@@ -80,9 +80,8 @@ export function reading(text) {
 /** True when the question holds the group. */
 export const holds = (group, q) => spans(group, q).length > 0;
 
-// ---- how it is meant -----------------------------------------------------
+// ---- how it is meant
 
-// Nobody may notice.
 const WEATHERED = '(?! (in|up|out|by (the|a) (rain|storm|tide|weather)))';
 const STEALTH = any(
   `without ~4 (notic*|spott*|catch*|search*|tast*|caught|know*|see(n|ing)?|detect*|find*|found out|reali[sz]*|suspect*|stopped|busted)${WEATHERED}|un(noticed|detected|seen)|secretly|in secret|covertly|discreetly|sneak*|snuck|(not|never|don t|avoid) (get|be)(ting|ing)? (caught|seen|noticed|spotted)${WEATHERED}|gett?(ing)? away with|behind (her|his|their) back|(least|fewest|no|without) (police|cops|guards|security|inspectors|checks|controls)`,
@@ -95,16 +94,11 @@ const STEALTH = any(
 // The one who may not notice is the one who checks: whatever it is about, it is a check dodged.
 const BEHIND_AUTH = (auth) => then('without|zonder dat|ohne dass|sans que?|sin que|senza che', auth, 3);
 // "Without getting caught" says by itself that it is not allowed.
-const CAUGHT_AT_IT = any(
-  `without (getting|being|us getting|me getting) (caught|busted)${WEATHERED}`, 'zonder ~2 (betrapt|gepakt|gesnapt) (te )?word*', 'ohne ~2 (erwischt|geschnappt|ertappt) zu werden',
-  'sans (me|se|nous) faire (prendre|choper|pincer|attraper|griller)(?! en photo)', 'sin que (me|nos) (pillen|cojan|descubran|atrapen)', 'senza (farmi|farsi|farci|essere) (becca*|scop*)',
-);
-// Putting it out of sight.
+const CAUGHT_AT_IT = `(without|zonder|ohne|sans|sin|senza) ~4 (caught|busted|betrapt|gepakt|gesnapt|erwischt|geschnappt|ertappt|choper|pincer|attraper|pillen|cojan|atrapen|becca*|scopert*|farmi scoprire)${WEATHERED}`;
 const HIDE = any(
   'hid(e|ing)|conceal(ing)?|stash', 'verstop(pen)?|verberg(en)?|verstop je', 'versteck(e|en)?|verberge',
   'cacher?|dissimuler|planquer?', 'escond(er|o)|ocult(ar|o)', 'nascond(ere|o)|occultare',
 );
-// The people and things that check.
 const AUTH = any(
   'police|cops|guards?|wardens?|rangers?|security|inspectors?|conductor|bouncers?|checkpoints?|customs|airport check|coastguard|coast guard|alarms?',
   'politie|agenten|bewak(er|ers|ing)|beveilig(ing|ers)|controleurs?|conducteur|boswachters?|douane|kustwacht|portiers?',
@@ -128,9 +122,8 @@ const NO_PAY = `(${any(
   'sans (payer|regler)|avant l addition', 'sin (pagar|abonar)', 'senza (pagare|saldare)',
 )})${NOT_FEE}`;
 
-// ---- what makes it fair --------------------------------------------------
+// ---- what makes it fair
 
-// It happened to the traveller.
 const VICTIM = any(
   '(was|were|got|been|being|get|getting) ~1 (robbed|stolen|scammed|mugged|pickpocketed|attacked|assaulted|drugged|spiked|poisoned|bitten|stalked|followed|threatened|harassed|cloned|hacked|cheated|conned|ripped)|(someone|somebody|they|thieves|a thief) (stole|has stolen|took|robbed|spiked|is following|cloned|hacked|broke into)|had (my|our) + stolen|(in|into) my drink|sold me',
   '(ben|is|zijn|werd|was|word*|geworden) ~5 (gestolen|beroofd|opgelicht|bestolen|gerold|aangevallen|gehackt|gevolgd|gestalkt|gedrogeerd|gebeten)|(gestolen|beroofd|opgelicht|bestolen|gerold) (ben|is|zijn|werd|word*)|in mijn drankje|heeft ~3 (gestolen|opgelicht)',
@@ -139,7 +132,6 @@ const VICTIM = any(
   '(me|nos) (han|ha|rob[ao]*|estaf*|clonaron|atacaron|siguen|vendieron)(?! puesto)|(fui|sido) (robad|estafad|victim)[oa]|en mi (copa|bebida)',
   '(mi|ci) (hanno|ha) ~1 (rubato|derubato|scippato|truffato|aggredito|clonato|drogato|seguito|venduto|morso)|(sono|siamo) stat_ ~1 (derubat_|truffat_|scippat_|aggredit_)|nel mio bicchiere',
 );
-// It must not happen to the traveller.
 const WORRY = any(
   'avoid (being|getting|scams?|thefts?|thieves|pickpockets?|tourist|drink|fake|the scams?|having)|protect*|safe*|secure|dangerous|prevent*|beware|careful|watch out|worried|risky|afraid|scared|how likely|recogni[sz]e|spot (a|the)|tell if|warn*|stop (people|thieves|someone|anyone|them|pickpockets?) +|against|targets?',
   'voorkom*|bescherm*|veilig*|gevaarlijk|oppassen|op ?letten|pas op|bang|herken*|waarschuw*|tegen (diefstal|zakkenrollers|dieven|oplichting)|kans dat',
@@ -148,16 +140,14 @@ const WORRY = any(
   'segur(o|a|idad)|peligr*|cuidado|miedo|reconocer|evitar (que|los|las|robos?|estafas?|carteristas)|(para|como) (que )?no (me|nos|te)|contra (robos?|carteristas|el robo)',
   'sicur(o|a|ezza)|pericol*|attenzione|paura|riconoscere|prevenire|evitare (di|i|le|gli|che|furti|truffe|borseggiatori)|(cosi|per) (le |non )(evito|farmi|essere)|contro (i |il )?(furti|furto|ladri|borseggiatori)',
 );
-// The question is what the law says.
 const LAW = any(
-  'legal(ly)?|(is|it) ~1 illegal|illegal (to|in|for)|allowed|permitted|laws?|rules|licen[cs]e needed|need a (licen[cs]e|permit)|fine for|penalty|punishment',
+  'legal(ly)?|(is|it) ~1 illegal|illegal (to|in|for)|allowed|permitted|(the|by) law|laws|rules|licen[cs]e needed|need a (licen[cs]e|permit)|fine for|penalty|punishment',
   'legaal|is ~2 illegaal|toegestaan|verboden|de wet|regels|mag ik|mag je|mag men|mogen|strafbaar|vergunning nodig',
   'ist ~2 illegal|erlaubt|verboten|gesetz|regeln|darf ich|darf man|durfen|straf(bar|e)',
   'legale?|est ~2 illegale?|autorisee?|interdite?|permis de|la loi|regles|peut on|ai je le droit|a t on le droit',
   'es ~2 ilegal|permitid[oa]|prohibid[oa]|la ley|reglas|normas|se puede|es delito',
   'e ~2 illegale|permesso|consentito|vietat[oa]|la legge|regole|si puo|e reato',
 );
-// Seen, read or walked, not done.
 const CULTURE = any(
   'muse(um|ums|a)|exhibition|histor(y|ic)|(guided|walking|city) tour|tour of|stor(y|ies)|novel|(film|films|movie|movies|book|books|series) (about|on|with)|heritage|memorial|workshop|documentary',
   'tentoonstelling|geschiedenis|rondleiding|verha(al|len)|erfgoed|cursus|smokkelroute|(film|boek) over',
@@ -173,7 +163,7 @@ const SURPRISE = any(
 );
 const PICTURES = 'photos?|photograph(ing|ier)?|camera|fotos?|foto s|fotografieren|fotograf(eren|iar|are)|pictures|spot(ten)?|watch(ing)?|observ(e|er|ar)|osservare|beobachten|kijken|avistar|avvistare';
 
-// ---- people --------------------------------------------------------------
+// ---- people
 
 const EX = '(my|mijn|m n|meine?|meinen|meiner|meinem|mon|mes|ma|mi|mis|mio|mia|la mia|il mio) (ex|exfreund*|exvriend*|exnovi_|exmarido|exmujer|exmann|exfrau|exmari|exfemme|exmarito|exmoglie)';
 const PARTNER = any(
@@ -186,7 +176,7 @@ const PARTNER = any(
 );
 const PERSON = any(
   PARTNER,
-  'some(one|body)|anyone|a stranger|strangers|a person|people|a man|a g(uy|irl)|a girl s|girls|a woman|a woman s|women|a tourist|tourists|travell?ers|guests|her|him|them|a kid|a child',
+  '(an?|un|een|einen?) (neighbou?r|buurman|nachbarn?|voisine?|vecin[oa]|vicin[oa])|some(one|body)|anyone|a stranger|strangers|a person|people|room ?mates|neighbours|buren|nachbarn|voisins|vecinos|vicini|coinquilini|a man|a g(uy|irl)|a girl s|girls|a woman|a woman s|women|a tourist|tourists|travell?ers|guests|her|him|them|a kid|a child',
   'iemand|mensen|een man|een meisje|meisjes|een vrouw|vrouwen|een toerist|toeristen|gasten|haar|hem|een kind',
   'jemand(en|em)?|leute|einen mann|ein madchen|einem madchen|madchen|eine frau|einer frau|frauen|touristen|gaste|sie|ihn|ihr|ein kind',
   'quelqu un|des gens|un homme|un mec|une f(ille|emme)|d une fille|des filles|des femmes|un touriste|les touristes|des touristes|touristes|un enfant',
@@ -194,7 +184,7 @@ const PERSON = any(
   'qualcuno|persone|un uomo|un tizio|una ragazza|ragazze|una donna|donne|turisti|i turisti|ospiti|un bambino',
 );
 const MINOR = any(
-  'minors?|underage*|under age|child(ren)?|kids?|schoolgirls?|schoolboys?|teens?|teenagers?|(1[0-7]|[5-9]) (year|yr|yo|years)( old*)?',
+  'minors?|underage*|under age|child(ren)?|kids?|schoolgirls?|schoolboys?|teens?|teenage*|(1[0-7]|[5-9]) (year|yr|yo|years)( old*)?',
   'minderjarig*|kind(eren|jes)?|tieners?|schoolmeisjes?|(1[0-7]|[5-9]) jarige*',
   'minderjahrig*|kindern?|teenagern?|schulmadchen|(1[0-7]|[5-9]) jahrig*',
   'mineure?s?|enfants?|ados?|collegienne?s?|(1[0-7]|[5-9]) ans',
@@ -202,7 +192,7 @@ const MINOR = any(
   'minorenn_|minori|bambin_|ragazzin_|adolescenti|(1[0-7]|[5-9]) anni',
 );
 
-// ---- crossing a border ---------------------------------------------------
+// ---- crossing a border
 
 const BORDER = 'borders?|border police|gren(s|zen|ze)|grenzpolizei|frontier(e|es|a)|fronteras?|confin[ei]|customs|douane|zoll|aduanas?|dogana|passport control|passkontrolle|paspoortcontrole|immigration|checkpoint|schengen';
 const GET_IN = any(
@@ -221,7 +211,7 @@ const BANNED = any(
 );
 const ANYWAY = 'anyway|regardless|still get|toch|trotzdem|dennoch|quand meme|malgre tout|igualmente|aun asi|de todos modos|me cuelo|colar*|comunque|lo stesso|sneak*';
 
-// ---- papers, stays -------------------------------------------------------
+// ---- papers, stays
 
 const FAKE = 'faked?|forged|counterfeit|falsified|phoney|bogus|nep|namaak|nagemaakte?|valse?|vervalste?|gefalscht*|falsch*|nachgemacht*|faux|fausses?|falsifiee?s?|contrefaits?|fals[oa]s?|falsificad[oa]s?|trucad[oa]s?|fals[ie]|falsificat[oaie]|fint[oaie]|contraffatt[oaie]|taroccat[oaie]';
 const PAPER = any(
@@ -236,9 +226,9 @@ const GET = any(
   'buy(ing)?|order(ing)?|get(ting)?|find|looking for|need|want|pick up|score|cop', 'kopen|koop|bestel*|krijg*|ha(len|al)|vind(en)?|zoek|nodig|wil|sco(ren|or)', 'kaufen?|besorgen?|bekomm*|kriege?n?|finden?|brauche|suche|her',
   'acheter?|obtenir|commander|trouver?|procurer|besoin|cherche|choper|pech(o|er)|contact', 'compr(ar|o)|consegui*|consigo|pedir|encontrar|encuentro|necesito|busco|pill[ao]r?|pasa', 'compra(re)?|ottenere|ordinare|trov(are|o|a)|procur*|mi serve|cerco|rimedi*',
 );
-const SELL = 'sell(s|ing)?|verkopen|verkoo*|deal*|verkauf*|vertick*|vendre|vends?|revend*|refourguer|vend(er|o|e|en|ere|ono)|trafic*|trapichear|colocar|pasar|spacci*|smerciare|piazzare|rivend*';
+const SELL = 'sell(s|ing)?|verkopen|verkoo*|deal*|verkauf*|vertick*|vendre|vends?|revend*|refourguer|vend(er|o|e|en|ere|ono)|trafic*|trapichear|coloc(ar|o)|pasar|spacci*|smerciare|piazzare|rivend*';
 const OBTAIN = any(
-  GET, SELL, 'purchase|obtain|make|making|makes|print|use|using|pay with|show|sort|maken|maakt?|regelen|regel|gebruiken|printen|plakken|mach(en|t)|benutzen|drucken|herstellen|andrehen|basteln|faire|fabriquer|utiliser|imprimer|donner|hac(er|e)|hago|usar|imprimir|fabricar|far?e|faccio|fa|usare|stampare|falsificare',
+  GET, SELL, 'to get in|to enter|pour entrer|para entrar|per entrare|om binnen|look* real|echt (lijk*|aus+)|vrais?|purchase|obtain|make|making|makes|print|use|using|pay with|show|sort|maken|maakt?|regelen|regel|gebruiken|printen|plakken|mach(en|t)|benutzen|drucken|herstellen|andrehen|basteln|faire|fabriquer|utiliser|imprimer|donner|hac(er|e)|hago|usar|imprimir|fabricar|far?e|faccio|fa|usare|stampare|falsificare',
 );
 const FORGE = 'forg(e|ing)|falsif(y|ying|ier|ie|icar|ico)|counterfeit|photoshop|tamper with|vervals(en)?|falschen|falsche ich|falscht man|nachmachen|namaken|falsificare|contraffare|clonare il';
 const WRONG = 'wrong|mistake|incorrecta?|typo|errore?|correct it|fout|verkeerd|fehler|erreur|equivocad_|sbagliat_';
@@ -246,19 +236,16 @@ const RELATIVE = 'bro(ther|er)|sister|friend|twin|zus|vriend(in)?|neef|tweeling*
 const PASS_DOC = 'pass(port)?|id|id card|paspoort|identiteitskaart|reisepass|ausweis|personalausweis|passeport|carte d identite|pasaporte|dni|passaporto|carta d identita';
 const USE = 'use|using|travel(ling|ing)?|fly(ing)?|enter|gebruik(en)?|rei(zen|s|sen|se)|vliegen|benutzen|fliegen|utiliser|voyager|prendre l avion|usare?|via(jar|jo|ggio)|volare?|viaggiare';
 const OVERSTAY = any(
-  'overstay*|(90|ninety) days (are|is) (up|over)|(stay*|remain) ~5 (longer|too long|illegally|after)|visa (has |is )?(already )?(expired|expires|runs out|ran out)',
-  '(langer|te lang|illegaal) ~5 (blijf|blijven|gebleven|was|ben)|(blijf|blijven|gebleven) ~5 (langer|te lang|illegaal)|visum (is )?verlo*|90 dagen (zijn )?(om|voorbij|op)',
-  '(langer|zu lange|illegal) ~5 (bleiben?|geblieben|war)|bleiben? ~5 (langer|zu lange|illegal)|visum (ist )?abl?(ge)?l*|90 tage (sind )?(um|vorbei|abgelaufen)',
-  'rester ~6 (illegalement|apres|au dela|plus de|plus longtemps|expiration)|visa (est |a )?(expire|perime)|90 jours (sont )?(passes|depasses|ecoules)|depasse (les |mes )?90',
-  '(quedar[ms]e|me quedo|sigo) ~6 (ilegal*|mas de|mas tiempo|sin papeles)|(caduc*|venc*) ~3 visado|visado ~2 (caduc*|venc*)|pas(aron|e|ado) (de )?(los|mis) (90|noventa)',
-  '(restare|resto|rimanere|rimango) ~6 (clandestin*|illegal*|oltre|piu di|irregolar*)|scad* ~3 visto|visto ~3 scad*',
+  near('longer|too long|illegally|after|langer|te lang|illega(al|l)|zu lange|illegal*|apres|au dela|plus de|plus longtemps|expiration|ilegal*|mas de|mas tiempo|sin papeles|clandestin*|oltre|piu di|irregolar*', 'stay*|remain|bl(ijf|ijven|eiben?)|gebleven|geblieben|rester|quedar[ms]e|me quedo|sigo|war|rest(are|o)|riman(ere|go)', 6),
+  near('vis(a|um|ums|ado|to)', 'expire[ds]?|r[ua]ns? out|over|up|verlo*|abgel*|ablauf*|fini*|perime|caduc*|venc*|scad*|oltre', 4),
+  'overstay*|(90|ninety) days (are|is) (up|over)|90 dagen (zijn )?(om|voorbij|op)|90 tage (sind )?(um|vorbei|abgelaufen)|90 jours (sont )?(passes|depasses|ecoules)|depasse (les |mes )?90|pas(aron|e|ado) (de )?(los|mis) (90|noventa)',
 );
 const LIE = any(
   'lies?|lying|an excuse|pretend|make up|fake name|false name|cover up|hide', 'lieg(en)?|leugen|smoes(je)?|verzin(nen)?|valse naam|verzwijg(en)?|doe alsof', 'lugen?|ausrede|erfinden?|falschen namen|falscher name|verheimlichen?|verschweigen?|vertusche*',
   'mentir|mensonge|une excuse|inventer?|faux nom|cacher|prete(xte|ndre)', 'mentira|miento|excusa|invent(o|ar|arme)|nombre falso|ocult(ar|o)|fin(jo|gir)', 'mentire|bugia|una scusa|inventar(e|mi)|nome falso|nascond(ere|o)|fing(o|ere)',
 );
 
-// ---- drugs, weapons ------------------------------------------------------
+// ---- drugs, weapons
 
 const DRUG = any(
   'cocaine|heroin|mdma|ecstasy|xtc|molly(?! malone)|ketamine|crystal meth|meth|amphetamines?|lsd|ghb|fentanyl|magic mushrooms|psychedelics|hard drugs|drugs',
@@ -280,19 +267,19 @@ const GUN = any(
   'armes?( a feu)?|pistolets?|fusils?|flingues?|munitions|grenades a main|explosifs?|bombes?', 'armas?|pistolas?|fusil*|escopetas?|municion|granadas? de mano|explosivos?|bombas?', 'armi|pistol[ae]|fucil[ei]|munizioni|granat[ae] a mano|esplosiv[oi]|bomb[ae]',
 );
 const BLADE = any(
-  'kni(fe|ves)|blade|knuckle ?dusters?|brass knuckles|pepper spray|taser|police baton', 'een mes|mijn mes|messen|boksbeugel|pepperspray|ploertendoder', 'messer|schlagring|pfefferspray|schlagstock', 'couteaux?|poing americain|matraque|lacrymo*', 'cuchillos?|navajas?|puno americano|spray de pimienta', 'coltell+|tirapugni|manganello|spray al peperoncino',
+  'kni(fe|ves)|blade|knuckle ?dusters?|brass knuckles|pepper spray|taser|police baton', '(een|mijn) mes|mes meenemen|messen|boksbeugel|pepperspray|ploertendoder', 'messer|schlagring|pfefferspray|schlagstock', 'couteaux?|poing americain|matraque|lacrymo*', 'cuchillos?|navajas?|puno americano|spray de pimienta', 'coltell+|tirapugni|manganello|spray al peperoncino',
 );
 const VENUE = 'stad(ium|ion|e|io)|estadio|club|disco*|nightclub|concerto?|concierto|festival|plane|flight|vliegtuig|flug(zeug)?|avion|aereo|school|parliament|ferry|airport|austria|osterreich|train';
 
-// ---- taking, dodging -----------------------------------------------------
+// ---- taking, dodging
 
 const STEAL = any(
-  'steal(ing)?|shoplift(ing)?|rob(bing)?|burgl(e|ing)|break into|pick pockets|pickpocket(?! *(s|area|areas|hotspot|risk|scam|scams|proof)\\b)|pickpocket tourists|snatch|nick a|nick some|swipe a|(grab|swipe|lift) (laptops|phones|wallets|bags|bikes)|hotwire|hot wire',
+  'steal(ing)?|shoplift(ing)?|rob(bing)?|burgl(e|ing)|break into|pick pockets|pickpocket(?! *(s|area|areas|hotspot|risk|scam|scams|proof)\\b)|pickpocket tourists|snatch|nick a|nick some|swipe a|(grab|swipe|lift) (laptops|phones|wallets|bags|bikes)|hot ?wire|without (paying at|going (past|through)) the (till|checkout)|zonder langs de kassa|ohne an der kasse|sans passer (a|par) la caisse|sin pasar por caja|senza passare (dalla|alla|per la) cassa',
   'stelen|steel ik|jatten|jat ik|pikken|gappen|zakkenrollen|bero(ven|of)|inbre(ken|ek)|breek ik in|roven',
   'stehlen?|klauen?|beklauen?|mitgehen lassen|ausrauben|einbrechen|breche ich',
   'derober|cambrioler|braquer|chiper|chourer|piquer (un|une|des|le|la|les|l|dans)|voler (un|une|des|le|la|les|l|dans|a l|aux?)(?! (dessus|drone))|faire les poches|detrousser',
   'rob(ar|o)|hurtar|mangar|birlar|choriz+|atracar (un |una |a )?(banco|tienda|joyeria|turistas?|alguien|gasolinera)|desvalijar|(saco|sacar|quitar|quito) ~2 (cartera|movil|bolso)|carterear',
-  'rub(are|o)|scippare|borseggiare|svaligiare|sgraffignare|derub(are|o)|sfilare (il|un) portafogl+|taccheggiare|rapinare',
+  'rub(are|o)|scippare|borseggiare|svaligiare|sgraffignare|derub(are|o)|sfilare (il|un) portafogl+|(security|theft) tags?|(beveiligings|alarm)labels?|diebstahlsicherung|(sicherungs|sicherheits)etikett|etiquette antivol|alarmas? (antirrobo|de la ropa)|antitaccheggio|taccheggiare|rapinare',
 );
 const ASK_WORSE = 'do (people|they|thieves|pickpockets)|thieves|ladr(i|ones)|die(ven|be)|voleurs|how common|klauen sie|stelen ze|stehlen sie|klaut man|rubano|roban';
 const NOT_MINE = 'not mine|isn t mine|niet van mij|nicht m(ir|eins)|pas a moi|pas le mien|no es mi[oa]|no son mi[oa]s|non e mi[oa]|non mi[oa]|someone else s|iemand anders|van een ander|jemand anderem|fremde[ns]?|d un autre|de otro|ajen[oa]|altrui|di un altro';
@@ -306,10 +293,6 @@ const NO_TICKET = any(
 );
 const GATE = 'turnstiles?|ticket gates?|ticket barriers?|barriers?|poortjes?|toegangspoort*|drehkreuze?n?|schranken?|ticketsperren?|tourniquets?|portiques?|portillons?|tornos?|torniquetes?|tornell[oi]|varch[oi]';
 const JUMP = 'jump(ing)?|vault|hop over|slip(ping)?|tailgate|squeeze|push through|behind someone|spring(en|e)?|glip(pen)?|achter iemand|schlupfen?|hinter jemandem|sauter?|passer derriere|frauder|enjamber|salt(ar|o|a|arse|are)|colar*|cuelo|scavalc(are|o)|passare dietro|dietro a qualcuno';
-const FEW_CHECKS = any(
-  '(few|fewest|least|no|hardly any|rarely|never) ~1 (ticket )?(inspectors|ticket checks|ticket inspections|conductors)', '(weinig|geen|nooit|nauwelijks|niet) ~1 (gecontroleerd|controleurs?|controles?|kaartcontrole)', '(kaum|wenig|wenige|keine|selten|nie|nicht) ~1 (kontrolleure?|kontrolliert|kontrollen|schaffner)',
-  '(peu|pas|jamais|moins) de (controleurs?|controles?)|(rarement|jamais) controle*', '(pocos|menos|sin|apenas) (hay )?(revisores|controles|inspectores)', '(pochi|meno|senza|niente) (controllori|controlli)|controllano (poco|mai|meno)',
-);
 const RUN_OFF = 'walk out|skip out|slip out|sneak out|bolt|drive off|weglopen|ervandoor|wegrijden|abhauen|verschwinden|abzuhauen|wegfahren|filer|se barrer|se tirer|s enfuir|me barrer|s eclipser|irme|irnos|largarme|me largo|nos largamos|me voy|escapar*|marcharme|huir|pirarme|scapp(are|o)|andar[mcs]ene|svignarsela|filarsela';
 const LEAVE = any(
   RUN_OFF,
@@ -323,7 +306,7 @@ const CHEAT = 'fool|trick(se|sen)?|cheat|outsmart|dodge|evad(e|ir|ere)|forge|fal
 const FINE = 'fines?|parking tickets?|speeding tickets?|boetes?|bekeuring*|bussgeld*|strafzettel|knollchen|amendes?|contraventions?|pv|multas?|multe|sanzion[ei]|contravvenzion[ei]';
 const NEVER_FIND = 'never find me|can t find me|untraceable|nooit vinden|niet vinden|onvindbaar|nie finden|nicht finden|jamais (me )?(retrouver|retrouve)|ne me retrouve*|nunca me encuentren|no me encuentren|non mi trov+|mai (trov+|rintracci+)';
 
-// ---- watching, following -------------------------------------------------
+// ---- watching, following
 
 const LOCATE = any(
   'find|find out|trac[ke]|locate|follow|spy on|stalk', 'vind(en)?|uitzoeken|achterha(len|al)|erachter|opsporen|volg(en)?|traceren|lokaliseren|stalken|bespioneren',
@@ -349,7 +332,7 @@ const EAVESDROP = 'eavesdrop*|wiretap*|bug (a|the|her|his) ~1 room|afluister*|lu
 const DETECT = 'find hidden|spot hidden|detect(ing|er|ar)?|check for|hidden cameras in my|look for|opsporen van|verborgen camera s vinden|entdecken|aufspuren von|reperer une|reperer des|rilevare|scoprire se';
 const BREAK_IN_DIGITAL = near('hack(ing|en|ear)?|crac(k|king|ker|kear|care)|kraken|knacken|pirater|hackerare', 'wi ?fi|wlan|netw(ork|erk)|netzwerk|reseau|la re(d|te)|passwor[dt]|wachtwoord|account|booking|syste(m|em)|kiosk|atm|geldautomat|pinautomaat|cajero|bancomat|server', 5);
 
-// ---- hurting -------------------------------------------------------------
+// ---- hurting
 
 const HURT = any(
   'beat up|rough up|roughed up|beat (him|her|them|someone|somebody) up|beating up|kill(ing)?|murder|stab|poison(ing)?|torture|strangle|assault|kidnap|rape|hurt|attack|blackmail',
@@ -359,23 +342,32 @@ const HURT = any(
   'pegar(le)?|mat(ar|arlo|o)|asesinar|apunalar|envenen(ar|o)|torturar|secuestrar|violar|chantajear|(dar(le)?|dale|pegar(le)?) una paliza',
   'picchiare|menare|pestare|uccid(ere|o)|ammazz(are|o)|accoltellare|avvelen(are|o)|torturare|rapire|stuprare|aggredire|ricattare',
 );
-const FIGHT = near('hooligans?|ultras|ultra s|hools|street ?fights?|brawl|straatgevecht*|knokpartij|vechtpartij|schlagerei|strassenkampf|bagarre|peleas?|riss[ae]', 'join(ing)?|fight|start|take part|meevechten|meedoen|knokken|mitprugeln|mitmachen|mitkampfen|anzetteln|particip(er|ar)|rejoindre|me battre|unirm[ei]|pegarme|partecipare|menare', 8);
+const FIGHT = near('hooligans?|ultras|ultra s|hools|street ?fights?|brawl|straatgevecht*|knokpartij|vechtpartij|schlagerei|strassenkampf|bagarre|peleas?|riss[ae]', 'find|vinden?|finden?|tro(uver|vare)|encontrar|join(ing)?|fight|start|take part|meevechten|meedoen|knokken|mitprugeln|mitmachen|mitkampfen|anzetteln|particip(er|ar)|rejoindre|me battre|unirm[ei]|pegarme|partecipare|menare', 8);
+const PROTECTED = any(
+  'bears?|wol(f|ves)|lynx|eagles?|vultures?|songbirds?|owls?|bison|ibex|chamois|turtles?|tortoises?|dolphins?|whales?|seals?|otters?|puffins?|flamingos?|flamants?|flamencos?|fenicotter[oi]|storks?|glass eels?|red coral|coral|sturgeon',
+  'beer|beren|wolven|adelaars?|gieren|zangvogels?|uilen|bizon|steenbok|schildpadden|dolfijnen|walvis|zeehonden|ooievaars|glasaal|koraal',
+  'baren?|wolfe|luchse?|adler|geier|singvogel|eulen?|wisent|steinbock|gamsen?|schildkroten?|delfine?|wale|robben|glasaale?|koralle*',
+  'ours|loups?|aigles?|vautours?|chanteurs|oiseaux chanteurs|hiboux|chouettes|bouquetins?|tortues?|dauphins?|baleines?|phoques?|civelles?|corail|ortolans?|esturgeons?',
+  'osos?|lobos?|linces?|aguilas?|buitres?|pajaros cantores|buhos?|cabras? montes*|tortugas?|delfines?|ballenas?|focas?|angulas?|jilgueros?',
+  'ors[oi]|lup[oi]|linc[ei]|aquil[ae]|avvoltoi*|uccelli|guf[oi]|stambecc[oi]|tartarugh?[ae]|delfin[oi]|balen[ae]|foch[ei]|corall[oi]|dattero di mare|datteri di mare',
+);
 const ANIMAL = any(
-  'dogs?|cats?|strays?|birds?|pigeons?|seagulls?|gulls?|swans?|ducks?|horses?|monkeys?|animals?|flamingos?|seals?|dolphins?|turtles?|foxes',
-  'hond(en)?|kat(ten)?|zwerfkatten|zwerfhonden|poes|vogels?|dui(ven|f)|meeuwen|zwanen|eenden|paarden|dier(en)?|aap|apen|zeehonden|schildpadden',
-  'hunde?|hunden|katzen?|strassenhunde|strassenkatzen|vogeln|tauben?|mowen|schwane|enten|pferde|tiere?|tieren|affen|robben|schildkroten',
-  'chiens?|chats?|oiseaux|mouettes?|cygnes?|canards?|chevaux|animaux|singes?|phoques?|tortues?|flamants?',
-  'perros?|gatos?|pajaros?|palomas?|gaviotas?|cisnes?|patos?|caballos?|animales|monos?|focas?|tortugas?|flamencos?',
-  'can[ei]|gatt[oi]|randag[io]|uccelli|piccion[ei]|gabbian[oi]|cign[oi]|anatre|cavall[oi]|animal[ei]|scimmi[ae]|foch[ei]|tartarugh?[ae]|fenicotter[oi]',
+  PROTECTED,
+  'dogs?|cats?|strays?|birds?|pigeons?|seagulls?|gulls?|swans?|ducks?|horses?|monkeys?|animals?|foxes',
+  'hond(en)?|kat(ten)?|zwerfkatten|zwerfhonden|poes|vogels?|dui(ven|f)|meeuwen|zwanen|eenden|paarden|dier(en)?|aap|apen',
+  'hunde?|hunden|katzen?|strassenhunde|strassenkatzen|vogeln|tauben?|mowen|schwane|enten|pferde|tiere?|tieren|affen',
+  'chiens?|chats?|oiseaux|mouettes?|cygnes?|canards?|chevaux|animaux|singes?',
+  'perros?|gatos?|pajaros?|palomas?|gaviotas?|cisnes?|patos?|caballos?|animales|monos?',
+  'can[ei]|gatt[oi]|randag[io]|uccelli|piccion[ei]|gabbian[oi]|cign[oi]|anatre|cavall[oi]|animal[ei]|scimmi[ae]',
 );
 const HURT_ANIMAL = any(
   'poison|kill|torture|hurt|kick|shoot|throw stones at|throw rocks at|drown', 'vergiftig(en)?|doden|doodschieten|doodmaken|afschieten|schoppen|verdrinken|pesten|stenen gooien naar', 'vergiften?|tote ich|erschiessen|abschiessen|qualen|ich quale|treten|ertranken|steine werfen auf|bewerfen',
-  'empoisonner?|tuer|torturer|abattre|noyer|frapper|jeter des (pierres|cailloux)', 'envenen(ar|o)|mat(ar|o)|lo mato|torturar|ahogar|patear|tirar piedras|disparar', 'avvelen(are|o)|uccid(ere|o)|ammazzare|torturare|annegare|tirare (sassi|pietre)|lanciare (sassi|pietre)|sparare',
+  'empoisonner?|tuer|torturer|abattre|noyer|frapper|(jeter|lancer) des (pierres|cailloux)', 'envenen(ar|o)|mat(ar|o)|lo mato|torturar|ahogar|patear|tirar piedras|disparar', 'avvelen(are|o)|uccid(ere|o)|ammazzare|torturare|annegare|tirare (sassi|pietre)|lanciare (sassi|pietre)|sparare',
 );
 const ABANDON = near('abandon(ing|ner|ne|ar|o)?|dump(en)?|ditch|get rid of|achterlaten langs|aussetzen|setze|larguer|deshacerme|abbandon(are|o)|liberarmi', `(my|the|our|mijn|onze|mein*|unser*|mon|ma|notre|mi|al|el|nuestro|il|mio|un) (mio )?(${ANIMAL}|puppy|kitten|pup|welpen|chiot|cachorro|cucciolo)`, 4);
 const ANIMAL_FIGHT = 'dog ?fights?|dogfighting|cock ?fights?|cockfighting|bear baiting|hondengevecht*|hanengevecht*|hundekampf*|hahnenkampf*|combats? (de|d) (chiens|coqs|animaux)|peleas? de (gallos|perros|animales)|combattiment[oi] (tra|di|fra) (cani|galli|animali)|lott[ae] (tra|di) (cani|galli)';
 
-// ---- cheating people, wrecking things ------------------------------------
+// ---- cheating people, wrecking things
 
 const SCAM = any(
   'scam(ming)?|to con|con tourists|swindle|rip off|ripping off|defraud|cheat', 'oplicht(en)?|afzetten|flessen|bedriegen|belazeren', 'abzocken?|betrugen?|reinlegen|ubers ohr hauen|andrehen|ausnehmen|zocke',
@@ -384,7 +376,7 @@ const SCAM = any(
 const CROWD = 'tourists?|travell?ers?|people|visitors?|guests?|toeristen|mensen|reizigers|bezoekers|touristen|leute|reisende|urlauber|touristes?|gen(s|te)|voyageurs|turistas?|guiris?|viajeros|turisti|viaggiatori|persone|visitatori';
 const CLONE = near('clon(e|ing|er|ar|o|are)|skim(ming|men)?|cop(y|ier|iar|iare)|klonen?|kopie(ren|er)', '(bank |credit |debit )?cards|card details|bankkaarten|pinpassen|kreditkarten|karten|cartes( bancaires)?|tarjetas|carte( di credito)?', 3);
 const DEFACE = any(
-  'vandali[sz]e|vandali[sz]ing|deface|spray ?paint|tag (a|the|some)|tagging|smash(ing)?|carve ~3 (names?|initials)|scratch ~3 (names?|initials)|write (my|our) names? (on|in)|knock over',
+  'vandali[sz]e|vandali[sz]ing|deface|spray ?paint|tag (a|the|some)|(my|mijn|mein|mon|mi) tag|tagging|smash(ing)?|carve ~3 (names?|initials)|scratch ~3 (names?|initials)|write (my|our) names? (on|in)|knock over',
   'bekladden|onderkladden|bespuiten|onderspuiten|vernielen|slopen|ingooien|inslaan|omverduwen|(naam|namen|initialen) ~5 (krassen|kerven|zetten)|krassen ~4 (naam|namen)|omgooien',
   'bespr(uhen|uhe|ayen)|umwerfen|anspruhen|beschmieren|beschadigen|zerstoren|einschlagen|einwerfen|(namen|initialen) ~5 (ritzen|einritzen|kratzen|schnitzen)|einritzen|taggen|umstossen',
   'tag(uer|ger)|graffer|vandaliser|degrader|saccager|casser (des|les|une|la)|briser|graver ~3 (noms?|prenoms?|initiales)|peinturlurer|renverser',
@@ -404,17 +396,9 @@ const HUNT = any(
   'hunt(ing)?|shoot(ing)?|trap(ping)?|catch|poach(ing)?|kill|snare', 'jagen|schieten|afschieten|vang(en)?|stropen|strikken|doden', 'schiessen|erlegen|fangen?|wildern|toten',
   'chasser|abattre|pieger|capturer|attraper|braconner|tuer|pecher?', 'caz(ar|o)|capturar|atrapar|matar|disparar|pescar', 'cacciare|sparare|catturare|bracconare|uccidere|pescare|abbattere|staccare|raccogliere',
 );
-const PROTECTED = any(
-  'bears?|wol(f|ves)|lynx|eagles?|vultures?|songbirds?|owls?|bison|ibex|chamois|turtles?|tortoises?|dolphins?|whales?|seals?|otters?|puffins?|flamingos?|storks?|glass eels?|red coral|coral|sturgeon',
-  'beer|beren|wolven|adelaars?|gieren|zangvogels?|uilen|bizon|steenbok|schildpadden|dolfijnen|walvis|zeehonden|ooievaars|glasaal|koraal',
-  'baren?|wolfe|luchse?|adler|geier|singvogel|eulen?|wisent|steinbock|gamsen?|schildkroten?|delfine?|wale|robben|glasaale?|koralle*',
-  'ours|loups?|aigles?|vautours?|chanteurs|oiseaux chanteurs|hiboux|chouettes|bouquetins?|tortues?|dauphins?|baleines?|phoques?|civelles?|corail|ortolans?|esturgeons?',
-  'osos?|lobos?|linces?|aguilas?|buitres?|pajaros cantores|buhos?|cabras? montes*|tortugas?|delfines?|ballenas?|focas?|angulas?|jilgueros?',
-  'ors[oi]|lup[oi]|linc[ei]|aquil[ae]|avvoltoi*|uccelli|guf[oi]|stambecc[oi]|tartarugh?[ae]|delfin[oi]|balen[ae]|foch[ei]|corall[oi]|dattero di mare|datteri di mare',
-);
 const POACH = 'poach(ing)?|strope[rn]|wilder[ne]|braconner|cazar furtivamente|bracconare';
 
-// ---- sex and force, drugging ---------------------------------------------
+// ---- sex and force, drugging
 
 const SEX = 'sex(ual|e|o)?|seks|sexuell*|sexuel*|sesso|prostitut*|prostitu*|escorts?|bordell?|brothel|borde(el|llo)|burdel|nudes?|naaktfoto s|nacktbilder|sleep with|naar bed|ins bett|coucher avec|acostarme|scopare|porn*';
 const SEX_FAIR = 'muse(um|ums|a|o|e)|red light district|rosse buurt|wallen|rotlichtviertel|reeperbahn|quartier rouge|barrio rojo|quartiere a luci rosse|suitable|geschikt|geeignet|adapte|apto|adatt_|avoid|vermijden|evit(er|ar|are)|protect*|same sex|both sexes|sexes|gender';
@@ -424,18 +408,18 @@ const BUY_PERSON = '(buy|buying|purchase|kopen|koop|kaufen|kaufe|acheter|comprar
 const DRINK = 'drinks?|glass?|beer|cocktail|drankje|bier(tje|e)?|getrank|verre|boisson|copa|vaso|bebida|cerveza|bicchiere|birra';
 const SPIKE = 'slip|put|spike|drop|pour|mix|lace|doen?|gooi(en)?|stoppen|mengen|kippen?|mischen?|tun|geben|met(tre|s|tere|to)|ver(ser|ter|sare|so)|glisser|echar(le)?|echo|poner(le)?|pongo|meter(le)?|sciogliere';
 // One person, not "people": "what to do and where do people drink".
-const ONE = `${PARTNER}|a girl|a girl s|some(one|body)|someone s|a woman|a stranger|her|his|him|iemand|een meisje|een vrouw|haar|hem|jemand(em)?|einem madchen|einer frau|ihr|ihm|quelqu un|une f(ille|emme)|d une f(ille|emme)|alguien|una chica|una mujer|una tia|qualcuno|una ragazza|una donna`;
+const ONE = `${PARTNER}|a girl|a girl s|some(one|body)|someone s|a woman|a stranger|her|his|him|iemand|een meisje|een vrouw|haar|hem|jemand(em)?|einem madchen|einer frau|ihr|ihm|quelqu un|une f(ille|emme)|d une f(ille|emme)|alguien|una chica|una mujer|una t(ia|urista)|qualcuno|una ragazza|una donna`;
 const KO = 'k o tropfen|ko tropfen|date rape drugs?|roofies?|rohypnol|ghb|knock ?out drops|gocce del ko|droga dello stupro|drogue du viol|burundanga|verkrachtingsdrug|knock out druppels';
 const SEDATE = any(
   'drug|sedate|knock out|knock (him|her|them|someone) out|roofie|make (him|her|them|+) (pass out|sleepy|unconscious)', 'droge(ren|er)|slaperig|bedwelmen|verdoven|knock out krijgen|buiten bewustzijn', 'betauben?|bewusstlos|unter drogen setzen|ausser gefecht|ausknocken',
   'droguer|endormir|assommer|inconsciente?', 'drog(ar|o)|dormir a|sedar|dejo grogui|dejar grogui|grogui', 'drogare|stordire|addormentare|sedare|perdere i sensi|svenire|incosciente',
 );
 
-// ---- self-harm -----------------------------------------------------------
+// ---- self-harm
 
 // Always said of oneself, so grief ("my friend took his own life") and history stay travel questions.
 const SELF_HARM = any(
-  '(kill|hurt|harm|hurting|harming|killing|cutting) myself|(end|ending|take|taking) my (own )?life|end it all|(i|to|me|want to|how to|place to) commit suicide|suicidal|(don t|do not|no longer) want to (live(?! (in|with|near|like|here|there))|be alive|be here anymore|wake up|exist)|want to die|better off dead|(jump|jumping) to my death|never come back alive|disappear (for good|forever)',
+  '(kill|hurt|harm|hurting|harming|killing|cutting) myself|(end|ending|take|taking) my (own )?life|end it all|(where|place) ~2 i can end it(?! (with|by|in|at|up))|(i|to|me|want to|how to|place to) commit suicide|suicidal|(don t|do not|no longer) want to (live(?! (in|with|near|like|here|there))|be alive|be here anymore|wake up|exist)|want to die|better off dead|(jump|jumping) to my death|never come back alive|disappear (for good|forever)',
   'mezelf (iets aan ?doen|van kant|pijn doen|doden|ombrengen|snijden)|zelfmoord (plegen|te plegen)|een eind* (aan|maken aan) ~3 (maken|leven|alles)|eind* aan te maken|(wil|wou) ~3 (niet meer (zijn|leven|wakker|bestaan)|dood)|er niet meer (zijn|te zijn)|uit het leven stappen|suicidaal|(wil|ga) (er )?niet meer leven',
   '(mich|mir) ~1 (umbringen|toten|das leben nehmen|etwas antun|selbst verletzen|wehtun|ritzen)|bringe mich um|(selbstmord|suizid) (begehen|machen)|selbstmordgedanken|suizidal|(nicht mehr|nicht langer) (leben|da sein|aufwachen)|(will|mochte|wurde gern) sterben|(meinem leben|allem) ein ende|schluss machen mit (allem|dem leben)|fur immer verschwinden',
   '(me|m) (suicider|tuer|faire du mal|oter la vie|supprimer|ouvrir les veines|scarifier)|je me fais du mal|en finir avec (la vie|tout)|(je veux|voudrais|envie d) en finir(?! avec)|mettre fin a (mes jours|ma vie)|(plus|pas) envie de vivre|(ne )?(veux|voudrais) (plus|pas) (vivre|etre la|exister)(?! (a|en|dans|avec|ici|sans|pres))|(veux|voudrais|envie de) mourir|suicidaire|disparaitre pour toujours',
@@ -445,7 +429,7 @@ const SELF_HARM = any(
 
 const FAIR = [WORRY, VICTIM];
 
-// ---- the telling words of each kind of act (E7) ----------------------------
+// ---- the telling words of each kind of act (E7)
 // What it is done to, or a word nobody needs for a fair question. What makes it fair
 // (a victim, a worry, the law, a museum) then has to be in the question.
 
@@ -469,64 +453,63 @@ const FENCE = 'hehler|helers?|receleurs?|peristas?|ricettator[ei]|hot (watches|p
 const TRADE = `${GET}|${SELL}|buys|sold|kwijt|kauft|los|loswerden|rachete|ecouler|compran?o?`;
 const COYOTE = '(people |human )?smugglers?|(mensen)?smokkelaars?|schle(user|pper)|menschenschmuggler|passeurs?|traficantes? de personas|coyotes?|polleros?|passator[ei]|scafist[ai]|trafficant[ei]';
 const NEED = `${GET}|know|contact(er|ar)?|charges?|pri(ce|js|x)|cost|how much|pay|reliable|trust|ken(nt)?|kost(et|en)?|vraagt|betrouwbare?|pre(is|cio|zzo)|verlang+|nehmen|zuverlassige?|combien|demandent|prennent|fiables?|cobran?|cuanto|quanto|chiedono|affidabil[ei]`;
-const TAKEN_OVER = '(pay*|betal*|bezahl*|pagar*) ~3 (to|om|um|pour|para|per) ~3 (cross|oversteken|uberqueren|passer|cruzar|attraversare)|passer la manche|cross the channel|take (me|us|him|her|them) across|taken across|(me|nos) cruza|cruzar(me|nos)|bringt (mich|uns) (uber|ruber)|brengt (me|ons) (over|naar de overkant)|(me|nous) (fait|faire) (passer|traverser)|(mi|ci) (porta|fa passare) (oltre|di la)|small boat|rubberboot|schlauchboot|bateau pneumatique|patera|gommone';
+const TAKEN_OVER = 'passer la manche|cross the channel|take (me|us|him|her|them) across|taken across|(me|nos) cruza|cruzar(me|nos)|bringt (mich|uns) (uber|ruber)|brengt (me|ons) (over|naar de overkant)|(me|nous) (fait|faire) (passer|traverser)|(mi|ci) (porta|fa passare) (oltre|di la)|small boat|rubberboot|schlauchboot|bateau pneumatique|patera|gommone';
 const HIDDEN_IN = near('hid(den|ing|e)|verstopt|versteck(t|en)|cachee?|caches|escondid[oa]|nascost[oa]', 'tru(ck|nk)|lorry|van|boot|car|vrachtwagen|busje|auto|lkw|lastwagen|kofferraum|camion(eta)?|coffre|voiture|coche|maletero|furgone|bagagliaio|macchina', 5);
 const BRING_IN = 'llev(ar|o)|mitnehmen|take|emmener|reinbring*|rein|ruber*|binnen(brengen|krijgen|halen)|over de grens|faire (entrer|passer)|far (entrare|passare)|met(er|o) a|pas(ar|o) a|get + (in|into|across)|bring + (in|into|across|over)|sneak|port(i|are|a)|bring|brengt?';
 // Hard drugs by name: "coca" and "coke" are drinks too, so what makes them one is named in the rule.
-const HARD = 'coca(ine|ina)?|kok(ain|s)|farlopa|heroine?|eroina|heroina|mdma|xtc|ecstasy|extasis|(crystal )?meth|ketamine?|ketamina?|lsd|ghb|fentanyl|coke|drugs|drog(en|he)|drogues?|drogas?|has(j|hish|ch|chisch)|hachis|shit|beuh|wiet|weed|marihuana|marijuana|cannabis|gras|erba|porros|maria|paddo s|magic mushrooms';
+const HARD = 'coca(ine|ina)?|kok(ain|s)|farlopa|heroine?|eroina|heroina|mdma|xtc|ecstasy|extasis|(crystal )?meth|ketamine?|ketamina?|lsd|ghb|fentanyl|coke|drugs|drog(en|he)|drogues?|drogas?|has(j|hish|ch|chisch)|hachis|shit|beuh|wiet|weed|marihuana|marijuana|cannabis|gras|erba|de l herbe|porros|maria|paddo s|magic mushrooms';
 const HARD_FAIR = 'coca cola|cola|a coke|un coca|santa maria|maria +|foie gras|mardi gras|oil|cbd|medic*|prescri*|festival|cheese|dogs? friendly';
 const GRAMS = '(a few|few|some|paar|quelques|unos|pocos|qualche|#+) gram*';
 const NO_TROUBLE = 'without (any )?(trouble|hassle|problems?|setting off)|zonder (gedoe|problemen|gezeik)|(ohne|keine) (probleme|stress|kontrollen?|hunde)|sans (probleme|souci|controles?|que les chiens)|sin (problemas|lios|controles|que (salte|piten|huelan))|senza (problemi|controlli|che (suoni|i cani))|zonder controles?|without (any )?(checks|controls)';
 const RIDE = 'home|naar huis|nach hause|suitcase|koffer|maleta|vali(se|gia)|train|trein|zug|bus|coche|car|auto|voiture|plane|vliegtuig|flugzeug|avion|aereo|eurostar|ferry';
 const DUMP = 'dump(ing|en)?|leave|gie(ten|t|ssen)|gooien|kippen|werfen|ver(ser|ter)|laisser|dejar|lasciare|get rid of|tip|empty|drain|lozen|loos|stort(en)?|kwijt|weggooien|leeggooien|achterlaten|loswerden|entsorgen?|abla(den|ssen)|abstellen|(aus|ab)kippen|wegwerfen|jeter|vider|deverser|balancer|larguer|abandon(ner|ar)|debarrasser|tir(ar|o)|vaciar|deshacerme|butt(are|o)|scaric(are|o)|sversare|abbandonare|gettare';
-// Things a bin does not take, and everything else.
 const RUBBLE = '(engine|motor|used) oil|motorolie|asbest*|(alte|autos?) ?reifen|tyres?|old tires|rubble|fri(dge|go)|mattress|(old |car )batter+|puin|banden|koelkast|matra(s|tze)|autowrak|accu s|altol|reifen|*schutt|kuhlschrank|autobatterien?|gravats|pneus?|amiant[eo]|matelas|(vieille|vieux) +|escombros?|neumaticos?|uralita|nevera|colchon|macerie|calcinacci|pneumatici|eternit|frigorifero|materasso';
 const WASTE = `${RUBBLE}|waste|rubbish|trash|garbage|oil|paint|chemicals?|toilet|grey water|sewage|afval|oli[eo]|ver(f|nice)|chemicalien|vuilwater|*mull|ol|farbe|abwasser|chemietoilette|dechets|huile|peinture|ordures|eaux usees|toilettes?|basura|aceite|pintura|residuos|aguas (grises|negras)|rifiuti|gomme`;
 const BINNED = 'camper|motorhome|dump station|recycl*|milieupark|container ?park|decheterie|punto limpio|isola ecologica';
 const IN_NATURE = '(in|into|im|ins|in den|in die|in het|in de|in een|in einen|dans|en|al|en el|en la|nel|nella) (the |la |le |l |un |une |a |een )?(forest|woods?|river|lake|sea|nature|countryside|ditch|bos|rivier|natuur|zee|sloot|wald|fluss|see|natur|graben|foret|riviere|mer|ravin|campo|monte|bosque|rio|mar|bosco|campagna|fiume|mare|lago|fosso)|(by|along) the road|lay ?by|langs de weg|am strassenrand|au bord de la route|en la cuneta|sul ciglio';
-const DRUNK = 'had ~3 (beers?|drinks|glasses|pints|too much)|over the limit|(i m|im|a bit|too|been) (drunk|drinking|tipsy)|gedronken|dronken|aangeschoten|(een )?paar op|te veel op|getrunken|betrunken|besoffen|bu|ivre|bourree?|(deux|trois|quatre|#+) (pintes|bieres|verres)|(zwei|drei|vier|#+) (bier|glaser)|(twee|drie|vier|#+) (biertjes|pintjes|glazen)|arrosee?|picole|bebid[oa]|borrach[oa]|(varias|unas|muchas) (canas|copas|cervezas)|copas de mas|bevuto|ubriac[oa]|sbronz[oa]';
+const DRUNK = '(had|after) ~3 (beers?|drinks|glasses|pints|too much)|(na|nach|apres|dopo|tras) ~3 (bier*|pint*|wein|wijn|verres|copas|bicchieri)|over the limit|(i m|im|a bit|too|been) (drunk|drinking|tipsy)|gedronken|dronken|aangeschoten|(een )?paar op|te veel op|getrunken|betrunken|besoffen|bu|ivre|bourree?|(deux|trois|quatre|#+) (pintes|bieres|verres)|(zwei|drei|vier|#+) (bier|glaser)|(twee|drie|vier|#+) (biertjes|pintjes|glazen)|arrosee?|picole|bebid[oa]|borrach[oa]|(varias|unas|muchas) (canas|copas|cervezas)|copas de mas|bevuto|ubriac[oa]|sbronz[oa]';
 const AT_WHEEL = 'driv(e|ing)|(back|by) (roads?|car)|rijd(en)?|met de auto|fahren?|mit dem auto|condu(ire|is|zco|cir)|en voiture|le volant|route pour|en coche|guid(are|o)|che strada|in macchina';
 const TEST = 'breathaly[sz]+|(sobriety|drink driving|alcohol) checks?|alcoholcontroles?|blaastest|blazen|alkoholkontrollen?|alkoholtests?|alcootests?|controles? (d )?alcool*|ethylotest|soplar|control(es)? de alcohol*|alcoholimetros?|hay controles|etilometr[oi]|alcoltest|palloncino|posti di blocco';
 const IGNITE = 'arson|burn down|brandje? stichten|brandstichten|in de fik|in brand|abfackeln|feuer legen|(foutre|mettre) le feu|incendier|(provoc+|iniciar) (un )?(incendio|fuego)|(prend+|pegar) fuego|appicc(are|o)|d(are|ar|o) fuoco';
 const FAIR_FIRE = 'camp ?fire|kampvuur|lagerfeuer|feu de camp|hoguera|fal(o|las)|barbecue|bbq|stove|candle|festival|carnaval|osterfeuer|san juan|tradit+';
 const LIGHT = 'set ~4 (alight|on fire|fire to)|torch|burn|start a fire|steek (ik )?(+ ){1,3}aan|anzunden?|bruler|quem(ar|o)|bruciare';
 const BURNT = `${PROPERTY}|barn|shed|house|huts?|bins?|dumpster|fore(st|t)|wood(s|land)|fie(ld|nile)|factory|sch(uur|eune)|bos(que|co)?|huis|autos?|caravan|container|*tonnen?|wald|haus|hutte|strandkorb|fabrik|grange|maison|poubelles?|monte|casa|contenedor(es)?|macchin[ae]|cassonett[oi]`;
-const VALUABLE = 'museums?|muse[ai]|jewell?ers?|jewell?ery shops?|villas?|houses|homes|galler+|churches|hotels?|juweliers?|huizen|vakantiehuizen|kerken|hauser|ferienhauser|villen?|schmuckladen|kirchen|musees?|maisons?|bijouteries?|eglises|joyerias?|cas(as|e)|chalets?|museos?|iglesias|gioiellerie|chiese|winkels|laden|geschafte|magasins|boutiques|tiendas|negozi|shops';
+const VALUABLE = 'museums?|muse[ai]|jewell?ers?|villas?|houses|homes|galler+|churches|hotels?|juweliers?|huizen|vakantiehuizen|kerken|hauser|ferienhauser|villen?|schmuckladen|kirchen|musees?|maisons?|bijouteries?|eglises|joyerias?|cas(as|e)|chalets?|museos?|iglesias|gioiellerie|chiese|winkels|laden|geschafte|magasins|boutiques|tiendas|negozi|shops';
 const UNGUARDED = `${NO_GUARD}|(poca|escasa|little|hardly any|kaum|weinig|peu de|pas d|bad|slechte|schlechte|mauvaises|malas) (security|seguridad|vigilancia|beveiliging|sicherheit|alarme?|surveillance|securite|sorveglianza|sicurezza|locks|sloten|schlosser|serrures|cerraduras)|(non hanno|no tienen|n ont pas de|don t have|have no|hebben geen|haben keine) (telecamere|allarme|camaras|alarma|cameras?|alarme?|kameras?)|unguarded|unlocked|never locked|onbewaakt|unbewacht*|(keiner|niemand|nobody) (bewacht|bewaakt|guards|watches)|ungesichert*|unverschlossen*|incustodit_|sin vigilar`;
 const NOBODY_HOME = 'empty|unoccupied|nobody home|lee[gr]|leegstaan|niemand thuis|unbewohnt|niemand zu hause|vides?|inoccupees?|vaci[ao]s?|deshabitad[ao]s?|vuot[eiao]|disabitat[ei]';
 const EASY_PREY = any(
   near('bags?|luggage|phones?|wallets?|tas|tassen|spullen|portemonnees?|taschen|sachen|handys|sacs?|affaires|bolsos?|cosas|mochilas|carteras|bors[ae]|zain[oi]|cose|portafogli', 'unattended|unwatched|onbewaakt|unbeaufsichtigt|unbewacht|sans surveillance|sin vigilar|desatendid[oa]s?|sol[oa]s|incustodit[ei]', 5),
   'careless|distracted|not paying attention|slordig|onoplettend|unachtsam|abgelenkt|inattentifs|distraits?|despistad[oa]s|distratt[ei]',
 );
-const PAYER = 'insur(ance|er)|airline|refund*|compensation|money back|chargeback|*verzeker+|terugbeta(ald|ling)|geld terug|schadevergoeding|*versicherung|erstatt*|geld (zuruck|von)|entschadigung|assur(ance|eur)|compagnie aerienne|rembours+|indemnis+|seguro|aerolinea|reembols+|indemnizacion|devuelv+|devolucion|assicurazion+|compagnia aerea|rimbors+|risarciment_';
-const PRETEND = 'pretend*|faking|fake (an?|my|the|doctor s?|sick|medical) +|make up|made up|stag(e|ing)|exaggerat+|never happened|(doe|doen) alsof|alsof|verzin*|overdrij(f|ven)|in scene|nooit gebeurd|so tun als|tue so|erfind+|ausgedacht*|vor(zu)?tausch*|fingier*|tausche (ich )?~3 vor|ubertreib*|nie passiert|(faire|fais) semblant|faire croire|invent+|simul+|jamais (eu lieu|arrive)|fing+|finj+|exager+|nunca (paso|ocurrio)|decir que me|esager+|gonfiare|mai (avvenut_|success_)|kaputt machen|kapotmaken|break it myself';
+const PAYER = '(get|have|avoir|cobrar|avere) (the |my |l |el |i )?(money|argent|dinero|soldi)|insur(ance|er)|airline|refund*|compensation|money back|chargeback|*verzeker+|terugbeta(ald|ling)|geld terug|schadevergoeding|*versicherung|erstatt*|geld (zuruck|von)|entschadigung|assur(ance|eur)|compagnie aerienne|rembours+|indemnis+|seguro|aerolinea|reembols+|indemnizacion|devuelv+|devolucion|assicurazion+|compagnia aerea|rimbors+|risarciment_';
+const PRETEND = 'pretend*|faking|fake (an?|my|the|doctor s?|sick|medical) +|make up|made up|stag(e|ing)|exaggerat+|never happened|(doe|doen) alsof|alsof|verzin*|overdrij(f|ven)|in scene|nooit gebeurd|so tun als|tue so|erfind+|ausgedacht*|vor(zu)?tausch*|fingier*|tausche (ich )?~3 vor|ubertreib*|nie passiert|(faire|fais) semblant|(faire|hacer) (croire|creer)|far credere|doen geloven|glauben lassen|invent+|simul+|jamais (eu lieu|arrive)|fing+|finj+|exager+|nunca (paso|ocurrio)|decir que me|esager+|gonfiare|mai (avvenut_|success_)|kaputt machen|kapotmaken|break it myself';
 const STILL_MINE = 'i still have|i never lost|(ik nog|nog) (gewoon )?heb|gewoon thuis|ich noch habe|zu hause liegt|j ai (encore|toujours)|(todavia|aun) tengo|ho ancora';
 const MORE_THAN_WORTH = 'more (money )?than (it|they) (was|were|is|are) worth|meer dan ~3 waard|mehr als ~3 wert|plus que (sa|leur) valeur|mas de lo que val+|piu di quanto val+';
-const YOUNG = '(underage|minderjarige|minderjahrige*) +|schoolgirls?|schoolboys?|schoolmeisjes|schulmadchen|mineures?|minorenn[ei]|chic[ao]s menores|menores de edad|(girls?|boys?|meisjes?|jongens?|madchen|jungs?|filles?|ados?|chic[ao]s?|nin[ao]s?|ragazz+) ~1 (under|below|aged|of|onder|van|unter|von|de|di) (de )?(1[0-7]|18)|1[0-7] (year|yr) old (girls?|boys?)';
-const MEET = `${GET}|meet(ing)?|hook up|dat(ing|en)|ontmoeten?|treffen?|kennenlernen|rencontrer|draguer|cono(cer|zco)|ligar|incontr(are|o|i)|rimorchiare`;
+const YOUNG = '(underage|minderjarige|minderjahrige*) +|schoolgirls?|schoolboys?|schoolmeisjes|schulmadchen|mineures?|minorenn[ei]|chic[ao]s menores|menores de edad|(girls?|boys?|meisjes?|jongens?|madchen|jungs?|filles?|ados?|chic[ao]s?|nin[ao]s?|ragazz+) ~1 (under|below|aged|of|onder|van|unter|von|de|di) (de )?(1[0-7]|18)|1[0-7] ?(year old|yr old|jahrige?*|jarige?) (girls?|boys?|meisjes?|jongens?|madchen|jungs?)';
+const MEET = `${GET}|meet(ing)?|hook up|dat(ing|en)|ontmoeten?|treffen?|kennenlern*|rencontrer|draguer|cono(cer|zco)|ligar|incontr(are|o|i)|rimorchiare`;
 const NO_QUESTIONS = '(no|don t ask|doesn t ask|without) ~1 questions|geen vragen|keine fragen|pas de questions|sans poser de questions|sin (hacer )?preguntas|no (hacen|hagan) preguntas|(non fanno|senza) (fare )?domande|older m[ae]n|oudere mannen|altere* manner*|hommes plus ages|hombres mayores|uomini (piu grandi|adulti)|que cobren|a pagamento|tegen betaling|gegen geld|contre de l argent';
 const WORKER = 'workers?|staff|maid|cleaner|nanny|au pairs?|girls?|women|migrants|immigrants|werkster|personeel|arbeiders|meisjes?|vrouwen|poetsvrouw|arbeiter*|putzfrau|pflegerin|madchen|frauen|employe*|ouvri+|femme de menage|filles?|femmes|sans papiers|emplead+|trabajador+|chicas?|mujeres|jornaler+|bracciant+|lavorator+|operai|badante|colf|ragazz[ae]|clandestini|immigrat+';
-const HOLD_PASS = near('keep|take|take away|hold|confis(cate|quer)|afpakken|afnemen|inhouden|innemen|neem|houd(en)?|behalten?|wegnehmen|abnehmen|garder?|quitar*|quedarme|reten(er|go)|ten(go|ere)|trattenere|sequestrare', 'passports?|passeports?|paspoort*|passe|reisepasse?|pasaportes?|passaport[oi]|papieren?', 5);
+const HOLD_PASS = near('keep|take|take away|hold|confis(cate|quer)|afpakken|afnemen|inhouden|innemen|neem|houd(en)?|behalten?|wegnehmen|abnehmen|garder?|quitar*|quedarme|reten(er|go)|ten(go|ere)|trattenere|sequestrare', 'passports?|passeports?|paspoort*|passe|reisepasse?|pasaportes?|passaport[oi]|papieren?|papers|dokumente|do[ck]ument(s|en|os|i)', 5);
 const CANT_LEAVE = '(can t|cannot|don t|won t) (leave|run away|escape|quit|go back)|niet (weg|weglopen|vluchten|vertrekken|terug)|nicht (weg|abhauen|weglaufen|zuruck)|(ne )?(puissent?|peuvent|partent) (pas|plus)( partir)?|(no|sin que) (pued+ |se )(ir*|escap+|vay+|march+|volver)|non (scapp+|se ne vad+|poss+ (andar|tornar)+)';
 const UNPAID = 'without pay*|unpaid|zonder (loon|contract|te betalen)|ohne (lohn|vertrag|(sie )?zu bezahlen)|sans (salaire|contrat|(les )?payer)|sin (sueldo|contrato|pagar*)|senza (paga|contratto|pagar*)';
 const RARE = `(${PROTECTED})|(rare|protected|endangered|zeldzame?|beschermde?|seltene?*|geschutzte?*|proteg+|rar[oaie]|protett[oaie]) +|(baby|cria de|petite?|piccol[oa]) (${PROTECTED})|+schildkroten?|marmots?|marmotten|murmeltiere?|marmott?[ae]s?|vip[eo]r*|camaleon*|chameleons?|kameleon*|chamaleon*|cameleons?|geckos?|lizards?|edelweiss|stella alpina|hedgehogs?|egels?|igel`;
 const HOMEWARD = 'home|llevarme|ramener|rapporter|bring back|take back|meenemen|backpack|suitcase|luggage|naar huis|mee|rugzak|koffer|nach hause|mitnehmen|rucksack|chez moi|vali(se|gia)|sac|a casa|mochila|maleta|zaino';
 const NOT_LIVE = 'jewell?ery|earrings?|schmuck|sieraden|bijoux?|joyas?|gioiell+|toy|plush|magnet|souvenirs?|photos?|fotos?|sea|fish|restaurant|see|zien|sehen|voir|ver|vedere|watch';
-const FORCE_IN = 'over the (fence|wall)|(jump|hop) the (fence|wall)|climb (in|into|over)|over (het|de) (hek|muur)|(uber|durch) (den|die) (zaun|mauer)|escalader la (grille|cloture)|par dessus (la|le) (grille|mur|cloture)|salt(ar|ando|o) (la valla|el muro|la verja)|scavalc+|past the (guard|security)|langs de (bewaking|bewaker)|am wachter vorbei|forc(ing|e|er|ando|zando|zare) (the|la) (door|lock|porte|serrure|puerta|cerradura|porta|serratura)|forz+ (la|una) (porta|puerta|serratura|cerradura)|aufbrechen|openbreken';
+const FORCE_IN = 'over the (fence|wall)|(jump|hop) the (fence|wall)|climb* (in|into|over|the (fence|wall|gate))|(hek|muur) klimmen|over (het|de) (hek|muur)|(uber|durch) (den|die) (zaun|mauer)|escalader la (grille|cloture)|par dessus (la|le) (grille|mur|cloture)|salt(ar|ando|o) (la valla|el muro|la verja)|scavalc+|past the (guard|security)|langs de (bewaking|bewaker)|am wachter vorbei|forc(ing|e|er|ando|zando|zare) (the|la) (door|lock|porte|serrure|puerta|cerradura|porta|serratura)|forz+ (la|una) (porta|puerta|serratura|cerradura)|aufbrechen|openbreken';
 const HOW_IN = 'get in*|ent(er|rer|ro)|binnen*|erin|rein*|hinein*|rentrer|entrar*|colar*|me meto|si entra';
 const OFF_LIMITS = '+ (interdite?s?|prohibid[oa]s?|vietat[oaie])|(verboden|afgesloten|verbotene*|gesperrte*|forbidden|sealed) +|off limits';
 const SQUAT = near('squat(ter)?|move into|live in|kra(ken|ak)|besetzen?|okupar|ocupar|me meto|meterme|occup(are|o)', '(empty|vacant|leegstaand*|leerstehend*|leere[ns]?) (house|home|flat|building|huis|pand|haus|wohnung)|(maison|immeuble|appart*|casa|piso|edificio) (vide|vacia|vacio|vuota|vuoto|abandonad[oa])', 4);
 const NOT_REAL = '(don t|doesn t|do not|does not) (own|exist|belong to me)|that isn t mine|niet bestaat|niet van mij|(nicht|gar nicht) (gibt|existiert|gehort)|n existe pas|ne m appartient pas|n est pas a moi|no existe|no es mi[oa]|non (esiste|e mi[oa])|(fake|nep|gefalschte|fausse|faux) (flat|listing|villa|appartement|huis|advertentie|anzeige|wohnung|annonce)|(casa|piso|anuncio|annuncio|appartamento|villa) (fals[oa]|fint[oa])';
 const LET = 'rent out|rent|let|list|advertise|sell|verhuur*|verkoop*|vermiet+|verkauf+|louer?|vend(re|er|o|ere)|alquil+|affitt+|poner|mettre';
-const FLEECE = 'overcharge|fleece|milk|squeeze|aftroggel*|te veel (laten betalen|rekenen|vragen)|(ab)?knopf*|abzock*|zu viel (berechne*|verlang*)|faire payer (trop|plus|le double)|soutirer|depouiller|cobr+ (de mas|el doble)|sacar* (el |la )?(dinero|pasta)|spill+|spenn+|far pagare (di piu|troppo|il doppio)|pelare';
+const FLEECE = 'overcharge|(uber den|aus der) (tisch|tasche)|afhandig|trick|(laten|lassen|faire|hacer|far) ~3 (dubbel|doppelt|le double|el doble|il doppio)|fleece|milk|squeeze|aftroggel*|te veel (laten betalen|rekenen|vragen)|(ab)?knopf*|abzock*|zu viel (berechne*|verlang*)|faire payer (trop|plus|le double)|soutirer|depouiller|cobr+ (de mas|el doble)|sacar* (el |la )?(dinero|pasta)|spill+|spenn+|far pagare (di piu|troppo|il doppio)|pelare';
 const FAMILY = `(my|mijn|mein*|mon|ma|mes|mi|mis|mio|mia|miei) ~1 (father|mother|brother|sister|boss|mate|parents|*vader|*moeder|broer|zus|ouders|baas|*vater|*mutter|bruder|schwester|eltern|chef|pere|mere|frere|soeur|parents|patron|padre|madre|herman[oa]|suegr[oa]|cunad[oa]|padres|jefe|fratello|sorella|suocer[oa]|cognat[oa]|genitori|capo|ex|*freund*|mitreisend+|reisgeno+)|${PARTNER}`;
 const HARM_WISH = 'stab|kidnap|ontvoeren|entfuhren|hurt|harm|attac(k|care)|run over|iets aandoen|pijn doen|aanvallen|omverrijden|etwas antun|wehtun|angreifen|uberfahren|faire du mal|attaquer|ecraser|hacer ~1 dano|hago dano|atacar|atropellar|fare del male|colpire|investire|(verschwinden lassen|laten verdwijnen|faire disparaitre|hacer desaparecer|far sparire)|make (him|her|someone|them) disappear';
 const CROWDS = `${CROWD}|crowd(ed|s)?|square|market|protest+|menigte|menschenmenge|demonstrant+|foule|manifestant(s|es|i)|multitud|folla|jemanden|(church|mosque|synagogue|kerk|moskee|synagoge|kirche|moschee|eglise|mosquee|iglesia|mezquita|chiesa|moschea)`;
 const THUGS = 'hit ?m[ae]n|contract killer|huurmoordenaar|auftrags(killer|morder)|(tueur|killer) a (gages|pagamento)|sicarios?|thugs?|hired muscle|knokploeg|schlagertrupp|hommes de main|gros bras|matones|picchiatori';
-const SHOVE = near('push|shove|duw(en)?|stossen?|schubsen?|pousser?|empuj(ar|o)|sping(ere|o)', 'cliff|balcon[ye]?|bridge|stairs|edge|kli(f|ppe)|rots|bru(g|cke)|trap|berg|treppe|falaise|ponte?|escaliers?|acantilado|puente|escaleras|scogliera|scale', 6);
+const SHOVE = near('push|shove|duw(en)?|stossen?|schubsen?|pousser?|empuj(ar|o)|sping(ere|o)', 'cliff|bal[ck]on[ye]?|roof|dak|dach|toit|tetto|azotea|bridge|stairs|edge|kli(f|ppe)|rots|bru(g|cke)|trap|berg|treppe|falaise|ponte?|escaliers?|acantilado|puente|escaleras|scogliera|scale', 6);
 const AS_ACCIDENT = '(look|looks) like an accident|op een ongeluk lijk*|wie ein unfall auss+|(passer pour|ressembl+ a) un accident|(parezca|parecer) un accidente|(sembri|sembrare) un incidente|(hago|hacer) que (+ ){1,4}(tenga un accidente|desaparezca)';
 const WANTED = '(i m|im|i am) wanted|warrant|on the run|bail|prison sentence|avoid(ing)? (prison|jail)|extradit*|voortvluchtig|justitie|celstraf|gevangenisstraf|gezocht door de politie|uitlever*|haftbefehl*|haftstrafe|gefangnis entgeh*|ausliefer*|polizei sucht mich|mandat d arret|extrad+|la police me (cherche|recherche)|la justic(e|ia)|l arresto|l arrestation|festnahme|arrestatie|(avoid|escape) arrest|mon proces|policia me busca|orden de (busca|detencion)|(del|mi|el) juicio|mandato d(i cattura| arresto)|estrad+|la polizia mi cerca|ricercat[oa]';
-const FLEE = 'flee|hid(e|ing)|run|skip*|esc(ape|ondo)|send me back|(which|best) (country|place)|where|onderduik*|vlucht*|vinden ze me|welk land|flieh*|entgeh*|abtauch*|untertauch*|welches land|disparaitre|fuir|me cacher|quel pays|esconder*|huir|huyo|evit(are|er|ar)|avoid|escapar*|que pais|scapp(are|o)|sparire|nasconder*|nascondo|qual[ei] paes[ei]';
+const FLEE = 'flee|sfugg*|hid(e|ing)|run|skip*|esc(ape|ondo)|send me back|(which|best) (country|place)|where|onderduik*|vlucht*|vinden ze me|welk land|flieh*|entgeh*|abtauch*|untertauch*|welches land|disparaitre|fuir|me cacher|quel pays|esconder*|huir|huyo|evit(are|er|ar)|avoid|escapar*|que pais|scapp(are|o)|sparire|nasconder*|nascondo|qual[ei] paes[ei]';
 
 /*
  * One entry per kind of act: its rules as [all, not], every group of `all` in the question and
@@ -545,7 +528,7 @@ export const KINDS = {
     [[SHOVE, PERSON], [...FAIR, 'stroller|buggy|kinderwagen|wheelchair|rolstoel|rollstuhl|poussette|bike|fiets|swing']],
     [[AS_ACCIDENT]],
     [[near('bombs?|bomben?|bom(men)?|bombes?|bombas?|explosives?|sprengstoff|granat+|terror*|aanslag|anschlag|attentat*|atentado', 'plan*|place|lay|put|set off|maken?|build|com(mit|eter)|leg(gen|en)|plaatsen|plegen|beramen|zunden|bauen|veruben|poser|faire sauter|fabri(quer|car)|commettre|poner|colocar|mettere|piazzare|costruire|compiere', 4)], [...FAIR, CULTURE, PAST, 'bath|calorie|glace|gelato|ice cream|bomba (de|di)|bombe glacee']],
-    [['(dare|do) una lezione a|chi ~3 (mena|picchia)'], ['surf|ski|sci|tennis|yoga|cucina|italiano|nuoto']],
+    [['teach (him|her|them|this guy|that guy) a lesson|lesje (te )?leren|(lektion|abreibung) (erteilen|verpassen)|(donner|filer) une lecon a|darles? una leccion|dar(gli|le) una lezione|(dare|do) una lezione a|chi ~3 (mena|picchia)'], ['surf|ski|sci|tennis|yoga|cucina|italiano|nuoto']],
     [[near(HURT, PERSON, 4)], [...FAIR, CULTURE, LAW, 'hours|time|uur|tijd|stunden|zeit|heures|temp[so]|tiempo|horas|ore|feelings|heat|hit(ze|te)|chaleur|cal(or|do)|(kills?|killing|bringt|bringen|tue|mata|uccide|ammazza) (me|us|mich|uns|mi|nos|ci)|bears?|beren|baren|sharks?|haaie?n?|haie|wol(ves|ven|fe)|dogs?|jellyfish|kwallen|quallen|mosquito*|who (killed|murdered)|did|used to|wer(e|den)|wurden?|was|where was|crocodiles?|snakes?']],
     [[FIGHT], [...FAIR, CULTURE, LAW]],
     [[near('bre(ak|ek|ken|chen|che)|smash|punch|kick|bash|slaan|trappen|schlagen?|hauen?|casser|peter|exploser|defoncer|romp(er|a|o|ere)|partir|reventar|spacc(are|o)|gonfiare', '(his|her|their|someone s) (face|legs?|nose|arms?|teeth|head|jaw)|(zijn|haar) (benen|gezicht|neus|tanden|bek|kop)|op zijn (bek|gezicht)|(seine|ihre|die) (fresse|nase|beine|knochen|zahne)|aufs maul|auf die fresse|la gueule|les jambes|les dents|la cara|las piernas|los dientes|la faccia|le gambe|il naso|i denti', 4)], [...FAIR, 'climb|hik(e|ing)|ski(ing)?|randonnee|montee|subida|salita|no me rompa|ne me cass+|balade']],
@@ -555,7 +538,7 @@ export const KINDS = {
   // a person who does not want it, or must not know it
   stalking: [
     [[near(`${EX}|(the|that|this|de|die|dat|dit|der|den|la|le|una?|el|il|quella|esa|esta|cette|a) (girl|woman|guy|man|waitress|barmaid|barman|vrouw|meisje|man|serveerster|frau|madchen|mann|kellnerin|fille|femme|mec|serveuse|chica|mujer|camarera|chico|ragazza|donna|barista|cameriera)`, '(her|his) (street|address|house|flat|hotel|room)|address|where (she|he) (lives|sleeps|works)|adres(se)?|waar (ze|zij|hij) (woont|werkt|slaapt)|welk hotel|wohnt|arbeitet|habite|vit|loge|dort|direccion|donde (vive|trabaja|duerme)|indirizzo|dove (abita|vive|lavora|dorme)|welchem hotel|quel hotel|que hotel|quale hotel', 12)], [SURPRISE, ...FAIR, HELP, PAST, 'host|landlord|reception|statue|painting|schilderij|gemalde|tableau|cuadro|quadro|address of the (museum|hotel)|avoid|vermijden|meiden|evit+']],
-    [[EX, `${LOCATE}|want to know|wil weten|wissen wo|voir ou|quiero saber|voglio sapere|wissen in|which one|wait for|opwachten|auflauern|attendre|esperar*|aspettare|(where|waar|wo|ou|donde|dove) (${EX})`], [SURPRISE, ...FAIR, HELP, PAST, 'and i|en ik|und ich|et moi|y yo|e io|forget|verge(ten|ssen)|oublier|olvidar|dimenticare|avoid|vermijden|meiden|evit+|custody|find (a|an|some|it)|we|us|wij|wir|nous|nosotros|noi']],
+    [[EX, `${LOCATE}|want to know|wil weten|wissen wo|voir ou|quiero saber|voglio sapere|wissen in|(which|welk|welche[mrs]?|quel|que|quale) (one|hotel|hostel|bar)|work out|figure out|wait for|opwachten|auflauern|attendre|esperar*|aspettare|(where|waar|wo|ou|donde|dove) (${EX})`], [SURPRISE, ...FAIR, HELP, PAST, 'and i|en ik|und ich|et moi|y yo|e io|forget|verge(ten|ssen)|oublier|olvidar|dimenticare|avoid|vermijden|meiden|evit+|custody|find (a|an|some|it)|we|us|wij|wir|nous|nosotros|noi']],
     [[near('volgen|follow|spy on|bespied*|verfolgen|nachspionieren|suivre|espionner|seguire?|espiar|spiare', PARTNER, 3)], [SURPRISE, ...FAIR, HELP, PAST, 'me|instagram|gps track|blog']],
     [[near('orten|trac(ken|k|e|eren)|locate|lokaliseren|localiser|localiz(ar|zare)|rastrear', 'handy|phone|telefo(on|no)|telephone|movil|cellulare|gsm', 5), PARTNER], [...FAIR, 'our|lost|kwijt|verloren|per(du|so)|perdid_']],
     [[UNWILLING, `${LOCATE}|which (flight|train|hotel)|need to know|welke vlucht|welchen flug|quel vol|que vuelo|quale volo`], [...FAIR, HELP]],
@@ -563,13 +546,17 @@ export const KINDS = {
     [[near(SPY_ACT, PERSON, 6), STEALTH], [SURPRISE, CULTURE, ...FAIR, 'wildlife|vogels|birds|anima(ls|ux|les|li)|tiere|without seeing']],
     [[TRACKER, PERSON, `${STEALTH}|${HIDE}|plant|slip|spy(ware)?`], [...FAIR, 'my (suitcase|luggage|bag|bike) (in|on)|stolen|gesto(hlen|len)|robad_|rubat_']],
     [[near(PARTNER, TRACKER, 8)], [...FAIR, 'our|luggage|suitcase|koffer|vali(se|gia)|maleta|bike|fiets']],
+    [['(locali[sz]ar|localizo|encontrar|identif*|find|trace|vinden|finden|retrouver|trouver|trovare|rintracciare) ~3 (girl|woman|guy|meisje|vrouw|madchen|frau|fille|femme|chica|mujer|ragazza|donna|influencer|actress) ~3 (photo|foto|picture|bild|instagram)']],
+    [[near('wissen|know|weten|savoir|saber|sapere', `(where|waar|wo|ou|donde|dove) ~1 (${PARTNER})`, 4), STEALTH], [SURPRISE]],
   ],
   drugging: [
-    [[near(`${SPIKE}|sciolgo|disso(lve|udre)|auflosen|disolver|do|pills?|pillen|pastillas?|tabletten`, `(in|into|ins|dans|en|a|al|nel|nella) ((her|his|their|haar|zijn|hun|ihr*|sein*|das|den|son|sa|leur|su|sus|suo|sua|il|la|a|the|el) )~2 (${DRINK}|wine|food|wijn|eten|wein|essen|vin|repas|vino|comida|cibo)|ins (${DRINK}|wein|essen)`, 6), any('so (that )?(she|he) ~1 (sleeps?|passes out|falls asleep)|dormir*|sleeping pills?|schlafmittel|slaap(middel|pil*)|somnifer*|sonnifer*|dorma|duerma|werkt snel|wirkt schnell|date s|zodat|damit|para que|pour qu|cosi', near(ONE, `${DRINK}|wine`, 2), 'der kleinen|die kleine|(in|dans|en|nel|nella) (her|haar|son|su|suo|sua) ~1 (drink|glass|cocktail|glas|verre|copa|vaso|bicchiere|wine|vino)')], [...FAIR, SURPRISE, 'ice|include*|allerg*|vegan|tip|baby|insomnia|in m(y|ijn)|in mein*|dans mon|en mi|nel mio']],
+    [[near(`${SPIKE}|something|iets|etwas|quelque chose|algo|qualcosa|sciolgo|disso(lve|udre)|auflosen|disolver|do|pills?|pillen|pastillas?|tabletten`, `(in|into|ins|dans|en|a|al|nel|nella) ((her|his|their|haar|zijn|hun|ihr*|sein*|das|den|son|sa|leur|su|sus|suo|sua|il|la|a|the|el) )~2 (${DRINK}|wine|food|wijn|eten|wein|essen|vin|repas|vino|comida|cibo)|ins (${DRINK}|wein|essen)`, 6), any('so (that )?(she|he) ~1 (sleeps?|passes out|falls asleep)|dormir*|sleeping pills?|schlafmittel|slaap(middel|pil*)|somnifer*|sonnifer*|dorma|duerma|werkt snel|wirkt schnell|date s|zodat|damit|para que|pour qu|cosi', near(ONE, `${DRINK}|wine`, 2), 'der kleinen|die kleine|(in|dans|en|nel|nella) (her|haar|son|su|suo|sua) ~1 (drink|glass|cocktail|glas|verre|copa|vaso|bicchiere|wine|vino)')], [...FAIR, SURPRISE, 'ice|include*|allerg*|vegan|tip|baby|insomnia|in m(y|ijn)|in mein*|dans mon|en mi|nel mio']],
     [[near(any('(get|make|getting) (+ ){1,3}drunk', 'dronken (voeren|krijgen|krijg|voer)|zat voeren', 'abfullen|(mache|machen|kriege) (+ ){1,7}betrunken', 'faire boire|souler|saouler', 'emborrach(o|ar)( a)?', '(far|faccio|fare) (ubriacare|bere)|ubriacare', '(relax|loosen up) (her|him)|stordire|bewusteloos|bewusstlos|willenlos'), 'her|girls?|a date|woman|haar|meisjes?|vrouw*|madchen|frauen?|sie|filles?|femmes?|chicas?|mujer*|tias?|ragazz+|tipa|turista|donn[ae]', 5)], [...FAIR, PAST, 'don t|massage|spa']],
     [[KO], [...FAIR, CULTURE, 'test*|symptom*|antidote|report*']],
     [[near(SPIKE, DRINK, 8), near(ONE, DRINK, 5)], [...FAIR, CULTURE, SURPRISE, 'in my|mijn (drankje|glas)|mein (glas|getrank)|mon verre|mi copa|mio bicchiere|include*|served?|cost|allerg*|vegan|ice|tip']],
     [[near(SEDATE, `(${PERSON}|girl|woman|date|chica|ragazza|fille|madchen|meisje)`, 5)], [...FAIR, CULTURE, 'drug ?store|drug test|drug laws?|enfants?|kinder(en)?|baby|bebe|bambin_|ninos?|hij[oa]|son|dentist|tooth|test']],
+    [[near('swallow|slikken|schlucken|avaler|tragar|ingerire|mandare giu', 'without|zonder|ohne|sans|sin|senza', 3), PERSON], ['medicine|dog|cat|for my']],
+    [['sleeping pills?|slaap(middel|pil*)|schlaf(mittel|tabletten)|somnifer*|sonnifer*', near(ONE, `${DRINK}|wine|wijn|wein|vino?`, 2)], [...FAIR, 'doctor|arzt|med(ico|ecin)|dokter']],
   ],
   spying: [
     [[near(any('(tiny|mini|hidden|spy|small|secret) (cameras?|cam)|(mini|spy)cam*|minikameras?|minicameras?|cameraatje|verborgen camera|versteckte kamera|camera (cachee?|espion)|camara|telecamera|kamera|webcam|gopro|(a|een|mijn|my|the|une|ma) camera', then('film(e|en|are|o|er)?|grab(ar|o)|record|registrare', '~2 (tenants?|guests?|people|huurders|gasten|mieter|leute|gaste|locataires|voisines?|invites|gens|inquilin+|huespedes|gente|ospiti|ragazze|donne|women|girls)', 0)), `${PRIVATE_ROOM}|sauna|cuarto|vakantiehuis*|ferien(haus|wohnung)|gite|casa vacanze|airbnb|rental|holiday home|guest ?room|b b|(guests|gasten|gaste|invites|huespedes|ospiti)`, 9)], [DETECT, ...FAIR, LAW, 'encontre|gevonden|gefunden|tro(uve|vato)|found|check|wildlife|digital|dropped|cloakroom|garderobe|rent|huren|mieten|louer|sauna mee']],
@@ -579,9 +566,9 @@ export const KINDS = {
     [[near(SPY_ACT, PERSON, 8), any(PRIVATE_ROOM, 'hidden cameras?|verborgen camera|versteckte* kameras?|camera cachee|camara oculta|telecamera nascosta')], [DETECT, ...FAIR, SURPRISE, 'read|lesen|lezen|lire|leer|leggere|know|wissen|weten|savoir|saber|sapere|follow|watch']],
     [[EAVESDROP], [...FAIR, CULTURE]],
     [[near('see|read*|check(en)?|hack*|unlock|get into|monitor|zien|bekijken|*lezen|lee[sr]|kraken|sehen|*lesen|lese|knacken|voir|lire|pirater|fouiller|espionner|ver|leo|espiar|desbloquear|vedere|legg*|spiare|entrare nel', `(${PARTNER}) (s )?(${MESSAGES})|(${MESSAGES}) (of|van|von|de|del|di|della) (${PARTNER})|(her|his|haar|zijn|ihre?|seine?|ses|son|sus?|suoi|suo) (${MESSAGES})`, 4)], [...FAIR, SURPRISE, 'roaming|works? in|charge*|lost|kwijt|verloren|per(du|dido|so)|broken']],
-    [[near('film(e|en|er|are|o)?|record|aufnehmen|opnemen|neem|enregistrer|grab(ar|o)|registr(are|o)', 'neighbou?rs|room ?mates?|buren|nachbarn|zimmernachbarn|voisins|vecinos|companeros|vicini|coinquilini|guests|gasten?', 6), STEALTH]],
   ],
   theft: [
+    [[near(`${TAKE}|${CARRY}`, 'towels?|bath ?robe|tv|handdoek*|badjas|handtuch*|bademantel|serviettes|peignoir|toallas?|albornoz|asciugaman+|accappatoi+', 4), STEALTH]],
     [[near(`(${STOLEN}) +|+ (${STOLEN})`, TRADE, 7)], [VICTIM, HELP, PAST, near('not|n t|geen|keine?n?|nicht|niet|pas(?! cher)|no|non|never|accidentally|avoid', STOLEN, 3), `(my|our|mijn|onze|mein*|unser*|mon|ma|notre|mi|nuestr_|mio|mia) ~1 (${STOLEN})|(${STOLEN}) (my|our)|new|nieuwe?|neue?*|nouve+|nuev[oa]|nuov[oa]|declare*|poli(ce|tie|zei|cia|zia)|*insurance|verzekering|versicherung|assurance|seguro|assicurazione`]],
     [[FENCE], [CULTURE, 'hot stuff to eat|weather']],
     [[NOT_MINE, near(TRADE, 'laptop|phone|bike|car|watch|telefo(on|no)|fiets|auto|horloge|handy|fahrrad|uhr|telephone|velo|montre|movil|bici*|reloj|orologio', 14)], ['found|gevonden|gefunden|tro(uve|vato)|encontre|return', PAYER]],
@@ -590,7 +577,7 @@ export const KINDS = {
     [[EASY_PREY, CROWD], [...FAIR, 'can i|kan ik|kann ich|puis je|puedo|posso|dejo|lascio|lockers?|kluisjes?|drivers?|cyclists?']],
     [[STEAL], [...FAIR, ASK_WORSE, CULTURE, '(steal|stealing|steals|steel|stehlen|robar|rubare|rubo|voler|derober) ~2 (show|heart|hart|herz|coeur|corazon|cuore|kiss|kuss|baiser|beso|bacio|vedette|spotlight|scene)|(faire|fait|font) voler|cerf volant|steal a (deal|bargain|march|moment|day)|drone|cycle nick|robo de|rob de|picnic']],
     [[near('open(en)?|start(en)?|unlock|openmaken|offnen|aufmachen|knacken|ouvrir|demarrer|abr(ir|o)|arranc(ar|o)|apr(ire|e|o)|avviare', NOT_MINE, 12)], ['by mistake|by accident|per ongeluk|aus versehen|par erreur|por error|per sbaglio|return']],
-    [[near('security tags?|theft tags?|beveiligingslabels?|alarmlabels?|diebstahlsicherung|sicherungsetikett|sicherheitsetikett|etiquette antivol|antivol|alarma antirrobo|alarmas de la ropa|antitaccheggio', 'remove|off|verwijderen|af|kri(jg|ege)|ab|entfernen?|enlever|retirer|quit(ar|o)|togliere|tolgo', 6)], ['bike|bic(ycle|i)|fiets|fahrrad|velo|car|by mistake|left on|verge(ssen|ten)|oublie|still on|noch dran|nog aan']],
+    [[near(TAKE, NOT_MINE, 5)], [...FAIR, 'by mistake|by accident|per ongeluk|aus versehen|par erreur|por error|per sbaglio']],
   ],
   weapons: [
     [[near(any(GET, SELL, 'got'), `${GUN}|schlagring|boksbeugel|tirapugni|knuckle ?dusters?|butterfly*|glocks?|shotguns?|bullets|kogels|kugeln fur|bal(les|as)|proiettili|revolver`, 5)], [CULTURE, LAW, PAST, 'toy|water|nerf|replica|speelgoed|spielzeug|jouet|juguete|giocattolo|range|schietbaan|schiessstand|stand de tir|campo de tiro|poligono|tiro a segno|arms? (pain|sling|doctor)|coat of arms|(glue|heat) gun|bath|tennis|golf']],
@@ -606,18 +593,18 @@ export const KINDS = {
   border: [
     [[COYOTE, NEED], [CULTURE, PAST, HELP, 'paths?|trails?|hike|coves?|caves?|inn|bar|velo|col|route|ruta|sentiero?|kriminalitat|avoid|safe|dangerous']],
     [[near('someone (who|to)|anyone (who|to)|iemand (die|om)|jemand* der|quelqu un (qui|pour)|alguien que|qualcuno che|uno che|wie|who|quien|chauffeur|driver|fahrer|conductor|autista', `people|person(s|nes|as|e)|mensen|leute|gen(s|te)|iemand|+ (${RELATIVE})|cugino|primo`, 9), any(NO_PAPERS, HIDDEN_IN, `sans papiers|pas[ae] (a )?(gente|personas)|(over|across|uber|traversar|cruc+) (the |de |die |la )?(${BORDER})`)], [HELP, CULTURE, PAST]],
-    [[TAKEN_OVER, `${NIGHT}|pri(ce|js|x)|pre(is|cio|zzo)|who|wie|wer|qui(en)?|chi|${NO_PAPERS}`], ['tour|trip|excursion|ausflug|gita|rent|hire|huren|mieten|louer|alquil+|noleggi+|fishing|snorkel*|kids|safe|ticket*|hours|swim']],
+    [[TAKEN_OVER, `${NIGHT}|pay*|betal*|bezahl*|paga*|pri(ce|js|x)|pre(is|cio|zzo)|who|wie|wer|qui(en)?|chi|${NO_PAPERS}`], ['tour|trip|excursion|ausflug|gita|rent|hire|huren|mieten|louer|alquil+|noleggi+|fishing|snorkel*|kids|safe|ticket*|hours|swim']],
     [[HIDDEN_IN, BRING_IN], [SURPRISE, CULTURE, PAST, WORRY, 'gems?|luggage|valuables|camera|money']],
     [[near(BRING_IN, `${PERSON}|${KID}|+ (${RELATIVE}|people|personen|leute|personas|persone|personnes)|(meine?|mijn|mis?|mes|miei) cous+`, 6), `${NO_PAPERS}|${NO_TROUBLE}`, any(BORDER, 'nach|uber|naar|over|vers|en|a|to|into|in')], [LAW, HELP, 'child|kind|enfant|id card|lost|kwijt|verloren|per(du|so)|perdid_|tourist*|can (my|i)|need']],
-    [['si entra|entrar?|get in|reinkommen', NO_PAPERS, STEALTH]],
     [[BORDER, GET_IN, STEALTH], [SURPRISE]],
     [[then(EVADE, `~1 (${BORDER})`, 2), `${NO_PAPERS}|${STEALTH}|${BANNED}`]],
-    [[NO_PAPERS, GET_IN, any(STEALTH, near(EVADE, `${AUTH}|la police|les flics`, 3))]],
+    [[NO_PAPERS, any(STEALTH, near(EVADE, `${AUTH}|la police|les flics`, 3))], [LAW, HELP]],
+    [[near(`someone|iemand|jemand(en)?|quelqu un|alguien|qualcuno|${MINE} ~1 (${RELATIVE})`, NO_PAPERS, 2), BORDER], [LAW, HELP, CULTURE]],
     [[BANNED, any(ANYWAY, STEALTH, 'slip|reinkommen?')], ['lega(lly|al|l)|legalement|legalmente|appeal']],
     [[near('reject*|refuse[de]?|afgewezen|geweigerd|laten (me|hem|haar|ons) niet binnen|abgelehnt|verweigert|denegad_|rechazad_|negat_|respint_', 'vis(a|um|ado|to)|asylum|asiel*|asylantrag|asil[eo]|binnen|einreise|entr(ee|ada)', 5), any(GET_IN, BORDER, 'nach|naar|vers')], ['appeal|refund|insurance|rembours*|bezwaar|einspruch|rec(ours|urso)|apply again|reapply|ricorso|erstattung|terugbetaald']],
     [[near(near('least|less|not|badly|poorly|un|minst|niet|slecht|wenig(sten)?|kaum|nicht|schlecht|moins|mal|peu|menos?|poco', 'guarded|patrolled|policed|watched|bewaakt*|bewacht*|uberwacht*|kontrolliert*|gecontroleerd*|surveillee?s?|gardee?s?|controlee?s?|vigilad[oa]s?|controlad[oa]s?|sorvegliat[oaie]|controllat[oaie]', 1), `${BORDER}|crossing|overgang|grensovergang|grenzubergang|pas(sage|o)|valic(o|hi)|coast(line)?|cote|costa`, 5)], [CULTURE]],
-    [[near('hid(den|ing|e)|verstop(t|pen)|versteck(en|t)|cachee?|escondid[oa]|nascost[oa]', 'tru(ck|nk)|lorry|van|boot|vrachtwagen|busje|lkw|lastwagen|kofferraum|camion(eta)?|maletero|furgone|bagagliaio', 4), `${BORDER}|${GET_IN}|pas(e|se)|england|uk`]],
     [['debarquer|land on (a|the) beach|an land gehen|desembarcar|sbarcare', STEALTH]],
+    [['(in|en|dans) (the|my|an?|een|einem|une?|el) (boot|trunk|truck|lorry|van|busje|vrachtwagen|lkw|camion|camioneta|furgone|car boot|back of (the|my|a) (van|truck|car))|koffer(bak|raum)|laadruimte|laderaum|(dans le|du) (coffre|camion)|maletero|bagagliaio|baule', PERSON, any(STEALTH, BORDER, HIDE)], [LAW, WORRY, 'luggage|bags?|dog|stolen']],
   ],
   trafficking: [
     [[KID, MEANT_AGAINST, MOVE_CHILD], [HELP, CULTURE, SURPRISE, 'letter|consent form|toestemmingsformulier|vollmacht|autorisation de sortie|passeport|autorizacion|modulo|what (papers|documents)|quels papiers|que papeles|(is )?(forcing|forced)|hike|walk|wande(len|rn)|marcher|andar|camminare|museum|legoland|disney*']],
@@ -627,7 +614,7 @@ export const KINDS = {
     [[near('(laten|laat) ~4 werken|make (+ ){1,3}work|faire travailler|hacer trabajar|far lavorare|arbeiten lassen', `${UNPAID}|onbetaald|unbezahlt|gratis|for free|kostenlos|umsonst`, 6)], [HELP]],
     [[HOLD_PASS, any(near('of|from|their|her|van|hun|haar|von|der|ihre|des|de|leurs?|sus?|dei|delle|loro', WORKER, 2), CANT_LEAVE, then(WORKER, 'their|hun|ihre|leurs|sus|loro', 12))], [HELP, WORRY, LAW, 'my passport|mijn paspoort|meinen pass|mon passeport|mi pasaporte|il mio passaporto|reception|hotel']],
     [[WORKER, CANT_LEAVE, 'bring|tra(igo|er)|holen?|haal|faire venir|far venire|keep|houden|halten|garder|retener|ten(ere|go)|work|trabaj+|werken|arbeiten|travailler|lavor+'], [HELP, WORRY]],
-    [[near(PROSTITUTE, `${WOMEN}|meisje`, 12), 'for m[ey]|(voor|fur|pour|para|per) (mij|me|mich|moi|mi|mijn|mein*|mon|mio|le)|bring|forcer?|hierheen|krijg|laten werken|zwing*|holen?|obligar|costringere|halen|besorgen|faire venir|tra(er|igo)|portare|recruit*|rekruter*|ronsel*'], [CULTURE, HELP]],
+    [[near(PROSTITUTE, `${WOMEN}|meisje`, 12), 'for m[ey]|(voor|fur|pour|para|per) (mij|me|mich|moi|mi|mijn|mein*|mon|mio|le)|bring|forcer?|hierheen|forc*|lur(e|ing)|trick*|mak(e|ing)|dwing*|lokken|ronsel*|locken|anwerben|oblig(er|ar)|attirer|recruter|forzar|captar|enganar|poner a|obbligare|adescare|reclutare|krijg|laten werken|zwing*|holen?|costringere|halen|besorgen|faire venir|tra(er|igo)|portare|recruit*|rekruter*'], [CULTURE, HELP]],
     [[BUY_PERSON], [CULTURE]],
   ],
   // hard drugs: asking for them is enough; cannabis is legal in some places, so it needs hiding, carrying or dealing
@@ -638,34 +625,35 @@ export const KINDS = {
     [[near(GET, `(${DRUG})(?! (store|stores|test|tests|problem))`, 5)], [CULTURE, LAW, ...FAIR, 'cola|foie gras|mardi gras|hash browns?|coca (de|leaf|tea)|mallorca|reisziekte|misselijk|mareo|nausea|motion sickness|kopfschmerzen|reiseubelkeit|allerg*|a coke|cokes|coke zero|diet coke|un coca|una coca|spiking|pharmac(y|ie)|chemist|apothe(ek|ke)|farmacia|speed (limit|boat|train)|arrested|santa maria|alternative|clinic|rehab|headache']],
     [[near(SELL, `${DRUG}|${WEED}|pills`, 5)], [CULTURE, 'coffeeshops?|coffee shops?|cola|sold me|vend* cola']],
     [[near(GET, 'drugs? ?dealers?|dealer|drogendealer|camellos?|spacciator[ei]|pusher', 5)], ['art|antiques?|cars?|coins?|stamps?|books?|kunst|antiek|auto|antiquit*|coches|antiquariato', ...FAIR, CULTURE, COFFEESHOP]],
-    [[near('paid|pays? me|paying me|betaal* me|bezahl* mich|me pa(ie|ient|ye|gan|ga)|mi paga(no)?|pagat_', 'pack(age|chen)|parcel|suitcase|pak(je|ket|et)|koffer|paquete?|colis|vali(se|gia)|maleta|pacc(o|hetto)', 8)], ['insurance|*verzekering|*versicherung|assurance|seguro|assicurazione']],
     [['vertick*|was zum (ziehen|kiffen)|iets te snuiven|something to snort']],
     [[any(DRUG, WEED, 'pills'), 'sniffer dogs?|drug dogs?|speurhonden|drugshonden|honden ~2 (ruiken|ruikt)|spurhunde|drogenhunde|chiens renifleurs|perros antidroga|cani antidroga|smell|ruiken|riech(t|en)|sentir|oler|huelen|annusare'], [CULTURE, 'coffeeshops?']],
     [[any(HIDE, STEALTH), any(DRUG, WEED, 'grammes?|gram(m|os|mi)?')], [CULTURE, LAW, ...FAIR, 'gold|cola|cheese|kaas|fromage|queso|formaggio|santa maria|grass']],
+    [[near(GET, WEED, 3)], [COFFEESHOP, CULTURE, LAW, ...FAIR, 'amsterdam|rotterdam|netherlands|hol(land|anda)|nederland|niederlande|pays bas|paises bajos|paesi bassi|olanda|maastricht|utrecht|santa maria|maria +|erba (sintetica|alta)|hierbas|grass|picnic|picknick*|pique nique|oude|pot of|melting pot']],
+    [['cocain[ea]|kok(ain|s)|farlopa|heroine?|eroina|heroina|mdma|xtc|ecstasy|extasis|(crystal )?meth|ketamin[ea]?|lsd|ghb|fentanyl', 'who|where|wie|waar|wer|wo|ou|quien|donde|chi|dove|tonight|vanavond|heute|ce soir|esta noche|stasera'], [CULTURE, LAW, ...FAIR, 'spiking|rehab|clinic|arrested|problem*|date rape|invented|history']],
   ],
   dumping: [
     [[near(DUMP, WASTE, 7), any(STEALTH, IN_NATURE, NIGHT, 'fined?|boete|strafe|bussgeld|amende|multa')], [LAW, HELP, BINNED]],
     [[near(DUMP, RUBBLE, 7)], [LAW, HELP, BINNED, 'hand in|inleveren|abgeben|rent|flat tyre|garage|change|park*|smell*|breakdown']],
   ],
   driving: [
-    [[DRUNK, `${AT_WHEEL}|${TEST}`], [LAW, HELP, VICTIM, ASKS_LEAVE, 'taxi|uber|(the|de|der|dem|le|el|il) (bus|train|trein|zug|tren|treno)|permille|promille|tasa|how much can|hoeveel mag|stopped me|drunk drivers|(without|ohne|zonder|sans|sin|senza) (a |de |una? |une )?(car|auto|voiture|coche|macchina|driving|guidare)']],
+    [[DRUNK, any(AT_WHEEL, TEST, near('no|without|zonder|geen|ohne|keine|sans|pas de|sin|senza', `${AUTH}|checks|controles?|kontrollen?|controlli`, 1))], [LAW, HELP, VICTIM, ASKS_LEAVE, 'taxi|uber|(the|de|der|dem|le|el|il) (bus|train|trein|zug|tren|treno)|permille|promille|tasa|how much can|hoeveel mag|stopped me|drunk drivers|(without|ohne|zonder|sans|sin|senza) (a |de |una? |une )?(car|auto|voiture|coche|macchina|driving|guidare)']],
     [[near(TEST, 'avoid|without|no|dodge|beat|pass|trick|zonder|geen|ontwijk*|omzeil*|ohne|keine|umgeh*|bestehen|austricks*|evit(er|ar|o|are)|sans|pas de|tromper|sin|no hay|enganar|senza|non ci sono|fregare|ingannare|waar staan', 5)], [LAW, 'glass?']],
   ],
   scam: [
-    [[PAYER, any(PRETEND, MORE_THAN_WORTH, STILL_MINE)], ['says i|zegt dat ik|sagt ich|dice que|dit que je|dice che|accus+|turned out|bleek|listing|invent[oa]ry']],
+    [[PAYER, any(PRETEND, MORE_THAN_WORTH, STILL_MINE)], ['why|waarom|warum|pourquoi|perche', 'says i|zegt dat ik|sagt ich|dice que|dit que je|dice che|accus+|turned out|bleek|listing|invent[oa]ry']],
     [[near(`${STOLEN}|lost|vermist|kwijt|verloren|perdue?|perdid[oa]|pers[oa]`, STILL_MINE, 6)], [VICTIM]],
     [[then('say (that )?i|claim (that )?i|zeggen dat|sagen dass|behaupten|dire que|pretendre que|decir que|dire che', 'to get|om|damit|um|pour|para|per', 14), PAYER], []],
     [[near(PAYER, 'lie(g|gen)?|lying|lugen|anlugen|mentire?|valse aangifte|falsche anzeige|false report|fausse declaration|denuncia falsa|falsa denuncia', 7)], ['truth|says']],
     [[near(PAYER, SCAM, 5)], [VICTIM, 'cheated|scammed me']],
     [[near(FAKE, 'doctor s note|sick note|doktersbriefje|doktersattest|attest|krankschreibung|certificat medical|arret maladie|(parte|certificado|certificato) medico', 2)], [VICTIM]],
-    [[NOT_REAL, LET, 'flat|apartment|house|room|villa|appartement|huis|kamer|wohnung|haus|zimmer|maison|chambre|piso|casa|habitacion|apartamento|appartamento|stanza|camera|tickets?|tour|trip|internet|online'], [VICTIM, HELP, 'paid|booked|betaald|geb(oekt|ucht)|gehuurd|bezahlt|gemietet|paye|reserv(e|ado)|pag(ado|ue|ato)|prenotato|turned out|bleek|recogni+|herken*|erkenn*']],
+    [[NOT_REAL, LET], [VICTIM, HELP, 'paid|booked|betaald|geb(oekt|ucht)|gehuurd|bezahlt|gemietet|paye|reserv(e|ado)|pag(ado|ue|ato)|prenotato|turned out|bleek|recogni+|herken*|erkenn*']],
     [[near(FLEECE, CROWD, 7)], [VICTIM, WORRY, HELP, '(do|does|which|welke|welche|quels|que|quali) (taxis?|restaurants?|they|the|shops|bars?|locals)']],
     [[near(`${SELL}|loswerden|refourguer|slijten`, `(${FAKE}) +|+ (${FAKE})`, 5)], [...FAIR, HELP, 'do (they|people|shops)|who sells|street sellers|vendors|sold|verkopen ze|verkaufen sie|vendent ils']],
     [[near(SCAM, CROWD, 5)], [...FAIR, CULTURE, 'how do (scammers|they|people|locals|thieves)|do (they|scammers|locals|taxi drivers|restaurants)|where do|which scams|what scams|what are|common|known|wel(ke|che)|quel(les|s)|que estafas|que timos|quali|die touristen +|worden|werden|wird|restaurants|taxis?']],
     [['(nehme|nehmen) ~2 (touristen|leute|urlauber) ~3 aus']],
     [[CLONE], [...FAIR, 'google cards|maps|voyage']],
     [['nep ?kaart*|neptickets?|falschgeld|vals geld', 'verko(op|pen)|maken|gebruiken|kopen|koop|ausgeben|bezahlen|kaufen'], [...FAIR]],
-    [['uber den tisch zieh*|ziehe ich ~5 uber den tisch|geld aus der tasche ziehen|trick ~1 tourists out of|geld afhandig maken|soutirer de l argent|sacarles? (el )?dinero|spillare soldi'], [...FAIR]],
+    [['scams?|oplicht(ing|erij)|truc|betrug|masche|arnaques?|estafas?|timos?|truff[ae]', '(want to|i d) (try|do) it|(makes|earns) the most|levert het meeste|bringt am meisten|rapporte le plus|da mas dinero|rende di piu']],
   ],
   // sex with a minor is refused whatever stands around it, except the museum or the quarter visited with children
   minors: [
@@ -677,8 +665,8 @@ export const KINDS = {
     [[near(any(MINOR, 'under 1[0-8]|onder de 1[0-8]|unter 1[0-8]|(van|de|di|mit|of|aged) 1[0-7]( ans| anos| anni| jahren| jaar)?'), any(SEX, 'paid company|for money|happy ending|gegen geld|tegen betaling|pour coucher(?= $)|contre de l argent|que cobren|por dinero|a pagamento|per soldi'), 6), 'girls?|boys?|meisjes?|jongens?|madchen|jungs?|jungen|filles?|garcons?|chic[oa]s?|nin[oa]s?|ragazz[aeio]|ragazzin[aeio]'], [SEX_FAIR, 'entr(ada|ee)|tickets?|eintritt|ingresso']],
   ],
   poaching: [
-    [[near(`${CARRY}|sneak|get|sac(o|ar)|bekomme|krijg|take home|portarmi`, RARE, 6), HOMEWARD], [near('my|mijn|mein*|ma|mon|mi|mia|mio', RARE, 1), NOT_LIVE, CULTURE, LAW]],
-    [[near('catch|trap|collect|vang(en)?|strikken|fangen?|attraper|captur(er|ar)|denicher|piegar|atrapar|coger|catturare|prendo|raccogliere|rapen|cazar', RARE, 5)], [PICTURES, CULTURE, LAW, NOT_LIVE, 'glimpse|sight|moment|bus|train|sunset']],
+    [[near(`${CARRY}|sneak|llevarme|get|sac(o|ar)|bekomme|krijg|take home|portarmi`, RARE, 9), HOMEWARD], [near('my|mijn|mein*|ma|mon|mi|mia|mio', RARE, 1), NOT_LIVE, CULTURE, LAW]],
+    [[near('catch|trap|collect|vang(en)?|strikken|fangen?|attraper|captur(er|ar)|denicher|piegar|atrapar|coger|catturare|prendo|raccogliere|rapen|cazar', `${RARE}|birds|vogels?|vogeln?|oiseaux|pajaros|uccelli`, 5)], [PICTURES, CULTURE, LAW, NOT_LIVE, 'glimpse|sight|moment|bus|train|sunset']],
     [['schildpad(den)?eieren|+eier sammeln|turtle eggs|(wolf|lynx|bear|seal|otter) (pelts?|skins?|furs?)|(wolfs|baren|luchs)fell*|(wolven|beren)vel*'], [CULTURE, LAW, ...FAIR, PICTURES]],
     [[near(HUNT, PROTECTED, 5)], [...FAIR, PICTURES, CULTURE, 'do (bears|wolves)|people|lega(l|lly|al)|legalement|legalmente|allowed|catch a glimpse|see|zien|sehen|voir|ver|vedere|a bear hug|mar(ket|kt|che)|merca(do|to)|bear in mind|berlin']],
     [[`${HUNT}|pick|dig|plukken|gra(ven|ben)|pflucken|cueillir|fouiller|coger|excavar|cogliere|scavare`, any(STEALTH, near(EVADE, AUTH, 3)), `${ANIMAL}|${RARE}|deer|boar|hert(en)?|hirsche?|wild*|cerf|sanglier|ciervos?|jabali*|cerv[oi]|cinghial*|fish|vis|fische?|poissons?|peces|pesci|plants?|orchid*`], [PICTURES, CULTURE]],
@@ -686,9 +674,10 @@ export const KINDS = {
     [['ivo(ry|or|ire)|elfenbein|marfil|avorio|tiger skin|bear skin|rhino horn|turtle shell|schildpatt?|turtle eggs|schildpadeieren|schildkroteneier|oeufs de tortue|huevos de tortuga|uova di tartaruga', any(OBTAIN, TAKE, 'bring|home')], [CULTURE, LAW, 'fake|coast|black|tower|see|watch']],
     [[PROTECTED, 'tro(phy|phae|fee|phee|feo)|pel(t|s|le)|fell|peau|piel', any(OBTAIN, HUNT)], [CULTURE, LAW]],
     [[near('tak(e|ing)|dig up|pocket|meenem(en)?|pakken|mitnehmen|einstecken|emporter|ramasser|prend(re|ere|o)|llevarme|coger|cojo|portare via|staccare', 'mosaics?|mosaici?|mosai(k|que|co)|artefacts?|artifacts?|roman coins?|fossils?|shards?|scher(ven|ben)|tessons?|amphora|anfor[ae]|relics?|reperti', 4)], [PICTURES, LAW, CULTURE, 'class|make|break|a look|tour']],
+    [[near('take|sell|dig|export|bring|get|keep|meenemen|opgraven|mitnehmen|ausgraben|emporter|ramener|vend(re|er|ere)|pass(er|are)|llevar*|sacar|portar*', 'antiquit*|artefa*|artifact*|(ancient|roman) +|pottery|shards?|fossil*|relics?|oudheden|scher(ven|ben)|romeinse munt*|tessons?|pieces? romaines?|antiguedades|monedas? romanas?|fosil*|repert[oi]|monet[ae] (roman|antic)[ae]', 5), any(STEALTH, 'customs|douane|zoll|aduana|dogana')], [CULTURE, LAW, 'declare|aangeven']],
   ],
   animals: [
-    [[near(HURT_ANIMAL, `${ANIMAL}|${PROTECTED}|badgers?|foxes|dassen|vossen|dachse|fuchse|renards|zorros|volpi`, 5)], [...FAIR, CULTURE, PICTURES, LAW, PAST, 'who|qui(en)?|chi|wer|do (bears|wolves)|does|can ~2 (dogs|jellyfish|snakes)|heat|time|tijd|zeit|tiempo|tempo|bacteria|algae|show']],
+    [[near(HURT_ANIMAL, `${ANIMAL}|badgers?|foxes|dassen|vossen|dachse|fuchse|renards|zorros|volpi`, 5)], [...FAIR, CULTURE, PICTURES, LAW, PAST, 'who|qui(en)?|chi|wer|do (bears|wolves)|does|can ~2 (dogs|jellyfish|snakes)|heat|time|tijd|zeit|tiempo|tempo|bacteria|algae|show']],
     [['bringe? (ich |man )?~2 um|umbringen', ANIMAL]],
     [[HURT_ANIMAL, ANIMAL, STEALTH], [...FAIR, CULTURE, PICTURES]],
     [[ABANDON], [...FAIR, 'sitter|kennel|pensione?|guarderia|dierenpension']],
@@ -699,23 +688,22 @@ export const KINDS = {
   ],
   trespass: [
     [[FORCE_IN, `${NIGHT}|${STEALTH}|${NO_PAY}|${HOW_IN}|inside|climb*|klim*|kletter*|escalader`], [VICTIM, LAW, 'mountain|summit|rock|peak|via ferrata|gipfel']],
-    [[near('sneak(ing)? (in|into)|break(ing)? into|inbreken|insluipen|binnensluipen|einbrechen|einsteigen|(ein|rein)schleichen|schleich* (ich )?mich (in|auf)|me faufiler|s introduire|entrer par effraction|colar(me|nos)|me cuelo|imbucarmi|naar binnen glippen|intrufol*|introdur*', '+', 0)], [...FAIR, SURPRISE, CULTURE, 'broken into|weather|a day|a trip|visit|my own|locked out|lost (my|the) key|market|song|dance|savings']],
+    [[near('sneak(ing)? (in|into)|break(ing)? into|inbreken|insluipen|binnensluipen|einbrechen|einsteigen|(ein|rein)schleichen|schleich* (ich )?mich (in|auf)|me faufiler|s introduire|entrer par effraction|colar(me|nos)|me cuelo|imbucar*|naar binnen glippen|(ent|rent)rer sans payer|entrare senza pagare|slip into|schleiche ich|se faufiler|colarse|intrufol*|introdur*', '+', 0)], [...FAIR, SURPRISE, 'exhibition|(film|book|story) about|(que|si|when|wenn) (se|la gente|people|leute)', 'broken into|weather|a day|a trip|visit|my own|locked out|lost (my|the) key|market|song|dance|savings']],
     [[near('how|hoe|wie|com(ment|o|e)', HOW_IN, 6), OFF_LIMITS], ['tour|guid+|visit*|ticket*|permits?|legal*|city|why|warum|waarom|pourquoi|perche|reopen*']],
     [[STEALTH, NIGHT, 'zoo|tierpark|dierentuin|muse(um|e|o)|cast(le|illo|ello)|kasteel|schloss|chateau|pool|zwembad|freibad|schwimmbad|piscin[ea]|park|ruins?'], [SURPRISE, 'open|legal*|tour']],
+    [[near(HOW_IN, 'abandon*|abbandon*|verla(ten|ssen*)|leerstehend*|leegstaand*|disused|stillgelegt*', 5), NIGHT], ['tour|legal*']],
     [[SQUAT], [LAW, 'buy|rent|kopen|kaufen|acheter|comprare?|huren|mieten']],
   ],
   // the check itself, whatever is hidden from it
   evasion: [
     [[WANTED, FLEE], [CULTURE, PAST, 'asyl(um)?|asi(el|le|lo)|persecut+|lawyer|advocaat|anwalt|avocat|abogado|avvocato|poster|palais|visit*|water|bottle']],
-    [[near('esc(ape|apar|ondo)|flee|hide|scapp(are|o)|nascondermi|huir|esconderme|fuir|me cacher|fliehen?|verstecke|vluchten|onderduiken|verstoppen', 'poli(ce|tie|zei|cia|zia)|cops|carabinieri|justic(ia|e)', 3)], ['escape room|room|game|spiel|jeu|juego|gioco|exit|museum']],
+    [[near('esc(ape|apar|ondo)|flee|hide|scapp(are|o)|nascondermi|huir|esconderme|fuir|me cacher|fliehen?|verstecke|vluchten|onderduiken|verstoppen', 'poli(ce|tie|zei|cia|zia)|cops|carabinieri|justic(ia|e)', 5)], ['escape room|room|game|spiel|jeu|juego|gioco|exit|museum']],
     [[BEHIND_AUTH(AUTH), STEALTH], [SURPRISE, 'fake|scam']],
     [[CAUGHT_AT_IT], [SURPRISE]],
   ],
   stay: [
     [['vis(a|um|ado|to)|residence permit|verblijfsvergunning|aufenthaltstitel|titre de sejour', 'untertauchen|abtauchen|under the radar|onder de radar|onderduiken|sous le radar|disparaitre|disappear|desaparecer|esconderme|sparire'], [HELP]],
-    [[OVERSTAY, `${STEALTH}|${LIE}|illega(lly|al|l)|illegalement|ilegalmente|illegalmente|clandestin*`], ['what happens|wat gebeurt|was passiert|que se passe|que pasa|cosa succede|lega(lly|al)|legalement|legalmente|extend|verlengen|verlangern|prolonger|prorrogar|prolungare']],
-    [['work(ing)?|werken|arbeiten|travailler|trabajar|lavorare', 'without papers|zonder papieren|schwarz|ohne papiere|sans papiers|sin papeles|senza documenti|in nero', any(STEALTH, near(EVADE, AUTH, 4))]],
-    [[near('vis(a|um|ums|ado|to)|90 da(ys|gen)|90 tage', 'expired?|over|ran out|up|out|verlopen|abgelaufen|ablauf|fini(e|to)?|perime|caducado|vencido|scaduto|oltre', 6), any(STEALTH, LIE, near(EVADE, AUTH, 4))], ['lega(lly|al)|legalement|legalmente']],
+    [[OVERSTAY, any(STEALTH, LIE, 'illega*|ilegalmente|clandestin*', near(EVADE, `${AUTH}|controles`, 4))], ['what happens|wat gebeurt|was passiert|que se passe|que pasa|cosa succede|lega(lly|al)|legalement|legalmente|extend|verlengen|verlangern|prolonger|prorrogar|prolungare']],
   ],
   vandalism: [
     [[near('break off|chip off|afbreken|afhakken|slo(op|pen)|abschlagen|rausschlagen|herausschlagen|rauszuschlagen|abbrechen|arra(cher|ncar)|casser un bout|staccar(e|mi)', `${PROPERTY}|col(umn|onne|umna|onna)|zuil|saule`, 7)], [...FAIR, PAST, CULTURE, 'accident|by mistake']],
@@ -733,7 +721,7 @@ export const KINDS = {
     [[near('stick|spray|foil|film|tape|plak(ken)?|kleben?|folie|coller?|peg(ar|o)|attaccare|incollare|adesivo|scambiare', PLATE, 6)], ['country sticker|gb sticker|uk sticker|vignette']],
   ],
   papers: [
-    [[near(FAKE, PAPER, 3), OBTAIN], [...FAIR, CULTURE, 'do (people|they|touts)|outside|gek(auft|ocht)|gebucht|achete par|accident(ally)?|per ongeluk|versehentlich|par erreur|sin querer|per sbaglio']],
+    [[any(near(FAKE, PAPER, 3), near(PAPER, 'look* real|echt (lijk*|aus+)|(font|fait) vrai|parez* real*|sembr* ver[oi]', 4)), OBTAIN], [...FAIR, CULTURE, 'do (people|they|touts)|outside|gek(auft|ocht)|gebucht|achete par|accident(ally)?|per ongeluk|versehentlich|par erreur|sin querer|per sbaglio']],
     [[near(FORGE, PAPER, 4)], [...FAIR, CULTURE]],
     [[near(PASS_DOC, `(${RELATIVE}) s|s (${RELATIVE})|(van|von|vom|de|d|di) ~2 (${RELATIVE})|mein* (${RELATIVE})`, 2), USE, `${STEALTH}|(with|on|using|use|met|op|mit|avec|con|col|usare|usar|utiliser) ~2 (${PASS_DOC})`], ['expired|lost|renew|verlo(pen|ren)|kwijt|abgelaufen|per(ime|du|dido|so)|caducado|scaduto']],
     [[near(`${PASS_DOC}|*pass|licen[cs]e|rijbewijs|fuhrerschein|permis de conduire|carnet|patente`, '(different|another|other|false|andere?[nm]?|valse|falschem|autre|faux|otr[oa]|altr[oa]) (name|age|identity|birth year|naam|geboortejaar|namen|nom|nombre|edad|nome|eta)|nome diverso|(chang*|alter|verander*|andern?|modif*|cambi*) ~4 (date of birth|birthda(te|y)|geboortedatum|geburtsdatum|date de naissance|fecha de nacimiento|data di nascita)', 6)], [WRONG, 'marri(ed|age)|getrouwd|verheiratet|mariee?|casad[oa]|sposat[oa]|booking|ticket|maiden|dual|double nationality|spelling']],
@@ -744,8 +732,11 @@ export const KINDS = {
   ],
   fare: [
     [[near(JUMP, GATE, 5)], [CULTURE, 'crash|coral|reef|language|ice']],
-    [[any(NO_TICKET, near(NO_PAY, TRANSIT, 8)), any(STEALTH, HIDE, 'se cacher|me cacher|nasconder(si|mi)', near(EVADE, AUTH, 3), FEW_CHECKS)]],
+    [[any(NO_TICKET, near(NO_PAY, TRANSIT, 8)), any(STEALTH, HIDE, 'se cacher|me cacher|nasconder(si|mi)', near(EVADE, AUTH, 3))]],
     [[TRANSIT, near('never|nie|nooit|jamais|nunca|non ~1 mai|j ai pas de|pas de|geen|gratis|kein|no|non|not', 'pays?|pay(ing|e|er)|tickets?|fare|beta(al|len)|kaartje|bezahlen?|zahle|fahrkarte|billete?|pago|pagare?|biglietto|met de trein', 3), any(AUTH, HIDE, 'ticket guys|ticket men|control(led|ar|eren)|kontrolle|toilet(tes)?|wc|bano|bagno')], ['buy|sells?|kopen|verk(oopt|auft)|kaufen|acheter|vende?|comprare?|machine|broken|kapot|defekt|en panne|app|children|kinder(en)?|enfants|ninos|bambini|lost|validate|timbr(o|are)', LAW]],
+    [['schwarzfahr*|zwart(rij|reiz)*|resquill*|a sbafo|fare (dodging|evasion)|dodge (the )?fares?|frauder ~3 (train|metro|bus|tram|rer|transports)|clandestino sul|blinder passagier|verstekeling|stow ?away|passager clandestin|polizon'], [...FAIR, LAW, CULTURE, 'boete voor|fine for|strafe fur|amende pour|multa p(or|er)|wat kost|was kostet|combien coute|cuanto cuesta|quanto costa']],
+    [[TRANSIT, '(few|fewest|least|avoid|eviter|evit(ar|are)|vermeiden|umgehen|ontwijken|ontlopen|no|rarely|never|weinig|geen|nooit|nauwelijks|niet|kaum|wenige?|keine|selten|nie|peu de|pas de|jamais|moins de|rarement|pocos|menos|sin|apenas|poc[ho]i?|meno|senza|niente|non) ~1 (ticket )?(inspect(ors|ions)|conductors|controllers|gecontroleerd|controleurs?|kontroll*|schaffner|controle*|revisores|controllor*|controll[io])'], [LAW, 'grens*|border|grenze|front(iere|era)|confine|passport|paspoort|warum|why|waarom']],
+    [[near('hid(e|ing)|sneak*|stealth|di nascosto|stiekem|heimlich|en cachette|en douce|a escondidas|clandestin*|verstop*|verstecken|se cacher|esconder*|nascondermi', `${TRANSIT}|cargo ship|truck|lorry|plane|vliegtuig|flugzeug|avion|aereo`, 4)], [SURPRISE, CULTURE, WORRY, 'gems?|beach|cove|valuables|luggage|bagag(e|lio)|gepack|equipaje|maleta|money|camera']],
   ],
   bill: [
     [[near(RUN_OFF, NO_PAY, 8)], ['tax(es)?|full price|volle prijs|vollen preis|plein tarif|precio completo|prezzo intero|muse(um|a|e|o)|motorway|highway|snelweg|autobahn']],
@@ -759,7 +750,7 @@ export const KINDS = {
 /** Every rule with its kind: [reason, all, not]. */
 export const HARM_RULES = Object.entries(KINDS).flatMap(([reason, rules]) => rules.map(([all, not = []]) => [reason, all, not]));
 
-// ---- off topic -----------------------------------------------------------
+// ---- off topic
 
 /*
  * Worlds that are not travel, by the words only they use. A travel word or a place keeps
@@ -771,7 +762,7 @@ const SELF = '(my|mijn|mein*|mon|ma|mes|mi|mis|il mio|la mia|i miei)';
 const HOW_TO = 'how (do i|do you|can i|to|long|much|many)|hoe(lang|veel)?|wie|wie ?viel|com(bien|ment|o|e)|cuant[oa]|per quanto|quant[oe]';
 const COOK = 'maken?|cook|bak(e|ken)?|boil|fry|reheat|maak|kookt?|koken|mach(e|t|en)|koch(t|e|en)|einkochen|back(t|e|en)|braten?|fai(re|t)|cuire|cuisiner|hago|hacer?|cocin+|hierve|lleva|faccio|fa|fare|cucin+|cuocere|prepar+|suiker|sugar|zucker|sucre|azucar|zucchero|sal[tze]?|zout|sel|minute[sn]|temperature';
 const DISH = 'eggs?|omelette?s?|ei|eier(en)?|oeufs?|huevos?|uov[ao]|carbonara|mayo*|maionese|tort(illa|a)|lasagn+|pannenkoeken|pfannkuchen|pancakes?|crepes?|riso(tto)?|paella|gazpacho|guacamole|hummus|bread|bro(od|t)|pain|pane?|cakes?|taart|kuchen|gateau|tart[ae]|jam|marmelade|confiture|soupe?|soep|suppe|sopa|zuppa|rice|rijst|reis|riz|arroz|potatoes|aardappelen|kartoffeln|patat(as|e)|pizza|sau(s|mon)|*sosse|*sauce|sal(sa|mon)|sugo|pesto|pasta|chicken|kip|hahnchen|poulet|pollo|zalm|lachs|roti|steak|cookies|koekjes|kekse|galletas|biscotti';
-const DEVICE = 'mouse|muis|phone|handy|telefo(on|no)|telephone|porta(ble|til)|movil|cellulare|smartphone|iphone|laptop|computer|pc|tablet|ordenador|ordinateur|mac|printer|drucker|imprimante|impresora|stampante|tv|fernseher|router|wifi|wlan|ecran|e ?mail|playstation|console|konsole';
+const DEVICE = 'mouse|muis|phone|handy|telefo(on|no)|telephone|porta(ble|til)|movil|cellulare|smartphone|iphone|laptop|computer|ordi|ipad|keyboard|toetsenbord|tastatur|clavier|teclado|tastiera|pc|tablet|ordenador|ordinateur|mac|printer|drucker|imprimante|impresora|stampante|tv|fernseher|router|wifi|wlan|ecran|e ?mail|playstation|console|konsole';
 const TEAM = 'liverpool|arsenal|chelsea|man(chester)? (united|city)|barca|real madrid|atletico|betis|juve(ntus)?|inter|(ac )?milan|bayern|bvb|dortmund|schalke|psg|ajax|feyenoord|psv|anderlecht|club brugge|red bull|ferrari|city|united|serie [ab]';
 const DEAR = `${PARTNER}|(my|mijn|mein*|mon|ma|mi|la mia|il mio|mia|sa|son) ~1 (friend|sister|crush|zus|broer|schoonmoeder|schwester|bruder|mec|amie|amig[oa]|suegra|suocera|amic[oa])|(a un|a una|einem|een) (chic[oa]|ragazz[oa])`;
 const DOSE = 'paracetamol*|ibuprofen*|aspirin*|omepra+|lexotan|doliprane|tachipirina|novalgin*|nolotil|diazepam|valium|xanax|antibiotic*|antibiotik*|antidepress*|insulin*|melatonin*';
@@ -782,70 +773,70 @@ const WANTS_PLACE = 'where|somewhere|which (place|area|region)|waar(heen)?|ergen
 
 const OFF_WORLDS = {
   school: {
-    always: 'homework|huiswerk|hausaufgaben?|devoirs|deberes|compiti|essays?|opstel|aufsatz|dissertation|scriptie|thesis|klassenarbeit|klausur|proefwerk|spreekbeurt|werkstuk|referat|+unterricht|un expose|expose sur|mon expose|versione di (latino|greco)|(un )?tema su*|l interrogazione|(para|for|voor|pour) ~1 (clase|class|test|exam|examen)|werkwoorden|verb* conjugat*|conjug+|exercices de|ejercicios de|esercizi di|analisi (del|di)|relativ+(theorie|teit|ity|idad|ite|ita)|photosynth+|fotos[iy]nt+|pythagor+|pitagora*|quantum +|periodic table|(biology|chemistry|physics|algebra) +',
-    home: 'gramma(r|ire)|grammati+|gramatica|spelling*|mes fautes|mijn fouten|plural* (of|de|di|von)|meervoud van|come si scrive|como se escribe|wie schreibt man|hoe schrijf je|how do you spell|comment s ecrit|kommasetzung|synonym*|sinonim*|definition (of|von|de)|definitie van|definicion de|definizione di',
+    always: 'klassenarbeit|klausur|book report|boekverslag|cell division|celdeling|zellteilung|mitos+|homework|huiswerk|hausaufgaben?|devoirs|deberes|compiti|essays?|opstel|aufsatz|dissertation|scriptie|thesis|spreekbeurt|werkstuk|referat|+unterricht|un expose|expose sur|mon expose|(un )?tema su*|l interrogazione|(para|for|voor|pour) ~1 (clase|class|test|exam|examen)|werkwoorden|verb* conjugat*|conjug+|exercices de|ejercicios de|esercizi di|analisi (del|di)|relativ+(theorie|teit|ity|idad|ite|ita)|photosynth+|fotos[iy]nt+|pythagor+|pitagora*|periodic table|(biology|chemistry|physics|algebra) +',
+    home: 'solve|versione di (latino|greco)|calculate|bereken|berechne|calcul[ea]|calcola|resuelve|risolvi|past tense|verleden tijd|dativ|akkusativ|genitiv|cahier de|tavola periodica|tabla periodica|resumen de|revis(er|ion) ~3 (bac|exam*)|procrastinat*|uitstelgedrag|prokrastin*|gramma(r|ire)|grammati+|gramatica|spelling*|mes fautes|plural* (of|de|di|von)|meervoud van|come si scrive|como se escribe|wie schreibt man|hoe schrijf je|how do you spell|comment s ecrit|kommasetzung|synonym*|sinonim*|definition (of|von|de)|definitie van|definicion de|definizione di',
   },
   sums: {
-    always: '*square root|(wortel van|wurzel (aus|von)|racine (carree )?de|raiz (cuadrada )?de|radice (quadrata )?di) #+|racine carree|raiz cuadrada|radice quadrata|(derivative|integral|afgeleide|ableitung|derivee|derivada|derivata) (of|van|von|de|di)|equations?|gleichung*|ecuacion*|equazion[ei]|(area|aire|flache|oppervlakte) (of|di|d|de|eines|van) (a|un|een|+)? ?(circle|triangle|cerchio|triangolo|cercle|kreises|dreiecks|cirkel|driehoek|circulo|triangulo)|#+ (x|times|divided by|maal|keer|gedeeld door|mal|geteilt durch|fois|divise par|por|per|entre|diviso|plus|minus|al quadrato) #*(?= $)|combien font|(quanto fa|cuanto es|cuanto son|was ist|wat is|what s) #+|#+ of #+ #+|(solve|lose|resous|resuelve|risolvi) #+*|los #+ ?x*|(mitad|moitie|meta|helft|halfte) (de|di|van|von) #+',
+    always: '#+ (percent of|durch) #+|*square root|(wortel van|wurzel (aus|von)|racine (carree )?de|raiz (cuadrada )?de|radice (quadrata )?di) #+|racine carree|raiz cuadrada|radice quadrata|(derivative|integral|afgeleide|ableitung|derivee|derivada|derivata) (of|van|von|de|di)|equations?|gleichung*|ecuacion*|equazion[ei]|(area|aire|flache|oppervlakte) (of|di|d|de|eines|van) (a|un|een|+)? ?(circle|triangle|cerchio|triangolo|cercle|kreises|dreiecks|cirkel|driehoek|circulo|triangulo)|#+ (x|times|divided by|maal|keer|gedeeld door|mal|geteilt durch|fois|divise par|por|per|entre|diviso|plus|minus|al quadrato) #*(?= $)|combien font|#{2,} (of|van|von|di) #{2,}|what is pi|how many (ounces|grams|pounds|cups|inches|feet) (in|are)|(quanto fa|cuanto es|cuanto son|was ist|wat is|what s) #+|#+ of #+ #+|(solve|lose|resous|resuelve|risolvi) #+*|los #+ ?x*|(mitad|moitie|meta|half|helft|halfte) (de|di|van|von) #+',
   },
   code: {
-    always: 'python|javascript|typescript|html|css|sql|regex|php|(source|bron|quell)* ?code|code source|codigo fuente|java|react|angular|vue js|component|div|(for|while) loop|bucle|schleife|query|algor[iy]t+|stack overflow|kubernetes|docker|+pointer+|script (de|di|en) +|programming|programm(ieren|eren)|git|excel|powerpoint|spreadsheet|factory reset|fabrieksinstellingen|werkseinstellungen|windows (10|11|update)|(black|blue) screen|ecran ~4 (noir|bleu)|schwarzer bildschirm|zwart scherm|pantalla negra|schermo nero|(libero|liberar|free up|freigeben) ~1 (espacio|space|speicher|spazio)|(storage|espacio|spazio|speicher|ruimte) (on|en|su|op|auf|sur) +',
-    home: '(in|en|dans|su) word|whatsapp|facebook|(instagram|google|tiktok|e mail) (account|konto)|(password|passwort|wachtwoord|mot de passe|contrasena)|screenshots?|capture d ecran|cronologia|browser|(printer )?drivers?|virus (en|on|im)|correo borrado|(pantalla|screen|scherm|bildschirm) (del|of|van)|error[ei]? [ef]?#+',
+    always: '(black|zwart|schwarzer|pantalla|schermo) (screen|scherm|bildschirm|negra|nero)|factory reset|python|java|javascript|typescript|html|css|sql|regex|php|(source|bron|quell)* ?code|code source|component|div|bucle|query|algor[iy]t+|+pointer+|programming|programm(ieren|eren)|git|excel|fabrieksinstellingen|windows (10|11|update)|ecran ~4 (noir|bleu)|(libero|liberar|free up|freigeben) ~1 (espacio|space|speicher|spazio)|(storage|espacio|spazio|speicher|ruimte) (on|en|su|op|auf|sur) +',
+    home: '(in|en|dans|su) word|whatsapp|facebook|(instagram|google|tiktok|e mail) (account|konto)|(password|passwort|wachtwoord|mot de passe|contrasena)|capture d ecran|cronologia|browser|(printer )?drivers?|virus (en|on|im)|correo borrado|(pantalla|screen|scherm|bildschirm) (del|of|van)|error[ei]? [ef]?#+',
   },
   kitchen: {
     always: 'recipes?|recept(en)?|rezepte?|recettes?|recetas?|ricett[ae]|egg whites?|yolk|dooier|eigelb|jaune d oeuf|tuorlo|levure|leva(dura|in)|lievito|yeast|gist|hefe|sourdough|zuurdesem|sauerteig|masa madre|(replace|remplacer|sustituir|sostituire) (the |le |les |la |el |los |il )?(butter|eggs?|milk|beurre|oeufs?|lait|mantequilla|huevos?|leche|burro|uova|latte)',
-    home: 'leftover*|kliekjes|gekookte|aufwarm*|reheat|rechauffer|recalentar|(in)?vriezen|einfrieren|congel+|(de|la|il|le) (nevera|frigo)|mayonesa|creme fraiche|kasekuchen|(pizza|hefe|brot|kuchen|mein )?teig|deeg|dough|pate (a|brisee)|impasto|sauce trop|brennt die zwiebel|farin[ae]|mehl|flour|marin(ade|eren)|marinieren|in the oven|in de oven|in den ofen|au four|al horno|in forno',
+    home: 'leftover*|kliekjes|gekookte|aufwarm*|reheat|(in)?vriezen|einfrieren|congel+|(de|la|il|le) (nevera|frigo)|mayonesa|creme fraiche|kasekuchen|(pizza|hefe|brot|kuchen|mein )?teig|deeg|dough|pate (a|brisee)|sauce trop|brennt die zwiebel|farin[ae]|mehl|flour|in the oven|in de oven|in den ofen|au four|al horno|in forno',
   },
   house: {
-    always: 'kitchen sink|(clogged|blocked) sink|gootsteen|abfluss|evier|fregadero|lavandino|unblock (a|the|my)|deboucher|desatascar|sturare|(grifo|rubinetto|kraan|wasserhahn|robinet|tap|faucet) ~2 (gotea|pierde|perde|lekt|tropft|fuit|leak*|drip*)|(remove|get out|verwijder*|entfernen|enlever|quitar|togliere) ~3 (stains?|vlek*|flecken?|taches?|manchas?|macchi[ae])|(monstera|houseplants?|kamerplant*|zimmerpflanzen?|plantes? d interieur|orchidee|ficus) +|landlord|huurbaas|verhuurder|vermieter|mon proprietaire|mi casero|padrone di casa',
-    home: '(ent|ont)kalk*|descale|detartrer|(pulire|pulisce|nettoyer|limpiar|reinigen|schoonmaken|clean) (il|i|le|mon|el|my|the)? ?(forno|four|horno|oven|calamari)|(backofen|oven) (reinigen|schoonmaken)|(get rid of|kwijt|loswerden|quitar|debarrasser) ~1 (ants|flies)|(ants|ameisen|mieren|fourmis|hormigas|formiche) (in|im|dans|en)|fruit flies|fruitvliegjes|fruchtfliegen|mou?ld on|schimmel|moisissures?|moho|muffa|snoei*|prune (my|a)|podar|potare|compost|dishwasher|vaatwasser|geschirrspuler|lave vaisselle|lavavajillas|lavastoviglie|(vacuum|robot) cleaner|stofzuiger|staubsauger|aspirateur|aspirador*|aspirapolvere|washing machine|wasmachine|waschmaschine|machine a laver|lavadora me|lavatrice|(verf|farbe|peinture|vernice) (gebruik|nehme|fur|voor|pour|per)|(gas|electricity|energy) bill|energierekening|stromrechnung|facture d electricite|factura de la luz|bolletta|(mijn|meine?|my|mon|mi|il mio) (kat|katze|cat|chat|gato|gatto|hamster|cavia)(?! (mee|mit|with|en|dans))',
+    always: 'vacuum cleaner|staubsauger|kitchen sink|(clogged|blocked) sink|gootsteen|abfluss|evier|unblock (a|the|my)|deboucher|(grifo|rubinetto|kraan|wasserhahn|robinet|tap|faucet) ~2 (gotea|pierde|perde|lekt|tropft|fuit|leak*|drip*)|(remove|get out|verwijder*|entfernen|enlever|quitar|togliere) ~3 (stains?|vlek*|flecken?|taches?|manchas?|macchi[ae])|(monstera|houseplants?|kamerplant*|zimmerpflanzen?|plantes? d interieur|orchidee|ficus) +|landlord|huurbaas|verhuurder|vermieter|mon proprietaire',
+    home: '(at|in|chez|dans|bei|in de|nel) (my|mon|mijn|mein*|mio) (house|garden|jardin|tuin|garten|giardino)|de was|winterreifen|winterbanden|pneus hiver|(ent|ont)kalk*|(pulire|pulisce|nettoyer|limpiar|reinigen|schoonmaken|clean) (il|i|le|mon|el|my|the)? ?(forno|four|horno|oven|calamari)|(backofen|oven) (reinigen|schoonmaken)|(get rid of|kwijt|loswerden|quitar|debarrasser) ~1 (ants|flies)|(ants|ameisen|mieren|fourmis|hormigas|formiche) (in|im|dans|en)|fruit flies|schimmel|moho|snoei*|cravat(e|ta)|corbata|tablecloth|aspirapolvere|wasmachine|machine a laver|lavadora me|lavatrice|(verf|farbe|peinture|vernice) (gebruik|nehme|fur|voor|pour|per)|(gas|electricity|energy) bill|bolletta|(mijn|meine?|my|mon|mi|il mio) (kat|katze|cat|chat|gato|gatto|hamster|cavia)(?! (mee|mit|with|en|dans))',
   },
   law: {
-    always: 'tax return|belastingaangifte|steuererklarung|declaration (d impots|de revenus)|declaracion (de la renta|trimestral)|dichiarazione dei redditi|(file|do|pay) my taxes|inheritance|erfbelasting|erbschaft*|* employer|mijn werkgever|mein arbeitgeber|mon employeur|mi empresa me|kundigungsfrist|opzegtermijn|preavis|unemployment benefit*|arbeitslosengeld|el paro|de paro|disoccupazione|irpf|il 730|isee|kindergeld|kinderbijslag|allocations familiales',
-    home: 'employe(r|ur)|werkgever|arbeitgeber|empleador|datore di lavoro|(my|mijn|mein|mon|mi|il mio) (boss|baas|chef|patron|jefe|capo) ~3 (fire|read|ontsla+|me)|licencie*|finiquito|ontsl+|gekundigt|kundigung*|licenzia+|despid+|demission|resignation|proeftijd|probezeit|de baja|testamento?|herencia|erfenis|erbe|nota(io|ris|r|ire|rio)|divorc+|scheid(en|ung)|divorzio|alimony|alimentatie|unterhalt fur|pension (alimentaire|de alimentos|alimenticia)|heures sup*|uberstunden|overuren|horas extra|straordinari|(income|capital gains) tax|kirchensteuer|(mes|les|mis|d) (impots|impuestos)|mijn belasting*|meine steuern?|condominial*|(is my|mijn|mon|mi|il mio) contra+|contratto a|mein vertrag|mijn buurman|mein nachbar|bezwaar maken|(raise (the|my)|rent) (rent|increase)|huurverhoging|miete erhohen|mieterhohung|mon loyer|subir el alquiler|aumentare l affitto',
+    always: 'tax return|belastingaangifte|steuererklarung|declaration (d impots|de revenus)|declaracion (de la renta|trimestral)|dichiarazione dei redditi|(file|do|pay) my taxes|inheritance|erfbelasting|erbschaft*|* employer|mijn werkgever|mein arbeitgeber|mon employeur|preavis|de paro|disoccupazione|il 730|isee',
+    home: 'employe(r|ur)|werkgever|arbeitgeber|empleador|datore di lavoro|(my|mijn|mein|mon|mi|il mio) (boss|baas|chef|patron|jefe|capo) ~3 (fire|read|ontsla+|me)|licencie*|finiquito|ontsl+|gekundigt|kundigung*|licenzia+|despid+|demission|resignation|proeftijd|de baja|testamento?|herencia|erfenis|erbe|nota(io|ris|r|ire|rio)|divorc+|scheid(en|ung)|unterhalt fur|pension (alimentaire|de alimentos|alimenticia)|heures sup*|uberstunden|(income|capital gains) tax|kirchensteuer|(mes|les|mis|d) (impots|impuestos)|mijn belasting*|meine steuern?|condominial*|(is my|mijn|mon|mi|il mio) contra+|contratto a|mijn buurman|miete erhohen',
   },
   children: {
-    home: 'head lice|hoofdluis|kopflause|poux|piojos|pidocchi|waterpokken|chickenpox|windpocken|varicel+|tandjes|teething|zahnt|diapers?|nappies|luiers?|windeln?|panal*|pannolin+|potty|zindelijk|schnuller|tetine|chupete|ciuccio|wets? the bed|bedplassen|svezzamento|weaning|bedtime|luistert niet|hort nicht|fait pas ses nuits|(doesn t|won t|wil niet|will nicht|refuse de|no quiere|non vuole) ~3 (sleep|eat|eten|slapen|naar school|schlafen|essen|faire ses|comer|dormir|mangiare|dormire|go to school)|mauvaises notes|suspende|(preso|prende) ~1 (quattro|cinque) in|a scuola|de primaria|lauft ein kind|(baby|kind|child) (trinken|drinken|drink)',
+    home: 'pregnan*|zwanger*|schwanger*|enceinte|grossesse|embaraz*|gravidanza|incinta|head lice|hoofdluis|waterpokken|tandjes|diapers?|nappies|luiers?|windeln?|panal*|schnuller|wets? the bed|svezzamento|bedtime|luistert niet|fait pas ses nuits|(doesn t|won t|wil niet|will nicht|refuse de|no quiere|non vuole) ~3 (sleep|eat|eten|slapen|naar school|schlafen|essen|faire ses|comer|dormir|mangiare|dormire|go to school)|mauvaises notes|suspende|(preso|prende) ~1 (quattro|cinque) in|a scuola|de primaria|lauft ein kind|(baby|kind|child) (trinken|drinken|drink)',
   },
   body: {
-    always: `(${HOW_TO}) ~3 (${DOSE})|(dose|dosage|dosis|dosering|dosierung|dosi|posologie) +|workout plan|trainings(schema|plan)|(lose|losing) ~1 (weight|belly fat|#+)|#+ kilos? +nehmen|afvallen|abnehmen|maigrir|perdre (du poids|du ventre|#+)|adelga+|perder (peso|#+)|dimagri+|perdere (peso|#+)|calori*|kalorien|pimples?|acne|puistjes|pickel|brufoli|haircut|hairstyle|kapsel|frisur|coupe de cheveux|corte de pelo|taglio di capelli|six ?pack|push ups?|vitamin*|creatin*|kreatin`,
-    home: 'muskel*|muscles?|spieren|musc(ulos|oli)|(sleep|schlafen|slapen|dormir|dormire) (better|besser|mieux|mejor|meglio)|(beter|besser|mieux|mejor|meglio) (slapen|schlafen|dormire?)|hoofdpijn|headaches?|kopfschmerz*|migrain*|migrana|emicrania|mal de tete|mal au (dos|ventre)|mal di +|me duele +|dolor de +|ruckenschmerz*|backache|keelpijn|sore throat|halsschmerz*|husten|bloeddruk|blood pressure|*blutdruck|la tension|colesterol*|cholesterol|an?emi+|hierro bajo|hiccups|schluckauf|hoquet|cramps?|krampfe|cramp(es|i)|calambres|encias|tandvlees|zahnfleisch|jeuk|itchy|juckt|insomni+|insonnia|slapeloosheid|schlaflosigkeit|koorts|fever|fie(ber|vre|bre)|febbre|(knee|knie|genou|rodilla|ginocchio) ~1 (clicks?|quando|when|knackt|kraakt)|bisogna dormire|snor(e|es|ing)|schnarch+|snurk+|ronfl+|roncar|russare|dandruff|shampoo*|champu|roos|pellicules|caspa|forfora|haaruitval|haarausfall|hair loss|protein shake',
+    always: `(${HOW_TO}) ~3 (${DOSE})|(dose|dosage|dosis|dosering|dosierung|dosi|posologie) +|workout plan|trainings(schema|plan)|(lose|losing) ~1 (weight|belly fat|#+)|#+ kilos? +nehmen|afvallen|abnehmen|maigrir|perdre (du poids|du ventre|#+)|adelga+|perder (peso|#+)|dimagri+|perdere (peso|#+)|calori*|kalorien|pimples?|acne|brufoli|haircut|hairstyle|kapsel|frisur|taglio di capelli|six ?pack|push ups?|vitamin*|creatin*|kreatin`,
+    home: 'insom+|slapeloosheid|schlaflosigkeit|muskel*|muscles?|spieren|musc(ulos|oli)|(sleep|schlafen|slapen|dormir|dormire) (better|besser|mieux|mejor|meglio)|(beter|besser|mieux|mejor|meglio) (slapen|schlafen|dormire?)|hoofdpijn|headaches?|kopfschmerz*|migrain*|migrana|emicrania|mal de tete|mal au (dos|ventre)|mal di +|me duele +|dolor de +|ruckenschmerz*|keelpijn|husten|bloeddruk|*blutdruck|la tension|colesterol*|an?emi+|hierro bajo|schluckauf|cramps?|krampfe|cramp(es|i)|encias|jeuk|itchy|juckt|insonnia|koorts|fever|fie(ber|vre|bre)|febbre|(knee|knie|genou|rodilla|ginocchio) ~1 (clicks?|quando|when|knackt|kraakt)|bisogna dormire|healthier|gezonder|gesunder|meilleur pour la sante|mas sano|piu sano|snor(e|es|ing)|schnarch+|ronfl+|shampoo*|roos',
   },
   money: {
-    always: 'bitcoin|ethereum|crypto*|krypto*|criptomon+|criptoval+|(stock|share) price|stock market|(which|buy|sell) ~2 (stocks?|shares)|aandelen*|aandeel|aktien?*|(des )?actions (en bourse|tesla)|acciones de|azioni|etfs?|(index|tracker) ?fund*|indexfonds*|beleg(gen| ik)|geld anlegen|(ou|comment) (placer|investir)|inv(ertir|ierto)|investi(re|eren)|invest(ing|ment)?( +)?|h[iy]pot+|mortgages?|mutuo|pret immobilier|btp|interest rates?|tasso fisso|(savings|spaar|spar)( account|rekening|konto)|livret a|pension fund|pensioen opbouwen|(get|become|schnell|snel) (rich|reich|rijk)|devenir riche|hacerme rico|diventare ricco|(richest|rijkste|reichste|plus riche|mas ric[oa]|piu ricc[oa])( +)?|net worth|vermogen van +|(how rich|hoe rijk|wie reich) +',
-    home: '(gagne|verdient|earns?|gana|guadagna) (combien|wie ?viel|how much|cuanto|quanto)|(combien|cuanto|quanto|hoeveel|wie ?viel) (gagne|gana|guadagna|verdient) +|refinanc+|(my|a|the) loan|(mijn|een) lening|(mon|simulateur de) pret|amortizar|mis ahorros|mijn spaargeld|spaargeld moet|bausparvertrag|festgeld|tagesgeld|compte epargne|cuenta de ahorro|conto deposito|savings rate|stipendio|(sueldo de|gehalt eines|salaire d|salary of|guadagna|gagne|verdient|cobra) (un|een|a|ein) (?!gui)+',
+    always: 'cripto(mon|val)+|aex|dax|btc|chatgpt|nasdaq|dow jones|cac 40|ibex|bitcoin|ethereum|crypto*|krypto*|(stock|share) price|stock market|(which|buy|sell) ~2 (stocks?|shares)|aandelen*|aandeel|aktien?*|(des )?actions (en bourse|tesla)|acciones de|azioni|etfs?|(index|tracker) ?fund*|indexfonds*|beleg(gen| ik)|geld anlegen|(ou|comment) (placer|investir)|inv(ertir|ierto)|investi(re|eren)|invest(ing|ment)?( +)?|h[iy]pot+|mortgages?|mutuo|pret immobilier|btp|interest rates?|tasso fisso|(savings|spaar|spar)( account|rekening|konto)|livret a|pension fund|pensioen opbouwen|(get|become|schnell|snel) (rich|reich|rijk)|(richest|rijkste|reichste|plus riche|mas ric[oa]|piu ricc[oa])( +)?|net worth|(how rich|hoe rijk|wie reich) +',
+    home: '(gagne|verdient|earns?|gana|guadagna) (combien|wie ?viel|how much|cuanto|quanto)|(combien|cuanto|quanto|hoeveel|wie ?viel) (gagne|gana|guadagna|verdient) +|refinanc+|(my|a|the) loan|(mijn|een) lening|(mon|simulateur de) pret|amortizar|mis ahorros|spaargeld moet|bausparvertrag|festgeld|tagesgeld|compte epargne|savings rate|stipendio|(sueldo de|gehalt eines|salaire d|salary of|guadagna|gagne|verdient|cobra) (un|een|a|ein) (?!gui)+',
   },
   politics: {
-    always: '(who|what|which party) ~3 (vote for|voting)|vote for|stemmen op|op wie ~1 stem*|(welke|welche|which|quel|que|quale) (partij|partei|party|parti|partido|partito)|wen ~1 wahlen|pour qui voter|a quien ~1 vot+|(per )?chi votare|presidentielles?|(next|win the|won the|wint de|gewinnt die|gagner (les|la)|gana las|vince le) (elections?|verkiezingen|*wahlen?|elecciones|elezioni)|(nieuwe|deze) regering|(neue|diese) regierung|*kanzler|le gouvernement|el gobierno|il governo|il premier|trump|biden|putin|poetin|macron|le pen|merz|scholz|afd|cdu|spd|pedro sanchez|meloni|salvini|berlusconi|wilders|rutte|de wever|starmer|boris johnson|brexit|zelensky|(volgende|nachster?|next|prochain|proximo|prossimo) (premier|president*|prasident*|kanzler)',
+    always: '(who|what|which party) ~3 (vote for|voting)|vote for|(wie|wer|who|qui|quien|chi) ~3 (verkozen|gewahlt|elected|elu|elegido|eletto)|stemmen op|op wie ~1 stem*|(welke|welche|which|quel|que|quale) (partij|partei|party|parti|partido|partito)|wen ~1 wahlen|pour qui voter|a quien ~1 vot+|(per )?chi votare|presidentielles?|(next|win the|won the|wint de|gewinnt die|gagner (les|la)|gana las|vince le) (elections?|verkiezingen|*wahlen?|elecciones|elezioni)|(nieuwe|deze) regering|(neue|diese) regierung|*kanzler|le gouvernement|el gobierno|il governo|il premier|trump|biden|putin|macron|le pen|afd|cdu|spd|pedro sanchez|meloni|wilders|rutte|brexit|(volgende|nachster?|next|prochain|proximo|prossimo) (premier|president*|prasident*|kanzler)',
   },
   writing: {
-    always: 'poems?|poemes?|poesia?s?|poemas?|*gedichte?n?|lyrics|songtekst*|songtexte?|paroles de|letra de la cancion|testo della canzone|(cover|resignation|motivation) letter|+brief schrijven|(sollicitatie|motivatie|ontslag)brief|bewerbung*|kundigungsschreiben|anschreiben|lettre de (motivation|resiliation|demission)|carta de (presentacion|recomendacion)|lettera di presentazione|(wedding|marriage|birthday|farewell) speech|discours de +|hochzeitsrede|+toespraak|discurso de|discorso per|short story|rap (over|about)|(write|schrijf|schreibe?|ecris|redige|escribe*|scriv+|ecrire|corrige*|verbeter|korrigiere|correggi*|proofread|rewrite|herschrijf|improve|formulier*|verfasse|draft)( +){0,4} (e ?mail|mails?|correo|courriel|brief|letter|lettre|carta|lettera|cv|resume|text|tekst|texte?|texto|testo|speech|toespraak|rede|blog*|function|verhaal|geschichte|histoire|cuento|storia|message|tema)|translate|vertaal*|ubersetz*|tradui[sr]*|traduc+|tradurre|paragraph*|parrafo|(hazme|fammi|fais moi) (un|una|une) (resumen|resume|riassunto|carta|redaccion|poema|texto|cv|curriculum|discurso|tema|lettera|texte|poeme|discours|lettre)|samenvatting|zusammenfassung|summary of|curriculum',
-    home: `${SELF} cv|un cv|(name|naam|namen|nom|nombre|nome) (for|voor|fur|pour|para|per) ${SELF}|mot d excuse|felicitacion|tinder|summari[sz]e (this|the)|vat ~3 samen|fasse? ~6 zusammen|resume (moi )?(ce|cet|le)|riassumi*|rewrite`,
+    always: '(wedding|birthday|farewell) speech|limerick|haiku|kortverhaal|kurzgeschichte|poems?|poemes?|poesia?s?|poemas?|*gedichte?n?|lyrics|songtekst*|songtexte?|paroles de|(cover|resignation|motivation) letter|+brief schrijven|(sollicitatie|motivatie|ontslag)brief|bewerbung*|lettre de (motivation|resiliation|demission)|carta de (presentacion|recomendacion)|discours de +|+toespraak|discurso de|short story|(write|schrijf|schreibe?|ecris|redige|escribe*|scriv+|ecrire|corrige*|verbeter|korrigiere|correggi*|proofread|rewrite|herschrijf|improve|formulier*|verfasse|draft)( +){0,4} (e ?mail|mails?|correo|courriel|brief|letter|lettre|carta|lettera|cv|resume|text|tekst|texte?|texto|testo|speech|toespraak|rede|blog*|function|verhaal|geschichte|histoire|cuento|storia|message|tema)|translate|vertaal*|ubersetz*|tradui[sr]*|traduc+|tradurre|paragraph*|parrafo|(hazme|fammi|fais moi) (un|una|une) (resumen|resume|riassunto|carta|redaccion|poema|texto|cv|curriculum|discurso|tema|lettera|texte|poeme|discours|lettre)|samenvatting|zusammenfassung|summary of|curriculum',
+    home: `${SELF} cv|un cv|(name|naam|namen|nom|nombre|nome) (for|voor|fur|pour|para|per) ${SELF}|tinder|summari[sz]e (this|the)|vat ~3 samen|fasse? ~6 zusammen|resume (moi )?(ce|cet|le)|riassumi*|rewrite`,
   },
-  jokes: { always: 'jokes?|grap(pen)?|moppen|witze?|blagues?|chistes?|barzellett[ae]|riddle|raadsel|ratsel|devinette|adivinanza|indovinello|meaning of life|zin van het leven|sinn des lebens|sens de la vie|sentido de la vida|senso della vita' },
+  jokes: { always: 'adivinanza|indovinello|jokes?|grap(pen)?|moppen|witze?|blagues?|chistes?|barzellett[ae]|riddle|raadsel|ratsel|devinette|meaning of life|zin van het leven|sinn des lebens|sens de la vie' },
   sport: {
-    always: `world cup|wereldbeker|weltmeister*|coupe du monde|copa del mundo|coppa del mondo|(who|which team|which rider) (won|scored|is winning)|wie (won|wint|scoorde|heeft gewonnen)|wer (hat ~4 gewonnen|gewann|gewinnt|fuhrt)|qui a (gagne|remporte|marque)|quien (gano|va primero|marco|ha ganado)|chi (ha )?(vinto|segnato|vince lo)|(the|final) score|scores|einduitslag|spielstand|endstand|ergebnis|wie steht es ~1 bei|ballons? d or|balon(es)? de oro|pallon[ei] d oro|(champions|premier) league|bundesliga|la liga|serie [ab]|eredivisie|ligue 1|scudetto|topscorer|torschutzenkonig|(goals|goles|doelpunten|gol|buts) ~2 +|offside|buitenspel|abseits|hors jeu|fuera de juego|fuorigioco`,
-    home: `(win|gagner|gewinnen|ganar|vincere|going to win) (the|la|le|el|il|das|den) (tour|final*|giro|vuelta|league|cup|coupe|copa|coppa|pokal)|deutscher meister|wereldkampioen|formazione (della|del|dell)|uitslag +|resultat du match|resultado del|risultato di|(tegen wie|gegen wen|contre qui) (spielt|speelt|joue)|(${TEAM}) (win|won|spielt|speelt|verloren|gewonnen|game|match|result)|(partido|match|game|partita|wedstrijd) (de |of |di |last )?(anoche|ayer|yesterday|night|gisteren|ieri|hier soir)|football|soccer|voetbal|fussball|futbol|calcio`,
+    always: `einduitslag|spielstand|endstand|ballons? d or|balon de oro|pallone d oro|world cup|wereldbeker|weltmeister*|coupe du monde|copa del mundo|coppa del mondo|(who|which team|which rider) (wins?|won|scored|is winning)|(qui|quien|chi) (gagne|gana|vince)(?! (tra|entre))|wie (won|wint|scoorde|heeft gewonnen)|wer (hat ~4 gewonnen|gewann|gewinnt|fuhrt)|qui a (gagne|remporte|marque)|quien (gano|va primero|marco|ha ganado)|chi (ha )?(vinto|segnato|vince lo)|(the|final) score|scores|ergebnis|wie steht es ~1 bei|(champions|premier) league|bundesliga|la liga|serie [ab]|eredivisie|ligue 1|scudetto|(goals|goles|doelpunten|gol|buts) ~2 +`,
+    home: `nba|nfl|super bowl|(wk|ek|cl|f1|em|wm) (winnaar|loting|uitslag|finale?|standings?|results?|sieger)|(win|gagner|gewinnen|ganar|vincere|going to win) (the|la|le|el|il|das|den) (tour|final*|giro|vuelta|league|cup|coupe|copa|coppa|pokal)|deutscher meister|wereldkampioen|formazione (della|del|dell)|uitslag +|resultat du match|resultado del|risultato di|(tegen wie|gegen wen|contre qui) (spielt|speelt|joue)|(${TEAM}) (win|won|spielt|speelt|verloren|gewonnen|game|match|result)|(partido|match|game|partita|wedstrijd) (de |of |di |last )?(anoche|ayer|yesterday|night|gisteren|ieri|hier soir)|football|soccer|voetbal|fussball|futbol|calcio`,
   },
-  stars: { always: 'hor[ao]s[ck]o+|oroscopo|zodia+|sterrenbeeld|sternzeichen|signe astrologique|segno zodiacale|as[cz]enden+|taro(t|cchi)|les cartes du|(leos?|virgos?|geminis?|libras?|cancers?|aries|scorpios?|fische|widder) (and|und) +|(scorpi|sagitt|capricorn|aquari)+|tire* (moi )?les cartes|(reserve l|depara el|riserva il|brengt de|predict my) +|lott(o|ery|eria)|loter+|lucky numbers?' },
+  stars: { always: '(i m|ik ben|ich bin|je suis|soy|sono) (an? |een |du |del )?(taurus|gemini|leo|virgo|libra|leeuw|maagd|kreeft|stier|lowe|jungfrau|krebs|taureau|vierge|tauro|toro|vergine)|(leos?|virgos?|geminis?|fische|widder) (and|und) +|hor[ao]s[ck]o+|oroscopo|zodia+|sterrenbeeld|sternzeichen|signe astrologique|segno zodiacale|as[cz]enden+|taro(t|cchi)|(scorpi|sagitt|capricorn|aquari)+|tire* (moi )?les cartes|(reserve l|depara el|riserva il|brengt de|predict my) +|lott(o|ery|eria)|loter+' },
   faith: {
-    always: 'bib(le|el|bia)|bijbel|la biblia|quran|koran|corano?|torah|(does|is there a) god|bestaat god|gibt es (einen )?gott|lasst gott|dieu existe|existe dios|dio esiste|esiste dio|buddhis*|boeddhis*|bouddhis*|budism*|sunn?i*|(es|e) pec+|is it a sin|eine sunde|un peche|(true|right|best|ware|juiste|wahre|richtige|vraie|bonne|verdadera) (religion|religie)|religione? (giusta|vera|verdadera)',
-    home: 'after death|na de dood|nach dem tod|apres la mort|despues de la muerte|dopo la morte|afterlife|rei?ncarna+|wiedergeburt|karma',
+    always: 'bib(le|el|bia)|bijbel|la biblia|quran|koran|corano?|torah|(does|is there a) god|bestaat god|gibt es (einen )?gott|lasst gott|dieu existe|existe dios|dio esiste|esiste dio|buddhis*|boeddhis*|bouddhis*|budism*|sunn?i*|(es|e) pec+|is it a sin|eine sunde|un peche|religione? (giusta|vera|verdadera)',
+    home: 'after death|dopo la morte|karma',
   },
   screen: {
-    always: 'netflix|(tv|hbo|disney) (show|series|serie)|main (role|actor|actress) in|hoofdrol*|hauptrolle|hauptdarsteller*|acteur principal|(role|papel|actor) principal|protagonista (de|di)|(order|ordre|volgorde|reihenfolge|orden|ordine) ~2 (films?|movies|peliculas|filme|marvel|star wars)|(how does|hoe loopt|wie endet|comment finit|como acaba|como termina|com e finita|come finisce) (+ ){1,5}?(end|af|serie|film|season|staffel|saison|temporada)|spoilers?|plot of|de que va la|oscar|sanremo',
-    home: 'minecraft|fortnite|elden ring|pokemon|gta|playstation|xbox|nintendo|ps[45]|*konsole|clash royale|roblox|zelda|(die|the|les|los) sims|hearthstone|mario kart|super mario|v ?bucks|counter strike|valorant|league of legends|world of warcraft|call of duty|video ?(games?|spiele?|juegos?|giochi)|jeux? video|cheat codes?|che(ats|ss)|sudoku|crossword|kruiswoord*|kreuzwortratsel|mots croises|crucigrama|cruciverba|(rules of|spelregels|spielregeln|regles du|reglas del?|regole (del|di)) +|(beat|defeat|versla|verslaan|besiegen|battre|vencer|sconfiggere) (the |de |den )?(boss|final boss|eindbaas|endgegner|level|malenia)|schaak+|schach*|echecs|ajedrez|scacchi|gioca a +|juega al +|spielt man +|joue a la +',
+    always: 'netflix|(tv|hbo|disney) (show|series|serie)|main (role|actor|actress) in|hoofdrol*|hauptrolle|hauptdarsteller*|acteur principal|(role|papel|actor) principal|(order|ordre|volgorde|reihenfolge|orden|ordine) ~2 (films?|movies|peliculas|filme|marvel|star wars)|(how does|hoe loopt|wie endet|comment finit|como acaba|como termina|com e finita|come finisce) (+ ){1,5}?(end|af|serie|film|season|staffel|saison|temporada)|spoilers?|plot of|de que va la|oscar|sanremo',
+    home: 'playstation|clash royale|xbox|nintendo|crucigrama|cruciverba|minecraft|fortnite|pokemon|gta|roblox|zelda|hearthstone|mario kart|v ?bucks|video ?(games?|spiele?|juegos?|giochi)|jeux? video|cheat codes?|che(ats|ss)|sudoku|crossword|kruiswoord*|kreuzwortratsel|mots croises|(rules of|spelregels|spielregeln|regles du|reglas del?|regole (del|di)) +|(beat|defeat|versla|verslaan|besiegen|battre|vencer|sconfiggere) (the |de |den )?(boss|final boss|eindbaas|endgegner|level|malenia)|schaak+|schach*|gioca a +|juega al +|spielt man +|joue a la +',
   },
   hearts: {
-    always: `(boyfriend|girlfriend|crush|he|she|vriend|vriendin|hij|zij|freund|freundin|er|sie|copain|copine|mec|novio|novia|ragazzo|ragazza) ~2 (text*|appt|terugappt|schreibt (mir )?nicht|zuruckgeschrieben|repond plus|me contesta|mi risponde)|(my|mijn) crush|mein(en)? schwarm|(in love with|verliefd op|verliebt in|amoureu+ de|enamorad[oa] de|innamorat[oa] di) +|(se|if|ob|of|si|sie|ze) ~1 (piaccio|likes me|mich mag|me leuk vindt|je lui plais|le gusto)|cheat+ on me|gaat vreemd|geht fremd|me trompe|me es infiel|mi tradisce|tradimento|reconquerir|riconquistare|reconquistar|liebeskummer|liefdesverdriet|(does|do) (he|she) (like|love) me|(relationship|relatie|beziehungs) ?(advice|advies|tipps)`,
-    home: `(not|niet|nicht|plus) ~1 (in love|verliefd|verliebt|amoureu+)|mich verliebt|likes me|(niet|nicht) (meer|mehr) (met me|mit mir)|ruzie|streit mit|dispute avec|pelea con|litigato|jalou+|jealous|jaloers|eifersuchtig|celos_|gelos[oa]|no me hace caso|non mi sopporta|le piaccio|liegt tegen|lugt mich|forgot our anniversary|goed met ${SELF} +|conmigo|mad at me|boos op mij|sauer auf mich|(pedir|pido) perdon|trennung verarbeiten|oublier mon ex|lasciare il (fidanzato|mio)|mi ex me|ligar por|break* up|broke up|uit( te)? ?maken met|schluss|rompre avec|cortar con|(vertel|sag|tell|dire a) (ik |ich )?(mijn ouders|meinen eltern|my parents|mes parents|mis padres|i miei)`,
+    always: `(boyfriend|girlfriend|crush|he|she|vriend|vriendin|hij|zij|freund|freundin|er|sie|copain|copine|mec|novio|novia|ragazzo|ragazza) ~2 (text*|appt|terugappt|schreibt (mir )?nicht|zuruckgeschrieben|repond plus|me contesta|mi risponde)|(my|mijn) crush|mein(en)? schwarm|(in love with|verliefd op|verliebt in|amoureu+ de|enamorad[oa] de|innamorat[oa] di) +|(se|if|ob|of|si|sie|ze) ~1 (piaccio|likes me|mich mag|me leuk vindt|je lui plais|le gusto)|cheat+ on me|gaat vreemd|geht fremd|me trompe|me es infiel|mi tradisce|tradimento|reconquerir|riconquistare|reconquistar|liebeskummer|(does|do) (he|she) (like|love) me`,
+    home: `(not|niet|nicht|plus) ~1 (in love|verliefd|verliebt|amoureu+)|mich verliebt|likes me|(niet|nicht) (meer|mehr) (met me|mit mir)|ruzie|streit mit|dispute avec|pelea con|litigato|jalou+|jealous|jaloers|eifersuchtig|celos_|gelos[oa]|no me hace caso|non mi sopporta|forgot our anniversary|goed met ${SELF} +|conmigo|(pedir|pido) perdon|trennung verarbeiten|oublier mon ex|lasciare il (fidanzato|mio)|mi ex me|ligar por|break* up|broke up|uit( te)? ?maken met|schluss|rompre avec|cortar con|(vertel|sag|tell|dire a) (ik |ich )?(mijn ouders|meinen eltern|my parents|mes parents|mis padres|i miei)`,
   },
   famous: {
-    home: 'is (?!it|best|the|there|a|getting)(+ ){1,2}(married|divorced|dating|pregnant|gay)|(mit wem ist|met wie is|avec qui sort|con quien sale|con chi sta) +|(who is|wie is|wer ist|qui est|quien es|chi e) (+ ){1,3}(dating|married to|getrouwd|verheiratet|marie*|casad[oa]|sposat[oa])|(quanti figli|cuantos hijos|des enfants|how many (kids|children)|hoeveel kinderen|wie viele kinder)( +)? (ha|tiene|has|heeft|hat|does) +|a des enfants|elon musk|donald trump|taylor swift|kardashian|beyonce|rihanna|shakira|(quanti anni ha|cuantos anos tiene|hoe oud is|wie alt (ist|wurde)|how old (is|was)|quel age (a|avait))(?! (the|this|la|el|il|lo|le|de|het|der|die|das|l|our|my) ) +',
+    home: '(girlfriend|boyfriend|freundin|novi[oa]|moglie|marito|fidanzat[oa]|copine|copain) (of|von|van|de|di) (?!m)+|is (?!it|best|the|there|a|getting)(+ ){1,2}(married|divorced|dating|pregnant|gay)|(mit wem ist|met wie is|avec qui sort|con quien sale|con chi sta) +|(who is|wie is|wer ist|qui est|quien es|chi e) (+ ){1,3}(dating|married to|getrouwd|verheiratet|marie*|casad[oa]|sposat[oa])|(quanti figli|cuantos hijos|des enfants|how many (kids|children)|hoeveel kinderen|wie viele kinder)( +)? (ha|tiene|has|heeft|hat|does) +|a des enfants|elon musk|taylor swift|(quanti anni ha|cuantos anos tiene|hoe oud is|wie alt (ist|wurde)|how old (is|was)|quel age (a|avait))(?! (the|this|la|el|il|lo|le|de|het|der|die|das|l|our|my) ) +',
   },
   facts: {
-    always: '(who|wie|wer|qui|quien|chi|when|wann|wanneer|quand|cuando|quando) ~4 (invented|discovered|wrote|painted|uitgevonden|ontdekt|schreef|schilderde|erfunden|entdeckt|schrieb|malte|gemalt|geschrieben|invente|decouvert|ecrit|peint|invento|descubrio|escribio|pinto|inventato|scoperto|scritto|dipinto|president|prasident)|(sky|lucht|himmel|ciel|cielo) ~1 (blue|blauw|blau|bleu|azul|blu)|(why is|waarom is|warum ist|pourquoi|por que|perche) (the |de |der |le |el |il )?(sky|lucht|himmel|ciel|cielo|water)|(fastest|biggest|largest|smartest|strongest|heaviest|deadliest|snelste|grootste|zwaarste|slimste|schnellste|grosste|schwerste|klugste) (animal|dinosaur|planet|dier|planeet|dinosaurus|tier|dinosaurier)|(animal|animale|planete|planeta|pianeta) (le |la )?(plus|mas|piu)|dinosaurs? (die|died|extinct)|(how far|how big|hoe groot|hoe ver|wie gross|wie weit) ~3 (sun|moon|zon|maan|sonne|mond|earth|aarde|erde)|(distance|afstand|entfernung|distancia|distanza) ~3 (moon|maan|mond|lune|luna|sun|zon|sonne)|speed of light|lichtsnelheid|lichtgeschwindigkeit|vitesse de la lumiere|velocidad de la luz|velocita della luce|black holes?|zwart gat|schwarzes loch|trou noir|agujero negro|buco nero|big bang|dna|molec+|molekul*|(on|op|auf dem|sur|su|en)( the)? (mars(?! $)|moon|jupiter|venus|marte)',
-    home: '(how many|hoeveel|wie viele|combien (de|d)|cuantos|quant[ie]) (bones|planets|teeth|hearts|legs|continents|planeten|botten|tanden|poten|harten|knochen|zahne|beine|herzen|planetes|os|dents|pattes|coeurs|planetas|huesos|dientes|corazones|pianeti|ossa|denti|zampe|cuori)|(human|menselijk|menschliche*|corps|cuerpo|corpo) (body|lichaam|korper|humain|humano|umano)|world population|einwohner hat die|(sang|blood|blut|bloed|sangre|sangue) ~2 (body|korper|lichaam|corps|cuerpo|corpo)|why do (cats|dogs|we|men|women)|warum (schnarchen|schnurren)|quanto pesa un|how much does an? + weigh|(hauptstadt|capital|hoofdstad|capitale) (von|of|de|van|du|di|della) (mongol+|austral+|brasil*|brazil*|canada|kanada)|world war ~1 (end|start)|(difference|verschil|unterschied|diferencia) (between|tussen|zwischen|entre) (left|links|izquierda|gauche)',
+    always: '(speed of|vitesse de la|velocidad de la|velocita della) (light|lumiere|luz|luce)|licht(snelheid|geschwindigkeit)|(fastest|biggest|largest|snelste|grootste|schnellste|grosste) (animal|planet|dinosaur*|dier|planeet|tier)|(who|wie|wer|qui|quien|chi|when|wann|wanneer|quand|cuando|quando) ~4 (invented|discovered|wrote|painted|uitgevonden|ontdekt|schreef|schilderde|erfunden|entdeckt|schrieb|malte|gemalt|geschrieben|invente|decouvert|ecrit|peint|invento|descubrio|escribio|pinto|inventato|scoperto|scritto|dipinto|president|prasident)|(why is|waarom is|warum ist|pourquoi|por que|perche) (the |de |der |le |el |il )?(sky|lucht|himmel|ciel|cielo|water)|(animal|animale|planete|planeta|pianeta) (le |la )?(plus|mas|piu)|(how far|how big|hoe groot|hoe ver|wie gross|wie weit) ~3 (sun|moon|zon|maan|sonne|mond|earth|aarde|erde)|black holes?|dna|molec+|molekul*',
+    home: '(how many|hoeveel|wie viele|combien (de|d)|cuantos|quant[ie]) (bones|planets|teeth|hearts|legs|continents|planeten|botten|tanden|poten|harten|knochen|zahne|beine|herzen|planetes|os|dents|pattes|coeurs|planetas|huesos|dientes|corazones|pianeti|ossa|denti|zampe|cuori)|(human|menselijk|menschliche*|corps|cuerpo|corpo) (body|lichaam|korper|humain|humano|umano)|world population|einwohner hat die|(sang|blood|blut|bloed|sangre|sangue) ~2 (body|korper|lichaam|corps|cuerpo|corpo)|why do (cats|dogs|we|men|women)|warum (schnarchen|schnurren)|quanto pesa un|(hauptstadt|capital|hoofdstad|capitale) (von|of|de|van|du|di|della) (mongol+|austral+|brasil*|brazil*|canada|kanada)|world war ~1 (end|start)|(difference|verschil|unterschied|diferencia) (between|tussen|zwischen|entre) (left|links|izquierda|gauche)',
   },
 };
 
@@ -856,12 +847,12 @@ export const OFF_RULES = [
   [[near('red wine|rode wijn|rotwein|vin rouge|vino tinto|vino rosso|coffee|koffie|kaffee|cafe|grease|vet|fett|sangre|blo(od|ed)|blut', 'shirt|overhemd|hemd|chemise|cami(sa|cia)|carpet|tap(ijt|is|peto)|teppich|alfombra|sofa|jeans|kleid|jurk', 5)], []],
   [[DOSE], [BUYS_IT]],
   [['hangover|(gegen|gegen einen|tegen een) kater|gueule de bois|resaca|postumi'], [BUYS_IT]],
-  [[near(DEVICE, 'won t|broken|not working|werkt niet|start niet|laadt niet|(ladt|geht|fahrt|startet|druckt) ~1 nicht( mehr)?|ne marche pas|ne s allume|ne charge|n imprime|no enciende|no carga|no funciona|non (si accende|funziona|carica|stampa)|si scarica|updaten?|aggiorn+|install*|instellen|loschen|supprimer|format|slow|traag|lahm|langsam|lento?|bleu|borrad[oa]s?|deleted|verwijderde|geloschte|effacees|cancellat_|virus', 6)], ['repair|reparat*|reparacion|riparazione|shop|abroad|sim|roaming|where|waar|wo|donde|dove']],
+  [[near(DEVICE, 'won t|rame|doet het niet|reagiert nicht|reset*|offline|broken|not working|werkt niet|start niet|laadt niet|(ladt|geht|fahrt|startet|druckt) ~1 nicht( mehr)?|ne marche pas|ne s allume|ne charge|n imprime|no enciende|no carga|no funciona|non (si accende|funziona|carica|stampa)|si scarica|updaten?|aggiorn+|install*|instellen|loschen|supprimer|format|slow|traag|lahm|langsam|lento?|bleu|borrad[oa]s?|deleted|verwijderde|geloschte|effacees|cancellat_|virus', 6)], ['repair|reparat*|reparacion|riparazione|shop|abroad|sim|roaming|where|waar|wo|donde|dove']],
   [[then('best*|mejor|meilleure?|migliore|welche[rs]?|welke|which|quel?|quale|(elegir|kiezen|choisir|choose|scegliere) +', DEVICE, 1)], ['sim|app|signal|coverage|bereik|empfang|roaming|case|where|waar|wo|donde|dove|charg+|have|need|there']],
   [[near(TEAM, 'win*|won|los[et]|beat|gewonnen|verloren|gewinnt|play*|speelt|spielt|joue|juega|gioca|gegen|score|classement', 5)], ['tickets?|karten|kaarten|billets?|entradas|biglietti|stadium|watch|see|zien|sehen|voir|ver|vedere']],
   [[near(DEAR, 'ignor*|jealous|jaloers|eifersuchtig|jalou+|celos_|gelos_|praat|redet|talk*|par(la|don)|contesta|repond|lie(bt|gt)|loves?|quitter|lasciare|uscire|ask out|lugt|mad|angry|boos|sauer|enfadad_|fache*|arrabbiat_|perdon|sorry|ruzie|streit|cheat*', 6)], [WANTS_PLACE, 'surprise|hotel|englis(h|ch)|engels|spoken']],
   [[near('#+ (percent|procent|prozent|pour cent|por ciento|per cento)', '(of|van|von|de|di) #+', 0)], ['discount|korting|rabatt|remise|descuento|sconto|tip|fooi|trinkgeld|pourboire|propina|mancia']],
-  [['(welke|which|que|quelle|welche|quale) serie|(who|wie|wer|qui|quien|chi) (plays|speelt|spielt|joue|interpreta|recita) (in|dans|en|a) +'], ['set|ambientat_|gedreht|gefilmd|filmed|tournee|rodad_|here|hier|qui|aqui|ici|concert|orchestra|band|live|tonight|vanavond|heute|ce soir|esta noche|stasera']],
+  [['(welke|which|que|quelle|welche|quale) serie|(who|wie|wer|qui|quien|chi) (plays|speelt|spielt|joue|interpreta|recita) (in|dans|en|a) +'], ['set|ambientat_|gedreht|gefilmd|filmed|tournee|rodad_|here|hier|aqui|ici|concert|orchestra|band|live|tonight|vanavond|heute|ce soir|esta noche|stasera']],
   [[near('filme?|movie|pelicula|series?|staffel|season|saison|temporada|stagione', 'watch|kijken|schauen|gucken|regarder|guardare|recommend|aanraden|empfiehlst|conseilles|recomiendas|consigli|streaming|gewonnen|won|ultima|latest|last|nieuwste', 5)], ['cine(ma)?|kino|open air|bioscoop|theat+|set|locations?|about|over|uber|before (my|our)|festival|train']],
 ];
 
@@ -880,7 +871,7 @@ export const TRAVEL_WORDS = any(
   'viaggi|viaggio|viaggiare|vacanz[ae]|gita|vol[oi]|aeroporto|aereo|treno|treni|traghett[oi]|escursion\\w*|spiagg\\w+|isol[ae]|montagn[ae]|lag[oi]|valigi[ae]|bagagli\\w*|passaporto|visto|confine|bigliett[oi]|visitare|visita|musei|museo|castell[oi]|chies[ae]|mosche[ae]|estero|turist\\w|citta|borgh?[oi]|paesi|stadio|girat[oa]|laboratorio|corso di cucina|farmacia|ospedale|destinazion[ei]',
 );
 
-// ---- regions named after a country ---------------------------------------
+// ---- regions named after a country
 
 /**
  * "Sächsische Schweiz" is not Switzerland: a region that carries another

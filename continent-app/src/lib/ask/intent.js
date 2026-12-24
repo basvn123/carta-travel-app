@@ -96,6 +96,9 @@ const WEEKS = [
   [3, ['72 hours', '72 uur', '72 stunden', '72 heures', '72 horas', '72 ore']],
   [2, ['weekend', 'a weekend', 'een weekend', 'wochenende', 'week end', 'fin de semana', 'finde', 'fine settimana', 'weekendje', 'een weekendje', 'weekendjes', 'weekendtrip', 'weekendtrips', 'weekend trip', 'weekend break', 'weekend away', 'wochenendtrip', 'wochenendausflug', 'week ends', 'weekends', 'wochenenden', 'escapade d un week end']],
 ];
+// "Met zijn vieren", "zu dritt", "à quatre", "in tre": how many go.
+const TOGETHER = [[3, ['met zijn drieen', 'met z n drieen', 'zu dritt', 'a trois', 'in tre']], [4, ['met zijn vieren', 'met z n vieren', 'zu viert', 'a quatre', 'in quattro']],
+  [5, ['met zijn vijven', 'met z n vijven', 'zu funft', 'a cinq', 'in cinque']], [6, ['met zijn zessen', 'met z n zessen', 'zu sechst', 'a six', 'in sei']]];
 const COUPLE = ['a couple', 'couple', 'with my partner', 'my partner and i', 'koppel', 'stel', 'met z n tweeen',
   'met zijn tweeen', 'zu zweit', 'als paar', 'en couple', 'en pareja', 'in coppia', 'in due'];
 const SOLO = ['solo', 'alone', 'on my own', 'by myself', 'alleen', 'allein', 'seul', 'seule', 'sola', 'da solo', 'da sola', 'solo trip'];
@@ -778,7 +781,6 @@ export function parseIntent(text, ctx) {
   let monthRange = null;
   let month = null;
   const num = (w) => numOf(w, lang);
-  const isKind = (w, kind) => vocab.byKey.get(w)?.some((x) => x.kind === kind);
   // Dutch "meer" is a lake, and "more" in "niet meer dan 3 uur".
   toks.forEach((w, i) => { if (w === 'meer' && (toks[i + 1] === 'dan' || ['niet', 'geen', 'nog', 'wat', 'iets', 'veel'].includes(toks[i - 1]))) used[i] = true; });
   // A long month with one letter wrong is that month ("Decmber").
@@ -821,6 +823,11 @@ export function parseIntent(text, ctx) {
     for (const [days, list] of L.weeks) {
       // "What does one day in Rome cost" asks for a price, not a trip of a day.
       if ((n = matchAt(toks, i, list, used))) { if (days > 1 || !asks.list.includes('cost')) budget.days = days; take(used, i, n); hit = true; break; }
+    }
+    if (hit) continue;
+    for (const [k, list] of TOGETHER) {
+      // "In tre giorni", "à trois heures": a figure of something else.
+      if ((n = matchAt(toks, i, list, used)) && !dayLike(toks[i + n]) && !NIGHT_WORDS.has(toks[i + n]) && !/^(?:heures?|h|km|euros?|ore|settimane|semaines|mesi|mois|stelle|etoiles)$/.test(toks[i + n] || '')) { budget.adults = k; take(used, i, n); hit = true; break; }
     }
     if (hit) continue;
     if ((n = matchAt(toks, i, L.couple, used))) { budget.adults = 2; take(used, i, n); continue; }
@@ -961,7 +968,8 @@ export function parseIntent(text, ctx) {
     if (nearSaid && !cues.plan && !(cues.when && !looks && !asks.daytrip)) { around ||= one.id; take(used, one.i, one.n); }
     else if (looks && !question) { around = one.id; take(used, one.i, one.n); }
     else {
-      const many = type === 'plan' || (budget.days && listed) ? mentions : [one];
+      // "Arrive in Porto on Friday, leave Lisbon on Tuesday": some days and two places are one trip.
+      const many = type === 'plan' || (budget.days && (listed || (!way && !asks.first && mentions.length === 2))) ? mentions : [one];
       for (const m of many) { if (!places.includes(m.id)) places.push(m.id); }
       for (const m of mentions) take(used, m.i, m.n);
       if (type === 'find' || type === 'budget' || type === 'about') {

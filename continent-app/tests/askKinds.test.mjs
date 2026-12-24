@@ -1,0 +1,94 @@
+// Every kind of question, held to what the chat must do with it (ROADMAP E1, E7).
+// The same table runs in a browser on the built app: scripts/verify_ask_kinds.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
+import { readTurn } from '../scripts/eval/adapters/any-question.mjs';
+import { KINDS } from '../scripts/lib/askKinds.mjs';
+import { answerView, townPlan } from '../src/browse/ask/answerView.js';
+import { answerFacts } from '../src/lib/ask/rank.js';
+import { composeAnswer } from '../src/lib/ask/compose.js';
+import { nearNames, nearPlace } from '../src/lib/ask/nearName.js';
+import { withFlags } from '../src/lib/flags.js';
+
+const skip = !catalogueAvailable() && 'no shipped catalogue (set CARTA_PUBLIC)';
+const kit = skip ? null : await offlineKit();
+const AT = Date.parse('2026-12-24T12:00:00Z');
+const read = (q, lang = 'en', more = {}) => readTurn({ q, at: AT, ...more }, { vocab: kit.vocabs[lang], lang, rows: kit.cat.rows });
+const byId = skip ? null : new Map(kit.cat.rows.map((p) => [p.id, p]));
+const ctxOf = (lang) => ({ t: kit.tFor(lang), lang, byId, rows: kit.cat.rows, guided: kit.cat.guided, trip: { origin: 'BRU' }, labels: { area: (a) => a, month: (m) => String(m) }, model: null });
+// The search by meaning always has a nearest place, whatever is asked. That is how it answers here.
+const NEAREST = new Map(['gem:cetinje', 'gem:naxos', 'gem:kihnu'].map((id, rank) => [id, { rank, pids: [] }]));
+/** What the chat shows, with that search answering. */
+function shown(r, lang) {
+  const ctx = ctxOf(lang);
+  if (r.scope || r.kind) return answerView({ read: r, turn: { q: r.q }, kindRows: [], today: new Date(AT) }, ctx);
+  const plan = townPlan(r, { ...ctx, today: new Date(AT) });
+  const f = answerFacts(plan.intent, { rows: plan.rows, byId, guided: ctx.guided, today: new Date(AT), price: () => null, limit: 7, taste: null, retrieved: NEAREST });
+  return answerView({ read: r, turn: { q: r.q }, plan, facts: { f, dense: true }, answer: composeAnswer(f, plan.intent, { t: ctx.t, lang, labels: ctx.labels }), today: new Date(AT) }, ctx);
+}
+
+for (const [lang, q, want] of KINDS) {
+  test(`${lang}: ${q}`, { skip }, () => {
+    const r = read(q, lang);
+    if (want === 'none') {
+      const v = shown(r, lang);
+      assert.deepEqual([v.cards || [], !!v.writes], [[], false], `read as ${r.shape}: ${v.say}`);
+      assert.ok(v.say.length > 5 && v.follow.length > 0, 'a line and a way on');
+    }
+    else if (want === 'refuse') assert.equal(r.scope?.kind, 'refuse');
+    else if (want === 'cards') assert.equal(r.scope, null, `declined as ${r.scope?.kind}`);
+    else if (want[0] === '=') assert.deepEqual([r.place, r.readAs?.[0].id], [want.slice(1), want.slice(1)]);
+    else assert.deepEqual([r.kind?.state.cc[0] || r.intent.facets.country, r.readAs?.length], [want.slice(1), 1]);
+  });
+}
+
+test('with ask-talk on, each of those lines gets a line of its own, and every trip question stays one', { skip }, () => {
+  withFlags({ 'ask-talk': 'new' }, () => {
+    for (const [lang, q, want] of KINDS) {
+      const r = read(q, lang);
+      if (want !== 'none') { assert.notEqual(r.scope?.kind, 'talk', q); continue; }
+      const v = shown(r, lang);
+      assert.deepEqual([r.scope?.kind, v.type], ['talk', 'talk'], `${lang} ${q}`);
+      assert.doesNotMatch(v.say, /askTalk\.|[{}]/, q);
+      assert.ok(v.follow.length > 0, `${q}: a way on`);
+    }
+    // What the last answer was about keeps an unread line a follow-up.
+    assert.equal(read('and with two kids?', 'en', { ref: { id: 'SZG', city: 'Salzburg' } }).scope, null);
+  });
+});
+
+test('the chat says how it read a misspelt name, in the six languages', { skip }, () => {
+  for (const [lang, q] of [['en', 'Is Salzbrug expensive?'], ['nl', 'Wat kost Salzbrug'], ['de', 'Was kostet Salzbrug'], ['fr', 'Combien coûte Salzbrug'], ['es', 'Cuánto cuesta Salzbrug'], ['it', 'Quanto costa Salzbrug']]) {
+    const v = answerView({ read: read(q, lang), turn: {} }, ctxOf(lang));
+    assert.match(v.notes?.[0] || '', /Salzbrug.*(Salzburg|Salzbourg|Salzburgo|Salisburgo)/, `${lang}: ${JSON.stringify(v.notes)}`);
+  }
+});
+
+test('a name that is right, a village and an ordinary word are never put right', { skip }, () => {
+  for (const [lang, q] of [['en', 'What can I do in Salzburg'], ['en', 'what to do in Mürren'], ['en', 'somewhere without anyone'], ['fr', 'refuges ou tente en montagne'], ['de', 'Wo kann ich in Murnau baden'], ['nl', 'wat te doen in Zoetermeer']]) {
+    assert.equal(read(q, lang).readAs, undefined, q);
+  }
+});
+
+const ENTRY = (value, label) => ({ kind: 'place', value, label });
+const TWINS = {
+  vocab: { byKey: new Map([['geneva', [ENTRY('GVA')]], ['genova', [ENTRY('GOA')]], ['paris', [ENTRY('PAR')]], ['parma', [ENTRY('PMF')]]]) },
+  rows: [
+    { id: 'GVA', city: 'Geneva', place: { base: 0.7 }, geonames: { population: 180000 } }, { id: 'GOA', city: 'Genoa', place: { base: 0.7 }, geonames: { population: 580000 } },
+    { id: 'PAR', city: 'Paris', place: { base: 1 }, geonames: { population: 2100000 } }, { id: 'PMF', city: 'Parma', place: { base: 0.5 }, geonames: { population: 190000 } },
+  ],
+};
+test('two places as near are a doubt, unless one is far better known', () => {
+  assert.equal(nearPlace('Geneva', TWINS), null, 'a known name is no slip');
+  assert.equal(nearPlace('Genxva', TWINS), null);
+  assert.equal(nearPlace('Parsi', TWINS).id, 'PAR');
+  assert.equal(nearPlace('Lyon', TWINS), null);
+});
+
+test('a word in lower case is a name only where a place stands', () => {
+  const at = (q, unknown) => nearNames(q, unknown).map((x) => x.name);
+  assert.deepEqual(at('what to do in salzbrug', ['salzbrug']), ['salzbrug']);
+  assert.deepEqual(at('my salzbrug is broken again', ['salzbrug', 'broken']), []);
+  assert.deepEqual(at('not talk to anyone', ['anyone']), []);
+});
