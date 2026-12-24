@@ -3,7 +3,7 @@
 Ready since 2026-12-24 (program logic4, wave 1, ROADMAP D10). Nothing here runs without you. The app half goes out with the site and already helps before these steps: it no longer believes an old "no flight".
 
 ## What was wrong
-Google's page sometimes comes back empty although there are flights. The sweep stored that as "no flight", over a price it already had. In the files of 2026-12-23 that is 147,652 days (6,093 in the next two weeks, 33,615 up to day 104, 107,944 later), next to 643,472 with a price. Of 35 of them asked again, 18 were really empty.
+Google's page sometimes comes back empty although there are flights. The sweep stored that as "no flight", over a price it already had. In the files of 2026-12-23 that is 147,652 days (6,093 in the next two weeks, 33,615 up to day 104, 107,944 later), next to 643,472 with a price. Of 35 of them asked again, 5 had a flight and 10 gave no answer. Even Google's own "nothing that day" is wrong when you can change planes, so a day now only counts as empty when there is nowhere to change either (28 days compared in your browser: 6 called empty, 6 right).
 
 ## Steps, in this order
 1. Ship the site as usual (it carries `/api/flights` and the app's reader).
