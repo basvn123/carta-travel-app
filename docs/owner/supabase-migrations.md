@@ -79,7 +79,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked -f supabase/migrations/089_merge_on_server_down.sql
      ```
      No kept trip and no setting is lost. One-way only for the record of when each settings key last changed. The app merges on the device again by itself.
-   - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. The settings function is there and tested, but the app does not call it yet; only kept trips, bookmarks, trips in progress and the device trip use the new merge.
+   - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. Kept trips, bookmarks, trips in progress, the device trip and the settings all use the new merge.
    - Tested on 2026-12-24 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards: `T089 all passed` (089 twice, the scenarios as the signed-in role, down twice with every row kept, 089 again). It used stand-ins for `auth`, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql`.
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
