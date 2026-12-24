@@ -7,7 +7,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { outdoorRow, outdoorScore, outdoorRating, outdoorGradeKey } from "../src/lib/outdoorRow.js";
 import { aroundCategories, AROUND_KINDS } from "../src/lib/destOverview.js";
-import { SUITABILITY, tripSuitability, tripGrade } from "../src/lib/trailCards.js";
+import { SUITABILITY, tripClimbBand, tripSuitability, tripGrade, tripThemes } from "../src/lib/trailCards.js";
+import { KIND_DEFS } from "../src/browse/filters/kindDefs.js";
+import { trailRow } from "../src/planner/dayExploreRails.js";
 
 test("REQ-data-4: outdoorRow reads `o` first and falls back to the legacy keys", () => {
   const stamped = {
@@ -72,4 +74,15 @@ test("REQ-data-4: the screens read an outdoor row through outdoorRow.js only", (
     // No legacy sort, time, climb or grade read beside it.
     assert.ok(!/\.duration_min|\.dur\?\.min|\.score \?\?|v5\?\.score|trailClimbUp|gradeLabelKey/.test(src), `${f} reads a legacy key`);
   }
+});
+
+test("D-6: a walk drawn from the summit down climbs in the filter, the band and the day rail as on its card", () => {
+  const korab = { id: "k", name: "Mount Korab", ascent_m: 7, descent_m: 1423, distance_m: 9000 };
+  assert.equal(tripClimbBand(korab), "steep");
+  assert.ok(tripThemes(korab, null).has("mountains"));
+  const up = KIND_DEFS.trails.blocks.map((b) => b.range).find((r) => r?.id === "up");
+  assert.equal(up.get(korab), 1423);
+  assert.equal(trailRow(korab, { lat: 41.8, lon: 20.5 }, { lat: 41.7, lon: 20.5 }).ascentM, 1423);
+  assert.equal(up.get({ ascent_m: 600, descent_m: 650 }), 600);
+  assert.equal(up.get({}), null);
 });
