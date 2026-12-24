@@ -1281,6 +1281,9 @@ SEED = [
     {"n": "Liptovska Mara", "cc": "SK", "kind": "reservoir", "swim": "yes",
      "lat": 49.08, "lon": 19.55, "why": "brief",
      "note": "the Liptov reservoir, watersports"},
+    {"n": "Slnava", "alt": ["Sĺňava"], "cc": "SK", "kind": "reservoir", "swim": "",
+     "lat": 48.56, "lon": 17.83, "why": "editorial",
+     "note": "the reservoir at Piestany; the map calls it a river"},
     {"n": "Velke Hincovo pleso", "cc": "SK", "kind": "tarn", "swim": "no",
      "lat": 49.17, "lon": 20.05, "why": "editorial", "haz": ["cold_shock"],
      "note": "the deepest Tatra tarn, national park, no swimming"},
@@ -1342,25 +1345,28 @@ def famous_entries():
     return [r for r in rows if r.get("wd") and r["wd"] not in hand]
 
 
-def famous_ids():
-    """Wikidata ids of the famous lakes (data/famous/lakes.json, tier A)."""
+def famous_ids(tier="A"):
+    """Wikidata ids of the famous lakes of one tier (data/famous/lakes.json)."""
     import json
     try:
         rows = json.loads(FAMOUS_FILE.with_name("lakes.json").read_text(encoding="utf-8"))["rows"]
     except (OSError, ValueError, KeyError):
         return frozenset()
-    return frozenset(r["qid"] for r in rows if r.get("tier") == "A" and r.get("qid"))
+    return frozenset(r["qid"] for r in rows if r.get("tier") == tier and r.get("qid"))
 
 
 FAMOUS_IDS = famous_ids()
+SECOND_IDS = famous_ids("B")
 
 
 def is_famous(lake):
     """The one test for "a famous lake is never left out" (D25). By id, not by
     the seed's own `why`: a hand seed wins over the famous one and says "brief"
-    or "editorial", so Garda, Derwentwater and Jokulsarlon counted as ordinary
-    and fell to the photo gate."""
-    return (lake.get("seed") or {}).get("why") == "famous" or lake.get("wd") in FAMOUS_IDS
+    or "editorial", so Garda and Jokulsarlon counted as ordinary and fell to the
+    photo gate. A second tier lake counts when a person also put it on the seed
+    list: the two agree on 38, Derwentwater, Buttermere and Lovatnet among them."""
+    seed, wd = lake.get("seed") or {}, lake.get("wd")
+    return seed.get("why") == "famous" or wd in FAMOUS_IDS or bool(seed and wd in SECOND_IDS)
 
 
 def by_country():

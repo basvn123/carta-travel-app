@@ -1096,7 +1096,11 @@ def article_facts(extract):
 # ---------------------------------------------------------------------------
 
 CONTEXT_HEAD = "[out:json][timeout:240];\n(\n"
-CONTEXT_TAIL = ");\nout tags center;\n"
+# The rideable lines come twice, the second time with their shape: a cable car's
+# middle hangs over the valley, and the Loen Skylift read as 633 m from the
+# summit it ends on.
+CONTEXT_TAIL = (");\nout tags center;\nway._[\"aerialway\"~\"^(" + "|".join(pi.RIDES)
+                + ")$\"];\nout tags geom;\n")
 
 # Six clauses, and the list is short on purpose. highway=path unbounded was
 # what nearly killed the lake layer's context pass, so paths are asked for
@@ -1211,6 +1215,27 @@ def hut_record(tags, metres, kind):
     return rec
 
 
+def ride_ends(el):
+    """Where a person gets on and off a lift: the two ends of its line. A line
+    mapped as a ring has no ends, so every point of it counts."""
+    line = [(p["lat"], p["lon"]) for p in el.get("geometry") or [] if p]
+    if len(line) > 2 and line[0] == line[-1]:
+        return line
+    return line[:1] + line[-1:]
+
+
+def read_ride(el, batch, out):
+    """Every summit within reach of a lift's end keeps the nearest one."""
+    ends = ride_ends(el)
+    for b in batch:
+        metres = int(min((haversine_km(b["lat"], b["lon"], la, lo) for la, lo in ends),
+                         default=99) * 1000)
+        bucket = out[row_key(b)]
+        if metres <= context_radius_m(b) and metres < bucket["near"].get("ride_m", 1e9):
+            bucket["near"]["ride_m"] = metres
+            bucket["ride"] = (el.get("tags") or {}).get("aerialway")
+
+
 def context_for(batch):
     """{peak key: {counts, near}} for a batch.
 
@@ -1229,10 +1254,15 @@ def context_for(batch):
     except SourceError as exc:
         print(f"    context batch failed: {str(exc)[:90]}")
         return {}
+    # `ride` is always there, so a sweep that knows about it can be told from
+    # an older one: None says no lift a person without skis can board ends here.
     out = {row_key(b): {"tags": {}, "near": {}, "names": {}, "grades": {},
-                        "huts": []}
+                        "huts": [], "ride": None}
            for b in batch}
     for el in elements:
+        if el.get("geometry"):
+            read_ride(el, batch, out)
+            continue
         tags = el.get("tags") or {}
         centre = el.get("center") or {}
         lat = el.get("lat", centre.get("lat"))
@@ -1271,11 +1301,6 @@ def context_for(batch):
                 field = DISTANCE_TRANSIT.get(value)
             if field and (field not in bucket["near"] or metres < bucket["near"][field]):
                 bucket["near"][field] = metres
-            # Apart from `lift_m`, which any pylon or drag lift sets: the
-            # nearest one a person without skis can board (peak_index.RIDES).
-            if key == "aerialway" and value in (*pi.RIDES, "station") \
-                    and metres < bucket["near"].get("ride_m", 1e9):
-                bucket["near"]["ride_m"] = metres
             # The name of the lift or the hut is worth keeping: "you can ride
             # the Nordkettenbahn" is a better sentence than "there is a lift".
             name = tags.get("name")
@@ -1409,8 +1434,11 @@ def context_only(cc):
     peaks = rich["peaks"]
     # T640 wiring: a context from before T630 has no `huts` list (T630 added
     # it to context_for), so it is asked again; one with `huts: []` is done.
+    # The same for a mountain with a lift nearby whose sweep only knows how far
+    # the nearest pylon is (D25).
     todo = [p for p in peaks
-            if not p.get("osm") or "huts" not in (p.get("osm") or {})]
+            if not p.get("osm") or "huts" not in p["osm"]
+            or ("ride" not in p["osm"] and "lift_m" in (p["osm"].get("near") or {}))]
     if not todo:
         print(f"  {cc}: context already complete")
         return rich
@@ -1420,7 +1448,7 @@ def context_only(cc):
     for i, batch in enumerate(batches, 1):
         found = context_for(batch)
         for peak in batch:
-            hit = found.get(peak["wd"])
+            hit = found.get(row_key(peak))
             if hit:
                 peak["osm"] = hit
                 got_any = True
@@ -1637,7 +1665,10 @@ def enrich_country(cc, refresh=False, dests=None, images=True, context=True,
         # the run goes ahead and the photograph reuse above means it pays
         # only for the rows that are new.
         want = min(top, len(raw.get("peaks") or []))
-        if done is not None and len(done.get("peaks") or []) >= want:
+        # A seed pinned since then is not in it, however many rows it holds.
+        have = {row_key(p) for p in (done or {}).get("peaks") or []}
+        new_seed = any(p.get("seed") and row_key(p) not in have for p in raw.get("peaks") or [])
+        if done is not None and len(done.get("peaks") or []) >= want and not new_seed:
             print(f"  {cc}: cached")
             return done
         if done is not None:

@@ -40,7 +40,33 @@ def test_a_photograph_that_says_beach_proves_the_name():
                   img("Jellenbek 01.jpg", caption="The beach of Jellenbek")):
         row = beach("Jellenbek", proof, img("Jellenbek church square.jpg"))
         assert not eb.borrowed_name(row)
-        assert [i["file"] for i in eb.usable_images(row)] == [proof["file"]]
+        # The proof leads, the village it lies in may follow.
+        assert [i["file"] for i in eb.usable_images(row)] \
+            == [proof["file"], "File:Jellenbek church square.jpg"]
+
+
+def test_a_proven_beach_is_not_dropped_for_its_village_photographs():
+    images = [*[img(f"Birling Gap {i}.jpg") for i in range(3)], img("Beach at Birling Gap.jpg")]
+    for rows in (images, [dict(i, beauty=0.5) for i in images]):
+        row = beach("Birling Gap", *rows)
+        assert eb.photo_gate(row) and eb.publishable(row)
+        assert eb.usable_images(row)[0]["file"] == "File:Beach at Birling Gap.jpg"
+
+
+def test_a_beach_is_a_beach_in_every_language_of_the_layer():
+    for word, cc in (("Plaża Stogi", "PL"), ("Pláž Senec", "SK"), ("Koupaliště Džbán", "CZ"),
+                     ("Plaja Vama Veche", "RO"), ("Plazhi i Dhërmiut", "AL"), ("Плаж Иракли", "BG"),
+                     ("Traeth Mawr", "GB"), ("Pirita rand", "EE"), ("Paplūdimys Palanga", "LT"),
+                     ("Ramla l-Ħamra", "MT"), ("Hiekkaranta", "FI"), ("Trá Mhór", "IE"),
+                     ("Plaza Zlatni rat", "HR"), ("Cala Mariolu", "IT"), ("Cales Coves", "ES")):
+        assert eb.shore_word(word, cc), word
+
+
+def test_a_square_a_station_and_a_harbour_are_no_beach():
+    for word, cc in (("Plaza Mayor", "ES"), ("Sandvika railway station", "NO"),
+                     ("Calais harbour", "FR"), ("Lappeenranta", "FI"),
+                     ("Am Rand der Stadt", "DE"), ("Plaça Reial", "ES")):
+        assert not eb.shore_word(word, cc), word
 
 
 def test_a_name_of_its_own_and_a_seed_are_left_alone():

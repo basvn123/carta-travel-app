@@ -1443,12 +1443,15 @@ def main():
 
         # STEP 3: dedupe, then STEP 4: the region quota, then the country's
         # sanity ceiling.
-        rows = dedupe(rows)
+        famous = {peak_id(p) for p, _c, _s in scored
+                  if seed_peaks.is_famous(p)}
+        # The famous one wins over a better scoring needle next door: Torre
+        # Lavaredo stands 900 m from the Tre Cime it belongs to.
+        rows = dedupe(sorted(rows, key=lambda r: r["id"] not in famous))
+        rows.sort(key=lambda r: -r["score"])
         kept = quota_ordered(rows, qmod)[:args.max_per_country]
         # D25: a famous mountain that passed every gate is not cut by the
         # region quota or the country ceiling; it ships rated, beyond them.
-        famous = {peak_id(p) for p, _c, _s in scored
-                  if seed_peaks.is_famous(p)}
         rows = keep_famous(rows, kept, famous | kept_before)
         rows.sort(key=lambda r: -r["score"])
 

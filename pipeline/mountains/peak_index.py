@@ -256,16 +256,19 @@ def lift_of(peak):
     has_rack = any(k.startswith("railway=rack") or k.startswith("railway=funicular")
                    for k in tags)
     kind, metres, src = "", None, ""
-    # `ride_m` (since 2026-12-24) is the nearest rideable line or station; an
-    # older row only says how near the nearest aerialway of any type is.
-    if near.get("ride_m") is not None:
-        lift_m = near["ride_m"]
-    if not any(f"aerialway={ride}" in tags for ride in RIDES):
+    # Since 2026-12-24 `ride` and `ride_m` are the nearest lift a person can
+    # board, measured to where it ends; an older row only says how near the
+    # nearest aerialway of any type is, a pylon or a drag lift included.
+    ride = _osm(peak).get("ride")
+    if "ride" in _osm(peak):
+        lift_m = near.get("ride_m")
+    elif not any(f"aerialway={r}" in tags for r in RIDES):
         lift_m = None
 
     confirmed = peak.get("wd") in LIFT_TOP_CONFIRMED
     if lift_m is not None and (lift_m <= SUMMIT_LIFT_M or (confirmed and lift_m <= CONFIRMED_LIFT_M)):
-        kind = "cableCar" if any(k.startswith("aerialway=cable_car") for k in tags) \
+        kind = {"cable_car": "cableCar", "gondola": "gondola"}.get(ride, "chairlift") if ride \
+            else "cableCar" if any(k.startswith("aerialway=cable_car") for k in tags) \
             else "gondola" if any(k.startswith("aerialway=gondola") for k in tags) \
             else "chairlift"
         metres, src = lift_m, "osm"

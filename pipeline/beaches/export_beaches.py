@@ -231,10 +231,28 @@ def _no_credit_owed(licence):
 # Matched without a leading word boundary, because the north writes one word
 # ("Sandstrand", "Skälåkersviken").
 SHORE_WORD_RE = re.compile(
-    r"beach|strand|playa|platja|praia|plage|spiagg|pla[zž]a|παραλ|ακτ[ηή]|"
-    r"\bcala|calanque|pludmale|rannik|\branta\b|uimaranta|\bbay\b|bucht|"
-    r"bukt|bugt|vik(?:en|a)?\b|\bcove\b|uvala|\bbaai|\bbaie|\bba[ií]a|zatoka|"
-    r"zaliv|laht[ie]?\b|όρμος|κόλπος|\bporth\b|sands\b|-bad\b|\blido\b", re.I)
+    r"beach|strand|playa|platja|praia|plage|spiagg|pl[aá][žż]|plazh|\bplaj|παραλ|"
+    r"ακτ[ηή]|пл[яа]ж|\btraeth\b|\btr[aá]\b|papl[uū]dim|kąpielisk|koupali[šs]t|kúpalisk|"
+    r"supelran[dn]|\bramla\b|fjara\b|badplats|havsbad|"
+    r"\bcal[ae]s?\b|calanque|pludmale|rannik|(?<!lappeen)(?<!savon)ranta\b|\bbay\b|bucht|"
+    r"bukt|bugt|vik(?:en)?\b|\bcove\b|uvala|\bbaai|\bbaie|\bbae\b|\bba[ií]a|\bbajja\b|zatoka|"
+    r"zaliv|залив|бухт|\bgjiri\b|\bgolful\b|laht[ie]?\b|όρμος|κόλπος|\bporth\b|sands\b|"
+    r"-bad\b|\blido\b", re.I)
+# Words that mean a beach in one country and a square or an edge in the next.
+SHORE_WORDS_OF = {cc: re.compile(r"\bplaz[aeiu]\b", re.I) for cc in ("HR", "BA", "ME", "SI", "RS", "MK", "PL")}
+SHORE_WORDS_OF["EE"] = re.compile(r"\brand\b|\branna", re.I)
+SHORE_WORDS_OF["SE"] = re.compile(r"sand\b", re.I)
+SHORE_WORDS_OF["NL"] = re.compile(r"\baan zee\b", re.I)
+# Read by hand among the rows the rule would drop (2026-12-24): the beach is
+# called what the village, or the island it is visited for, is called.
+CALLED_AFTER_PLACE = frozenset((
+    ("IE", "Rossnowlagh"), ("NO", "Langøyene"), ("NO", "Kadettangen"), ("FR", "L'Almanarre"),
+    ("FR", "Saint-Efflam"), ("ME", "Perazića Do"), ("GR", "Σκάλα Ερεσού"), ("GR", "Σταλίδα")))
+
+
+def shore_word(text, cc=""):
+    local = SHORE_WORDS_OF.get(cc)
+    return bool(SHORE_WORD_RE.search(text) or (local and local.search(text)))
 
 
 def borrowed_name(beach):
@@ -246,24 +264,29 @@ def borrowed_name(beach):
     that is itself a bay or a beach, or by a photograph that names it with one."""
     if beach.get("name_src") != "osm_near" or beach.get("seed"):
         return False
-    if SHORE_WORD_RE.search(str(beach.get("name") or "")):
+    if _own_name(beach):
         return False
-    return not any(img.get("evidence") == "name" and _says_shore(img)
-                   for img in beach.get("images") or [])
+    return not any(_names_shore(img, beach) for img in beach.get("images") or [])
 
 
-def _says_shore(img):
-    return bool(SHORE_WORD_RE.search(f"{img.get('file') or ''} {img.get('caption') or ''}"))
+def _own_name(beach):
+    name, cc = str(beach.get("name") or ""), beach.get("iso2") or ""
+    return shore_word(name, cc) or (cc, name) in CALLED_AFTER_PLACE
+
+
+def _names_shore(img, beach):
+    """The file names this place AND calls it a beach or a bay."""
+    return img.get("evidence") == "name" and shore_word(
+        f"{img.get('file') or ''} {img.get('caption') or ''}", beach.get("iso2") or "")
 
 
 def usable_images(beach):
     """The picks that still pass, in the order they will be shown."""
     out = []
     # Under a borrowed name "the file names the beach" only proves the village.
-    near = beach.get("name_src") == "osm_near" and not beach.get("seed") \
-        and not SHORE_WORD_RE.search(str(beach.get("name") or ""))
+    borrowed = borrowed_name(beach)
     for img in beach.get("images") or []:
-        if near and img.get("evidence") == "name" and not _says_shore(img):
+        if borrowed and img.get("evidence") == "name":
             continue
         name = str(img.get("file") or "")
         if name.startswith("File:"):
@@ -287,11 +310,17 @@ def usable_images(beach):
     # one image per dedupe cluster ahead of its twins, the P18 bonus
     # applied. Re-sorting here would undo exactly that, so the cache order
     # stands wherever the beauty engine has spoken.
-    if any(img.get("beauty") is not None for img in out):
-        return out
-    return sorted(out, key=lambda i: (i.get("evidence") not in STRONG_EVIDENCE,
-                                      -(i.get("score") or 0),
-                                      i.get("file") or ""))
+    if not any(img.get("beauty") is not None for img in out):
+        out.sort(key=lambda i: (i.get("evidence") not in STRONG_EVIDENCE,
+                                -(i.get("score") or 0),
+                                i.get("file") or ""))
+    # One photograph proved that the beach is called after the village. It leads:
+    # the others of that name may show the church.
+    if beach.get("name_src") == "osm_near" and not beach.get("seed") \
+            and not _own_name(beach):
+        out.sort(key=lambda i: i.get("evidence") not in STRONG_EVIDENCE
+                 or (i.get("evidence") == "name" and not _names_shore(i, beach)))
+    return out
 
 
 def wire_images(beach):
