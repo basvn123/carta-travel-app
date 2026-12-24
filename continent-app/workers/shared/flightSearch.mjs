@@ -13,13 +13,23 @@
  *                                             itself says so (provenNone)
  *   { ok: false, blocked: true,  reason }     Google refused us: back off
  *   { ok: false, blocked: false, reason }     anything else (timeout, parse,
- *                                             an empty page without proof)
+ *                                             'connections-unread', or an
+ *                                             empty page without proof)
  *
- * An empty page is not an empty day (l9, 2026-12-24): Brussels to Newcastle
- * on 2027-04-17 came back empty here every time while the site showed 12
- * flights. Google's page for a day it really has nothing on carries a block
- * with other days or airports; the failed page has none. Only the block
- * makes a "none"; without it the day counts as not checked.
+ * An empty page is not an empty day (l9, 2026-12-24). The page we load holds
+ * what Google had ready at once: the direct flights, and connections only
+ * when it had them ready. The rest comes in a second call that only its own
+ * page can sign, and we do not imitate that (I16: no challenge solving). So
+ * Brussels to Newcastle on 2027-04-17 is empty here while the site shows 12.
+ * A day is a "none" only when both hold:
+ *   1. Google's block with other days or airports is there, and
+ *   2. its filters name no airport to change at. Berlin to Verona on
+ *      2027-06-12 had the block and 24 flights, by way of Munich or Frankfurt.
+ * Against 28 days read in a browser: 6 called none, all 6 right; the block
+ * alone called 14 none, 5 of them wrong. Anything else is not checked.
+ *
+ * `partial` on an answer with flights: Google marked its own list as not
+ * finished, so a cheaper flight with a change may exist.
  *
  * A flight is { price, airline, airlineName, flightNo, dep, arr, stops, min,
  * via } with dep/arr as the airport's local 'HH:MM' and price in EUR for one
@@ -50,6 +60,16 @@ export function blockReason(status, url, body) {
 }
 
 const DS1 = /AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:([\s\S]*?),\s*sideChannel:/;
+/** The page's own flight data, or null when it cannot be read. */
+function pageData(body) {
+  const m = DS1.exec(body || '');
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch { return null; }
+}
+/** The airports to change at that the page's filters name. */
+const changeAirports = (data) => (Array.isArray(data?.[7]?.[2]?.[0]) ? data[7][2][0] : []).map((a) => a?.[0]).filter((a) => IATA.test(a));
+/** Google's own mark: 0 the list is finished, 1 only the first part is in. */
+const unfinished = (data) => data?.[20] === 1;
 const eur = (p) => (Number.isFinite(p?.[0]?.[1]) ? Math.round(p[0][1]) : null);
 
 /**
@@ -60,11 +80,9 @@ const eur = (p) => (Number.isFinite(p?.[0]?.[1]) ? Math.round(p[0][1]) : null);
  * (second value 1: another airport to leave from, 0: to land at).
  */
 export function provenNone(body) {
-  const m = DS1.exec(body || '');
-  if (!m) return null;
-  let offer;
-  try { offer = JSON.parse(m[1])?.[6]?.[0]?.[4]; } catch { return null; }
-  if (!Array.isArray(offer)) return null;
+  const data = pageData(body);
+  const offer = data?.[6]?.[0]?.[4];
+  if (!Array.isArray(offer) || changeAirports(data).length) return null;
   const days = (Array.isArray(offer[0]) ? offer[0] : [])
     .filter((d) => DATE.test(d?.[0])).map((d) => ({ date: d[0], price: eur(d[2]) }));
   const airports = (Array.isArray(offer[1]) ? offer[1] : [])
@@ -132,13 +150,14 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     const flights = rows.map(toFlight).filter(Boolean)
       .sort((a, b) => a.price - b.price).slice(0, max);
     const link = googleLink(from, to, date);
-    if (flights.length) return { ok: true, flights, link };
+    const data = pageData(page);
+    if (flights.length) return { ok: true, flights, link, ...(unfinished(data) ? { partial: true } : {}) };
     const none = provenNone(page);
     if (none) return { ok: true, flights, none, link };
     // A direct-only search is empty whenever every flight has a stop, so its
     // empty page is an answer ("no direct flight") but never a "no flight".
     if (directOnly) return { ok: true, flights, none: null, link };
-    return { ok: false, blocked: false, reason: 'empty-unproven' };
+    return { ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : 'empty-unproven' };
   } catch (e) {
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
     return { ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };

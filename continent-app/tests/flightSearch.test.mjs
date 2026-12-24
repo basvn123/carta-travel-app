@@ -42,22 +42,38 @@ test("a refusal is reported as blocked, never as no flights", async () => {
 
 const saved = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
-test("a day Google itself says has no flight is a none, with the days and airports it offers instead (l9)", async () => {
-  const r = await searchDay({ from: "MAD", to: "AOI", date: "2027-06-18", fetchImpl: serve(saved("gflights-none-MAD-AOI-2027-06-18.txt")) });
+test("a day Google itself says has no flight, with nowhere to change, is a none with the other days it offers (l9)", async () => {
+  // Read in a browser on 2026-12-24: no flight that day, 10 July from 53 euro.
+  const r = await searchDay({ from: "CRA", to: "CRL", date: "2027-07-11", fetchImpl: serve(saved("gflights-none-CRA-CRL-2027-07-11.txt")) });
   assert.equal(r.ok, true);
   assert.deepEqual(r.flights, []);
-  assert.deepEqual(r.none.days[0], { date: "2027-06-17", price: 31 });
-  assert.deepEqual(r.none.airports.find((a) => a.iata === "FCO"), { iata: "FCO", side: "to", price: 40 });
+  assert.ok(r.none.days.some((d) => d.date === "2027-07-10" && d.price > 0));
 });
 
-test("an empty page without that proof is a failed check, never a none (l9: 12 flights were on sale)", async () => {
-  const body = saved("gflights-failed-BRU-NCL-2027-04-17.txt");
-  assert.equal(provenNone(body), null);
-  const r = await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", fetchImpl: serve(body) });
-  assert.deepEqual([r.ok, r.blocked, r.reason], [false, false, "empty-unproven"]);
-  // The find tier asks for direct flights only: "none direct" is an answer, not a "no flight".
-  const direct = await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", directOnly: true, fetchImpl: serve(body) });
-  assert.deepEqual([direct.ok, direct.flights.length, direct.none], [true, 0, null]);
+test("an empty page is never a none while a change of planes is possible, with or without Google's block (l9)", async () => {
+  // The browser showed 2 flights (from 223) and 12 flights (from 87) on these days.
+  for (const [name, from, to, date] of [
+    ["gflights-unread-MAD-AOI-2027-06-18.txt", "MAD", "AOI", "2027-06-18"],
+    ["gflights-failed-BRU-NCL-2027-04-17.txt", "BRU", "NCL", "2027-04-17"],
+  ]) {
+    const body = saved(name);
+    assert.equal(provenNone(body), null, name);
+    const r = await searchDay({ from, to, date, fetchImpl: serve(body) });
+    assert.deepEqual([r.ok, r.blocked, r.reason], [false, false, "connections-unread"], name);
+    // The find tier asks for direct flights only: "none direct" is an answer, not a "no flight".
+    const direct = await searchDay({ from, to, date, directOnly: true, fetchImpl: serve(body) });
+    assert.deepEqual([direct.ok, direct.flights.length, direct.none], [true, 0, null], name);
+  }
+});
+
+test("a list Google has not finished says so (l9)", async () => {
+  const q = { from: "BRU", to: "BCN", date: "2026-11-18" };
+  assert.equal((await searchDay({ ...q, fetchImpl: serve(page) })).partial, undefined);
+  const DS = /(AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:)([\s\S]*?)(,\s*sideChannel:)/;
+  const half = page.replace(DS, (_, a, d, z) => { const x = JSON.parse(d); x[20] = 1; return `${a}${JSON.stringify(x)}${z}`; });
+  const r = await searchDay({ ...q, fetchImpl: serve(half) });
+  assert.equal(r.partial, true);
+  assert.ok(r.flights.length > 0, "its flights are real and stay");
 });
 
 test("block reasons", () => {

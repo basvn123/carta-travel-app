@@ -723,8 +723,8 @@ that check (`n` to 14 days, `f` to 104, `l` past it) and sets how long the
 fare lives (`flights.max_age_days`); a file from before 2026-12-24 has none.
 A missing date was not checked, or the check failed. `none` holds the days
 with proof that nothing flies: Google's page then offers other days or
-airports (`provenNone`, `workers/shared/flightSearch.mjs`); they age like a
-fare. A plain `null` among the fares is from before that proof existed and
+airports and names no airport to change at (`provenNone`,
+`workers/shared/flightSearch.mjs`); they age like a fare. A plain `null` among the fares is from before that proof existed and
 reads as not checked. Writer: `workers/flight-sweep/src/publish.mjs`.
 
 `data/flights/_index.json`: `{ checked, origins: { IATA: n }, airlines:
