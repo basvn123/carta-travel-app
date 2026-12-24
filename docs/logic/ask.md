@@ -88,6 +88,18 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Constant: the word lists in `continent-app/src/lib/ask/talkWords.js`; `LINES` in `continent-app/src/browse/ask/talkView.js`; `REPLY_MAX` = 160 in `continent-app/src/lib/ask/talkReply.js`; the lines are `askTalk.*`
 - Test: `continent-app/tests/askTalk.test.mjs`; scored by `continent-app/scripts/eval/talk.mjs`
 
+### ASK-046 A misspelt place name (E1, E7)
+- Decides: when a word nothing knows is read as a place, a country or an area Viantra covers.
+- Rule: asked only after the vocabulary, the names file and the gazetteer gave nothing, and never for a name a catalogue text holds (Mürren). Same first letter, one slip (a letter too many, too few, wrong or two swapped), two in a word of 8 letters or more that is written as a name; 5 letters or more, a country 4. Of two names as near, only one that is much better known (0.12 of 1) is taken, else none. A word in lower case must stand where a place stands and mean a well known place. The answer says how it read the word (`askv.readAs`).
+- Constant: the constants at the top of `continent-app/src/lib/ask/nearName.js`
+- Test: `continent-app/tests/askKinds.test.mjs`; on 2026-12-24, 340 of 387 made slips on the 400 biggest places read right, 3 wrong, 44 not found, and 0 of 1,607 rightly spelt lines of the open sets changed
+
+### ASK-047 A line nothing could read is not looked up by meaning (E1, E7)
+- Decides: when the nearest places of `/api/ask` may be an answer on their own.
+- Rule: that search always has a nearest place, also for a football score, so its places are shown for an unread line only when the line has a travel word or a wish (`mayLookUp`). Any other unread line gets "no answer to that yet" with questions to go on with, and a joke, a sum or an absurd wish that `talkOf` knows is declined as off topic.
+- Constant: `TRAVEL_WORDS` in `continent-app/src/lib/ask/scopeWords.js`, `MORE_TRAVEL` and `WISH` in `continent-app/src/lib/ask/talkWords.js`
+- Test: `continent-app/tests/askKinds.test.mjs`, and the same table on the built app: `continent-app/scripts/verify_ask_kinds.mjs`
+
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.
 - Rule: find, near, budget: dest + highlight; plan: dest + highlight + trail; about: highlight + sight + trail; when: highlight; compare: highlight + sight. Up to 12 place ids and the country go along as filters; up to 5 unknown words go to the lexicon.

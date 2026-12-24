@@ -103,7 +103,7 @@ export async function run(opts = {}) {
         ? `NOT a fresh run: this is the p15 baseline's per-case accurate (git ${sc.baseline.provenance.git}, ${sc.baseline.provenance.blessed}) laid against the golden rows. It shows the gap to the ${BAR * 100}% bar, not today's accuracy. Pass recorded Ask answers with --answers <file> for a real score.`
         : `scored ${sc.dev.length} dev and ${sc.heldout.length} held-out rows that have a recorded answer; rows without one are not scored`,
       `real share is 0: every row is a drafted question (provenance drafted); no real traveller question is in the set yet`,
-      `not gated: all rows are drafts until the owner verifies the AI-11 sheet (evals/golden/ask/sheets/)`,
+      `not gated: all rows are drafts accepted by the owner, not checked one by one (AI-11)`,
       `${BAR * 100}% bar: ${Math.ceil(BAR * all.length)} of ${all.length} rows accurate`,
     ],
   });

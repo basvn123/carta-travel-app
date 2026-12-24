@@ -13,7 +13,7 @@
  *
  *   node scripts/eval/ask-reader.mjs                      score every raw answer that is there
  *        [--dir <run folder>]     holds browser/ask-parse-raw-<A|B>-<batch>.txt and part-a/browser-key.json
- *        [--only A-d]             one prompt and one set of batches (d = dev, b = blind, e = dev-b, f = blind-b)
+ *        [--only A-d]             one prompt and one set of batches (d = dev, b = blind, e = dev-b, f = blind-b, g = blind-c)
  *        [--root <tree>]          the rules of another checkout, to hold them still while they are worked on
  *        [--verbose]              each dev question and which way read it right
  *   node scripts/eval/ask-reader.mjs --replay <file.jsonl>        score a recording of --record
@@ -44,9 +44,9 @@ import * as prompts from '../../functions/_lib/prompts.js';
 export const WAYS = ['rules', 'fields', 'merged', 'unsure'];
 export const RUN_DIR = join(REPO, '.work', '2026-11-19-fix-ai4');
 const ANY = join(REPO, 'evals', 'any-question');
-const SETS = { dev: join(REPO, 'evals', 'golden', 'ask', 'set.json'), blind: join(ANY, 'blind-2026-12.json'), 'dev-b': join(ANY, 'dev-2026-12b.json'), 'blind-b': join(ANY, 'blind-2026-12b.json') };
+const SETS = { dev: join(REPO, 'evals', 'golden', 'ask', 'set.json'), blind: join(ANY, 'blind-2026-12.json'), 'dev-b': join(ANY, 'dev-2026-12b.json'), 'blind-b': join(ANY, 'blind-2026-12b.json'), 'blind-c': join(ANY, 'blind-2026-12c.json') };
 /** Which set a letter in a batch's name stands for. */
-const TAGS = { d: 'dev', b: 'blind', e: 'dev-b', f: 'blind-b' };
+const TAGS = { d: 'dev', b: 'blind', e: 'dev-b', f: 'blind-b', g: 'blind-c' };
 const OPEN = [SETS.dev, SETS['dev-b']]; // everything else is held out: counts alone
 const BATCH = 20; // questions in one message of the browser test (make-browser-batches.mjs SIZE)
 const MODEL = 'gemini-3.5-flash-lite';

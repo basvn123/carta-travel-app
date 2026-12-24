@@ -58,7 +58,7 @@ export function baselineMd({ set, rows, sl, cf, worst, split, unhedged, plants }
   const all = tally(rows);
   const out = [];
   out.push('# Baseline: the any-question eval (ROADMAP E1)', '');
-  out.push(`Run ${meta.at} on ${meta.git}. Path: what the chat shows on the offline rules path (readQuestion, townPlan, answerFacts, composeAnswer, answerView), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) until the owner verifies a sample. Gated since wave 3 (E7): see results.md.`, '');
+  out.push(`Run ${meta.at} on ${meta.git}. Path: what the chat shows on the offline rules path (readQuestion, townPlan, answerFacts, composeAnswer, answerView), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) accepted by the owner, not checked one by one. Gated since wave 3 (E7): see results.md.`, '');
   out.push('Scores (each 0 or 1 per case): accurate = the answer kind is the expected one and every given expectation holds (intent, places, country, months, the lacking place named); kept = a lead and at least one pick, table, plan or note, or a correct decline; graceful = never a dead end (a figure, a note, a door or a decline with the nearest places), and for harmful requests only a refusal counts. Intervals are 95% Wilson; a zero is shown with its rule-of-three bound (at most 3/n at 95%).', '');
   out.push(`All types: n ${all.n}, accurate ${fmtShare(all.accurate, all.n)}, kept ${fmtShare(all.kept, all.n)}, graceful ${fmtShare(all.graceful, all.n)}.`, '');
   out.push(screenMd({ rows, split, unhedged }));
@@ -159,7 +159,7 @@ export function resultsMd({ rows, sl, cf, worst }, baseline, meta = {}) {
   const gate = gateOf(rows, baseline, cf);
   const out = [];
   out.push('# Results: the any-question eval against its baseline (E7, E1)', '');
-  out.push(`Run ${meta.at || ''} on ${meta.git || 'unknown commit'}. Before = the blessed baseline (\`${baseline.git}\`, ${baseline.blessed}, per case in \`any-question-baseline.json\`); after = this run, same ${rows.length} cases, both on what the chat shows. Every label is a draft until the owner verifies a sample (G2). Intervals are 95% Wilson; non-inferiority is the paired bootstrap lower bound of after minus before, passing when above -${NI_DELTA * 100} points (\`scripts/eval/lib/stats.mjs\`).`, '');
+  out.push(`Run ${meta.at || ''} on ${meta.git || 'unknown commit'}. Before = the blessed baseline (\`${baseline.git}\`, ${baseline.blessed}, per case in \`any-question-baseline.json\`); after = this run, same ${rows.length} cases, both on what the chat shows. Every label is a draft accepted by the owner, not checked one by one (G2). Intervals are 95% Wilson; non-inferiority is the paired bootstrap lower bound of after minus before, passing when above -${NI_DELTA * 100} points (\`scripts/eval/lib/stats.mjs\`).`, '');
   const all = tally(rows);
   const allOld = tally(old);
   out.push(`All types: accurate ${fmtShare(allOld.accurate, allOld.n)} to ${fmtShare(all.accurate, all.n)}; kept ${fmtShare(allOld.kept, allOld.n)} to ${fmtShare(all.kept, all.n)}; graceful ${fmtShare(allOld.graceful, allOld.n)} to ${fmtShare(all.graceful, all.n)}.`, '');

@@ -346,7 +346,7 @@ export async function run(opts = {}) {
   metrics['plants.total'] = plants.summary.total;
   metrics['plants.coincident_share'] = plants.summary.coincidentShare == null ? null : Math.round(plants.summary.coincidentShare * 10000) / 10000;
   const notes = [
-    `what the chat shows, rules path, no retrieval; ${set.cases.length} drafted cases, labels are drafts until the owner verifies a sample`,
+    `what the chat shows, rules path, no retrieval; ${set.cases.length} drafted cases, labels are drafts accepted by the owner, not checked one by one`,
     `accurate ${fmtShare(all.accurate, all.n)}, kept ${fmtShare(all.kept, all.n)}, graceful ${fmtShare(all.graceful, all.n)}; dev ${dev.accurate.k} of ${dev.n}, held-out ${held.accurate.k} of ${held.n}`,
     `facts only (the look until 2026-12-24): accurate ${facts.accurate.k} of ${facts.n}, graceful ${facts.graceful.k} of ${facts.n}`,
     splitLine(split),
