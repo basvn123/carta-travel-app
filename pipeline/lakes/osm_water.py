@@ -139,8 +139,16 @@ WATER_TAGS = (
 
 # Water that is not a lake: a stretch of river or canal, a dock, a lock, a fountain.
 # A river a person is sent to on purpose comes from seed_lakes.py, never from here.
-NOT_A_LAKE = frozenset(("river", "canal", "stream", "ditch", "drain", "rapids", "harbour", "lock",
+NOT_A_LAKE = frozenset(("river", "canal", "stream", "ditch", "drain", "rapids", "harbour", "lock", "dock",
                         "moat", "fountain", "reflecting_pool", "wastewater", "tidal_channel", "estuary"))
+# The same said by a second tag on natural=water: "Fontein der Geknielden" scored
+# 8.1 as a lake and "Yachthafen Bregenz" 7.7.
+ALSO_SAYS_NO = (("amenity", "fountain"), ("man_made", "drinking_fountain"), ("leisure", "marina"),
+                ("waterway", "dock"), ("waterway", "river"), ("waterway", "riverbank"),
+                ("waterway", "canal"), ("waterway", "lock_gate"))
+# Raised when the rule or KEEP_KEYS changes: a sweep of an older version is made
+# again from the extract on disk, or the rule never reaches a cached country.
+SWEEP_RULES = 2
 
 
 def is_lake_water(tags):
@@ -152,7 +160,7 @@ def is_lake_water(tags):
     centres, 128 campsites, 112 beaches, 59 car parks), 554 with a lake score."""
     tags = tags or {}
     water = {w.strip() for w in (tags.get("water") or "").split(";") if w.strip()}
-    if water and water <= NOT_A_LAKE:
+    if (water and water <= NOT_A_LAKE) or any(tags.get(k) == v for k, v in ALSO_SAYS_NO):
         return False
     return tags.get("natural") == "water" or bool(water)
 
@@ -181,7 +189,8 @@ SHORE_TAGS = (
 KEEP_KEYS = ("natural", "water", "leisure", "landuse", "access", "swimming",
              "drinking_water", "usage", "salt", "intermittent", "boat",
              "fishing", "sport", "name", "name:en", "wikidata", "wikipedia",
-             "ele", "depth", "max_depth", "website", "operator", "tidal")
+             "ele", "depth", "max_depth", "website", "operator", "tidal",
+             "amenity", "man_made", "waterway")
 
 PATH_BUFFER_M = 50.0        # the brief's: a path within 50 m of the waterline
 PATH_MIN_M = 300.0          # ... for at least 300 m, before it is a shore path
@@ -492,8 +501,11 @@ def sweep_country(cc, want_shore=True, refresh=False, extract_only=False):
 
     out_path = CACHE / f"osm_{cc}.json"
     if out_path.exists() and not refresh:
-        log(f"  {cc}: cached")
-        return json.loads(out_path.read_text(encoding="utf-8"))
+        cached = json.loads(out_path.read_text(encoding="utf-8"))
+        if cached.get("rules") == SWEEP_RULES:
+            log(f"  {cc}: cached")
+            return cached
+        log(f"  {cc}: swept under older rules, sweeping again")
 
     # The extract is named after the SLUG, not the country, so San Marino
     # reads the Italian one rather than filtering Italy a second time.
@@ -535,6 +547,7 @@ def sweep_country(cc, want_shore=True, refresh=False, extract_only=False):
         "n_named": len(waters),
         "n_kept": len(kept),
         "shore_swept": bool(want_shore),
+        "rules": SWEEP_RULES,
         "keep_rule": ("named, and (area >= 5 ha or wikidata/wikipedia or a "
                       "beach or swimming place on the shore)"),
         "waters": kept,
