@@ -13,7 +13,7 @@ How to use it:
 | `docs/owner/owner-checks.md` | other checks and clean-ups | 60 |
 | `docs/owner/cloudflare.md` | Pages, R2, Workers, email routing | 21 |
 | `docs/owner/translation-review.md` | native-reader review of the six languages | 6 |
-| `docs/owner/data-and-pipeline-runs.md` | the box runs that bring measured beds, names and grades live, plus phone, people and drive checks | 16 |
+| `docs/owner/data-and-pipeline-runs.md` | the box runs that bring measured beds, names and grades live, plus phone, people and drive checks | 18 |
 | `docs/owner/legal.md` | legal, tax and brand | 4 |
 | `docs/owner/hetzner-box.md` | the Hetzner box and workers | 4 |
 | `docs/owner/supabase-migrations.md` | migrations, Edge Functions and secrets | 5 (063 to 078 and 080 to 087 applied, 076 to 078 on 2026-11-24; 079 and 088 open; K1-c-mail) |

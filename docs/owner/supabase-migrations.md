@@ -67,8 +67,12 @@ The sweep could not apply migrations or write secrets: the session's permission 
    ```
    supabase db query --linked "select (select count(*) from pg_proc where proname = 'ai_consume_v2') as fn, (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'ai_model_events' and column_name in ('tokens_thought','tokens_cached','grounded_queries','thinking')) as event_columns, has_function_privilege('anon', 'public.ai_consume_v2(uuid,text,integer,integer,boolean)', 'execute') as anon_may_call"
    ```
-   It answers 1, 4 and false. Then plan one day in the app with a signed-in account: it still answers, and the newest `ai_model_events` row has `thinking` filled. A day later: the query of step AI-2 in `docs/owner/ai.md`.
-   Way back, in this order: deploy the three functions again from the commit before the merge (`git worktree add ../wt/before-088 ab7f21231c`, then the same three deploy lines there), then `supabase db query --linked -f supabase/migrations/088_ai_hygiene_down.sql`. The down file is one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants. The functions alone are the lighter way back: with 088 in place the old ones still work, because `ai_consume` is untouched.
+   It answers 1, 4 and false. Then plan one day in the app with a signed-in account, in a place not planned this week (a saved answer writes no row). It still answers, and this query shows a new row with `thinking` filled:
+   ```
+   supabase db query --linked "select created_at, model, thinking from public.ai_model_events where kind = 'call' and feature = 'plan-day' order by created_at desc limit 1"
+   ```
+   A day later: the query of step AI-2 in `docs/owner/ai.md`.
+   Way back, in this order: deploy the three functions again from the commit before the merge (`git worktree add ../wt/before-088 ab7f21231c`, then the same three deploy lines there, each with `--project-ref ntssxktaduxzpsmejwyv`, because a new worktree is not linked to the project), then, back in the main checkout, `supabase db query --linked -f supabase/migrations/088_ai_hygiene_down.sql`. The down file is one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants. The functions alone are the lighter way back: with 088 in place the old ones still work, because `ai_consume` is untouched.
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 

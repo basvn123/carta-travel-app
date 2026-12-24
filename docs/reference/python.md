@@ -6826,7 +6826,7 @@ Publish guard: the contract and D2 checks on what is about to go live (D1, D2, D
 | def | `seed_break(dests: dict, seed: str, br) -> str` | Break the loaded wire in memory. Returns what was done. |
 | def | `bed_checks(label: str, data: dict, floor: float, invariants: list, now: datetime, public: Path \| None=None) -> tuple[list, list]` |  |
 | def | `known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]` | (failures that still refuse, lines to print) after rules.yaml known_states. |
-| def | `engine_known_only(out: Path, cfg: dict, today: date) -> int` | 0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1. run_pipeline.py asks this after a red engine, so a fault that is live already does not stop the box's upload. |
+| def | `engine_known_only(out: Path, cfg: dict, today: date, since: float=0.0) -> int` | 0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1. A result written before `since` (epoch seconds) is another run's and says nothing. run_pipeline.py asks this after a red engine, so a fault  |
 | def | `main(argv=None) -> int` |  |
 
 ## `scripts/quality/replay_poi_rules.py`

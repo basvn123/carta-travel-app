@@ -2,7 +2,7 @@
 
 The scrape journal on R2 (`r2:carta-stays-state/state/journal_scrape.sqlite`) is the only source of bed prices. The box scrapes Hostelworld in March and September (`carta-stays-scrape.timer`, `CARTA_STAYS_SCRAPE=1`, set 2026-11-12) and builds and publishes the prices to `data/stays-live/v1/` in its monthly run (`stays` is a monthly task; `carta-monthly.timer`). The app reads that folder, so no deploy is needed for new prices.
 
-Done 2026-12-24 (T1021-a): the box's R2 key reaches the private bucket `carta-stays-state` with Object Read and Write; on the box `rclone lsf r2:carta-stays-state/state/` answers without a 403. Next is the first real build, `python pipeline/stays/box_stays.py --dry-run` and then without `--dry-run`, with a read of `cache/stays/gate_report.md` (T645-a): step 6 of `docs/owner/data-and-pipeline-runs.md`. After it the old Xotelo, Inside Airbnb and Eurostat state can leave the bucket.
+Done 2026-12-24 (T1021-a): the box's R2 key reaches the private bucket `carta-stays-state` with Object Read and Write; on the box `rclone lsf r2:carta-stays-state/state/` answers without a 403. Next is the first real build, `python pipeline/stays/box_stays.py`, with a read of `cache/stays/gate_report.md` (T645-a): step 6 of `docs/owner/data-and-pipeline-runs.md`. After it the old Xotelo, Inside Airbnb and Eurostat state can leave the bucket.
 
 No owner steps left.
 
