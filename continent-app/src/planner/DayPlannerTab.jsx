@@ -25,6 +25,7 @@ import {
 } from '../lib/routing.js';
 import { routeDay, routeSegments, isWalkable } from '../lib/dayRoute.js';
 import { isOn } from '../lib/flags.js';
+import { dayEndNote } from './dayHome.js';
 import { clockDay, dayLegs, guessedLeg, judgedLeg, returnLegFor, STAY_WALK_MAX_KM } from './dayClock.js';
 import { pickDays, settleDays } from './dayPicks.js';
 import { useI18n } from '../i18n/index.jsx';
@@ -1569,6 +1570,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       pinOf: (_, k) => dayPins[shownAssignedIdx[k]] || null,
     })
     : null;
+  // The line under Day done: home about, or a stop that is shut that day.
+  const endNote = dayEndNote({ items: assignedItems, date: days[dayIdx], schedule, stay: stayAnchor, stayLeg, party: dayParty });
   // The part of the day each stop starts in, aligned to the stops.
   const dayBands = schedule ? rowBands(schedule) : NO_ASSIGNED;
 
@@ -2426,7 +2429,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       moveAssigned={moveAssigned} offPath={offPath} openAdd={startOrAdd} optimizeNow={optimizeNow}
       patchStandalone={patchStandalone} pinnedWalksBlock={pinnedWalksBlock} plan={plan}
       planDays={planDays} removeStopWithUndo={removeStopWithUndo} routeState={routeState}
-      rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown}
+      rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown} endNote={endNote}
       searchStay={searchStay} setAddCityId={setAddCityId} setAiOpen={setAiOpen}
       setBotPreset={setBotPreset} setCityAddOpen={setCityAddOpen} setDayIdx={setDayIdx}
       setHoverRow={setHoverRow} setOverview={setOverview}

@@ -44,10 +44,10 @@ export const judgedLeg = (l) => (isWalkable(l.status)
   ? { ...l, checked: true }
   : { ...l, mode: 'transit', min: rideMinutesFor(l.straightKm) });
 
-/** The leg nobody has routed yet, from the straight line. */
-export function guessedLeg(a, b, party = {}) {
+/** The leg nobody has routed yet, from the straight line. `measured`: E8's numbers, whatever the flag says. */
+export function guessedLeg(a, b, party = {}, measured = isOn('E8')) {
   if (!placed(a) || !placed(b)) return null;
-  if (isOn('E8')) {
+  if (measured) {
     const l = estimateLeg(a, b, party);
     return l.mode === 'ride' ? { ...l, mode: 'transit', checked: false } : { status: l.status, km: l.km, min: l.min, checked: false };
   }
@@ -85,8 +85,8 @@ export function stayLegFor({ stay, first, route = null, road = null, party = {} 
 
 // E8: 407 looked-up drives from a town centre to a sight, 2026-12-24: median 1.45 road km a
 // straight km at 35 to 42 km/h. The old guess (1.3 at 50 km/h) was a third too fast.
-function guessedDrive(straight) {
-  if (!isOn('E8')) return { km: straight * 1.3, min: ((straight * 1.3) / 50) * 60 };
+function guessedDrive(straight, measured = isOn('E8')) {
+  if (!measured) return { km: straight * 1.3, min: ((straight * 1.3) / 50) * 60 };
   return { km: straight * 1.45, min: ((straight * 1.45) / 35) * 60 };
 }
 
@@ -95,15 +95,15 @@ export function carMinutes(drivingMin) {
   return Math.max(5, Math.round(drivingMin + Math.min(20, Math.max(5, Math.round(drivingMin * 0.15)))));
 }
 
-/** The way back to the door. Only the new clock counts it. */
-export function returnLegFor({ stay, last, stayLeg = null, party = {} }) {
+/** The way back to the door. Only the new clock counts it; the line under Day done (dayHome.js) asks for it `measured`. */
+export function returnLegFor({ stay, last, stayLeg = null, party = {}, measured = isOn('E8') }) {
   if (!placed(stay) || !placed(last)) return null;
   // Who came by car goes back by car.
   if (stayLeg?.mode === 'car' && startsWithRide(stay, last)) {
-    const drive = guessedDrive(haversineKm(stay.lat, stay.lon, last.lat, last.lon));
+    const drive = guessedDrive(haversineKm(stay.lat, stay.lon, last.lat, last.lon), measured);
     return { ride: true, mode: 'car', km: drive.km, min: carMinutes(drive.min) };
   }
-  return guessedLeg(stay, last, party);
+  return guessedLeg(stay, last, party, measured);
 }
 
 /**

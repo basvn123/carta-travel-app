@@ -32,7 +32,7 @@ export function DayBody({
   onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
   addAsSheet = false, kitReq = 0, noteReq = 0,
   // K1 trip overview 5b: an empty trip day's ideas (a DayIdeas element).
-  dayIdeas = null, doneNames = null, nowDay = false,
+  dayIdeas = null, doneNames = null, nowDay = false, endNote = null,
 }) {
   // Below 1024 px the places to add are a sheet over the day, so the day stays drawn under it.
   const addingPage = adding && !addAsSheet;
@@ -147,6 +147,8 @@ export function DayBody({
             dayNumber={dayNumber}
             city={stop?.dest?.city || ''}
             schedule={scheduleShown}
+            endNote={endNote}
+            weekday={weekday}
             bands={dayBands}
             legs={assignedItems.map((_, i) => walkLeg(i))}
             stayLeg={stayLeg}
