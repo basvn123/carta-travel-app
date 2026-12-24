@@ -20,13 +20,15 @@ What it measures, per country (iso2) and per place class:
     person can read it: a real sight dropped is worse than junk kept)
   * the must-keep list: never noise
   * dossier highlights and festivals the research patterns call banned
+  * every highlight dropped from places 1 to 3 of its dossier, and the
+    must-keep highlights: a lost Verona Arena is worse than a kept stadium
 
 Must-sees after the rules: a shard has no `rate` and no config, so labels cannot
 be recomputed. A dropped must-see is replaced by the next non-noise
 `recommended` row by `sig`, which is what poi_labels does when the next row is
 national. That is an approximation and the report says so.
 
-ASCII only. Exit code 1 when a must-keep row is dropped.
+ASCII only. Exit code 1 when a must-keep row or highlight is dropped.
 """
 import argparse
 import copy
@@ -64,6 +66,10 @@ MUST_KEEP = [
     ("Manneken Pis", r"^manneken pis$", "BRU"),
     ("Dam", r"^dam( square)?$", "AMS"),
 ]
+
+
+# Highlights that must survive: name pattern and the dossier it leads.
+MUST_KEEP_HL = [("VRN", r"^verona arena$|^arena di verona$"), ("VAR", r"^varna necropolis$"), (None, r"\bpantalica\b")]
 
 
 def sid(path):
@@ -135,26 +141,41 @@ def main():
     meta, hl_all, hl_bad, hl_left = {}, Counter(), Counter(), Counter()
     fest_all = fest_bad = fest_left = 0
     fest_samples, hl_samples, bru = [], [], {}
+    hl_top_dropped, hl_breach, hl_seen, hl_dropped = [], [], set(), 0
     for f in sorted((pub / "dossier").glob("*.json")):
         d = load(f)
         p = d.get("place") or {}
         meta[f.stem] = (p.get("iso2") or "??", p.get("class") or "?")
         iso = meta[f.stem][0]
-        for h in d.get("highlights") or []:
+        # The predicate reads desc and heritage; the dossier row has neither, the shard row has both.
+        shard = pub / "poi" / f.name
+        rows_by_name = {r.get("name"): r for r in (load(shard) if shard.exists() else [])}
+        def hl_row(h):
+            r = rows_by_name.get(h.get("name")) or {}
+            return {"name": h.get("name"), "kind": h.get("kind"), "desc": h.get("desc") or r.get("desc"),
+                    "heritage": h.get("heritage") or r.get("heritage"), "_types": types.get((f.stem, h.get("name")), "")}
+        for rank, h in enumerate(d.get("highlights") or [], 1):
             hl_all[iso] += 1
             bad = bool(BAD_HL.search(h.get("name") or ""))
             hl_bad[iso] += bad
             ok = True
             if is_hl_ok is not None:
-                ok = bool(is_hl_ok({"name": h.get("name"), "kind": h.get("kind"),
-                                    "_types": types.get((f.stem, h.get("name")), "")}))
+                ok = bool(is_hl_ok(hl_row(h)))
+            hl_dropped += not ok
+            if not ok and rank <= 3:
+                hl_top_dropped.append([sid(f), rank, h.get("name"), hl_row(h)["desc"]])
+            for i, (dest, rx) in enumerate(MUST_KEEP_HL):
+                if (dest is None or dest == sid(f)) and re.search(rx, h.get("name") or "", re.I):
+                    hl_seen.add(i)
+                    if not ok:
+                        hl_breach.append([sid(f), h.get("name")])
             bad = bad or bool(BAD_HL.search(types.get((f.stem, h.get("name")), "")))
             if bad and ok:
                 hl_left[iso] += 1
             if bad and len(hl_samples) < 40:
                 hl_samples.append([sid(f), h.get("name"), h.get("kind"), "kept" if ok else "dropped"])
         if sid(f) == "BRU":
-            bru["highlights"] = [(h.get("name"), bool(is_hl_ok({"name": h.get("name"), "kind": h.get("kind"), "_types": types.get((f.stem, h.get("name")), "")})) if is_hl_ok else True) for h in d.get("highlights") or []]
+            bru["highlights"] = [(h.get("name"), bool(is_hl_ok(hl_row(h))) if is_hl_ok else True) for h in d.get("highlights") or []]
         evs = [("festivals", e.get("name"), e.get("what")) for e in d.get("festivals") or []]
         evs += [("do", e.get("name"), e.get("detail")) for e in d.get("do") or [] if e.get("type") == "festival"]
         for src, nm, ds in evs:
@@ -262,6 +283,8 @@ def main():
         "dossier": {
             "highlights": sum(hl_all.values()), "banned_by_research_regex": sum(hl_bad.values()),
             "banned_left": sum(hl_left.values()), "banned_left_by_country": dict(hl_left.most_common(15)),
+            "dropped": hl_dropped, "dropped_top3": hl_top_dropped, "must_keep_breaches": hl_breach,
+            "must_keep_missing": [MUST_KEEP_HL[i][1] for i in range(len(MUST_KEEP_HL)) if i not in hl_seen],
             "banned_samples": hl_samples, "brussels_highlights": bru.get("highlights"),
             "festival_rows": fest_all, "festival_banned": fest_bad, "festival_left": fest_left,
             "festival_samples": fest_samples,
@@ -279,7 +302,11 @@ def main():
     print(json.dumps(res["dossier"]["brussels_highlights"][:5] if res["dossier"]["brussels_highlights"] else None))
     print("dossier highlights banned/left:", res["dossier"]["banned_by_research_regex"], res["dossier"]["banned_left"],
           "festivals banned/left:", fest_bad, fest_left)
-    return 1 if breach else 0
+    print("highlights dropped:", hl_dropped, "of them in places 1 to 3:", len(hl_top_dropped))
+    for row in hl_top_dropped:
+        print("  ", json.dumps(row))
+    print("must-keep highlights dropped:", json.dumps(hl_breach), "not on this wire:", json.dumps(res["dossier"]["must_keep_missing"]))
+    return 1 if breach or hl_breach else 0
 
 
 if __name__ == "__main__":

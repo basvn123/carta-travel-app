@@ -24,7 +24,7 @@ On the rules path 506 of 868 labelled places are missed: filter 222 (44%), rank 
 `functions/api/ask/answer.js` runs the output guard on cache hits, not verify.js; the browser runs verify.js on every stored answer it shows, so cached text is still verified before it shows.
 
 ## Fixes after the judgement (2026-12-23, on p15-fix-integrate)
-The judge failed the wave on four lines; the five required fixes are listed in `.work/2026-11-19-fix-integrate/conflicts-ask.md` under "A3 fixes". `results.md`, `s5.md` and `errors.md` were never committed and still hold the old wording; this report and `docs/reference/evals.md` are the corrected numbers.
+The judge failed the wave on four lines; the five required fixes are in `92da034aaa` (the pinned prompt test follows in `c034daa61f`). A second judge on 2026-12-24 found the code right and the grounding check of AI-12 step 4 unable to decide: the citation marks no longer count as figures, the rest is an open row of ROADMAP E1. `results.md`, `s5.md` and `errors.md` were never committed and still hold the old wording; this report and `docs/reference/evals.md` are the corrected numbers.
 
 ## Undo
-`git revert 0ffd7089e4 4adc04c87d`. No data, schema or migration change.
+`git revert 92da034aaa 0ffd7089e4 4adc04c87d`, then take the `askV3` helper out of `continent-app/tests/aiStyle.test.mjs` (`c034daa61f` also holds three unrelated gates, so do not revert it whole). No data, schema or migration change.

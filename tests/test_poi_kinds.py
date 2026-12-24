@@ -162,6 +162,14 @@ def test_every_kind_it_produces_has_a_category():
         assert n.classify_poi(it)["kind"] in KNOWN, it
 
 
+def test_a_tower_with_offices_and_a_mural_with_a_shop_name_are_places():
+    """Two must-sees the data judge found flagged (2026-12-24)."""
+    for it in (poi("Torrione INA", desc="Commercial offices in Brescia, Italy"), poi("Co-Op Mural", desc="Mosaic in Hull"),
+               poi("Co-Op Mural")):
+        assert not n.classify_poi(it)["noise_reason"], it["name"]
+    assert n.classify_poi(poi("Spar Dublin Road"))["noise_reason"] == "shop"
+
+
 def test_same_wiki_within_250_m_is_one_place():
     """Dam and Dam Square: the same Wikipedia article, two names, two kinds."""
     wiki = "https://en.wikipedia.org/wiki/Dam_Square"

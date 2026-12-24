@@ -20,6 +20,7 @@ How to use it:
 | `docs/owner/stripe.md` | Stripe prices, keys, webhook, test purchases, legal review | 5 |
 | `docs/owner/accounts-and-signups.md` | accounts, mailboxes and programme sign-ups | 7 |
 | `docs/owner/google-and-search.md` | Google, Gemini billing, Search Console | 1 |
+| `docs/owner/golden-labels.md` | The check sheets of the golden sets: which to fill, how long each takes, how to read them back | 8 sheets |
 | `docs/owner/ai.md` | Viantra's AI: live facts, thinking check, migration 088 and deploys, DPA, Turnstile cookies, labels, recorded runs, capacity triggers | 10 |
 | `docs/owner/auth-settings.md` | Supabase Auth settings and admin MFA | procedure |
 | `docs/owner/secrets-rotation.md` | secrets rotation and MFA | procedure |

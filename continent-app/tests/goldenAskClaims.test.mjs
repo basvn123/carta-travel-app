@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeCorrect } from '../scripts/eval/golden/ask/claims-correct.mjs';
+import { draftFaithful } from '../scripts/eval/golden/ask/claims-lib.mjs';
 
 const row = (id, extra = {}) => ({ id, label: 'draft', expect: { correct: null, draft_correct: null }, source_url: [], evidence: '', ...extra });
 
@@ -33,4 +34,10 @@ test('a verdict with a URL but unread evidence (memory or a search snippet) does
     assert.deepEqual(r.source_url, [], 'an unread URL is not copied onto the row');
   }
   assert.equal(counts.no_source, 2);
+});
+
+test('citation marks are not figures: a copied note with [1] is faithful, a wrong figure with [1] is not', () => {
+  const notes = ['A day in Lisbon costs about 98 euro.'];
+  assert.equal(draftFaithful('A day in Lisbon costs about 98 euro [1].', notes, 'text').value, true);
+  assert.equal(draftFaithful('A day in Lisbon costs about 120 euro [1].', notes, 'text').value, false);
 });
