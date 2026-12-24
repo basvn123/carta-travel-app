@@ -42,7 +42,7 @@ export function useFit(place, month) {
   const ctxMonth = React.useContext(MatchMonth);
   const m = month ?? ctxMonth;
   const profile = place?.taste;
-  return React.useMemo(() => (taste && profile ? fit(taste, profile, m) : null), [taste, profile, m]);
+  return React.useMemo(() => (taste && profile ? fit(taste, profile, m, { place }) : null), [taste, profile, m, place]);
 }
 
 /** The i18n key of one bar's name: the pick it answers. */

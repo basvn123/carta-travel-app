@@ -32,7 +32,7 @@ export function tripFit(trip, taste, destinations, { avoidHeat = false } = {}) {
   const month = trip.month;
   const places = trip.places.map((p) => {
     const d = destinations[p.id];
-    return { id: p.id, nights: p.nights, d, f: d ? fit(taste, d.taste, month, { avoidHeat }) : null, q: d ? qualityOf(d, month) : null };
+    return { id: p.id, nights: p.nights, d, f: d ? fit(taste, d.taste, month, { avoidHeat, place: d }) : null, q: d ? qualityOf(d, month) : null };
   });
   const qs = places.filter((x) => x.q != null);
   const nq = qs.reduce((n, x) => n + x.nights, 0);
