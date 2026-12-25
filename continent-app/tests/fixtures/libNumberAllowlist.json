@@ -64,7 +64,9 @@
    "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps); not a euro amount",
    "names": [
     "PICKS",
-    "NEAR_STOP_KM"
+    "NEAR_STOP_KM",
+    "OVERLAND_KM",
+    "OVERLAND_HALF"
    ],
    "ruleNumbers": {
     "NEAR_STOP_KM": "E8 trip plans: how far the other stops of a trip may lie from the one place it names; moves to config with E8 (ROADMAP G4)"
