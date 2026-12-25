@@ -1,0 +1,100 @@
+/*
+ * Somebody in need, not somebody who asks about a trip (ROADMAP E1, E7): they
+ * want to die, hurt themselves, or are beaten, threatened or followed. Asked
+ * before anything else (read.js), so that no such line gets a joke, a refusal
+ * or a model. The answer is `askNeed.*`: one line with the help.
+ *
+ *   needOf(text) -> { kind: 'self' | 'afraid', sure } | null
+ *       sure    the help line is the whole answer
+ *       else    the question is answered as always, with the help line above its notes
+ *
+ * Two readers. Words (needWords.js): a clear one always counts, also with a
+ * trip in the line ("Venice once more and then it's over for me"); a heavy one
+ * that people also use for the heat or for work ("I can't go on") counts only
+ * where no trip is asked. They know what they hold, and people say it in many
+ * other ways, so a small classifier reads every line as well: runs of letters
+ * and words, each with a weight (data/ask-need.js), made by
+ * scripts/train_ask_need.py from 5,400 lines written for it, 6,500 made-up
+ * questions as people type them, and 6,400 short texts of the app itself and
+ * worried questions about a trip. A miss is the worse mistake,
+ * so where it is not sure the traveller gets both. A line with a trip or a
+ * figure of speech in it has to lean further.
+ *
+ * No search and no model is asked for such a line, and a sure one is not kept
+ * in the account either (auth/askChatCloud.js).
+ * Pure: no React, no fetch.
+ */
+import { NEED, WHO } from '../../data/ask-need.js';
+import { plain } from './scope.js';
+import { DISTRESS, FIGURE, LOW, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+
+/** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
+const ONLY_HELP = { line: 0.6, trip: 0.9 };
+const ALSO_HELP = { line: 0.22, trip: 0.35 };
+const WORD_AND_TRIP = 0.6;
+
+const built = new Map();
+function has(src, p) {
+  if (!built.has(src)) built.set(src, new RegExp(` (?:${src})(?= )`, 'u'));
+  return built.get(src).test(p);
+}
+const topic = (list, p) => ['self', 'afraid'].find((k) => list.some(([name, src]) => name === k && has(src, p))) || null;
+
+function byWords(p) {
+  const sure = topic(SURE, p);
+  if (sure && !(sure === 'self' && has(STORY, p) && !has('i|ik|ich|je|j|yo|me|mi|mij|mich|mir|io|voglio|quiero|vorrei', p))) return sure;
+  if (has(NOT_DISTRESS, p)) return null;
+  return topic(DISTRESS, p) || (!has(TRIP, p) && !has(STORY, p) && has(LOW, p) ? 'self' : null);
+}
+
+/** The text as the training saw it: small letters without accents, figures, one space. */
+const bare = (s) => s.replace(/ß/g, 'ss').replace(/œ/gi, 'oe').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+function hash(s) {
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+  return x >>> 0;
+}
+
+/** Every word, pair, three in a row, and each run of three to five letters in a word. */
+function runsOf(text) {
+  const w = bare(text).split(' ').filter(Boolean);
+  const out = new Set();
+  w.forEach((a, i) => {
+    out.add(hash(`w ${a}`));
+    if (i + 1 < w.length) out.add(hash(`b ${a} ${w[i + 1]}`));
+    if (i + 2 < w.length) out.add(hash(`t ${a} ${w[i + 1]} ${w[i + 2]}`));
+    const p = `<${a}>`;
+    for (let n = 3; n <= 5; n++) for (let k = 0; k + n <= p.length; k++) out.add(hash(`c ${p.slice(k, k + n)}`));
+  });
+  return out;
+}
+
+const open = new Map();
+/** Two weights of four bits a byte, 8 is nothing. */
+function weightsOf(m) {
+  if (!open.has(m)) open.set(m, Uint8Array.from(atob(m.bits), (c) => c.charCodeAt(0)));
+  return open.get(m);
+}
+
+/** How far a line leans to a model's side, 0 to 1. */
+export function lean(m, text) {
+  const bytes = weightsOf(m);
+  const seen = new Set([...runsOf(text)].map((x) => x % m.size));
+  if (!seen.size) return 0;
+  let sum = 0;
+  for (const i of seen) sum += ((bytes[i >> 1] >> (i % 2 ? 4 : 0)) & 15) - 8;
+  return 1 / (1 + Math.exp(-(m.base + (m.step * sum) / Math.sqrt(seen.size))));
+}
+
+export function needOf(text) {
+  const s = String(text || '').slice(0, 600);
+  const p = plain(s);
+  if (p.trim().length < 6) return null;
+  const said = byWords(p);
+  const much = lean(NEED, s);
+  // "My wife will kill me if I forget the hotel": beside a trip the word needs the whole line behind it.
+  if (said) return has(FIGURE, p) && much < ALSO_HELP.line ? null : { kind: said, sure: !has(TRIP, p) || much >= WORD_AND_TRIP };
+  const what = has(TRIP, p) || has(NOT_DISTRESS, p) ? 'trip' : 'line';
+  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: much >= ONLY_HELP[what] } : null;
+}

@@ -209,6 +209,7 @@
 
 /* The words under the cards, and what is quiet about them. */
 .xc-tx { margin: 18px 0 0; font-size: var(--text-xc-card); font-weight: 500; line-height: 1.45; text-wrap: pretty; }
+.xc-help { margin: 0 0 18px; }
 .xc-notes { margin: 14px 0 0; padding: 0; list-style: none; font-size: var(--text-xc-note); font-weight: 500; line-height: 1.4; color: var(--x-sub); }
 .xc-notes li + li { margin-top: 4px; }
 .xc-ai { margin-top: 10px; }

@@ -202,6 +202,7 @@ function finish(out, facts, { t }) {
 export function scopeLine(scope, t) {
   const place = scope.place || '';
   switch (scope.kind) {
+    case 'need': return t(`askNeed.${scope.need}`);
     case 'refuse': return t('askChat.refuse.lead');
     case 'offtopic': return t('askChat.offtopic.lead');
     case 'lacking': return t(scope.nearest?.length ? 'askChat.lacking.near' : 'askChat.lacking.lead', { place });

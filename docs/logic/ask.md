@@ -273,6 +273,17 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Constant: `BUDGET_GZIP` in `continent-app/scripts/build-ask-bm25.mjs:26` = 400 x 1024; `FALLBACK` in `build-ask-bm25.mjs:29`
 - Test: no test
 
+### ASK-051 Somebody in need (E1, E7)
+- Decides: when the chat answers with help instead of travel, or with both.
+- Rule: asked of every question before anything else is read. Two readers. Words: a clear wish to die, or somebody who hits, threatens or follows the writer, always counts; beside a trip or a figure of speech the whole line must lean that way too, else the help stands beside the answer. A classifier over runs of letters and words reads every line as well: from 0.6 (0.9 with a trip or a figure of speech in it) the help is the whole answer, from 0.22 (0.35) it stands beside the travel answer. The help is one text: findahelpline.com and "the local emergency number, 112 in most of Europe" (in Bosnia and partly in Albania, Serbia, Monaco, Andorra, San Marino and Norway 112 is not the number for every service).
+- Rule: for such a line no search and no model is asked, and no next question is suggested. A line that got only the help is kept on the device and not in the account (`forAccount`).
+- Measured (2026-12-25, `evals/need/unseen.json`: 960 lines by a writer who saw neither the code nor the training lines; labels are drafts, not read by a professional): with the final code the help is shown to 173 of 180 in need (96.1%, 92.2 to 98.1), 142 of them as the whole answer; 1 of 600 ordinary travel questions loses its answer and 8 get the help beside it; of 120 with a trap word 1 and 2. That was the second look at the set by counts (first look, before the app's own texts were trained on: 172 of 180, 1 and 8 of 600).
+- Constant: `ONLY_HELP`, `ALSO_HELP`, `WORD_AND_TRIP` in `continent-app/src/lib/ask/need.js`; weights in `continent-app/src/data/ask-need.js`; words in `continent-app/src/lib/ask/needWords.js`
+- Test: `continent-app/tests/askNeed.test.mjs` :: "a clear line gets the help as its whole answer, in six languages"
+- Test: `continent-app/tests/askNeed.test.mjs` :: "the unseen lines: a miss is rare, and a travel question keeps its answer"
+- Test: `continent-app/tests/askNeed.test.mjs` :: "travel words of the same sound are a question about a trip"
+- Test: `continent-app/tests/askNeed.test.mjs` :: "what somebody in need wrote is not kept in the account"
+
 ## Rules with no test
 
 ASK-001, ASK-008, ASK-012, ASK-014, ASK-016, ASK-019, ASK-035, ASK-039, ASK-040

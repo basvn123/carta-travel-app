@@ -363,6 +363,8 @@ function budgetView({ facts, answer, read }, ctx, w) {
  */
 function scopeView(scope, ctx, w) {
   const { t, lang, byId, trip } = ctx;
+  // Somebody in need gets the help and no next question.
+  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t), follow: [] };
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);
@@ -376,6 +378,12 @@ function scopeView(scope, ctx, w) {
 }
 
 export function answerView(made, ctx) {
+  const view = viewOf(made, ctx);
+  // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
+  return made.read.help ? { ...view, help: ctx.t('askNeed.also'), writes: false } : view;
+}
+
+function viewOf(made, ctx) {
   const { read, item, facts, turn } = made;
   const { t } = ctx;
   const w = wordsOf(ctx);

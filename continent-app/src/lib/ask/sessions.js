@@ -12,6 +12,7 @@
  * Pure apart from the storage accessors, which take any Storage-shaped
  * object and never throw (a private window or blocked storage reads empty).
  */
+import { needOf } from './need.js';
 
 export const KEY = 'carta.ask.chats.v1';
 /** At most this many chats are kept, the newest first. */
@@ -65,6 +66,16 @@ export function upsertChat(list, chat) {
   if (!valid(chat)) return list;
   const kept = { ...chat, turns: chat.turns.slice(-MAX_TURNS) };
   return [kept, ...list.filter((c) => c.id !== chat.id)].sort((a, b) => b.at - a.at).slice(0, MAX_CHATS);
+}
+
+/**
+ * The chat as the account may hold it: what somebody in need wrote (need.js)
+ * stays on their device. Null when nothing else was asked.
+ */
+export function forAccount(chat) {
+  const turns = (chat.turns || []).filter((t) => !needOf(t.q)?.sure);
+  if (turns.length === (chat.turns || []).length) return chat;
+  return turns.length ? { ...chat, turns, title: titleOf(turns[0].q) } : null;
 }
 
 export function removeChat(list, id) {

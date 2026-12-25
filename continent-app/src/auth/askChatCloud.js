@@ -3,6 +3,7 @@
 // See supabase/migrations/054_ask_chats.sql. Callers handle errors: a
 // project that has not run the migration yet degrades to the device only.
 import { getSupabase } from '../lib/supabaseClient.js';
+import { forAccount } from '../lib/ask/sessions.js';
 
 /** True for the error a missing table or an unreloaded schema gives. */
 export const missingTable = (err) => ['PGRST205', '42P01', 'PGRST202'].includes(err?.code);
@@ -20,7 +21,9 @@ export async function fetchAskChats(userId) {
 }
 
 /** Insert or replace one chat, stamped with its own last change. */
-export async function upsertAskChat(userId, chat) {
+export async function upsertAskChat(userId, whole) {
+  const chat = forAccount(whole);
+  if (!chat) return;
   const supabase = await getSupabase();
   const { error } = await supabase
     .from('ask_chats')

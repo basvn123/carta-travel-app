@@ -30,6 +30,7 @@
  */
 import { parseIntent } from './intent.js';
 import { bindFollowUp } from './followup.js';
+import { needOf } from './need.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
@@ -71,7 +72,18 @@ function scoped(intent, on, { vocab, lang, now }) {
   return intent;
 }
 
-export function readQuestion({ q, at, base = [], on = null, ref = null }, { vocab, lang, rows = null, gaz }) {
+/** Somebody in need is seen before anything else (need.js). Not sure: the answer, with the help line beside it. */
+export function readQuestion(turn, ctx) {
+  const need = needOf(turn.q);
+  if (need?.sure) {
+    const scope = { kind: 'need', need: need.kind };
+    return { q: turn.q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope, lookUp: null, outside: null, place: null, about: false };
+  }
+  const r = readTravel(turn, ctx);
+  return need ? { ...r, help: need.kind } : r;
+}
+
+function readTravel({ q, at, base = [], on = null, ref = null }, { vocab, lang, rows = null, gaz }) {
   const now = new Date(at || Date.now());
   let intent = null;
   let own = null;

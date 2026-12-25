@@ -97,7 +97,8 @@ export function useAnswer(turn, vocab, ctx) {
   const [found, setFound] = React.useState(undefined);
   React.useEffect(() => {
     if (!town) return undefined;
-    if (!retrieve) { setFound(null); return undefined; }
+    // Perhaps somebody in need: the line stays on this phone.
+    if (!retrieve || read.help) { setFound(null); return undefined; }
     let live = true;
     Promise.race([retrieve(read.intent, read.q), later(SEARCH_MS)])
       .then((r) => { if (live) setFound(r || null); }).catch(() => { if (live) setFound(null); });

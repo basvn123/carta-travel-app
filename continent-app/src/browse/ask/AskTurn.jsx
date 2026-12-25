@@ -146,6 +146,7 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
       {land && (
         <div className="xc-a">
           <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} />
+          {view.help && <p className="xc-tx xc-help">{view.help}</p>}
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}
           {writing && <Walk t={t} small />}
