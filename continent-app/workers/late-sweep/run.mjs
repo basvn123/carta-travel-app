@@ -171,7 +171,7 @@ async function runJobs(jobs, gap) {
   let stopped = false;
   for (const j of jobs) {
     if (pausedUntil() > Date.now()) { stopped = true; break; }
-    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: !!j.direct, whole: true });
+    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: !!j.direct, whole: !j.direct });
     if (r.blocked) { blocked = r.reason; break; }
     if (!r.ok) counts.failed++;
     else {

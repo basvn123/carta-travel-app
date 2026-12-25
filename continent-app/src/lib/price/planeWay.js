@@ -18,7 +18,7 @@ import { round2 } from '../math.js';
 import { carHire } from './car.js';
 import { BABY_LAP_FEE_LEG } from '../party.js';
 import { isOn } from '../flags.js';
-import { landmassIn, landmassOf } from '../countryTransport.js';
+import { landmassOf } from '../countryTransport.js';
 
 /**
  * The airport and the last leg a place is flown to, or null when no served airport reaches it.
@@ -38,7 +38,7 @@ export function planeRoute(dest, allDests = null, originPref = 'auto') {
  */
 export function planeRoutes(dest, allDests = null) {
   const own = planeRoute(dest, allDests);
-  const land = landmassIn(dest, allDests);
+  const land = landmassOf(dest);
   const near = (dest?.airports || [])
     .filter((a) => a?.iata && a.iata !== own?.airport && allDests?.[a.iata] && landmassOf(allDests[a.iata]) === land)
     .map((a) => ({ airport: a.iata, transferMinutes: Number.isFinite(a.transfer_min) ? a.transfer_min : null, via: null, nearby: true }))

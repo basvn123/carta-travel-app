@@ -39,8 +39,8 @@ async function handleGet({ request, env, waitUntil }) {
   if (!parsed) return fail(400, 'bad_request');
   const { o, d, date } = parsed;
 
-  // v2: answers cached before LIVE_MAX held only the 12 cheapest.
-  const key = new Request(`https://flights.carta.internal/v2/${o}/${d}/${date}`);
+  // v3: an answer cached before an empty page needed Google's own proof could still read as "no flight".
+  const key = new Request(`https://flights.carta.internal/v3/${o}/${d}/${date}`);
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;

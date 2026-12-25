@@ -20,7 +20,7 @@ import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { carsOf } from './party.js';
 import { carTrip } from './price/car.js';
-import { landmassIn, landmassOf } from './countryTransport.js';
+import { landmassOf } from './countryTransport.js';
 
 // Nights between two ISO date strings (return must be >= depart).
 export function tripDaysBetween(departDate, returnDate) {
@@ -405,7 +405,7 @@ export function nearbyAirportIndex(allDests) {
     // the radius: hardcoding one cell each way silently stops covering
     // PLANE_REACH_KM the moment it exceeds a cell's 222 km height.
     const kLat = Math.ceil(PLANE_REACH_KM / (111 * CELL_DEG));
-    const land = e4 ? landmassIn(d, allDests) : null;
+    const land = e4 ? landmassOf(d) : null;
     let best = null;
     for (let y = gy - kLat; y <= gy + kLat; y += 1) {
       for (let x = gx - kLon; x <= gx + kLon; x += 1) {

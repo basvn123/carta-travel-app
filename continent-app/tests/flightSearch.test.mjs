@@ -77,6 +77,9 @@ test("a list Google has not finished says so (l9)", async () => {
   // The sweep stores prices, so for the sweep it is a failed check.
   const swept = await searchDay({ ...q, whole: true, fetchImpl: serve(half) });
   assert.deepEqual([swept.ok, swept.blocked, swept.reason], [false, false, "unfinished"]);
+  // Looking for a new route stores no price: a direct flight on such a list is one, and the pair is not asked again for months.
+  assert.ok((await searchDay({ ...q, directOnly: true, fetchImpl: serve(half) })).flights.length > 0);
+  for (const [file, ask] of [["flight-sweep/src/index.mjs", "whole: j.tier !== 'find'"], ["late-sweep/run.mjs", "whole: !j.direct"]]) assert.ok(readFileSync(new URL(`../workers/${file}`, import.meta.url), "utf8").includes(ask), file);
   assert.equal((await searchDay({ ...q, whole: true, fetchImpl: serve(page) })).ok, true);
 });
 
