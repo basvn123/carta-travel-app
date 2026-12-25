@@ -6,8 +6,9 @@
  * whole, a tab from last week put its old party back by picking other dates. Merged by part, only what changed here
  * moves, and a part nobody touched here stays as the other device left it.
  *
- * Where both sides changed the same part, `mineWins` decides. The caller asks for both answers and compares them, so the
- * account can still judge by age which of the two is newer (settingsPush.js). Pure.
+ * Where both sides changed the same part, `mineWins(part)` decides, by the age of that part (settingsPush.js). The part is
+ * the one directly under the key, as the account keeps its times: `taste` for a taste answer, `lists` for a saved list,
+ * and none for a setting that is one value. Pure.
  */
 import { readFavList, writeFavList } from '../lib/favorites.js';
 import { mergePassport } from '../lib/passport.js';
@@ -25,14 +26,14 @@ export const textOf = (v) => JSON.stringify(v, (_k, x) => (isObject(x)
 export const same = (a, b) => textOf(a) === textOf(b);
 
 /** One value that is not looked into. `undefined` is "not there", so a removal travels like any other change. */
-const pick = (base, mine, theirs, mineWins) => (same(mine, base) ? theirs : (mineWins || same(theirs, base)) ? mine : theirs);
+const pick = (base, mine, theirs, mineWins) => (same(mine, base) ? theirs : (same(theirs, base) || mineWins()) ? mine : theirs);
 
-/** An object, part by part; `inner` names the parts that have a merge of their own. */
+/** An object, part by part; `inner` names the parts with a merge of their own, all answered as the part they sit in. */
 function parts(base, mine, theirs, mineWins, inner = {}) {
   const [b, m, t] = [object(base), object(mine), object(theirs)];
   const out = {};
   for (const k of new Set([...Object.keys(t), ...Object.keys(m), ...Object.keys(b)])) {
-    const v = (inner[k] || pick)(b[k], m[k], t[k], mineWins);
+    const v = (inner[k] || pick)(b[k], m[k], t[k], () => mineWins(k));
     if (v !== undefined) out[k] = v;
   }
   return out;
@@ -81,7 +82,10 @@ const saveRecord = (base, mine, theirs, mineWins) => (!mine || !theirs || same(m
 function savedLists(base, mine, theirs, mineWins) {
   const [b, m, t] = [object(base), object(mine), object(theirs)];
   const each = Object.fromEntries(Object.keys({ ...b.meta, ...m.meta, ...t.meta }).map((k) => [k, saveRecord]));
-  return { lists: byId(b.lists, m.lists, t.lists, mineWins, savedList), meta: parts(b.meta, m.meta, t.meta, mineWins, each) };
+  return {
+    lists: byId(b.lists, m.lists, t.lists, () => mineWins('lists'), savedList),
+    meta: parts(b.meta, m.meta, t.meta, () => mineWins('meta'), each),
+  };
 }
 
 // An account from before the shortlist grew past places holds bare ids, so both sides are read as keys first.
@@ -102,6 +106,9 @@ export function mergeSetting(key, base, mine, theirs, mineWins) {
   return (BY_PART[key] || pick)(base, mine, theirs, mineWins);
 }
 
+/** No time to go by: what this device changed is what is asked for. */
+export const always = () => true;
+
 /**
  * What of an earlier change, `then`, still stands `now`: a part that is back at `base` was taken back, so it was never a
  * change for the account. Told by the merge itself, so a part means the same here as there.
@@ -109,8 +116,8 @@ export function mergeSetting(key, base, mine, theirs, mineWins) {
 export function withoutTakenBack(then, now, base) {
   return Object.fromEntries(Object.entries(then).map(([key, was]) => {
     if (was === undefined || same(was, now[key])) return [key, was];
-    const back = mergeSetting(key, now[key], base[key], was, true); // `was` where it was taken back, `base` elsewhere
-    return [key, mergeSetting(key, back, was, base[key], true)];
+    const back = mergeSetting(key, now[key], base[key], was, always); // `was` where it was taken back, `base` elsewhere
+    return [key, mergeSetting(key, back, was, base[key], always)];
   }));
 }
 

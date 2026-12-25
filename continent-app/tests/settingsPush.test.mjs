@@ -5,26 +5,45 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { settingsPush } from "../src/auth/settingsPush.js";
-import { baseForLink, mergeSetting, same } from "../src/auth/settingsMerge.js";
+import { always, baseForLink, mergeSetting, same } from "../src/auth/settingsMerge.js";
 import { mergeTaste } from "../src/lib/taste.js";
 import { mergeStylesForLink, normalizeStyles } from "../src/lib/travelStyles.js";
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const copy = (v) => JSON.parse(JSON.stringify(v));
+const isObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const iso = (times) => Object.fromEntries(Object.entries(times).map(([k, t]) => [k, isObject(t) ? iso(t) : new Date(t).toISOString()]));
 
 /**
  * One account and the time that passes. With `merges` it answers as merge_user_settings does (the SQL itself is tested
  * in supabase/diagnostics/089_merge_on_server_test.sql), key order shuffled as jsonb does; without it only the blob is there.
  */
 function world(settings = {}, { merges = true } = {}) {
-  const w = { now: DAY, settings: copy(settings), times: {}, writes: [], delay: 0, down: false, asked: 0 };
+  const w = { now: DAY, settings: copy(settings), times: {}, parts: {}, writes: [], delay: 0, down: false, asked: 0 };
   for (const k of Object.keys(settings)) w.times[k] = 0;
-  const shuffled = (v) => (v && typeof v === "object" && !Array.isArray(v)
+  const shuffled = (v) => (isObject(v)
     ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, shuffled(x)])) : v);
   const online = () => { if (w.down) throw new Error("offline"); };
-  const set = (key, value, at) => { w.settings[key] = copy(value); w.times[key] = at; };
-  w.phone = (key, value) => set(key, value, w.now); // the other device, in sync
+  // `made` is when the change was made. `at`, the key's new time, is later when the copy it was made on is.
+  const set = (key, value, at, made = at) => {
+    const [was, last] = [w.settings[key], w.times[key]];
+    if (isObject(was) && isObject(value)) {
+      const times = { ...(w.parts[key] || Object.fromEntries(Object.keys(was).map((part) => [part, last]))) };
+      for (const part of Object.keys({ ...was, ...value })) {
+        if (!same(was[part], value[part])) times[part] = Math.max(made, (times[part] ?? -Infinity) + 1);
+      }
+      w.parts[key] = times;
+    } else delete w.parts[key];
+    w.settings[key] = copy(value);
+    w.times[key] = at;
+  };
+  w.phone = (key, value, ago = 0) => set(key, value, w.now - ago); // the other device, in sync
+  w.oldApp = (s) => { // from before 089: the whole blob, so every key it holds has that time and no part has its own
+    w.settings = copy(s);
+    w.parts = {};
+    for (const k of Object.keys(s)) w.times[k] = w.now;
+  };
   w.cloud = {
     clock: () => w.now,
     async merge(changes) {
@@ -37,20 +56,23 @@ function world(settings = {}, { merges = true } = {}) {
       w.now = Math.max(w.now, arrives);
       for (const c of changes) {
         const last = w.times[c.key];
-        let at = w.now - c.age_ms;
+        const made = w.now - c.age_ms;
+        const seen = c.seen_at ? Date.parse(c.seen_at) : undefined;
         if (same(w.settings[c.key], c.value)) continue;
-        if (last !== undefined && at <= last) {
-          if (c.seen_at !== last) continue;
-          at = last + 1;
-        }
-        set(c.key, c.value, at);
+        if (typeof c.value === "object" && c.value && "seen_at" in c && seen !== last) continue;
+        if (last !== undefined && made <= last && seen !== last) continue;
+        set(c.key, c.value, last !== undefined && made <= last ? last + 1 : made, made);
       }
-      return { settings: shuffled(w.settings), key_times: { ...w.times } };
+      return { settings: shuffled(w.settings), key_times: iso(w.times), part_times: iso(w.parts), now: new Date(w.now).toISOString() };
     },
     async read() { online(); return shuffled(w.settings); },
     async save(_id, s) { online(); w.writes.push("blob"); w.settings = copy(s); },
   };
-  w.device = (base = w.settings) => { const p = settingsPush(w.cloud); p.start(copy(base)); return p; };
+  w.device = (base = w.settings, skew = 0) => {
+    const p = settingsPush({ ...w.cloud, clock: () => w.now + skew });
+    p.start(copy(base));
+    return p;
+  };
   return w;
 }
 
@@ -179,10 +201,10 @@ test("R2: a change from before the phone's own loses, is not called in sync, and
 test("R7: an offline change keeps its own age beside a later one in the same key", async () => {
   const T = (x) => mergeTaste(null, x);
   const styles = (...names) => normalizeStyles({ list: names.map((name, i) => ({ id: `s${i}`, name })), active: "s0" });
-  const base = { ...OLD.choices, taste: T({ quiet: "quiet" }), travel_styles: styles("Slow") };
+  const base = { ...OLD.choices, taste: T({ size: "mix" }), travel_styles: styles("Slow") };
   for (const [what, offline, phone] of [
     ["the party", { group_size: 3 }, { group_size: 4 }],
-    ["a taste answer", { taste: T({ quiet: "lively" }) }, { taste: T({ quiet: "mixed" }) }],
+    ["a taste answer", { taste: T({ size: "village" }) }, { taste: T({ size: "town" }) }],
     ["a travel style", { travel_styles: styles("Fast") }, { travel_styles: styles("Easy") }],
   ]) {
     const account = { ...OLD, choices: base };
@@ -235,20 +257,85 @@ test("R7: a value changed twice without a line counts with its last time", async
   assert.equal(w.settings.sortKey, "name");
 });
 
-test("R9, a known limit: one time per key, so the phone's later bed also keeps its older party", async () => {
-  const w = world(OLD);
-  const tab = w.device();
-  w.phone("choices", { ...OLD.choices, group_size: 4 });
-  w.now += HOUR;
+/** R7 and R9 as one story: the phone's party, bed and days, and what a laptop with no line picked, by hours ago. */
+async function offlineStory(steps, { skew = 0, start = OLD.choices } = {}) {
+  const w = world({ ...OLD, choices: start });
+  const laptop = w.device(w.settings, skew);
+  let here = start;
+  const from = w.now;
   w.down = true;
-  await assert.rejects(tab.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 5 } }));
-  w.down = false;
-  w.now += HOUR;
-  w.phone("choices", { ...OLD.choices, group_size: 4, stay_tier: "hotel" });
-  w.now += HOUR;
-  await tab.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 5, trip_days: 5 } });
-  // With a time per part this would be 5 (ROADMAP I5). Nothing else is lost.
-  assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 4, stay_tier: "hotel", trip_days: 5 });
+  for (const [who, ago, change] of steps) {
+    w.now = from + 10 * HOUR - ago * HOUR;
+    if (who === "phone") w.phone("choices", change(w.settings.choices));
+    else if (who === "old app") w.oldApp({ ...w.settings, choices: change(w.settings.choices) });
+    else {
+      w.down = ago > 0;
+      here = change(here);
+      await laptop.push("u", { ...OLD, choices: here }).catch((err) => { if (!w.down) throw err; });
+    }
+  }
+  return w;
+}
+const pick = (part) => (c) => ({ ...c, ...part });
+const without = (part) => ({ [part]: _gone, ...c }) => c;
+
+test("R9: a newer offline party stays, although the phone changed the bed after it", async () => {
+  for (const skew of [0, 30 * HOUR, -30 * HOUR]) { // a laptop clock that is wrong decides nothing
+    const w = await offlineStory([
+      ["phone", 3, pick({ group_size: 4 })], ["laptop", 2, pick({ group_size: 5 })],
+      ["phone", 1, pick({ stay_tier: "hotel4" })], ["laptop", 0, pick({ trip_days: 5 })],
+    ], { skew });
+    assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 5, stay_tier: "hotel4", trip_days: 5 }, `clock ${skew}`);
+    // Dated when it was made, so a third device's older party does not lose to it by a time it never had.
+    assert.equal(w.parts.choices.group_size, w.now - 2 * HOUR);
+  }
+});
+
+test("R9, the mirror: the phone's party really is the newer one, so it stays", async () => {
+  for (const skew of [0, 30 * HOUR, -30 * HOUR]) {
+    for (const bed of [1.5, 0.5]) { // its bed before or after its party
+      const story = [
+        ["laptop", 2, pick({ group_size: 5 })], ["phone", 1, pick({ group_size: 4 })],
+        ["phone", bed, pick({ stay_tier: "hotel4" })], ["laptop", 0, pick({ trip_days: 5 })],
+      ].sort((x, y) => y[1] - x[1]);
+      const w = await offlineStory(story, { skew });
+      assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 4, stay_tier: "hotel4", trip_days: 5 }, `clock ${skew}, bed ${bed}`);
+    }
+  }
+});
+
+test("R9: a part taken out keeps its time too, on either side", async () => {
+  const start = { ...OLD.choices, pace: "slow" };
+  const end = async (...steps) => (await offlineStory([...steps, ["phone", 1, pick({ stay_tier: "dorm" })], ["laptop", 0, pick({ trip_days: 5 })]], { start })).settings.choices;
+  const rest = { ...OLD.choices, stay_tier: "dorm", trip_days: 5 };
+  assert.deepEqual(await end(["phone", 3, pick({ pace: "fast" })], ["laptop", 2, without("pace")]), rest, "taken out here, later");
+  assert.deepEqual(await end(["laptop", 3, without("pace")], ["phone", 2, pick({ pace: "fast" })]), { ...rest, pace: "fast" }, "and earlier");
+  assert.deepEqual(await end(["laptop", 3, pick({ pace: "fast" })], ["phone", 2, without("pace")]), rest, "taken out there, later");
+  assert.deepEqual(await end(["phone", 3, without("pace")], ["laptop", 2, pick({ pace: "fast" })]), { ...rest, pace: "fast" }, "and earlier");
+});
+
+test("R9: an old app version that writes the whole blob in between dates every part, and leaves no older time", async () => {
+  const party = async (laptopAgo) => {
+    const w = await offlineStory([
+      ["phone", 5, pick({ group_size: 4 })],
+      ...[["laptop", laptopAgo, pick({ group_size: 5 })], ["old app", 2, pick({ group_size: 6 })]].sort((x, y) => y[1] - x[1]),
+      ["phone", 1, pick({ stay_tier: "dorm" })], ["laptop", 0, pick({ trip_days: 5 })],
+    ]);
+    assert.equal(w.parts.choices.origin, w.now - 2 * HOUR, "the phone's bed writes down the time the other parts had");
+    return w.settings.choices.group_size;
+  };
+  assert.equal(await party(3), 6, "older than the blob: the times of before it do not count any more");
+  assert.equal(await party(1.5), 5, "newer than the blob, older than the bed");
+});
+
+test("a known limit: the taste answers share one time, so a later one on the phone also keeps its older one", async () => {
+  const T = (x) => ({ taste: mergeTaste(null, x) });
+  const w = await offlineStory([
+    ["phone", 3, pick(T({ size: "town" }))], ["laptop", 2, pick(T({ size: "village" }))],
+    ["phone", 1, pick(T({ size: "town", quiet: "lively" }))], ["laptop", 0, pick({ trip_days: 5 })],
+  ], { start: { ...OLD.choices, ...T({ size: "mix" }) } });
+  const { taste, trip_days: days } = w.settings.choices;
+  assert.deepEqual([taste.size, taste.quiet, days], ["town", "lively", 5]); // with a time per answer: village
 });
 
 test("a push the account refuses for good does not hold up the later ones", async () => {
@@ -294,17 +381,25 @@ test("a failed call keeps its change and its age, and one taken back is not sent
 });
 
 test("another device that writes between the read and the merge is merged with, not written over", async () => {
-  const w = world(OLD);
-  const merge = w.cloud.merge;
-  let once = true;
-  const tab = settingsPush({ ...w.cloud, merge: async (c, u) => {
-    if (c.length && once) { once = false; w.now += 5; w.phone("choices", { ...OLD.choices, group_size: 4 }); }
-    return merge(c, u);
-  } });
-  tab.start(OLD);
-  w.now += HOUR;
-  await tab.push("u", { ...OLD, choices: { ...OLD.choices, trip_days: 5 } });
-  assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 4, trip_days: 5 });
+  for (const ago of [0, HOUR]) { // just now, or a change of an hour old that comes online: older than ours, and still not ours to undo
+    const w = world(OLD);
+    const merge = w.cloud.merge;
+    let once = true;
+    const tab = settingsPush({ ...w.cloud, merge: async (c, u) => {
+      if (c.length && once) {
+        once = false;
+        w.now += 5;
+        w.phone("choices", { ...OLD.choices, group_size: 4 }, ago);
+        w.phone("favorites", ["dest:a", "dest:b"], ago);
+      }
+      return merge(c, u);
+    } });
+    tab.start(OLD);
+    w.now += 2 * HOUR;
+    await tab.push("u", { ...OLD, choices: { ...OLD.choices, trip_days: 5 }, favorites: ["dest:a", "dest:c"] });
+    assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 4, trip_days: 5 }, `${ago}`);
+    assert.deepEqual(w.settings.favorites, ["dest:a", "dest:b", "dest:c"], `${ago}`);
+  }
 });
 
 test("a new account gets everything; an unset value is not sent; equal values in another key order are no change", async () => {
@@ -334,19 +429,19 @@ test("lists and styles: a removal, a new name and a new order here hold next to 
   const base = { lists: [L("a", "A", ["k1"]), L("b", "B", []), L("c", "C", [])], meta: { k1: { at: 1, eur: 80 } } };
   const mine = { lists: [L("c", "C", []), L("a", "Alps", ["k2"])], meta: { k1: { at: 1, eur: 80, note: "go" }, k2: { at: 5 } } };
   const theirs = { lists: [L("a", "A", ["k1", "k3"]), L("b", "B", []), L("c", "C", []), L("d", "D", [])], meta: { k1: { at: 1, eur: 80 }, k3: { at: 7 } } };
-  assert.deepEqual(mergeSetting("savedLists", base, mine, theirs, true), {
+  assert.deepEqual(mergeSetting("savedLists", base, mine, theirs, always), {
     lists: [L("c", "C", []), L("a", "Alps", ["k3", "k2"]), L("d", "D", [])],
     meta: { k1: { at: 1, eur: 80, note: "go" }, k3: { at: 7 }, k2: { at: 5 } },
   });
   const styles = (...ids) => normalizeStyles({ list: ids.map((id) => ({ id, name: id })), active: ids[0] });
-  const out = mergeSetting("choices", { travel_styles: styles("s1", "s2") }, { travel_styles: styles("s1") }, { travel_styles: styles("s1", "s2", "s3") }, true);
+  const out = mergeSetting("choices", { travel_styles: styles("s1", "s2") }, { travel_styles: styles("s1") }, { travel_styles: styles("s1", "s2", "s3") }, always);
   assert.deepEqual(out.travel_styles.list.map((s) => s.id), ["s1", "s3"]);
   // A taste answer changed here goes up, next to one given on the phone.
   const t = (x) => ({ taste: mergeTaste(null, x) });
-  const taste = mergeSetting("choices", t({ quiet: "quiet" }), t({ quiet: "lively" }), t({ quiet: "quiet", size: "town" }), true).taste;
+  const taste = mergeSetting("choices", t({ quiet: "quiet" }), t({ quiet: "lively" }), t({ quiet: "quiet", size: "town" }), always).taste;
   assert.deepEqual([taste.quiet, taste.size], ["lively", "town"]);
   // An older passport answer never replaces a later one.
-  assert.deepEqual(mergeSetting("passport", null, { group: "uk", at: 5 }, { group: "eu", at: 9 }, true), { group: "eu", at: 9 });
+  assert.deepEqual(mergeSetting("passport", null, { group: "uk", at: 5 }, { group: "eu", at: 9 }, always), { group: "eu", at: 9 });
 });
 
 test("a pull that answers after sign-out writes nothing, and each call names whose settings they are", () => {

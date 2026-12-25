@@ -44,8 +44,8 @@ export async function fetchUserSettings(userId) {
 }
 
 /**
- * J-10: the account takes each changed key by its own clock (migration 089) and answers { settings, key_times } as they
- * then stand; an empty list only reads. PGRST202 or 42883 on a project without it. `userId` is whose settings these are:
+ * J-10: the account takes each changed key by its own clock (migration 089) and answers { settings, key_times, part_times,
+ * now } as they then stand; an empty list only reads. PGRST202 or 42883 on a project without it. `userId` is whose settings these are:
  * the server refuses when somebody else is signed in by the time the request arrives.
  */
 export async function mergeUserSettings(changes, userId) {

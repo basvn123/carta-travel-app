@@ -4,10 +4,11 @@
  * The whole blob used to go up on every change, so a laptop left open for a week put its week-old party, filters and
  * language back over what the phone had changed since, by touching one setting. Now only what changed here goes: the
  * account is read first and each changed key is merged with it (settingsMerge.js), `choices`, the lists and the styles by
- * part. Where both devices changed the same part the newer change stays, by its age (merge_user_settings).
+ * part. Where both devices changed the same part the newer change stays: the account answers when each part last changed
+ * and what time it is there, and this device knows how long ago its own change was, so no clock is compared with another.
  *
- * Known limit: the account keeps one time per key, not per part. When the other device changed anything else in `choices`
- * after this device's offline change, its older party or bed counts as the newer one and stays (ROADMAP I5).
+ * Known limit: the times are of the parts directly under a key. All taste answers share the time of `taste`, all travel
+ * styles that of `travel_styles`, so a newer answer still loses when the other device gave another one after it.
  *
  * On a project without 089 the merged keys are written into the account's own blob. There is no age there, so the same
  * part changed on both sides goes to whoever sends last.
@@ -16,12 +17,12 @@
  * together with a later change of the dates, a party picked on a train two hours ago passed for the newest one.
  *
  * Pure but for what it is given:
- *   merge(changes, userId)  -> { settings, key_times } as they now stand; an empty list only reads
+ *   merge(changes, userId)  -> { settings, key_times, part_times, now } as they now stand; an empty list only reads
  *   read(userId)            -> the account's settings, or null
  *   save(userId, settings)
  *   clock()                 this device's own time, in ms
  */
-import { isByPart, mergeSetting, same, textOf, withoutTakenBack } from './settingsMerge.js';
+import { always, isByPart, mergeSetting, same, textOf, withoutTakenBack } from './settingsMerge.js';
 
 const NO_FUNCTION = ['PGRST202', '42883'];
 // Too large or not a setting (migration 089): the same push fails every time, so it must not hold up the later ones.
@@ -30,6 +31,8 @@ const REFUSED = ['54000', '22023'];
 const ROUNDS = 3;
 // A long day offline: past this many the oldest is left to the next one, which holds its changes with a later time.
 const KEPT_MAX = 20;
+
+const ms = (time) => new Date(time).getTime();
 
 export function settingsPush({ merge, read, save, clock = Date.now }) {
   let base = {}; // key -> the value both sides had
@@ -41,10 +44,17 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
 
   const changed = (settings) => Object.entries(settings).filter(([k, v]) => v !== undefined && !same(v, base[k]));
 
+  /** The account's answer, and what its clock is ahead of this device's. */
+  async function call(changes, userId) {
+    const asked = clock();
+    const there = await merge(changes, userId);
+    return { ...there, ahead: ms(there.now) - asked };
+  }
+
   async function account(userId) {
     if (merges) {
       try {
-        return await merge([], userId);
+        return await call([], userId);
       } catch (err) {
         if (!NO_FUNCTION.includes(err?.code)) throw err;
         merges = false;
@@ -53,6 +63,12 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
     return { settings: await read(userId) };
   }
 
+  /** Is the change made here at `at` newer than the account's own of the same part? On a tie the account's stays. */
+  const newerThan = (there, key, at) => (part) => {
+    const theirs = there.part_times[key]?.[part] ?? there.key_times[key];
+    return theirs === undefined || at + there.ahead > ms(theirs);
+  };
+
   /** Writes the plan's results; answers the account as it stands after it. */
   async function write(userId, plan, there, made) {
     if (!merges) {
@@ -60,12 +76,12 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
       await save(userId, settings);
       return { settings };
     }
-    return merge(plan.map(({ key, result, clash }) => ({
+    return call(plan.map(({ key, result }) => ({
       key,
       value: result,
       age_ms: Math.max(0, clock() - made.get(key)),
-      // Nobody else touched what changed here, so no clock is needed. In a clash the age decides.
-      ...(clash ? {} : { seen_at: there?.key_times?.[key] ?? null }),
+      // The copy this was merged with: when another device wrote in between, the account keeps that and answers it.
+      seen_at: there.key_times[key] ?? null,
     })), userId);
   }
 
@@ -93,32 +109,29 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
   async function send(mine, userId, settings, made) {
     let todo = changed(settings);
     if (!todo.length) return 0;
-    const older = new Set(); // keys where the account's own change of the same part is the newer one
     let done = 0;
     let there = await account(userId);
     for (let round = 0; todo.length && round < ROUNDS && mine === visit; round += 1) {
       const plan = todo.map(([key, value]) => {
         const theirs = there?.settings?.[key];
-        const full = mergeSetting(key, base[key], value, theirs, true);
-        const kept = mergeSetting(key, base[key], value, theirs, false);
-        const result = older.has(key) ? kept : full;
-        return { key, value, result, clash: !older.has(key) && !same(full, kept), news: !same(result, theirs) };
+        const result = mergeSetting(key, base[key], value, theirs, merges ? newerThan(there, key, made.get(key)) : always);
+        const news = !same(result, theirs);
+        return { key, value, result, news, lost: !news && !isByPart(key) && !same(value, theirs) };
       });
       const news = plan.filter((x) => x.news);
       if (news.length) there = await write(userId, news, there, made);
       if (mine !== visit) return 0;
       todo = [];
-      for (const { key, value, result, clash, news: sent } of plan) {
-        if (!sent || same(there?.settings?.[key], result)) {
+      for (const { key, value, result, lost, news: sent } of plan) {
+        if (lost) {
+          // The account's value is newer. Not in sync, so going back to the old value here counts as a change again.
+          delete base[key];
+        } else if (!sent || same(there?.settings?.[key], result)) {
           base[key] = value;
           // A newer change made while this one was under way keeps waiting, with its own age.
           if (since.get(key)?.json === textOf(value)) since.delete(key);
           done += 1;
-        } else if (clash && !isByPart(key)) {
-          // The account's value is newer. Not in sync, so going back to the old value here counts as a change again.
-          delete base[key];
         } else {
-          if (clash) older.add(key);
           todo.push([key, value]);
         }
       }
