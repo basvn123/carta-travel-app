@@ -31,6 +31,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -94,11 +95,18 @@ def fetch(repo, branch):
     return new
 
 
+@contextmanager
 def one_at_a_time(repo):
-    """Wait until no other update works on this clone; the lock goes when this process ends."""
-    if fcntl:
-        home = os.open(Path(repo, git(repo, "rev-parse", "--git-dir").decode().strip()), os.O_RDONLY)
+    """Wait until no other update works on this clone. A lock on its git folder; it goes with the process."""
+    if not fcntl:
+        yield
+        return
+    home = os.open(Path(repo, git(repo, "rev-parse", "--git-dir").decode().strip()), os.O_RDONLY)
+    try:
         fcntl.flock(home, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(home)
 
 
 def check_locks(repo):
@@ -143,19 +151,14 @@ def names(paths):
     return first + (f" and {len(paths) - 10} more" if len(paths) > 10 else "")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--repo", required=True)
-    ap.add_argument("--branch", default="main")
-    args = ap.parse_args()
-    repo, old, tried = args.repo, "?", None
+def update(repo, branch):
+    old, tried = "?", None
     try:
-        one_at_a_time(repo)
         old = commit(repo, "HEAD")
         tried = cut_off(repo)
         check_locks(repo)
         try:
-            new = fetch(repo, args.branch)
+            new = fetch(repo, branch)
         except GitError as exc:
             if not tried:
                 raise
@@ -173,13 +176,26 @@ def main():
     except Exception as exc:
         say(f"code update STOPPED HALFWAY from {old[:9]} to {new[:9]} ({exc}): the code is part old, part new")
         return 3
-    say(f"code update: {old[:9]} -> {new[:9]} (origin/{args.branch})")
+    say(f"code update: {old[:9]} -> {new[:9]} (origin/{branch})")
     kept = [p for p in ours if p not in both]
     if kept:
         say(f"wire: kept {len(kept)} file(s) this box made or removed since: {names(kept)}")
     if both:
         say(f"wire: took main's version of {len(both)} file(s) the box had changed too: {names(both)}")
     return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--branch", default="main")
+    args = ap.parse_args()
+    try:
+        with one_at_a_time(args.repo):
+            return update(args.repo, args.branch)
+    except (GitError, OSError) as exc:
+        say(f"code update FAILED ({exc}); no file touched, running the code as it is")
+        return 1
 
 
 if __name__ == "__main__":
