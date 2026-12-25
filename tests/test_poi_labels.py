@@ -47,6 +47,17 @@ def test_every_kind_has_one_category():
     assert not missing, f"POI kinds with no category: {missing}"
 
 
+def test_the_eleven_late_kinds_keep_their_category():
+    """REQ-data-9: these reached the wire without a category, so a filter on
+    sights or nature missed them."""
+    table = section("poi_categories.kind_category")
+    want = {"Monument": "sights", "Memorial": "sights", "Ruins": "sights",
+            "Ancient site": "sights", "Stadium": "sights",
+            "Fountain": "sights", "Gate": "sights", "Windmill": "sights",
+            "Park": "nature", "Cave": "nature", "Market": "markets"}
+    assert {k: table.get(k) for k in want} == want
+
+
 def test_caps_hold_per_place():
     caps = section("poi_labels.must_see_cap")
     factor = cfg("poi_labels.recommended_factor")

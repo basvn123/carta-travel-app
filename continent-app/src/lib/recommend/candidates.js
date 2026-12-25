@@ -41,6 +41,7 @@ import { quizAnswers, spendFor } from '../../planner/flow/tripSettings.js';
 import { arrivalFromImports, staysFromImports } from '../../planner/flow/importStays.js';
 import { openIn } from '../season.js';
 import { monthScore } from '../monthScore.js';
+import { splitNights } from '../plan/splitNights.js';
 
 export const CANDIDATES = Object.freeze(RECOMMEND.candidates);
 const DATES = RECOMMEND.dates;
@@ -52,21 +53,6 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const utc = (s) => Date.parse(`${s}T00:00:00Z`);
 const nightsBetween = (a, b) => (a && b ? Math.max(0, Math.round((utc(b) - utc(a)) / DAY_MS)) : 0);
 const todayIso = (today) => (typeof today === 'string' ? today.slice(0, 10) : iso((today ?? new Date()).getTime()));
-
-/**
- * Split a trip's nights over its places the planner's way (GuidedTripWizard
- * rebalanceAuto): an even share each, the nights left over to the first
- * places, never under one.
- */
-export function splitNights(total, n) {
-  const base = Math.floor(total / n);
-  let extra = total - base * n;
-  return Array.from({ length: n }, () => {
-    const v = Math.max(1, base + (extra > 0 ? 1 : 0));
-    if (extra > 0) extra -= 1;
-    return v;
-  });
-}
 
 /**
  * The traveller's own month (1 to 12) from the setup, or null. Of several
@@ -465,7 +451,7 @@ export function buildCandidates(input) {
     // suggested: it used to be priced with no drive in it.
     if (isOn('E4') && transportFor(shape, settings) === 'owncar' && origin?.lat != null
       && placeIds.some((id) => carReach(onLandmass({ lat: origin.lat, lon: origin.lon }, destinations), destinations[id]).ok === false)) return null;
-    const nights = splitNights(dates.nights, n);
+    const nights = splitNights(dates.nights, n, { min: 1 });
     return make(c, shape, placeIds.map((id, i) => ({ id, nights: nights[i] })), month, dates);
   };
 

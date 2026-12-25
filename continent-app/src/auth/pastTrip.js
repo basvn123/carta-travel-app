@@ -23,6 +23,7 @@
  */
 import { createTripPlan, saveTripPlanStops, renameTripPlan } from './tripPlanStorage.js';
 import { loadStandalonePlans, persistStandalonePlans } from '../planner/dayPlanStore.js';
+import { splitNights } from '../lib/plan/splitNights.js';
 
 /** ISO date `n` days after `iso`, in plain calendar days (no timezone drift:
  *  every stored trip date is a bare YYYY-MM-DD). */
@@ -37,15 +38,6 @@ export function isoAddDays(iso, n) {
 export function nightsBetween(a, b) {
   const ms = new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`);
   return Math.max(0, Math.round(ms / 86400000));
-}
-
-/** Spread `total` nights over `k` stops, earlier stops taking the remainder,
- *  which is how a real route runs: the first city gets the extra night. */
-export function splitNights(total, k) {
-  if (k <= 0) return [];
-  const per = Math.floor(total / k);
-  const rem = total % k;
-  return Array.from({ length: k }, (_, i) => per + (i < rem ? 1 : 0));
 }
 
 /** Move one night onto stop `i` and off its neighbour, so nudging how long you

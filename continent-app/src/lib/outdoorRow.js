@@ -8,8 +8,8 @@
  * absent here means unknown. The legacy keys (`v5`, `score`, `difficulty`,
  * `f`, `km_len`, `ascent_m`, `descent_m`, `duration_min`, `dur`) ride along one
  * release, and a dossier built before the stamp has only those, so each fact
- * reads `o` first and falls back to them. NearPage, destOverview and
- * AroundHere read through here and nowhere else.
+ * reads `o` first and falls back to them. NearPage and
+ * destOverview read through here and nowhere else.
  */
 import { natureRating } from './rating.js';
 import { trailClimb, gradeLabelKey } from './trailStory.js';

@@ -7,11 +7,10 @@ import { readFileSync } from 'node:fs';
 
 const {
   SHARE_VIEW_KEYS, TRIP_SHARE_DROP, HOME_POINT_DP,
-  shareBase, shareViewUrl, tripForShare, roundHomePoint,
+  shareBase, listLink, tripForShare, roundHomePoint,
 } = await import('../src/lib/shareKeys.js');
 
 const { personUrlKeys } = await import('../src/lib/stateKeys.js');
-const { listLink } = await import('../src/browse/explore/front/shareLink.js');
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
@@ -23,11 +22,19 @@ test('no person, date, way or price view key is on the share allow-list', () => 
   }
 });
 
-test('shareViewUrl keeps the place, filters and lens, and drops the rest and the hash', () => {
-  const href = 'https://x.test/nl/?tab=explore&dh=50.85,4.35,Home&fav=d:BRU&g=3&gc=1&o=BRU&oa=BRU.CRL'
-    + '&ls=1,2,3,4,5,6,7,0&ty=abc&d=2027-05-01&r=2027-05-08&xm=8&t=car&pv=t&tg=abc123&xv=a&cf=IT.FR&sort=price#dest=BRU';
-  assert.equal(shareViewUrl(href), 'https://x.test/nl/?tab=explore&xv=a&cf=IT.FR&sort=price');
-  assert.equal(shareViewUrl('https://x.test/?dh=1,2,H&fav=d:BRU'), 'https://x.test/');
+test('a list link keeps the kind, filters, order, name search and month, and drops the person and the hash', () => {
+  const at = (search) => listLink({ origin: 'https://x.test', pathname: '/nl/', search });
+  assert.equal(at('?tab=explore&dh=50.85,4.35,Home&fav=d:BRU&g=3&o=BRU&ls=1,2&ty=abc&d=2027-05-01&t=car&pv=t&tg=abc123&xv=a&fc=IT&sort=price&xq=lake&xm=8'),
+    'https://x.test/nl/?tab=explore&xv=a&fc=IT&sort=price&xq=lake&xm=8');
+  assert.equal(at('?gem=x&xs=1&cf=IT&fo='), 'https://x.test/nl/?tab=explore');
+  assert.equal(at('?top=1&rr=8'), 'https://x.test/nl/?top=1&rr=8&tab=explore');
+});
+
+test('E9: the filters without a control leave the list link with the flag on (E-3)', async () => {
+  const { withFlags } = await import('../src/lib/flags.js');
+  withFlags({ E9: 'new' }, () => {
+    assert.equal(listLink({ origin: 'https://x.test', pathname: '/', search: '?tab=explore&top=1&rr=8&tb=1&big=1' }), 'https://x.test/?tab=explore');
+  });
 });
 
 test('shareBase drops the query and the hash', () => {

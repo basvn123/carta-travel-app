@@ -26,12 +26,13 @@ import { qualityOf } from '../match.js';
 import { isGateway } from '../rating.js';
 import { quizAnswers, spendFor } from '../../planner/flow/tripSettings.js';
 import {
-  bestMonth, datesFor, fliesThere, gatewayFor, namedPool, setupMonth, splitNights, tasteFor, transportFor,
+  bestMonth, datesFor, fliesThere, gatewayFor, namedPool, setupMonth, tasteFor, transportFor,
 } from './candidates.js';
 import { priceCandidate } from './trips.js';
 import { rankTrips, budgetRuler } from './rank.js';
 import { buildTrips } from './trips.js';
 import { allocateNights, routeOrder } from '../cartaRoute.js';
+import { splitNights } from '../plan/splitNights.js';
 
 /** How many places a flight list is built from, and how many rows it may show. */
 export const FLIGHT_FIRST = Object.freeze({ pool: 48, perCountry: 4, rows: 30 });
@@ -195,7 +196,7 @@ export function knowTrip(input) {
     const rhythm = settings.rhythm?.pace;
     const pace = rhythm === 'slow' ? 'relaxed' : rhythm === 'packed' ? 'packed' : 'balanced';
     const split = allocateNights(ids, destinations, dates.nights, { pace });
-    const nights = ids.every((id) => split.nights[id] > 0) ? ids.map((id) => split.nights[id]) : splitNights(dates.nights, ids.length);
+    const nights = ids.every((id) => split.nights[id] > 0) ? ids.map((id) => split.nights[id]) : splitNights(dates.nights, ids.length, { min: 1 });
     const shape = ids.length > 1 ? 'towns' : 'one';
     const flies = fliesThere(settings);
     const first = destinations[ids[0]];
