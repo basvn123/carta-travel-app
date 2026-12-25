@@ -15,9 +15,16 @@
  * (plan.mjs pauseAfter). An answer that never came (a timeout) counts in the
  * hours below and not in the rule: that is as often our own line.
  *
+ * The Worker is another case than the box (2026-12-26). Each of its minutes is a
+ * run of its own, and in the week of 19 to 25 December 12% of them got nothing
+ * readable while the next one was fine, at every pace. So such a run ends itself
+ * after RULE.start pages (isDead). Whether one dead run is also the source
+ * refusing is the owner's choice: refusingRuns looks at the last RULE.runs runs
+ * and is only used with SWEEP_STOP "runs" (flight-sweep/wrangler.toml).
+ *
  * Pure; the state is plain JSON, kept by the caller.
  */
-export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000 };
+export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000, start: 5, runs: 15 };
 const HOUR = 3600000;
 const KEEP_HOURS = 48;
 const DAY = 24 * HOUR;
@@ -34,6 +41,23 @@ export function refusing(s) {
   if (s.run >= RULE.run) return 'no-normal-pages';
   const good = s.last.replaceAll('0', '').length;
   return s.last.length >= RULE.last && good < RULE.share * RULE.last ? 'few-normal-pages' : null;
+}
+/** A run whose first pages were all without Google's data: `c` holds its counts so far. */
+export const isDead = (c) => !c.normal && c.refused >= RULE.start;
+
+/** The state after searches that were left out because their run was dead: they count as pages without data. */
+export const unasked = (s, n) => (n > 0 ? { run: (s?.run || 0) + n, last: s?.last || '' } : s);
+
+/** The last runs, [pages, normal ones] each. A run without a single page says nothing. */
+export function seenRun(runs, c) {
+  const pages = c.normal + c.refused;
+  return pages ? [...(runs || []), [pages, c.normal]].slice(-RULE.runs) : runs || [];
+}
+/** Why the last runs together are a refusal, or null. */
+export function refusingRuns(runs) {
+  if (!runs || runs.length < RULE.runs) return null;
+  const [pages, normal] = [0, 1].map((i) => runs.reduce((n, r) => n + r[i], 0));
+  return normal < RULE.share * pages ? 'few-normal-pages' : null;
 }
 export const isQuiet = (reason) => /-normal-pages$/.test(reason || '');
 

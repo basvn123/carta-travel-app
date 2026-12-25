@@ -35,7 +35,7 @@ import {
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
-import { addHour, cleanCounts, cleanPause, count, noCounts, refusing, seen, sourceReport } from '../../shared/pageHealth.mjs';
+import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, refusing, refusingRuns, seen, seenRun, sourceReport, unasked } from '../../shared/pageHealth.mjs';
 import { Q } from './queries.mjs';
 
 const ROUTES_KEY = 'data/flights/_routes.json';
@@ -121,6 +121,7 @@ export async function sweepMinute(env, now = Date.now()) {
   // (before, the count was taken after the pool and never stopped it).
   let blocked = 0;
   let pages = await parsed(env, 'pages'); // pageHealth.mjs seen()
+  const byRuns = env.SWEEP_STOP === 'runs'; // the owner's choice, pageHealth.mjs
   const got = noCounts();
   const started = Date.now();
   const results = await pool(jobs, PARALLEL, async (j) => {
@@ -130,7 +131,7 @@ export async function sweepMinute(env, now = Date.now()) {
     if (r.blocked) blocked++;
     else await new Promise((ok) => setTimeout(ok, GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0])));
     return r;
-  }, () => blocked >= BLOCKS_TO_PAUSE || refusing(pages) || Date.now() - started > BUDGET_MS);
+  }, () => blocked >= BLOCKS_TO_PAUSE || isDead(got) || (!byRuns && refusing(pages)) || Date.now() - started > BUDGET_MS);
 
   const checked = Math.floor(now / 1000);
   const writes = [];
@@ -139,7 +140,9 @@ export async function sweepMinute(env, now = Date.now()) {
   // Jobs left over when the minute stopped are not counted; they are owed.
   // One search at a time, so everything before the first gap or refusal ran.
   const stop = jobs.findIndex((_, k) => !results[k] || results[k].blocked);
-  const ran = stop < 0 ? jobs.length : stop;
+  const dead = isDead(got);
+  // A dead run found nothing out, so its odd pages are owed too.
+  const ran = dead ? results.findIndex((r) => r?.normal === false) : stop < 0 ? jobs.length : stop;
   const owed = settleOwed(spans, ran >= jobs.length ? extra.next
     : ran >= own.length ? [extra.jobs[ran - own.length].minute, extra.jobs[ran - own.length].index] : null);
   if (ran < own.length) owed.push([minute, minute, ran]);
@@ -195,7 +198,11 @@ export async function sweepMinute(env, now = Date.now()) {
   writes.push(env.DB.prepare(
     'INSERT OR REPLACE INTO runs (minute, jobs, ok, empty, failed, blocked) VALUES (?, ?, ?, ?, ?, ?)',
   ).bind(Math.floor(now / 60000), counts.jobs, counts.ok, counts.empty, counts.failed, counts.blocked));
-  const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : refusing(pages);
+  // Ending a run early may not make the source look better than it was: what was left out counts as odd.
+  if (dead) pages = unasked(pages, jobs.length - results.filter(Boolean).length);
+  let runs = seenRun(await parsed(env, 'page_runs'), got);
+  const quiet = byRuns ? refusingRuns(runs) : refusing(pages);
+  const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : quiet;
   if (reason) {
     const last = await parsed(env, 'pause:worker');
     const pause = pauseAfter(reason, now, { until: pausedUntil, level: Number(await state(env, 'pause_level')) || 0, reason: last?.reason });
@@ -203,9 +210,12 @@ export async function sweepMinute(env, now = Date.now()) {
     writes.push(setState(env, 'pause_level', pause.level));
     writes.push(setState(env, 'pause:worker', JSON.stringify({ since: now, until: pause.until, reason: pause.reason })));
     pages = null; // after the pause it is judged afresh
+    runs = [];
     console.warn(`flight-sweep: refused (${reason}), pausing ${Math.round((pause.until - now) / 60000)} minutes`);
   }
-  writes.push(setState(env, 'pages', JSON.stringify(pages)));
+  writes.push(setState(env, 'pages', JSON.stringify(pages)), setState(env, 'page_runs', JSON.stringify(runs)));
+  const odd = results.findLast((r) => r?.odd);
+  if (odd) writes.push(setState(env, 'odd_page', JSON.stringify({ at: new Date(now).toISOString(), reason: odd.reason, ...odd.odd, ofRun: `${got.refused}/${got.asked}` })));
   writes.push(setState(env, 'hours:worker', JSON.stringify(addHour(await parsed(env, 'hours:worker'), got, now))));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
   return counts;
@@ -313,6 +323,7 @@ export default {
       pauseLevel: Number(await state(env, 'pause_level')) || 0,
       publishedAt: Number(await state(env, 'published_at')) || null,
       health: await healthOf(env, Date.now()),
+      oddPage: await parsed(env, 'odd_page'),
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
     };
     const answer = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });
