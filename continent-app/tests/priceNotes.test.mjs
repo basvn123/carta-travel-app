@@ -114,13 +114,26 @@ test('the found trip says estimate at its stay, and at each bed it offers instea
 });
 
 test('every screen that opens a bed price prints the word', () => {
-  assert.match(src('browse/DestPriceCard.jsx'), /l\.guess \? <GuessBedNote/);
-  assert.match(src('components/price/PriceSheet.jsx'), /bedIsGuess\(s\.cost\) \? t\('price\.bedGuessSub'/);
+  assert.match(src('browse/DestPriceCard.jsx'), /l\.guess \|\| l\.modelled \? <GuessBedNote/);
+  assert.match(src('components/price/PriceSheet.jsx'), /bedIsEstimate\(s\.cost\) \? t\('price\.bedGuessSub'/);
   assert.match(src('components/price/PriceSheet.jsx'), /o\.guess \? t\('price\.bedGuess'\)/);
   for (const f of ['planner/trip/TripPrice.jsx', 'planner/trip/ReadyToBook.jsx', 'planner/TripItinerary.jsx', 'browse/TripPage.jsx',
     'lib/planPdf.js', 'lib/tripExport.js', 'lib/tripTotal.js']) assert.match(src(f), /stayIsGuess/, f);
   for (const f of ['components/PriceParts.jsx', 'browse/explore/HouseParts.jsx', 'lib/destinationPdf.js', 'browse/styles/sheet/placeDay.js',
-    'browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx', 'auth/mytrips/SavedTab.jsx', 'auth/mytrips/SharedList.jsx']) assert.match(src(f), /bedIsGuess/, f);
+    'auth/mytrips/SavedTab.jsx', 'auth/mytrips/SharedList.jsx']) assert.match(src(f), /bedIsGuess/, f);
+  for (const f of ['browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx']) assert.match(src(f), /bedIsEstimate/, f);
+});
+
+test('a bed price resting on too few prices says estimate in the opened price, a measured one does not', async () => {
+  const m = await load();
+  const { bedIsEstimate, bedIsGuess } = await vite.ssrLoadModule('/src/lib/price/display.js');
+  // An id of its own, so the fixture's stays record of Lisbon does not speak for it.
+  const dest = { ...JSON.parse(JSON.stringify(ALL.LIS)), id: 'ZZZ', accommodation: { beds: { private: 100, hotel3: 120 }, est: ['private'], q: 'measured', captured: '2026-12-24' } };
+  const at = (stay) => m.priceDay(dest, { ...m.DEFAULT_PRICE_REQUEST, stay }, { ...ALL, ZZZ: dest });
+  assert.deepEqual([bedIsEstimate(at('private')), bedIsGuess(at('private'))], [true, false]);
+  assert.equal(bedIsEstimate(at('hotel3')), false);
+  // A card in a list says nothing: no note, with E3 off.
+  assert.equal(m.priceNotes(at('private')).modelledBed, undefined);
 });
 
 test('the component draws both notes, and nothing for a clean row', async () => {

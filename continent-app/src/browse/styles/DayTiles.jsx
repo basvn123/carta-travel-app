@@ -5,7 +5,7 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { formatMoney } from '../../lib/money.js';
-import { bedIsGuess, bedTier } from '../../lib/price/display.js';
+import { bedIsEstimate, bedTier } from '../../lib/price/display.js';
 import { loadPane } from './sheet/loadPane.js';
 import { dayOf } from './sheet/dayOf.js';
 import { bedClay, bedLine, eatClay, eatWord } from './sheet/styleWords.jsx';
@@ -33,7 +33,7 @@ export function DayTiles({ id, cost = null, compact = false }) {
   const ls = ctx?.choices?.lifestyle;
   const bed = bedLine(t, stay);
   const tiles = [
-    { key: 'bed', eur: day.bedEur, src: bedClay(stay), word: bedIsGuess(row) ? t('price.bedGuessSub', { bed }) : bed },
+    { key: 'bed', eur: day.bedEur, src: bedClay(stay), word: bedIsEstimate(row) ? t('price.bedGuessSub', { bed }) : bed },
     { key: 'food', eur: day.foodEur, src: eatClay(ls), word: eatWord(t, ls) },
   ];
   return (

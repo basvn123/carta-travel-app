@@ -103,6 +103,11 @@ export function bedIsGuess(row) {
   return (row?.lines || []).find((l) => l.key === 'bed')?.guess === true;
 }
 
+/** True when the bed price is any estimate: worked out from the town's other kinds, or resting on too few or
+ *  undated prices of the town itself (`est` on the wire). The opened price says so once, at the bed; a card
+ *  in a list does not (owner note 97), and it stands apart from the notes of flag E3. */
+export const bedIsEstimate = (row) => bedIsGuess(row) || bedIsModelled(row);
+
 /** The same for a trip's stop (price/stay.js quoteStay): never where the traveller filled in their own price. */
 export const stayIsGuess = (stay) => !!stay && !stay.ownAccom && bedIsGuess(stay.day);
 

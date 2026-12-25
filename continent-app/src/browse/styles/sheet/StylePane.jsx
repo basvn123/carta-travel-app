@@ -9,7 +9,7 @@ import { useFocusTrap } from '../../../hooks/useFocusTrap.js';
 import { useI18n } from '../../../i18n/index.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
 import { formatMoney } from '../../../lib/money.js';
-import { bedIsGuess, bedTier } from '../../../lib/price/display.js';
+import { bedIsEstimate, bedTier } from '../../../lib/price/display.js';
 import { prefersReducedMotion, useDialogExit } from '../../../lib/motion.js';
 import { offeredStayTiers } from '../../../lib/runtime_pricing.js';
 import { MAX_STYLES, WHO_KINDS, afterChoicesChange, draftFromTemplate, kindOfCounts } from '../../../lib/travelStyles.js';
@@ -423,7 +423,7 @@ function PlaceTop({ t, place, shown, onReceipt }) {
         <Pressable className="xs2-parts" haptic="tick" aria-haspopup="dialog" onClick={onReceipt}><Ico k="receipt" size={20} w={2.1} /><span>{t('studio.parts')}</span></Pressable>
       </p>
       <ul className="xs2-two">
-        <li><img key={bedClay(stay)} src={bedClay(stay)} alt="" /><b><Rolling value={day.bedEur} /></b><span>{bedIsGuess(cost) ? t('price.bedGuessSub', { bed }) : bed}</span></li>
+        <li><img key={bedClay(stay)} src={bedClay(stay)} alt="" /><b><Rolling value={day.bedEur} /></b><span>{bedIsEstimate(cost) ? t('price.bedGuessSub', { bed }) : bed}</span></li>
         <li><img key={eatClay(shown.lifestyle)} src={eatClay(shown.lifestyle)} alt="" /><b><Rolling value={day.foodEur} /></b><span>{eatWord(t, shown.lifestyle)}</span></li>
         {day.more.map((x) => (
           <li key={x.key}>

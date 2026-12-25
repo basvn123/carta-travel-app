@@ -500,7 +500,7 @@ export function DestPriceCard({
                 value={(
                   <>
                     <Money value={printed[i]} />
-                    {l.guess ? <GuessBedNote /> : l.thin && <ThinBedNote />}
+                    {l.guess || l.modelled ? <GuessBedNote /> : l.thin && <ThinBedNote />}
                   </>
                 )}
               />
