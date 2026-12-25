@@ -7,7 +7,7 @@
  *
  *   { v: 1, source, ref: { kind, id } | null, label,
  *     places: [{ kind, id, iso2, name }],           a wish: Viantra orders and sizes it
- *     stops: [{ dest, nights, dayActivities }],     a fixed route
+ *     stops: [{ dest, nights, dayActivities, stayTier?, dayTrips? }],     a fixed route
  *     legModes: {}, transport: 'public'|'car'|null,
  *     when: { mode: 'exact'|'months'|'any', start, end, months, nights } | null,
  *     party: { kind, adults, kids, babies, kidAges } | null,
@@ -42,6 +42,7 @@
 import { BUDGET_MODES, defaultSettings, fromImports, markAnswered, normalizeSettings, BOOKED_KEYS, PARTY_KINDS } from '../../planner/flow/tripSettings.js';
 import { withStyle } from '../../planner/flow/styleSeed.js';
 import { isOn } from '../flags.js';
+import { stopParts } from './stopParts.js';
 
 export const SEED_VERSION = 1;
 export const SEED_SOURCES = Object.freeze(['door', 'place', 'region', 'country', 'journey', 'trip', 'saved', 'ask', 'past', 'friends', 'booking', 'kept']);
@@ -90,6 +91,7 @@ function stopsOf(raw) {
       dest: str(String(x.dest)),
       nights: int(x.nights, 1, 60, 1),
       dayActivities: Array.isArray(x.dayActivities) ? x.dayActivities.slice(0, 40) : [],
+      ...stopParts(x),
     }));
 }
 
@@ -323,7 +325,7 @@ export function routeSeed(rawSeed, { openTrip = null } = {}) {
 export function seedToSharedTrip(rawSeed, { explore = null, way = null } = {}) {
   const seed = makeSeed(rawSeed);
   const stops = seed.stops
-    .map((x) => ({ destinationId: x.dest, nights: x.nights, activities: x.dayActivities.slice(0, 20).map((a) => String(a).slice(0, 80)) }))
+    .map((x) => ({ destinationId: x.dest, nights: x.nights, activities: x.dayActivities.slice(0, 20).map((a) => String(a).slice(0, 80)), ...stopParts(x) }))
     .filter((x) => x.destinationId && x.nights);
   if (!stops.length) return null;
   const when = seed.when || explore?.when || null;

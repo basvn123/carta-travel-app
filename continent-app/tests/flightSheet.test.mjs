@@ -8,8 +8,9 @@ const NOW = Date.parse('2026-12-11T12:00:00Z');
 const at = Math.round(NOW / 60000) - 60; // checked an hour ago, in minutes
 const file = {
   from: 'BRU',
-  to: { LIS: { '2027-01-06': [89, 'FR', '07:00', '09:00', 0, at], '2027-01-07': [96, 'FR', '13:40', '15:25', 0, at], '2027-01-08': [74, 'TP', '07:05', '08:50', 0, at], '2027-01-09': null } },
+  to: { LIS: { '2027-01-06': [89, 'FR', '07:00', '09:00', 0, at], '2027-01-07': [96, 'FR', '13:40', '15:25', 0, at], '2027-01-08': [74, 'TP', '07:05', '08:50', 0, at] } },
   back: {},
+  none: { to: { LIS: { '2027-01-09': [at, 'n'] } }, back: {} },
 };
 const query = { o: 'BRU', d: 'LIS', date: '2027-01-07' };
 
@@ -18,6 +19,9 @@ test('the strip: five days, the sweep\'s fare, none, or unknown', () => {
   assert.deepEqual(strip.map((d) => d.date), ['2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09']);
   assert.deepEqual(strip.map((d) => d.state), ['unknown', 'fare', 'fare', 'fare', 'none']);
   assert.deepEqual(strip.map((d) => d.price), [null, 89, 96, 74, null]);
+  // An empty day from before the proof existed is not checked, never "no flight" (l9).
+  const old = { ...file, none: undefined, to: { LIS: { ...file.to.LIS, '2027-01-09': null } } };
+  assert.equal(sweptStrip({ file: old, dir: 'out', query, now: NOW })[4].state, 'unknown');
 });
 
 test('a stale fare is not shown', () => {

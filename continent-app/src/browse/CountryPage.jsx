@@ -19,6 +19,7 @@ import { loadRegionIndex, regionName, regionsForCountry } from '../lib/regions.j
 import { entryRowsFor, loadEntryRules } from '../lib/entryRules.js';
 import { topFacts } from '../lib/placeFrameFacts.js';
 import { countryHash } from '../lib/urlState.js';
+import { countryBest } from '../lib/countryMonths.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { openStyleSheet } from './styles/styleSheetStore.js';
 import { CountryEntry } from './CountryEntry.jsx';
@@ -124,12 +125,14 @@ export function CountryPage({
   const day = median(dayCosts.map((c) => c.dayEur));
   // The figure is an estimate when most of the places it is drawn from are.
   const dayEst = dayCosts.length > 0 && dayCosts.filter((c) => isNational(c)).length * 2 >= dayCosts.length;
+  // E5: the months the compare sheet and Help me choose name; the votes answer without it.
+  const scoredMonths = React.useMemo(() => countryBest(mine), [mine]);
   const monthVotes = new Array(13).fill(0);
   for (const p of mine) for (const m of p.climate?.best || []) monthVotes[m]++;
   const peak = Math.max(...monthVotes);
-  const goodMonths = peak
+  const goodMonths = scoredMonths || (peak
     ? monthVotes.map((v, m) => (m > 0 && v >= peak * 0.6 ? m : null)).filter(Boolean)
-    : [];
+    : []);
   const carShare = mine.length
     ? mine.filter((p) => p.local_transport?.car_needed).length / mine.length
     : 0;

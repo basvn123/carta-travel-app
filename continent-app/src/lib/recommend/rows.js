@@ -19,6 +19,7 @@
  *   - rows that add most beyond the top set come first.
  * Pure: the trips are returned as they came, in a new order.
  */
+import { SCALE } from '../monthScore.js';
 
 /**
  * The rows a start may show. G12 B6 (R5): Something new and Like <past
@@ -38,8 +39,7 @@ export const MAX_ROWS = 4;
 export const ROW_CARDS = 8;
 /** A row needs this many trips the top set does not already show. */
 export const ROW_MIN_NEW = 2;
-/** Warm means a day high of 20 C or more; Quiet a crowd tier of 1 or less. */
-const WARM_MIN = 20;
+/** Quiet means a crowd tier of 1 or less; warm is the app's one scale (config/month.json). */
 const QUIET_MAX = 1;
 
 const up = (x) => String(x || '').toUpperCase();
@@ -111,7 +111,7 @@ export function themedRows(trips, {
       return far;
     },
     warm: () => pool
-      .filter((x) => (highs(x)?.hi ?? -Infinity) >= WARM_MIN)
+      .filter((x) => (highs(x)?.hi ?? -Infinity) >= SCALE.warm_c)
       .sort((a, b) => highs(b).hi - highs(a).hi),
     quiet: () => pool
       .filter((x) => { const c = crowd(x); return c != null && c <= QUIET_MAX; })

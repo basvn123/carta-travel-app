@@ -17,7 +17,7 @@ const file = {
   to: {
     FCO: {
       '2026-03-05': [41, 'FR', '06:40', '08:55', 0, fresh],
-      '2026-03-08': null,
+      '2026-03-07': null,
       '2026-03-11': [29, 'W6', '21:55', '23:59', 0, fresh],
       '2026-03-14': [60, 'SN', '09:00', '13:40', 1, stale],
     },
@@ -28,9 +28,10 @@ const file = {
       '2026-03-12': [44, 'FR', '19:10', '21:25', 0, fresh],
     },
   },
+  none: { to: { FCO: { '2026-03-08': [fresh, 'n'] } }, back: {} },
 };
 
-test('fresh fares are bars, null is none, stale and unsearched days are left out', () => {
+test('fresh fares are bars, a proven none is none, stale, unproven and unsearched days are left out', () => {
   const days = fareDays(file, 'out', 'FCO', { from: '2026-03-02', to: '2026-03-31', now: NOW });
   assert.deepEqual(days.map((d) => [d.date, d.state]), [['2026-03-05', 'fare'], ['2026-03-08', 'none'], ['2026-03-11', 'fare']]);
   assert.equal(days[0].leg.price, 41);

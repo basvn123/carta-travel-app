@@ -82,6 +82,15 @@ def test_zlog_does_not_depend_on_the_cohort():
     assert alone == crowd
 
 
+def test_the_old_rate_leaves_only_with_a_new_reference():
+    """REQ-data-8: the breakpoints of v5.0-r1 were measured with the old rate
+    in the sum. Weight 0 on them takes 0.2 to 0.9 off every sight that had one,
+    so the weight and the reference change in one run or not at all."""
+    measured_with_it = rating_config.part_version("significance") == "v5.0-r1"
+    prior = rating_config.cfg("significance.weights.prior")
+    assert prior == (0.10 if measured_with_it else 0)
+
+
 def test_recalibration_needs_a_version_bump():
     # Raises unless the stored part already carries the config's version, so
     # the call below can only ever be refused, never write.
@@ -105,5 +114,6 @@ def test_recalibration_needs_a_version_bump():
 if __name__ == "__main__":
     test_adding_places_moves_nobody_else()
     test_zlog_does_not_depend_on_the_cohort()
+    test_the_old_rate_leaves_only_with_a_new_reference()
     test_recalibration_needs_a_version_bump()
     print("stability gate holds")

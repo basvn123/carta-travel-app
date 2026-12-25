@@ -4,9 +4,9 @@
  * page in whatever the browser made of it, with the house booklet the trip
  * planner prints (lib/pdfKit.js, T430/T432).
  *
- * The paper says what the screen says: every day is routed through the same
- * checker (lib/dayRoute.js) and timed by the same clock (daySchedule.js), so a
- * leg the screen shows as a bus is a bus on paper too, never a walk.
+ * The paper says what the screen says: every day comes in routed through the
+ * same checker (lib/dayRoute.js) and timed by the same call (planner/dayClock.js
+ * dayTimes), so a leg the screen shows as a bus is a bus on paper too, never a walk.
  *
  *   cover    the town's photograph, the plan's name, the dates, the facts
  *   each day the time it spans, the stops, the walking; the route drawn; then
@@ -16,8 +16,8 @@
  */
 import { createPdf, fileSlug, clean } from './pdfKit.js';
 import { formatMoney } from './money.js';
-import { routeDay, isWalkable } from './dayRoute.js';
-import { buildDaySchedule, fmtClockLoose, placedIndex } from '../planner/daySchedule.js';
+import { isWalkable } from './dayRoute.js';
+import { fmtClockLoose } from '../planner/daySchedule.js';
 import { googleMapsDirParts, GMAPS_STOPS_PHONE } from './routing.js';
 import { addDays } from './dates.js';
 import { fmtKm } from '../planner/dayFormat.js';
@@ -30,17 +30,16 @@ function longDate(iso, lang) {
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-const rideMin = (km) => Math.max(10, Math.round(((km || 1) * 1.4 / 20) * 60) + 8);
-
 /**
- * label, stops [{ destination_id, dest, nights, arrive_date }], assignments
- * { [si]: { [di]: [idx] } }, itemsForStop(stop) => { items }, dwellOf(item),
- * startMin, stay { label, lat, lon } | null, pace, stepFree, groupSize,
+ * label, stops [{ destination_id, dest, nights, arrive_date }], dwellOf(item),
+ * startMin, stay { label, lat, lon } | null,
+ * dayOf(si, di) => the timed day or null (planner/days/timedDays.js, handed in: an import here
+ * pulls the day planner's chunk, and with it its stylesheet, out of its own route),
  * dayFig(destId) => { eur, est } | null, t, lang, cityLabel(name)
  */
 export async function downloadDayPdf({
-  label = '', stops = [], assignments = {}, itemsForStop, dwellOf, startMin = 9 * 60 + 30,
-  stay = null, pace = 'balanced', stepFree = false, groupSize = 2, dayFig = () => null,
+  label = '', stops = [], dayOf, dwellOf, startMin = 9 * 60 + 30,
+  stay = null, dayFig = () => null,
   t, lang = 'en', cityLabel = (s) => s,
 }) {
   if (!stops.length) return;
@@ -83,40 +82,21 @@ export async function downloadDayPdf({
   let dayNo = 0;
   for (let si = 0; si < stops.length; si += 1) {
     const s = stops[si];
-    const { items } = itemsForStop(s);
     const town = cityLabel(s.dest?.city || '');
     for (let di = 0; di < (s.nights || 1); di += 1) {
       dayNo += 1;
       const date = s.arrive_date ? addDays(s.arrive_date, di) : null;
-      const dayItems = (assignments[si]?.[di] || []).map((i) => items[i]).filter(Boolean);
+      const day = dayOf(si, di);
       kit.ensure(40);
       kit.h2(`${t('itin.dayN', { n: dayNo })}, ${[longDate(date, lang), town].filter(Boolean).join(', ')}`);
-      if (!dayItems.length) {
+      if (!day) {
         kit.para(t('dayex.dayFree'), { size: 10, color: C.text2, after: 3 });
         continue;
       }
+      const { items: dayItems, route, startsAtStart, legs, schedule } = day;
       const placed = dayItems.filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lon));
-      const startsAtStart = Boolean(stay) && placed.length > 0
-        && Math.hypot(stay.lat - placed[0].lat, (stay.lon - placed[0].lon) * Math.cos((stay.lat * Math.PI) / 180)) * 111 <= 2.5;
-      // eslint-disable-next-line no-await-in-loop -- one day at a time: the routing service is shared and public
-      const route = await routeDay(placed, { start: stay, startsAtStart, pace, stepFree, groupSize });
-      const lead = route.lead || 0;
-      // I-14: a leg joins two placed stops; a row without coordinates has none, and the
-      // rows after it read their own leg, not the one that happens to share their row number.
-      const at = placedIndex(dayItems);
-      const legOf = (i) => {
-        if (at[i] < 0 || at[i + 1] === undefined || at[i + 1] < 0) return null;
-        const l = route.checked ? route.legs[at[i] + lead] : null;
-        if (!l) return null;
-        return isWalkable(l.status) ? l : { ...l, ride: true, min: rideMin(l.straightKm) };
-      };
-      const schedule = buildDaySchedule({
-        items: dayItems,
-        legMin: (i) => legOf(i)?.min ?? null,
-        dwellMin: dwellOf,
-        stayLegMin: startsAtStart && route.checked ? (route.legs[0]?.min || 0) : 0,
-        startMin,
-      });
+      // A leg nobody could route is timed, but not printed as if it were a known way.
+      const legOf = (i) => (route.checked && legs[i] && legs[i].checked !== false ? { ...legs[i], ride: !isWalkable(legs[i].status) } : null);
       const facts = [
         t('dayws.timeSpan', { from: fmtClockLoose(startMin), to: fmtClockLoose(schedule.endMin) }),
         t(dayItems.length === 1 ? 'day.statStop' : 'day.statStops', { n: dayItems.length }),
@@ -148,7 +128,7 @@ export async function downloadDayPdf({
       // A printed day is opened on a phone: links of 3 stops, each part
       // ending where the next begins, so no stop is dropped (T487-a).
       const gparts = googleMapsDirParts([
-        ...(stay && startsAtStart ? [{ lat: stay.lat, lon: stay.lon, city: t('day.yourStay') }] : []),
+        ...(stay && startsAtStart && placed.length ?[{ lat: stay.lat, lon: stay.lon, city: t('day.yourStay') }] : []),
         ...placed.map((it) => ({ lat: it.lat, lon: it.lon, city: it.name })),
       ], 'walking', GMAPS_STOPS_PHONE);
       if (gparts.length === 1) kit.link(t('day.gmapsOpen', { n: dayNo }), gparts[0].url);

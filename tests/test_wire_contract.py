@@ -17,6 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
+import country_context_layer as ccl
 import wire_contract as wc
 from pipeline_io import atomic_write_json
 
@@ -74,6 +75,34 @@ def test_pipeline_write_refuses_a_seeded_bad_value(case, tmp_path):
     assert err.value.problems == [case["expect"]]
     assert out.read_bytes() == before
     assert not Path(str(out) + ".tmp").exists()
+
+
+def test_the_country_context_writer_keeps_the_contract(tmp_path, monkeypatch):
+    """The whole writer on a small catalogue. On 2026-12-25 it wrote the master
+    and was refused at the served copy: two new fields were not in the schema."""
+    out = wire_path(tmp_path)
+    data = copy.deepcopy(FIXTURE)
+    third = copy.deepcopy(data["destinations"]["gem:bruges"])
+    data["destinations"]["gem:ghent"] = {**third, "id": "gem:ghent", "city": "Ghent"}   # a country badges three
+    for score, row in zip((8.1, 7.4, 7.4), data["destinations"].values()):
+        row["rating"] = {"score": score, "band": None, "confidence": "curated", "_src": "carta_rating", "_asof": "2026-12-25"}
+        row["place"] = {"class": "town", "_src": "carta_place", "_asof": "2026-12-25"}
+    did, row = next(iter(data["destinations"].items()))
+    gateway = {k: v for k, v in copy.deepcopy(row).items() if k != "rating"}
+    data["destinations"]["XGW"] = {**gateway, "id": "XGW", "gateway_of": did}
+    master = tmp_path / "app_data.json"
+    for path in (master, out):
+        path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(ccl, "TARGETS", [master, out])
+    ccl.main()
+    served = json.loads(out.read_text(encoding="utf-8"))["destinations"]
+    assert wc.validate(json.loads(out.read_text(encoding="utf-8"))) == []
+    assert served[did]["country_tied"] >= 1 and 1 <= served[did]["country_top_pct"] <= 100
+    assert served["gem:ghent"]["country_tied"] == 2 and served["XGW"]["country_tied"] is None
+    defs = json.loads((ROOT / "docs" / "wire.schema.json").read_text(encoding="utf-8"))["$defs"]
+    assert [f for f in ccl.FIELDS if f not in defs["destination"]["properties"]] == []
+    rank = defs["rating"]["properties"]["class_rank"]["properties"]
+    assert set(served[did]["rating"]["class_rank"]) == set(rank)   # nested, so an unknown field passes unseen
 
 
 def test_other_paths_are_not_checked(tmp_path):

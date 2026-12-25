@@ -68,6 +68,7 @@ import derive_practical  # noqa: E402  (T641: emergency, transit, swim bans)
 import derive_place_page  # noqa: E402  (T911: essentials, eat, walk, similar)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import outdoor_row  # noqa: E402  (D7: one outdoor row for every kind)
+import place_text  # noqa: E402  (D15: a text about something else is no text)
 
 
 def _load_place_gallery():
@@ -607,6 +608,18 @@ def compose_gallery(dest, highlights, nearby, tasl, refusals, target=8,
 # ---------------------------------------------------------------- S3 intro
 
 TEMPLATE_BLURB_RE = re.compile(r"known for its|worth a look for", re.I)
+PART_NAMES = {"highlights": "depth", "acclaim": "recognition"}
+
+
+def part_names(components):
+    """The score's parts under their v5 names. A part already there wins, as in sync-data.mjs."""
+    out = {k: v for k, v in components.items() if k not in PART_NAMES}
+    for old, new in PART_NAMES.items():
+        if old in components and new not in out:
+            out[new] = components[old]
+    return out
+
+
 PAREN_TAIL_RE = re.compile(r"\s*\([^)]*\)\s*$")
 SENT_RE = re.compile(r"(?<=[.!?])\s+")
 
@@ -741,8 +754,13 @@ def compose_intro(dest, wv, city_intros=None, facts=None, llm_intros=None,
     hub's passenger numbers on a page about Paris. harvest_city_intros.py
     resolves the base city's own article for those 260 records, and an
     airport-sounding first line is dropped even when nothing replaces it: a
-    missing description is better than a confidently wrong one.
+    missing description is better than a confidently wrong one. The same goes
+    for a text that names neither the place nor its country (place_text.py):
+    Maratea opened with the Marathi phrasebook.
     """
+    def ours(text):
+        return place_text.is_about(text, dest.get("city"), dest.get("country"))
+
     lead = (dest.get("blurb") or "").strip()
     body = ""
     grounding = []
@@ -750,6 +768,8 @@ def compose_intro(dest, wv, city_intros=None, facts=None, llm_intros=None,
     city_rec = (city_intros or {}).get(dest["id"])
     if isinstance(city_rec, dict) and city_rec.get("extract"):
         rec = city_rec
+    if isinstance(rec, dict) and rec.get("extract") and not ours(rec["extract"]):
+        rec = None
     if isinstance(rec, dict) and rec.get("extract"):
         text = rec["extract"]
         if not AIRPORTY_RE.search(text[:220]):
@@ -764,7 +784,7 @@ def compose_intro(dest, wv, city_intros=None, facts=None, llm_intros=None,
     # source sentences, so it is not trimmed to 700 characters.
     pi = (place_intros or {}).get(dest["id"])
     if (isinstance(pi, dict) and pi.get("status") == "ok" and pi.get("body")
-            and pi.get("grounding")
+            and pi.get("grounding") and ours(pi["body"])
             and len(pi["body"].split()) > len(body.split())):
         body = pi["body"]
         grounding = [dict(g) for g in pi["grounding"]]
@@ -1841,6 +1861,10 @@ def build_one(dest, ctx, refusal_log):
         verdict = {k: r[k] for k in
                    ("score", "tier", "label", "hidden_gem", "confidence",
                     "inputs_present", "components") if r.get(k) is not None}
+        # The rating writer puts its own names on the served copy; the wire and
+        # these pages say depth and recognition (T763, sync-data.mjs renames too).
+        if verdict.get("components"):
+            verdict["components"] = part_names(verdict["components"])
         for k in ("country_rank", "country_n", "country_top_pct",
                   "country_tied", "country_badge",
                   "country_percentile", "class_percentile"):

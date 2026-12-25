@@ -144,7 +144,8 @@ export default function AskChat(props) {
   const isPhone = useMedia(PHONE);
   const scene = useAskContext();
   const { subject, doors } = scene;
-  const model = useSettings()?.model || null;
+  const settings = useSettings();
+  const model = settings?.model || null;
   const panelRef = React.useRef(null);
   const boxRef = React.useRef(null);
   const listRef = React.useRef(null);
@@ -287,6 +288,10 @@ export default function AskChat(props) {
 
   // T766: the traveller's taste, so the guide ranks with Explore's own fit.
   const taste = useTaste();
+  // E5: who travels moves the good months, as in Explore's month filter.
+  const who = React.useMemo(
+    () => ({ avoid: settings?.avoid || [], children: settings?.children || 0, babies: settings?.babies || 0 }),
+    [settings?.avoid, settings?.children, settings?.babies]);
   const opens = React.useRef({});
   opens.current = { isPhone, onOpenPlace, onPlanTrip, onApply, onShowList, onToggleFav, favorites, doors };
   const act = React.useMemo(() => ({
@@ -320,9 +325,9 @@ export default function AskChat(props) {
   }), []);
   const starred = doors.favorites;
   const ctx = React.useMemo(() => ({
-    t, lang, rows, byId, guided, price, labels, model, retrieve: RETRIEVE, trip, filteredRows: filters?.rows || null, taste,
+    t, lang, rows, byId, guided, price, labels, model, retrieve: RETRIEVE, trip, filteredRows: filters?.rows || null, taste, who,
     favorites, starred, ...act, onPlan: onPlanTrip ? act.onPlan : null, onWritten, onView: patch, onLand, onAsk: ask,
-  }), [t, lang, rows, byId, guided, price, labels, model, trip, filters, taste, favorites, starred, act, onPlanTrip, onWritten, patch, onLand, ask]);
+  }), [t, lang, rows, byId, guided, price, labels, model, trip, filters, taste, who, favorites, starred, act, onPlanTrip, onWritten, patch, onLand, ask]);
 
   const prompts = React.useMemo(() => promptsFor({ subject: here, kind: scene.kind }, { t, lang, byId }), [here, scene.kind, t, lang, byId]);
   const submit = (e) => {

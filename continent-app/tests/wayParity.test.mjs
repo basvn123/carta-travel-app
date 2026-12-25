@@ -120,7 +120,7 @@ test("E4d: flight file v2 (B-12, B-13) is read beside v1: a fare ages by its own
   const nul = { sweep: { "2027-02-13": null }, v2: true, date: "2027-02-13", kind: "pick" };
   assert.equal(NEW(() => wayPaths.new({ ...nul, nullChecked: 1 })).price, "none");
   assert.equal(NEW(() => wayPaths.new({ ...nul, nullChecked: 40 })).price, "unknown", "checked 40 days ago: unknown again");
-  assert.equal(NEW(() => wayPaths.new({ ...nul, v2: false })).price, "none", "a v1 no-flight day never ages (no check time)");
+  assert.equal(NEW(() => wayPaths.new({ ...nul, v2: false })).price, "unknown", "a plain null is from before Google's proof (l9, 2026-12-24): not checked");
   // A v2 no-flight day is never a leg with a null price, on either path.
   const NOW = Date.parse("2027-01-10T12:00:00Z");
   const file = { to: { GVA: { "2027-02-13": [null, null, null, null, null, Math.floor(NOW / 60000) - 60, "n"] } } };

@@ -30,7 +30,9 @@ import { cityKeyName } from './placeName.js';
 import { isGateway } from './rating.js';
 import { forYou, qualityOf } from './match.js';
 import { hasMatchSignal } from './taste.js';
-
+import { isOn } from './flags.js';
+import { SCALE } from './monthScore.js';
+import { countryMonths } from './countryMonths.js';
 
 /**
  * The trip types the quiz offers, in their four groups.
@@ -381,9 +383,6 @@ function medianHigh(rows, month) {
   return highs[highs.length >> 1];
 }
 
-/** Above this daytime high, "avoid heat" is a real complaint about a month. */
-const HOT_C = 30;
-
 /**
  * How well a month's weather suits a trip type that needs warmth.
  *
@@ -568,7 +567,8 @@ export function matchCountries({
 
     // ---- the soft signals: month, spend and the avoid list. Each one moves
     // the score and, when it is worth saying, adds a reason.
-    const mf = monthFit(rec, month);
+    const year = isOn('E5') && month ? countryMonths(g.rows, { likes: types.map(({ key }) => key), avoid: [...avoid] }) : null;
+    const mf = year ? year.scores[month - 1] : monthFit(rec, month);
     if (mf != null) {
       score += mf * 0.5;
       // "At its best this month" repeated the match line above it and, worse,
@@ -576,8 +576,8 @@ export function matchCountries({
       // How many months the guide calls good IS a number, and it says
       // something the header does not: a country with four good months is a
       // different proposition from one with eight.
-      if (mf === 1 && reasons.length < 3 && month) {
-        const n = (rec.best_months || []).length;
+      if ((year ? year.best.includes(month) : mf === 1) && reasons.length < 3 && month) {
+        const n = (year ? year.best : rec.best_months || []).length;
         if (n) say('match.bestMonth', { n });
       }
     }
@@ -609,7 +609,7 @@ export function matchCountries({
     if (avoid.has('heat')) {
       const high = medianHigh(g.rows, month);
       if (high != null) {
-        if (high > HOT_C) score -= 0.6;
+        if (high > SCALE.hot_c) score -= 0.6;
         else if (high <= 26) say('match.mildHeat', { c: Math.round(high) });
       }
     }

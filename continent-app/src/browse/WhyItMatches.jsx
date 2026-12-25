@@ -3,7 +3,9 @@ import { useI18n } from '../i18n/index.jsx';
 import { useFirstRun } from '../lib/firstRunContext.js';
 import { monthName } from '../lib/dates.js';
 import { fit, showMatch } from '../lib/match.js';
+import { shownAvoidHeat } from '../lib/heatRisk.js';
 import { isEmptyTaste, normalizeTaste, tripLikesDiffer, tripTaste } from '../lib/taste.js';
+import { useSettings } from '../components/SettingsLine.jsx';
 import { Button } from '../components/ui/index.js';
 import { CheckIcon } from '../components/Icons.jsx';
 
@@ -19,8 +21,10 @@ import { CheckIcon } from '../components/Icons.jsx';
  *   <MatchLine place={p} />               a card's one line
  *   <WhyItMatches place={dest} />         the page's bars and conflicts
  *
- * The bars are p, the same values F is built from, so they always agree
- * with the percentage.
+ * The bars are p, the values F is built from, so the percentage follows from
+ * them. Not with engine E6 on: the percentage is then a chance on a curve that
+ * also reads the place's own tags, the season and its quality, and the bars
+ * only say what fits.
  */
 
 /** The month (1 to 12) the surrounding list or page speaks about, or null. */
@@ -41,8 +45,9 @@ export function useFit(place, month) {
   const taste = useTaste();
   const ctxMonth = React.useContext(MatchMonth);
   const m = month ?? ctxMonth;
+  const avoidHeat = shownAvoidHeat(useSettings());
   const profile = place?.taste;
-  return React.useMemo(() => (taste && profile ? fit(taste, profile, m) : null), [taste, profile, m]);
+  return React.useMemo(() => (taste && profile ? fit(taste, profile, m, { avoidHeat, place }) : null), [taste, profile, m, avoidHeat, place]);
 }
 
 /** The i18n key of one bar's name: the pick it answers. */
