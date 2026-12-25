@@ -1,12 +1,13 @@
 """The gate in front of the trail export (D7, D24, 2026-12-25).
 
-export_wire.py asks this module before it promotes, writes or prunes anything,
-so a refusal leaves the files that are live whole. It refuses when
+export_wire.py asks this module before it keeps a promotion, writes or prunes
+anything, so a refusal leaves the lab and the live files as they were. It refuses when
 
   rows_lost  more than MAX_LOST_SHARE of the walks in the live files have no
              row in the new set;
-  v5_lost    walks that stay rated would lose their rating on the shared scale
-             (`v5`, pipeline/nature_tiers.py), on more than that same share;
+  v5_lost    walks that stay, rated or listed, would lose their score on the
+             shared scale (`v5`, pipeline/nature_tiers.py), on more than that
+             same share;
   v5         that rating cannot be computed for the new set. It is a rating of
              its own (score, band, rank, and the km, climb and grade it was made
              from), so an old one beside a new row would be untrue: the exporter
@@ -27,12 +28,14 @@ A large change that is meant is let through by an entry in REASONS
 `max` is a number of walks, so the entry covers the change somebody looked at
 and not the next one; after `until` it no longer counts.
 
-The same report says that the lab is ahead of the live files (standing_refusal):
-after a refusal, from the moment rate.py or an export starts until that export
-has written its files, and when the publish gate puts the old walks back. What
+The same report says whether the lab and the live files hold the same walks
+(standing_refusal). They do only while the live index is the one that the last
+whole export of this lab wrote (went_through). So not after a refusal, not from
+the moment rate.py or an export starts until that export has written every live
+country, and not when other files were put in their place: the publish gate that
+restores, or weekly.sh, which puts the files of git back at every start. What
 else reads the lab then stays with the live files as well: attach.py keeps its
-walks, nature_tiers.py leaves the trails as they are. Only an export that wrote
-every live country ends it (went_through).
+walks, nature_tiers.py leaves the trails as they are, and the run names it.
 
 A refusal is exit code RC_REFUSED. run_pipeline.py does not try it again, ships
 the rest with the old trail files, and ends the run as 6 (red for the heartbeat
@@ -49,6 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REASONS = Path(__file__).resolve().parent / "export_gate_reasons.json"
 REPORT = ROOT / "logs" / "trails_export_gate.json"
+INDEX = ROOT / "continent-app" / "public" / "trails" / "index.json"
 RC_REFUSED = 7
 MAX_LOST_SHARE = 0.02
 RULES = ("rows_lost", "v5_lost")
@@ -115,9 +119,12 @@ def rows_lost(live, new_ids, reasons):
 
 
 def v5_lost(live, items, reasons):
-    rated = {str(i["id"]): i for i in items if i.get("t") != "l"}
-    had = [k for k, old in live.items() if "v5" in old and k in rated]
-    lost = sorted(k for k in had if rated[k].get("v5") is None)
+    new = {str(i["id"]): i for i in items}
+
+    def score(row):
+        return (row.get("v5") or {}).get("score")
+    had = [k for k, old in live.items() if k in new and score(old) is not None]
+    lost = sorted(k for k in had if score(new[k]) is None)
     return *_judge("v5_lost", lost, len(had), "walks that stay would lose v5", reasons), lost
 
 
@@ -132,29 +139,39 @@ def _keep(doc, report):
         print(f"  (the report could not be written: {exc})")
 
 
-def standing_refusal(report=None):
-    """Why the lab is ahead of the live walks, or None when they are the same."""
-    report = Path(report or REPORT)
+def standing_refusal(report=None, index=None):
+    """Why the live walks are not the lab's, or None when they are the same."""
+    report, index = Path(report or REPORT), Path(index or INDEX)
     try:
-        return json.loads(report.read_text(encoding="utf-8"))["line"]
-    except FileNotFoundError:
-        return None
+        doc = json.loads(report.read_text(encoding="utf-8"))
+        if doc["line"]:
+            return doc["line"]
+        live = json.loads(index.read_text(encoding="utf-8"))["generated_at"]
+        return None if live == doc["wire"] else (
+            f"trail gate: the live walks are of {live}, the last export of this lab is of {doc['wire']}")
+    except FileNotFoundError as exc:
+        return f"trail gate: no whole export of this lab is known ({Path(exc.filename).name} is not there)"
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        return f"trail gate: {report} cannot be read ({type(exc).__name__})"
+        return f"trail gate: {report.name} or the live index cannot be read ({type(exc).__name__})"
 
 
 def stand(why, report):
     """The lab moves away from the live files now. A refusal that stands already
     keeps its own line: it names the walks."""
-    if report is not None and standing_refusal(report) is None:
-        _keep({"date": date.today().isoformat(), "line": f"trail gate: {why}"}, report)
+    try:
+        if report is None or json.loads(Path(report).read_text(encoding="utf-8"))["line"]:
+            return
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    _keep({"date": date.today().isoformat(), "line": f"trail gate: {why}"}, report)
 
 
-def went_through(live, written, report):
+def went_through(live, written, report, wire):
     """An export wrote the files of `written`: the lab and the live files are the
-    same again, unless a live country was left out. `live` is every live walk."""
-    if report is not None and {old["cc"] for old in live.values()} <= set(written):
-        Path(report).unlink(missing_ok=True)
+    same again, unless a live country was left out. `live` is every live walk,
+    `wire` the `generated_at` of the index this export wrote."""
+    if {old["cc"] for old in live.values()} <= set(written):
+        _keep({"date": date.today().isoformat(), "line": None, "wire": wire}, report)
 
 
 def refuse_plain(why, report):

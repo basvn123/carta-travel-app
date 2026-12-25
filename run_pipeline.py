@@ -904,6 +904,19 @@ RC_REFUSED = 7
 KEPT_OLD = "kept the old files: "
 
 
+def walks_kept(ran):
+    """Why a run that touched the walks left the live ones as they were, or None.
+    An export that skips one country ends well, so without this nobody would see
+    that the walks stand still (D7, pipeline/trails/export_gate.py)."""
+    reads_the_lab = ("trails/export_wire.py", "trails/attach.py", "pipeline/nature_tiers.py")
+    if not any(name in str(part) for key in ran for c in TASK_BY_KEY[key].get("cmds") or []
+               for part in c for name in reads_the_lab):
+        return None
+    sys.path.insert(0, str(ROOT / "pipeline" / "trails"))
+    import export_gate
+    return export_gate.standing_refusal()
+
+
 def exit_code(failed):
     """0 when nothing failed; RC_KNOWN_QUALITY when all that is red is a known quality state or a writer that
     refused and left its old files whole, so the rest may be published; else 1."""
@@ -1217,6 +1230,10 @@ def main():
     for name in refused:
         log(f"  ! {name.removeprefix(KEPT_OLD)} was refused by its own gate; the files that are live stay")
     failed += refused
+    why = None if refused else walks_kept(ran)
+    if why:
+        log(f"  ! the walks stand still: {why}")
+        soft_failed.append("trail walks kept")
 
     # Evals (F6, T1201 from row T1181-j): every offline eval through the one
     # runner, results to data/reports/evals/ (or CARTA_EVAL_OUT) and the

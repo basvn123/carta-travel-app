@@ -749,13 +749,12 @@ Trails: published 0-10 rating and its reason codes
 - Wire files: `trails/`
 - Code: guard `guard_trailslab_up`
 - Note: last in the chain, because the rating reads every earlier pass: scenic density, DEM relief, photograph count, designation, prominence and loop shape, each converted to its WITHIN-COUNTRY percentile so a Dutch walk is ranked against Dutch walks. Exports straight after, since the wire order is the rating order the app renders.
-- Reads and runs: `pipeline/trails/rate.py`, `pipeline/trails/export_wire.py`, `pipeline/nature_tiers.py`
+- Reads and runs: `pipeline/trails/rate.py`, `pipeline/trails/export_wire.py`
 - Commands:
 
 ```
 python pipeline/trails/rate.py
 python pipeline/trails/export_wire.py --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO
-python pipeline/nature_tiers.py
 ```
 
 ### <a id="trails_summaries"></a>`trails_summaries`

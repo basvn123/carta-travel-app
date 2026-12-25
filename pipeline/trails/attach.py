@@ -283,8 +283,18 @@ def published_walk_ids(wire=None):
     return ids
 
 
-def kept_walks(old, new, key="hiking"):
-    """`new` with the walks of `old`, per place; its cycling and network stay."""
+def still_live(walks, live):
+    """The walks of one place (rows with an id, or {id: km}) that still ship."""
+    if isinstance(walks, dict):
+        return {k: v for k, v in walks.items() if int(k) in live}
+    return [w for w in walks if int(w["id"]) in live]
+
+
+def kept_walks(old, new, live=None, key="hiking"):
+    """`new` with the walks of `old`, per place; its cycling and network stay.
+    `live`: the walks on the wire, None when a file of it cannot be read."""
+    if live is not None:
+        old = {did: {**block, key: still_live(block.get(key) or {}, live)} for did, block in old.items()}
     out = {}
     for did in sorted(set(old) | set(new)):
         block = {k: v for k, v in (new.get(did) or {}).items() if k != key}
@@ -462,7 +472,14 @@ def main():
     # After a refused export the lab's lines and figures are of another set than
     # the walk pages, so the walks of the last good run stay, the rest is new.
     refusal = export_gate.standing_refusal()
-    walk_ids = set() if refusal else published_walk_ids()
+    try:
+        shipped = published_walk_ids()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if not refusal:
+            raise
+        shipped = None
+        print(f"  the live walks cannot be read ({type(exc).__name__}): the kept ones are not checked")
+    walk_ids = set() if refusal else shipped
     old = [json.loads(p.read_text(encoding="utf-8")) if refusal and p.exists() else {} for p in (OUT, OUT_LINES)]
     if refusal:
         print(f"KEPT the walks of the last good run ({len(old[0]):,} places): {refusal}")
@@ -523,7 +540,7 @@ def main():
             print(f"  {i}/{len(dests)} ({time.time() - t0:.0f}s)")
     conn.close()
     if refusal:
-        out, line_out = kept_walks(old[0], out), kept_walks(old[1], line_out)
+        out, line_out = kept_walks(old[0], out, shipped), kept_walks(old[1], line_out, shipped)
 
     report = {
         **({"walks_kept_from_the_last_run": refusal} if refusal else {}),

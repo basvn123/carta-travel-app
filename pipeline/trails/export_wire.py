@@ -509,7 +509,8 @@ INSERT_REVIEW_SQL = """
 def promote(conn, rows, tolerance):
     """Move approved trips to published and write both ledger halves. The
     UPDATE re-checks the status it read, so a curator who reopened the trip
-    between the read and this write is never overwritten."""
+    between the read and this write is never overwritten. The caller commits,
+    once its last gate has let the new set through."""
     moved = []
     with conn.cursor() as cur:
         for r in rows:
@@ -533,7 +534,6 @@ def promote(conn, rows, tolerance):
                 "points": {"full": r["n_full"], "wire": r["n_wire"]},
             })))
             cur.execute(INSERT_REVIEW_SQL, (r["id"], REVIEWER, note, r["quality"]))
-    conn.commit()
     return moved
 
 
@@ -1593,8 +1593,6 @@ def main():
     n_shot = sum(1 for t in trips if t["images"])
     print(f"  {n_shot} of {len(trips)} trip(s) carry a photograph of the route")
     live_ids = published_ids(conn)
-    conn.commit()
-    conn.close()
 
     # T456: a short walk whose midpoint lies in another catalogue country is
     # filed there (walks round Mützenich, a German village, sat under BE).
@@ -1627,10 +1625,14 @@ def main():
     try:
         n_v5 = nature_tiers.stamp_rows("trails", all_items, v5_read)
     except (Exception, SystemExit) as exc:
+        conn.close()                # not committed: nothing was promoted
         return export_gate.refuse_plain(f"v5: it cannot be computed ({type(exc).__name__}: {exc})", report)
     refused, line, lost = export_gate.v5_lost(live, all_items, reasons)
     if refused:
+        conn.close()
         return export_gate.refuse(line, live, lost, len(all_items), report)
+    conn.commit()
+    conn.close()
     print(f"  {line}; v5 computed for {n_v5:,} row(s)")
     bad = difficulty_mismatches(all_items)
     if bad:
@@ -1773,7 +1775,7 @@ def main():
     # the country files just written, so it can never disagree with them.
     import export_top
     export_top.build(out_dir)
-    export_gate.went_through(live_all, written, report)
+    export_gate.went_through(live_all, written, report, generated_at)
     return 0
 
 

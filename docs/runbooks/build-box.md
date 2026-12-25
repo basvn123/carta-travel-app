@@ -69,12 +69,13 @@ What still needs the laptop, and why: the trails lab and its curator review UI u
 
 ## Before a run that could replace the walks (D7, D24)
 
-After a change to the trail tasks or a rebuilt lab, ask the gate first. It reads the lab and the live files and changes no walk:
+After a change to the trail tasks or a rebuilt lab, ask the gate first. A scheduled run pulls the code and starts in one go, so do this by hand before the next timer (`systemctl list-timers 'carta-*'`), and pull first: `cd ~/carta && git fetch --depth 1 origin main && git reset --hard FETCH_HEAD` (the same as `weekly.sh` does; not while a run is going). The dry run reads the lab and the live files and changes no walk:
 
 `cd ~/carta && ~/venv/bin/python pipeline/trails/export_wire.py --dry-run --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO`
 
-- `REFUSED trail gate rows_lost: ...` and exit 7: the lab holds another set than the live walks. The refusal is noted (the only file this dry run writes). While the note stands `attach.py` and `nature_tiers.py` keep the live walks too.
-- `dry run: nothing promoted, nothing written` and exit 0: a real export would go through. A note that stood stays until that real export.
+- `REFUSED trail gate rows_lost: ...` and exit 7: the lab holds another set than the live walks. The refusal is noted (the only file this dry run writes), with the walks that would leave.
+- `dry run: nothing promoted, nothing written` and exit 0: a real export would get past the first check; `v5` is checked only in the real one.
+- Without the dry run nothing breaks either: until a whole export of this lab has been noted, `attach.py` and `nature_tiers.py` keep the live walks, and the run lists `trail walks kept`.
 
 What the gate holds and how a change that is meant gets through: `docs/HANDBOOK.md`, "The gate in front of the export".
 

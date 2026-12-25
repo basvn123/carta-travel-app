@@ -255,6 +255,7 @@ def whole(monkeypatch, tmp_path):
     import export_wire as ew
     out, report, lab = tmp_path / "trails", tmp_path / "gate.json", {}
     monkeypatch.setattr(ew.export_gate, "REPORT", report)
+    monkeypatch.setattr(ew.export_gate, "INDEX", out / "index.json")
     monkeypatch.setattr(ew, "OUT_DIR", out)
     monkeypatch.setattr(ew, "connect", lambda: Conn())
     monkeypatch.setattr(ew.route_schema, "ensure_schema", lambda *a, **k: None)
@@ -286,7 +287,8 @@ def whole(monkeypatch, tmp_path):
         monkeypatch.setattr(sys, "argv", ["export_wire.py", "--out", str(out), "--countries", countries, *args])
         return ew.main()
     first = {**{i: "BE" for i in range(100)}, **{i: "NL" for i in range(100, 200)}}
-    assert run(first, "BE,NL") == 0 and not report.exists()
+    assert "no whole export" in eg.standing_refusal(), "a machine that never exported"
+    assert run(first, "BE,NL") == 0 and eg.standing_refusal() is None
     return ew, out, report, run, first
 
 
@@ -299,7 +301,7 @@ def test_a_whole_export_writes_prunes_and_leaves_nothing_standing(whole):
     assert details(out) == set(first)
     report.write_text('{"line": "trail gate rows_lost: an older refusal"}', encoding="utf-8")
     assert run({i: cc for i, cc in first.items() if i > 1}, "BE,NL") == 0
-    assert details(out) == set(first) - {0, 1} and not report.exists()
+    assert details(out) == set(first) - {0, 1} and eg.standing_refusal() is None
 
 
 def test_an_export_of_one_country_leaves_the_others_whole(whole):
@@ -329,33 +331,92 @@ def test_an_exporter_that_dies_leaves_the_mark(whole, monkeypatch):
         run(first, "BE,NL")
     assert "not finished" in eg.standing_refusal(report)
     report.unlink()
-    assert run(first, "BE,NL", "--dry-run") == 0 and not report.exists(), "a dry run that finds nothing leaves no mark"
+    assert run(first, "BE,NL", "--dry-run") == 0 and not report.exists(), "a dry run that finds nothing notes nothing"
 
 
-def test_the_publish_gate_that_puts_the_old_walks_back_says_so(tmp_path, monkeypatch):
-    pub = load("publish_walks", ROOT / "pipeline/field_stubs/publish.py")
-    report = tmp_path / "gate.json"
-    monkeypatch.setattr(pub, "ROOT", tmp_path)
-    monkeypatch.setattr(pub, "SNAP_ROOT", tmp_path / "snap")
-    monkeypatch.setattr(pub.export_gate, "REPORT", report)
-    monkeypatch.setattr(pub.subprocess, "run", lambda c, cwd=None: type("Done", (), {"returncode": 0}))
-    monkeypatch.setattr(pub.gate, "run", lambda *a, **k: 1)
-    assert pub.main(["--layer", "trails", "--", "py", "pipeline/outdoor/derive_outdoor_pages.py"]) == 1
-    assert not report.exists(), "a step that exports no walks says nothing about the lab"
-    assert pub.main(["--layer", "trails", "--", "py", "pipeline/trails/export_wire.py"]) == 1
-    assert "put the old walks back" in eg.standing_refusal(report)
+@pytest.mark.parametrize("v5", [None, {**V5, "score": None}, "raises"])
+def test_a_refusal_over_v5_promotes_nothing(whole, monkeypatch, v5):
+    """Judge 2: two approved walks were published in the lab although the export was refused."""
+    ew, out, report, run, first = whole
+    done = []
+    monkeypatch.setattr(Conn, "commit", lambda self: done.append("commit"))
+    monkeypatch.setattr(ew, "promote", lambda conn, rows, tol: [r.update(status="published") or done.append("promoted") for r in rows])
+    rows = ew.fetch_trips
+
+    def approved(*a):
+        got = rows(*a)
+        for t in got[:2]:
+            t["status"] = "approved"
+        return got
+    monkeypatch.setattr(ew, "fetch_trips", approved)
+
+    def stamp(kind, items, read):
+        if v5 == "raises":
+            raise ValueError("no frozen scale")
+        for i in items:
+            i["v5"] = v5
+        return len(items)
+    good = ew.nature_tiers.stamp_rows
+    monkeypatch.setattr(ew.nature_tiers, "stamp_rows", stamp)
+    before = tree(out)
+    assert run(first, "BE,NL") == eg.RC_REFUSED and tree(out) == before
+    assert done[-1] == "promoted" and "v5" in eg.standing_refusal(), "no commit after the promotion: the lab forgets it"
+    monkeypatch.setattr(ew.nature_tiers, "stamp_rows", good)
+    assert run(first, "BE,NL") == 0 and done[-1] == "commit"
+
+
+def test_a_rated_walk_that_turns_into_a_listed_one_loses_its_v5(tmp_path):
+    write_live(tmp_path, 100)
+    live = eg.read_live(tmp_path)
+    items = [{"id": i, "t": "r", "v5": V5} for i in range(1, 101)]
+    assert eg.v5_lost(live, items, {})[0] is False
+    for i in items[:3]:
+        del i["v5"]
+        i["t"] = "l"
+    refused, line, lost = eg.v5_lost(live, items, {})
+    assert refused and lost == ["1", "2", "3"] and "3 of 100" in line
+
+
+def test_other_files_put_in_the_place_of_the_export_are_seen(whole):
+    """The publish gate restores, and weekly.sh puts git's walks back at every start."""
+    _, out, _, run, first = whole
+    old = tree(out)
+    assert run({i: cc for i, cc in first.items() if i > 1}, "BE,NL") == 0 and eg.standing_refusal() is None
+    index = json.loads((out / "index.json").read_text(encoding="utf-8"))
+    (out / "index.json").write_text(json.dumps({**index, "generated_at": "2026-09-13T19:17:15+00:00"}), encoding="utf-8")
+    assert "the live walks are of 2026-09-13" in eg.standing_refusal()
+    for name, data in old.items():
+        (out / name).write_bytes(data)
+    assert run(first, "BE,NL") == 0 and eg.standing_refusal() is None
+
+
+def test_kept_walks_that_are_no_longer_live_are_not_named(whole):
+    """Judge 2: an export of one country deleted two pages, and a place still named both."""
+    pytest.importorskip("psycopg")
+    import attach
+    _, out, _, run, first = whole
+    eg.refuse_plain("rows_lost: these walks", eg.REPORT)
+    assert run({i: cc for i, cc in first.items() if i > 1}, "BE") == 0 and eg.standing_refusal()
+    live = attach.published_walk_ids(out)
+    old = {"A": {"hiking": [{"id": 0}, {"id": 5}], "cycling": [{"id": 1}]}, "B": {"hiking": [{"id": 1}]}}
+    km = {"A": {"hiking": {"0": 1.5, "5": 2.5}, "cycling": {"1": 3}}, "B": {"hiking": {"1": 4}}}
+    new = {"A": {"cycling": [{"id": 9}]}}
+    assert attach.kept_walks(old, new, live) == {"A": {"hiking": [{"id": 5}], "cycling": [{"id": 9}]}}
+    assert attach.kept_walks(km, {}, live) == {"A": {"hiking": {"5": 2.5}}}
+    assert {w["id"] for b in attach.kept_walks(old, new, live).values() for w in b["hiking"]} <= details(out)
 
 
 # --- what else reads the lab in the same run -----------------------------------
 
 def test_a_refusal_stands_until_an_export_of_every_live_country(tmp_path):
     report, live = tmp_path / "gate.json", {"1": {"cc": "BE"}, "2": {"cc": "NL"}}
-    assert eg.standing_refusal(report) is None
+    index = tmp_path / "index.json"
+    index.write_text('{"generated_at": "now"}', encoding="utf-8")
     assert eg.refuse_plain("v5: no lab", report) == eg.RC_REFUSED
-    eg.went_through(live, ["BE"], report)
+    eg.went_through(live, ["BE"], report, "now")
     assert "v5: no lab" in eg.standing_refusal(report), "the other country still has its old walks"
-    eg.went_through(live, ["BE", "NL", "FR"], report)
-    assert eg.standing_refusal(report) is None
+    eg.went_through(live, ["BE", "NL", "FR"], report, "now")
+    assert eg.standing_refusal(report, index) is None
     report.write_text("{", encoding="utf-8")
     assert eg.standing_refusal(report), "a report nobody can read is no go"
     report.unlink()
@@ -405,14 +466,17 @@ def test_a_refusal_ends_the_run_red_and_lets_the_rest_go_out():
     assert rp.RC_REFUSED == eg.RC_REFUSED == load("publish_gate", ROOT / "pipeline/field_stubs/publish.py").RC_REFUSED
 
 
-def test_every_scheduled_export_is_followed_by_the_v5_step():
+def test_a_run_that_leaves_the_walks_standing_still_says_so(tmp_path, monkeypatch):
+    """Judge 2: a country file that is not written ends as 0, month after month."""
     sys.path.insert(0, str(ROOT))
-    rp = load("run_pipeline_tasks", ROOT / "run_pipeline.py")
-    seen = 0
-    for t in rp.TASKS:
-        cmds = [" ".join(map(str, c)) for c in t.get("cmds") or []]
-        for n, c in enumerate(cmds):
-            if "trails/export_wire.py" in c:
-                seen += 1
-                assert "field_stubs/publish.py" in c or any("nature_tiers.py" in x for x in cmds[n + 1:]), t["key"]
-    assert seen >= 2
+    rp = load("run_pipeline_kept", ROOT / "run_pipeline.py")
+    monkeypatch.setattr(eg, "REPORT", tmp_path / "gate.json")
+    monkeypatch.setattr(eg, "INDEX", tmp_path / "index.json")
+    (tmp_path / "index.json").write_text('{"generated_at": "now"}', encoding="utf-8")
+    eg.stand("the last trail export has not finished", eg.REPORT)
+    assert rp.walks_kept(["trails_curate"]) is None, "a run that reads no live walks says nothing"
+    for key in ("trails_rate", "trails_fields", "routes_attach"):
+        assert "not finished" in rp.walks_kept([key]), key
+    eg.went_through({}, [], eg.REPORT, "now")
+    assert rp.walks_kept(["trails_rate"]) is None
+    assert "walks_kept(ran)" in (ROOT / "run_pipeline.py").read_text(encoding="utf-8")
