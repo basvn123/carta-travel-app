@@ -22,6 +22,8 @@
  */
 import { rule } from './price/config.js';
 import { QUIET_MAX_TIER } from './crowdMonth.js';
+import { isOn } from './flags.js';
+import { SCALE } from './monthScore.js';
 
 /** Comfort tier -> colour band. Mirrors apply_climate.py's 0-100 index. */
 export function comfortTier(c) {
@@ -31,7 +33,8 @@ export function comfortTier(c) {
   return 'poor';
 }
 
-// A month is "hot" at hot_c (daytime high); within stay_flat the scraped
+// A month is "hot" at hot_c (daytime high), or at the app's one scale
+// (config/month.json scale.hot_c) with E5; within stay_flat the scraped
 // months are "about the same price" (config/pricing.json when.guide).
 const { hot_c: HOT_C, stay_flat: STAY_FLAT } = rule('when.guide');
 
@@ -61,18 +64,23 @@ export function monthsOf(climate, crowding) {
  * pick (climate.best) when it has one, else the great and good months.
  * `quieter`: pleasant months (great or good) outside the best whose crowds
  * are quiet or moderate. `hot`: a high of HOT_C or more with busy or packed
- * streets. `cold`: the poor-comfort months that are not hot.
+ * streets. `cold`: the poor-comfort months that are not hot. With E5 a best
+ * month is never also called hot or cold: a ski place's January is not a month
+ * to skip (F-3).
  */
 export function whenVerdict(months, best) {
   if (!months) return null;
+  const one = isOn('E5');
+  const hotC = one ? SCALE.hot_c : HOT_C;
   const nice = (x) => x.tier === 'great' || x.tier === 'good';
   const picked = Array.isArray(best) && best.length ? best : months.filter(nice).map((x) => x.month);
   const quieter = months.filter((x) => nice(x) && !picked.includes(x.month) && x.crowd != null && x.crowd <= QUIET_MAX_TIER)
     .map((x) => x.month);
-  const hot = months.filter((x) => x.hi >= HOT_C && (x.crowd == null || x.crowd > QUIET_MAX_TIER)).map((x) => x.month);
+  const skip = (x) => !one || !picked.includes(x.month);
+  const hot = months.filter((x) => skip(x) && x.hi >= hotC && (x.crowd == null || x.crowd > QUIET_MAX_TIER)).map((x) => x.month);
   // F-10: a hot month whose crowds are unknown is only "hot"; it is not called busy.
-  const hotUnknown = months.filter((x) => x.hi >= HOT_C && x.crowd == null).map((x) => x.month);
-  const cold = months.filter((x) => x.tier === 'poor' && x.hi < HOT_C).map((x) => x.month);
+  const hotUnknown = months.filter((x) => skip(x) && x.hi >= hotC && x.crowd == null).map((x) => x.month);
+  const cold = months.filter((x) => skip(x) && x.tier === 'poor' && x.hi < hotC).map((x) => x.month);
   const span = months.filter((x) => picked.includes(x.month));
   return {
     best: picked,

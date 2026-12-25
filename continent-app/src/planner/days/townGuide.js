@@ -20,11 +20,11 @@ export const INSIDER_TIPS = [
   'crowdWarning', 'wholeCentreListed', 'freeParking', 'beachDays', 'gatewayFor', 'warmWinter',
 ];
 
-/** `destination` is the town's catalogue row, handed on for E5's one month score. bestMonthsFor does
- *  not read it yet: the best months are the dossier's own. */
-export function townGuide(dossier, { month = null, destination = null } = {}) {
+/** With E5 new the best months are the ones the place page names, from the town's catalogue row
+ *  (`destination`, `guard` as in lib/heatRisk.js); a town without a climate keeps the dossier's own. */
+export function townGuide(dossier, { month = null, destination = null, guard = false } = {}) {
   const d = dossier || {};
-  const best = bestMonthsFor({ best: d.when?.best }, false, destination).best;
+  const best = bestMonthsFor({ best: d.when?.best }, guard, destination?.climate ? destination : null).best;
   const items = {
     vibe: d.intro?.short ? [{ text: d.intro.short }] : [],
     sleep: (d.sleep?.neighbourhoods || [])

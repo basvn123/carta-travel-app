@@ -43,6 +43,7 @@ import {
 } from '../src/lib/bootIndex.js';
 import { assertWire } from './ci/contract.mjs';
 import { compactClimate } from './lib/wireClimate.mjs';
+import { withCatalogueMonths } from '../src/lib/monthCatalogue.js';
 import { createHash } from 'node:crypto';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));   // continent-app/scripts
@@ -400,7 +401,10 @@ function writeSplit(core) {
   // default screens rank, filter and price on, so they can paint before the
   // shards land. Its key is a hash of the boot rows it is aligned with.
   const rankKey = createHash('sha256').update(JSON.stringify(boot.d)).digest('hex').slice(0, 12);
-  const rankBody = JSON.stringify(buildRankTier(boot, Object.assign({}, ...Object.values(chunks)), rankKey));
+  // E5 new: the tier's month lists come from the score the app gives the full
+  // records, so a card's months do not change when its country file lands.
+  const forRank = withCatalogueMonths(parsed).destinations;
+  const rankBody = JSON.stringify(buildRankTier(boot, forRank, rankKey));
   writeFileSync(resolve(publicDir, RANK_PATH.slice(1)), rankBody);
   boot.rank = { key: rankKey, hash: createHash('sha256').update(rankBody).digest('hex').slice(0, 12) };
   const bootBody = JSON.stringify(boot);
@@ -433,7 +437,7 @@ function writeSplit(core) {
   const { core: liteCore } = mergeCatalogue(JSON.parse(bootBody), {}, lite);
   let rankBad = lite ? 0 : 1;
   for (const id of wantIds) {
-    const a = want.destinations[id];
+    const a = forRank[id];
     const b = liteCore.destinations[id];
     if (!b) { rankBad += 1; continue; }
     for (const [f, how] of Object.entries(RANK_FIELDS)) {
