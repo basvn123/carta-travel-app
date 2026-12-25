@@ -184,7 +184,10 @@ def landmass_of(d):
     if iso == "GB":
         if city in NI_CITIES:
             return "ireland"
-        return ("gb:" + city) if city in GB_ISLANDS else "britain"
+        if city in GB_ISLANDS:
+            return "gb:" + city
+        # Rathlin stands in the box too, so the ferry islands go first.
+        return "ireland" if island_at(d) == "ireland" else "britain"
     if iso == "IS":
         return "is:vestmannaeyjar" if city == "Vestmannaeyjar" else "iceland"
     if iso == "MT":

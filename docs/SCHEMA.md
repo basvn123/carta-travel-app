@@ -1466,7 +1466,7 @@ Country file `trails/{CC}.json`, key `treks` (absent when none is filed there):
 | `how` | strings | evidence used: `superroute`, `name`, `registry` |
 | `order` | `position` or `name` | what set the order: the superroute member position, else the numbers in the names (the first that passes the line check) |
 | `n` | integer, 2 or more | published stages |
-| `of` | integer, optional (T1201) | stages the whole path has: the superroute's member count, which `hierarchy.py` writes on each stage row as `h.n`; present only when at least `n` and at least the highest stage number shown |
+| `of` | integer, optional (T1201) | stages the whole path has: the superroute's member count, which `hierarchy.py` writes on each stage row and on the superroute's own row as `h.n`; present only when at least `n` and at least the highest stage number shown |
 | `km`, `up`, `down`, `min` | numbers | sums over the published stages (km, metres up, metres down, minutes) |
 | `days` | integer | one per stage, or the stage's own `f.d` when it is a multi-day walk |
 | `stages` | `[{id, i, name, cc, km, up, min}]` | the published stages in walking order; `i` is the stage number shown (the name's own, else the position) |
@@ -1480,9 +1480,10 @@ Stage row (`trips[]` and `listed[]`), key `trek` (absent when the row is not a
 stage of a built trek): `{id, cc, i, n}`, the trek id, the country file that
 holds it, this stage's number and the published count. The contract requires
 each pointer to name a trek that lists the row under that number, and each
-listed stage that is loaded to point back. A group that is not shown to be
-(most of) its whole route gets no trek record (`mostly_missing`,
-`unproven_few` in `treks.py`, 2026-12-25): its stages carry no `trek`. Size on the 2026-09-13 wire: the 45
+listed stage that is loaded to point back. A group known to be a piece of a
+longer route, one of three stages or less without proof, and one whose stages
+do not meet get no trek record (`mostly_missing`, `unproven_few`, `loose_ends`
+in `treks.py`, 2026-12-25): their stages carry no `trek`. Size on the 2026-09-13 wire: the 45
 country files grow by about 105 KB (0.32%); detail files are unchanged.
 
 ## Planned: local transport fare per place (T1115, 2026-11-06)

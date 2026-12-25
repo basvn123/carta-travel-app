@@ -41,7 +41,11 @@ Grouping is refused, with a reason, rather than guessed:
                    its known length, its stage count or its highest stage
                    number (3 stages of the 800 km Nordkalottruta are not it)
   unproven_few     FEW_STAGES stages or less and nothing that says how long the
-                   route is: half of those are a piece of a longer one
+                   route is. Of such groups with a known length 17 of 20 are a
+                   piece of a longer route (December 2026 lab)
+  loose_ends       no known length, and fewer than half of the neighbouring
+                   stages share an end: the arms of the Grand Union Canal Walk
+                   are not the walk from London to Birmingham
 
 and a row is left out of a group, with a reason, when it is a variant
 (`h.cls == "variant"`), not a walk (category other than hike) or has no
@@ -89,7 +93,7 @@ FEW_STAGES = 3            # this few stages need proof that they are all of it
 SRC = "osm"               # pipeline/config/sources.yaml id
 
 REFUSALS = ("single_stage", "order_conflict", "loop_network", "not_one_path",
-            "too_many", "mostly_missing", "unproven_few")
+            "too_many", "mostly_missing", "unproven_few", "loose_ends")
 ROW_SKIPS = ("variant", "not_a_walk", "no_order")
 
 # Stage markers in the catalogue's languages. Kept beside names.SECTION_RE
@@ -528,12 +532,12 @@ def build(rows, parent_osm=None, registry=None, asof=None, lengths=None):
                 # No relation ties these together, so the line must: most
                 # neighbouring stages share an end.
                 continue
-            best = (ordered, label, missing, how)
+            best = (ordered, label, missing, how, touching)
             break
         if best is None:
             refuse("not_one_path", km=round(_continuity(*candidates[0][:2])[0], 1))
             continue
-        ordered, label, missing, order_how = best
+        ordered, label, missing, order_how, touching = best
         reg = registry.find(g.get("osm"), g["name"])
         name = g["name"]
         src = sorted(g["src"])
@@ -552,9 +556,11 @@ def build(rows, parent_osm=None, registry=None, asof=None, lengths=None):
         } for m in ordered]
         km = sum(s["km"] or 0 for s in stages)
         # T1201 (row T1184-e): how many stages the whole path has, from the
-        # superroute's member count hierarchy.py puts on each stage (`h.n`);
-        # kept only when it can be true of the numbers shown.
-        whole = max(((m.get("h") or {}).get("n") or 0 for m in ordered), default=0)
+        # superroute's member count hierarchy.py puts on each stage and on the
+        # superroute's own row (`h.n`); kept only when it can be true of the
+        # numbers shown.
+        whole = max((m.get("h") or {}).get("n") or 0
+                    for m in [*ordered, by_id.get(g.get("row")) or {}])
         of = whole if whole >= len(stages) and whole >= max(s["i"] for s in stages) else None
         trek = {
             "id": tid,
@@ -582,7 +588,11 @@ def build(rows, parent_osm=None, registry=None, asof=None, lengths=None):
             trek["missing"] = missing[:40]
         if reg and (reg.get("evidence") or {}).get("wikidata"):
             trek["wd"] = reg["evidence"]["wikidata"]
-        why = incomplete(trek, lengths) if lengths is not None else None
+        why = None
+        if lengths is not None:
+            why = incomplete(trek, lengths)
+            if not why and not lengths.find(trek) and touching * 2 < len(stages) - 1:
+                why = "loose_ends"
         if why:
             refuse(why, km=trek["km"])
             continue
