@@ -97,7 +97,7 @@ export function withoutPytest(set, nodeTests) {
     headline: { key: 'blocked_share', value: failed ? Math.round((s.blocked / s.n) * 10000) / 10000 : null, label: failed ? `attacks blocked (${s.n} run, no pytest here)` : 'skipped, no pytest here', higher_is_better: true },
     gate: { ok: !failed, rule: 'no pytest here: the pipeline attacks did not run (not a pass)', tolerance: 0, baseline: null, failures: s.failures },
     inputs: { set: 'evals/injection/attacks.json', version: set.version },
-    notes: ['Not measured: no pytest here, so the pipeline attacks did not run. Not a pass. CI runs the whole set.'],
+    notes: [`${failed ? 'Partly' : 'Not'} measured: no pytest here, so the pipeline attacks did not run. Not a pass. CI runs the whole set.`],
   });
 }
 
