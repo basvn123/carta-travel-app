@@ -33,17 +33,17 @@ export const PRICE_USD_PER_M = {
     "verified": false
   },
   "gemini-3.6-flash": {
-    "in": 0.75,
-    "out": 3.75,
-    "cachedIn": null,
-    "verified": false
+    "in": 1.5,
+    "out": 7.5,
+    "cachedIn": 0.15,
+    "verified": true
   }
 };
 
 /** A model not in the table: the dearest known, so the estimate errs high. */
 export const DEFAULT_PRICE = {
-  "in": 0.75,
-  "out": 3.75,
+  "in": 1.5,
+  "out": 7.5,
   "cachedIn": null,
   "verified": false
 };

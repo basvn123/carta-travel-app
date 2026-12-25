@@ -46,10 +46,10 @@
       }
     },
     "ask-read": {
-      "version": 2,
-      "file": "prompts/ask-read/v2.md",
+      "version": 3,
+      "file": "prompts/ask-read/v3.md",
       "format": "registry",
-      "sha256": "8dc070dbe12554c0421c129541da9446b3aa25584b8dda921904ce33d59b1890",
+      "sha256": "d8e3996f10aa24022e8034a0f2f5888714db5bff4f91fe723c046adbee61c9ec",
       "runtime": "bundle",
       "eval": null,
       "guard": "every field is checked against the question (continent-app/tests/askFields.test.mjs, askReadFn.test.mjs); continent-app/scripts/eval/ask-reader.mjs scores recorded answers, and none exist for this version (docs/owner/ai.md AI-13)",
@@ -57,12 +57,12 @@
         "continent-app/functions/api/ask/read.js"
       ],
       "lastScore": {
-        "version": 2,
+        "version": 3,
         "eval": null,
         "status": "unguarded",
         "key": null,
         "value": null,
-        "at": "2026-12-24T23:24:24.332Z"
+        "at": "2026-12-25T12:47:35.636Z"
       }
     },
     "plan-day": {

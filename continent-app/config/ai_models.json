@@ -56,18 +56,23 @@
     "source": "E-R3 section 4 (unverified); levels lane0-facts 5b"
    },
    "gemini-3.6-flash": {
-    "in": 0.75,
-    "out": 3.75,
-    "cached_in": null,
+    "in": 1.5,
+    "out": 7.5,
+    "cached_in": 0.15,
+    "until_2026_12_31": {
+     "in": 0.75,
+     "out": 3.75,
+     "cached_in": 0.075
+    },
     "thinking_levels": [
      "minimal",
      "low",
      "medium",
      "high"
     ],
-    "verified": false,
+    "verified": true,
     "option_only": "not in any chain; the north-star decision says do not adopt 3.6 Flash without an eval",
-    "source": "E-R3 section 4, intro price, doubles 2027-01-01 (unverified); levels lane0-facts 5b"
+    "source": "ai.google.dev/gemini-api/docs/pricing, read 2026-12-25: this is the price from 2027-01-01. Until 2026-12-31 it is half (until_2026_12_31); every estimate uses the January price, so that no plan counts on half the cost. Levels lane0-facts 5b"
    }
   },
   "workers_ai_usd_per_1000_neurons": 0.011,
@@ -169,15 +174,15 @@
    "mode": "batch"
   },
   "gemini-3.6-flash": {
-   "label": "Gemini 3.6 Flash, thinking, intro price",
+   "label": "Gemini 3.6 Flash, thinking, price from 2027-01-01",
    "provider": "gemini",
    "model": "gemini-3.6-flash",
-   "in_per_m": 0.75,
-   "out_per_m": 3.75,
+   "in_per_m": 1.5,
+   "out_per_m": 7.5,
    "currency": "USD",
    "extra_out_tokens": 2000,
    "residency": "global (Gemini API)",
-   "note": "price doubles from 2027-01-01 (E-R3)"
+   "note": "half of this until 2026-12-31 (prices.models)"
   },
   "workers-qwen3-30b": {
    "label": "Workers AI Qwen3-30B-A3B",
@@ -376,7 +381,7 @@
       "command": "record the 20 plan-day eval cases on the deployed plan-day with AI_PLAN_DAY_MODELS=gemini-3.6-flash (recorder: T1138-b), then: node continent-app/scripts/eval/run.mjs plan-day --plans <recorded plans.json>",
       "blocked_by": "T1138-b"
      },
-     "cost_eur_per_1000_calls": 12.4
+     "cost_eur_per_1000_calls": 24.79
     },
     {
      "option": "workers-qwen3-30b",
@@ -453,7 +458,7 @@
       "command": "none until the eval exists",
       "blocked_by": "T1138-c"
      },
-     "cost_eur_per_1000_calls": 13.05
+     "cost_eur_per_1000_calls": 26.1
     },
     {
      "option": "workers-qwen3-30b",
@@ -518,7 +523,7 @@
       "command": "none until the eval exists",
       "blocked_by": "T1138-c"
      },
-     "cost_eur_per_1000_calls": 12.4
+     "cost_eur_per_1000_calls": 24.79
     },
     {
      "option": "scaleway-gemma-4-26b",
@@ -572,7 +577,7 @@
       "command": "none until the eval exists",
       "blocked_by": "T1138-d"
      },
-     "cost_eur_per_1000_calls": 19.41
+     "cost_eur_per_1000_calls": 38.82
     },
     {
      "option": "gemini-3.5-flash-lite-batch",
@@ -763,7 +768,7 @@
       "command": "none until K14 defines its review",
       "blocked_by": "K14"
      },
-     "cost_eur_per_1000_calls": 16.64
+     "cost_eur_per_1000_calls": 33.28
     },
     {
      "option": "box-qwen3-30b-cpu",

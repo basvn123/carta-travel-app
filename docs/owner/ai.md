@@ -101,7 +101,7 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    When both pass, a session flips the constant, with its test in `continent-app/tests/askVerify.test.mjs`. If it fails, change the prompt so the model cites the note it quotes (v3 already asks it to name a place only next to a note that names it); never loosen the verifier. Stand-in result (not the answer): a model that names the place while citing a row that never names it is dropped almost always (see `.work/2026-11-19-fix-ai-w4/results.md`).
 
 
-13. **AI-13 · Read questions with the small Gemini model, as a free test (E1; status OPEN, no call was made yet).** Opens: the choice whether Ask reads a question with rules, with closed fields from Gemini 3.5 Flash-Lite, or with rules first and the fields when they are unsure (flag `ask-read`, now `old`). What is measured so far came from Gemini in a browser, not from this model, and says nothing about its speed or price. The test costs nothing: it runs on Google's free tier, with a key of a project without billing. 1,050 made-up test questions in three files (327, 327 and 396), 8 a minute: about 41, 41 and 50 minutes, over more days when the day limit is lower.
+13. **AI-13 · Read questions with the small Gemini model, as a free test (E1; status RUNNING: 464 of 1,050 answers with version 2 of the prompt on 2026-12-25; next, dev-b with version 3).** Opens: the choice whether Ask reads a question with rules, with closed fields from Gemini 3.5 Flash-Lite, or with rules first and the fields when they are unsure (flag `ask-read`, now `old`). What is measured so far came from Gemini in a browser, not from this model, and says nothing about its speed or price. The test costs nothing: it runs on Google's free tier, with a key of a project without billing. 1,050 made-up test questions in three files (327, 327 and 396), 8 a minute: about 41, 41 and 50 minutes, over more days when the day limit is lower.
    - The free tier can never serve the live site. Google's terms (effective 2026-03-23) ask for the paid services for users in the EEA, Switzerland and the UK. Free questions may also be used by Google, so only our own made-up questions go; they hold no mail address, phone number, link or name of a person. Live would cost about USD 0.98 per 1,000 questions, from prepaid credit.
    1. Make a new key: `aistudio.google.com/apikey`, "Create API key", in a NEW project where billing is not set up. Do not use the key of the live site. The key's row must say "Free tier" (or "Set up billing"). How many calls a day this project gets per model: `aistudio.google.com/rate-limit`.
    2. Open PowerShell. The key is typed at a prompt that shows nothing; it lives in this one window, and the script writes it nowhere:
@@ -110,21 +110,20 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       $s = Read-Host "Gemini key (free project)" -AsSecureString
       $env:GEMINI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
       ```
-   3. The three runs, one after the other. Without `--yes` a command prints how many calls are left and sends nothing:
+   3. The run of 2026-12-26, after 9:00. Without `--yes` a command prints how many calls are left and sends nothing:
       ```
-      node scripts/eval/ask-reader.mjs --record blind-c --free --out ../.work/2026-11-19-fix-ai4/free-blind-c.jsonl --yes
-      node scripts/eval/ask-reader.mjs --record blind-b --free --out ../.work/2026-11-19-fix-ai4/free-blind-b.jsonl --yes
-      node scripts/eval/ask-reader.mjs --record dev-b --free --out ../.work/2026-11-19-fix-ai4/free-dev-b.jsonl --yes
+      node scripts/eval/ask-reader.mjs --record dev-b --free --out ../.work/2026-11-19-fix-ai4/free3-dev-b.jsonl --yes
       ```
-      A minute limit is waited out. At the day limit the run stops and says how many are done; give the same command the next day (the day starts again at 9:00 in Belgium) and it goes on where it was. `--rpm 4` is slower, if the limits page shows a lower number a minute. The questions go in one mixed order with the six languages in turn, so the first 200 already give an honest first number for each.
+      396 calls, about 50 minutes, all with version 3 of the prompt (`prompts/ask-read/v3.md`). A file holds one version and one model, so version 3 has a new file name; the files of version 2 (`free-blind-c.jsonl` 318 of 327, `free-blind-b.jsonl` 144 of 327) stay as they are.
+      A minute limit is waited out. A day limit (about 500 answers for each model) ends the run with the words "DAY LIMIT", how many are done and what to do, and exit code 3; five failures in a row end it with "STOPPED" and exit code 2. So a script that starts several runs stops at any code but 0. Nothing is lost in either case: the same command goes on where it was. `--rpm 4` is slower, if the limits page shows a lower number a minute. The last line says what went wrong with calls that gave no answer, by kind.
    4. Close the key: `Remove-Item Env:GEMINI_API_KEY; Remove-Variable s`, then close the window. When the test is over, delete the key on the page of step 1.
    5. Score, offline and free. `CARTA_PUBLIC` points at a checkout with the catalogue:
       ```
       $env:CARTA_PUBLIC = "C:/Users/Gebruiker/Documents/Portfolio/Travel App/continent-app/public"
-      node scripts/eval/ask-reader.mjs --replay ../.work/2026-11-19-fix-ai4/free-blind-c.jsonl
+      node scripts/eval/ask-reader.mjs --replay ../.work/2026-11-19-fix-ai4/free3-dev-b.jsonl
       ```
       The first line says how many of the questions were asked. Then the four ways: how many right with the 95% interval, per language, wrong without a hedge, milliseconds and the paid price per 1,000 questions. The files hold ids and fields, no question.
-   - A second model of the price list: `--model gemini-3.1-flash-lite` and another `--out` file; one file never mixes two models. The prompt is `prompts/ask-read/v1.md`. The harmful test questions are left out.
+   - A second model of the price list: `--model gemini-3.1-flash-lite` and another `--out` file; one file never mixes two models. `gemini-3.6-flash` can be asked the same way and has a day limit of its own; its paid price doubles on 2027-01-01, and the price list counts with the price from that day. The harmful test questions are left out.
    - These three sets were scored before and then opened, so their numbers compare the ways; they are no proof on new questions.
    Before the flag may leave `old`: the privacy page, the Ask lines of the AI page (`aiPage.askDoes`, `aiPage.askModel`) and `docs/legal/ARTICLE30.md` row 5b must say that the question and the last place's name go to Google Gemini. Undo: delete the `.jsonl` files; nothing in the app changes.
 
