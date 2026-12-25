@@ -26,7 +26,7 @@
 --                   (084), with their own share
 --   groupSeats      the same for the seats of a group trip (083's other table)
 --   linkCosts       costs shared by link (079): the caller's ledgers and the
---                   lines and payments they entered. Empty where 079 is not
+--                   lines, payments and links they made. Empty where 079 is not
 --                   applied (it is not live today).
 --
 -- NOBODY ELSE IN THE FILE. Each row below is the caller's own, and each column
@@ -87,7 +87,7 @@ declare
     'notes', '[]'::jsonb, 'messages', '[]'::jsonb, 'hearts', '[]'::jsonb, 'seats', '[]'::jsonb,
     'purse', jsonb_build_object('costs', '[]'::jsonb, 'payments', '[]'::jsonb));
   g_seats jsonb := '[]'::jsonb;
-  l       jsonb := jsonb_build_object('ledgers', '[]'::jsonb, 'costs', '[]'::jsonb, 'payments', '[]'::jsonb);
+  l       jsonb := jsonb_build_object('ledgers', '[]'::jsonb, 'costs', '[]'::jsonb, 'payments', '[]'::jsonb, 'links', '[]'::jsonb);
   rows_1  jsonb;
   rows_2  jsonb;
 begin
@@ -256,6 +256,12 @@ begin
       from public.cost_ledger_settlements s
       join public.cost_ledger_people me on me.id = s.created_by_person and me.user_id = v_uid;
     l := l || jsonb_build_object('costs', rows_1, 'payments', rows_2);
+    -- When the caller made a link and shut it. Not its hash, nor who used it.
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'ledgerId', n.ledger_id, 'createdAt', n.created_at, 'expiresAt', n.expires_at, 'revokedAt', n.revoked_at)
+             order by n.created_at, n.id), '[]'::jsonb)
+      into rows_1 from public.cost_ledger_links n where n.created_by = v_uid;
+    l := l || jsonb_build_object('links', rows_1);
   end if;
 
   return v_base || jsonb_build_object('schema', 5, 'circles', c, 'groupSeats', g_seats, 'linkCosts', l);
