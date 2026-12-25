@@ -13,7 +13,7 @@ import { overviewReason } from '../src/lib/placeOverview.js';
 import { bestMonthsFor } from '../src/lib/heatRisk.js';
 import { monthsOf, whenVerdict } from '../src/lib/whenGuide.js';
 import { crowdFor } from '../src/lib/crowdMonth.js';
-import { countryMonths } from '../src/lib/countryMatch.js';
+import { countryMonths } from '../src/lib/countryMonths.js';
 import { budgetSearch } from '../src/lib/budgetSearch.js';
 import { BLIND, TRUTH, TRUTH_PLACES, newYear, oldYear, scoreTruth, summary } from '../scripts/eval/month-truth.mjs';
 
@@ -171,6 +171,15 @@ test('F-3: a country is in season when its own places are', () => {
   assert.ok(countryMonths(alps, { likes: ['ski'] }).best.some((m) => [1, 2].includes(m)));
   assert.ok(!countryMonths(alps, { likes: ['hiking'] }).best.includes(1));
   assert.equal(countryMonths([], {}), null);
+});
+
+test('two travellers at one place each keep their own year', () => {
+  const p = { ...at('BCN') };
+  const kids = { children: 2 };
+  const first = monthScores(p, kids);
+  assert.notDeepEqual(monthScores(p, { avoid: ['crowds'] }), first);
+  assert.deepEqual(monthScores(p, kids), first);
+  assert.deepEqual(monthScores(p), monthScores({ ...at('BCN') }));
 });
 
 // F-7. The any-time line reads "Quiet {months}, busy {months}".

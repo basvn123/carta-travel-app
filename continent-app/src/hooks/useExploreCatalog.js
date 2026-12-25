@@ -32,6 +32,51 @@ export function dedupeGateways(rows) {
 }
 
 /**
+ * One destination as Explore's row, without its price. The match reads the row
+ * as if it were the whole record (lib/placeFit.js), so a field it reads that is
+ * missing here gives the card another percent than the place page (judgement A1;
+ * tests/placeFit.test.mjs). `sharedPhoto` drops a photograph another place keeps.
+ */
+export function exploreRow(id, d, sharedPhoto = false) {
+  return {
+    id,
+    tier: d.tier,
+    gateway_of: d.gateway_of || null,
+    city: d.city,
+    country: d.country,
+    iso2: d.iso2,
+    lat: d.lat,
+    lon: d.lon,
+    categories: d.categories || [],
+    beauty: d.beauty || null,
+    rating: d.rating || null,
+    place: d.place || null,
+    bathing_water: d.bathing_water || null,
+    crowding: d.crowding || null,
+    local_transport: d.local_transport || null,
+    country_rank: d.country_rank ?? null,
+    country_n: d.country_n ?? null,
+    country_badge: d.country_badge ?? null,
+    image: sharedPhoto ? null : (d.image?.url || null),
+    // H12 (T1105): the whole record, so the card can ask for our own copy.
+    photo: sharedPhoto ? null : (d.image || null),
+    climate: d.climate || null,
+    // E5: a month filter for a family scores the year again, and a shut month never passes.
+    season: d.season || null,
+    // T765: the place taste profile the "For you" sort and the match read.
+    taste: d.taste || null,
+    // E6: a tight budget weighs what a meal costs there.
+    costs: d.costs || null,
+    cost: null,
+    // The card's one line is composed from these, not shipped ready-made:
+    // most of the catalogue's blurbs are category counts (placeStory.js).
+    // Both are passed by reference, so the grid copies no strings.
+    blurb: d.blurb || null,
+    activities: d.activities || null,
+  };
+}
+
+/**
  * The Explore page's catalogue: every destination projected once (no pricing,
  * the page's whole point is that it works without a fare), the euro-a-day
  * cost row attached, then narrowed by search, country, trip kind, rating
@@ -53,6 +98,8 @@ export function useExploreCatalog({
   // Strong match toggle (70% and up, a filter the traveller sets; fit alone
   // never hides a place).
   taste = null, month = null,
+  // G-13: "avoid heat" counts in the order as it does on the card.
+  avoidHeat = false,
 }) {
   const hasTaste = !!taste && !isEmptyTaste(taste);
   const rLo = ratingRange?.[0] ?? 0;
@@ -83,40 +130,7 @@ export function useExploreCatalog({
     const rows = [];
     for (const [destId, d] of Object.entries(data.destinations)) {
       if (d.lat == null || d.lon == null) continue;
-      rows.push({
-        id: destId,
-        tier: d.tier,
-        gateway_of: d.gateway_of || null,
-        city: d.city,
-        country: d.country,
-        iso2: d.iso2,
-        lat: d.lat,
-        lon: d.lon,
-        categories: d.categories || [],
-        beauty: d.beauty || null,
-        rating: d.rating || null,
-        place: d.place || null,
-        bathing_water: d.bathing_water || null,
-        crowding: d.crowding || null,
-        local_transport: d.local_transport || null,
-        country_rank: d.country_rank ?? null,
-        country_n: d.country_n ?? null,
-        country_badge: d.country_badge ?? null,
-        image: dupHeroes.has(destId) ? null : (d.image?.url || null),
-        // H12 (T1105): the whole record, so the card can ask for our own copy.
-        photo: dupHeroes.has(destId) ? null : (d.image || null),
-        climate: d.climate || null,
-        // E5: a month filter for a family scores the year again, and a shut month never passes.
-        season: d.season || null,
-        // T765: the place taste profile the "For you" sort and the match read.
-        taste: d.taste || null,
-        cost: null,
-        // The card's one line is composed from these, not shipped ready-made:
-        // most of the catalogue's blurbs are category counts (placeStory.js).
-        // Both are passed by reference, so the grid copies no strings.
-        blurb: d.blurb || null,
-        activities: d.activities || null,
-      });
+      rows.push(exploreRow(destId, d, dupHeroes.has(destId)));
     }
     return dedupeGateways(rows);
   }, [data, dupHeroes]);
@@ -196,10 +210,10 @@ export function useExploreCatalog({
     }
     // T765: "For you" (lib/match.js), Q + lambda (F - 0.5); with no taste it
     // is the rating order, so nothing changes for a traveller who set none.
-    else if (key === 'foryou' && hasTaste) return sortForYou(base, taste, month);
+    else if (key === 'foryou' && hasTaste) return sortForYou(base, taste, month, { avoidHeat });
     else base.sort(byRating); // E-6: ties by fame, then id
     return base;
-  }, [filtered, sortKey, topPick, hasTaste, taste, month]);
+  }, [filtered, sortKey, topPick, hasTaste, taste, month, avoidHeat]);
 
   return { all, rows, availableCountries, indices };
 }

@@ -174,9 +174,27 @@ function normal(series) {
   return top > 0 ? series.map((x) => x / top) : null;
 }
 
+// The last traveller's year per place. A record carries the year for anyone; a
+// family's was scored again for every month and every step of one Ask answer,
+// 250 to 500 ms on a desktop.
+const PERSONAL = new WeakMap();
+
 export function monthScores(place, { likes = [], avoid = [], children = 0, babies = 0 } = {}) {
-  const plain = !listOf(likes).length && !listOf(avoid).length && !(Number(children) > 0) && !(Number(babies) > 0);
-  if (plain && Array.isArray(place?.climate?.month_score)) return place.climate.month_score;
+  const kids = Number(children) > 0 || Number(babies) > 0;
+  if (!listOf(likes).length && !listOf(avoid).length && !kids) {
+    return Array.isArray(place?.climate?.month_score) ? place.climate.month_score : scoreYear(place, {});
+  }
+  if (!place) return null;
+  const traveller = JSON.stringify([listOf(likes), listOf(avoid), kids]);
+  let kept = PERSONAL.get(place);
+  if (kept?.traveller !== traveller) {
+    kept = { traveller, year: scoreYear(place, { likes, avoid, children, babies }) };
+    PERSONAL.set(place, kept);
+  }
+  return kept.year;
+}
+
+function scoreYear(place, { likes = [], avoid = [], children = 0, babies = 0 }) {
   const w = weatherOf(place);
   if (!w) return null;
   const opts = { crowdsAvoided: listOf(avoid).includes('crowds') };

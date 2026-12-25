@@ -6,7 +6,7 @@ import { homePoint } from '../../lib/travelWay.js';
 import { wayRowsFor, wayKey, flightFiles, waysReady, wayRowsPending, warmWays } from '../../lib/settings/ways.js';
 import { makeLabels, matchGuided, monthOk, guidedComparator } from '../../lib/guidedSearch.js';
 import { monthOrder } from '../../lib/monthScore.js';
-import { isOn } from '../../lib/flags.js';
+import { shownAvoidHeat } from '../../lib/heatRisk.js';
 import { bandAtLeast, minVerdict } from '../../lib/rating.js';
 import { fit } from '../../lib/match.js';
 import { sortByPrice } from '../../lib/settings/prices.js';
@@ -124,7 +124,7 @@ export function useExploreRows({
   }, [rows, dxf, gctx, who]);
 
   // G-13: "avoid heat" counts in the match here as it does in the trip finder.
-  const avoidHeat = isOn('E5') && who.avoid.includes('heat');
+  const avoidHeat = shownAvoidHeat(who);
   const fitOf = React.useMemo(
     () => (taste ? (p) => fit(taste, p.taste, matchMonth, { avoidHeat, place: p }) : null), [taste, matchMonth, avoidHeat]);
   const countries = React.useMemo(() => {

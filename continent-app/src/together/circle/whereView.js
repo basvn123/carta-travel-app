@@ -156,7 +156,9 @@ export function placeView({ tally = null, fare = null, dayEur = null, nights = n
 /**
  * "Goed in <maand>" in Stel een plek voor (comp v13 board G): places whose
  * best months hold the trip's month (monthOk, as Ontdek reads it),
- * with a photo, not proposed yet, the best rated first.
+ * with a photo, not proposed yet, the best rated first. For anyone: the
+ * members share one list and a circle does not store who brings children or
+ * avoids heat, so one member's settings must not move it for the others.
  */
 export function goodInMonth(destinations, month, { skip = [], limit = 12 } = {}) {
   if (!destinations || !(month >= 1 && month <= 12)) return [];

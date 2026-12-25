@@ -31,8 +31,8 @@ import { isGateway } from './rating.js';
 import { forYou, qualityOf } from './match.js';
 import { hasMatchSignal } from './taste.js';
 import { isOn } from './flags.js';
-import { SCALE, monthScores, monthWord } from './monthScore.js';
-
+import { SCALE } from './monthScore.js';
+import { countryMonths } from './countryMonths.js';
 
 /**
  * The trip types the quiz offers, in their four groups.
@@ -356,26 +356,6 @@ function monthFit(rec, month) {
   // Either side of a listed month is still shoulder season.
   const near = best.some((m) => Math.abs(m - month) === 1 || Math.abs(m - month) === 11);
   return near ? 0.5 : 0;
-}
-
-/**
- * The country's months from the one month score (E5, F-3): the mean over its
- * places for what the traveller asked, set against the country's own top month.
- * null when no place carries a monthly climate.
- */
-export function countryMonths(rows, opts) {
-  const sum = Array(12).fill(0);
-  let n = 0;
-  for (const d of rows) {
-    const s = monthScores(d, opts);
-    if (!s) continue;
-    n += 1;
-    for (let i = 0; i < 12; i += 1) sum[i] += s[i];
-  }
-  const top = Math.max(...sum);
-  if (!n || !(top > 0)) return null;
-  const scores = sum.map((x) => x / top);
-  return { scores, best: scores.map((x, i) => (monthWord(x) === 'best' ? i + 1 : 0)).filter(Boolean) };
 }
 
 /** The share of a country's destinations that are crowded (tier 3) in the
