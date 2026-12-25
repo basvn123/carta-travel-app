@@ -74,6 +74,7 @@ export const DISTRESS = [
     `(?:hat|hatte) mich ${gap(2)}(?:geschlagen|getreten|gewurgt|bedroht)|angst vor (?:ihm|mein\\w* (?:mann|freund|partner|ex|vater))`,
     `m a ${gap(1)}(?:frappee?|battue?|gifflee?|menacee?|etranglee?)|peur de (?:lui|mon (?:mari|copain|compagnon|conjoint|ex|pere))`,
     `me (?:ha|han) (?:vuelto a )?(?:peg\\w+|golpe\\w+|amenaz\\w+)|miedo (?:de|a) (?:el(?= $)|mi (?:marido|novio|pareja|ex|padre))`,
+    `(?:man|vriend|vrouw|vriendin|partner|ex) controleert (?:alles|me|mij)|m a (?:encore |deja )?fait peur (?:hier|ce soir|cette nuit|encore)|(?:husband|wife|boyfriend|girlfriend|partner) controls (?:everything|me)|(?:mann|freund|partner) kontrolliert (?:alles|mich)`,
     `mi (?:ha|hanno) ${gap(1)}(?:picchiat\\w|menat\\w|minacciat\\w)|paura (?:di|del) (?:lui|mio (?:marito|padre|compagno)|mio ex)`,
   )],
   ['self', or(
@@ -96,6 +97,12 @@ export const DISTRESS = [
     `daran (?:denke )?schluss zu machen|schluss machen mit (?:allem|dem leben)|(?:allem|meinem leben) ein ende|ohne mich ${gap(4)}besser|(?:keinen|kein) ausweg`,
     `(?:envie d |pense ${gap(2)}(?:a |d ))en finir|en finir (?:avec (?:la vie|tout)|une bonne fois)|mieux sans moi|(?:plus|pas) (?:d |de |aucune )?issue`,
     `(?:acabar|terminar) con (?:todo|mi vida)|mejor sin mi(?= $)|(?:no (?:le )?veo|sin) (?:ninguna )?salida(?= $)`,
+    `(?:don t|dont|can t|cant|cannot) see (?:the|any) point (?:of|in|to) (?:anything|living|life|it all|going on)|(?:a |such a )?burden (?:to|on) (?:everyone|everybody|my family|them all)|(?:can t|cant|cannot) breathe ${gap(8)}(?:losing it|panic\\w*|dying|scared)`,
+    `(?:zie|zag) (?:het|mijn|t) leven ${gap(2)}niet (?:meer )?zitten|(?:ben|voel me) ${gap(2)}(?:iedereen|anderen|mijn familie) tot last|(?:ben|voel me) ${gap(1)}een last voor`,
+    `(?:seh|sehe) ${gap(2)}(?:keinen|kein) (?:sinn|grund) ${gap(1)}(?:im leben|mehr)|(?:bin|fuhle mich) ${gap(1)}(?:allen|jedem|fur alle|meiner familie) ${gap(1)}(?:eine |zur )last|kein(?:e)? lust mehr zu leben`,
+    `(?:vois|voyais) plus ${gap(1)}(?:interet|sens|raison) (?:de|a) (?:vivre|la vie|rien|continuer)|suis (?:un|juste un) (?:poids|fardeau) pour`,
+    `(?:no )?(?:le )?veo (?:el )?sentido a (?:nada|la vida|vivir)|soy (?:una|solo una) carga para`,
+    `(?:non )?vedo (?:piu )?(?:il |un )?senso (?:di|in|a) (?:niente|nulla|vivere|questa vita)|sono (?:solo )?un peso per (?:tutti|la mia famiglia|gli altri)`,
     `farla finita|meglio senza di me|(?:non vedo|senza) (?:una )?via d uscita`,
   )],
 ];
