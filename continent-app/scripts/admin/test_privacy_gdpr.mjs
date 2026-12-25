@@ -42,7 +42,8 @@
  *   7. CIRCLES IN THE EXPORT (094). Two travellers with a row in every circle
  *      table: each file holds their own rows, and nothing of the other. Every
  *      key of schema 4 is unchanged. It works without 079. 094's down file
- *      puts the function of 069 back word for word.
+ *      puts the function of 069 back word for word, and undoing 069 before
+ *      094 leaves an export that works.
  *
  * It creates and drops a database named carta_t1118_test and never touches
  * the live project. With no server reachable it SKIPS loudly and exits 0
@@ -447,6 +448,12 @@ function exportCircles() {
   for (const u of both) must(DB, ['-c', `
     insert into public.circle_votes (circle_id, proposal_id, user_id, value) select circle_id, id, '${u}', 1 from public.circle_proposals where created_by in ('${CASS}', '${DIRK}');
     insert into public.circle_reactions (message_id, user_id) select id, '${u}' from public.circle_messages where author in ('${CASS}', '${DIRK}') and kind = 'text'`]);
+  // A group trip with its own seats (083's second table): one each added, and one each took.
+  const trip = '0d0d0d0d-0000-4000-8000-0000000000e1';
+  must(DB, ['-c', `insert into public.group_trips (id, owner_id, title) values ('${trip}', '${CASS}', 'Seats')`]);
+  for (const [i, u] of both.entries()) must(DB, ['-c', `insert into public.group_trip_seats (id, group_id, name, created_by, claimed_by, claimed_at) values
+    ('${id(K[u].n, 81)}', '${trip}', 'seat-by-${K[u].t}', '${u}', null, null),
+    ('${id(K[u].n, 82)}', '${trip}', 'taken-by-${K[both[1 - i]].t}', '${u}', '${both[1 - i]}', now())`]);
   // One purse with a cost of each, shared and paid across, and a ledger by link of each (079).
   must(DB, ['-c', `insert into public.friendships (requester_id, addressee_id, status) values ('${CASS}', '${DIRK}', 'accepted')`]);
   const purse = asUser(CASS, `select public.circle_purse_group('${K[CASS].circle}') ->> 'group'`);
@@ -487,10 +494,15 @@ function exportCircles() {
       && c.purse.costs[0].paidByMe === false && c.purse.payments?.length === 1 && c.purse.payments[0].paidByMe === true, JSON.stringify(c.purse));
     check(`${t}: the ledger by link and the line they entered (079)`, mine.linkCosts?.ledgers?.length === 1 && mine.linkCosts.costs?.length === 1 && mine.linkCosts.costs[0].myShareCents === 400, JSON.stringify(mine.linkCosts));
 
+    const gs = mine.groupSeats || [];
+    check(`${t}: the group trip seats they added, and the one they took, with only their own name`, gs.length === 3
+      && gs.every((x) => x.groupId === trip) && gs.filter((x) => x.addedByMe).length === 2 && gs.filter((x) => x.takenByMe).length === 1
+      && gs.every((x) => (x.takenByMe ? x.name === `taken-by-${t}` : !('name' in x) && !('takenAt' in x))), JSON.stringify(mine.groupSeats));
+
     // Nothing of the other: every id of a row of theirs, and every word and number they entered.
-    const text = JSON.stringify({ c, l: mine.linkCosts });
+    const text = JSON.stringify({ c, g: mine.groupSeats, l: mine.linkCosts });
     const x = K[o];
-    const foreign = [o, `${x.t}.c9@`, `${x.t === 'cass' ? 'Cass' : 'Dirk'}-name`, `-of-${x.t}`, `seat-by-${x.t}`, `person-${x.t}`, x.n === 1 ? 'BRU' : 'OPO',
+    const foreign = [o, `${x.t}.c9@`, `${x.t === 'cass' ? 'Cass' : 'Dirk'}-name`, `-of-${x.t}`, `seat-by-${x.t}`, `taken-by-${x.t}`, `person-${x.t}`, x.n === 1 ? 'BRU' : 'OPO',
       `203${x.n}-05`, `${x.n}7${x.n}7`, `0e0e0e0e-0000-4000-8000-000000000${x.n}`, purse.out,
       ...everyId(theirs(`select handle from public.profiles where user_id = '${o}' and handle is not null`)),
       ...everyId(theirs(`select invite_token from public.circles where owner_id in ('${CASS}', '${DIRK}')`))];
@@ -529,6 +541,15 @@ function exportCircles() {
     && theirs(`select count(*) from pg_proc where proname = 'export_user_data_v4'`) === '0', firstError(down.err || down2.err));
   const again = sqlFile('094_export_circles.sql');
   check('and 094 applies again', again.ok && read(CASS).schema === 5, firstError(again.err));
+
+  // Undone in the wrong order: the export must go on answering at every step.
+  const steps = [['069 down', '069_privacy_gdpr_down.sql', 3], ['094 down after it', '094_export_circles_down.sql', 3], ['094 down again', '094_export_circles_down.sql', 3],
+    ['069 back', '069_privacy_gdpr.sql', 4], ['094 back', '094_export_circles.sql', 5]];
+  for (const [what, f, schema] of steps) {
+    const r = sqlFile(f);
+    const e = read(CASS);
+    check(`wrong order, ${what}: the export answers schema ${schema}`, r.ok && e.schema === schema, r.ok ? e._err : firstError(r.err));
+  }
 }
 
 console.log('Privacy and GDPR: catalogue, export, delete, retention (T1118)');
