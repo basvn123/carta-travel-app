@@ -21,7 +21,7 @@ lead     the opening line was one of the catalogue's template sentences, and
          place in its opening (dossier/place_text.py).
 text     the old text was about something else (dossier/place_text.py): it named
          neither the place nor its country, it was a list of namesakes or about
-         a person, or it is one of five read by hand. The page keeps its
+         a person, or it is one of six read by hand. The page keeps its
          opening line or its short text.
 badge    the country badge is gone because the new rank lies past the badges
          the country gives (country_context_layer.py). A rank that is no whole

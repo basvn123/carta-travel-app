@@ -11,8 +11,8 @@ of them about something else and six about a neighbour that they never tie to th
 place; the 13th is a spelling (Koufonisi for Koufonisia) and passes on its stem.
 
 A name alone proves little, so two kinds never count: a list of namesakes or a
-person with a birth date (64 texts), and five texts read by hand that carry the
-right name and are about something else (WRONG).
+person with a birth date (65 texts), and six openings read by hand that carry the
+right name and are about something else (WRONG). Together 82 of the 1,969 go.
 
 No imports from the pipeline: the gate also runs where those are absent.
 """
@@ -39,13 +39,17 @@ COUNTRY_WORDS = {
     "Czech Republic": ("Czechia", "Czech"),
 }
 # "There is more than one place called Rye", "Shannon may refer to:", "Ainhoa Risacher (born 13 July 2007)".
-NO_PLACE = re.compile(r"more than one (?:place|article)|^\S+ may refer to|\(born \d", re.I)
+# A place text may name a person born there or "more than one place to swim", so both are tied down.
+NO_PLACE = re.compile(
+    r"(?:more than one|several) (?:place|article)s? (?:in the world )?(?:called|named|by the name)"
+    r"|^\S+ may refer to|^[^.]{0,80}\(born \d", re.I)
 # How the text starts, not which place has it: a right text for the same place passes by itself.
 WRONG = (
     "Federico Castelluccio is an Italian-born American actor",      # Castelluccio di Norcia
     "Ainhoa Risacher (born",                                        # Ainhoa, a basketball player
     "Chateauneuf-du-Pape is a French wine",                         # Chateauneuf in Burgundy
     "Toro is one of the headquarters area of Toro Local Government Area",   # Toro in Spain; this one is in Nigeria
+    "Coca (Erythroxylum coca) is a plant",                          # Coca in Spain
     "The Hahn Automation Group Holding GmbH",                       # Frankfurt-Hahn
 )
 _TAIL = re.compile(r"\s*\([^)]*\)\s*$")
