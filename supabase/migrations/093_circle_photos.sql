@@ -46,12 +46,15 @@
 -- THE FILES GO ONLY ONCE upload-scan IS DEPLOYED WITH ITS CIRCLE HALF and runs.
 -- Until then a queued file is listed and still there.
 --
--- TWO KNOWN GAPS, neither loses a photo that is in a chat. Two messages that use one file, deleted in two transactions at
+-- THREE KNOWN GAPS. The first two lose no photo that is in a chat. Two messages that use one file, deleted in two transactions at
 -- the same moment, each still see the other, so neither queues the file. The
 -- app never makes two messages with one file; circle_photos_left_behind()
 -- counts such a file a day later. And when the last message with a file is
 -- deleted while another member posts that same file, the file is queued though
--- it is in the chat: upload-scan asks the chat again and keeps it.
+-- it is in the chat: upload-scan asks the chat again and keeps it. The third can
+-- lose one: a message on a listed file, posted in the moment between that question
+-- and the delete, points at a file that is gone. The app gives every photo a new
+-- name, so this takes a call made by hand within that moment.
 --
 -- ORDER. Needs 061's Storage set-up and 087 (both live). Independent of 079,
 -- 088, 089, 092 and 094. Rolling 087 back takes these triggers off with its

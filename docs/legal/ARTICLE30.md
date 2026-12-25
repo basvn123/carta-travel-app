@@ -195,7 +195,8 @@ Migration 093 (written 2026-12-25, not applied) puts such a file in
 the bucket is written and not deployed. Until both are live and upload-scan is
 scheduled, the file is still there. Files left behind before 093 are counted by
 `circle_photos_left_behind()` and queued only by hand
-(`docs/owner/supabase-migrations.md` steps 7 and 9 to 11).
+(`docs/owner/supabase-migrations.md` steps 7 and 9 to 11). A photo that another
+member's message uses stays, also when the account that uploaded it is deleted.
 
 Outside `public`: `auth.users` (Supabase Auth) until the account is deleted;
 Storage objects in `user-uploads` as `upload_purge_queue` above; provider logs

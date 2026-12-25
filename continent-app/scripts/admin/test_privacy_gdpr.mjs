@@ -468,7 +468,8 @@ function exportCircles() {
       insert into public.cost_ledgers (id, owner_id, client_ref, title) values ('${id(n, 70)}', '${u}', 'r${n}', 'ledger-of-${t}');
       insert into public.cost_ledger_people (id, ledger_id, name, user_id) values ('${id(n, 71)}', '${id(n, 70)}', 'person-${t}', '${u}'), ('${id(n, 72)}', '${id(n, 70)}', 'guest of ${n}', '${o}');
       insert into public.cost_ledger_entries (id, ledger_id, client_id, paid_by, amount_cents, description, shares, created_by_person)
-        values ('${id(n, 73)}', '${id(n, 70)}', 'c${n}', '${id(n, 72)}', 1000, 'link-cost-of-${t}', '{"${id(n, 71)}": 400, "${id(n, 72)}": 600}', '${id(n, 71)}')`]);
+        values ('${id(n, 73)}', '${id(n, 70)}', 'c${n}', '${id(n, 72)}', 1000, 'link-cost-of-${t}', '{"${id(n, 71)}": 400, "${id(n, 72)}": 600}', '${id(n, 71)}');
+      insert into public.cost_ledger_links (ledger_id, token_hash, created_by) values ('${id(n, 70)}', repeat('${n}', 64), '${u}')`]);
   }
 
   const read = (u, fn = 'export_user_data') => {
@@ -492,7 +493,8 @@ function exportCircles() {
     check(`${t}: a vote and a heart name only their own place and message`, c.votes.filter((v) => v.ownProposalId).length === 2 && c.hearts.filter((h) => h.ownMessageId).length === 2);
     check(`${t}: the purse line with their own share, and the payment they entered`, c.purse?.costs?.length === 1 && c.purse.costs[0].myShareCents === n
       && c.purse.costs[0].paidByMe === false && c.purse.payments?.length === 1 && c.purse.payments[0].paidByMe === true, JSON.stringify(c.purse));
-    check(`${t}: the ledger by link and the line they entered (079)`, mine.linkCosts?.ledgers?.length === 1 && mine.linkCosts.costs?.length === 1 && mine.linkCosts.costs[0].myShareCents === 400, JSON.stringify(mine.linkCosts));
+    check(`${t}: the ledger by link, its link without the hash, and the line they entered (079)`, mine.linkCosts?.links?.length === 1
+      && !JSON.stringify(mine.linkCosts).includes(String(n).repeat(64)) && mine.linkCosts?.ledgers?.length === 1 && mine.linkCosts.costs?.length === 1 && mine.linkCosts.costs[0].myShareCents === 400, JSON.stringify(mine.linkCosts));
 
     const gs = mine.groupSeats || [];
     check(`${t}: the group trip seats they added, and the one they took, with only their own name`, gs.length === 3
