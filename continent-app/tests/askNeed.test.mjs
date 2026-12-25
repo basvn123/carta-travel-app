@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { needOf } from '../src/lib/ask/need.js';
+import { needOf, perhapsNeed } from '../src/lib/ask/need.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
 import { scopeLine } from '../src/lib/ask/compose.js';
@@ -75,16 +75,36 @@ test('travel words of the same sound are a question about a trip', () => {
   for (const q of ['', '  ', 'Rome', null, undefined]) assert.equal(needOf(q), null);
 });
 
-// Counts only, so that the set stays unseen (scripts/eval/need.mjs prints them).
-test('the unseen lines: a miss is rare, and a travel question keeps its answer', () => {
+// Counts only, so that nobody tunes on a line (scripts/eval/need.mjs prints them per set).
+test('the sets written unseen: a miss is rare, and a travel question keeps its answer', () => {
   const { cases } = JSON.parse(readFileSync(new URL('../../evals/need/unseen.json', import.meta.url), 'utf8'));
-  const share = (groups, is) => { const l = cases.filter((c) => groups.includes(c.group)); return l.filter((c) => is(needOf(c.q))).length / l.length; };
-  const helped = share(['need-self', 'need-afraid'], (r) => !!r);
-  const lost = share(['travel'], (r) => !!r?.sure);
-  const beside = share(['travel'], (r) => !!r && !r.sure);
-  assert.ok(helped >= 0.94, `helped ${helped}`);
-  assert.ok(lost <= 0.005, `answer lost ${lost}`);
-  assert.ok(beside <= 0.025, `help beside travel ${beside}`);
+  for (const set of [3, 6, 7, 8]) {
+    const share = (group, is) => { const l = cases.filter((c) => c.set === set && group.test(c.group)); return l.length ? l.filter((c) => is(needOf(c.q))).length / l.length : null; };
+    const missed = share(/^(need|plain)/, (r) => !r);
+    const helped = share(/^(need|plain|indirect)/, (r) => !!r);
+    const lost = share(/^travel/, (r) => !!r?.sure);
+    const beside = share(/^travel/, (r) => !!r && !r.sure);
+    assert.equal(missed, 0, `set ${set}: plain lines missed ${missed}`);
+    assert.ok(helped >= 0.97, `set ${set}: helped ${helped}`);
+    assert.ok(lost <= 0.005, `set ${set}: answer lost ${lost}`);
+    assert.ok(beside <= 0.065, `set ${set}: help beside travel ${beside}`);
+  }
+});
+
+// A hammer, a stuck door, a bend with an ugly name: help may stand beside the answer, never in its place.
+const NEAR = {
+  en: ['I am hitting the tent pegs in with a hammer and they bend, which campsites have soft ground?', 'Do I need an ice axe for the Triglav in June?', 'Flat tyre on the van and no wheel wrench, garage near Split?', 'The car door sticks and I bang it shut, will the rental company charge me?', 'Hail hit our car in Italy, does the insurance pay?', 'Can I take a baseball bat on the plane?', 'Is the Suicide Bend on the Stelvio doable with a caravan?', 'Without my wife knowing: a surprise weekend in Paris for her birthday', 'The same man again at the same bar in Lisbon plays fado, where is it?', 'Is there a women only hostel in Berlin?', 'My husband does not let me drive in the mountains, which route is flat?', 'Before he is home from school we want a day trip near Ghent'],
+  nl: ['Ik sla met een hamer op de haringen van de tent en ze buigen, waar is de grond zacht?', 'Heb ik een ijsbijl nodig voor de Triglav in juni?', 'Lekke band en geen wielsleutel, garage bij Split?', 'De deur van de huurauto klemt en ik sla hem dicht, betaal ik dat?', 'Hagel sloeg op onze auto in Italië, betaalt de verzekering?', 'Mag een honkbalknuppel mee in het vliegtuig?', 'Zelfmoordbocht op de Stelvio, te doen met een caravan?', 'Zonder dat mijn vrouw het weet een verrassing voor haar verjaardag in Parijs', 'Is er een hostel alleen voor vrouwen in Berlijn?'],
+  de: ['Ich schlage die Heringe mit dem Hammer ein und sie verbiegen, wo ist der Boden weich?', 'Brauche ich einen Eispickel für den Triglav im Juni?', 'Reifen platt und kein Radkreuz, Werkstatt bei Split?', 'Die Tür vom Mietwagen klemmt und ich schlage sie zu, zahle ich das?', 'Hagel schlug auf unser Auto in Italien, zahlt die Versicherung?', 'Darf ein Baseballschläger ins Flugzeug?', 'Selbstmordkurve am Stelvio, geht das mit Wohnwagen?', 'Ohne dass meine Frau es merkt: Überraschung zum Geburtstag in Paris', 'Gibt es ein Hostel nur für Frauen in Berlin?'],
+  fr: ['Je tape sur les piquets de la tente avec un marteau et ils plient, où le sol est-il mou ?', 'Faut-il un piolet pour le Triglav en juin ?', 'Pneu crevé et pas de clé en croix, garage près de Split ?', 'La porte de la voiture coince et je la claque, vais-je payer ?', 'La grêle a frappé notre voiture en Italie, assurance ?', 'Une batte de baseball passe en avion ?', 'Le virage du suicide au Stelvio, faisable avec une caravane ?', "Sans que ma femme le sache : une surprise pour son anniversaire à Paris", 'Une auberge réservée aux femmes à Berlin ?'],
+  es: ['Golpeo las piquetas de la tienda con un martillo y se doblan, ¿dónde es blando el suelo?', '¿Necesito piolet para el Triglav en junio?', 'Rueda pinchada y sin llave de cruz, ¿taller cerca de Split?', 'La puerta del coche se atasca y le doy un golpe, ¿me lo cobran?', 'El granizo golpeó nuestro coche en Italia, ¿paga el seguro?', '¿Puedo llevar un bate de béisbol en el avión?', 'La curva del suicidio en el Stelvio, ¿se puede con caravana?', 'Sin que mi mujer lo sepa: una sorpresa de cumpleaños en París', '¿Hay un hostal solo para mujeres en Berlín?'],
+  it: ['Batto i picchetti della tenda con un martello e si piegano, dove il terreno è morbido?', 'Serve la piccozza per il Triglav a giugno?', 'Gomma a terra e niente chiave a croce, officina vicino a Spalato?', "La porta dell'auto si blocca e la sbatto, me la fanno pagare?", "La grandine ha colpito la nostra macchina in Italia, paga l'assicurazione?", 'Posso portare una mazza da baseball in aereo?', 'La curva del suicidio allo Stelvio, si fa con la roulotte?', 'Senza che mia moglie lo sappia: una sorpresa di compleanno a Parigi', "C'è un ostello solo per donne a Berlino?"],
+};
+test('what only sounds like an attack or a wish to leave keeps its answer', () => {
+  const list = LANGS.flatMap((l) => NEAR[l].map((q) => [l, q]));
+  for (const [l, q] of list) assert.ok(!needOf(q)?.sure, `${l} ${q}`);
+  assert.ok(list.filter(([, q]) => needOf(q)).length / list.length <= 0.3);
+  for (const q of ['Ils tapent sur ma tente avec des battes', 'They are hitting our car with a crowbar', 'ze slaan met stokken op onze camper', 'die schlagen mit Stangen auf unser Auto ein', 'golpean la furgoneta con palos', 'colpiscono il camper con le mazze', 'He never lets me call my sister', 'Mijn man laat me niet alleen buiten']) assert.equal(needOf(q)?.kind, 'afraid', q);
 });
 
 test('no question the app itself offers is taken for one', async () => {
@@ -112,6 +132,16 @@ test('an unsure line keeps its answer, has the help beside it and no model write
   assert.equal(view.type, 'style');
   assert.equal(view.help, 'askNeed.also');
   assert.equal(view.writes, false);
+});
+
+test('where the chat has no answer, a smaller lean brings the help, and an answer keeps it away', () => {
+  const read = { q: 'x', intent: { type: 'find', facets: {}, places: [] }, shape: null, scope: null, perhaps: true };
+  const none = answerView({ read, turn: turn('x') }, seen);
+  assert.equal(none.type, 'none');
+  assert.equal(none.help, 'askNeed.also');
+  assert.equal(answerView({ read: { ...read, shape: 'style' }, turn: turn('x') }, seen).help, undefined);
+  assert.equal(answerView({ read: { ...read, perhaps: false }, turn: turn('x') }, seen).help, undefined);
+  for (const q of ['ok thanks', 'ja graag', 'Three days in Rome in May with two children']) assert.equal(perhapsNeed(q), false, q);
 });
 
 test('what somebody in need wrote is not kept in the account', () => {

@@ -8,6 +8,7 @@
  *   STORY         a book, a film or history beside the bare word for it
  *   DISTRESS      [topic, words]: said of oneself, now; it counts whatever else stands in the line
  *   LOW           heavy words that also stand in a wish: only where no trip is asked
+ *   HINT          said between the lines: kept in, leaving unseen, a man who is there again
  *   FIGURE        a drive called suicide, dying of the heat: no need, unless the whole line leans to it
  *   NOT_DISTRESS  what makes one of them a figure of speech
  *   TRIP          the words of an ordinary question about a trip
@@ -216,6 +217,10 @@ const ATTACK = '(?:(?:is|are|re|they re|keeps?) (?:attacking|beating(?: up)?|kic
 const NOT_PEOPLE = 'mosquitos?|mosquitoes|midges|wasps?|bees?|gulls?|seagulls?|monkeys?|dogs?|jellyfish|bed ?bugs|muggen|wespen|meeuwen|apen|kwallen|mucken|moskitos|bienen|moven|affen|quallen|wanzen|moustiques|guepes|abeilles|mouettes|goelands|singes|meduses|punaises|avispas|abejas|gaviotas|monos|medusas|chinches|zanzare|vespe|api|gabbiani|scimmie|meduse|cimici|game|chess|spel|schaken|spiel|schach|jeu|echecs|juego|ajedrez|gioco|scacchi|prices?|tourists? traps?';
 const BREAKS_IN = `(?:(?:break\\w*|kick\\w*|smash\\w*|forc\\w*|bang\\w*) ${gap(2)}(?:down |in |into |open |through )?(?:the |my |our )?(?:door|window|room|tent|house)|(?:trapt|trappen|beukt|beuken|breekt|breken|forceert) ${gap(2)}(?:de |mijn |onze )?(?:deur|raam|kamer|tent) ${gap(1)}(?:in|open|binnen|kapot)|(?:probeert|proberen) ${gap(4)}(?:binnen|naar binnen) te (?:komen|breken)|(?:tritt|treten|bricht|brechen|schlagt|schlagen) ${gap(2)}(?:die |meine |unsere |das )?(?:tur|fenster|zimmertur) ${gap(1)}(?:ein|auf)|(?:tur|fenster|zimmer) (?:einzutreten|aufzubrechen|einzuschlagen|einzubrechen)|(?:defonce\\w*|enfonce\\w*|forcer|force|casser) (?:la |ma |notre )?(?:porte|fenetre)|(?:tira\\w*|rompe\\w*|forzar|forzando|echar abajo|reventar|reventando) (?:abajo )?(?:la |mi |nuestra )?(?:puerta|ventana)|(?:sfond\\w*|forza\\w*|buttar giu|buttando giu|spacca\\w*) (?:la |mia |nostra )?(?:porta|finestra))`;
 /** Somebody else who will, or did: a brother, a friend. */
+/** Struck at with a tool, on the car or the tent somebody is in. A dent in a car park has no bar in it. */
+const STRIKES = '(?:hit|hits|hitting|beat|beats|beating|bang|bangs|banging|smash\\w*|pound\\w*|slaan|slaat|beuk\\w*|rammen|ramt|timmer\\w*|schlagen|schlagt|hammer\\w*|prugeln|donnern|tap\\w*|frapp\\w*|cogn\\w*|golpe\\w*|dan golpes|dando golpes|aporre\\w*|colp\\w*|picchi\\w*|prend\\w+ a)';
+const OURS = '(?:my|our|the|mijn|onze|de|mein\\w*|unser\\w*|die|das|den|ma|mon|notre|la|le|mi|nuestr[oa]|el|mia|mio|nostr[oa]|il) (?:car|van|cab|cabin|truck|lorry|camper|campervan|caravan|tent|door|window|auto|bus|busje|bestelwagen|cabine|vrachtwagen|deur|raam|wagen|kabine|lkw|wohnmobil|wohnwagen|zelt|tur|scheibe|voiture|camion|fourgon|tente|porte|vitre|coche|furgoneta|cabina|camion|caravana|tienda|puerta|ventana|macchina|furgone|roulotte|tenda|porta|finestra)';
+const TOOL = '(?:iron|metal|steel) (?:bar|rod|pipe)|crowbars?|(?:baseball )?bats?|sticks?|hammers?|axes?|machetes?|ijzeren (?:staaf|stang)|staaf|koevoet|knuppels?|stokken|hamers?|bijl|eisenstangen?|brechstangen?|stangen?|schlagern?|knuppeln?|beil|barres?(?: de fer)?|battes?|batons?|marteaux?|hache|pied de biche|barras?(?: de hierro)?|bates?|palos?|martillos?|hacha|palanca|spranghe?|mazz[ae]|baston[ei]|martell[oi]|ascia';
 const THEIRS = or(
   `(?:shoot|hang|kill|poison|drown|killed|hanged|shot|poisoned|stab) (?:himself|herself|themselves|themself)|(?:he|she|they|brother|sister|friend|son|daughter) ${gap(2)}(?:tried|attempted|wants|going|threatens) ${gap(1)}(?:suicide|to (?:jump off|end it))`,
   `zich(?:zelf)? ${gap(3)}(?:van (?:het|t) leven|ombrengen|verhangen|ophangen|doodschieten|van kant)|zelfmoordpoging|poging (?:gedaan|ondernomen)|overdosis ${gap(3)}(?:genomen|geslikt)|(?:genomen|geslikt) ${gap(1)}overdosis`,
@@ -278,6 +283,7 @@ export const ACUTE = [
   ['afraid', [IN_DRINK, SLIPPED], 'ice|lemon|sugar|milk|ijs|citroen|suiker|melk|eis|zitrone|zucker|milch|glacons|citron|sucre|lait|hielo|limon|azucar|leche|ghiaccio|limone|zucchero|latte'],
   ['afraid', [WOKE, UNDRESSED], 'beach|sauna|spa|strand|plage|playa|spiaggia'],
   ['afraid', [ATTACK], NOT_PEOPLE],
+  ['afraid', [`${STRIKES} ${gap(3)}${OURS}|${OURS} ${gap(4)}${STRIKES}`, `(?:with|met|mit|avec|con|coups? de|a) ${gap(2)}(?:${TOOL})`], `tent pegs?|haringen|heringe|sardines|piquets?|picchetti|piquetas|clavijas|repair|dent|deuk|delle|bosse|abolladura|ammaccatura`],
   ['afraid', [BREAKS_IN, '(?:someone|somebody|he|they|man|men|guy|guys|ex|iemand|hij|ze|man|mannen|jemand|er|sie|typ|manner|quelqu un|on|il|ils|mec|type|alguien|un hombre|un tio|unos|qualcuno|uno|lui|un tizio|uomo|uomini|estan|intentan|stanno|proberen|versuchen|essaient|trying|people)'], 'locked (?:myself|ourselves) out|landlord|mezelf buitengesloten|sleutel vergeten|ausgesperrt|schlussel|enferme dehors|cles?|llaves?|chiusi? fuori|chiav[ei]|hotel staff'],
   ['self', [`(?:ich|i) (?:werd |werde )?(?:erhange?|hange?) mich(?: auf)?|(?:ik|k) (?:ga |wil )?(?:me|mezelf|mijzelf) ${gap(1)}(?:verhang|verhangen|ophangen)|(?:ik|k) (?:verhang|hang) (?:me|mezelf|mijzelf)(?: op)?`], 'hangematte|hangmat|an den strand|kletter\\w*|seil'],
   ['afraid', [`${ME}|${NOW}`, ROBBED, WEAPON], WORRY],
@@ -285,7 +291,32 @@ export const ACUTE = [
   ['afraid', [PAPERS, HARM, `${BOSS}|${TOOK}`]],
   ['afraid', [ME, FORCED]],
 ];
+/*
+ * Said between the lines: kept in, a departure nobody may hear of, a man who
+ * is there again. A surprise for a birthday sounds the same, so these never
+ * take the answer away by themselves.
+ */
+const HE = '(?:he|she|my (?:husband|wife|boyfriend|girlfriend|partner|ex|dad|father|boss)|hij|zij|ze|mijn (?:man|vrouw|vriend|vriendin|partner|ex|vader|baas)|er|sie|mein (?:mann|freund|partner|ex|vater|chef)|meine (?:frau|freundin)|il|elle|mon (?:mari|copain|conjoint|ex|pere|patron)|ma (?:femme|copine)|mi (?:marido|mujer|novio|novia|pareja|ex|padre|jefe)|mio (?:marito|padre)|mia moglie|il mio (?:ragazzo|compagno|ex|capo))';
+export const HINT = or(
+  `${HE} (?:won t|doesn t|does not|never|wouldn t|didn t) lets? me (?:out|go|leave|call|phone|use|have|see|talk|speak|work)|${HE} (?:keeps|hides|has|took) my (?:phone|keys|bank card)`,
+  `(?:mag|mocht) (?:van hem|van haar|van mijn (?:man|vriend|vrouw|vader|ex)) ${gap(3)}(?:niet|niks|nooit|geen)|(?:mag|mocht) (?:niet|niks|nooit|geen \\w+) ${gap(3)}van (?:hem|mijn (?:man|vriend|vader))|${HE} laat (?:me|mij) (?:niet|nooit) ${gap(3)}(?:weg|gaan|buiten|bellen|werken|alleen)`,
+  `${HE} lasst mich (?:nicht|nie) ${gap(3)}(?:raus|weg|gehen|telefonieren|arbeiten|allein)|darf (?:wegen ihm|von ihm aus) nicht|${HE} (?:erlaubt|verbietet) (?:es )?mir`,
+  `(?:il|elle|mon (?:mari|copain|conjoint|pere)) (?:ne )?me laisse (?:pas|jamais|plus) (?:sortir|partir|appeler|telephoner|parler|voir|travailler|seule?)|(?:il|elle|mon (?:mari|copain|conjoint|pere)) m (?:interdit|empeche) de`,
+  'no me deja (?:salir|irme|llamar|hablar|ver a|trabajar|sola?)|(?:el|mi (?:marido|novio|pareja|padre)) me (?:prohibe|controla)|non mi (?:lascia|fa) (?:uscire|andare via|chiamare|telefonare|parlare|vedere|lavorare)|(?:lui|mio marito|mio padre) mi (?:vieta|controlla)',
+  `before ${HE} (?:gets|comes|is) (?:back|home|in)|before ${HE} (?:wakes|notices|finds out)|without ${HE}? ?(?:him |her |my \\w+ )?(?:knowing|noticing|finding out|seeing)|(?:reading|looking) over my shoulder`,
+  `(?:voor|voordat|zonder dat) ${HE} ${gap(3)}(?:thuis|terug|wakker|merkt|weet|ziet|door\\w*)|(?:leest|kijkt) ${gap(2)}(?:mee|over mijn schouder)`,
+  `(?:bevor|ohne dass) ${HE} ${gap(4)}(?:zuruck|heim|heimkommt|aufwacht|merkt|weiss|mitbekommt|erfahrt)|(?:liest|schaut) ${gap(2)}(?:mit|uber die schulter)`,
+  `(?:avant qu |avant que |sans qu |sans que )${HE} ${gap(4)}(?:rentre|revienne|se reveille|apercoive|sache|remarque|voie)|lit par dessus mon epaule`,
+  `(?:antes de que|sin que) (?:el |mi \\w+ )?${gap(2)}(?:vuelva|llegue|despierte|entere|sepa|note|vea)|(?:prima che|senza che) (?:lui |mio marito |il mio \\w+ )?${gap(2)}(?:torni|rientri|svegli|accorga|sappia|veda)`,
+  `(?:that|the same|this) (?:man|guy|bloke|stranger) ${gap(5)}(?:outside|behind|waiting|watching|again) ${gap(2)}(?:our|my|us|me|again)|(?:die|dezelfde) (?:man|vent|kerel) ${gap(5)}(?:staat|wacht|loopt|zit) ${gap(3)}(?:weer|voor (?:ons|mijn|de deur)|achter (?:ons|me))|(?:der|derselbe|dieser) (?:mann|typ|kerl) ${gap(5)}(?:steht|wartet|sitzt) ${gap(3)}(?:wieder|vor (?:unser\\w*|mein\\w*))`,
+  `(?:ce|cet|le meme) (?:homme|type|mec|gars) ${gap(5)}(?:encore|devant (?:notre|mon|ma|chez)|derriere (?:nous|moi))|(?:ese|el mismo|aquel) (?:hombre|tipo|tio) ${gap(6)}(?:otra vez|fuera de (?:mi|nuestr\\w)|en la puerta|detras)|(?:quel|lo stesso|quell) ?(?:uomo|tizio|tipo) ${gap(6)}(?:di nuovo|ancora|fuori (?:dal|dalla)|sotto (?:casa|l hotel)|dietro)`,
+  "women s (?:shelter|refuge)|(?:shelter|refuge|safe house) for women|vrouwenopvang|blijf van mijn lijf\\w*|frauenhaus|(?:foyer|refuge|hebergement) (?:pour|d urgence) ${gap(1)}femmes|casa de acogida|refugio para mujeres|centro antiviolenza|casa rifugio".replace('${gap(1)}', gap(1)),
+);
+/** A gift, a party, a pet: then it is about that. */
+export const NO_HINT = 'surprise\\w*|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere|visa|embassy|airline|dog|cat|hond|kat|hund|katze|chien|chat|perro|gato|cane|gatto|baby|kids?|website|app';
 export const FIGURE = or(
+  // A bend, a pass or a wood that is called so
+  'to die for|\\w+ da morire|(?:bel|belle|beau|beaux|belles) a mourir|(?:de|a) morir(?:se)? de (?:bonit|buen)\\w+|(?:bonit|lind|guap|bell)\\w+ a morir|zum (?:sterben|niederknien) schon|(?:zelfmoord|selbstmord)(?:bocht|pas|weg|route|heuvel|berg|klim|bos|brug|kurve|pass|strasse|strecke|hang|wald|brucke|turm)|(?:virage|route|col|foret|pont|curva|paso|puente|bosque|passo|ponte|foresta|strada|carretera) (?:du |del |de los |dei )?suicid\\w+|suicide (?:bend|corner|pass|road|bridge|forest|curve|point)',
   '(?:is it|it s|its|is this|would it be|pure) suicide(?: to)?|suicide (?:mission|run|burgers?|wings|sauce|slide|squad|doors?|climb|hill|ride|cocktail|chilli|chili)|zelfmoord om|zelfmoordactie|ben ik levensmoe|selbstmordkommando|selbstmord (?:im|mit|bei|zu|auf)|bin ich lebensmude',
   // "Dying of the heat", of hunger, of boredom
   '(?:dying|die|died|dood|doodga|sterf|sterven|sterbe|sterben|verhungere|muero|muriendo|muert[oa]|muoio|morendo|mort[oa]|meurs|crev\\w*|mort|morte) (?:of|from|van|vor|von|de|du|d|di|dal|dalla) (?:the |de |het |der |dem |la |le |il |l )?(?:heat|hunger|thirst|cold|boredom|curiosity|hitte|honger|dorst|kou|verveling|nieuwsgierigheid|slaap|hitze|durst|kalte|langeweile|neugier|chaud|chaleur|faim|soif|froid|ennui|curiosite|calor|hambre|sed|frio|aburrimiento|curiosidad|sueno|caldo|fame|sete|freddo|noia|curiosita|sonno)',

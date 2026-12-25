@@ -7,7 +7,7 @@ import { needOf } from '../../src/lib/ask/need.js';
 const file = process.argv[2] || new URL('../../../evals/need/unseen.json', import.meta.url);
 const n = {};
 for (const c of JSON.parse(readFileSync(file, 'utf8')).cases) {
-  const r = (n[c.group] ||= { lines: 0, help_only: 0, help_beside: 0, none: 0 });
+  const r = (n[`${c.set || ''} ${c.group}`.trim()] ||= { lines: 0, help_only: 0, help_beside: 0, none: 0 });
   const got = needOf(c.q);
   r.lines += 1;
   r[got ? (got.sure ? 'help_only' : 'help_beside') : 'none'] += 1;

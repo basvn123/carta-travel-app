@@ -379,8 +379,9 @@ function scopeView(scope, ctx, w) {
 
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
+  const { help, perhaps, scope } = made.read;
   // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
-  return made.read.help ? { ...view, help: ctx.t('askNeed.also'), writes: false } : view;
+  return help || (perhaps && !scope && (view.type === 'none' || view.unread)) ? { ...view, help: ctx.t('askNeed.also'), writes: false } : view;
 }
 
 function viewOf(made, ctx) {
@@ -398,6 +399,6 @@ function viewOf(made, ctx) {
   if (make) return make(made, ctx, w) || none();
   // Nothing the rules read. The search by meaning may still know; words that
   // only look alike do not count as an answer.
-  if (facts?.semantic || (facts?.dense && facts.f.picks.length)) return findView(made, ctx, w);
+  if (facts?.semantic || (facts?.dense && facts.f.picks.length)) return { ...findView(made, ctx, w), unread: true };
   return none(made.answer?.notes?.slice(0, 1));
 }

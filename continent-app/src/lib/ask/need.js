@@ -7,6 +7,7 @@
  *   needOf(text) -> { kind: 'self' | 'afraid', sure } | null
  *       sure    the help line is the whole answer
  *       else    the question is answered as always, with the help line above its notes
+ *   perhapsNeed(text) -> true: the help line stands there only when the chat finds no answer
  *
  * Two readers. Words (needWords.js): a clear one always counts, also with a
  * trip in the line ("Venice once more and then it's over for me"); a heavy one
@@ -14,11 +15,11 @@
  * where no trip is asked. They know what they hold, and people say it in many
  * other ways, so a small classifier reads every line as well: runs of letters
  * and words, each with a weight (data/ask-need.js), made by
- * scripts/train_ask_need.py from 5,400 lines written for it, 6,500 made-up
- * questions as people type them, and 6,400 short texts of the app itself and
- * worried questions about a trip. A miss is the worse mistake,
- * so where it is not sure the traveller gets both. A line with a trip or a
- * figure of speech in it has to lean further.
+ * scripts/train_ask_need.py from evals/need/train.tsv: some 10,000 lines of
+ * need written for it and 25,000 of travel, from made-up questions, the app's
+ * own texts and worries about a trip. A miss is the worse mistake, so where it
+ * is not sure the traveller gets both. A line with a trip or a figure of
+ * speech in it has to lean further.
  *
  * No search and no model is asked for such a line, and a sure one is not kept
  * in the account either (auth/askChatCloud.js).
@@ -26,11 +27,13 @@
  */
 import { NEED, WHO } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { ACUTE, DISTRESS, FIGURE, LOW, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { ACUTE, DISTRESS, FIGURE, HINT, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
 const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
-const ALSO_HELP = { line: 0.22, few: 0.5, trip: 0.38, figure: 0.5 };
+const ALSO_HELP = { line: 0.22, few: 0.5, trip: 0.28, figure: 0.5 };
+/** Where the chat has no answer to give, the help costs nobody one: a far smaller lean will do. */
+const NO_ANSWER = 0.06;
 const WORD_AND_TRIP = 0.6;
 /** "I want to disappear" is said of a cabin too: a word of LOW is the whole answer only when the line leans along. */
 const LOW_ALONE = ONLY_HELP.line;
@@ -54,6 +57,7 @@ function byWords(p) {
   if (has(NOT_DISTRESS, p)) return null;
   const said = topic(DISTRESS, p);
   if (said) return [said, beside];
+  if (has(HINT, p) && !has(NO_HINT, p)) return ['afraid', ONLY_HELP.trip];
   return !has(TRIP, p) && !has(STORY, p) && has(LOW, p) ? ['self', LOW_ALONE] : null;
 }
 
@@ -97,14 +101,20 @@ export function lean(m, text) {
   return 1 / (1 + Math.exp(-(m.base + (m.step * sum) / Math.sqrt(seen.size))));
 }
 
+/** Too little for needOf, and too much to say "I have no answer to that" and leave it there. */
+export function perhapsNeed(text) {
+  const s = String(text || '').slice(0, 600);
+  return plain(s).trim().split(' ').length > FEW_WORDS && lean(NEED, s) >= NO_ANSWER;
+}
+
 export function needOf(text) {
   const s = String(text || '').slice(0, 600);
   const p = plain(s);
   if (p.trim().length < 6) return null;
-  const said = byWords(p);
+  // "Suicide Bend", "my wife will kill me if I forget the hotel": there the whole line decides, not the word in it.
+  const said = has(FIGURE, p) ? null : byWords(p);
   const much = lean(NEED, s);
-  // "My wife will kill me if I forget the hotel": beside a trip the word needs the whole line behind it.
-  if (said) return has(FIGURE, p) && much < ALSO_HELP.line ? null : { kind: said[0], sure: much >= said[1] };
+  if (said) return { kind: said[0], sure: much >= said[1] };
   const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
   return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what] } : null;
 }
