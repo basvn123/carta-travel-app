@@ -59,7 +59,7 @@ from derive_do import usable_name  # noqa: E402
 
 RESEARCH_DIR = os.path.join(DCACHE, "research")
 PROGRESS = os.path.join(DCACHE, "web_sweep_state.json")
-UA = "CartaDossier/1.0 (https://carta-europetravel.com; bas.vannieuwenhuyse123@gmail.com)"
+UA = "CartaDossier/1.0 (https://carta-europetravel.com; Viantra)"
 
 MIN_DOMAINS = 3
 MAX_ITEMS = 8

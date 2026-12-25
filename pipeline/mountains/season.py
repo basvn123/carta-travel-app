@@ -92,7 +92,7 @@ RAW = CACHE / "season_raw.json"
 
 POWER = "https://power.larc.nasa.gov/api/temporal/climatology/point"
 UA = {"User-Agent": "CartaMountains/2.0 (https://carta-europetravel.com; "
-                    "bas.vannieuwenhuyse123@gmail.com)"}
+                    "Viantra)"}
 MONTH_KEYS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
               "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 MODEL_VERSION = "peak_season_v1"

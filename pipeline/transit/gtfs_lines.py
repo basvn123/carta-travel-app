@@ -59,7 +59,7 @@ INPUT = Path(os.environ.get("CARTA_INPUT_ROOT", ROOT))
 sys.path.insert(0, str(ROOT / "pipeline"))
 import explore_overlay as ov  # noqa: E402
 
-UA = {"User-Agent": "CartaGTFS/1.0 (https://carta-europetravel.com; bas.vannieuwenhuyse123@gmail.com)"}
+UA = {"User-Agent": "CartaGTFS/1.0 (https://carta-europetravel.com; Viantra)"}
 STOP_KM = 1.5
 MAX_PAIR_KM = 120.0
 LEGS_PER_MODE = 6

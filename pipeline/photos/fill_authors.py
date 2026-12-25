@@ -65,7 +65,7 @@ if sys.platform == "win32":
 ROOT = Path(__file__).resolve().parents[2]
 API = "https://commons.wikimedia.org/w/api.php"
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 PACE_S = 0.4
 BATCH = 50
 TAG_RE = re.compile(r"<[^>]+>")
