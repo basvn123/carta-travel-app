@@ -20,6 +20,7 @@ import { natureRating } from './rating.js';
 import { matchesAnyKind } from './trip_kinds.js';
 import { pickTrailPhoto } from './trailPhoto.js';
 import { sacBand, durationBands, transitModes } from './routeEffort.js';
+import { trailClimbUp } from './trailStory.js';
 
 export function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -122,7 +123,7 @@ export function tripThemes(tr, assocDest) {
   const themes = new Set();
   if (matchesAnyKind(cats, ['beach']) || cats.includes('coast')
     || assocDest?.beauty?.top_beach) themes.add('beach');
-  if (matchesAnyKind(cats, ['mountains']) || (tr.ascent_m ?? 0) >= 600) themes.add('mountains');
+  if (matchesAnyKind(cats, ['mountains']) || (trailClimbUp(tr) ?? 0) >= 600) themes.add('mountains');
   return themes;
 }
 
@@ -174,7 +175,7 @@ export const ASCENT_BANDS = [
 
 /** Which climb band a trip falls in, or null when nothing measured it. */
 export function tripClimbBand(tr) {
-  const m = tr?.ascent_m;
+  const m = trailClimbUp(tr);
   if (typeof m !== 'number') return null;
   return ASCENT_BANDS.find((b) => m >= b.min && m < b.max)?.key ?? null;
 }
