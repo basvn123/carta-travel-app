@@ -52,10 +52,13 @@ def test_raw_osm_strings_are_spotted():
 
 # -- the rungs ---------------------------------------------------------------
 
-def test_wikidata_label_is_the_first_rung():
+def test_wikidata_label_names_a_row_whose_own_name_is_only_a_code():
     out = ladder({"name": "GR 564"}, wikidata_label="Sentier des Ocres")
     assert out["title"] == "Sentier des Ocres"
     assert out["rung"] == "wikidata"
+    # Data4: a real tagged name wins, the label is another route or another language too often.
+    out = ladder({"name": "Kungsleden Etapp 12: Teusajaure - Vakkotavare"}, wikidata_label="Kungsleden")
+    assert (out["title"], out["rung"]) == ("Kungsleden Etapp 12: Teusajaure - Vakkotavare", "name")
 
 
 def test_name_en_beats_a_cyrillic_name():
@@ -152,17 +155,16 @@ def test_tag_ref_wins_over_a_split_code():
 
 # -- the cap -----------------------------------------------------------------
 
-def test_cap_is_42_on_a_word_boundary():
+def test_a_name_that_fits_a_card_ships_whole():
+    # Data4: the cap is 72, two lines on a phone card, so the head stays with its stage.
     long = "BergeSeen Trail 15: Gosau-Hintertal - Hallstatt"
     out = ladder({"name": long})
-    assert len(out["title"]) <= 42
-    # D7 (wave 1): a two-part name keeps its end; the head goes to the chip.
-    assert out["title"] == "Gosau-Hintertal - Hallstatt"
-    assert out["ref"] == long          # the original rides on the chip
+    assert names.TITLE_MAX == 72
+    assert out["title"] == long
 
 
 def test_cap_never_leaves_a_bracket_open():
-    t = names.cap_title("Hiking trail Leskovik-Sarandapor (historic route)")
+    t = names.cap_title("Hiking trail Leskovik-Sarandapor (historic route)", 42)
     assert t == "Hiking trail Leskovik-Sarandapor"
 
 
@@ -198,7 +200,7 @@ def test_symbol_code_with_a_bracketed_description():
     # Hungarian waymarks: the symbol is the code, the bracket is the walk.
     name = "Z" + chr(0x25B2) + " (Nagybanyai lepcso - Ferenc-hegy - Kavics utca, vill. mh.)"
     out = ladder({"name": name}, distance_m=5447)
-    assert out["title"] == "Nagybanyai lepcso - Ferenc-hegy"
+    assert out["title"] == "Nagybanyai lepcso - Ferenc-hegy - Kavics utca, vill. mh."
     assert out["ref"] == "Z" + chr(0x25B2)
     assert not names.is_code(out["title"])
 
@@ -213,5 +215,5 @@ def test_a_name_that_caps_to_a_code_moves_down_a_rung():
 def test_cap_prefers_a_segment_boundary():
     # "A - B - C" names cut between segments, not inside one; a two-part
     # name keeps its end (D7, wave 1).
-    assert names.cap_title("BergeSeen Trail 15: Gosau-Hintertal - Hallstatt")         == "Gosau-Hintertal - Hallstatt"
-    assert names.cap_title("Pecsvarad - Rockenbauer Pal sirja - Zengovarkony - RPDDK")         == "Pecsvarad - Rockenbauer Pal sirja"
+    assert names.cap_title("BergeSeen Trail 15: Gosau-Hintertal - Hallstatt", 42)         == "Gosau-Hintertal - Hallstatt"
+    assert names.cap_title("Pecsvarad - Rockenbauer Pal sirja - Zengovarkony - RPDDK", 42)         == "Pecsvarad - Rockenbauer Pal sirja"

@@ -216,10 +216,16 @@ def test_labels_for_skips_a_qid_shared_by_stages():
 
 
 def test_title_rung_one_fires():
+    # D7 (data4): the label names a row whose own name is only a code; a real
+    # tagged name wins, because the label is often the whole route's.
+    row = {"raw_tags": {"name": "X 7", "wikidata": "Q6"},
+           "title": "X 7", "distance_m": 12000}
+    title, ref, rung = attributes.title_of(row, "loop", None, {"Q6": "Residenzweg"})
+    assert (title, rung) == ("Residenzweg", "wikidata")
     row = {"raw_tags": {"name": "Residenzweg [Detmold]", "wikidata": "Q6"},
            "title": "Residenzweg [Detmold]", "distance_m": 12000}
     title, ref, rung = attributes.title_of(row, "loop", None, {"Q6": "Residenzweg"})
-    assert (title, rung) == ("Residenzweg", "wikidata")
+    assert (title, rung) == ("Residenzweg [Detmold]", "name")
     # Without labels the ladder is exactly what it was.
     _, _, rung = attributes.title_of(row, "loop", None)
     assert rung == "name"
