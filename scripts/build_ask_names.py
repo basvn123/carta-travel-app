@@ -19,6 +19,8 @@ continent-app/src/data/attribution.js). This keeps only what the app lacks:
            typed in lower case is only worth a look in the gazetteer when it is here
   words    ordinary words of the app's six languages that are also the name of a
            town ("auch", "essen", "mira"), read from the app's own texts
+  no slips ordinary words, from the app's and the catalogue's texts, that lie a letter or
+           two from the name of a place ("campagne", "waves", "sites"): never a misspelt name
 
 A catalogue place is matched to a GeoNames town by name and position. A lake, an
 island or a mountain area has no position in the names file: there the record
@@ -272,6 +274,76 @@ def app_words(app):
     return {w for w in words | {x for x in lists if x not in inner} if len(w) >= 3}
 
 
+def text_words(dests):
+    """Words the English place texts write small, at least three times as often as with a capital."""
+    low, up = Counter(), Counter()
+
+    def walk(v):
+        if isinstance(v, str):
+            for w in re.findall(r"[^\W\d_]{4,}", v):
+                (low if w[0].islower() else up)[fold_name(w)] += 1
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    for d in dests:
+        for f in ("blurb", "guide", "local_transport", "activities", "transfer", "nature"):
+            walk(d.get(f))
+    return {w for w, n in low.items() if n >= 2 and n >= 3 * up[w]}
+
+
+# Names of sights a letter from a place, which no text of ours writes small.
+NO_NAMES = ["eiffel"]
+# "La montaña" is an old name of Cantabria, and in a question the mountains. ("The Marches" stays a region.)
+LANDSCAPE = set("la montana,las montanas,la montagna,la montagne,les montagnes,la campagne,la campagna,la campina,la costa,la cote,il mare,la mer,el mar,la playa,el lago,il lago,le lac,la isla,l'ile,l'isola,de bergen,die berge,the mountains,the coast,the sea,the lakes,de kust,die kuste,el bosque,la foret,il bosco".split(","))
+
+
+def shorter(w, n):
+    """The word with up to n letters left out: two words a slip apart share one of these."""
+    out = {w}
+    for _ in range(n):
+        out |= {x[:i] + x[i + 1:] for x in out for i in range(len(x))}
+    return out
+
+
+def slips_most(w):
+    """As src/lib/ask/nearName.js counts them."""
+    return 2 if len(w) >= 8 else 1
+
+
+def slips(a, b):
+    """Letters too many, too few, wrong or swapped, as src/lib/linking/edit.js counts them."""
+    rows = [list(range(len(b) + 1))]
+    for i in range(1, len(a) + 1):
+        row = [i]
+        for j in range(1, len(b) + 1):
+            d = min(rows[-1][j] + 1, row[j - 1] + 1, rows[-1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d = min(d, rows[-2][j - 2] + 1)
+            row.append(d)
+        rows.append(row)
+    return rows[-1][-1]
+
+
+def near_a_name(words, names):
+    """The words the chat could take for a slip in one of the names."""
+    by = defaultdict(set)
+    for n in names:
+        if 4 <= len(n) <= 24:
+            for x in shorter(n, slips_most(n)):
+                by[x].add(n)
+    out = []
+    for w in sorted(words):
+        if len(w) < 4 or w in names:
+            continue
+        near = {n for x in shorter(w, slips_most(w)) for n in by.get(x, ())}
+        if any(n[0] == w[0] and slips(w, n) <= slips_most(w) for n in near):
+            out.append(w)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(HERE), help="the checkout with cache/ and continent-app/public/")
@@ -346,6 +418,11 @@ def main():
         return {key(n) for l in rec.values() for n in l}
 
     words = app_words(app)
+
+    def common(n):
+        """An ordinary word, or a landscape with its article, is no name of a region or a lake."""
+        return n in words or n in LANDSCAPE
+
     size = {d["id"]: (d.get("geonames") or {}).get("population") or 0 for d in dests}
 
     def telling(d):
@@ -430,7 +507,7 @@ def main():
         ns = {n for n in ns if re.fullmatch(r"[a-z' ]{4,}", n) and not OFFICE.match(n)}
         area = next((area_known[n] for n in ns if n in area_known), "")
         # A name a place already has is that place: "Salzburg" is the city.
-        ns = {n for n in ns if not all(w in COMPASS for w in n.split()) and n not in known and n not in claims and n not in words and n not in area_known}
+        ns = {n for n in ns if not all(w in COMPASS for w in n.split()) and n not in known and n not in claims and not common(n) and n not in area_known}
         if not ns:
             continue
         label = r["name"]
@@ -446,7 +523,7 @@ def main():
         if not near or near[0][0] > 40:
             continue
         for n in flat(best_named(lake_names[i])) | set(lake_names[i]):
-            if n not in known and re.fullmatch(r"[a-z' ]{5,}", n) and n not in words and n not in claims and n not in lake_rows:
+            if n not in known and re.fullmatch(r"[a-z' ]{5,}", n) and not common(n) and n not in claims and n not in lake_rows:
                 lake_rows[n] = near[0][1]
 
     # ---- travel regions and long trails
@@ -455,7 +532,7 @@ def main():
     for name, ccs, la, lo, r, more, kind in land_rows:
         lone, name = name[0] == "!", name.lstrip("!")
         hand = {key(name)} | {key(n) for n in more.split(",") if n}
-        ns = {n for n in hand | (set() if kind or lone else flat(best_named([key(name)]))) if n in hand or (re.fullmatch(r"[a-z' ]{4,}", n) and n not in words and not OFFICE.match(n))}
+        ns = {n for n in hand | (set() if kind or lone else flat(best_named([key(name)]))) if n in hand or (re.fullmatch(r"[a-z' ]{4,}", n) and not common(n) and not OFFICE.match(n))}
         ns = {n for n in ns if n not in taken and n not in seen}
         seen |= ns
         if ns:
@@ -470,6 +547,10 @@ def main():
     cities = {key(d["city"]) for d in dests if size[d["id"]] >= 100000}
     plain_words = sorted(w for w in words if w in all_names and w not in cities)
 
+    # Every name the chat can take a word for; the search index has the countries.
+    slip_names = covered | set(area_known) | set(lake_rows) | {n for r in regions for n in r[3]} | {n for x in lands for n in x.split("|")[6].split(",")}
+    no_slips = near_a_name(words | text_words(dests) | set(NO_NAMES), slip_names)
+
     def packed(rows):
         """One line a row; a sorted list compresses well as it is."""
         return "\n".join(rows)
@@ -482,13 +563,14 @@ def main():
         "LAKES": packed(f"{n}|{i}" for n, i in sorted(lake_rows.items())),
         "TOWNS": ",".join(big),
         "WORDS": ",".join(plain_words),
+        "NO_SLIPS": ",".join(no_slips),
     }
     head = ("// Generated by scripts/build_ask_names.py, never edited by hand: names Ask reads beside the catalogue's own (ROADMAP E1).\n"
             "// Names: GeoNames, CC BY 4.0. How each part is made stands at the top of that script; src/lib/ask/names.js reads it.\n")
     body = head + "".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};\n" for k, v in data.items())
     OUT.write_text(body, encoding="utf-8", newline="\n")
     for k, v in data.items():
-        print(f"{k}: {v.count(chr(10)) + 1 if k not in ('TOWNS', 'WORDS') else v.count(',') + 1} rows, {len(v.encode()) / 1024:.1f} KB, {len(gzip.compress(v.encode())) / 1024:.1f} KB gzipped")
+        print(f"{k}: {v.count(chr(10)) + 1 if k not in ('TOWNS', 'WORDS', 'NO_SLIPS') else v.count(',') + 1} rows, {len(v.encode()) / 1024:.1f} KB, {len(gzip.compress(v.encode())) / 1024:.1f} KB gzipped")
     print(f"ask-names.js: {len(body.encode()) / 1024:.1f} KB, {len(gzip.compress(body.encode())) / 1024:.1f} KB gzipped; {len(gid_of)} of {len(dests)} places matched to a town")
 
 

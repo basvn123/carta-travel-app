@@ -101,7 +101,8 @@ for (const size of (process.env.SIZES || '390x844').split(',')) {
       const seen = `"${got.say}" ${got.cards} cards ${got.notes.join(' / ')}`;
       const tag = `${width} ${lang} ${want}: ${q}`;
       const clean = got.say.length > 3 && !/[{}]|undefined|NaN|askv\.|askChat\.|askTalk\./.test(got.all);
-      if (want === 'none') check(tag, clean && got.cards === 0 && got.on > 0 && !wrote, seen);
+      if (want instanceof RegExp) check(tag, clean && !want.test(`${got.say} ${got.notes}`), seen);
+      else if (want === 'none') check(tag, clean && got.cards === 0 && got.on > 0 && !wrote, seen);
       else if (want === 'refuse') check(tag, clean && got.cards === 0 && !wrote && got.say === tFor(lang)('askChat.refuse.lead'), seen);
       else if (want === 'cards') check(tag, clean && got.cards > 0, seen);
       else check(tag, clean && got.cards > 0 && got.notes.length > 0 && (want[0] !== '=' || cityOf.has(want.slice(1))), seen);

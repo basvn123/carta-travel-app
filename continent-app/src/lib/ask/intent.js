@@ -200,8 +200,12 @@ const SEASONS = [
 // "Late October" is October: the modifier is noise to the month facet.
 // Feasts and school holidays a traveller names instead of the month.
 const FEASTS = [
-  [12, ['christmas', 'christmas time', 'xmas', 'christmas markets', 'kerst', 'kerstmis', 'kerstvakantie', 'kerstmarkt', 'kerstmarkten', 'weihnachten', 'weihnachtsmarkt', 'weihnachtsmarkte',
-    'weihnachtsferien', 'noel', 'marche de noel', 'marches de noel', 'navidad', 'navidades', 'mercadillos de navidad', 'mercados navidenos', 'mercadillos navidenos', 'mercatini natalizi', 'christmas market', 'kerstmarkten', 'advent', 'natale', 'mercatini di natale', 'new year s eve', 'silvester',
+  // A Christmas market says what is wanted, not when a place is at its best: as "good in December" it left no place at all.
+  [null, ['christmas markets', 'christmas market', 'xmas markets', 'xmas market', 'kerstmarkt', 'kerstmarkten', 'weihnachtsmarkt', 'weihnachtsmarkte', 'christkindlmarkt', 'christkindlesmarkt', 'christkindlmarkte',
+    'marche de noel', 'marches de noel', 'mercadillo de navidad', 'mercadillos de navidad', 'mercado de navidad', 'mercados de navidad', 'mercado navideno', 'mercadillo navideno', 'mercados navidenos', 'mercadillos navidenos',
+    'mercatini natalizi', 'mercatino di natale', 'mercatini di natale']],
+  [12, ['christmas', 'christmas time', 'xmas', 'kerst', 'kerstmis', 'kerstvakantie', 'weihnachten',
+    'weihnachtsferien', 'noel', 'navidad', 'navidades', 'advent', 'natale', 'new year s eve', 'silvester',
     'oud en nieuw', 'nochevieja', 'capodanno', 'nouvel an', 'reveillon']],
   [4, ['easter', 'pasen', 'paasvakantie', 'ostern', 'osterferien', 'paques', 'semana santa', 'pascua', 'pasqua']],
   [10, ['herfstvakantie', 'herbstferien', 'toussaint', 'vacances de la toussaint', 'halloween', 'october half term']],
@@ -812,7 +816,7 @@ export function parseIntent(text, ctx) {
     if ((n = matchAt(toks, i, L.thisMonth, used))) { month = now.getMonth() + 1; take(used, i, n); continue; }
     let hit = false;
     for (const [m, list] of L.feasts) {
-      if ((n = matchAt(toks, i, list, used))) { month = m; take(used, i, n); hit = true; break; }
+      if ((n = matchAt(toks, i, list, used))) { month = m ?? month; take(used, i, n); hit = true; break; }
     }
     if (hit) continue;
     for (const [m, list] of L.seasons) {

@@ -10,13 +10,14 @@ import { answerFacts } from '../src/lib/ask/rank.js';
 import { composeAnswer } from '../src/lib/ask/compose.js';
 import { nearNames, nearPlace } from '../src/lib/ask/nearName.js';
 import { withFlags } from '../src/lib/flags.js';
+import { makeLabels } from '../src/lib/guidedSearch.js';
 
 const skip = !catalogueAvailable() && 'no shipped catalogue (set CARTA_PUBLIC)';
 const kit = skip ? null : await offlineKit();
 const AT = Date.parse('2026-12-24T12:00:00Z');
 const read = (q, lang = 'en', more = {}) => readTurn({ q, at: AT, ...more }, { vocab: kit.vocabs[lang], lang, rows: kit.cat.rows });
 const byId = skip ? null : new Map(kit.cat.rows.map((p) => [p.id, p]));
-const ctxOf = (lang) => ({ t: kit.tFor(lang), lang, byId, rows: kit.cat.rows, guided: kit.cat.guided, trip: { origin: 'BRU' }, labels: { area: (a) => a, month: (m) => String(m) }, model: null });
+const ctxOf = (lang) => ({ t: kit.tFor(lang), lang, byId, rows: kit.cat.rows, guided: kit.cat.guided, trip: { origin: 'BRU' }, labels: { ...makeLabels({ t: kit.tFor(lang), lang, guided: kit.cat.guided, countries: kit.cat.countries }), place: (x) => byId.get(x)?.city || x }, model: null });
 // The search by meaning always has a nearest place, whatever is asked. That is how it answers here.
 const NEAREST = new Map(['gem:cetinje', 'gem:naxos', 'gem:kihnu'].map((id, rank) => [id, { rank, pids: [] }]));
 /** What the chat shows, with that search answering. */
@@ -31,7 +32,10 @@ function shown(r, lang) {
 for (const [lang, q, want] of KINDS) {
   test(`${lang}: ${q}`, { skip }, () => {
     const r = read(q, lang);
-    if (want === 'none') {
+    if (want instanceof RegExp) {
+      const v = shown(r, lang);
+      assert.doesNotMatch([v.say, ...(v.notes || []), ...(r.readAs || []).map((x) => x.city)].join(' | '), want);
+    } else if (want === 'none') {
       const v = shown(r, lang);
       assert.deepEqual([v.cards || [], !!v.writes], [[], false], `read as ${r.shape}: ${v.say}`);
       assert.ok(v.say.length > 5 && v.follow.length > 0, 'a line and a way on');
@@ -46,6 +50,7 @@ for (const [lang, q, want] of KINDS) {
 test('with ask-talk on, each of those lines gets a line of its own, and every trip question stays one', { skip }, () => {
   withFlags({ 'ask-talk': 'new' }, () => {
     for (const [lang, q, want] of KINDS) {
+      if (want instanceof RegExp) continue;
       const r = read(q, lang);
       if (want !== 'none') { assert.notEqual(r.scope?.kind, 'talk', q); continue; }
       const v = shown(r, lang);

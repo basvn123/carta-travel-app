@@ -14,7 +14,9 @@
  * letter too many, too few, wrong, or two swapped), two slips only in a name of
  * eight or more, and the first letter right. Of two places as near, only one
  * that is far better known wins. A word the traveller did not write as a name
- * must stand where a place stands, and means a well known place.
+ * must stand where a place stands, and means a well known place. An ordinary
+ * word is never a slip ("la campagne" is not Champagne): NO_SLIPS holds those
+ * that lie so near a name, made by scripts/build_ask_names.py.
  *
  * The box of Explore has its own reader for this, behind the owner's switch
  * (lib/linking, ROADMAP F4). It ranks a list to choose from; here one place is
@@ -24,6 +26,7 @@
  */
 import { words } from '../guidedSearch.js';
 import { editDistance } from '../linking/edit.js';
+import { NO_SLIPS } from '../../data/ask-names.js';
 
 const MIN = 5;
 /** "Itly": a country may be a letter shorter, there are few of them. */
@@ -43,6 +46,7 @@ const LONG = 7;
 const ARTICLE = set('the de het la le el il');
 
 const fold = (s) => words(s).join(' ');
+const ORDINARY = new Set(NO_SLIPS.split(','));
 const capital = (w) => /^\p{Lu}\p{Ll}/u.test(w);
 
 export function nearNames(text, unknown, { guess = null, lang = 'en' } = {}) {
@@ -99,7 +103,7 @@ function namesOf(vocab, rows) {
 
 export function nearPlace(name, { vocab, rows, sure = true }) {
   const key = fold(name);
-  if (key.length < MIN_COUNTRY || /\d/.test(key) || !vocab?.byKey || vocab.byKey.has(key)) return null;
+  if (key.length < MIN_COUNTRY || /\d/.test(key) || ORDINARY.has(key) || !vocab?.byKey || vocab.byKey.has(key)) return null;
   const most = sure && key.length >= TWO_SLIPS ? 2 : 1;
   const best = new Map();
   for (const x of namesOf(vocab, rows).get(key[0]) || []) {

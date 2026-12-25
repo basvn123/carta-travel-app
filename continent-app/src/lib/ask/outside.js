@@ -79,12 +79,12 @@ const capital = (w) => /^\p{Lu}/u.test(w);
 // What follows "to" without being a place: "where to stay", "what to do"
 // (T572's end check read "Where to stay there?" as a trip to "Stay").
 const VERBS = new Set([
-  'stay', 'go', 'eat', 'do', 'see', 'visit', 'sleep', 'travel', 'fly', 'get', 'find', 'book', 'drink', 'swim', 'hike', 'walk', 'park', 'spend',
-  'slapen', 'eten', 'gaan', 'doen', 'zien', 'bezoeken', 'blijven', 'logeren',
-  'schlafen', 'essen', 'gehen', 'sehen', 'besuchen', 'bleiben', 'übernachten',
-  'dormir', 'manger', 'aller', 'faire', 'voir', 'visiter', 'rester', 'loger',
-  'comer', 'ir', 'hacer', 'ver', 'visitar', 'quedarse', 'alojarse',
-  'mangiare', 'andare', 'fare', 'vedere', 'visitare', 'restare', 'alloggiare',
+  'stay', 'go', 'eat', 'do', 'see', 'visit', 'sleep', 'travel', 'fly', 'get', 'find', 'book', 'drink', 'swim', 'hike', 'walk', 'park', 'spend', 'buy', 'shop', 'rent',
+  'slapen', 'eten', 'gaan', 'doen', 'zien', 'bezoeken', 'blijven', 'logeren', 'kopen', 'huren',
+  'schlafen', 'essen', 'gehen', 'sehen', 'besuchen', 'bleiben', 'übernachten', 'kaufen', 'mieten',
+  'dormir', 'manger', 'aller', 'faire', 'voir', 'visiter', 'rester', 'loger', 'acheter', 'louer',
+  'comer', 'ir', 'hacer', 'ver', 'visitar', 'quedarse', 'alojarse', 'comprar', 'alquilar',
+  'mangiare', 'andare', 'fare', 'vedere', 'visitare', 'restare', 'alloggiare', 'comprare', 'noleggiare',
 ].map(fold));
 
 // Europe as Viantra reads it, wider than the catalogue so that a European

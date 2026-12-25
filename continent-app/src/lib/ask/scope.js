@@ -232,6 +232,16 @@ export function mentionedBy(rows, name, { count = 3 } = {}) {
 // Wachau 3, Veluwe 3, Zeeland 4, Eifel 7, Loire 34); every town Viantra lacks is named in none, except
 // Murren (2) and Wengen (1), so 3 separates them with a margin of one. 4 would lose three regions.
 const REGION_MENTIONS = 3;
+// Such a region is only looked for right behind a word for "in": "the Alhambra", "a Gaudí tour" and "le
+// Tour de France" stand in three texts too, and are a sight, a person and a race.
+const IN = 'in|into|around|near|round|through|across|naar|rond|rondom|doorheen|langs|im|ins|nach|um|durch|rund um|dans|autour|vers|au|aux|en|hacia|nel|nella|nei|nelle|nello|negli|verso|w';
+const TO_ONLY = { en: 'to', es: 'a|al|por', fr: 'à', it: 'a|al|alla', nl: 'door|bij', de: 'bei' };
+const THE = "(?:(?:the|de|het|der|die|das|den|dem|la|le|les|el|los|las|il|lo|gli|i) |l['’])?";
+/** Does `name` stand in the text where a region stands: "in de Ardennen"? */
+function standsIn(text, name, lang) {
+  const at = String(text || '').toLowerCase().indexOf(String(name).toLowerCase());
+  return at > 0 && new RegExp(`(?:^|[^\\p{L}])(?:${IN}${TO_ONLY[lang] ? `|${TO_ONLY[lang]}` : ''}) ${THE}$`, 'iu').test(text.slice(0, at));
+}
 // Second signal: a gazetteer town this size is a town whatever the text says (Konstanz, Vlore, Elgin),
 // while the tiny namesakes of regions (Zeeland 4750, Champagne 3475, Bourgogne 1018) are not.
 const TOWN_POP = 10000;
@@ -385,7 +395,7 @@ export function askScope(text, raw, { ref = null, towns = null, rows = null, are
   const region = borrowedRegion(text, raw, rows);
   if (region) return region.is ? { kind: 'answer', is: region.is, region: region.cc } : ANSWER;
   const names = placesIn(text, raw, { lang, notPlace });
-  const know = { rows, towns, areas, text, cc: raw?.facets?.country || null };
+  const know = { rows, towns, areas, text, lang, cc: raw?.facets?.country || null };
   let guess = null;
   for (const c of names) {
     if (c.sure) {
@@ -412,7 +422,7 @@ export function askScope(text, raw, { ref = null, towns = null, rows = null, are
  * place Viantra lacks, `{ guess }` for a name no source knows, or null for a
  * word that is no place.
  */
-function nameIs(c, { rows, towns, areas, text, cc }) {
+function nameIs(c, { rows, towns, areas, text, cc, lang }) {
   // "Ribera del Duero" is not the town Ribera: the longer name decides which town the gazetteer may give.
   const phrase = c.bare || c.whole ? c.name : phraseOf(text, c.name);
   const known = townNamed(towns, phrase, cc);
@@ -426,7 +436,7 @@ function nameIs(c, { rows, towns, areas, text, cc }) {
   if (same) return { kind: 'answer', ...(c.bare || phrase !== c.name || c.whole ? { name: phrase } : {}), is: { id: same.id, city: same.city } };
   // A region the catalogue covers (Burgundy, the Veluwe, Galicia) is answered, not declined: asked of
   // the catalogue's own words and the gazetteer's regions before any town or capital-name check.
-  const ground = c.typed && !NOT_PLACES.has(key) ? groundNamed(rows, phrase, { areas, towns, cc }) : null;
+  const ground = c.typed && !NOT_PLACES.has(key) ? groundNamed(rows, phrase, { areas, towns, cc, said: standsIn(text, phrase, lang) }) : null;
   if (ground && !(town && ground.said < REGION_MENTIONS)) return { kind: 'answer', name: phrase, ground };
   // Without a town, only a name typed with a capital after "to" or "in" is read as a place, and never a
   // language or nationality ("into Japanese" and "to take home" are not places Viantra lacks) or a lake
@@ -451,8 +461,9 @@ const MOSTLY = 0.6;
  * of names.js or of the gazetteer that opens with the name ("Mecklenburg"); the places whose own text
  * holds it ("Ardennen", "Rota Vicentina"), in the country most of them are in. One word must stand in
  * REGION_MENTIONS of them, as in coveredName: Wengen is named in one, and is a village Viantra lacks.
+ * `said` false leaves the texts out: the word stands where no region stands.
  */
-export function groundNamed(rows, name, { areas = null, towns = null, cc = null } = {}) {
+export function groundNamed(rows, name, { areas = null, towns = null, cc = null, said = true } = {}) {
   const key = textKey(name);
   if (key.length < 4) return null;
   const here = new Set((rows || []).map((p) => p.id));
@@ -469,6 +480,7 @@ export function groundNamed(rows, name, { areas = null, towns = null, cc = null 
   const listed = (areas?.regions || []).filter((a) => a.folds?.some((f) => f === key || f.startsWith(`${key} `)));
   const region = listed.length === 1 && at(groundOf(listed[0].code));
   if (region) return region;
+  if (!said) return null;
   const hits = mentionHits(rows, name, { stem: true }).filter(({ p }) => !cc || p.iso2 === cc);
   if (hits.length < (key.includes(' ') ? 1 : REGION_MENTIONS)) return null;
   const by = new Map();

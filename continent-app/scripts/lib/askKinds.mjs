@@ -11,6 +11,7 @@
  *     '=Name'    an answer about that place, which says how it read the word
  *     '@XX'      an answer in that country, which says how it read the word
  *     'cards'    a travel question however it is put: it gets places
+ *     /word/     whatever it answers, it never says it read a place in this word (a sight, a person, an ordinary word)
  */
 export const KINDS = [
   ['nl', 'wie won het WK', 'none'],
@@ -44,4 +45,26 @@ export const KINDS = [
   ['en', 'somewhere cheap by the sea', 'cards'],
   ['en', 'my boss is driving me mad, send me to a quiet lake', 'cards'],
   ['es', 'playa barata en junio', 'cards'],
+  // Sights, people and ordinary words are no region and no slip (judgement 1 of the wave, 2026-12-25)
+  ['fr', 'la Tour Eiffel', /Eifel/],
+  ['en', 'the Alhambra', /in Alhambra/],
+  ['en', 'Big Ben', /in Big/],
+  ['en', 'Harry Potter tour', /in (?:Harry|Potter)/],
+  ['en', 'Monet garden', /in Monet/],
+  ['en', 'a Gaudi tour', /in Gaud/],
+  ['es', 'casas de Gaudí', /en Gaud/],
+  ['fr', 'maison de Victor Hugo', /Victor/],
+  ['nl', 'wie heeft de Tour de France gewonnen', /in (?:De|Tour)(?![a-z])/],
+  ['fr', 'vacances à la campagne avec des enfants', /Champagne/],
+  ['en', 'swimming in the waves', /Wales/],
+  ['en', 'Viking sites', /Sitges/],
+  ['en', 'visit parks', /Paris/],
+  ['nl', 'weekend in de haven', /Hagen/],
+  ['es', 'pueblos en la montaña', /Cantabria|La montaña/],
+  // A Christmas market is no month in which a place must be at its best
+  ['en', 'christmas markets', /December/],
+  ['nl', 'mooiste kerstmarkten', /december/],
+  ['de', 'Weihnachtsmärkte', /Dezember/],
+  // And a region the texts name stays one
+  ['nl', 'mooie plekken in de Ardennen', 'cards'],
 ];
