@@ -12,6 +12,10 @@
  *
  * T915: the body may also carry found: [[o, d], ...], routes the box's gap
  * search saw a direct flight on, which join the sweep like the find tier's.
+ *
+ * D10 (2026-12-25): counts, what Google gave the box since its last post, and
+ * pause, when the box stops after a refusal (shared/pageHealth.mjs, read in
+ * index.mjs). Either may come with rows: [].
  */
 
 import { NONE_FLIGHT } from './publish.mjs';

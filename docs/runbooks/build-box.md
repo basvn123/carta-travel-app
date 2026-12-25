@@ -10,7 +10,7 @@ Status: the Hetzner boxes run in production (owner decision, 2026-11-05, T1086; 
 |---|---|---|
 | CAX11 (arm64, 2 vCPU, 4 GB; or CX23 x86 with `CARTA_SERVER_TYPE=cx23` when ARM is out of stock) | Always on: scheduler, network bound harvesting, weekly pipeline, publishing to R2 | `infra/hetzner/cax11/` (`provision.sh`, `cloud-init.yaml`, `run_pipeline.sh`, `weekly.sh`, `verify.sh`, `verify_tasks.sh`, `weekly_tasks.txt`) |
 | CAX41 | Exists only for the hours a heavy build needs it (Valhalla tiles, Planetiler, CLIP sweep, image transcoding) | `infra/hetzner/cax41/`, jobs in `infra/hetzner/jobs/` |
-| systemd units | Weekly (Monday 09:00), monthly (first Saturday 03:00) and quarterly (third Saturday of Jan, Apr, Jul, Oct 03:00) timers, Europe/Brussels; Sunday reboot check; late flight sweep | `infra/hetzner/cron/` (installed by `install.sh`; the tier table is `schedule.py`) |
+| systemd units | Weekly (Monday 09:00), monthly (first Saturday 03:00) and quarterly (third Saturday of Jan, Apr, Jul, Oct 03:00) timers, Europe/Brussels; Sunday reboot check; late flight sweep (off since 2026-12-25) | `infra/hetzner/cron/` (installed by `install.sh`; the tier table is `schedule.py`) |
 
 ## Bring up (from the laptop, once)
 
@@ -45,7 +45,7 @@ sudo bash infra/hetzner/cron/install.sh                                     # in
 systemctl list-timers 'carta-*' --no-pager                                  # weekly, monthly, quarterly, reboot
 ```
 
-Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0; exit 6 until the measured beds are back: a known quality state in `scripts/quality/rules.yaml`, the data still went out). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
+Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0; exit 6 until the measured beds are back: a known quality state in `scripts/quality/rules.yaml`, the data still went out; also exit 6 when the trail export refused and kept the old walks: look for `REFUSED trail gate` in the log, `logs/trails_export_gate.json` names the walks). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
 
 ## No laptop-only steps (T1161, ROADMAP H10)
 
@@ -66,6 +66,18 @@ Dry runs: `CARTA_TIER=monthly CARTA_BOX_ML=all CARTA_SHIP=none bash infra/hetzne
 Restore the lab from R2 into an empty lab: `cd tools/trailslab && docker compose up -d`, then `bash infra/hetzner/cax41/trailslab_dump.sh restore` (with the owner's or the worker's secret key in the keyring; `--force` replaces a lab that has trips).
 
 What still needs the laptop, and why: the trails lab and its curator review UI until the owner enables the box lab (T1182, below); the Booking half of the scrape until a home host exists (Booking turns away datacenter addresses); the owner's own gpg key, which never leaves the owner.
+
+## Before a run that could replace the walks (D7, D24)
+
+After a change to the trail tasks or a rebuilt lab, ask the gate first. A scheduled run pulls the code and starts in one go, so do this by hand before the next timer (`systemctl list-timers 'carta-*'`), and pull first: `cd ~/carta && git fetch --depth 1 origin main && git reset --hard FETCH_HEAD` (the same as `weekly.sh` does; not while a run is going). The dry run reads the lab and the live files and changes no walk:
+
+`cd ~/carta && ~/venv/bin/python pipeline/trails/export_wire.py --dry-run --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO`
+
+- `REFUSED trail gate rows_lost: ...` and exit 7: the lab holds another set than the live walks. The refusal is noted (the only file this dry run writes), with the walks that would leave.
+- `dry run: nothing promoted, nothing written` and exit 0: a real export would get past the first check; `v5` is checked only in the real one.
+- Without the dry run nothing breaks either: until a whole export of this lab has been noted, `attach.py` and `nature_tiers.py` keep the live walks, and the run lists `trail walks kept`.
+
+What the gate holds and how a change that is meant gets through: `docs/HANDBOOK.md`, "The gate in front of the export".
 
 ## The trails lab on the box (T1182, ROADMAP D24)
 
@@ -91,7 +103,7 @@ Undo: `lab.sh push` first if reviews were made on the box, then `lab.sh down`, b
 
 Disk (root disk 38 GB; 2026-11-13 it filled and stopped the app build): the dumps go to `CARTA_DUMP_DIR=/mnt/trailslab/dumps` on the lab volume and are deleted locally once pushed; `weekly.sh` prunes `.git` past 2 GB; raw mirrors keep one dated folder per source (T992). A build needs about 2 GB for `dist/` and `dist-data/`. Check: `df -h / /mnt/trailslab`, `du -sh ~/archive-out ~/carta/data/raw ~/carta/.git`.
 
-Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, or a bad argument or `CARTA_MAX_CADENCE`), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
+Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, or a bad argument or `CARTA_MAX_CADENCE`), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 6 the run did its work and the data went out, but a known quality state is red or a writer refused and kept its old files, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
 
 ## Rerun by hand
 

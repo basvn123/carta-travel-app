@@ -55,6 +55,7 @@
  * Worker plans 25,503 searches a day, was 25,738, and a day minute never
  * more than 41, was 40 (tests/flightSweep.test.mjs keeps both).
  */
+import { isQuiet } from '../../shared/pageHealth.mjs';
 
 // T780: as few searches as the app needs (owner, 2026-10-27: a price may be a
 // few days old). Each cycle stays under its flights.max_age_days in
@@ -448,6 +449,9 @@ export function lateFillOrder(n, nowMs, spanMin) {
  * How long to pause after Google refuses a search (T780). The first refusal
  * pauses an hour; a refusal within 2 hours of the last pause ending doubles
  * it, up to a day, so a block that keeps coming back is left alone longer.
+ * `quiet`: no refusal said, only pages that are not normal ones
+ * (shared/pageHealth.mjs). An hour to begin with, because it may be a hiccup;
+ * back within a day it is a block, and then a day, 2, 4 and 7.
  * @param {number} now
  * @param {number} lastUntil   when the previous pause ended (0: never)
  * @param {number} lastLevel   that pause's level (0 = one hour)
@@ -456,8 +460,30 @@ export function lateFillOrder(n, nowMs, spanMin) {
 export const PAUSE_BASE_MS = 3600000;
 export const PAUSE_MAX_MS = 86400000;
 export const PAUSE_RESET_MS = 7200000;
-export function nextPause(now, lastUntil = 0, lastLevel = 0) {
+export const QUIET_PAUSE_MS = [1 / 24, 1, 2, 4, 7].map((d) => d * PAUSE_MAX_MS);
+export function nextPause(now, lastUntil = 0, lastLevel = 0, quiet = false) {
+  if (quiet) {
+    const level = lastUntil && now - lastUntil < PAUSE_MAX_MS ? lastLevel + 1 : 0;
+    return { until: now + QUIET_PAUSE_MS[Math.min(level, QUIET_PAUSE_MS.length - 1)], level };
+  }
   const level = lastUntil && now - lastUntil < PAUSE_RESET_MS ? lastLevel + 1 : 0;
   const ms = Math.min(PAUSE_BASE_MS * 2 ** level, PAUSE_MAX_MS);
   return { until: now + ms, level };
+}
+
+/**
+ * The pause after a refusal, for the Worker and the box alike.
+ * Once quiet, a refusal of either kind that comes back within a day stays on
+ * the longer steps. The other way round the level starts again: the third
+ * doubling of an hour is not the third step of days.
+ * @param {string} why
+ * @param {number} now
+ * @param {{until?:number, level?:number, reason?:string}|null} last
+ * @returns {{until:number, level:number, reason:string}}
+ */
+export function pauseAfter(why, now, last) {
+  const { until = 0, level = 0, reason = '' } = last || {};
+  const wasQuiet = isQuiet(reason) && now - until < PAUSE_MAX_MS;
+  const quiet = isQuiet(why) || wasQuiet;
+  return { ...nextPause(now, until, quiet && !wasQuiet ? 0 : level, quiet), reason: wasQuiet ? reason : why };
 }

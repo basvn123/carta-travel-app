@@ -21,7 +21,7 @@ No proxy, no new address, no higher concurrency, no night slots, the same backof
 2. Put the route list with its rank on R2: `python run_pipeline.py --only flight_routes` (or wait for the monthly run). Without the rank the Worker runs exactly the old plan.
 3. Deploy the Worker from `continent-app/`: `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`.
 4. Deploy the app as usual (`node scripts/ship.mjs`, then `--live`): it carries `flights.max_age_days.late_after_days` 90 and the exact-day flight changes.
-5. On the box: `git pull`, then `sudo systemctl restart carta-late-sweep.service`. Check the dry plan: `node continent-app/workers/late-sweep/run.mjs --dry` prints the late searches an hour and the near-day ones.
+5. The box's sweep is off since 2026-12-25 (`docs/owner/scraper-health.md`); leave it off. Only if it is on again: `git pull`, then `sudo systemctl try-restart carta-late-sweep.service` (`restart` would start it when it is off). Check the dry plan: `node continent-app/workers/late-sweep/run.mjs --dry` prints the late searches an hour and the near-day ones.
 
 ## Watch for refusals (first 3 days)
 
@@ -31,6 +31,6 @@ No proxy, no new address, no higher concurrency, no night slots, the same backof
 
 ## Roll back
 
-1. Box only: set `LADDER_STOP_GOOGLE_FLIGHTS=1` stops every box search at once; or check out the previous `run.mjs` and restart the unit. The late tier alone is the old behaviour.
+1. Box only: set `LADDER_STOP_GOOGLE_FLIGHTS=1` stops every box search at once; or check out the previous `run.mjs` and `sudo systemctl try-restart carta-late-sweep.service` (off since 2026-12-25, and `try-restart` leaves it off). The late tier alone is the old behaviour.
 2. Worker: `npx wrangler rollback` from `continent-app/` with `-c workers/flight-sweep/wrangler.toml`, or `git revert` the D10 sweep commit and deploy again.
 3. Removing `rank` from `_routes.json` on R2 also turns the dense tier off without a deploy. Fares already stored stay valid; nothing to migrate back.
