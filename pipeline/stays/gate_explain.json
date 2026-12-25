@@ -1,1 +1,82 @@
-[]
+[
+ {
+  "key": "AL:hotel5:towns",
+  "old": 7,
+  "new": 4,
+  "reason": "Only the 5-star went, all three towns keep their 4-star. Saranda (82 euro, 4-star 90) and the Blue Eye (82, 4-star 100): three 5-star hotels each, cheaper than the 4-star (order rule). Himara: 372 euro from two hotels, over three times the country median",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "AT:private",
+  "old": 248,
+  "new": 78,
+  "reason": "Hostel rooms dearer than the town's own 4-star hotels went (Lech 455, St Anton 472 euro), and Soelden 396 for being over three times the country median; Vienna, Salzburg and Innsbruck stay",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "CY:private",
+  "old": 253,
+  "new": 58,
+  "reason": "Same rule: Ayia Napa, Limassol, Protaras and Kyrenia had one to five hostel listings dearer than a 4-star; Larnaca, Paphos and Nicosia stay",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "IE:hotel5",
+  "old": 408,
+  "new": 536,
+  "reason": "No price of a town moved: Connemara 88, Glendalough 140 and Sligo 160 went because they undercut the 4-star there",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "IE:hotel5:towns",
+  "old": 8,
+  "new": 5,
+  "reason": "The same three towns",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "IS:hotel4:towns",
+  "old": 5,
+  "new": 3,
+  "reason": "Reykjavik (Keflavik) held the airport's hotels, and the Blue Lagoon list contradicts its 3-star",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "MK:hotel4",
+  "old": 94,
+  "new": 72,
+  "reason": "No price of a town moved: Skopje and Matka went, two hotels each, dearer than the 5-star there",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "MK:hotel5",
+  "old": 105,
+  "new": 540,
+  "reason": "Same two towns; what is left is Ohrid alone, two hotels, labelled an estimate, the figure the live site already shows",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "all:private:places",
+  "old": 1529,
+  "new": 868,
+  "reason": "669 went and 8 came, the ten cities among them: 392 had no real hostel row left (apartments and hotels from the hostel search), 155 cost more than the town's 4-star hotels, 94 were over three times the country median, 21 belong to a list of another town, 7 rest on a hostel price no bed can have",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "SK:dorm:towns",
+  "old": 9,
+  "new": 5,
+  "reason": "Four towns with one hostel each: Liptovsky Mikulas and Hradok asked 186 euro a bed, Kezmarok and Banska Bystrica one or two euro more for a bed than for a private room",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ }
+]

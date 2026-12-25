@@ -40,6 +40,7 @@ import { FlightRow, AirlineMark } from '../components/flights/Flights.jsx';
 import { homeFlightSetup, openJawNear, backDate, withEnds } from './cartaFlight.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { quoteStay, seatsOf } from '../lib/price/index.js';
+import { stayIsGuess } from '../lib/price/display.js';
 
 /**
  * One published trip as a page of its own.
@@ -293,17 +294,19 @@ function tripStays(detail, destinations, req) {
   let beds = 0;
   let days = 0;
   let est = false;
+  let guess = false;
   for (const s of stops) {
     if (!(s.nights > 0)) continue;
     const d = destinations[s.dest];
     const q = d ? quoteStay(d, s.nights, null, req, destinations) : null;
     if (!q?.day || q.day.dayEur == null) return null;
     beds += q.accomTotal;
+    guess = guess || stayIsGuess(q);
     days += q.groundTotal;
     est = est || q.day.lines.some((l) => l.status === 'included' && l.quality !== 'measured' && l.quality !== 'live');
   }
   if (!(beds > 0)) return null;
-  return { beds: Math.round(beds * 100) / 100, days: Math.round(days * 100) / 100, seats: seatsOf(req), est };
+  return { beds: Math.round(beds * 100) / 100, days: Math.round(days * 100) / 100, seats: seatsOf(req), est, guess };
 }
 
 /**
@@ -340,7 +343,8 @@ function tripReceipt(detail, t, flight = null, stays = null) {
     });
   }
   if (stays) {
-    lines.push({ k: 'stay', label: t('trip.costStay', { n: detail.nights }), eur: stays.beds, est: stays.est });
+    const bed = t('trip.costStay', { n: detail.nights });
+    lines.push({ k: 'stay', label: stays.guess ? t('price.bedGuessSub', { bed }) : bed, eur: stays.beds, est: stays.est });
     if (stays.days > 0) lines.push({ k: 'food', label: t('receipt.ground'), eur: stays.days, est: stays.est });
   } else if (Number.isFinite(cost.stay_eur)) {
     lines.push({

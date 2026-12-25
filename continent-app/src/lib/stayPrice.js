@@ -12,6 +12,11 @@
  *   stays wire record    month[bed][12] measured prices, weekend factor, peak
  *                        factors, single-room ratio, sources (staysData.js,
  *                        fetched per country from the monthly refresh)
+ *   guess                in both, apart from the prices: what a two, three or
+ *                        four star room probably costs where such hotels stand
+ *                        but none could be priced (pipeline/stays/kind_guess.py).
+ *                        Only bedPrice() reads it, only for the class the
+ *                        traveller asked for, and it says `guess: true`
  *
  * Tiers, cheapest to priciest. 'home' (an entire Airbnb place) and 'room' (an
  * Airbnb private room) keep the short ids the URL state and accounts store;
@@ -65,6 +70,24 @@ export function normaliseTier(t) {
  *  block, q measured but with no capture date, is not a measurement we can date. */
 export function isMeasured(acc) {
   return !!acc && typeof acc === 'object' && acc.q === 'measured' && !!acc.beds && Object.keys(acc.beds).length > 0 && !!acc.captured;
+}
+
+/** What stands behind one tier's price here: the stays wire's own label once it is loaded, before
+ *  that the block's `est` list (apply_stays.py compact), else the block's label. */
+export function tierQuality(dest, tier) {
+  const wire = WIRE[normaliseTier(tier)];
+  if (guessAt(dest, normaliseTier(tier)) != null) return 'modelled';
+  const own = stayRecord(dest?.id)?.src?.[wire]?.q;
+  if (own) return own;
+  const a = dest?.accommodation;
+  return a?.est?.includes(wire) ? 'modelled' : a?.q || null;
+}
+
+/** The estimated night of a hotel class the town has but we could not price, or null (kind_guess.py). */
+function guessAt(dest, tier) {
+  const a = dest?.accommodation;
+  const v = a?.guess?.[WIRE[tier]];
+  return v > 0 && a.beds && a.beds[WIRE[tier]] == null ? v : null;
 }
 
 /** The annual nightly of a tier at a destination (EUR, per bed for a dorm,
@@ -145,7 +168,7 @@ function parseDay(s) {
  * Returns { rate, unit, units, night, season } where rate is the listed price
  * of one unit (bed, room or place) and night is what the party pays.
  */
-function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
+function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null) {
   const key = WIRE[tier];
   const m = ms != null ? new Date(ms).getUTCMonth() + 1 : month;
   let base, annual, units, unit;
@@ -161,8 +184,8 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
     units = b.cap ? Math.max(1, Math.ceil(people / b.cap)) : 1;
     unit = 'place';
   } else {
-    annual = dest.accommodation.beds[key];
-    const curve = rec?.month?.[key];
+    annual = guess ?? dest.accommodation.beds[key];
+    const curve = guess == null ? rec?.month?.[key] : rec?.guess?.[key]?.month;
     base = m && curve?.[m - 1] ? curve[m - 1] : annual;
     if (tier === 'dorm') { units = people; unit = 'bed'; } else {
       units = rooms ?? Math.ceil(people / PEOPLE_PER_ROOM);
@@ -201,9 +224,10 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
  * Returns null when the destination has no bed price at all, else
  *   { total, perPerson, perNight, nightlyPp, rate, unit, units, tier,
  *     tierRequested, fallback, season, cleaning, service, weeklyDiscount,
- *     q, from, km, n, captured, basis }
+ *     q, guess, from, km, n, captured, basis }
  * total is what the party pays for every night including Airbnb fees;
- * basis is 'dated' | 'month' | 'annual'.
+ * basis is 'dated' | 'month' | 'annual'. guess: the price is worked out from the town's other
+ * kinds, no hotel of this class priced it; every screen that opens a price says so.
  */
 export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, start = null,
   month = null, fees = null } = {}) {
@@ -213,7 +237,9 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
   const e3 = isOn('E3');
   // E3 (A-2, G-6): a tier the town lacks falls down the declared ladder (config stay.fallback_order),
   // the entire place last; before, it was the entire place, else whatever came first.
-  const t = e3 ? pickTier(want, offered)?.tier
+  // An estimate stands in only for the class asked for, never as what another class falls down to.
+  const guess = offered.includes(want) ? null : guessAt(dest, want);
+  const t = guess != null ? want : e3 ? pickTier(want, offered)?.tier
     : offered.includes(want) ? want
       : offered.includes('home') ? 'home' : offered[0];
   if (!t) return null;
@@ -232,7 +258,7 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
   const count = Math.max(1, n);
   for (let i = 0; i < count; i += 1) {
     const ms = startMs != null ? startMs + i * DAY : null;
-    const one = nightFor(dest, rec, t, people, ms, month, rooms);
+    const one = nightFor(dest, rec, t, people, ms, month, rooms, guess);
     if (!one) return null;
     if (!first) first = one;
     if (i < n) lodging += one.night;
@@ -249,7 +275,7 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     service = (lodging + cleaning) * ((f.service_fee_pct || 0) / 100);
   }
   const total = lodging + cleaning + service;
-  const src = rec?.src?.[WIRE[t]] || {};
+  const src = (guess == null && rec?.src?.[WIRE[t]]) || {};
   return {
     total: round2(total),
     perPerson: round2(total / heads),
@@ -265,9 +291,11 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     cleaning: round2(cleaning),
     service: round2(service),
     weeklyDiscount: weekly < 1,
-    q: src.q || dest.accommodation.q || null,
-    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture date.
-    measured: isMeasured(dest.accommodation),
+    q: guess != null ? 'modelled' : tierQuality(dest, t),
+    guess: guess != null,
+    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture
+    // date; and the tier itself is not a modelled one.
+    measured: guess == null && isMeasured(dest.accommodation) && tierQuality(dest, t) !== 'modelled',
     from: src.from || null,
     km: src.km ?? null,
     n: src.n ?? null,

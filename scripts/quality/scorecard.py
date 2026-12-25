@@ -58,11 +58,16 @@ APP_LAYERS = {
 # computed per record by one shared rule. Reported in the layer's `fields`
 # and gated by rules.yaml like any field, but left out of completeness and
 # validity (they are not wire fields).
-#   prices.accommodation_measured  pipeline/stays/bed_rules.is_measured: q
+#   prices.accommodation_scraped   pipeline/stays/bed_rules.is_scraped: q
 #       measured, beds and a `captured` date. A pre-T1021 block (captured
-#       null) has beds but is not measured, which the presence of
+#       null) has beds but nothing dated them, which the presence of
 #       `accommodation` alone cannot tell.
-DERIVED = {"prices": {"accommodation_measured": lambda rec: _bed_rules().is_measured(rec.get("accommodation"))}}
+#   prices.accommodation_measured  bed_rules.is_measured: the same, and at
+#       least one kind of bed is not in `est`. A place with only estimates has
+#       a price and no measured one.
+DERIVED = {"prices": {
+    "accommodation_scraped": lambda rec: _bed_rules().is_scraped(rec.get("accommodation")),
+    "accommodation_measured": lambda rec: _bed_rules().is_measured(rec.get("accommodation"))}}
 
 
 def _bed_rules():

@@ -94,6 +94,15 @@ export function bedIsThin(row) {
   return !!(row?.lines || []).find((l) => l.key === 'bed')?.thin;
 }
 
+/** True when the bed price is an estimate from the town's other kinds: no hotel of the class asked for priced
+ *  it. The opened price always says so (the owner's yes of 2026-12-25). */
+export function bedIsGuess(row) {
+  return (row?.lines || []).find((l) => l.key === 'bed')?.guess === true;
+}
+
+/** The same for a trip's stop (price/stay.js quoteStay): never where the traveller filled in their own price. */
+export const stayIsGuess = (stay) => !!stay && !stay.ownAccom && bedIsGuess(stay.day);
+
 // The day lines that name a part of the day sentence (lib/dayIncludes.js).
 const DAY_PART_OF = { bed: 'bed', food: 'food', transport: 'transport' };
 

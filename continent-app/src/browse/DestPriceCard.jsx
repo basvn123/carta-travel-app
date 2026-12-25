@@ -7,7 +7,7 @@ import { addDays, fmtDate } from '../lib/dates.js';
 import { quoteNights } from '../lib/price/nights.js';
 import { priceNotes } from '../lib/price/notes.js';
 import { printedLines } from '../lib/price/printedLines.js';
-import { NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
+import { GuessBedNote, NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
 import { useSettledFigure } from '../lib/figureChange.js';
 import {
   Button, Money, Segmented, Plate, PlateGroup, Formation, Figure, CostRow, CostSum,
@@ -498,7 +498,7 @@ export function DestPriceCard({
                 value={(
                   <>
                     <Money value={printed[i]} />
-                    {l.thin && <ThinBedNote />}
+                    {l.guess ? <GuessBedNote /> : l.thin && <ThinBedNote />}
                   </>
                 )}
               />

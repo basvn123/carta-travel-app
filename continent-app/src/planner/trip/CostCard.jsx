@@ -10,6 +10,7 @@ import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
 import { costTiles, tileNotYet } from '../../lib/price/tiles.js';
 import { formatMoney } from '../../lib/money.js';
+import { noteRow } from '../../lib/price/notes.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { OpenJawToggle } from './OpenJawToggle.jsx';
 import { CostRow } from '../../components/CostCardKit.jsx';
@@ -249,7 +250,7 @@ export function CostCard({
 
         <div className="ccu-band">
           {!slim && <ul className="ccard-rows">{tiles.map(rowOf)}</ul>}
-          {!slim && <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" />}
+          {!slim && <PriceNotes row={(priced?.stayCosts || []).map(noteRow)} className="ccard-notes" />}
         </div>
 
         {!slim && (onAll || onAddPaid) && (
@@ -309,7 +310,7 @@ export function CostCard({
           </ul>
           {budget && <div className="ccard-budget">{budget}</div>}
           {jawLine}
-          <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+          <PriceNotes row={(priced?.stayCosts || []).map(noteRow)} className="ccard-notes" icon />
         </>
       )}
       {cta && <div className="ccard-cta">{cta}</div>}

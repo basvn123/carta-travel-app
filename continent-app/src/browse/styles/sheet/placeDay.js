@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { useSettings } from '../../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
 import { foodBreakdown, priceDay } from '../../../lib/price/priceDay.js';
+import { bedIsGuess } from '../../../lib/price/display.js';
 import { DEFAULT_PRICE_REQUEST, priceRequest } from '../../../lib/price/request.js';
 import { PROFILES } from '../../../lib/lifestyleProfiles.js';
 import { dayOf } from './dayOf.js';
@@ -19,7 +20,7 @@ const ITEM = {
 const ONE_OF_EACH = { cadence: 'day', ...Object.fromEntries(Object.keys(ITEM).map((k) => [k, 1])) };
 
 /**
- * A place for the sheet: { id, dest, name, cost, day, bed(tier), eat(name),
+ * A place for the sheet: { id, dest, name, cost, day, bed(tier), guess(tier), eat(name),
  * each(key) }, priced at the choices as they are at this tap (the lists
  * behind trail them while they re-price). Null without a priced record.
  */
@@ -47,12 +48,11 @@ export function usePlaceDay(place) {
     const eats = new Map();
     const memo = (map, k, make) => { if (!map.has(k)) map.set(k, make()); return map.get(k); };
     let one;
+    const at = (tier) => memo(beds, tier, () => priceDay(dest, { ...request, stay: tier }, all));
     return {
       id, dest, cost, day, name: dest.city || dest.name || '',
-      bed: (tier) => memo(beds, tier, () => {
-        const a = priceDay(dest, { ...request, stay: tier }, all);
-        return a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * times : null;
-      }),
+      bed: (tier) => { const a = at(tier); return a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * times : null; },
+      guess: (tier) => bedIsGuess(at(tier)),
       eat: (name) => memo(eats, name, () => {
         const f = foodBreakdown(dest, { ...request, lifestyle: PROFILES[name] }, 1);
         return f?.total > 0 ? f.total * times : null;

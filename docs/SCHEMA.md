@@ -388,7 +388,10 @@ Rewritten for rating v5 (T762); the section described rating_v2 until then.
                                  //   | good >= 6.9 | pleasant >= 6.0 | null
   "why": "Ancient capital ...",  // v19: the English reason (hand, else rubric); the other
                                  //   five languages are lazy files, see Schema v19
-  "class_rank": { "class": "metro", "pct": 99, "scope": "europe" }   // v19
+  "class_rank": { "class": "metro", "pct": 99, "scope": "europe", "top": 2 }
+                                 // v19; `top` (E11, additive, absent before the first run) is the n of
+                                 //   "Top n%": the share of the class scoring at least as high, rounded
+                                 //   up. `pct` gives a tie its best position: never print it as "top n%"
 }
 ```
 
@@ -1048,6 +1051,8 @@ here yet.
 | `place` | destination | every | not yet described (place class and visit hours, `apply_place_layer.py`) |
 | `country_rank` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_n` | destination | every | not yet described (`country_context_layer.py`) |
+| `country_top_pct` | destination | pending | the n of "top n%" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`) |
+| `country_tied` | destination | pending | how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`) |
 | `country_percentile` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_badge` | destination | every | not yet described (`country_context_layer.py`) |
 | `class_percentile` | destination | every | not yet described (`country_context_layer.py`) |
@@ -1091,7 +1096,8 @@ old scripts are in `pipeline/archive/`.
   keeps the page's `price_text` and `per_text`. `build_stays.py` rejects a row
   with an unknown unit or a currency other than EUR and counts rejections per
   source; rows from before the contract take their source's known behaviour
-  (`LEGACY`) and count as legacy. Hostelworld's private prices are per person
+  (`LEGACY`) and count as legacy. The manifest's `model` is the version of the price
+  method (`bed_model.MODEL`); a file without it was built by method 1. Hostelworld's private prices are per person
   (B4 sample, `scripts/hw_unit_sample.py`) and are doubled into a room.
 - **One publish path (T645, T646):** `python run_pipeline.py --only stays`.
   `build_stays.py --gate` runs the gate (contract rejections over 5% per source,
@@ -1107,6 +1113,27 @@ old scripts are in `pipeline/archive/`.
   reason lands in `meta.stays.override`. Food prices gate inside
   `apply_food_prices.py` (a country basket moving over 25%, key `food:CC` in the
   same explain file) before anything is written.
+  The first build after a change of method (`model` in the manifest differs from
+  `bed_model.MODEL`) is judged once by other limits, because every price moves:
+  the moves and losses above become notes, all of them listed in the report, and
+  it blocks when a country's dorm or private median more than doubles or halves,
+  another tier with 5 or more towns moves over 25%, a country loses over 35% of
+  the towns of such a tier (private rooms excepted), or 2% of the places
+  (`build_stays.method_change`, D10, 2026-12-24).
+- **`src[bed].q`:** `measured` means enough properties of the town itself, with a
+  dated price, in a list that proved its place (`bed_model.OWN_SHARE_MEASURED`,
+  `list_proof.py`). `modelled` means few properties, or resting on Hostelworld's
+  undated price, or a list that did not prove its place. Nothing is borrowed from
+  other towns or tiers. `dest.accommodation.est` lists the
+  modelled tiers, absent when there are none, so a screen without the stays wire
+  does not call them measured (`stayPrice.tierQuality`).
+- **`guess[bed]`** (D10, 2026-12-25): a two, three or four star class that stands in
+  the place but has no price we trust, estimated from the place's other kinds
+  (`kind_guess.py`): `{eur, month: [12], err}`, `err` a share. On the place it is
+  `dest.accommodation.guess = {hotel3: 120}`. It is never in `beds`, `month` or `src`
+  and counts for no gate, share or median. Only `stayPrice.bedPrice` reads it, for the
+  class the traveller asked for, and answers `guess: true`, which the opened price
+  prints as "Estimate". Absent when there is none.
 - **Versioned fetch (T646):** the app asks for each country file as
   `stays/v1/{cc}.json?b={built}` (the baked copy with `meta.stays.built`, the
   live copy with its manifest's `built`), so a fixed build reaches browsers at
@@ -1313,6 +1340,10 @@ meaning; R4 replaces the old keys.
   per place class (pipeline/poi_labels.py). `rate` is derived from it (3/2/1,
   1 for a null label). Since T785 the shards ship `label` only and
   `lib/appData.js` `fetchDestPois` derives `rate` on load; the master keeps both.
+- `nearby` (true) and `km` (E11, additive, both absent otherwise): a nationally
+  recognised sight outside the place but within `depth.reach_km` (25 km), at
+  least as significant as the place's own weakest must-see. Its `label` stays
+  `worth_a_look`; at most the class's must-see cap per place. No page reads it yet.
 - `category`: one of the eight of config `poi_categories`.
 - `tags`: practical tags from OpenStreetMap where a harvest answered
   (`free` from the `fee` tag); a key absent is unknown, never false.

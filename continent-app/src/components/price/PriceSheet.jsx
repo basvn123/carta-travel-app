@@ -34,7 +34,7 @@ import { minutesText } from '../../lib/journeys.js';
 import { priceDay } from '../../lib/price/priceDay.js';
 import { usualDayEur } from '../../lib/price/styleDay.js';
 import { dayInsight, receiptLines, wayLegNote } from '../../lib/price/priceSheet.js';
-import { bedIsThin } from '../../lib/price/display.js';
+import { bedIsGuess, bedIsThin } from '../../lib/price/display.js';
 import { offeredStayTiers, DEFAULT_LIFESTYLE } from '../../lib/runtime_pricing.js';
 import { partyOf } from '../../lib/party.js';
 import { destAnchor } from '../../lib/origins.js';
@@ -354,17 +354,18 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
     return tiers.map((k) => {
       const a = priceDay(dest, { ...view.request, stay: k }, data.destinations);
       const eur = a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * (r.group ? r.n : 1) : null;
-      return { tier: k, eur };
+      return { tier: k, eur, guess: eur != null && bedIsGuess(a) };
     }).filter((o) => o.eur != null || o.tier === tier);
   }, [open, dest, tiers, view.request, data, r.group, r.n, tier]);
   return (
-    <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')} sub={t(`stay.${tier}`)}
+    <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')}
+      sub={bedIsGuess(s.cost) ? t('price.bedGuessSub', { bed: t(`stay.${tier}`) }) : t(`stay.${tier}`)}
       amount={cents(r.bed.eur) ?? <NotYet />}
       each={r.bed.each != null ? t('price.perNight', { price: formatMoney(r.bed.each) }) : null}
       mark={thin ? <span className="rcp-thin" role="img" aria-label={t('price.bedThin')} title={t('price.bedThin')} /> : null}
       open={open} onToggle={onToggle} t={t}>
       {nights.map((o) => (
-        <Option key={o.tier} on={o.tier === tier} label={t(`stay.${o.tier}`)} eur={o.eur}
+        <Option key={o.tier} on={o.tier === tier} label={t(`stay.${o.tier}`)} sub={o.guess ? t('price.bedGuess') : null} eur={o.eur}
           onPick={() => o.tier !== tier && set((prev) => ({ ...prev, stay_tier: o.tier }))} />
       ))}
     </Row>

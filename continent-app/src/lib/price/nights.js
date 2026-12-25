@@ -73,7 +73,7 @@ export function quoteNights(costRow, nights, people, fare = null, carta = null, 
   } else if (carta?.total > 0) {
     lines.push({ key: 'flight', eur: round2(carta.total), est: false, carta });
   }
-  if (!off.has('bed')) lines.push({ key: 'stay', eur: round2(stay * n * p), est: costRow.stayLevel !== 'city', ...(bedOf(costRow)?.thin ? { thin: true } : {}),
+  if (!off.has('bed')) lines.push({ key: 'stay', eur: round2(stay * n * p), est: costRow.stayLevel !== 'city', ...(bedOf(costRow)?.thin ? { thin: true } : {}), ...(bedOf(costRow)?.guess ? { guess: true } : {}),
     // REQ-data-2 and E3: a modelled bed and a bed priced at another tier say so beside the figure.
     ...(bedOf(costRow)?.modelled ? { modelled: true } : {}), ...(bedFallback(costRow) ? { fallback: bedFallback(costRow) } : {}) });
   if (!off.has('food')) lines.push({ key: 'ground', eur: round2(food * n * p), est: costRow.foodLevel !== 'city' });

@@ -5,6 +5,7 @@ import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
+import { stayIsGuess } from '../../lib/price/display.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { PaidField } from '../PlanTotal.jsx';
 
@@ -99,7 +100,7 @@ export function bookRows({
       key: `stay-${i}`,
       icon: <BedIcon size={18} />,
       title: t('tp.rb.stay', { city, nights: t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights }) }),
-      sub: [sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`), s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
+      sub: [sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`), stayIsGuess(sc) ? t('price.noteBedGuess') : '', s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
       pass: {
         kind: 'stay', city, nights: s.nights, checkin: s.arriveDate || '', checkout: s.departDate || '',
         what: sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`),

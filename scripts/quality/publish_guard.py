@@ -61,6 +61,7 @@ PUBLIC = APP / "public"
 STAGED = APP / "dist-data"           # what scripts/r2/push-data.mjs uploads
 CONTRACT = APP / "scripts" / "ci" / "contract.mjs"
 MEASURED_RULE = "prices.accommodation_measured"
+SCRAPED_RULE = "prices.accommodation_scraped"      # refused here under the name of the measured rule: one fault
 SEEDS = ("beds", "dorm")
 
 
@@ -124,19 +125,20 @@ def _drift():
 
 
 def bed_checks(label: str, data: dict, floor: float, invariants: list, now: datetime,
-               public: Path | None = None) -> tuple[list, list]:
+               public: Path | None = None, scraped_floor: float = 0.0) -> tuple[list, list]:
     eng = _engine()
     br = eng._scorecard()._bed_rules()
     stats = br.bed_stats(data.get("destinations") or {})
     print(f"  {label}: {stats['measured']} of {stats['places']} places measured "
-          f"({stats['measured_share']:.1%}, floor {floor:.0%}), dorm above hotel3 {stats['dorm_above_hotel3']}")
+          f"({stats['measured_share']:.1%}, floor {floor:.0%}), {stats['scraped']} with a scraped price "
+          f"({stats['scraped_share']:.1%}, floor {scraped_floor:.0%}), dorm above hotel3 {stats['dorm_above_hotel3']}")
     failures = []
     # A tree with no places has nothing measured: a pass there would be vacuous.
-    if not stats["places"] or stats["measured_share"] < floor:
+    if not stats["places"] or stats["measured_share"] < floor or stats["scraped_share"] < scraped_floor:
         failures.append({"id": f"{label}.{MEASURED_RULE}", "kind": "hard",
                          "value": stats["measured_share"] if stats["places"] else None,
-                         "why": f"measured beds {stats['measured_share']:.1%} of {stats['places']} places, "
-                                f"under the floor {floor:.0%}"})
+                         "why": f"measured beds {stats['measured_share']:.1%} of {stats['places']} places (floor {floor:.0%}), "
+                                f"scraped {stats['scraped_share']:.1%} (floor {scraped_floor:.0%})"})
     ifail, iwarn = eng.invariants_gate(invariants, data, now, public, label)
     failures += [{**f, "id": f"{label}.{f['id']}"} for f in ifail]
     return failures, [{**w, "id": f"{label}.{w['id']}"} for w in iwarn]
@@ -277,7 +279,8 @@ def main(argv=None) -> int:
     for label, tree in trees:
         if seed:
             print(f"  SEED BREAK {seed} on {label}: {seed_break(tree['destinations'], seed, br)}")
-        f, w = bed_checks(label, tree, rule["min"], cfg.get("invariants") or [], now, public)
+        f, w = bed_checks(label, tree, rule["min"], cfg.get("invariants") or [], now, public,
+                          next((r["min"] for r in cfg["rules"] if r["id"] == SCRAPED_RULE), 0.0))
         failures += f
         warnings += w
 

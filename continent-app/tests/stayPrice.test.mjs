@@ -1,7 +1,7 @@
 // T534: one bed price for every screen (lib/stayPrice.js). Run: npm test (continent-app/)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bedPrice, tiersAt, normaliseTier, peakOf, monthRates, cheapestMonths, seasonCurve, bedFromPerPerson } from "../src/lib/stayPrice.js";
+import { bedPrice, tierQuality, tiersAt, normaliseTier, peakOf, monthRates, cheapestMonths, seasonCurve, bedFromPerPerson } from "../src/lib/stayPrice.js";
 import { setStayRecords } from "../src/lib/staysData.js";
 import { computeCosts } from "../src/lib/costIndex.js";
 import { accommodationPerPerson } from "../src/lib/runtime_pricing.js";
@@ -142,4 +142,66 @@ test("a bed from: the cheapest per person of two", () => {
   assert.equal(bedFromPerPerson(PMI.accommodation.beds), 26);
   assert.equal(bedFromPerPerson({ bnb_home: { "2": 90 }, hotel3: 120 }), 45);
   assert.equal(bedFromPerPerson(null), null);
+});
+
+test("D10: a modelled tier never reads measured, before and after the stays wire is in", () => {
+  const beds = { dorm: 30, hotel3: 90, bnb_home: { "2": 80 } };
+  const town = { id: "EST", city: "Est", iso2: "FR", accommodation: { beds, q: "measured", captured: "2026-10-20",
+    est: ["dorm"], supply: { hostel: true, hotel: true, hotel5: false, bnb: true } } };
+  const of = (tier) => { const b = bedPrice({ dest: town, tier, adults: 2, nights: 2 }); return [b.q, b.measured]; };
+  assert.deepEqual(of("dorm"), ["modelled", false]);
+  assert.deepEqual(of("hotel3"), ["measured", true]);
+  assert.equal(computeCosts({ EST: town }, { stay_tier: "dorm", adults: 2 }).get("EST").stayMeasured, false);
+  // The wire's own label wins once it is loaded.
+  const flat = Array(12).fill(1);
+  setStayRecords({ EST: { month: { dorm: flat, hotel3: flat }, src: { dorm: { q: "modelled", n: 2 }, hotel3: { q: "modelled", n: 4 } } } });
+  assert.deepEqual([tierQuality(town, "dorm"), tierQuality(town, "hotel3"), tierQuality(town, "home")], ["modelled", "modelled", "measured"]);
+  assert.deepEqual(of("hotel3"), ["modelled", false]);
+});
+
+test("D10: the estimate for a star class without a price answers only a question for that class", () => {
+  const beds = { hotel2: 80, hotel4: 160, bnb_home: { "2": 90 } };
+  const town = (id, guess) => ({ id, city: id, iso2: "FR", accommodation: { beds, q: "measured", captured: "2026-12-20",
+    ...(guess ? { guess } : {}), supply: { hostel: false, hotel: true, hotel5: false, bnb: true } } });
+  const GUE = town("GUE", { hotel3: 120 });
+  const ask = (dest, tier, extra = {}) => bedPrice({ dest, tier, adults: 2, nights: 2, ...extra });
+  const b = ask(GUE, "hotel3");
+  assert.deepEqual([b.rate, b.tier, b.fallback, b.guess, b.q, b.measured, b.n], [120, "hotel3", false, true, "modelled", false, null]);
+  assert.equal(tierQuality(GUE, "hotel3"), "modelled");
+  // Every other question gets the answer it had: the estimate is no fallback and no offered tier.
+  for (const tier of ["dorm", "private", "room", "home", "hotel2", "hotel4", "hotel5"]) {
+    assert.deepEqual(ask(GUE, tier), ask(town("GUE"), tier), tier);
+    assert.equal(ask(GUE, tier).guess, false);
+  }
+  assert.deepEqual(tiersAt(GUE), tiersAt(town("GUE")));
+  assert.equal(bedFromPerPerson(GUE.accommodation.beds), 40);
+  // A price of the town's own wins over an old estimate.
+  assert.equal(ask({ ...GUE, accommodation: { ...GUE.accommodation, beds: { ...beds, hotel3: 100 } } }, "hotel3").guess, false);
+  // With the stays wire in: its own twelve months; the month bars and the cheap months never draw it.
+  const months = [90, 90, 90, 90, 90, 150, 150, 150, 150, 90, 90, 90];
+  setStayRecords({ GUE: { month: { hotel2: Array(12).fill(80) }, src: { hotel2: { q: "measured", n: 9 } }, season_q: "mmmmmmmmmmmm",
+    guess: { hotel3: { eur: 120, month: months, err: 0.13 } } } });
+  assert.equal(ask(GUE, "hotel3", { month: 7 }).rate, 150);
+  assert.deepEqual(monthRates(GUE, "hotel3"), Array(12).fill(null));
+  assert.equal(cheapestMonths(GUE, "hotel3"), null);
+  // It is no country's price: a town whose own price is out of bounds is not repaired with it.
+  const BAD = town("BAD");
+  BAD.accommodation.beds = { ...beds, hotel3: 9000 };
+  const rows = computeCosts({ GUE, BAD }, { stay_tier: "hotel3", adults: 2 });
+  assert.equal(rows.get("GUE").stayGuess, true);
+  assert.equal(rows.get("GUE").stayMeasured, false);
+  assert.equal(rows.get("BAD").stayEur, null);
+});
+
+test("D10: a repaired dorm takes the price of real dorms, never of the rooms towns show instead", () => {
+  const town = (id, beds, hostel) => ({ id, city: id, iso2: "FR",
+    accommodation: { beds, q: "measured", supply: { hostel, hotel: true, hotel5: false, bnb: true } } });
+  const FR = { PAR: town("PAR", { dorm: 439, private: 471, hotel3: 328, bnb_home: { "2": 300 } }, true) };
+  for (let i = 0; i < 3; i++) FR[`H${i}`] = town(`H${i}`, { dorm: 30 + i, hotel3: 90, bnb_home: { "2": 80 } }, true);
+  // Six towns without a hostel: a dorm request there shows another stay's price.
+  for (let i = 0; i < 6; i++) FR[`N${i}`] = town(`N${i}`, { hotel3: 200, bnb_home: { "2": 180 } }, false);
+  const rows = computeCosts(FR, { stay_tier: "dorm", adults: 1, children: 0 });
+  assert.equal(rows.get("N0").tierFallback, true);
+  assert.equal(rows.get("PAR").stayRepaired, true);
+  assert.equal(rows.get("PAR").stayEur, 31);
 });

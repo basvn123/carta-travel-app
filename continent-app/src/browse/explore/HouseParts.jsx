@@ -3,6 +3,7 @@ import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { ratingWords } from '../../lib/rating.js';
 import { formatApprox, formatMoney } from '../../lib/money.js';
+import { bedIsGuess } from '../../lib/price/display.js';
 import { useDayView } from '../../hooks/useDayView.js';
 import { Money } from '../../components/ui/Money.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -92,10 +93,11 @@ function PlainFormation({ cost, t, figRef, weighted, className }) {
     );
   }
 
-  const part = (key, kind, eur, est, Icon, spokenKey) => {
+  const part = (key, kind, eur, est, Icon, spokenKey, guess = false) => {
     if (!Number.isFinite(eur)) return null;
     const shown = view.day(eur);
-    const spoken = t(spokenKey, { price: say(shown, est) });
+    const said = t(spokenKey, { price: say(shown, est) });
+    const spoken = guess ? t('price.bedGuessSub', { bed: said }) : said;
     return (
       <span className={`hs-wagon is-${kind} pparts-part`} data-part={key} title={spoken}
         style={weighted ? { '--ww': Math.max(1, Math.round(shown)) } : undefined}>
@@ -105,7 +107,7 @@ function PlainFormation({ cost, t, figRef, weighted, className }) {
       </span>
     );
   };
-  const bed = part('bed', 'bed', cost?.stayEur, cost?.stayLevel !== 'city', HouseIcon.bed, 'card.bedSpoken');
+  const bed = part('bed', 'bed', cost?.stayEur, cost?.stayLevel !== 'city', HouseIcon.bed, 'card.bedSpoken', bedIsGuess(cost));
   const food = part('food', 'food', cost?.foodEur, cost?.foodLevel !== 'city', HouseIcon.food, 'card.foodSpoken');
 
   return (

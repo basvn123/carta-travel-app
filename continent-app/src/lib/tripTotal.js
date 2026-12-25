@@ -21,6 +21,7 @@ import { addDays } from './dates.js';
 import { MAX_PARTY, PLANNER_BAG } from './price/trip.js';
 import { isOn } from './flags.js';
 import { leftOutOf } from './price/gaps.js';
+import { stayIsGuess } from './price/display.js';
 
 // T702: the trip price lives in the engine (lib/price/trip.js); the names
 // the screens import from here stay.
@@ -66,7 +67,7 @@ export function tripLines(priced) {
   if (parts.daytrips > 0) lines.push({ key: 'daytrips', eur: parts.daytrips, kind: 'est' });
   const bedRows = stayCosts.filter(Boolean);
   const bedsOwn = bedRows.length > 0 && bedRows.every((s) => s.ownAccom);
-  lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom) });
+  lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom), ...(bedRows.some(stayIsGuess) ? { guess: true } : {}) });
   lines.push({ key: 'days', eur: parts.days, kind: 'est' });
   // K1 round 4: the travel style's own extras, the traveller's figures.
   if (parts.souvenirs > 0) lines.push({ key: 'souvenirs', eur: parts.souvenirs, kind: 'yours' });

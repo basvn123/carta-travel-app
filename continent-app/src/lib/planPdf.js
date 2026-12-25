@@ -20,6 +20,7 @@
 import { createPdf, fileSlug, clean } from './pdfKit.js';
 import { formatMoney } from './money.js';
 import { tripLines } from './tripTotal.js';
+import { stayIsGuess } from './price/display.js';
 import { tipsForTrip } from './cheapTips.js';
 import { loadAirlines } from './flights/flightData.js';
 
@@ -58,7 +59,7 @@ export async function downloadPlanPdf({
 }) {
   if (!priced || !priced.stopDetails.length) return;
   const money = (v) => formatMoney(v, { precision: 'cents', locale: lang });
-  const est = (v) => `~${money(v)}`;
+  const est = (v, guess = false) => (guess ? `~${money(v)} (${t('price.bedGuess')})` : `~${money(v)}`);
   const stops = priced.stopDetails.filter((s) => s.dest);
   const first = stops[0];
   const last = stops[stops.length - 1];
@@ -102,7 +103,7 @@ export async function downloadPlanPdf({
     const value = l.kind === 'missing' ? t('plan.notIn')
       : l.kind === 'yours' ? `${money(l.eur)} (${t('plan.yours')})`
         : l.kind === 'flight' ? money(l.eur)
-          : est(l.eur);
+          : est(l.eur, l.guess);
     kit.moneyRow(t(LINE_KEY[l.key], { city: (l.cities || []).join(', ') }), value);
   }
   kit.moneyRow(t('receipt.total', { people }), est(priced.grandTotal), { bold: true });
@@ -141,7 +142,7 @@ export async function downloadPlanPdf({
         s.arriveDate ? t('plan.dateRange', { a: longDate(s.arriveDate, lang), b: longDate(s.departDate, lang) }) : ''].filter(Boolean).join(', '),
       { size: 9.5, color: C.text2, after: 0.6 },
     );
-    if (sc) kit.moneyRow(t('plan.lineBeds'), sc.ownAccom ? `${money(sc.accomTotal)} (${t('plan.yours')})` : est(sc.accomTotal));
+    if (sc) kit.moneyRow(t('plan.lineBeds'), sc.ownAccom ? `${money(sc.accomTotal)} (${t('plan.yours')})` : est(sc.accomTotal, stayIsGuess(sc)));
     const leg = i < stops.length - 1 ? priced.legs[i] : null;
     if (leg && leg.mode && !leg.no_road) {
       kit.moneyRow(

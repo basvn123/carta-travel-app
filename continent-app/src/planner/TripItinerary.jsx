@@ -4,6 +4,7 @@ import { PartnerMark } from '../components/PartnerMark.jsx';
 import { eur, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
+import { stayIsGuess } from '../lib/price/display.js';
 import { TripNotes } from './trip/TripNotes.jsx';
 import { NotesSwitch } from './trip/TripBookings.jsx';
 import { DocWallet } from './trip/DocWallet.jsx';
@@ -1052,7 +1053,9 @@ export function TripItinerary({
                           <span className="itin-lodging-fig">
                             {sc.ownAccom
                               ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
-                              : <Money value={sc.accomTotal} est precision="cents" />}
+                              : stayIsGuess(sc)
+                                ? <span className="plan-line-yours"><Money value={sc.accomTotal} est precision="cents" /><small>{t('price.bedGuess')}</small></span>
+                                : <Money value={sc.accomTotal} est precision="cents" />}
                           </span>
                         )}
                         {/* K1, reel tabs v2 (P51): one menu a stop at every width. It holds the

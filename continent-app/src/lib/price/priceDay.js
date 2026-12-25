@@ -116,6 +116,7 @@ function linesOf(row, req, iso2, dest = null) {
       key: 'bed', status: st('bed', 'included'), eur: num(row.stayEur), quality: bedQuality(row),
       ...(row.stayEur != null && bedQuality(row) === 'modelled' ? { modelled: true } : {}),
       thin: isThin(row.stayN),
+      ...(row.stayEur != null && row.stayGuess ? { guess: true } : {}),
       basis: { tier: row.stayTier, tierAsked: row.stayTier, tierFallback: !!row.tierFallback, nights: req.nights, seats: seatsOf(req),
         when: req.when.kind, observations: row.stayN ?? null, ...(row.stayUnits || {}) },
       provenance: { level: row.stayLevel, source: row.stayBasis, from: row.source, km: row.stayKm,

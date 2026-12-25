@@ -18,7 +18,7 @@ import { parseCsv } from '../scripts/eval/golden/lib/sheet.mjs';
 import { validateGolden, writeGoldenResult } from '../scripts/eval/golden/lib/golden-results.mjs';
 import { checkSurface } from '../scripts/eval/golden/cli.mjs';
 import { build, buildRow, mergeQuotes } from '../scripts/eval/golden/prices/build.mjs';
-import { appValues, tierForKind } from '../scripts/eval/golden/prices/app-values.mjs';
+import { appValues, foodBasisOf, foodLikeQuote, quoteMonths, tierForKind } from '../scripts/eval/golden/prices/app-values.mjs';
 import { categoryOf, needOf, rangeOf, run, scoreOne, seasonSpecific, summarize } from '../scripts/eval/golden/adapters/golden-prices.mjs';
 import { GOLDEN_EVALS, EVALS } from '../scripts/eval/run.mjs';
 import { UNREAD } from '../scripts/eval/golden/ask/claims-correct.mjs';
@@ -402,4 +402,20 @@ test('the report names the repaired beds and the copied bed blocks from the run,
   assert.match(md, /Findings for the owner/);
   assert.match(md, /countryStayMediansSteps/);
   assert.match(md, /carries no `_asof`/);
+});
+
+test('a quote for named dates is compared with the price of those months, a yearly average is not', () => {
+  assert.deepEqual(quoteMonths({ stay_dates: 'May (2027-05-11 to 2027-05-12) and Aug (2027-08-11 to 2027-08-12)' }), [5, 8]);
+  assert.equal(quoteMonths({ stay_dates: 'average over the year, dates not stated' }), null);
+  assert.equal(quoteMonths({}), null);
+});
+
+test('a quote for meals is held against meals, not against drinks and a night out', () => {
+  const day = { total: 48, drinks: 5, clubbing: 6 };
+  assert.equal(foodBasisOf({ basis: 'one food formula on dated meal prices: 2.5 x' }), 'formula');
+  assert.equal(foodBasisOf({ basis: 'derived, not on the one food formula: Budget Your Trip' }), 'meals');
+  assert.equal(foodLikeQuote({ meal_cheap_eur: 14 }, day, 'formula'), 35);
+  assert.equal(foodLikeQuote({ meal_cheap_eur: 14 }, day, 'meals'), 37);
+  assert.equal(foodLikeQuote({}, day, 'formula'), null);
+  assert.equal(foodLikeQuote({}, null, 'meals'), null);
 });

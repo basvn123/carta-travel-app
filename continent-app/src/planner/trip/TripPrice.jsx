@@ -6,6 +6,7 @@ import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
 import { formatMoney } from '../../lib/money.js';
+import { stayIsGuess } from '../../lib/price/display.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { countWord } from '../finder/finderText.js';
 import { BookedSplit } from './CostCard.jsx';
@@ -77,6 +78,7 @@ export function TripPrice({
   const cf = priced?.cartaFlight || {};
   const carriers = [...new Set(['out', 'back'].map((d) => cf[d]?.airline).filter(Boolean))];
   const marks = bookedSplit(priced)?.marks || [];
+  const guess = (priced?.stayCosts || []).some(stayIsGuess);
 
   const row = (key, eur, part, i) => {
     const drive = key === 'travel' && v.driving;
@@ -91,6 +93,7 @@ export function TripPrice({
         : key === 'travel' ? (drive ? '' : t('tf.pc.thereBack'))
           : key === 'stay' ? t('tf.keep.nights', { n: nights })
             : key === 'food' ? t('tf.pc.days', { n: nights }) : '';
+      if (key === 'stay' && guess) sub = t('price.bedGuessSub', { bed: sub });
       if (marks.includes(key)) sub = [sub, t('tp.booked.paidMark')].filter(Boolean).join(', ');
     }
     // The pick behind the row (the airline, the bed, how you eat) is one tap

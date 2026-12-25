@@ -43,6 +43,42 @@ test('the one rule: thin bed and the missing transport fare, once each, never in
   assert.deepEqual(two.unmeasured, ['transport']);
 });
 
+// The owner's yes of 2026-12-25: a star price nobody found is worked out from the town's other kinds, and says so.
+function guessRow(m) {
+  m.setStayRecords(FX.stays);
+  const dest = JSON.parse(JSON.stringify(ALL.LIS));
+  delete dest.accommodation.beds.hotel3;
+  dest.accommodation.guess = { hotel3: 120 };
+  return m.priceDay(dest, { ...m.DEFAULT_PRICE_REQUEST, stay: 'hotel3' }, { ...ALL, LIS: dest });
+}
+
+test('an estimated bed price says so, in one word, and never that listings were measured', async () => {
+  const m = await load();
+  const row = guessRow(m);
+  assert.equal(m.priceNotes(row).guessBed, true);
+  assert.equal(m.priceNotes(row).thinBed, false);
+  const bed = row.lines.find((l) => l.key === 'bed');
+  assert.deepEqual([bed.guess, bed.quality, bed.thin], [true, 'modelled', false]);
+  const { quoteNights } = await vite.ssrLoadModule('/src/lib/price/nights.js');
+  const stay = quoteNights(row, 3, 2).lines.find((l) => l.key === 'stay');
+  assert.deepEqual([stay.guess, stay.est], [true, true]);
+  assert.match(html(m, m.React.createElement(m.PriceNotes, { row })), /Bed price: an estimate/);
+  assert.match(html(m, m.React.createElement(m.GuessBedNote)), /Estimate/);
+  // A stop the traveller priced themselves has no estimate of ours in it.
+  assert.equal(m.priceNotes(m.noteRow({ ownAccom: true, day: row })).guessBed, undefined);
+  assert.equal(m.priceNotes(m.noteRow({ ownAccom: false, day: row })).guessBed, true);
+});
+
+test('every screen that opens a bed price prints the word', () => {
+  assert.match(src('browse/DestPriceCard.jsx'), /l\.guess \? <GuessBedNote/);
+  assert.match(src('components/price/PriceSheet.jsx'), /bedIsGuess\(s\.cost\) \? t\('price\.bedGuessSub'/);
+  assert.match(src('components/price/PriceSheet.jsx'), /o\.guess \? t\('price\.bedGuess'\)/);
+  for (const f of ['planner/trip/TripPrice.jsx', 'planner/trip/ReadyToBook.jsx', 'planner/TripItinerary.jsx', 'browse/TripPage.jsx',
+    'lib/planPdf.js', 'lib/tripExport.js', 'lib/tripTotal.js']) assert.match(src(f), /stayIsGuess/, f);
+  for (const f of ['components/PriceParts.jsx', 'browse/explore/HouseParts.jsx', 'lib/destinationPdf.js', 'browse/styles/sheet/placeDay.js',
+    'browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx', 'auth/mytrips/SavedTab.jsx', 'auth/mytrips/SharedList.jsx']) assert.match(src(f), /bedIsGuess/, f);
+});
+
 test('the component draws both notes, and nothing for a clean row', async () => {
   const m = await load();
   const out = html(m, m.React.createElement(m.PriceNotes, { row: rowWith(m, 1) }));

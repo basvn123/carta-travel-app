@@ -14,7 +14,7 @@ def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def is_measured(acc):
+def is_scraped(acc):
     """True for a block the current scrape build wrote.
 
     `captured` is required: the builder since T1021 always sets it, and a
@@ -24,6 +24,15 @@ def is_measured(acc):
     if not isinstance(acc, dict):
         return False
     return acc.get("q") == "measured" and bool(acc.get("beds")) and bool(acc.get("captured"))
+
+
+def is_measured(acc):
+    """True when the current scrape measured at least one kind of bed here.
+
+    `est` names the kinds whose price is an estimate (apply_stays.compact). A place with
+    nothing but estimates has prices and no measured one, so it does not count (D10).
+    """
+    return is_scraped(acc) and bool(set(acc["beds"]) - set(acc.get("est") or ()))
 
 
 def dorm_above_hotel3(beds):
@@ -55,14 +64,15 @@ def bed_stats(dests):
     `dests` is the master's destinations dict (or any iterable of records).
     """
     rows = dests.values() if isinstance(dests, dict) else dests
-    places = measured = dorm = legacy = ooo = floor = 0
+    places = measured = scraped = dorm = legacy = ooo = floor = 0
     for d in rows:
         if d.get("gateway_of"):
             continue
         places += 1
         acc = d.get("accommodation")
-        if is_measured(acc):
-            measured += 1
+        if is_scraped(acc):
+            scraped += 1
+            measured += is_measured(acc)
         elif isinstance(acc, dict) and acc.get("beds"):
             legacy += 1
         if isinstance(acc, dict) and dorm_above_hotel3(acc.get("beds")):
@@ -72,6 +82,7 @@ def bed_stats(dests):
             floor += bool(under_floor(acc.get("beds")))
     return {"places": places, "measured": measured,
             "measured_share": round(measured / places, 4) if places else 0.0,
+            "scraped": scraped, "scraped_share": round(scraped / places, 4) if places else 0.0,
             "dorm_above_hotel3": dorm, "legacy": legacy,
             "out_of_order": ooo, "under_floor": floor}
 
@@ -85,13 +96,17 @@ def bed_stats(dests):
 FLOOR_EUR = 10          # a bed or room under this is a parse error, not a price
 MIN_PROPS = 3           # properties behind a tier; fewer is a thin sample
 OUTLIER_X = 3.0         # a tier this many times the country median is wrong
+WELL, WELL_X = 8, 2     # see DORM_PAIRS below
 MIN_COUNTRY_PLACES = 5  # no country median from fewer places
 STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # The dorm figure is the doubtful one against these (wave 1: Hostelworld lists
 # few dorms in small places and a handful of dear ones set the median), so
-# only the dorm goes. Two star tiers out of order drop both: nothing says
-# which of the two is right. A private room is a room for two and can undercut
-# a 2-star, and bnb_home is a whole home: neither is ordered against hotels.
+# only the dorm goes. Two star tiers out of order drop both, unless one rests on
+# WELL properties and at least WELL_X times those of the other: then the thin one
+# is the doubtful one. A private room is a room for two and can undercut
+# a 2-star, so it is only held against the 4-star: a hostel room dearer than that is
+# mostly one listing that sells a room for four or five (Andorra la Vella 886 euro).
+# bnb_home is a whole home and is not ordered against hotels.
 DORM_PAIRS = (("dorm", "private"), ("dorm", "hotel3"))
 
 
@@ -116,6 +131,10 @@ def order_violations(beds):
         for hi in present[i + 1:]:
             if beds[lo] > beds[hi]:
                 out.append((lo, hi))
+    # Last, so a 4-star that goes itself takes no private room with it.
+    a, b = _tier_value(beds.get("private")), _tier_value(beds.get("hotel4"))
+    if a is not None and b is not None and a > b:
+        out.append(("private", "hotel4"))
     return out
 
 
@@ -127,13 +146,15 @@ def under_floor(beds):
 
 
 def thin_tiers(src):
-    """Tiers whose own record says fewer than MIN_PROPS properties priced them.
+    """Tiers whose own record says fewer than MIN_PROPS properties priced them,
+    unless the build already labels them q "modelled", which the app calls an
+    estimate: in a village with two hotels those two are the price.
     Only the build's records carry `src` (the master block drops it), which is
     why the rule can only act where the sample size is still known."""
     if not isinstance(src, dict):
         return []
     return [t for t, s in src.items()
-            if isinstance(s, dict) and _num(s.get("n")) and s["n"] < MIN_PROPS]
+            if isinstance(s, dict) and _num(s.get("n")) and s["n"] < MIN_PROPS and s.get("q") != "modelled"]
 
 
 def country_medians(beds_by_id, country_of):
@@ -191,8 +212,13 @@ def clean_all(rec_or_beds, medians=None):
     for lo, hi in order_violations(beds):
         if lo not in beds or hi not in beds:
             continue        # an earlier pair already took one: the other is not in doubt
-        drop(lo, "order")
-        if (lo, hi) not in DORM_PAIRS:
+        if lo not in STARS:
+            drop(lo, "order")
+            continue
+        n_lo, n_hi = ((src.get(t) or {}).get("n") or 0 for t in (lo, hi))
+        if not (n_lo >= WELL and n_lo >= WELL_X * n_hi):
+            drop(lo, "order")
+        if not (n_hi >= WELL and n_hi >= WELL_X * n_lo):
             drop(hi, "order")
     if not is_rec:
         return beds, dropped

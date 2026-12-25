@@ -4,6 +4,7 @@ import { PlaneIcon } from './TransportIcons.jsx';
 import { Money } from './ui/Money.jsx';
 import { isNational } from './CostSummary.jsx';
 import { formatApprox, formatMoney } from '../lib/money.js';
+import { bedIsGuess } from '../lib/price/display.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { PriceItems } from './PriceItems.jsx';
 import '../styles/79-place-card.css';
@@ -77,10 +78,11 @@ export function PriceParts({ cost, t, variant = 'inline', showTotal = true, clas
   }
   if (Number.isFinite(cost?.stayEur)) {
     const est = cost.stayLevel !== 'city';
+    const bedSaid = t('card.bedSpoken', { price: say(view.day(cost.stayEur), est) });
     parts.push({
       key: 'bed', Icon: BedIcon,
       fig: formatMoney(view.day(cost.stayEur)),
-      spoken: t('card.bedSpoken', { price: say(view.day(cost.stayEur), est) }),
+      spoken: bedIsGuess(cost) ? t('price.bedGuessSub', { bed: bedSaid }) : bedSaid,
       unit: view.total ? t('price.unitStay') : t('card.unitNight'),
     });
   }

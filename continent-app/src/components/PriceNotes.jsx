@@ -16,6 +16,8 @@ import '../styles/86-price-items.css';
  * parts only. They never touch a figure or a total.
  *
  *   ThinBedNote       the short note under a bed figure (a row's own note)
+ *   GuessBedNote      the same slot, for a bed price that is an estimate from
+ *                     the town's other kinds (the owner's yes of 2026-12-25)
  *   NotMeasuredValue  the value in a part's row ("Not yet measured")
  *   PriceNotes        a compact block for a card: one caption line, from a
  *                     row, a list of rows, or an already computed `notes`;
@@ -25,6 +27,11 @@ import '../styles/86-price-items.css';
 export function ThinBedNote({ className = '' }) {
   const { t } = useI18n();
   return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-thin">{t('price.bedThin')}</small>;
+}
+
+export function GuessBedNote({ className = '' }) {
+  const { t } = useI18n();
+  return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-guess">{t('price.bedGuess')}</small>;
 }
 
 export function NotMeasuredValue({ className = '' }) {
@@ -44,6 +51,7 @@ export function PriceNotes({ row = null, notes = null, className = '', icon = fa
     <p className={`pnotes${icon ? ' has-icon' : ''}${className ? ` ${className}` : ''}`} data-testid="price-notes">
       {icon && <InfoIcon size={14} className="pnotes-ic" />}
       {n.thinBed && <span className="pnotes-item" data-note="bed">{t('price.noteBed')}</span>}
+      {n.guessBed && <span className="pnotes-item" data-note="bed-guess">{t('price.noteBedGuess')}</span>}
       {n.modelledBed && <span className="pnotes-item" data-note="bed-modelled">{t('price.noteBedModelled')}</span>}
       {n.fallback && <span className="pnotes-item" data-note="bed-fallback">{t('price.noteBedFallback', { asked: t(`tf.opt.stay.${n.fallback.asked}`), tier: t(`tf.opt.stay.${n.fallback.tier}`) })}</span>}
       {n.unmeasured.map((key) => (

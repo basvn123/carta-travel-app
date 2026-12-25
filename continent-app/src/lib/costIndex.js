@@ -280,7 +280,10 @@ function* countryStayMediansSteps(destinations, tier, party, when) {
     const at = stayAtTier(d, tier, party, when);
     atById.set(id, at);
     const v = at.eur;
-    if (v == null || !d.iso2) continue;
+    // D10: a town without the tier shows another tier's price (at.fallback), so it says nothing about
+    // this one. Counted in, 463 of 591 French towns turned the dorm median into a private room (471).
+    // Nor does an estimate: a price nobody found repairs no other town.
+    if (v == null || at.fallback || at.bed?.guess || !d.iso2) continue;
     if (!byCc.has(d.iso2)) byCc.set(d.iso2, []);
     byCc.get(d.iso2).push(v);
   }
@@ -398,6 +401,8 @@ export function costRow(d, ctx) {
     stayKm: repaired ? null : (at.bed?.km ?? null),
     stayN: repaired ? null : (at.bed?.n ?? null),
     stayScaled: !!at.bed?.scaled,
+    // The hotel class asked for has no price of its own here: worked out from the other kinds (kind_guess.py).
+    stayGuess: !repaired && !!at.bed?.guess,
     // T662: what the engine (lib/price/) reports as each line's basis.
     stayRepaired: repaired,
     // REQ-data-2: the one rule, the pipeline's is_measured (stayPrice.isMeasured): q measured, beds, a capture date.

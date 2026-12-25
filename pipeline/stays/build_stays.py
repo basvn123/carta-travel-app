@@ -11,13 +11,25 @@ Input (STATE): journal_scrape.sqlite, table obs, one row per property, bed and
 check-in date (source booking | hostelworld).
 
 Method, per destination and bed type:
+  0. A list that belongs to another town is left out: search_text.json names
+     those read by hand, bed_model.strangers finds hotels listed for two far
+     places, and list_proof.py asks every list to show from the names of its
+     properties that it stands in its place. "wrong" is out; "unchecked" keeps
+     its price, but the price reads as an estimate. The rows of a city with
+     several airports share what was found.
   1. Rows that break the observation contract are dropped (T643): a currency
      other than EUR, not one night, not the searched adults, no price, an
      unknown unit. A Hostelworld private price per person is one of two in the
      room, so it is doubled to the room.
   2. Each property's prices are divided by that property's own median: the
-     monthly medians of those ratios are the season curve. The median of the
-     properties' medians is the level. One vote per source (T644).
+     monthly medians of those ratios are the season curve. Hostelworld shows
+     one undated price all year, so it never shapes a curve; a tier only it
+     priced takes the shape of the town's dated tiers (marked 'f').
+  2b. The level (D10, bed_model.py): the median over properties, one vote
+     each, with Hostelworld's "from" prices raised to a dated price by the
+     ratio measured in the towns both sites cover. Nothing is borrowed from
+     other towns. A tier with only a few properties (bed_model.FEW) says
+     q "modelled", so the app calls it an estimate.
   3. A month the scrape did not price takes the nearest scraped month before
      or after it in the same year (a tie goes to the earlier month); season_q
      marks the scraped months 'm' and the borrowed ones 'f'.
@@ -45,22 +57,37 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, OUT, ROOT,  # noqa: E402
-                    STATE, UNITS, journal, load_destinations, median, now_iso,
+from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, MASTER, OUT, ROOT,  # noqa: E402
+                    SERVED, STATE, UNITS, journal, load_destinations, median, now_iso,
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
-from bed_rules import clean_many  # noqa: E402
+from bed_rules import clean_many, country_medians  # noqa: E402
+import bed_model as pm  # noqa: E402
+import kind_guess  # noqa: E402
+import list_proof as lp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from city_slot import slots  # noqa: E402
 from pricing_config import rule  # noqa: E402
 from provenance import SCHEMA_VERSION  # noqa: E402  the manifest says the contract it was built under
 
 # T693: the model and gate numbers come from continent-app/config/pricing.json
 # (stays.model, gate.stays), the file the app reads too.
 _MODEL = rule("stays.model")
+KIND_GUESS = rule("stays.kind_guess")     # on since the owner's yes of 2026-12-25 (D10)
 _GATE = rule("gate.stays")
 
 V = OUT / "v1"
+# The first build after a change of method (bed_model.MODEL): prices move everywhere at once, so
+# the per-town limits say nothing about the scrape. These wider ones still stop a broken one.
+METHOD_COUNTRY_X = 2.0        # a country's tier median may at most double or halve
+METHOD_LOOSE = ("dorm", "private")   # the tiers the method re-prices; the others keep JUMP_COUNTRY
+METHOD_TOWNS = 5              # a country tier with fewer towns is too thin to judge
+METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose, overall and per country
+METHOD_LOSES = ("private",)   # except where the method drops towns on purpose (real_hostel)
+METHOD_PLACES_DROP = 0.02     # share of the places with any price
+# The labels of a tier the town's own scraped properties stand behind.
+PRICED = ("measured", "modelled")
 SOURCES = ("booking", "hostelworld")
 MAX_AGE_DAYS = _MODEL["max_age_days"]
 # One OTA rate can be a typo or a suite: a price this far from the property's
@@ -137,11 +164,30 @@ def contract(r, hw_unit):
     return r, None
 
 
-def load_obs(con, iso_of, stats=None, hw_unit=HW_PRIVATE_UNIT):
+def wrong_lists():
+    """{place: day}: what Booking listed for it before that day stands in another town
+    (search_text.json, read by hand). Later rows, found with the new text, count."""
+    return (read_json(Path(__file__).with_name("search_text.json"), {}) or {}).get("wrong_before") or {}
+
+
+def prove_lists(dests, obs):
+    """{place: what its own rows say about where its list stands} (list_proof.py)."""
+    return lp.check(dests, obs, ROOT, MASTER if MASTER.exists() else SERVED)
+
+
+def one_city(dests, obs):
+    """Every row of a city with several airports gets what was found for the city:
+    Milan is one town, whether you land at Linate or Malpensa (E11, city_slot)."""
+    rows_of = {i: ids for ids in slots({d["id"]: d for d in dests}).values() if len(ids) > 1 for i in ids}
+    return obs + [{**o, "dest": i} for o in obs for i in rows_of.get(o["dest"], ()) if i != o["dest"]]
+
+
+def load_obs(con, iso_of, stats=None, hw_unit=HW_PRIVATE_UNIT, wrong=None):
     """Scrape observations newer than MAX_AGE_DAYS that meet the contract, per
     room (dorm: per bed). `stats` counts per source: rows read, legacy rows,
     and rejections by reason (T643)."""
     stats = {} if stats is None else stats
+    wrong = wrong_lists() if wrong is None else wrong
     have = {r[1] for r in con.execute("pragma table_info(obs)")}
     cols = ["source", "dest_id", "prop_key", "kind", "stars", "bed", "adults", "chk_in",
             "nights", "price_eur", "captured"] + [c for c, _ in CONTRACT_COLUMNS if c in have]
@@ -155,6 +201,8 @@ def load_obs(con, iso_of, stats=None, hw_unit=HW_PRIVATE_UNIT):
         cap_d = datetime.fromisoformat(r["captured"].replace("Z", "")).date()
         if cap_d.toordinal() < cutoff:
             continue
+        if src == "booking" and cap_d.isoformat() < wrong.get(did, ""):
+            continue            # the list of a namesake, or of the airport instead of the city
         st = stats.setdefault(src, {"rows": 0, "legacy": 0, "rejected": defaultdict(int)})
         st["rows"] += 1
         r, why = contract(r, hw_unit)
@@ -202,6 +250,7 @@ def curve_and_level(obs):
     then the median of those, so Booking's 25 to 50 cards a page do not outvote
     Hostelworld's few. The month curve is weighted the same way."""
     base = [o for o in obs if not is_weekend_probe(o["day"])]
+    dated = [o for o in base if o["src"] != pm.UNDATED]
     by_src = defaultdict(lambda: defaultdict(list))
     for o in base:
         by_src[o["src"]][o["key"]].append(o)
@@ -216,13 +265,64 @@ def curve_and_level(obs):
             med = median([p["price"] for p in ps])
             levels.append(med)
             for p in ps:
-                rel[p["day"].month - 1].append(p["price"] / med)
+                if not dated or p["src"] != pm.UNDATED:      # an undated price has no season
+                    rel[p["day"].month - 1].append(p["price"] / med)
         src_levels.append(median(levels))
         src_curves.append([median(r) if r else None for r in rel])
         n += len(by_prop)
     curve = [median([c[i] for c in src_curves if c[i]]) if any(c[i] for c in src_curves) else None
              for i in range(12)]
     return median(src_levels), curve, n
+
+
+def property_levels(obs):
+    """{source: [each property's median price]} for one town and bed type."""
+    by = defaultdict(list)
+    for o in obs:
+        if not is_weekend_probe(o["day"]):
+            by[(o["src"], o["key"])].append(o["price"])
+    out = defaultdict(list)
+    for (src, _), ps in by.items():
+        out[src].append(median(ps))
+    return dict(out)
+
+
+# The builder's bed types that carry a level, and their name on the wire.
+LEVEL_KEYS = {"dorm": "dorm", "private": "private", "hotel2": "hotel2", "hotel3": "hotel3",
+              "hotel4": "hotel4", "hotel5": "hotel5", "apt": "bnb_home"}
+
+
+def price_levels(by_dest):
+    """({town: {wire tier: (level, properties, own share)}}, the source factors).
+    The level is the town's own median; nothing is borrowed from other towns. The
+    own share leaves out the undated "from" prices (raised by a ratio, they are an estimate)
+    and the rows of a list that did not prove its place (`proven` False)."""
+    raw = {d: {w: property_levels(groups[k]) for k, w in LEVEL_KEYS.items() if groups.get(k)}
+           for d, groups in by_dest.items()}
+    factors = pm.source_factors(raw)
+    wire_key = {w: k for k, w in LEVEL_KEYS.items()}
+    own = {}
+    for d, tiers in raw.items():
+        for t, by in tiers.items():
+            lvl, n, _ = pm.pool(by, factors.get(t, 1.0))
+            if lvl:
+                # Only a property with a price for a night, on a proven list, counts toward "measured".
+                sure = {o["key"] for o in by_dest[d][wire_key[t]] if o["src"] != pm.UNDATED
+                        and o.get("proven", True) and not is_weekend_probe(o["day"])}
+                own.setdefault(d, {})[t] = (lvl, n, pm.own_share(len(sure), t))
+    return own, factors
+
+
+def town_curve(groups):
+    """The town's season shape from its dated tiers, or None: what a tier priced
+    by an undated source borrows."""
+    curves = []
+    for k in LEVEL_KEYS:
+        obs = [o for o in groups.get(k, []) if o["src"] != pm.UNDATED]
+        _, cur, _ = curve_and_level(obs)
+        if any(cur):
+            curves.append(nearest_fill(normalise(cur))[0])
+    return [median(c) for c in zip(*curves)] if curves else None
 
 
 def normalise(curve):
@@ -263,17 +363,62 @@ def pair_ratio(obs, pick):
 
 # ---------------------------------------------------------------- the build -- #
 
-def build(dests, obs):
-    """{dest_id: record} for every destination the scrape priced."""
-    by_dest = defaultdict(lambda: defaultdict(list))
+def build(dests, obs, proof=None):
+    """{dest_id: record} for every destination the scrape priced.
+
+    `proof` is what prove_lists said. Without it no list is proven and no tier reads
+    "measured": a caller that forgets the check gets estimates, never a wrong measurement.
+    The price alarm (list_proof.price_alarm) is noted in it for a person to read. It takes
+    nothing out: the two lists it once did (Dorchester, the Jurassic Coast) stood in their place."""
+    proof = {} if proof is None else proof
+    records = _records(dests, obs, proof)
+    for i, odd in lp.price_alarm(records, dests, proof).items():
+        proof.setdefault(i, {"word": lp.UNCHECKED, "why": "no Booking list", "n": 0, "names": [], "far_names": []})
+        proof[i]["price"] = odd
+    return records
+
+
+def _records(dests, obs, proof):
+    word = {i: p["word"] for i, p in proof.items()}
+    obs = [{**o, "proven": o["src"] != "booking" or word.get(o["dest"]) == lp.RIGHT} for o in obs
+           if o["src"] != "booking" or word.get(o["dest"]) != lp.WRONG]
+    asks = defaultdict(list)
     for o in obs:
+        if o["src"] == pm.UNDATED:
+            asks[o["dest"], o["bed"], o["key"]].append(o["price"])
+    wild = pm.wild_hostels({k: median(ps) for k, ps in asks.items()}, {d["id"]: d.get("iso2") for d in dests})
+    if wild:
+        print(f"hostel prices no bed can have, left out: {len(wild)}")
+        obs = [o for o in obs if o["src"] != pm.UNDATED or (o["dest"], o["bed"], o["key"]) not in wild]
+    obs = one_city(dests, obs)
+    by_dest = defaultdict(lambda: defaultdict(list))
+    dorm_keys = {o["key"] for o in obs if o["bed"] == "dorm"}
+    listed = defaultdict(set)
+    for o in obs:
+        if o["src"] == "booking":
+            listed[o["dest"]].add(o["key"])
+    elsewhere = pm.strangers(listed, {d["id"]: (d["lat"], d["lon"]) for d in dests if d.get("lat") is not None},
+                             {d["id"]: d.get("city") for d in dests})
+    # A coast or a park has a list spread wide, and shares hotels with towns at both ends: not a namesake.
+    wide = {d["id"] for d in dests if lp.is_wide(d)}
+    elsewhere = {i: ks for i, ks in elsewhere.items() if not (i in wide and word.get(i, lp.WRONG) != lp.WRONG)}
+    if elsewhere:
+        print(f"another town's hotels left out for {len(elsewhere)} places: {', '.join(sorted(elsewhere))}")
+    for o in obs:
+        if o["key"] in elsewhere.get(o["dest"], ()):
+            continue
         k = bed_key(o)
+        if k == "private" and o["kind"] == "hostel" and o["src"] == "booking" \
+                and not pm.real_hostel(o["key"], dorm_keys):
+            continue            # the hostel search fell back to hotels and apartments
         if k and (k.startswith("hotel") or k == "single") and any(
                 o.get(f) == v for f, v in HOTEL_LEVEL_EXCLUDES.items()):
             continue
         if k:
             by_dest[o["dest"]][k].append(o)
 
+    iso_of = {d["id"]: d.get("iso2") for d in dests}
+    levels, _factors = price_levels(by_dest)
     records = {}
     for d in dests:
         groups = by_dest.get(d["id"])
@@ -282,36 +427,32 @@ def build(dests, obs):
         rec = {"id": d["id"], "beds": {}, "month": {}, "src": {}, "single": {}}
         flags_any = [False] * 12
 
-        def put(wire, lvl, cur, n):
+        def put(k):
+            """One tier into the record: its level, its months, what stands behind it."""
             nonlocal flags_any
-            filled, fl = nearest_fill(normalise(cur))
+            wire = LEVEL_KEYS[k]
+            lvl, n, own = levels.get(d["id"], {}).get(wire, (None, 0, 0))
+            if not lvl or (wire.startswith("hotel") and n < MIN_STAR_PROPS):
+                return
+            _, cur, _ = curve_and_level(groups[k])
+            if all(o["src"] == pm.UNDATED for o in groups[k]):
+                filled, fl = town_curve(groups) or [1.0] * 12, [False] * 12
+            else:
+                filled, fl = nearest_fill(normalise(cur))
+            rec["beds"][wire] = {"2": round(lvl)} if wire == "bnb_home" else round(lvl)
             flags_any = [a or b for a, b in zip(flags_any, fl)]
             rec["month"][wire] = [round(lvl * (c or 1.0)) for c in filled]
-            rec["src"][wire] = {"q": "measured", "n": n}
+            rec["src"][wire] = {"q": "measured" if own >= pm.OWN_SHARE_MEASURED else "modelled", "n": n}
 
-        for k in ("dorm", "private"):
-            lvl, cur, n = curve_and_level(groups.get(k, []))
-            if lvl:
-                rec["beds"][k] = round(lvl)
-                put(k, lvl, cur, n)
-
-        for s in (2, 3, 4, 5):
-            k = f"hotel{s}"
-            lvl, cur, n = curve_and_level(groups.get(k, []))
-            if lvl and n >= MIN_STAR_PROPS:
-                rec["beds"][k] = round(lvl)
-                put(k, lvl, cur, n)
+        for k in LEVEL_KEYS:
+            if groups.get(k):
+                put(k)
 
         hotels = [o for k, v in groups.items() if k.startswith("hotel") for o in v]
         h_lvl, _, _ = curve_and_level(hotels)
         s_lvl, _, _ = curve_and_level(groups.get("single", []))
         if h_lvl and s_lvl:
             rec["single"]["hotel"] = round(s_lvl / h_lvl, 3)
-
-        lvl, cur, n = curve_and_level(groups.get("apt", []))
-        if lvl:
-            rec["beds"]["bnb_home"] = {"2": round(lvl)}
-            put("bnb_home", lvl, cur, n)
 
         if not rec["beds"]:
             continue
@@ -328,8 +469,11 @@ def build(dests, obs):
     # build knows how many properties priced each tier (src.n), so it is the
     # one place the thin-sample rule can act; the country median needs every
     # record, hence a second pass. apply_stays runs the same clean_all.
-    iso_of = {d["id"]: d.get("iso2") for d in dests}
     records, _dropped = clean_many(records, iso_of)
+    if KIND_GUESS:
+        seen = {i: {k for k in kind_guess.KINDS if g.get(k)} for i, g in by_dest.items()}
+        made = kind_guess.add(records, seen, iso_of, country_medians({i: r["beds"] for i, r in records.items()}, iso_of))
+        print(f"star classes estimated from the place's other kinds: {len(made)}")
     for did in list(records):
         rec = records[did]
         if not rec["beds"]:
@@ -371,7 +515,7 @@ def summarise(records, iso_of):
             v = bed_value(r, k)
             if cc and v:
                 vals[cc][k].append(v)
-                cov[cc][k] += (r["src"].get(k) or {}).get("q") == "measured"
+                cov[cc][k] += (r["src"].get(k) or {}).get("q") in PRICED
     return ({cc: {k: round(median(v), 1) for k, v in kk.items()} for cc, kk in vals.items()},
             {cc: dict(kk) for cc, kk in cov.items()})
 
@@ -488,11 +632,52 @@ def gates(records, iso_of, stats=None, prev=None, prev_manifest=None, explain=()
     # Coverage: destinations priced per bed tier (the T531 check, kept).
     if prev_manifest:
         for k, v in coverage(records).items():
-            now = v.get("measured", 0)
-            before = prev_manifest.get("coverage", {}).get(k, {}).get("measured", 0)
+            # A thin tier says "modelled" since bed_model.py; it is still priced from the town's own places.
+            now = sum(v.get(q, 0) for q in PRICED)
+            prev_cov = prev_manifest.get("coverage", {}).get(k, {})
+            before = sum(prev_cov.get(q, 0) for q in PRICED)
             if before and now < before * (1 - COVERAGE_DROP):
                 fails.append(f"coverage {k}: priced destinations fell {before} -> {now}")
+    if prev_manifest and prev_manifest.get("model", 1) != pm.MODEL:
+        fails, notes = method_change(fails, notes, rep, levels, p_levels or {}, records, prev_manifest,
+                                     cc_cov, p_cov or {}, explain)
     return fails, notes, rep
+
+
+def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest, cc_cov, p_cov, explain=()):
+    """The gate for the first build of a new method: contract fails stay fails, the
+    moves and losses become notes, and three wider limits take their place. One of
+    those passes only when the explain file names it with this very value: CC:bed for
+    the price, CC:bed:towns for the number of towns, all:bed:places for a tier's reach. A tier or country that is gone
+    altogether cannot be explained away."""
+    hard = [f for f in fails if f.startswith("contract")]
+    soft = [f for f in fails if not f.startswith("contract")]
+    for cc, kk in sorted(p_levels.items()):
+        for k, old in kk.items():
+            new = (levels.get(cc) or {}).get(k)
+            had, has = ((c.get(cc) or {}).get(k, 0) for c in (p_cov, cc_cov))
+            most = 1 + JUMP_COUNTRY if k not in METHOD_LOOSE and had >= METHOD_TOWNS else METHOD_COUNTRY_X
+            if (old and new and not old / most <= new <= old * most
+                    and not explained(explain, f"{cc}:{k}", new)):
+                hard.append(f"method {cc} {k}: {old:.0f} -> {new:.0f}, more than x{most:g}")
+            if (k not in METHOD_LOSES and had >= METHOD_TOWNS and has < had * (1 - METHOD_COVERAGE_DROP)
+                    and not (has and explained(explain, f"{cc}:{k}:towns", has))):
+                hard.append(f"method {cc} {k}: {had} -> {has} priced towns")
+        if kk and not levels.get(cc):
+            hard.append(f"method {cc}: the country lost every price")
+    for k, v in coverage(records).items():
+        now = sum(v.get(q, 0) for q in PRICED)
+        before = sum((prev_manifest.get("coverage", {}).get(k) or {}).get(q, 0) for q in PRICED)
+        if (before and now < before * (1 - METHOD_COVERAGE_DROP)
+                and not (now and explained(explain, f"all:{k}:places", now))):
+            hard.append(f"method coverage {k}: {before} -> {now}")
+    n = prev_manifest.get("n") or 0
+    if n and len(records) < n * (1 - METHOD_PLACES_DROP):
+        hard.append(f"method places: {n} -> {len(records)}")
+    rep.append(f"\n## 5. New method (model {prev_manifest.get('model', 1)} -> {pm.MODEL}): "
+               f"{len(soft)} moves are notes this once, {len(hard)} blocking\n")
+    rep += [f"- {f}" for f in soft]      # accepted once, so the owner sees every one
+    return hard, notes + [f"method changed: {len(soft)} moves and losses accepted once, see section 5"]
 
 
 def files_hash(folder):
@@ -534,13 +719,18 @@ def main():
     stats = {s: dict(v, rejected=dict(v["rejected"])) for s, v in stats.items()}
     for s, v in stats.items():
         print(f"contract {s}: {v['rows']} rows, {v['legacy']} legacy, rejected {v['rejected']}")
-    records = build(dests, obs)
+    proof = prove_lists(dests, obs)
+    records = build(dests, obs, proof)
+    write_json(STATE / "list_proof.json", proof)
+    proven = lp.summary(proof, dests)
+    print("\n".join(proven[:2]))
     prev_recs, prev, where = (None, None, None) if a.fresh else load_prev()
     fails, notes, rep = gates(records, iso_of, stats, prev_recs, prev, read_json(EXPLAIN, []) or [])
+    rep += ["", "## Do the lists stand in their place? (list_proof.py)", "", *proven]
     write_report(fails, notes, rep, where)
     levels, cc_cov = summarise(records, iso_of)
     manifest = {
-        "v": 1, "schema": SCHEMA_VERSION, "built": now_iso(), "n": len(records),
+        "v": 1, "schema": SCHEMA_VERSION, "model": pm.MODEL, "built": now_iso(), "n": len(records),
         "coverage": coverage(records),
         "sources": {s: sum(1 for o in obs if o["src"] == s) for s in SOURCES},
         "contract": stats,

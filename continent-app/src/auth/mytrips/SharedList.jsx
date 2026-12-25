@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Field } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { inUnit } from '../../lib/price/priceView.js';
+import { bedIsGuess } from '../../lib/price/display.js';
 import { PencilIcon, HeartIcon, CheckIcon } from '../../components/Icons.jsx';
 import { MAX_NOTE } from '../../lib/savedLists.js';
 import { voteState, memberOf, canRemoveItem } from '../../lib/sharedListModel.js';
@@ -84,7 +85,7 @@ export function SharedItem({
         <>
           {row.kind === 'dest' || cost ? <PriceRank rank={rank} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
           <PriceMeter rank={rank} />
-          {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+          {cost ? <DaySplit day={fig} bed={bed} guess={bedIsGuess(cost)} /> : <TrailStats stats={stats} />}
         </>
       )}
       acts={(

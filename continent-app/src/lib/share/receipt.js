@@ -106,7 +106,7 @@ export function receiptModel(plan, { data, stayTier = 'home', lifestyle = null }
   const party = priced.party?.head || 1;
   const stops = (plan.stops || []).filter((s) => s.destination_id);
   const cities = stops.map((s) => data.destinations[s.destination_id]?.city || s.city || s.destination_id);
-  const lines = tripLines(priced).map((l) => ({ key: l.key, kind: l.kind, eur: Number.isFinite(l.eur) ? l.eur : 0 }));
+  const lines = tripLines(priced).map((l) => ({ key: l.key, kind: l.kind, eur: Number.isFinite(l.eur) ? l.eur : 0, ...(l.guess ? { guess: true } : {}) }));
   const start = stops[0]?.arrive_date || plan.start_date || null;
   const end = stops.at(-1)?.depart_date || plan.end_date || null;
   return {
@@ -188,7 +188,7 @@ export function receiptOps(model, { t, money, dateText = () => '', pricedOn = ''
   y += 28 + 72;
   const step = Math.round(Math.min(84, (dates ? 480 : 520) / Math.max(1, model.lines.length)));
   for (const l of model.lines) {
-    const label = t(RECEIPT_LINE_KEY[l.key] || 'plan.lineBetween', { city: (l.cities || []).join(', ') }) + (l.kind === 'yours' ? ` (${t('plan.yours')})` : '');
+    const label = t(RECEIPT_LINE_KEY[l.key] || 'plan.lineBetween', { city: (l.cities || []).join(', ') }) + (l.kind === 'yours' ? ` (${t('plan.yours')})` : l.guess ? ` (${t('price.bedGuess')})` : '');
     // The line's wagon: a pill in its formation colour; a line without a
     // figure is the dashed wagon, outside the sum.
     const missing = l.kind === 'missing';

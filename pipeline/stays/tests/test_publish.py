@@ -66,6 +66,14 @@ def test_apply_build_replaces_legacy_blocks_and_cleans_dorm():
     assert A.loss_problem(before, after) is None
 
 
+def test_the_block_names_its_modelled_tiers():
+    rec = _rec(dorm=30, hotel3=90)
+    rec["src"] = {"dorm": {"q": "modelled", "n": 2}, "hotel3": {"q": "measured", "n": 20}}
+    assert A.compact(rec)["est"] == ["dorm"]
+    rec["src"]["dorm"]["q"] = "measured"
+    assert "est" not in A.compact(rec)
+
+
 def test_a_partial_build_is_refused(tmp_path, monkeypatch):
     path = tmp_path / "app_data.json"
     path.write_text(json.dumps(_master(n_measured=4)), encoding="utf-8")
@@ -75,7 +83,7 @@ def test_a_partial_build_is_refused(tmp_path, monkeypatch):
         A.patch(path, records, {"built": "x"})
         raise AssertionError("a partial build must be refused")
     except SystemExit as e:
-        assert "measured beds would fall" in str(e)
+        assert "places with a scraped bed price would fall" in str(e)
     assert json.loads(path.read_text(encoding="utf-8")) == _master(n_measured=4)   # untouched
     monkeypatch.setattr(A, "OVERRIDE", "test")
     assert A.patch(path, records, {"built": "x"}) == 2

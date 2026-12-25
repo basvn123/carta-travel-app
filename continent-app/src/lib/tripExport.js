@@ -10,6 +10,7 @@
 
 import { eurExact } from './format.js';
 import { ownTravelWord } from './transportLinks.js';
+import { stayIsGuess } from './price/display.js';
 import { flightReasonLabel } from './trip_planner_pricing.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -159,7 +160,7 @@ export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, legs =
   stopDetails.forEach((s, i) => {
     const c = stayCosts[i];
     if (c) {
-      rows.push(`<tr><td>${esc(s.dest?.city)}: ${s.nights} ${s.nights === 1 ? 'night' : 'nights'} accommodation</td><td>${esc(eurExact(c.accomTotal))}</td></tr>`);
+      rows.push(`<tr><td>${esc(s.dest?.city)}: ${s.nights} ${s.nights === 1 ? 'night' : 'nights'} accommodation${stayIsGuess(c) ? ' (estimate)' : ''}</td><td>${esc(eurExact(c.accomTotal))}</td></tr>`);
       rows.push(`<tr><td>${esc(s.dest?.city)}: on the ground</td><td>${esc(eurExact(c.groundTotal))}</td></tr>`);
     }
     const l = legs[i];
