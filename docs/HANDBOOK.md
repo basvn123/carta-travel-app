@@ -728,7 +728,7 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
    | Wikidata sitelinks (log, z-scored) | 0.30 |
    | Heritage designation (1, or up to 1.5 from visitor counts: `0.5 + log10(visitors) / 6`) | 0.15 |
    | Wikivoyage See/Do listing, weighted by listing position | 0.15 |
-   | Old harvest rate / 3 (prior); goes to 0 together with a new reference, owner step 16 in docs/owner/data-and-pipeline-runs.md | 0.10 |
+   | Old harvest rate / 3 (prior); goes to 0 together with a new reference, owner step 18 in docs/owner/data-and-pipeline-runs.md | 0.10 |
    | Documentation: 0.5 for an image + 0.5 for a description | 0.06 |
 
    Articles about a town, admin area or station have their views and sitelinks zeroed. POIs without a wiki link can borrow sitelinks from `cache/wikidata_landmarks.json` (shared name within 160 m, or any name within 70 m).
