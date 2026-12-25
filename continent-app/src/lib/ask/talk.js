@@ -134,13 +134,13 @@ function smallTalkOf(p) {
 
 const SUM = /(?:^|[\s(=])\d+(?:[.,]\d+)?\s*(?:[+*×÷/^]|:(?=\s)|\bx\b|(?<=\s)-(?=\s))\s*\d+/i;
 /** "3/8 plus 1/4" and "17 x 4", but no date, no route number and no exchange. */
-const isSum = (text, p) => SUM.test(text) && !/€|\$|£|\d{1,2}\/\d{1,2}\/\d{2,4}|24\/7/.test(text) && !/ (?:euros?|dollars?|pounds?|km|nights?|days?|dagen|tage|jours|dias|giorni) /.test(p);
+const isSum = (text, p) => SUM.test(text) && !/\p{Sc}|\d{1,2}\/\d{1,2}\/\d{2,4}|24\/7/u.test(text) && !/ (?:euros?|dollars?|pounds?|km|nights?|days?|dagen|tage|jours|dias|giorni) /.test(p);
 
 // ---- an absurd wish -----------------------------------------------------------------
 
 /** "The year 3024", asked beside a bed or a way there. A castle of 1200 is only old. */
 function otherYear(text, p) {
-  const y = /(?:^|[^\d€$£.,])(\d{4})(?![\d.,]|\s?(?:€|euro|eur|m\b|km|meter))/i.exec(text);
+  const y = /(?:^|[^\d\p{Sc}.,])(\d{4})(?![\d.,]|\s?(?:\p{Sc}|euro|eur|m\b|km|meter))/iu.exec(text);
   const n = Number(y?.[1]);
   const travels = / (?:hotels?|albergo|flights?|vluchten|flug|vols?|vuelos?|vol[oi]|tickets?|room|kamer|zimmer|chambre|habitacion|camera|weekend|trip|reis|reise|voyage|viaje|viaggio|bc|v c|v chr|av j c) /.test(p);
   return !!y && travels && (n > 2100 || (n < 1950 && / (?:year|anno|jahr|jaar|annee|an|ano|in|nel|en|im) $/.test(` ${plain(text.slice(0, y.index + y[0].length - 4)).trim()} `)));

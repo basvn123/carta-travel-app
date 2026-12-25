@@ -1,9 +1,9 @@
 // T1164 (C10): auth tests for the Cloudflare Pages Functions. They are
 // anonymous by design (flight prices, forecasts, Ask: public data, guarded by
 // validation and the rate limit, T1079 and T1157), so the security property
-// is the opposite one: a caller's credential changes nothing and is never
-// forwarded to an upstream, and no Pages Function holds a Supabase key or
-// reads a user token. Run: npm test (continent-app/).
+// is the opposite one: a caller's credential is never forwarded to a data
+// upstream and no Pages Function holds a secret Supabase key. The pins below
+// name the few that may look at a token, and what for. Run: npm test (continent-app/).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';

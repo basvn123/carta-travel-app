@@ -90,9 +90,11 @@ export function toResult(rows, { at } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
   if (!file) { console.error('usage: node scripts/eval/ai-quality.mjs rows.json [--write]'); process.exit(2); }
-  const got = JSON.parse(readFileSync(file, 'utf8'));
+  let got = JSON.parse(readFileSync(file, 'utf8'));
+  // The SQL editor's "Copy as JSON" wraps the one cell in a row.
+  if (Array.isArray(got) && got.length === 1 && got[0]?.jsonb_build_object) got = got[0].jsonb_build_object;
   const rows = Array.isArray(got) ? got : got.rows;
-  if (!Array.isArray(rows)) { console.error(`no rows in ${file}: ${got.error || 'not the answer of admin_ai_quality_weekly'}`); process.exit(2); }
+  if (!Array.isArray(rows) || rows.some((r) => !r?.week || !r.feature || !r.metric)) { console.error(`no rows in ${file}: ${got.error || 'not the answer of admin_ai_quality_weekly'}`); process.exit(2); }
   const pct = (s) => (s.value == null ? `too few (${s.n})` : `${(s.value * 100).toFixed(1)}% (${(s.low * 100).toFixed(1)} to ${(s.high * 100).toFixed(1)}, n ${s.n})`);
   for (const { week, feature, version, why, ...s } of shares(rows)) {
     console.log(`${week}  ${feature} v${version}  ${Object.entries(s).map(([k, v]) => `${k} ${pct(v)}`).join('  ')}`);

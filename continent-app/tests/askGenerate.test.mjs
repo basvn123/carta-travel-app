@@ -169,7 +169,7 @@ test("a text cut at the token limit, or a line that just closes, shows no half s
   const sse = (extra) => ({ run: async () => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: whole + half })}\n\n${extra}`)); c.close(); } }) });
   try {
     for (const steady of [false, true]) {
-      for (const end of ['data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n', `data: {"response":"","usage":{"completion_tokens":${MAX_ANSWER_TOKENS}}}\n\n`]) {
+      for (const end of ['data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n', `data: {"response":"","usage":{"completion_tokens":${MAX_ANSWER_TOKENS}}}\n\n`, '']) {
         const env = { AI: sse(end), ASK: fakeKV() };
         const pending = [];
         globalThis.fetch = async (url, init) => onRequestPost({ request: new Request(`https://carta.test${url}`, { ...init, headers: { ...init.headers, "cf-connecting-ip": "10.1.1.2" } }), env, waitUntil: (p) => pending.push(p) });

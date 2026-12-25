@@ -20,7 +20,8 @@ IOSchedulingClass=best-effort
 IOSchedulingPriority=7
 # The box has 4 GB and other work. Measured on 2026-12-24 on a laptop, on the
 # full data: the evals peak at 1.29 GB (node), the data quality check at 0.25 GB.
-# A check that is killed is one broken line in the result, and the alert rings
-# for it; the run itself goes on.
+# A Python check that is killed is one broken line in the result. The evals run
+# inside the node process itself: when that one is killed the run ends there.
+# The alert rings for both.
 MemoryMax=2500M
 OOMPolicy=continue

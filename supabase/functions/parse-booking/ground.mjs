@@ -38,12 +38,19 @@ const MONTH_WORD = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join(
 
 const ISO_RE = /(?<!\d)(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/g;
 const COMPACT_RE = /(?<!\d)(20\d{2})(\d{2})(\d{2})(?=t\d{4}|(?!\d))/g;
-const NUMERIC_RE = /(?<![\d.,])(\d{1,2}) ?[./-] ?(\d{1,2})(?: ?[./-] ?(\d{4}|\d{2}))?(?!\d)/g;
-const DAY_MONTH_RE = new RegExp(String.raw`(?<!\d)(\d{1,2})(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(${MONTH_WORD})(?![a-z])\.?,?(?: ?(?:de |del |- ?)?(\d{4}|'?\d{2}(?![\d:.])))?`, 'g');
+// A year of two digits only without spaces: in "12.05 - 14.05.2027" the 14 is a day.
+const NUMERIC_RE = /(?<![\d.,])(\d{1,2}) ?[./-] ?(\d{1,2})(?:[./-](\d{4}|\d{2})(?![./-]\d)| ?[./-] ?(\d{4}))?(?!\d)/g;
+const DAY_MONTH_RE = new RegExp(String.raw`(?<!\d)(\d{1,2})(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(${MONTH_WORD})(?![a-z])\.?,?(?: ?(?:de |del |- ?)?(\d{4}|'?\d{2}(?![\d:.]| ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))))?`, 'g');
 const MONTH_DAY_RE = new RegExp(String.raw`(?<![a-z])(${MONTH_WORD})\.? (\d{1,2})(?:st|nd|rd|th)?(?![\d:])(?:,? (\d{4}))?`, 'g');
 
 // The first day of a range shares its month: "12-14 May 2027", "van 12 t/m 14 mei", "dal 12 al 14 maggio".
-const RANGE_RE = new RegExp(String.raw`(?<![\d.,/])(\d{1,2})(?:st|nd|rd|th|er|o|º|\.)? ?(?:-|–|—|/|&|to|until|till|through|and|bis|und|t/m|tot|en|au|et|al?|y|e)(?: zum| de[nr]?| the| le| el| il)? ?(?=\d{1,2}(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))`, 'g');
+const WEEKDAY = [...new Set(LANGS.flatMap((lang) => ['long', 'short'].flatMap((weekday) => [3, 4, 5, 6, 7, 8, 9].map((d) =>
+  fold(new Intl.DateTimeFormat(lang, { weekday: /** @type {'long'|'short'} */ (weekday), timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 4, d)))).replace(/\./g, '')))))]
+  .sort((a, b) => b.length - a.length).join('|');
+const RANGE_RE = new RegExp(String.raw`(?<![\d.,/])(\d{1,2})(?:st|nd|rd|th|er|o|º|\.)? ?(?:-|–|—|/|&|to|until|till|through|and|bis|und|t/m|tot|en|au|et|al?|hasta|y|e)(?: zum| de[nr]?| the| le| el| il)?(?: ?(?:${WEEKDAY})(?![a-z])\.?,?)?(?: de[nr]?| the| le| el| il)? ?(?=\d{1,2}(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))`, 'g');
+
+// "12-14.05.2027" and "12.-14.05.2027": two days of one month in digits.
+const NUMERIC_RANGE_RE = /(?<![\d.,/-])(\d{1,2})\.? ?[-–] ?(\d{1,2})([./])(\d{1,2})\3(\d{4})(?!\d)/g;
 
 /**
  * Every date the text prints: full as YYYY-MM-DD, and md as MM-DD for a day
@@ -61,7 +68,11 @@ export function printedDates(text) {
   };
   for (const m of t.matchAll(ISO_RE)) add(+m[1], +m[2], +m[3]);
   for (const m of t.matchAll(COMPACT_RE)) add(+m[1], +m[2], +m[3]);
-  for (const m of t.matchAll(NUMERIC_RE)) { add(+(m[3] || 0), +m[2], +m[1]); add(+(m[3] || 0), +m[1], +m[2]); }
+  for (const m of t.matchAll(NUMERIC_RE)) {
+    const y = +(m[3] || m[4] || 0);
+    add(y, +m[2], +m[1]); add(y, +m[1], +m[2]);
+  }
+  for (const m of t.matchAll(NUMERIC_RANGE_RE)) if (+m[1] < +m[2]) { add(+m[5], +m[4], +m[1]); add(+m[5], +m[4], +m[2]); }
   for (const m of t.matchAll(DAY_MONTH_RE)) add(+(m[3] || '').replace("'", ''), MONTHS[m[2]], +m[1]);
   for (const r of t.matchAll(RANGE_RE)) {
     DAY_MONTH_RE.lastIndex = r.index + r[0].length;
@@ -105,8 +116,9 @@ export function printedNumbers(text) {
 
 /** @type {Record<string, RegExp>} How a currency is printed when its code is not. */
 const SYMBOL = {
-  EUR: /€|\beuros?\b/i, GBP: /£|\bpounds?\b/i, USD: /\$|\bdollars?\b/i, CHF: /\bs?fr\.|\bfranken\b|\bfrancs?\b/i,
-  SEK: /\bkr\b/i, NOK: /\bkr\b/i, DKK: /\bkr\b/i, ISK: /\bkr\b/i, PLN: /zł|\bzl\b/i, CZK: /Kč/i, HUF: /\bFt\b/,
+  EUR: /€|\beuros?\b/i, GBP: /£|\bpounds?\b/i, USD: /\$|\bdollars?\b/i, CHF: /\bs?fr\.|\bSFr\b|\bfranken\b|\bfrancs?\b/i,
+  SEK: /\bkr\b|\bkronor\b/i, NOK: /\bkr\b|\bkroner?\b/i, DKK: /\bkr\b|\bkroner?\b/i, ISK: /\bkr\b|\bkr[oó]nur\b/i,
+  PLN: /zł|\bzl\b|\bzlot(?:y|ys|ych|e)\b/i, CZK: /Kč|\bkorun[ay]?\b/i, HUF: /\bFt\b|\bforints?\b/i, RSD: /\bdin\.|\bdinars?\b/i, JPY: /¥/,
   RON: /\blei\b/i, BGN: /лв/i, TRY: /₺|\bTL\b/,
 };
 // In small letters a code counts only beside a number: "eur 100", "100 gbp"; "try 2" is English.

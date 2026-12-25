@@ -109,6 +109,14 @@ export function isCut(line) {
   } catch { return false; }
 }
 
+/** True for a stream line that says the model is done. A stream that closes without one was broken off. */
+export function isEnd(line) {
+  if (!line.startsWith('data:')) return false;
+  const raw = line.slice(5).trim();
+  if (raw === '[DONE]') return true;
+  try { const j = JSON.parse(raw); return !!(j?.finish_reason ?? j?.choices?.[0]?.finish_reason); } catch { return false; }
+}
+
 export const onRequest = () => methodNotAllowed('POST');
 
 /** botCheck is for the tests: Pages gives one argument. */
@@ -192,6 +200,7 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
   let shown = '';
   let buf = '';
   let cut = false;
+  let ended = false;
   const guard = makeStreamGuard({ systemText: system });
   const send = (ctl, safe) => {
     if (!safe) return;
@@ -218,6 +227,7 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
       buf = lines.pop();
       for (const line of lines) {
         cut ||= isCut(line.trim());
+        ended ||= isEnd(line.trim());
         const p = pieceOf(line.trim());
         if (p == null) continue;
         text += p;
@@ -225,7 +235,7 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
       }
     },
     flush(ctl) {
-      cut ||= isCut(buf.trim());
+      cut ||= isCut(buf.trim()) || !(ended || isEnd(buf.trim()));
       const p = pieceOf(buf.trim());
       if (p != null) { text += p; send(ctl, guard.push(p)); }
       send(ctl, guard.end());
