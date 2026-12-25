@@ -10,7 +10,11 @@
  *                        API (a row delete in storage.objects would leave the
  *                        file behind); a {uid}/ folder is listed first. A
  *                        queue row goes only once its delete succeeded.
- *   3. the privacy pass  every pending upload not yet scanned is downloaded
+ *   3. the circle photos the same for circle_photo_purge_queue (093) and the
+ *                        bucket circle-album, after asking the chat once more
+ *                        that no message uses the file (logic.mjs
+ *                        purgeCirclePhotos). Without 093 this step does nothing.
+ *   4. the privacy pass  every pending upload not yet scanned is downloaded
  *                        and run through logic.mjs scanUpload: a cleaned file
  *                        replaces the stored one, a refused one is removed;
  *                        upload_mark_scanned records the result.
@@ -22,7 +26,9 @@
  * called here, Claude or otherwise.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { BUCKET, PURGE_BATCH, SCAN_BATCH, scanUpload, secretOk, splitPurge } from './logic.mjs';
+import {
+  BUCKET, PURGE_BATCH, SCAN_BATCH, circlePhotoCalls, purgeCirclePhotos, scanUpload, secretOk, splitPurge,
+} from './logic.mjs';
 
 const env = (k: string) => Deno.env.get(k) || '';
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
@@ -104,6 +110,7 @@ Deno.serve(async (req) => {
   });
   const { data: swept, error: sweepErr } = await db.rpc('uploads_sweep');
   const purged = await purge(db);
+  const circlePhotos = await purgeCirclePhotos(circlePhotoCalls(db));
   const scanned = await scan(db);
-  return json(200, { swept: sweepErr ? { code: 'sweep' } : swept, ...purged, ...scanned });
+  return json(200, { swept: sweepErr ? { code: 'sweep' } : swept, ...purged, circlePhotos, ...scanned });
 });
