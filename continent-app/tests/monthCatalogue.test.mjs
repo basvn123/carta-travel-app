@@ -11,7 +11,8 @@ import { withCatalogueMonths } from '../src/lib/monthCatalogue.js';
 import { withMonths, monthYear, monthOk, bestMonthsOf } from '../src/lib/monthScore.js';
 import { splitCatalogue, mergeCatalogue, buildRankTier, decodeRankTier } from '../src/lib/bootIndex.js';
 import { withOriginRoutes } from '../src/lib/origins.js';
-import { bestMonthsFor } from '../src/lib/heatRisk.js';
+import { bestMonthsFor, shownGuard } from '../src/lib/heatRisk.js';
+import { townGuide } from '../src/planner/days/townGuide.js';
 import { monthOk as guidedMonth } from '../src/lib/guidedSearch.js';
 import { monthRow, predicateOf, reasonsFor, WARM_C } from '../src/lib/ask/rank.js';
 import { countryBest, withCountryMonths } from '../src/lib/countryMonths.js';
@@ -120,6 +121,23 @@ test('new: every reader gives the same months, from a full record and from a lis
       }
     }
   });
+});
+
+/** The best months the guide on a planned day names (days/townGuide.js). */
+const guideMonths = (destination, guard) => {
+  const row = townGuide({ when: { best: [1, 2] } }, { destination, guard }).find((r) => r.key === 'when');
+  return row.items.find((x) => x.months)?.months ?? [];
+};
+
+test('the guide on a planned day names the months of the place page, and its dossier\'s own when old', () => {
+  for (const id of ALL) {
+    const d = NEW(() => withCatalogueMonths(catalogue()).destinations[id]);
+    for (const guard of [false, true]) {
+      NEW(() => assert.deepEqual(guideMonths(d, guard), bestMonthsFor(d.climate, guard, d).best, `${id}, guard ${guard}`));
+    }
+    OLD(() => assert.deepEqual(guideMonths(TRUTH_PLACES[id], shownGuard({ children: 2 })), [1, 2], id));
+  }
+  NEW(() => assert.deepEqual(guideMonths({ id: 'found:x' }, false), [1, 2], 'a town without a climate keeps its dossier'));
 });
 
 /** The fixture's places as named, rated and photographed towns of a country. */
