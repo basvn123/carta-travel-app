@@ -70,16 +70,17 @@ export function DayGmaps({ parts, dayNumber = null }) {
 /**
  * Take the day with you (T433), the trip planner's export row: the PDF and a
  * share link first (Google Maps moved up to DayGmaps, T487), the calendar and My Maps under
- * "More". Files are behind the pass; the link and Google Maps are not.
+ * "More". Files are behind the pass; the link and Google Maps are not. `busy` ({ pdf, ics })
+ * turns the button of a file that is being made (useDayExports.js).
  */
-export function DayExports({ onPdf, onShareLink, onShareText, onIcs, onKml, note }) {
+export function DayExports({ onPdf, onShareLink, onShareText, onIcs, onKml, note, busy = null }) {
   const { t } = useI18n();
   const [more, setMore] = useState(false);
   return (
     <section className="itin-export dayx" aria-labelledby="dayx-h">
       <h2 className="itin-h" id="dayx-h">{t('export.exportAndShare')}</h2>
       <div className="itin-export-grid">
-        <Button variant="secondary" iconStart={<DownloadIcon size={20} />} onClick={onPdf}>
+        <Button variant="secondary" iconStart={<DownloadIcon size={20} />} onClick={onPdf} loading={busy?.pdf}>
           {t('export.downloadPdf')}
         </Button>
         <Button variant="secondary" iconStart={<LinkIcon size={20} />} onClick={onShareLink}>
@@ -98,7 +99,7 @@ export function DayExports({ onPdf, onShareLink, onShareText, onIcs, onKml, note
       </Button>
       {more && (
         <div className="itin-export-grid">
-          <Button variant="secondary" iconStart={<CalendarIcon size={20} />} onClick={onIcs}>{t('export.calendar')}</Button>
+          <Button variant="secondary" iconStart={<CalendarIcon size={20} />} onClick={onIcs} loading={busy?.ics}>{t('export.calendar')}</Button>
           <Button variant="secondary" iconStart={<RouteIcon size={20} />} onClick={onKml}>{t('export.myMaps')}</Button>
           <Button variant="secondary" iconStart={<ShareIcon size={20} />} onClick={onShareText}>{t('dayws.shareText')}</Button>
         </div>

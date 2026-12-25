@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton, Segmented } from '../../components/ui/index.js';
@@ -21,7 +21,7 @@ import { DETAIL_LEVELS, DETAIL_LABEL_KEYS } from '../dayDetail.js';
  *   onShare, copied
  *   share   K1 commit 5c (P55, P58): the day's Share sheet in place of the
  *           export block and the Google Maps buttons under the day:
- *           { onLink, onText, onPdf, onIcs, onKml, gmaps, onKeep, note };
+ *           { onLink, onText, onPdf, onIcs, onKml, gmaps, onKeep, note, busy };
  *           each row runs the same call the block's button ran. Without it
  *           the disc copies the link, as before.
  *   thisDay judgement trips 3 (the comp's "This day" in More): the day's
@@ -100,15 +100,26 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
 
 /** The day's Share sheet: the link first (it answers on its own row), the
  *  list as text, the files, the day in Google Maps as outside links, and
- *  "Keep a copy as a day plan" while the day is not kept. */
+ *  "Keep a copy as a day plan" while the day is not kept. The PDF and the
+ *  calendar take a moment to make: their row turns and the sheet closes when
+ *  the file is there. */
 function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
   const { t } = useI18n();
+  // Closed by hand and opened again in the meantime: the old tap must not close the new sheet.
+  const open = useRef(true);
+  useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
+  const run = async (r) => {
+    if (r.busy) return;
+    const done = r.onClick();
+    if (r.file) await done;
+    if (!r.keep && open.current) onClose();
+  };
   const gm = share.gmaps || [];
   const rows = [
     { key: 'link', label: t('dayws.shareLink'), sub: share.note || '', Icon: HouseIcon.sharePlane, onClick: share.onLink, keep: true },
     share.onText && { key: 'text', label: t('dayws.shareText'), Icon: HouseIcon.list, onClick: share.onText },
-    share.onPdf && { key: 'pdf', label: t('tp.sh.rowPdf'), Icon: HouseIcon.download, onClick: share.onPdf },
-    share.onIcs && { key: 'ics', label: t('tp.sh.rowCal'), Icon: HouseIcon.calendar, onClick: share.onIcs },
+    share.onPdf && { key: 'pdf', label: t('tp.sh.rowPdf'), Icon: HouseIcon.download, onClick: share.onPdf, file: true, busy: share.busy?.pdf },
+    share.onIcs && { key: 'ics', label: t('tp.sh.rowCal'), Icon: HouseIcon.calendar, onClick: share.onIcs, file: true, busy: share.busy?.ics },
     share.onKml && { key: 'kml', label: t('tp.sh.rowMaps'), Icon: HouseIcon.map, onClick: share.onKml },
     ...gm.map((g, i) => ({
       key: `gm-${i}`, href: g.url, Icon: HouseIcon.pin,
@@ -129,8 +140,8 @@ function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
               </Button>
             ) : (
               <Button variant="quiet" className={`tff-card-item trip-more-item dayh-share-${r.key}`} haptic="tick"
-                onClick={() => { r.onClick(); if (!r.keep) onClose(); }}>
-                <span className="tff-menu-disc" aria-hidden="true"><r.Icon size={20} /></span>
+                aria-busy={r.busy || undefined} onClick={() => run(r)}>
+                <span className="tff-menu-disc" aria-hidden="true">{r.busy ? <span className="btn-spinner" /> : <r.Icon size={20} />}</span>
                 <span className="tff-menu-t">{r.label}{r.sub && <small role="status">{r.sub}</small>}</span>
               </Button>
             )}
