@@ -103,6 +103,18 @@ export function mergeSetting(key, base, mine, theirs, mineWins) {
 }
 
 /**
+ * What of an earlier change, `then`, still stands `now`: a part that is back at `base` was taken back, so it was never a
+ * change for the account. Told by the merge itself, so a part means the same here as there.
+ */
+export function withoutTakenBack(then, now, base) {
+  return Object.fromEntries(Object.entries(then).map(([key, was]) => {
+    if (was === undefined || same(was, now[key])) return [key, was];
+    const back = mergeSetting(key, now[key], base[key], was, true); // `was` where it was taken back, `base` elsewhere
+    return [key, mergeSetting(key, back, was, base[key], true)];
+  }));
+}
+
+/**
  * What a visit that a shared link drives has in common with the account. The link's party, bed and dates are not the
  * traveller's own, so they count as known and are not sent. The taste, the styles and the passport are the traveller's:
  * there the account's copy counts, so what only this device knew still goes up.
