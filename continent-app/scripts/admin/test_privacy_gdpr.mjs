@@ -44,8 +44,11 @@
  *      key of schema 4 is unchanged. It works without 079. 094's down file
  *      puts the function of 069 back word for word, and undoing 069 before
  *      094 leaves an export that works.
+ *   8. 094 WITHOUT 093. The owner may apply 094 alone, so a second database
+ *      gets the whole stack except 093: 094 up, down and up again.
  *
- * It creates and drops a database named carta_t1118_test and never touches
+ * It creates and drops the databases carta_t1118_test and
+ * carta_t1118_no093_test, one after the other, and never touches
  * the live project. With no server reachable it SKIPS loudly and exits 0
  * (run_harnesses.mjs counts that as a failure).
  */
@@ -60,6 +63,7 @@ const repoRoot = process.env.CARTA_REPO_ROOT || resolve(here, '../../..');
 const migrations = resolve(repoRoot, 'supabase/migrations');
 const article30 = resolve(repoRoot, 'docs/legal/ARTICLE30.md');
 const DB = 'carta_t1118_test';
+const DB_NO_093 = 'carta_t1118_no093_test';
 const PG = { host: process.env.PGHOST || '127.0.0.1', port: process.env.PGPORT || '5432', user: process.env.PGUSER || 'postgres' };
 const PSQL = process.env.PSQL || 'psql';
 
@@ -554,6 +558,43 @@ function exportCircles() {
   }
 }
 
+// Its own database: 093's down file is not the same as 093 never having been there.
+function exportWithout093() {
+  console.log('\n  8. 094 on a database without 093:');
+  const file = (f) => run(DB_NO_093, ['-f', resolve(migrations, f)]);
+  const read = () => {
+    const r = run(DB_NO_093, ['-At', '-c', 'set role authenticated', '-c', claims(CASS), '-c', 'select public.export_user_data()::text']);
+    try { return JSON.parse(r.out); } catch { return { _err: r.err }; }
+  };
+  const work = mkdtempSync(join(tmpdir(), 'carta-t1118-'));
+  try {
+    run('postgres', ['-c', `drop database if exists ${DB_NO_093} with (force)`]);
+    must('postgres', ['-c', `create database ${DB_NO_093}`]);
+    writeFileSync(join(work, 'stubs.sql'), stubs(), 'utf8');
+    must(DB_NO_093, ['-f', join(work, 'stubs.sql')]);
+    must(DB_NO_093, ['-f', resolve(migrations, '../schema.sql')]);
+    for (const f of readdirSync(migrations).filter((x) => /^\d{3}_.*\.sql$/.test(x) && !/_down\.sql$/.test(x) && !/^09[34]_/.test(x)).sort()) {
+      const r = file(f);
+      if (!r.ok) throw new Error(`${f}: ${firstError(r.err)}`);
+    }
+    const circle = '0c0c0c0c-0000-4000-8000-0000000000e1';
+    must(DB_NO_093, ['-c', `insert into auth.users (id, email) values ('${CASS}', 'cass.no093@example.test');
+      insert into public.circles (id, owner_id, name) values ('${circle}', '${CASS}', 'Without 093');
+      insert into public.circle_messages (circle_id, author, kind, photo_path) values ('${circle}', '${CASS}', 'photo', '${circle}/0e0e0e0e-0000-4000-8000-000000000001.jpg')`]);
+    check('093 is not there', must(DB_NO_093, ['-At', '-c', `select to_regclass('public.circle_photo_purge_queue') is null`]).out === 't');
+    for (const [what, f, schema] of [['up', '094_export_circles.sql', 5], ['down', '094_export_circles_down.sql', 4], ['up again', '094_export_circles.sql', 5]]) {
+      const r = file(f);
+      const e = read();
+      const held = schema === 5 ? e.circles?.owned?.length === 1 && e.circles.messages?.some((m) => m.photoPath?.startsWith(circle)) : !('circles' in e);
+      check(`094 ${what}: the export answers schema ${schema}${schema === 5 ? ' with the circle and its photo' : ' without circles'}`,
+        r.ok && e.schema === schema && held, r.ok ? e._err : firstError(r.err));
+    }
+  } finally {
+    run('postgres', ['-c', `drop database if exists ${DB_NO_093} with (force)`]);
+    try { rmSync(work, { recursive: true, force: true }); } catch { /* leave it */ }
+  }
+}
+
 console.log('Privacy and GDPR: catalogue, export, delete, retention (T1118)');
 console.log('-------------------------------------------------------------');
 const probe = run('postgres', ['-At', '-c', 'select 1']);
@@ -562,7 +603,7 @@ if (!probe.ok) {
   console.log(`  Reason: ${probe.err.trim().split('\n')[0]}`);
   process.exit(0);
 }
-try { runTests(); } catch (err) { failures += 1; console.error(`FAIL  the run aborted: ${err.message}`); }
+try { runTests(); exportWithout093(); } catch (err) { failures += 1; console.error(`FAIL  the run aborted: ${err.message}`); }
 console.log(`\n${checks} assertions, ${checks - failures} passing, ${failures} failing.`);
 if (failures || checks === 0) process.exit(1);
 console.log('All privacy tests passed.');
