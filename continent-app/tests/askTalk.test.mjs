@@ -9,7 +9,7 @@ import { LINES, pick, talkView } from '../src/browse/ask/talkView.js';
 import { whyUnsure } from '../src/lib/ask/fields.js';
 import { parseIntent } from '../src/lib/ask/intent.js';
 import { readQuestion } from '../src/lib/ask/read.js';
-import { TALK_KINDS, talkOf } from '../src/lib/ask/talk.js';
+import { TALK_KINDS, breaksOff, talkOf } from '../src/lib/ask/talk.js';
 import { MAY_REPLY, TALK, checkReply, withReading } from '../src/lib/ask/talkReply.js';
 import { APP_TOPICS } from '../src/lib/ask/talkWords.js';
 import { askable } from '../src/lib/ask/view.js';
@@ -49,6 +49,11 @@ test('an absurd wish keeps its real part, and "and there?" goes on from the answ
   const raw = parseIntent('and there', { vocab: kit.vocabs.en, lang: 'en', now });
   assert.equal(talkOf('and there', raw, { rows: kit.cat.rows })?.kind, 'fragment');
   assert.equal(talkOf('and there', raw, { rows: kit.cat.rows, follows: true }), null);
+});
+
+test('only a line that stops halfway is asked for its rest', () => {
+  for (const q of ['we want to go with the', 'I was thinking about...', 'wij willen graag met de', 'wir fahren mit', 'on voudrait avec', 'queremos ir con', 'vorremmo andare con la']) assert.ok(breaksOff(q), q);
+  for (const q of ['christmas markets', 'mooiste kerstmarkten', 'when is Oktoberfest', 'the Colosseum', 'what is this for?', 'Kolosseum', 'marchés de Noël', 'mercadillos de Navidad', 'il Colosseo', 'and']) assert.ok(!breaksOff(q), q);
 });
 
 // ---- the lines ------------------------------------------------------------------

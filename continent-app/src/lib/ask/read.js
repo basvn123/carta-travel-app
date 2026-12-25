@@ -37,7 +37,7 @@ import { placeCandidate } from './outside.js';
 import { askScope, mentionedBy, needsGazetteer, plain } from './scope.js';
 import { inEnglish, plus, withNames } from './names.js';
 import { nearNames, nearPlace } from './nearName.js';
-import { mayLookUp, talkOf } from './talk.js';
+import { breaksOff, mayLookUp, talkOf } from './talk.js';
 import { isOn } from '../flags.js';
 import { isSight, sightsIn } from './sights.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
@@ -253,11 +253,11 @@ function readWith(turn, ctx, more) {
   }
   const place = placeOf(intent);
   const shape = kind ? 'kind' : shapeOf(heard, intent);
-  // Nothing was read, and nothing in the line is about travelling. With ask-talk it is asked for the rest;
-  // without it a joke or a sum is off topic, and any other line gets "no answer to that yet".
+  // Nothing was read, and nothing in the line is about travelling. With ask-talk a line that stops halfway
+  // is asked for the rest; without it a joke or a sum is off topic. Any other line gets "no answer to that yet".
   if (!shape && !lookUp && !chat.follows && !mayLookUp(q)) {
-    if (talks) return declined({ kind: 'talk', talk: { kind: 'fragment', topic: 'half', wish: null } });
-    if (['joke', 'absurd', 'knowledge'].includes(talkOf(q, own, chat)?.kind)) return declined({ kind: 'offtopic' });
+    if (talks && breaksOff(q)) return declined({ kind: 'talk', talk: { kind: 'fragment', topic: 'half', wish: null } });
+    if (!talks && ['joke', 'absurd', 'knowledge'].includes(talkOf(q, own, chat)?.kind)) return declined({ kind: 'offtopic' });
   }
   return { q: said, heard, intent, kind, size, shape, scope: null, lookUp, outside: null, place, about };
 }

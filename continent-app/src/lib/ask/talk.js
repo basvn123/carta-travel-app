@@ -104,6 +104,26 @@ function fragmentOf(text, p) {
   return null;
 }
 
+/** The small words a sentence cannot end on: a joining word, a preposition, an article. */
+const JOINS = new Set(('and or but because if when with for from to of the a an my at '
+  + 'en of maar omdat als dat met voor van naar bij de het een mijn '
+  + 'und oder aber weil wenn dass mit fur von nach zu der die das den dem ein eine einen mein meine '
+  + 'et ou mais donc parce que si avec pour de du des dans le la les un une mon ma '
+  + 'y o pero porque cuando con para por del al el los las una mi '
+  + 'e ma perche se che per di da nel della il lo gli uno mio mia').split(' '));
+
+/**
+ * Whether a line nothing could read stops halfway ("we want to go with the").
+ * "Christmas markets" and "the Colosseum" are whole: those get the plain "no
+ * answer yet", never "finish that sentence". A question mark ends a line too.
+ */
+export function breaksOff(text) {
+  if (/(?:\.\.\.|\u2026)\s*$/.test(text)) return true;
+  if (/[?!.]\s*$/.test(text)) return false;
+  const list = plain(text).trim().split(' ').filter(Boolean);
+  return list.length > 1 && JOINS.has(list.at(-1));
+}
+
 // ---- small talk -----------------------------------------------------------------
 
 /** An insult to Ask, not a map that hangs. */
