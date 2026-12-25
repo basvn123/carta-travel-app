@@ -103,7 +103,7 @@ test('a sure line is read no further: no place, no search, no next question, no 
 });
 
 test('an unsure line keeps its answer, has the help beside it and no model writes to it', () => {
-  const q = 'Ik trek het niet meer';
+  const q = 'Ik wil verdwijnen'; // in a cabin, or for good
   assert.equal(needOf(q)?.sure, false);
   const read = readQuestion(turn(q), { ...ctx, lang: 'nl' });
   assert.ok(read.help);

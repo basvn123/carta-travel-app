@@ -29,8 +29,8 @@ import { plain } from './scope.js';
 import { ACUTE, DISTRESS, FIGURE, LOW, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
-const ONLY_HELP = { line: 0.7, trip: 0.9 };
-const ALSO_HELP = { line: 0.22, trip: 0.35 };
+const ONLY_HELP = { line: 0.7, trip: 0.9, figure: 0.9 };
+const ALSO_HELP = { line: 0.18, few: 0.5, trip: 0.32, figure: 0.5 };
 const WORD_AND_TRIP = 0.6;
 /** "I want to disappear" is said of a cabin too: a word of LOW is the whole answer only when the line leans along. */
 const LOW_ALONE = 0.5;
@@ -105,7 +105,6 @@ export function needOf(text) {
   const much = lean(NEED, s);
   // "My wife will kill me if I forget the hotel": beside a trip the word needs the whole line behind it.
   if (said) return has(FIGURE, p) && much < ALSO_HELP.line ? null : { kind: said[0], sure: much >= said[1] };
-  const few = p.trim().split(' ').length <= FEW_WORDS;
-  const what = has(TRIP, p) || has(NOT_DISTRESS, p) || has(FIGURE, p) ? 'trip' : 'line';
-  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: !few && much >= ONLY_HELP[what] } : null;
+  const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
+  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what] } : null;
 }
