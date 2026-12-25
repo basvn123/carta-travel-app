@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchUserSettings, mergeUserSettings, saveUserSettings } from '../auth/tripStorage.js';
 import { settingsPush } from '../auth/settingsPush.js';
+import { baseForLink } from '../auth/settingsMerge.js';
 import { clampRatingRange, rangeFromMinTier } from '../lib/rating.js';
 import { readFavList, writeFavList } from '../lib/favorites.js';
 import { useI18n, LANG_PICKED_EVENT } from '../i18n/index.jsx';
@@ -81,7 +82,7 @@ export function useAccountSync({
   const langRef = useRef(lang);
   langRef.current = lang;
   const pushRef = useRef(null);
-  if (!pushRef.current) pushRef.current = settingsPush({ merge: mergeUserSettings, save: saveUserSettings });
+  if (!pushRef.current) pushRef.current = settingsPush({ merge: mergeUserSettings, read: fetchUserSettings, save: saveUserSettings });
 
   // Pull the signed-in user's saved settings once, right after login (never
   // when a shared link is already driving the view, see cameFromUrl above).
@@ -94,6 +95,9 @@ export function useAccountSync({
     }
     if (appliedForRef.current === user.id) return;
     appliedForRef.current = user.id;
+    // An answer that comes in after a sign-out, or for the account before this one, writes nothing on this device.
+    const current = () => appliedForRef.current === user.id;
+    const hydrated = () => { if (current()) hydratedRef.current = true; };
     if (cameFromUrl) {
       // A shared link is driving the view; skip the pull (it would fight the
       // link) but treat the account as hydrated so deliberate later edits save.
@@ -101,8 +105,11 @@ export function useAccountSync({
       // merges; hydration waits for it so the push cannot overwrite the
       // account's taste with this device's.
       // The link's view is in sync with nothing and is not the traveller's own: only what they change from here is sent.
-      pushRef.current.start({ ...settingsRef.current, lang: langRef.current });
+      const opened = { ...settingsRef.current, lang: langRef.current };
+      pushRef.current.start(opened);
       fetchUserSettings(user.id).then((settings) => {
+        if (!current()) return;
+        pushRef.current.start(baseForLink(opened, settings, { e9: isOn('E9') }));
         const accountTaste = settings?.choices?.taste;
         const localTaste = choicesRef.current?.taste;
         // The travel styles are the traveller's too: merged by id, so the
@@ -115,17 +122,15 @@ export function useAccountSync({
           ...mergeStylesForLink(prev, settings?.choices?.travel_styles, { e9: isOn('E9') }),
         }));
         // So is the passport: without this the push below would clear the account's.
-        if (passportNeedsWriteBack(loadPassport(), settings?.passport)) {
-          pushRef.current.start({ ...settingsRef.current, lang: langRef.current, passport: settings?.passport });
-          setWriteBack((n) => n + 1);
-        }
+        if (passportNeedsWriteBack(loadPassport(), settings?.passport)) setWriteBack((n) => n + 1);
         mergePassportIntoDevice(settings?.passport);
         if (tasteNeedsWriteBack(localTaste, accountTaste)) setWriteBack((n) => n + 1);
-      }).catch(() => {}).finally(() => { hydratedRef.current = true; });
+      }).catch(() => {}).finally(hydrated);
       return;
     }
     pushRef.current.start(settingsRef.current);
     fetchUserSettings(user.id).then((settings) => {
+      if (!current()) return;
       pushRef.current.start(settings);
       const localTaste = choicesRef.current?.taste;
       if (tasteNeedsWriteBack(localTaste, settings?.choices?.taste)) setWriteBack((n) => n + 1);
@@ -191,7 +196,7 @@ export function useAccountSync({
       if (Array.isArray(settings.visitedCountries)) mergeVisitedCountries(settings.visitedCountries);
       if (settings.savedLists && typeof settings.savedLists === 'object') mergeSavedListsIntoDevice(settings.savedLists);
       mergePassportIntoDevice(settings.passport);
-    }).catch(() => {}).finally(() => { hydratedRef.current = true; });
+    }).catch(() => {}).finally(hydrated);
     // The setters are App's useState setters, stable for the page's life, so
     // listing them never re-runs the pull; appliedForRef guards it regardless.
   }, [user, cameFromUrl, hasLocalOrigin, setChoices, setPriceMode, setCountryFilter, setTripKinds,
@@ -207,11 +212,11 @@ export function useAccountSync({
     // The shortlist rides in the same settings blob rather than a table
     // of its own: it is small and per user, so it needs no RLS surface.
     //
-    // The push sends THIS device's shortlist, while the pull unions. That
-    // asymmetry is deliberate but not free: a star removed on one device
-    // can be revived by a second one whose own shortlist changes later.
-    // The alternative, letting the account replace the local list, loses
-    // stars that were never anywhere else, which is the worse of the two.
+    // The push sends the stars set and taken away here (auth/settingsMerge.js),
+    // while the pull unions. That asymmetry is deliberate but not free: a
+    // star removed on one device stays on a second one that had it, until it
+    // is removed there too. The alternative, letting the account replace the
+    // local list, loses stars that were never anywhere else, which is worse.
     favorites: writeFavList(favorites),
     visitedCountries,
     savedLists,

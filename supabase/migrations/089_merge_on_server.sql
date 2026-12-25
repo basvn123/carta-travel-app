@@ -8,10 +8,12 @@
 --
 -- WHAT IT ADDS
 --
---   merge_account_things(p_changes)  kept trips, bookmarks, trips in progress
+--   merge_account_things(p_changes, p_user)
+--                                    kept trips, bookmarks, trips in progress
 --                                    and the device trip (table of 065), one
 --                                    decision per kind and id
---   merge_user_settings(p_changes)   the settings blob, one decision per key
+--   merge_user_settings(p_changes, p_user)
+--                                    the settings blob, one decision per key
 --   user_settings.key_times          when each settings key last changed, by
 --                                    the server's clock; a key that is here
 --                                    and not in settings was removed
@@ -41,7 +43,10 @@
 --
 -- SECURITY INVOKER, on purpose: both functions run as the signed-in caller,
 -- so the row policies of 065 and schema.sql still decide what can be read and
--- written. No user id is taken from the input. The empty search_path keeps a
+-- written. Rows are only ever the caller's own. p_user can only refuse: it is
+-- whose changes these are, and when somebody else is signed in by the time the
+-- call arrives nothing is written, so a phone that changes hands does not put
+-- one traveller's work in the other's account. The empty search_path keeps a
 -- caller's schema out of it. anon cannot call either.
 --
 -- IT IS ADDITIVE. Two columns on user_settings and two functions. No policy,
@@ -88,7 +93,7 @@ comment on column public.user_settings.merged_at is
 --            'kept'     the account's own copy is newer; body is that copy
 --            'gone'     a removal of something the account does not have
 --            'refused'  too big, or the account is full; nothing was written
-create or replace function public.merge_account_things(p_changes jsonb)
+create or replace function public.merge_account_things(p_changes jsonb, p_user uuid default null)
 returns jsonb
 language plpgsql
 volatile
@@ -113,6 +118,9 @@ declare
 begin
   if v_uid is null then
     raise exception 'merge_account_things: sign in first' using errcode = 'insufficient_privilege';
+  end if;
+  if p_user <> v_uid then
+    raise exception 'merge_account_things: another account is signed in now' using errcode = 'insufficient_privilege';
   end if;
   if p_changes is null or jsonb_typeof(p_changes) <> 'array' then
     raise exception 'merge_account_things: a list of changes is needed' using errcode = 'invalid_parameter_value';
@@ -207,13 +215,13 @@ begin
 end;
 $$;
 
-revoke all on function public.merge_account_things(jsonb) from public, anon;
-grant execute on function public.merge_account_things(jsonb) to authenticated;
+revoke all on function public.merge_account_things(jsonb, uuid) from public, anon;
+grant execute on function public.merge_account_things(jsonb, uuid) to authenticated;
 
 -- p_changes: [{ key, value, deleted, age_ms, seen_at }], at most 64 keys and
 -- 256 KB; seen_at is the key's key_times value when the device read it, or null.
 -- Returns { settings, key_times } as they now stand; an empty list only reads.
-create or replace function public.merge_user_settings(p_changes jsonb)
+create or replace function public.merge_user_settings(p_changes jsonb, p_user uuid default null)
 returns jsonb
 language plpgsql
 volatile
@@ -236,6 +244,9 @@ declare
 begin
   if v_uid is null then
     raise exception 'merge_user_settings: sign in first' using errcode = 'insufficient_privilege';
+  end if;
+  if p_user <> v_uid then
+    raise exception 'merge_user_settings: another account is signed in now' using errcode = 'insufficient_privilege';
   end if;
   if p_changes is null or jsonb_typeof(p_changes) <> 'array' then
     raise exception 'merge_user_settings: a list of changes is needed' using errcode = 'invalid_parameter_value';
@@ -319,8 +330,8 @@ begin
 end;
 $$;
 
-revoke all on function public.merge_user_settings(jsonb) from public, anon;
-grant execute on function public.merge_user_settings(jsonb) to authenticated;
+revoke all on function public.merge_user_settings(jsonb, uuid) from public, anon;
+grant execute on function public.merge_user_settings(jsonb, uuid) to authenticated;
 
 notify pgrst, 'reload schema';
 
@@ -328,7 +339,7 @@ notify pgrst, 'reload schema';
 do $$
 declare f regprocedure;
 begin
-  foreach f in array array['public.merge_account_things(jsonb)', 'public.merge_user_settings(jsonb)']::regprocedure[] loop
+  foreach f in array array['public.merge_account_things(jsonb, uuid)', 'public.merge_user_settings(jsonb, uuid)']::regprocedure[] loop
     if (select prosecdef from pg_proc where oid = f) then
       raise exception '% must run as the caller', f;
     end if;

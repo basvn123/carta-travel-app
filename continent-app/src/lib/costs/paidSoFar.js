@@ -21,14 +21,17 @@ const cents = (eur) => (Number.isFinite(Number(eur)) ? Math.round(Number(eur) * 
 /** The plan's own paid prices by key, in cents for the group: travel and each stay the traveller priced. */
 function planPaid(priced) {
   const out = [];
+  const stays = new Map();
   if (!priced?.parts) return out;
   if (priced.flight?.own && !priced.flight?.driving && Number(priced.parts.travel) > 0) {
     out.push({ key: 'travel', cents: cents(priced.parts.travel) });
   }
   (priced.stayCosts || []).forEach((s, i) => {
     const id = priced.stopDetails?.[i]?.destinationId;
-    if (s?.ownAccom && id && Number(s.accomTotal) > 0) out.push({ key: `stay:${id}`, cents: cents(s.accomTotal) });
+    if (s?.ownAccom && id && Number(s.accomTotal) > 0) stays.set(id, (stays.get(id) || 0) + cents(s.accomTotal));
   });
+  // One line a town, both visits in it: a ledger row says which town it is about, not which visit.
+  stays.forEach((c, id) => out.push({ key: `stay:${id}`, cents: c }));
   return out;
 }
 

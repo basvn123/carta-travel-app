@@ -39,11 +39,12 @@ export const accountThingsCloud = {
    * device's clock does. Each change is { kind, item_id, body, deleted,
    * age_ms, seen_at }; one row comes back per change, in order. Throws
    * PGRST202 or 42883 on a project without 089, and accountSync.js then
-   * merges on the device.
+   * merges on the device. `userId` is whose things these are: the server
+   * refuses when somebody else is signed in by then.
    */
-  async merge(changes) {
+  async merge(changes, userId) {
     const supabase = await getSupabase();
-    const { data, error } = await supabase.rpc('merge_account_things', { p_changes: changes });
+    const { data, error } = await supabase.rpc('merge_account_things', { p_changes: changes, p_user: userId });
     if (error) throw error;
     return data || [];
   },

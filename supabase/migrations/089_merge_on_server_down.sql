@@ -10,8 +10,8 @@
 
 begin;
 
-drop function if exists public.merge_account_things(jsonb);
-drop function if exists public.merge_user_settings(jsonb);
+drop function if exists public.merge_account_things(jsonb, uuid);
+drop function if exists public.merge_user_settings(jsonb, uuid);
 alter table public.user_settings
   drop column if exists key_times,
   drop column if exists merged_at;
@@ -20,8 +20,8 @@ notify pgrst, 'reload schema';
 
 do $$
 begin
-  if to_regprocedure('public.merge_account_things(jsonb)') is not null
-     or to_regprocedure('public.merge_user_settings(jsonb)') is not null then
+  if to_regprocedure('public.merge_account_things(jsonb, uuid)') is not null
+     or to_regprocedure('public.merge_user_settings(jsonb, uuid)') is not null then
     raise exception 'a merge function is still there';
   end if;
   raise notice 'merge on server removed';
