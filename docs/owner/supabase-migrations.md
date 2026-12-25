@@ -159,13 +159,14 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked -f supabase/migrations/094_export_circles.sql
      ```
      Applying it twice is safe. It runs in one transaction, and tries the export once before it is done.
-   - Check. The query above now answers `false` and `true`. Then sign in in the app, open the Account panel and choose "Download my data": the file says `"schema": 5` and your circles are under `circles`.
+   - Check. The query above now answers `false` and `true`. Then sign in in the app, open the Account panel and choose "Download my data": the file says `"schema": 5` and your circles are under `circles`, seats of group trips under `groupSeats`.
    - Undo:
      ```
      supabase db query --linked -f supabase/migrations/094_export_circles_down.sql
      ```
      Not one-way: it puts the function of today back word for word, and no row changes.
-   - Good to know: applying 069 again later puts the old export back. Apply 094 again after it.
+   - Good to know: applying 069 again later puts the old export back. Apply 094 again after it. To undo both, undo 094 first and 069 after it. In the other order the export also keeps working, at schema 3.
+   - Not in the file, also after 094: price alerts and their consent (073). That is open in ROADMAP C9.
    - Tested on 2026-12-25 on the same throwaway cluster, with part 7 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`: two travellers in each other's circles, neither with anything of the other in the new parts.
 9. **Count the photos left behind so far (after step 7; reads only).** This lists nothing and deletes nothing:
    ```
@@ -192,7 +193,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
       ```
       supabase functions deploy upload-scan --no-verify-jwt
       ```
-    - Check: with step 1 done, run the first query again after 15 minutes. The numbers go down, by at most 200 a run. A row that stays is a photo a message uses, or a delete that failed and is tried again.
+    - Check: with step 1 done, run the first query again after 15 minutes. The numbers go down, by at most 200 a run. A row that stays is a photo a message uses, or a delete that failed. It moves to the back of the list and is tried again, so it never blocks the others.
     - Undo: deploy the version from before this change again. One-way for the photos it removed.
     - Tested on 2026-12-25 with a stand-in for the database and Storage (`continent-app/tests/uploadScan.test.mjs`), not on Supabase and not in Deno.
 
