@@ -51,6 +51,13 @@ test('the exact spelling tells two places apart, and else the better known one i
   assert.deepEqual(read('Frankfurt oder Berlin', 'de').intent.compare, ['FRA', 'BER']);
 });
 
+test('the country behind a name says that it is a place, and which one', () => {
+  assert.equal(about(read('Tomar (Portugal): qué ver', 'es')), 'gem:tomar');
+  assert.equal(about(read('tomar el sol en Portugal', 'es')), null);
+  assert.deepEqual([about(read('Freiburg Schweiz mit Kindern', 'de')), about(read('Freiburg mit Kindern', 'de'))], ['gem:fribourg', 'gem:freiburg']);
+  assert.deepEqual([about(read('Roma Sweden in summer', 'en')), about(read('Roma in summer', 'en'))], ['gem:roma', 'FCO']);
+});
+
 test('the chat asks back where a word may be a place, and never says it does not know one of our own', () => {
   for (const [q, lang, id] of [['motel one reading parkplatz', 'de', 'gem:reading'], ['Oktoberfest Dokkum', 'fr', 'gem:dokkum']]) {
     const r = read(q, lang);

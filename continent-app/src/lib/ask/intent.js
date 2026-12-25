@@ -678,7 +678,9 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
       if (n === 1 && ordinary(key, tongues) ? !isName(i) || (other && !preferPlace && !MEANT.has(isName(i))) : n === 1 && !foreign && (stop.has(key) || (other && !preferPlace && isName(i) !== BESIDE && !(isName(i) === SURE && (places.some((e) => e.only) || !list.some((e) => e.kind === 'country')) && owned)))) break;
       // "In campo" is in the field: a second name of a place that is a word is that place only with its capital.
       if (n === 1 && !owned && worded(key, tongues) && !MEANT.has(isName(i))) break;
-      const best = [...places].sort((a, b) => (b.weight || 0) - (a.weight || 0))[0];
+      // "Freiburg Schweiz": the country behind the name says which of the two it is.
+      const land = landOf(vocab, toks[i + n]) || [];
+      const best = [...places].sort((a, b) => land.includes(b.cc) - land.includes(a.cc) || (b.weight || 0) - (a.weight || 0))[0];
       out.push({ i, n, id: best.value, entry: best });
       i += n - 1;
       break;
@@ -688,6 +690,8 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
 }
 
 const ANY = new Set(['any', 'en']);
+/** The countries a word names, or nothing. */
+const landOf = (vocab, w) => vocab.byKey.get(w)?.filter((e) => e.kind === 'country').map((e) => e.value);
 /** What follows a place that opens the question. */
 const FOLLOWS = new Set('with without for in met zonder voor mit ohne im avec sans pour con sin para senza per'.split(' '));
 /** A name by its capital in the middle of a sentence: "in Bergen" is no mountain. */
@@ -718,6 +722,8 @@ function nameTest(toks, typed, vocab, lang, tongues) {
     const here = worded(w, tongues);
     const starts = i === 0 && caps?.[0];
     if (starts && !here && FOLLOWS.has(next)) return SURE;
+    // "Tomar (Portugal): qué ver": the name with its own country behind it is that place, whatever the word says.
+    if ((caps?.[i] || toks.length === 2) && landOf(vocab, next)?.some((cc) => vocab.byKey.get(w)?.some((p) => p.cc === cc))) return SURE;
     // "cork à vélo", "derby met 100 euro": an English word before a small word of the language that is asked in.
     if (i === 0 && !here && WORD_IN.has(w) && SMALL[lang]?.has(next) && !SMALL.en.has(next)) return SURE;
     if (i === 0 && !['fur', 'oder', 'regen'].includes(w) && (timed(1) || (['in', 'im', 'en', 'a', 'for', 'voor', 'pour', 'para', 'per', ...(here && lang === 'de' ? [] : ['with', 'met', 'mit', 'avec', 'con'])].includes(next) && timed(2)))) return starts && lang !== 'de' ? SURE : true;

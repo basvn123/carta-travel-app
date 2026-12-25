@@ -100,6 +100,7 @@ function ownFirst(vocab, rows, lang) {
   const own = new Map();
   for (const p of rows) {
     const e = entry.get(p.id);
+    if (e) e.cc = p.iso2;
     // With its brackets only as it is written (`exact`): "Frankfurt oder Berlin" is no Frankfurt (Oder).
     if (e) for (const x of [...ownNames(p.city), ...[townNameIn(p.id, lang)].filter(Boolean).map((name) => ({ name }))]) { const k = /\(/.test(x.name) ? '' : keyOf(x.name); if (k) (e.own ||= new Set()).add(k); if (k) own.set(k, [...(own.get(k) || []), { e, ...x }]); }
   }
@@ -112,6 +113,8 @@ function ownFirst(vocab, rows, lang) {
     // A first part counts only where no place is called that by itself.
     const mine = all.some((x) => !x.part) ? all.filter((x) => !x.part) : all;
     const list = byKey.get(k) || [];
+    // "Freiburg" is a short name of Freiburg im Breisgau, as good as the German name of Fribourg.
+    for (const e of list) if (e.kind === 'place' && !mine.some((x) => x.e === e) && keyOf(e.label).startsWith(`${k} `)) mine.push({ e, name: k });
     const most = Math.max(...mine.map((x) => w(x.e)));
     const rest = list.filter((e) => e.kind !== 'place' || mine.some((x) => x.e === e) || w(e) > FAMOUS * most);
     // A shortened name never takes a word that is an area or a country, or another place's.
