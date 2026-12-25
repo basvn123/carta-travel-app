@@ -86,7 +86,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Decides: when a word nothing knows is read as a place, a country or an area Viantra covers.
 - Rule: asked only after the vocabulary, the names file and the gazetteer gave nothing, and never for a name a catalogue text holds (Mürren, the Alhambra). Same first letter, one slip (a letter too many, too few, wrong or two swapped), two in a word of 8 letters or more that is written as a name; 5 letters or more, a country 4. Of two names as near, only one that is much better known (0.12 of 1) is taken, else none. It is the answer only when `certain`: one slip, no other place one slip away, 7 letters or a well known place, and a gazetteer that loaded. Any other hit is asked ("Did you mean Altamura?"), with no place shown. A word in lower case must stand where a place stands and mean a well known place. An ordinary word of the app's or the catalogue's texts is never a slip ("campagne" is not Champagne, "waves" not Wales), and neither is a word of a famous sight, person, character, event or brand ("Chambord" is not Chambéry, "Dante" no lake; from `data/reference/ask_known_names.json`, Wikidata): `NO_SLIPS` in `continent-app/src/data/ask-names.js`, 4,091 words, made by `scripts/build_ask_names.py`. The answer says how it read the word (`askv.readAs`).
 - Constant: the constants at the top of `continent-app/src/lib/ask/nearName.js`
-- Test: `continent-app/tests/askKinds.test.mjs`; on 2026-12-25, of 387 made slips on the 400 biggest places 330 were read right, 8 asked with the right name, 3 read wrong and 46 not found, and 0 of 1,607 rightly spelt lines of the open sets were changed or asked
+- Test: `continent-app/tests/askKinds.test.mjs`; on 2026-12-25, of 387 made slips on the 400 biggest places 343 were read right, 8 asked with the right name, 2 asked with another, none read wrong and 34 not found, and 0 of 1,607 rightly spelt lines of the open sets were changed or asked
 
 ### ASK-047 A line nothing could read is not looked up by meaning (E1, E7)
 - Decides: when the nearest places of `/api/ask` may be an answer on their own.
@@ -99,6 +99,12 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Rule: only when the question names no place itself, or a town only inside the sight's name (Trevi in "Trevi Fountain"), and it is no walk, beach or peak to climb. The place is the covered one nearest to the sight, at most 15 km away; a sight without one keeps its name from others (Hagia Sophia). Of two sights with one name the one with 1.7 times the Wikipedia languages, else neither. What every town has (a Rathaus, a Forum) is no sight; a name of ordinary words needs a capital or stands alone. The answer says which place it is.
 - Constant: `AHEAD`, `FAMOUS`, `WORLD`, `GENERIC` in `scripts/ask_sights.py`; `SIGHT_LANGS` (25), `SIGHT_KM` (15) in `scripts/fetch_ask_known.py`; `LONG` in `continent-app/src/lib/ask/sights.js`
 - Test: `continent-app/tests/askSights.test.mjs`
+
+### ASK-049 A name nothing can read (E1, E7)
+- Decides: what the chat does with a name in a question that no list, sight or gazetteer knows.
+- Rule: it is always said ("Viantra can't search for \"Gilgamesh\" yet."), never passed over, and the words a question is only asked with ("how many days") are never named as missed. The rest of the question is read without the name, so a word inside it is no wish. When the question hangs on the name ("near X", "how many days for X") or nothing else is asked, no place is shown. "Rome or X" answers Rome and says X was not read. A small place read from one word of a longer strange name ("Hall" in "Carnegie Hall") does not count. German writes every noun with a capital: there one noun alone is a name only after "bei, nach, von, um, in, für" or beside "oder", and it is never said beside a place that was read.
+- Constant: `ASKED`, `INSIDE`, `LEAD` in `continent-app/src/lib/ask/unread.js`; `BIG` (100,000 people) in `continent-app/src/lib/ask/read.js`
+- Test: `continent-app/tests/askUnread.test.mjs`
 
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.
