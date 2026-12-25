@@ -35,10 +35,11 @@ import {
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
-import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, refusing, refusingRuns, seen, seenRun, sourceReport, unasked } from '../../shared/pageHealth.mjs';
-import { brake, brakeCount, brakeReport } from './brake.mjs';
+import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, lowAlarm, refusing, refusingRuns, runsShare, seen, seenRun, sourceReport, unasked, RULE } from '../../shared/pageHealth.mjs';
+import { brake, brakeCount, brakeReport, whole } from './brake.mjs';
 import { Q } from './queries.mjs';
 
+const RUN_LOG_DAYS = 21; // two weeks at half and whole pace to compare (brake.mjs), and one to spare
 const ROUTES_KEY = 'data/flights/_routes.json';
 const FILE_PREFIX = 'data/flights/';
 export const HEALTH_KEY = `${FILE_PREFIX}_health.json`;
@@ -82,7 +83,7 @@ async function healthOf(env, now) {
   const sources = { worker: await one('worker', off), box: await one('box', off) };
   const { alarm, ...pace } = brakeReport(await parsed(env, 'brake'), now);
   Object.assign(sources.worker, pace);
-  if (!off) sources.worker.alarm.push(...alarm);
+  if (!off) sources.worker.alarm.push(...alarm, ...lowAlarm('worker', await parsed(env, 'page_low'), now));
   if (!sources.box.day.asked && !sources.box.paused && !sources.box.alarm.length) delete sources.box;
   return { v: 1, at: new Date(now).toISOString(), alarm: Object.values(sources).flatMap((s) => s.alarm), sources };
 }
@@ -211,6 +212,8 @@ export async function sweepMinute(env, now = Date.now()) {
   if (dead) pages = unasked(pages, jobs.length - results.filter(Boolean).length);
   let runs = seenRun(await parsed(env, 'page_runs'), got);
   const quiet = byRuns ? refusingRuns(runs) : refusing(pages);
+  const share = byRuns ? runsShare(runs) : null;
+  if (share !== null && share <= RULE.warn) writes.push(setState(env, 'page_low', JSON.stringify({ at: now, share })));
   const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : quiet;
   if (reason) {
     const last = await parsed(env, 'pause:worker');
@@ -226,7 +229,7 @@ export async function sweepMinute(env, now = Date.now()) {
   const odd = results.findLast((r) => r?.odd);
   if (odd) writes.push(setState(env, 'odd_page', JSON.stringify({ at: new Date(now).toISOString(), reason: odd.reason, ...odd.odd, ofRun: `${got.refused}/${got.asked}` })));
   pace = brakeCount(pace, now, { asked: got.asked, dead, said: blocked >= BLOCKS_TO_PAUSE });
-  writes.push(setState(env, 'brake', JSON.stringify(byRuns ? brake(pace, now) : { ...pace, until: 0 })));
+  writes.push(setState(env, 'brake', JSON.stringify(byRuns ? brake(pace, now) : whole(pace, now))));
   writes.push(setState(env, 'hours:worker', JSON.stringify(addHour(await parsed(env, 'hours:worker'), got, now))));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
   return counts;
@@ -237,7 +240,7 @@ export async function publish(env, now = Date.now()) {
   const checkedIso = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
   const since = Number(await state(env, 'published_at')) || 0;
   await env.DB.prepare(Q.deletePastFares).bind(today).run();
-  await env.DB.prepare('DELETE FROM runs WHERE minute < ?').bind(Math.floor(now / 60000) - 10080).run();
+  await env.DB.prepare('DELETE FROM runs WHERE minute < ?').bind(Math.floor(now / 60000) - RUN_LOG_DAYS * 1440).run();
 
   // An airport's file changes when a flight from it or to it was checked.
   // T739: worked through a queue, PUBLISH_BATCH airports per run.

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { d1 } from "./helpers/d1.mjs";
 import worker, { HEALTH_KEY, publish, sweepMinute } from "../workers/flight-sweep/src/index.mjs";
-import { BRAKE, brake, brakeCount, brakeReport, deadShare } from "../workers/flight-sweep/src/brake.mjs";
+import { BRAKE, brake, brakeCount, brakeReport, deadShare, whole } from "../workers/flight-sweep/src/brake.mjs";
 import { flattenRoutes, isoDay, jobsForMinute, oweLater, oweMinutes, owedJobs, putOff, settleOwed } from "../workers/flight-sweep/src/plan.mjs";
 
 const HOUR = 3600000;
@@ -55,11 +55,25 @@ test("a run counts from 5 pages on, and an hour of yesterday leaves the count", 
 });
 
 test("the report: the share always, an alarm only at half pace", () => {
-  assert.deepEqual(brakeReport(null, TEN), { deadRuns: null, half: null, alarm: [] });
-  assert.deepEqual(brakeReport(day(500, 150), TEN), { deadRuns: 0.3, half: null, alarm: [] });
+  assert.deepEqual(brakeReport(null, TEN), { deadRuns: null, half: null, halfBefore: [], alarm: [] });
+  assert.deepEqual(brakeReport(day(500, 150), TEN), { deadRuns: 0.3, half: null, halfBefore: [], alarm: [] });
   const r = brakeReport(brake(day(500, 150), TEN), TEN);
-  assert.deepEqual(r.half, { since: new Date(TEN).toISOString(), until: new Date(TEN + DAY).toISOString() });
+  assert.deepEqual(r.half, { since: new Date(TEN).toISOString(), until: new Date(TEN + DAY).toISOString(), why: "dead" });
   assert.match(r.alarm.join(), /^worker runs at half pace since .* 10:00 UTC, until .* 10:00 UTC or later \(last 24 hours: 30% dead runs, 0 refusals\)$/);
+  const late = brakeReport(brake(day(500, 150), TEN), TEN + 30 * HOUR);
+  assert.match(late.alarm.join(), /half pace since .*too few runs to say, 0 refusals/, "in a stop it is still at half pace, and yesterday is gone");
+});
+
+test("half pace keeps its first moment when it goes on, and is remembered with its reason when it ends", () => {
+  let s = brake(day(500, 150), TEN);
+  s = brake(day(500, 150, TEN + 20 * HOUR, s), TEN + DAY);
+  assert.deepEqual([s.from, s.until, s.past], [TEN, TEN + 2 * DAY, undefined]);
+  s = brake({ ...s, hours: day(500, 0).hours }, TEN + 2 * DAY);
+  assert.deepEqual([s.until, s.past], [0, [[TEN, TEN + 2 * DAY, "dead"]]]);
+  assert.deepEqual(brakeReport(s, TEN + 2 * DAY).halfBefore, [{ since: new Date(TEN).toISOString(), until: new Date(TEN + 2 * DAY).toISOString(), why: "dead" }]);
+  for (let i = 0; i < 50; i += 1) s = whole({ ...s, from: i, until: i + 1, why: "said" }, i + 1);
+  assert.deepEqual([s.past.length, s.past.at(-1)], [40, [49, 50, "said"]]);
+  assert.equal(whole(s, 99), s, "whole already");
 });
 
 const m0 = TEN / 60000;
@@ -186,6 +200,7 @@ test("with the strict rule nothing slows down: the state is counted, half pace i
   await sweepMinute({ DB, DATA, SWEEP_STOP: "pages" }, t);
   assert.deepEqual(asked, turnOf(t));
   assert.equal(stateOf(db, "brake").until, 0);
+  assert.equal(stateOf(db, "brake").past.length, 1);
   const { health } = await (await worker.fetch(new Request("https://x/status"), { DB, DATA })).json();
   assert.equal(health.sources.worker.half, null);
   assert.deepEqual(health.alarm, []);

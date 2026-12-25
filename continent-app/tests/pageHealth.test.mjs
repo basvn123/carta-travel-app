@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { searchDay } from "../workers/shared/flightSearch.mjs";
 import { nextPause, pauseAfter } from "../workers/flight-sweep/src/plan.mjs";
 import {
-  RULE, addHour, cleanCounts, cleanPause, count, isDead, isQuiet, noCounts, refusing, refusingRuns, seen, seenRun, sourceReport, unasked,
+  RULE, addHour, cleanCounts, cleanPause, count, isDead, isQuiet, lowAlarm, noCounts, refusing, refusingRuns, seen, seenRun, sourceReport, unasked,
 } from "../workers/shared/pageHealth.mjs";
 
 // fli refuses a past travel date, so the clock stands before the oldest saved page (flightSearch.test.mjs).
@@ -227,6 +227,13 @@ test("the last 15 runs are a refusal together under one normal page in five, a r
   assert.equal(refusingRuns(runs([...dead, [17, 3]])), "few-normal-pages");
   assert.equal(runs([...dead, [0, 0]]).length, 14);
   assert.equal(runs(Array(40).fill([3, 0])).length, RULE.runs);
+});
+
+test("the warning before that stop is said for three hours", () => {
+  const low = { at: NOW - 2 * HOUR, share: 0.23 };
+  assert.deepEqual(lowAlarm("worker", low, NOW), ["worker came close to a stop: 23% normal pages over its last 15 runs at 2026-12-25 10:30 UTC, it stops under 20%"]);
+  assert.deepEqual(lowAlarm("worker", low, NOW + HOUR), []);
+  assert.deepEqual(lowAlarm("worker", null, NOW), []);
 });
 
 test("a page without data is described in a few words, a normal one and a timeout are not", async () => {

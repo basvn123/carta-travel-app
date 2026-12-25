@@ -25,7 +25,7 @@
  *
  * Pure; the state is plain JSON, kept by the caller.
  */
-export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000, start: 5, runs: 15 };
+export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000, start: 5, runs: 15, warn: 0.25 };
 const HOUR = 3600000;
 const KEEP_HOURS = 48;
 const DAY = 24 * HOUR;
@@ -55,12 +55,20 @@ export function seenRun(runs, c) {
   const pages = c.normal + c.refused;
   return pages ? [...(runs || []), [pages, c.normal]].slice(-RULE.runs) : runs || [];
 }
-/** Why the last runs together are a refusal, or null. */
-export function refusingRuns(runs) {
+/** The share of normal pages over the last runs together, or null with too few to say. */
+export function runsShare(runs) {
   if (!runs || runs.length < RULE.runs) return null;
   const [pages, normal] = [0, 1].map((i) => runs.reduce((n, r) => n + r[i], 0));
-  return normal < RULE.share * pages ? 'few-normal-pages' : null;
+  return normal / pages;
 }
+/** Why the last runs together are a refusal, or null. */
+export const refusingRuns = (runs) => {
+  const share = runsShare(runs);
+  return share !== null && share < RULE.share ? 'few-normal-pages' : null;
+};
+/** The warning before that stop: `low` is the last time the share was at or under RULE.warn, { at, share }. */
+export const lowAlarm = (name, low, now) => (low && now - low.at < RULE.hours * HOUR
+  ? [`${name} came close to a stop: ${Math.round(100 * low.share)}% normal pages over its last ${RULE.runs} runs at ${minute(low.at)} UTC, it stops under ${100 * RULE.share}%`] : []);
 export const isQuiet = (reason) => /-normal-pages$/.test(reason || '');
 
 export const COUNTS = ['asked', 'ok', 'empty', 'failed', 'refused', 'normal'];

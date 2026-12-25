@@ -252,9 +252,34 @@ test("by runs: one dead minute in three never stops the sweep, 15 dead ones do, 
   const e = { DB, DATA: r2().DATA, SWEEP_STOP: "runs" };
   for (let i = 0; i < 45; i += 1) { body = i % 3 ? GOOD() : ODD; await sweepMinute(e, TEN + i * 60000); }
   assert.equal(stateOf(db).pause_until, undefined);
+  assert.equal(stateOf(db).page_low, undefined, "far from the stop");
   body = ODD;
   const end = await runOn(e, TEN + 45 * 60000);
   assert.ok(end.minutes <= 15 && end.asked <= 75, `${end.asked} asked in ${end.minutes} minutes`);
   assert.equal(JSON.parse(stateOf(db)["pause:worker"]).reason, "few-normal-pages");
   assert.deepEqual(JSON.parse(stateOf(db).page_runs), [], "judged afresh after the pause");
+});
+
+test("by runs: a quarter normal pages or less is a warning in the health file, only with that rule", async () => {
+  const t = busy(8);
+  for (const [stop, near, alarms] of [["runs", 0.25, 1], ["runs", 0.3, 0], ["pages", 0.25, 0]]) {
+    const { db, DB } = d1();
+    const { files, DATA } = r2();
+    // 14 runs of 10 pages; the last one, all normal, brings the share to about a quarter.
+    const n = jobsForMinute(flattenRoutes(MANY.routes), {}, t).length;
+    const normal = Math.floor(near * (140 + n)) - n;
+    db.prepare("INSERT INTO state (k, v) VALUES ('page_runs', ?)").run(JSON.stringify([[10, normal], ...Array(13).fill([10, 0])]));
+    body = GOOD();
+    await sweepMinute({ DB, DATA, SWEEP_STOP: stop }, t);
+    await publish({ DB, DATA, SWEEP_STOP: stop }, t + 60000);
+    assert.equal(files[HEALTH_KEY].alarm.filter((a) => /came close to a stop/.test(a)).length, alarms, `${stop} ${near}`);
+  }
+});
+
+test("the log of runs is kept three weeks, to compare half and whole pace", async () => {
+  const { db, DB } = d1();
+  const now = TEN / 60000;
+  for (const ago of [20, 22]) db.prepare("INSERT INTO runs (minute, jobs) VALUES (?, 1)").run(now - ago * 1440);
+  await publish({ DB, DATA: r2().DATA }, TEN);
+  assert.deepEqual(db.prepare("SELECT minute FROM runs").all().map((r) => now - r.minute), [20 * 1440]);
 });
