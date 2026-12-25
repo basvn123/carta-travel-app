@@ -695,7 +695,11 @@ export function checkSchemaTable(markdown, schema = WIRE_SCHEMA) {
 // of object literals passed to insert, update, upsert and rpc (shorthand and
 // quoted keys included); a const in the same file holding a string, an array
 // of strings joined, or an object literal; and a local wrapper that forwards
-// its first parameter to .rpc(), whose literal call sites are followed. What
+// its first parameter to .rpc() or .from(), whose literal call sites are
+// followed. A name that can be one of a few literals (a choice `a ? x : y`,
+// `for (const t of ['x', 'y'])`, a row of a const table taken apart with
+// `const [t] = TABLE[kind]`) is checked for every one of them. A const is the
+// one in scope at the call, not the first of that name in the file. What
 // it cannot see (a row object built elsewhere, a spread) is counted as
 // unresolved and printed, not guessed. A .from() or .rpc() on the Supabase
 // client whose name is not a literal and not a followed wrapper is a problem
@@ -838,7 +842,7 @@ function stringValue(expr) {
 }
 
 /** Top-level keys of an object literal `{ ... }`; `spread` when one is a spread. */
-function objectKeys(expr, code = null) {
+function objectKeys(expr, code = null, at = Infinity) {
   const e = String(expr || '').trim();
   if (!e.startsWith('{') || matchClose(e, 0) !== e.length - 1) return null;
   const keys = [];
@@ -847,7 +851,7 @@ function objectKeys(expr, code = null) {
     if (part.startsWith('...')) {
       // `{ ...args, p_extra }` where args is a const object in the same file.
       const ident = part.slice(3).trim();
-      const inner = code && /^[A-Za-z_$][\w$]*$/.test(ident) ? objectKeys(resolveConst(code, ident) || '', code) : null;
+      const inner = code && /^[A-Za-z_$][\w$]*$/.test(ident) ? objectKeys(resolveConst(code, ident, at) || '', code, at) : null;
       if (inner) { keys.push(...inner.keys); spread = spread || inner.spread; } else spread = true;
       continue;
     }
@@ -858,15 +862,123 @@ function objectKeys(expr, code = null) {
   return { keys, spread };
 }
 
+/** Whether the block that holds `from` is still open at `to`. */
+function inScope(code, from, to) {
+  let depth = 0;
+  for (let j = from; j < to; j += 1) {
+    const c = code[j];
+    if (c === '\'' || c === '"' || c === '`') { j = skipString(code, j) - 1; continue; }
+    if (c === '{') depth += 1;
+    else if (c === '}') { depth -= 1; if (depth < 0) return false; }
+  }
+  return true;
+}
+
+/** Where the value of `const name = ` starts, for a use at `at`: the nearest one in scope, or one at the top of the file further down. */
+function constAt(code, name, at) {
+  const decl = `const\\s+${name.replace(/\$/g, '\\$')}\\s*=\\s*`;
+  const ends = (re) => [...code.matchAll(re)].map((m) => m.index + m[0].length);
+  const all = ends(new RegExp(`\\b${decl}`, 'g'));
+  if (at === Infinity) return all.length ? all[0] : -1;
+  const near = all.filter((j) => j <= at && inScope(code, j, at)).pop();
+  return near ?? ends(new RegExp(`^(?:export\\s+)?${decl}`, 'gm')).find((j) => j > at) ?? -1;
+}
+
+/** `cond ? a : b` taken apart at the top level, or null. */
+function ternary(expr) {
+  let depth = 0;
+  let q = -1;
+  let open = 0;
+  for (let j = 0; j < expr.length; j += 1) {
+    const c = expr[j];
+    if (c === '\'' || c === '"' || c === '`') { j = skipString(expr, j) - 1; continue; }
+    if ('([{'.includes(c)) depth += 1;
+    else if (')]}'.includes(c)) depth -= 1;
+    else if (depth === 0 && c === '?') {
+      if (expr[j + 1] === '?' || expr[j + 1] === '.') { j += 1; continue; }
+      if (q < 0) q = j; else open += 1;
+    } else if (depth === 0 && c === ':' && q >= 0) {
+      if (open) open -= 1;
+      else return { cond: expr.slice(0, q).replace(/\s+/g, ' ').trim(), a: expr.slice(q + 1, j).trim(), b: expr.slice(j + 1).trim() };
+    }
+  }
+  return null;
+}
+
+/**
+ * Every literal an expression can be, as [{ expr, when }], or null when that
+ * cannot be read. `when` names the condition and the side, so two choices on
+ * the same condition can be paired.
+ */
+function literalsOf(code, expr, at) {
+  const e = String(expr || '').trim();
+  if (stringValue(e) || (e.startsWith('{') && matchClose(e, 0) === e.length - 1)) return [{ expr: e, when: '' }];
+  const t = ternary(e);
+  if (t) {
+    const a = literalsOf(code, t.a, at);
+    const b = literalsOf(code, t.b, at);
+    if (!a || !b) return null;
+    return [...a.map((x) => ({ ...x, when: `+${t.cond}${x.when}` })), ...b.map((x) => ({ ...x, when: `-${t.cond}${x.when}` }))];
+  }
+  if (!/^[A-Za-z_$][\w$]*$/.test(e)) return null;
+  const id = e.replace(/\$/g, '\\$');
+  const last = (re) => [...code.slice(0, at).matchAll(re)].filter((m) => inScope(code, m.index + m[0].length, at)).pop();
+  // for (const table of ['a', 'b']) { ... }
+  const loop = last(new RegExp(`\\bfor\\s*\\(\\s*const\\s+${id}\\s+of\\s*(?=\\[)`, 'g'));
+  if (loop) {
+    const open = loop.index + loop[0].length;
+    return allLiteral(splitTop(code.slice(open + 1, matchClose(code, open))));
+  }
+  // const [table, col] = TABLE[kind], with TABLE an object of arrays
+  const apart = [...code.slice(0, at).matchAll(/\bconst\s*\[([^\]]*)\]\s*=\s*([A-Za-z_$][\w$]*)\s*\[/g)]
+    .filter((m) => m[1].split(',').map((x) => x.trim()).includes(e) && inScope(code, m.index + m[0].length, at)).pop();
+  if (apart) {
+    const pos = apart[1].split(',').map((x) => x.trim()).indexOf(e);
+    const table = resolveConst(code, apart[2], apart.index);
+    if (!table || !table.startsWith('{')) return null;
+    const rows = splitTop(table.slice(1, -1)).map((row) => row.slice(row.indexOf(':') + 1).trim());
+    if (!rows.length || rows.some((r) => !r.startsWith('['))) return null;
+    return allLiteral(rows.map((r) => splitTop(r.slice(1, -1))[pos]));
+  }
+  const known = resolveConst(code, e, at);
+  if (known) return [{ expr: known, when: '' }];
+  const j = constAt(code, e, at);
+  if (j < 0) return null;
+  let end = j;
+  while (end < code.length && code[end] !== ';') {
+    if ('\'"`'.includes(code[end])) end = skipString(code, end);
+    else if ('([{'.includes(code[end])) end = matchClose(code, end) + 1;
+    else end += 1;
+  }
+  const value = code.slice(j, end).trim();
+  return value === e ? null : literalsOf(code, value, j);
+}
+const allLiteral = (list) => (list.length && list.every((x) => stringValue(x) && !stringValue(x).template) ? list.map((expr) => ({ expr, when: '' })) : null);
+
+/** The function a parameter belongs to: { name, pos, params, declAt }, or null. */
+function parameterOf(code, ident, at) {
+  const decls = [...code.slice(0, at).matchAll(/(?:function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>)/g)];
+  const decl = decls.pop();
+  if (!decl) return null;
+  const params = (decl[2] ?? decl[4]).split(',').map((x) => x.trim().split('=')[0].trim());
+  const pos = params.indexOf(ident);
+  return pos < 0 ? null : { name: decl[1] || decl[3], pos, params, declAt: decl.index };
+}
+
+/** The arguments of every call of a function in the same file. */
+function callsOf(code, { name, declAt }) {
+  const re = new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*\\(`, 'g');
+  return [...code.matchAll(re)].filter((w) => w.index < declAt || w.index > declAt + 40 + name.length)
+    .map((w) => ({ index: w.index, args: splitTop(code.slice(w.index + w[0].length, matchClose(code, w.index + w[0].length - 1))) }));
+}
+
 /**
  * Resolve an identifier to a literal declared with const in the same file:
  * a string, an array of strings with .join(sep), or an object literal.
  */
-function resolveConst(code, name) {
-  const re = new RegExp(`\\bconst\\s+${name.replace(/\$/g, '\\$')}\\s*=\\s*`, 'g');
-  const m = re.exec(code);
-  if (!m) return null;
-  const j = m.index + m[0].length;
+function resolveConst(code, name, at = Infinity) {
+  const j = constAt(code, name, at);
+  if (j < 0) return null;
   const c = code[j];
   if (c === '\'' || c === '"' || c === '`') return code.slice(j, skipString(code, j));
   if (c === '{') return code.slice(j, matchClose(code, j) + 1);
@@ -972,36 +1084,50 @@ export function extractSupabaseCalls(source, file) {
   const code = stripComments(source);
   const out = { tables: [], rpcs: [], invokes: [], dynamic: [], unresolved: [] };
   const at = (idx) => `${file}:${lineAt(code, idx)}`;
-  const literal = (expr) => {
+  const literal = (expr, idx) => {
     const e = String(expr || '').trim();
     let v = stringValue(e);
     if (!v && /^[A-Za-z_$][\w$]*$/.test(e)) {
-      const r = resolveConst(code, e);
+      const r = resolveConst(code, e, idx);
       v = r ? stringValue(r) : null;
     }
     return v;
   };
-  const keysOf = (expr, where, what) => {
-    let e = String(expr || '').trim();
+  const keysOf = (expr, where, what, idx) => {
+    const e = String(expr || '').trim();
     const keys = new Set();
-    if (/^[A-Za-z_$][\w$]*$/.test(e)) {
-      const ident = e;
-      e = resolveConst(code, ident) || e;
+    let objs = [e];
+    if (e.startsWith('[') && matchClose(e, 0) === e.length - 1) objs = splitTop(e.slice(1, -1));
+    else {
+      const can = literalsOf(code, e, idx);
+      if (can) objs = can.map((x) => x.expr);
       // `const row = { a }; row.b = ...;` is how a patch object grows here.
-      if (e !== ident) {
-        const grow = new RegExp(`\\b${ident.replace(/\$/g, '\\$')}\\.([A-Za-z_]\\w*)\\s*=(?!=)`, 'g');
-        for (const g of code.matchAll(grow)) keys.add(g[1]);
+      if (can && /^[A-Za-z_$][\w$]*$/.test(e)) {
+        const grow = new RegExp(`\\b${e.replace(/\$/g, '\\$')}\\.([A-Za-z_]\\w*)\\s*=(?!=)`, 'g');
+        for (const g of code.slice(constAt(code, e, idx), idx).matchAll(grow)) keys.add(g[1]);
       }
     }
-    const arr = e.startsWith('[') && matchClose(e, 0) === e.length - 1;
-    const objs = arr ? splitTop(e.slice(1, -1)) : [e];
     for (const o of objs) {
-      const k = objectKeys(o, code);
+      const k = objectKeys(o, code, idx);
       if (!k) { out.unresolved.push(`${where} ${what}(${e.slice(0, 30)})`); return [...keys]; }
       k.keys.forEach((x) => keys.add(x));
       if (k.spread) out.unresolved.push(`${where} ${what}: a spread or computed key`);
     }
     return [...keys];
+  };
+
+  /** The table names a .from() argument can be, or null when one cannot be read. */
+  const tablesOf = (expr, idx) => {
+    const plain = (list) => {
+      const v = list?.map((x) => stringValue(x.expr));
+      return v?.length && v.every((x) => x && !x.template) ? v.map((x) => x.value) : null;
+    };
+    const known = plain(literalsOf(code, expr, idx));
+    if (known) return known;
+    const param = parameterOf(code, String(expr).trim(), idx);
+    if (!param) return null;
+    const passed = callsOf(code, param).map((c) => plain(literalsOf(code, c.args[param.pos], c.index)));
+    return passed.length && passed.every(Boolean) ? [...new Set(passed.flat())] : null;
   };
 
   // .from('table') chains
@@ -1013,23 +1139,23 @@ export function extractSupabaseCalls(source, file) {
     const args = splitTop(code.slice(open + 1, close));
     const recv = receiverBefore(code, m.index);
     const onClient = CLIENT_RECEIVER.test(recv) || recv === ')';
-    const name = args.length === 1 ? stringValue(args[0]) : null;
-    if (!name || name.template) {
+    const names = args.length === 1 && onClient ? tablesOf(args[0], m.index) : null;
+    if (!names) {
       if (CLIENT_RECEIVER.test(recv)) out.dynamic.push(`${at(m.index)} .from(${args.join(', ')}) has no literal table name`);
       continue;
     }
-    if (!onClient || !/^[a-z_][a-z0-9_]*$/.test(name.value)) continue;
+    if (!names.every((x) => /^[a-z_][a-z0-9_]*$/.test(x))) continue;
     const where = at(m.index);
     // readCols: selected, filtered or ordered on (Postgres wants SELECT on
     // each). writeCols: the keys of an insert, update or upsert payload.
     // star: select('*') or a bare select(), which needs every column.
-    const call = { table: name.value, where, readCols: new Set(), writeCols: new Set(), embeds: [], ops: new Set(), star: false };
+    const call = { where, readCols: new Set(), writeCols: new Set(), embeds: [], ops: new Set(), star: false };
     for (const link of readChain(code, close + 1)) {
       const { method, args: a } = link;
       if (method === 'select') {
         call.ops.add('select');
         if (!a.length) { call.star = true; continue; }
-        const v = literal(a[0]);
+        const v = literal(a[0], m.index);
         if (!v || v.template) { out.unresolved.push(`${where} select(${a[0].slice(0, 30)})`); continue; }
         const sel = parseSelect(v.value);
         sel.cols.forEach((c) => call.readCols.add(c));
@@ -1037,33 +1163,38 @@ export function extractSupabaseCalls(source, file) {
         call.embeds.push(...sel.embeds);
         if (sel.unresolved) out.unresolved.push(`${where} select: ${sel.unresolved} item(s) not plain columns`);
       } else if (WRITES[method]) {
-        call.ops.add(WRITES[method]);
-        if (method !== 'delete' && a.length) keysOf(a[0], where, method).forEach((c) => call.writeCols.add(c));
+        // ignoreDuplicates is `on conflict do nothing`: it updates no row, so it needs no UPDATE.
+        const skips = method === 'upsert' && /ignoreDuplicates\s*:\s*true/.test(a[1] || '');
+        call.ops.add(skips ? 'insert' : WRITES[method]);
+        if (method !== 'delete' && a.length) keysOf(a[0], where, method, m.index).forEach((c) => call.writeCols.add(c));
         if (method === 'upsert' && a[1]) {
           const opt = /onConflict\s*:\s*(['"`])([^'"`]+)\1/.exec(a[1]);
           if (opt) opt[2].split(',').map((x) => x.trim()).filter(Boolean).forEach((c) => call.readCols.add(c));
         }
       } else if (method === 'match') {
-        keysOf(a[0], where, 'match').forEach((c) => call.readCols.add(c));
+        keysOf(a[0], where, 'match', m.index).forEach((c) => call.readCols.add(c));
       } else if (method === 'or' || method === 'and') {
-        const v = literal(a[0]);
+        const v = literal(a[0], m.index);
         if (v) filterColumns(v.value).forEach((c) => call.readCols.add(c));
         else out.unresolved.push(`${where} ${method}(...)`);
       } else if (COLUMN_FILTERS.has(method) && a.length) {
-        const v = literal(a[0]);
+        const v = literal(a[0], m.index);
         if (!v || v.template) { out.unresolved.push(`${where} ${method}(${a[0].slice(0, 30)})`); continue; }
         if (v.value.includes('.')) { out.unresolved.push(`${where} ${method}('${v.value}') on an embedded resource`); continue; }
         call.readCols.add(v.value);
       }
     }
     if (!call.ops.size) call.ops.add('select');
-    out.tables.push({
-      ...call,
-      readCols: [...call.readCols],
-      writeCols: [...call.writeCols],
-      columns: [...new Set([...call.readCols, ...call.writeCols])],
-      ops: [...call.ops],
-    });
+    for (const table of names) {
+      out.tables.push({
+        table,
+        ...call,
+        readCols: [...call.readCols],
+        writeCols: [...call.writeCols],
+        columns: [...new Set([...call.readCols, ...call.writeCols])],
+        ops: [...call.ops],
+      });
+    }
   }
 
   // .rpc('fn', { args }) and local wrappers around .rpc(param, args)
@@ -1076,7 +1207,7 @@ export function extractSupabaseCalls(source, file) {
     let resolved = true;
     if (argExpr !== undefined) {
       const e = String(argExpr).trim();
-      const k = objectKeys(/^[A-Za-z_$][\w$]*$/.test(e) ? (resolveConst(code, e) || e) : e, code);
+      const k = objectKeys(/^[A-Za-z_$][\w$]*$/.test(e) ? (resolveConst(code, e, idx) || e) : e, code, idx);
       if (!k) {
         resolved = false;
         out.unresolved.push(`${where} rpc('${v.value}', ${e.slice(0, 30)})`);
@@ -1094,28 +1225,29 @@ export function extractSupabaseCalls(source, file) {
     const close = matchClose(code, open);
     const args = splitTop(code.slice(open + 1, close));
     if (pushRpc(args[0], args[1], m.index)) continue;
+    // One of a few literals: each with the arguments that go with it.
+    const fns = literalsOf(code, args[0], m.index);
+    if (fns?.every((f) => stringValue(f.expr) && !stringValue(f.expr).template)) {
+      const given = args[1] === undefined ? null : literalsOf(code, args[1], m.index);
+      for (const f of fns) {
+        const own = given && (given.length === 1 ? given[0] : given.find((g) => g.when === f.when));
+        pushRpc(f.expr, own ? own.expr : args[1], m.index);
+      }
+      continue;
+    }
     // Not a literal: is it a parameter of the function it sits in?
-    const before = code.slice(0, m.index);
-    const decls = [...before.matchAll(/(?:function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>)/g)];
-    const decl = decls.pop();
-    const params = decl ? (decl[2] ?? decl[4]).split(',').map((p) => p.trim().split('=')[0].trim()) : [];
-    const pos = params.indexOf(String(args[0] || '').trim());
-    if (decl && pos >= 0) {
-      wrappers.set(decl[1] || decl[3], { fnPos: pos, argPos: params.indexOf(String(args[1] || '').trim()), declAt: decl.index });
+    const param = parameterOf(code, String(args[0] || '').trim(), m.index);
+    if (param) {
+      wrappers.set(param.name, { fnPos: param.pos, argPos: param.params.indexOf(String(args[1] || '').trim()), declAt: param.declAt });
     } else {
       out.dynamic.push(`${at(m.index)} .rpc(${args.join(', ').slice(0, 40)}) has no literal function name`);
     }
   }
   for (const [name, { fnPos, argPos, declAt }] of wrappers) {
-    const re = new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*\\(`, 'g');
-    let w;
     let found = 0;
-    while ((w = re.exec(code))) {
-      if (w.index >= declAt && w.index <= declAt + 40 + name.length) continue; // the declaration itself
-      const open = w.index + w[0].length - 1;
-      const args = splitTop(code.slice(open + 1, matchClose(code, open)));
-      if (pushRpc(args[fnPos], argPos >= 0 ? args[argPos] : undefined, w.index)) found += 1;
-      else out.dynamic.push(`${at(w.index)} ${name}(${String(args[fnPos] || '').slice(0, 30)}) forwards a non-literal function name to .rpc()`);
+    for (const { index, args } of callsOf(code, { name, declAt })) {
+      if (pushRpc(args[fnPos], argPos >= 0 ? args[argPos] : undefined, index)) found += 1;
+      else out.dynamic.push(`${at(index)} ${name}(${String(args[fnPos] || '').slice(0, 30)}) forwards a non-literal function name to .rpc()`);
     }
     if (!found) out.dynamic.push(`${file}: ${name}() forwards to .rpc() but no literal call of it was found`);
   }
