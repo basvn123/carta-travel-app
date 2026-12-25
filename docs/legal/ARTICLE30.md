@@ -114,6 +114,7 @@ legal review (T1118-a); each is one constant in 069.
 | `circle_members` | 078 | Yes | Until the member leaves, or the circle or the member's account is deleted; who invited them is set to null when that account goes | Cascade |
 | `circle_messages` | 087 | Yes (texts, photo paths) | Until the author takes it out, or the circle or the author's account is deleted. This is the row only: see the note on `circle-album` below the table | Cascade |
 | `circle_notes` | 086 | Yes | Until the author takes it out, or the circle or the author's account is deleted | Cascade |
+| `circle_photo_purge_queue` | 093 | File paths (hold the circle's id, no account id) | Until upload-scan has deleted the file from `circle-album`; until it is deployed with its circle half and scheduled, a row stays | upload-scan |
 | `circle_proposals` | 078 | Yes | Until taken out, or the circle or the proposer's account is deleted | Cascade |
 | `circle_reactions` | 087 | Yes | Until taken back, or the message or the member's account is deleted | Cascade |
 | `circle_seats` | 083 | Yes (a name typed for someone without an account) | Until taken out (only while nobody claimed it), or the circle or the account that typed it is deleted; who claimed it is set to null when that account goes | Cascade |

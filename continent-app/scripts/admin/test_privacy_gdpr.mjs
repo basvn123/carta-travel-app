@@ -11,7 +11,7 @@
  *      docs/legal/ARTICLE30.md (section 2a). A migration that adds a table
  *      fails this run until the record says how long its rows are kept.
  *   2. EXPORT. Two travellers each own a row in every table below. The
- *      victim's export_user_data() is schema 4, carries a row from each
+ *      victim's export_user_data() is schema 5 (094), carries a row from each
  *      table (the schema 3 keys and the 069 keys, the waitlist sign-up with
  *      the account's own address included), and holds no id or address of
  *      the other traveller; the other traveller's export holds nothing of
@@ -33,6 +33,16 @@
  *   5. DOWN. 069_privacy_gdpr_down.sql puts schema 3 back and removes the
  *      trigger and the sweep; 069 then applies again. 092's down file puts
  *      061's rule back, and 092 applies again.
+ *   6. CIRCLE PHOTOS (093). Two travellers in one circle. One removes a
+ *      photo, one deletes their account, the circle goes: each time exactly
+ *      the files nobody uses any more are queued, never the other's. The
+ *      count of old files changes nothing, and queueing them needs that very
+ *      number. A traveller can read or call none of it. The scenarios in
+ *      full: supabase/diagnostics/093_circle_photos_test.sql.
+ *   7. CIRCLES IN THE EXPORT (094). Two travellers with a row in every circle
+ *      table: each file holds their own rows, and nothing of the other. Every
+ *      key of schema 4 is unchanged. It works without 079. 094's down file
+ *      puts the function of 069 back word for word.
  *
  * It creates and drops a database named carta_t1118_test and never touches
  * the live project. With no server reachable it SKIPS loudly and exits 0
@@ -195,7 +205,7 @@ function runTests() {
 
     const exp = (uid) => { const r = asUser(uid, 'select public.export_user_data()::text'); try { return r.ok ? JSON.parse(r.out) : { _err: r.err }; } catch { return { _err: r.out }; } };
     const mine = exp(VICTIM);
-    check('the victim\'s export is schema 4', mine.schema === 4, JSON.stringify(mine).slice(0, 160));
+    check('the victim\'s export is schema 5', mine.schema === 5, JSON.stringify(mine).slice(0, 160));
     const nonEmpty = (v) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
     for (const key of ['tripPlans', 'dayPlans', 'feedback', 'reportsFiled', 'paywallEvents', 'edgeErrors', 'aiModelEvents',
       'passGrants', 'accountActions', 'settings', 'savedTrips', 'askChats', 'accountThings', 'emailPrefs', 'emailLog',
@@ -330,11 +340,195 @@ function runTests() {
     check('092 again: the empty folder leaves the queue, the one with files stays', up92.ok && /purge queue self-check passed/.test(up92.err)
       && plainQueued() === '0' && q(`select count(*) from public.upload_purge_queue where path = '${VICTIM}/'`) === '1', firstError(up92.err));
     const four = asUser(OTHER, 'select (public.export_user_data() ->> \'schema\')');
-    check('the export is schema 4 again', four.ok && four.out === '4', four.out || firstError(four.err));
+    check('069 pasted after 094 puts schema 4 back (094 says: paste it again)', four.ok && four.out === '4', four.out || firstError(four.err));
+
+    circlePhotos();
+    exportCircles();
   } finally {
     run('postgres', ['-c', `drop database if exists ${DB} with (force)`]);
     if (work) { try { rmSync(work, { recursive: true, force: true }); } catch { /* leave it */ } }
   }
+}
+
+const CASS = '00000000-0000-4000-8000-0000000ca550'; // owns the circle
+const DIRK = '00000000-0000-4000-8000-00000000d14c'; // is a member of it
+const sqlFile = (f) => run(DB, ['-f', resolve(migrations, f)]);
+const everyId = (rows) => rows.split('\n').filter(Boolean);
+
+/** 6. The photos of a circle's chat (093). */
+function circlePhotos() {
+  console.log('\n  6. Circle photos (093):');
+  const circle = '0c0c0c0c-0000-4000-8000-0000000000a6';
+  const other = '0c0c0c0c-0000-4000-8000-0000000000b6';
+  const file = (c, n) => `${c}/0f0f0f0f-0000-4000-8000-${String(n).padStart(12, '0')}.jpg`;
+  const put = (c, n, who, age = '0 days') => must(DB, ['-c', `insert into storage.objects (bucket_id, name, owner_id, metadata, created_at)
+    values ('circle-album', '${file(c, n)}', '${who}', '{"size": 100}', now() - interval '${age}')`]);
+  const post = (c, n, who) => { const x = asUser(who, `insert into public.circle_messages (circle_id, kind, photo_path) values ('${c}', 'photo', '${file(c, n)}')`); if (!x.ok) throw new Error(x.err); };
+  const queued = () => q(`select coalesce(string_agg(right(path, 6), ' ' order by path), '') from public.circle_photo_purge_queue`).replace(/\.jpg/g, '').replace(/\b0+/g, '');
+
+  must(DB, ['-c', `insert into auth.users (id, email) values ('${CASS}', 'cass.c9@example.test'), ('${DIRK}', 'dirk.c9@example.test');
+    insert into public.circles (id, owner_id, name) values ('${circle}', '${CASS}', 'Photos'), ('${other}', '${CASS}', 'Second');
+    insert into public.circle_members (circle_id, user_id, status) values ('${circle}', '${DIRK}', 'joined'), ('${other}', '${DIRK}', 'joined')`]);
+  for (const [n, who] of [[1, CASS], [2, DIRK], [3, DIRK]]) { put(circle, n, who); post(circle, n, who); }
+  put(circle, 4, DIRK); // uploaded, never posted
+  put(other, 5, CASS); post(other, 5, CASS);
+  put(other, 6, CASS, '3 days'); // left behind
+  check('nothing is queued while every message is there', queued() === '', queued());
+
+  asUser(DIRK, `delete from public.circle_messages where photo_path = '${file(circle, 2)}'`);
+  check('a photo its author removes is queued', queued() === '2', queued());
+
+  const count = asService('select public.circle_photos_left_behind()::text');
+  check('the count finds the one old file without a message', count.ok && JSON.parse(count.out).files === 1 && JSON.parse(count.out).bytes === 100, count.out || firstError(count.err));
+  for (const arg of ['', 'null', '2']) asService(`select public.circle_photos_queue_left_behind(${arg})`);
+  check('counting, and queueing without the right number, change nothing', queued() === '2', queued());
+  for (const [what, sql] of [['the queue', 'select * from public.circle_photo_purge_queue'], ['the count', 'select public.circle_photos_left_behind()'],
+    ['the function that queues', 'select public.circle_photos_queue_left_behind(1)'], ['the paths', 'select * from public.circle_photos_unused()']]) {
+    const mineTry = asUser(CASS, sql);
+    const anonTry = asAnon(sql);
+    check(`a traveller and a visitor cannot use ${what}`, [mineTry, anonTry].every((x) => !x.ok && /permission denied/.test(x.err)), firstError(mineTry.err));
+  }
+  const old = asService('select public.circle_photos_queue_left_behind(1)::text');
+  check('with the number just read, the old file is queued', old.ok && JSON.parse(old.out).queued === 1 && queued() === '2 6', `${old.out} ${queued()}`);
+
+  const gone = asUser(DIRK, 'select public.delete_user()');
+  check('one of the two deletes their account: their photos are queued, posted or not, and the other\'s are not', gone.ok && queued() === '2 3 4 6', `${queued()} ${firstError(gone.err)}`);
+  check('the queue does not hold the id of the account that is gone', !q('select string_agg(path, \' \') from public.circle_photo_purge_queue').includes(DIRK));
+  check('the other\'s messages are still there', q(`select count(*) from public.circle_messages where author = '${CASS}'`) === '2');
+  asUser(CASS, `delete from public.circles where id = '${circle}'`);
+  check('the circle is deleted: everything in it is queued, nothing of the other circle', queued() === '1 2 3 4 6', queued());
+
+  const down = sqlFile('093_circle_photos_down.sql');
+  const down2 = sqlFile('093_circle_photos_down.sql');
+  const up = sqlFile('093_circle_photos.sql');
+  const up2 = sqlFile('093_circle_photos.sql');
+  check('093 down and up again, each twice, keeps what waits', down.ok && down2.ok && up.ok && up2.ok && /circle photos self-check passed/.test(up2.err)
+    && queued() === '1 2 3 4 6', [down, down2, up, up2].map((x) => (x.ok ? 'ok' : firstError(x.err))).join(' '));
+  must(DB, ['-c', `delete from auth.users where id = '${CASS}'`]);
+  check('the owner\'s account goes: the last circle\'s photos are queued too', queued() === '1 2 3 4 5 6', queued());
+}
+
+/** 7. The circles in the export (094). */
+function exportCircles() {
+  console.log('\n  7. Circles in the export (094):');
+  const theirs = (sql) => q(sql); // one value, read as the superuser
+  const def = () => theirs(`select md5(pg_get_functiondef('public.export_user_data()'::regprocedure)) || ' ' || (select string_agg(a::text, ',' order by a::text) from pg_proc p, unnest(p.proacl) a where p.oid = 'public.export_user_data()'::regprocedure)`);
+  const of069 = def();
+  const up = sqlFile('094_export_circles.sql');
+  const up2 = sqlFile('094_export_circles.sql');
+  check('094 applies, and a second time', up.ok && up2.ok && /circle export self-check passed/.test(up2.err), firstError(up.err || up2.err));
+
+  // Every value of a traveller is unlike any of the other's, so a leak shows as text.
+  const K = { [CASS]: { t: 'cass', n: 1, circle: '0c0c0c0c-0000-4000-8000-0000000000c1' }, [DIRK]: { t: 'dirk', n: 2, circle: '0c0c0c0c-0000-4000-8000-0000000000d1' } };
+  const both = [CASS, DIRK];
+  const id = (n, k) => `0e0e0e0e-0000-4000-8000-000000000${n}${String(k).padStart(2, '0')}`;
+  must(DB, ['-c', `insert into auth.users (id, email) values ('${CASS}', 'cass.c9@example.test'), ('${DIRK}', 'dirk.c9@example.test')`]);
+  must(DB, ['-c', `update public.profiles set display_name = case when user_id = '${CASS}' then 'Cass-name' else 'Dirk-name' end where user_id in ('${CASS}', '${DIRK}')`]);
+  for (const u of both) must(DB, ['-c', `insert into public.circles (id, owner_id, name, travel_style) values ('${K[u].circle}', '${u}', 'circle-of-${K[u].t}', '{"name": "style-of-${K[u].t}"}')`]);
+  for (const [i, u] of both.entries()) {
+    const o = both[1 - i];
+    const { t, n } = K[u];
+    // Each is in the other's circle, and does everything in both.
+    must(DB, ['-c', `insert into public.circle_members (circle_id, user_id, status, invited_by) values ('${K[o].circle}', '${u}', 'joined', '${o}')`]);
+    must(DB, ['-c', `update public.circle_members set home_airport = '${n === 1 ? 'BRU' : 'OPO'}', start_town = 'town-of-${t}', reply = 'in' where user_id = '${u}'`]);
+    must(DB, ['-c', `update public.circles set cover_place = 'cover-of-${t}', cover_by = '${u}' where id = '${K[o].circle}'`]);
+    [K[u].circle, K[o].circle].forEach((c, k) => must(DB, ['-c', `
+      insert into public.circle_proposals (id, circle_id, destination_id, created_by) values ('${id(n, 10 + k)}', '${c}', 'place-of-${t}', '${u}');
+      insert into public.circle_availability (circle_id, user_id, start_date, end_date) values ('${c}', '${u}', '203${n}-05-01', '203${n}-05-09');
+      insert into public.circle_budgets (circle_id, user_id, max_trip) values ('${c}', '${u}', ${n}7${n}7);
+      insert into public.circle_style_ok (circle_id, user_id, style_rev) values ('${c}', '${u}', 1);
+      insert into public.circle_notes (id, circle_id, step, author, body) values ('${id(n, 20 + k)}', '${c}', 'who', '${u}', 'note-of-${t}');
+      insert into public.circle_messages (id, circle_id, author, kind, body) values ('${id(n, 30 + k)}', '${c}', '${u}', 'text', 'text-of-${t}');
+      insert into public.circle_messages (id, circle_id, author, kind, photo_path) values ('${id(n, 40 + k)}', '${c}', '${u}', 'photo', '${c}/${id(n, 50 + k)}.jpg');
+      insert into public.circle_seats (circle_id, name, created_by) values ('${c}', 'seat-by-${t}', '${u}');
+      insert into public.circle_seats (circle_id, name, created_by, claimed_by, claimed_at) values ('${c}', 'taken-by-${n === 1 ? 'dirk' : 'cass'}', '${u}', '${o}', now())`]));
+  }
+  // Votes and hearts, on their own and on the other's.
+  for (const u of both) must(DB, ['-c', `
+    insert into public.circle_votes (circle_id, proposal_id, user_id, value) select circle_id, id, '${u}', 1 from public.circle_proposals where created_by in ('${CASS}', '${DIRK}');
+    insert into public.circle_reactions (message_id, user_id) select id, '${u}' from public.circle_messages where author in ('${CASS}', '${DIRK}') and kind = 'text'`]);
+  // One purse with a cost of each, shared and paid across, and a ledger by link of each (079).
+  must(DB, ['-c', `insert into public.friendships (requester_id, addressee_id, status) values ('${CASS}', '${DIRK}', 'accepted')`]);
+  const purse = asUser(CASS, `select public.circle_purse_group('${K[CASS].circle}') ->> 'group'`);
+  check('the circle has a purse', purse.ok && purse.out.length === 36, purse.out || firstError(purse.err));
+  for (const [i, u] of both.entries()) {
+    const o = both[1 - i];
+    const { t, n } = K[u];
+    must(DB, ['-c', `
+      insert into public.group_trip_expenses (id, group_id, paid_by, created_by, amount_cents, description, split_among, shares)
+        values ('${id(n, 60)}', '${purse.out}', '${o}', '${u}', ${n}000, 'cost-of-${t}', array['${u}', '${o}']::uuid[], '{"${u}": ${n}, "${o}": ${n * 1000 - n}}');
+      insert into public.group_trip_settlements (id, group_id, from_user, to_user, amount_cents, created_by) values ('${id(n, 61)}', '${purse.out}', '${u}', '${o}', ${n}5, '${u}');
+      insert into public.cost_ledgers (id, owner_id, client_ref, title) values ('${id(n, 70)}', '${u}', 'r${n}', 'ledger-of-${t}');
+      insert into public.cost_ledger_people (id, ledger_id, name, user_id) values ('${id(n, 71)}', '${id(n, 70)}', 'person-${t}', '${u}'), ('${id(n, 72)}', '${id(n, 70)}', 'guest of ${n}', '${o}');
+      insert into public.cost_ledger_entries (id, ledger_id, client_id, paid_by, amount_cents, description, shares, created_by_person)
+        values ('${id(n, 73)}', '${id(n, 70)}', 'c${n}', '${id(n, 72)}', 1000, 'link-cost-of-${t}', '{"${id(n, 71)}": 400, "${id(n, 72)}": 600}', '${id(n, 71)}')`]);
+  }
+
+  const read = (u, fn = 'export_user_data') => {
+    const r = fn === 'export_user_data' ? asUser(u, 'select public.export_user_data()::text')
+      : run(DB, ['-At', '-c', claims(u), '-c', `select public.${fn}()::text`]);
+    try { return JSON.parse(r.out); } catch { return { _err: r.err }; }
+  };
+  const counts = { owned: 1, memberships: 2, covers: 1, proposals: 2, votes: 4, dates: 2, budgets: 2, styleOks: 2, notes: 2, hearts: 4, seats: 6 };
+  for (const [i, u] of both.entries()) {
+    const o = both[1 - i];
+    const { t, n } = K[u];
+    const mine = read(u);
+    const c = mine.circles || {};
+    check(`${t}: schema 5 with every circle row of their own`, mine.schema === 5 && Object.entries(counts).every(([k, x]) => c[k]?.length === x),
+      mine._err || Object.entries(counts).map(([k, x]) => `${k}=${c[k]?.length}/${x}`).join(' '));
+    // Text and photo in both circles, and the two cards 087 wrote for the places.
+    const kinds = (k) => (c.messages || []).filter((m) => m.kind === k).length;
+    check(`${t}: messages, photo paths and cards`, kinds('text') === 2 && kinds('photo') === 2 && kinds('proposal') === 2
+      && c.messages.filter((m) => m.photoPath?.startsWith(m.circleId)).length === 2, JSON.stringify(c.messages).slice(0, 200));
+    check(`${t}: the name, style and cover are their own`, c.owned?.[0]?.name === `circle-of-${t}` && c.owned[0].travelStyle?.name === `style-of-${t}` && c.covers?.[0]?.place === `cover-of-${t}`);
+    check(`${t}: a vote and a heart name only their own place and message`, c.votes.filter((v) => v.ownProposalId).length === 2 && c.hearts.filter((h) => h.ownMessageId).length === 2);
+    check(`${t}: the purse line with their own share, and the payment they entered`, c.purse?.costs?.length === 1 && c.purse.costs[0].myShareCents === n
+      && c.purse.costs[0].paidByMe === false && c.purse.payments?.length === 1 && c.purse.payments[0].paidByMe === true, JSON.stringify(c.purse));
+    check(`${t}: the ledger by link and the line they entered (079)`, mine.linkCosts?.ledgers?.length === 1 && mine.linkCosts.costs?.length === 1 && mine.linkCosts.costs[0].myShareCents === 400, JSON.stringify(mine.linkCosts));
+
+    // Nothing of the other: every id of a row of theirs, and every word and number they entered.
+    const text = JSON.stringify({ c, l: mine.linkCosts });
+    const x = K[o];
+    const foreign = [o, `${x.t}.c9@`, `${x.t === 'cass' ? 'Cass' : 'Dirk'}-name`, `-of-${x.t}`, `seat-by-${x.t}`, `person-${x.t}`, x.n === 1 ? 'BRU' : 'OPO',
+      `203${x.n}-05`, `${x.n}7${x.n}7`, `0e0e0e0e-0000-4000-8000-000000000${x.n}`, purse.out,
+      ...everyId(theirs(`select handle from public.profiles where user_id = '${o}' and handle is not null`)),
+      ...everyId(theirs(`select invite_token from public.circles where owner_id in ('${CASS}', '${DIRK}')`))];
+    const leaked = foreign.filter((w) => text.includes(w));
+    check(`${t}: nothing of the other traveller (${foreign.length} words and ids)`, leaked.length === 0, leaked.join(' '));
+    // The control: the same words are in the other's own file, so the search can find them.
+    const inTheirs = JSON.stringify(read(o));
+    check(`${t}: control, the search finds the other's words in the other's own file`, foreign.slice(0, 1).concat([`text-of-${x.t}`, `circle-of-${x.t}`, `${x.n}7${x.n}7`, `203${x.n}-05`]).every((w) => inTheirs.includes(w)));
+
+    const v4 = read(u, 'export_user_data_v4');
+    const same = Object.keys(v4).filter((k) => !['schema', 'exportedAt'].includes(k)).filter((k) => JSON.stringify(v4[k]) !== JSON.stringify(mine[k]));
+    check(`${t}: every key of schema 4 is there, unchanged`, v4.schema === 4 && Object.keys(v4).length >= 30 && same.length === 0, v4._err || same.join(' '));
+    // Not a check: 094 leaves schema 4's keys alone, and this one was wrong before it.
+    if (JSON.stringify(mine.groupTrips?.expenses).includes(o)) console.log(`  note  ${t}: groupTrips.expenses.shares (077) holds the other's id, as it did in schema 4`);
+  }
+
+  const noCall = asUser(CASS, 'select public.export_user_data_v4()');
+  const anon = asAnon('select public.export_user_data()');
+  check('a traveller cannot call the schema 4 body, a visitor cannot call the export', !noCall.ok && /permission denied/.test(noCall.err) && !anon.ok && /permission denied/.test(anon.err));
+
+  // Somebody who left the circle still wrote what they wrote.
+  must(DB, ['-c', `delete from public.circle_members where circle_id = '${K[CASS].circle}' and user_id = '${DIRK}'`]);
+  const left = read(DIRK).circles;
+  check('after leaving, their messages are still in their file and the membership is not', left.memberships.length === 1 && left.messages.filter((m) => m.circleId === K[CASS].circle).length === 3, JSON.stringify(left.memberships));
+
+  const down79 = sqlFile('079_cost_ledgers_down.sql');
+  const without = read(CASS);
+  check('without 079 the export works, with no costs by link', down79.ok && without.schema === 5 && without.circles.messages.length === 6 && without.linkCosts.ledgers.length === 0,
+    without._err || firstError(down79.err));
+  const fresh = sqlFile('094_export_circles.sql');
+  check('and 094 applies without 079', fresh.ok, firstError(fresh.err));
+
+  const down = sqlFile('094_export_circles_down.sql');
+  const down2 = sqlFile('094_export_circles_down.sql');
+  check('094 down, twice: the function of 069 is back word for word, with its grants', down.ok && down2.ok && def() === of069 && read(CASS).schema === 4
+    && theirs(`select count(*) from pg_proc where proname = 'export_user_data_v4'`) === '0', firstError(down.err || down2.err));
+  const again = sqlFile('094_export_circles.sql');
+  check('and 094 applies again', again.ok && read(CASS).schema === 5, firstError(again.err));
 }
 
 console.log('Privacy and GDPR: catalogue, export, delete, retention (T1118)');
