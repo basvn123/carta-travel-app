@@ -73,7 +73,7 @@ SHORE_M = 200
 FERRY_M = 300
 FERRY_MIN_AREA = 2.0       # km2: a pond has no ferry
 POWER = "https://power.larc.nasa.gov/api/temporal/climatology/point"
-UA = {"User-Agent": "CartaLakes/1.0 (https://carta-europetravel.com; bas.vannieuwenhuyse123@gmail.com)"}
+UA = {"User-Agent": "CartaLakes/1.0 (https://carta-europetravel.com; Viantra)"}
 MAX_SPORT_ZONES = 40
 MAX_SITES = 12
 

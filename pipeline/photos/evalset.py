@@ -52,7 +52,7 @@ LAYERS = (
     ("trail", "trails", "trips"),
 )
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 
 
 def _hero_url(row):
