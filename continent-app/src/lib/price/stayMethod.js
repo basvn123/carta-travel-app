@@ -7,12 +7,12 @@
  * version has none, so it is not compared; the next save writes it.
  */
 import { rule } from './config.js';
-import { staysDataVersion } from '../staysData.js';
+import { staysComplete, staysDataVersion } from '../staysData.js';
 
-/** The way the beds are priced now, or null before the bed files are in: a
+/** The way the beds are priced now, or null before every bed file is in: a
  *  figure from those seconds stands on the older block and compares with nothing.
  *  `version` is the stays version the figure was priced at. */
-export const stayMethod = (version = staysDataVersion()) => (version > 0 ? rule('stay.method') : null);
+export const stayMethod = (version = staysDataVersion()) => (staysComplete(version) ? rule('stay.method') : null);
 
 /** Whether a saved price ({ method }) was made the way of `method`. */
 export const sameMethod = (saved, method = stayMethod()) => method != null && saved?.method === method;

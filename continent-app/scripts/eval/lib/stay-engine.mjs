@@ -22,12 +22,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SPEC = JSON.parse(readFileSync(resolve(here, '../../../tests/fixtures/logic-golden/stay-places.json'), 'utf8'));
 
 /** One town from its spec. */
+/** The default date is the day the price lists were made good: Venice is one of the towns whose older
+ *  lists held another place's beds, and stayPrice.js uses no list of theirs from before that day. */
 export function townOf(id) {
   const s = SPEC.towns[id];
   if (!s) throw new Error(`stay-places.json has no town ${id}`);
   return {
     id, city: s.city, iso2: s.iso2, tier: 'city',
-    accommodation: { beds: s.beds, q: s.q || 'measured', captured: s.captured === undefined ? '2026-10-23' : s.captured, supply: s.supply },
+    accommodation: { beds: s.beds, q: s.q || 'measured', captured: s.captured === undefined ? '2026-12-24' : s.captured, supply: s.supply },
     costs: { meal_mid_eur: 24, meal_cheap_eur: 12, fastfood_eur: 9, drink_out_eur: 4, cocktail_eur: 9, coffee_eur: 2, grocery_day_eur: 11, club_entry_eur: 10, level: 'city' },
   };
 }

@@ -14,7 +14,7 @@ globalThis.localStorage = {
 };
 const { stayMethod, sameMethod } = await import('../src/lib/price/stayMethod.js');
 const { rule } = await import('../src/lib/price/config.js');
-const { setStayRecords, staysDataVersion } = await import('../src/lib/staysData.js');
+const { loadStaysFor, setStayRecords, stayRecord, staysDataVersion } = await import('../src/lib/staysData.js');
 const { planBedOf, planBedNudge } = await import('../src/lib/myTrips.js');
 const { noteSaved, loadSavedLists, mergeSavedLists, priceChange } = await import('../src/lib/savedLists.js');
 const { findDrops } = await import('../src/lib/priceDrop.js');
@@ -33,6 +33,37 @@ test('before the bed files are in, a price is saved without a method and compare
   assert.deepEqual(loadSavedLists().meta['dest:LIS'], { at: 1000, eur: 80 });
   assert.equal(priceChange({ eur: 80, method: NOW }, 60), null);
   assert.deepEqual(planBedNudge(trip({ night: 60, method: NOW }), [40]), { stored: false, nudge: null });
+});
+
+// A slow line: two countries land, are published, and the third comes 400 ms later. Until then a place of
+// the third still shows the older block's price, which must not be stored as priced today's way.
+const land = (late) => {
+  globalThis.fetch = async (url) => {
+    const cc = String(url).match(/\/([A-Z]{2})\.json/)[1];
+    if (cc === 'FR') await late();
+    return { ok: cc !== 'XX', status: cc === 'XX' ? 500 : 200, headers: { get: () => 'application/json' }, json: async () => ({ built: '2026-12-25', dests: { [`${cc}1`]: { m: [1] } } }) };
+  };
+};
+const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+
+test('a country that failed leaves the visit without a method', async () => {
+  land(async () => {});
+  await loadStaysFor({ a: { iso2: 'IT' }, b: { iso2: 'XX' } });
+  assert.ok(stayRecord('IT1'), 'its files are used all the same');
+  assert.equal(stayMethod(), null);
+});
+
+test('while one country is still on its way, no price gets a method; with the last one in, it does', async () => {
+  land(() => wait(700));
+  const all = loadStaysFor({ a: { iso2: 'BE' }, b: { iso2: 'NL' }, c: { iso2: 'FR' } });
+  await wait(500);
+  const first = staysDataVersion();
+  assert.ok(stayRecord('BE1') && !stayRecord('FR1'), 'the first batch is published');
+  assert.equal(stayMethod(), null);
+  await all;
+  assert.ok(stayRecord('FR1'));
+  assert.equal(stayMethod(), NOW);
+  assert.equal(stayMethod(first), null, 'a figure priced at the first batch stays without one');
 });
 
 test('with them in, the next save writes the method', () => {

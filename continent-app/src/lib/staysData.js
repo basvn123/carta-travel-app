@@ -36,6 +36,12 @@ const listeners = new Set();
 let liveBase = null;
 let liveBuilt = null;   // Promise of the live copy's `built`, or null
 let bakedVersion = null;
+// The first version that holds every country's file. A slow line publishes in batches, and until the last
+// one a place can still show the price of the older block (price/stayMethod.js).
+let completeFrom = Infinity;
+
+/** Whether the records of `version` hold every country that was asked for. */
+export const staysComplete = (version = snapshot.version) => version >= completeFrom;
 
 // A publish waits until the files stop arriving for PUBLISH_IDLE_MS, but never
 // more than PUBLISH_MAX_MS after the first unpublished one, so a slow network
@@ -144,11 +150,14 @@ export function loadStays(cc) {
 }
 
 /** Load every country of a destination map, in the background. The last
- *  file in publishes at once rather than waiting for the idle timer. */
+ *  file in publishes at once rather than waiting for the idle timer. A
+ *  country that failed leaves the records incomplete for this visit. */
 export function loadStaysFor(destinations) {
   const ccs = new Set();
   for (const d of Object.values(destinations || {})) if (d?.iso2) ccs.add(d.iso2);
   return Promise.all([...ccs].map(loadStays)).then((counts) => {
+    // Set before the publish, so the render it causes already reads it.
+    if (counts.length && counts.every((n) => n > 0)) completeFrom = Math.min(completeFrom, snapshot.version + (pending.size ? 1 : 0));
     publishStays();
     return counts;
   });
@@ -191,6 +200,7 @@ export function setStayRecords(map, hotels = null) {
   if (publishTimer) clearTimeout(publishTimer);
   publishTimer = null;
   snapshot = { version: snapshot.version + 1, records: new Map(Object.entries(map || {})), hotels: new Map(hotels || []) };
+  completeFrom = snapshot.version;
 }
 
 /** The records of a list of stays files ({dests}), merged, for setStayRecords. */
