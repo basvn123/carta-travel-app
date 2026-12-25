@@ -356,6 +356,7 @@ function bandRange(band, startMin, t) {
  *
  *   items       today's stops, in order
  *   schedule    buildDaySchedule() result, plus startMin
+ *   endNote     dayEndNote() (dayHome.js): the line under Day done, or null
  *   bands       the part each stop starts in (rowBands), aligned to items
  *   legs[i]     leg from stop i to i+1 (see DayPlannerTab legForRow)
  *   stayLeg     the leg from the start to stop 0, or null
@@ -374,7 +375,7 @@ export function DayPlanPanel({
   // K1 trip overview 5b: an empty day's ideas (DayIdeas); given, the empty day takes the comp's shape.
   ideas = null,
   // K1 trip overview 5b: the stop names ticked done on the trip's card (a Set), and whether this day is today.
-  doneNames = null, nowDay = false,
+  doneNames = null, nowDay = false, endNote = null, weekday = '',
 }) {
   const { t, lang } = useI18n();
   const listRef = useRef(null);
@@ -518,12 +519,13 @@ export function DayPlanPanel({
       return <MealRow key={`m-d-${k}`} kind="dinner" time={clock(schedule.dinner.startMin)} label={t('dayws.dinner')} />;
     }
     return (
-      <li className="dayt-end" key="end">
+      <li className={`dayt-end${endNote ? ' has-note' : ''}`} key="end">
         <span className="dayt-time">{clock(schedule?.endMin)}</span>
         <span className="dayt-rail is-end" aria-hidden="true"><ClockIcon size={14} /></span>
         <span className="dayt-body">
           <span className="dayt-name">{t('dayws.dayDone')}</span>
           {schedule?.freeMin >= 45 && <span className="dayt-meta">{t('dayws.freeLeft', { dur: fmtDur(schedule.freeMin) })}</span>}
+          {endNote && <span className="dayt-meta">{endNote.closed ? t('dayws.closedOn', { day: weekday, places: endNote.closed.join(', ') }) : t('dayws.homeAbout', { time: fmtClock(endNote.homeMin) })}</span>}
         </span>
       </li>
     );

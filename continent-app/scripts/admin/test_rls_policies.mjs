@@ -1502,6 +1502,8 @@ function runTests(bin) {
     WHO.uploader = { role: 'authenticated', claims: { sub: UPLOADER, role: 'authenticated', aal: 'aal1' } };
     const gone = begin('uploader');
     check('a fourth account reserves an upload', Boolean(gone.path), JSON.stringify(gone));
+    // 092: the folder is queued only when Storage holds a file in it.
+    psql(bin, TEST_DB, ['-c', `insert into storage.objects (bucket_id, name) values ('user-uploads', '${gone.path}')`]);
     psql(bin, TEST_DB, ['-c', `delete from auth.users where id = '${UPLOADER}'`]);
     check('deleting an account deletes its upload rows', scalar(bin, TEST_DB,
       `select count(*) from public.user_uploads where owner = '${UPLOADER}'`) === '0');

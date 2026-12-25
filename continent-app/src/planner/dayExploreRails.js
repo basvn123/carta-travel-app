@@ -31,7 +31,7 @@ import { fmtDur } from './dayFormat.js';
 // the one place that turns it into the { score, tier } a rating chip reads,
 // so a trail chip is the same shade of confidence here as on the trails tab.
 import { trailRating } from '../lib/trailCards.js';
-import { looksTemplated } from '../lib/trailStory.js';
+import { looksTemplated, trailClimb } from '../lib/trailStory.js';
 import { natureRating } from '../lib/rating.js';
 
 /** How far each layer is worth reaching for, from the stay. A beach 40 km off
@@ -232,6 +232,7 @@ export function waterRow(b, layer, stay) {
 export function trailRow(tr, centre, stay) {
   if (!centre) return null;
   const km = haversineKm(stay.lat, stay.lon, centre.lat, centre.lon);
+  const climb = trailClimb(tr).up;
   return {
     key: `trail:${tr.id}`,
     kind: 'trail',
@@ -247,7 +248,7 @@ export function trailRow(tr, centre, stay) {
     desc: tr.summary && !looksTemplated(tr.summary) ? tr.summary : '',
     score: tr.v5?.score ?? 0,
     lenKm: Number.isFinite(tr.distance_m) ? Math.round(tr.distance_m / 100) / 10 : null,
-    ascentM: Number.isFinite(tr.ascent_m) ? Math.round(tr.ascent_m) : null,
+    ascentM: climb == null ? null : Math.round(climb),
     add: null,
     open: { type: 'feature', layer: 'trail', ref: { id: tr.id, cc: tr.country } },
   };

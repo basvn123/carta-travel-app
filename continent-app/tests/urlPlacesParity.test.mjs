@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { encodeState, persistState, loadInitialState } from "../src/lib/urlState.js";
-import { tripForShare, shareViewUrl } from "../src/lib/shareKeys.js";
+import { tripForShare, listLink } from "../src/lib/shareKeys.js";
 import { togetherUrl } from "../src/lib/recommend/together.js";
 import { personUrlKeys, stripUrlKeys } from "../src/lib/stateKeys.js";
 import { withFlags } from "../src/lib/flags.js";
@@ -23,13 +23,13 @@ test("E9: a share link from Explore and from Together decodes with no person key
     choices: { group_size: 2, drive_home: { lat: 50.8467, lon: 4.3525, name: "Brussels" }, taste: { likes: ["hiking"] }, origin: "BRU" },
   };
   const run = withWindow({ search: "" }, () => { persistState(sender); return window.location.href; });
-  const explore = shareViewUrl(run.result);
+  const explore = listLink(new URL(run.result, 'https://carta.test'));
   const together = togetherUrl({ trips: [{ id: "t1" }, { id: "t2" }], people: [{ keep: ["t1"], skip: [] }] }, run.result);
   for (const url of [explore, together]) {
     const q = new URL(url, "https://carta.test").searchParams;
     for (const k of PERSON) assert.ok(!q.has(k), `${k} in ${url}`);
   }
-  assert.match(explore, /cf=IT/);
+  assert.match(explore, /tab=explore/);
 });
 
 test("E9: a trip share drops the home keys before encoding (J-14)", () => {

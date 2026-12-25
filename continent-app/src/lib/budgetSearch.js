@@ -31,6 +31,7 @@ import { tierQuality } from './stayPrice.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { standingOf, leftOutOf } from './price/gaps.js';
+import { monthOk, monthLift } from './monthScore.js';
 
 // A-11 (RC16): the search's numbers live in config/pricing.json `budget.search`.
 const BUDGET = rule('budget.search');
@@ -252,13 +253,12 @@ export function verdictOf(p, budget) {
   return { group: state === 'fits' ? state : 'over', left: budget - p.total };
 }
 
-const inMonth = (dest, month) => (dest?.climate?.best || []).includes(month);
-
 /**
  * The search. `dests` is a list of destination records (airport gateways
  * already merged by the caller); returns the two groups the page shows,
- * each sorted (in season first, then the Score, then what is left), and a
- * summary of the places just over the budget.
+ * each sorted (in season first, then the Score, then what is left; with E5 the
+ * Score and what the month adds, then what is left), and a summary of the
+ * places just over the budget.
  */
 export function budgetSearch(dests, query, opts = {}, today = new Date()) {
   const q = query?.head ? query : normalizeQuery(query, today);
@@ -269,6 +269,8 @@ export function budgetSearch(dests, query, opts = {}, today = new Date()) {
   if (isOn('E1')) out.there = fliesPriced(q, opts) ? 'counted' : 'before';
   if (!q.budget) return out;
   let worstNear = 0;
+  const who = { children: q.children };
+  const byMonth = isOn('E5');
   for (const dest of dests || []) {
     const p = priceForBudget(dest, q, opts);
     if (!p) continue;
@@ -285,12 +287,13 @@ export function budgetSearch(dests, query, opts = {}, today = new Date()) {
     out[v.group].push({
       ...p,
       ...v,
-      inSeason: inMonth(dest, q.month),
+      inSeason: monthOk(dest, q.month, who),
+      ...(byMonth ? { rank: (dest.rating?.score ?? 0) + monthLift(dest, q.month, who) } : {}),
       score: dest.rating?.score ?? null,
       dest,
     });
   }
-  const order = (a, b) => (Number(b.inSeason) - Number(a.inSeason))
+  const order = (a, b) => (byMonth ? b.rank - a.rank : Number(b.inSeason) - Number(a.inSeason))
     || ((b.score ?? -1) - (a.score ?? -1))
     || (b.left - a.left)
     || String(a.dest.city || a.id).localeCompare(String(b.dest.city || b.id));

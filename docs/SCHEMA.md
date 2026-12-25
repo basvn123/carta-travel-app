@@ -707,19 +707,30 @@ one file per home airport, both directions:
   "checked": "2026-10-21T21:07:00Z", // when the file was published
   "to": {                        // home -> DEST
     "<DEST>": {
-      "2026-11-18": [87, "VY", "21:55", "23:59", 0, 29355847],
-      "2026-11-19": null        // searched, no flight that day
+      "2026-11-18": [87, "VY", "21:55", "23:59", 0, 29355847, "n"]
     }
   },
-  "back": { "<DEST>": { } }      // DEST -> home, same shape
+  "back": { "<DEST>": { } },     // DEST -> home, same shape
+  "none": {                      // days Google itself says have no flight
+    "to": { "<DEST>": { "2026-11-19": [29355847, "n"] } },
+    "back": { }
+  }
 }
 ```
 
-Per day: `[price, airline, dep, arr, stops, checkedMinute]`, the cheapest
+Per day: `[price, airline, dep, arr, stops, checkedMinute, tier]`, the cheapest
 flight's price on Google Flights (EUR, one adult, one way), the airline's
 IATA code, local departure and arrival, the number of stops and the minute
-it was checked (minutes since 1970). `null` means searched with no flight;
-a missing date was not searched. Writer: `workers/flight-sweep/src/publish.mjs`.
+it was checked (minutes since 1970). `tier` is how far ahead the day was at
+that check (`n` to 14 days, `f` to 104, `l` past it); a file from before
+2026-12-24 has none. With `E4` new it sets how long a fare lives
+(`flights.max_age_days`), except within 14 days of the day; with `E4` old the
+date alone does. A no-flight day uses the tier with either value.
+A missing date was not checked, or the check failed. `none` holds the days
+with proof that nothing flies: Google's page then offers other days or
+airports and names no airport to change at (`provenNone`,
+`workers/shared/flightSearch.mjs`); they age by their tier. A plain `null` among the fares is from before that proof existed and
+reads as not checked. Writer: `workers/flight-sweep/src/publish.mjs`.
 
 `data/flights/_index.json`: `{ checked, origins: { IATA: n }, airlines:
 { code: { name, logo } } }`, the airports that have a file and every airline
@@ -730,7 +741,11 @@ once from Google's 70 px logos.
 
 `continent-app/functions/api/flights.js`: `GET /api/flights?o=&d=&date=`
 returns every flight of that day for one route, cached at the edge for one
-hour; 502 when Google refuses the search.
+hour; 502 when Google refuses the search or its page comes back empty
+without proof that nothing flies that day. Two marks appear only when they
+hold: `partial: true`, Google had not finished the list, so the fares are real
+but none sets a price; `selfTransfer: n`, a fare on separate tickets below
+every normal one, in euro, which no screen shows yet.
 
 ### What the app shows (T517, T518)
 
@@ -1051,8 +1066,8 @@ here yet.
 | `place` | destination | every | not yet described (place class and visit hours, `apply_place_layer.py`) |
 | `country_rank` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_n` | destination | every | not yet described (`country_context_layer.py`) |
-| `country_top_pct` | destination | pending | the n of "top n%" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`) |
-| `country_tied` | destination | pending | how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`) |
+| `country_top_pct` | destination | pending | the n of "top n%" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`); pending until the committed wire carries it |
+| `country_tied` | destination | pending | how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`); pending until the committed wire carries it |
 | `country_percentile` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_badge` | destination | every | not yet described (`country_context_layer.py`) |
 | `class_percentile` | destination | every | not yet described (`country_context_layer.py`) |

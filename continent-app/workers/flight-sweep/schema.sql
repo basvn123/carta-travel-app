@@ -1,7 +1,8 @@
 -- flight-sweep D1 schema (T514). Apply once:
 --   npx wrangler d1 execute carta_flights --remote --file workers/flight-sweep/schema.sql
 
--- The cheapest flight per route and day; price NULL = searched, no flight.
+-- The cheapest flight per route and day; price NULL with flight_no 'NONE' =
+-- Google says no flight; price NULL without it (before 2026-12-24) = unproven.
 CREATE TABLE IF NOT EXISTS fares (
   origin TEXT NOT NULL,
   dest TEXT NOT NULL,

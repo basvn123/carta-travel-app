@@ -37,6 +37,7 @@ import { vignetteBook } from './tolls.js';
 import { tripRequest, quoteStay } from './stay.js';
 import { sumParts } from './gaps.js';
 import { extrasFor, hasExtras } from './extras.js';
+import { ownStayKeys } from '../plan/ownStays.js';
 
 const CAR = rule('car.model');   // T691: the one car model's fallbacks
 
@@ -169,11 +170,12 @@ export function tripParty(state) {
 export function stayCostsOf(stopDetails, state, destinations = NO_DESTINATIONS) {
   const ownStays = state?.ownStays || {};
   const request = tripRequest(state);
-  return stopDetails.map((s) => {
+  const keys = ownStayKeys(stopDetails.map((s) => s.destinationId));
+  return stopDetails.map((s, i) => {
     if (!s.dest) return null;
     const req = s.stayTier ? { ...request, stay: s.stayTier } : request;
     const est = quoteStay(s.dest, s.nights, s.arriveDate, req, destinations);
-    const own = paidEur(ownStays?.[s.destinationId]);
+    const own = paidEur(ownStays?.[keys[i]]);
     if (!est || !own) return est ? { ...est, ownAccom: false } : est;
     return {
       ...est,
@@ -365,9 +367,11 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
         // T855: a held flight on a nearby day (flightDate) is an estimate
         // until the trip's own day is looked up live; a live flight on the
         // exact day then wins, so the flight home is on the day of
-        // check-out. With no answer yet (loading, 502, rate limit) or no
-        // flight that day, the held fare stays and names its own day.
-        const exact = fits && held.flightDate && held.flightDate !== date && live?.get?.(`${from}-${to}-${date}`) ? pick() : null;
+        // check-out. With no answer yet (loading, 502, rate limit), an
+        // unfinished list or no flight that day, the held fare stays and
+        // names its own day.
+        const answer = live?.get?.(`${from}-${to}-${date}`);
+        const exact = fits && held.flightDate && held.flightDate !== date && answer && !answer.partial ? pick() : null;
         const leg = exact || (fits ? heldAsLeg(held) : pick());
         // T713: babies fly on a lap for a fee a leg (party.baby_lap_fee_leg),
         // the same fee Explore's way there adds (party.js flightPerSeat).

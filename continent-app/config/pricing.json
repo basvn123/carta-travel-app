@@ -1586,6 +1586,15 @@
       "date": "2026-11-23",
       "review": "2027-05-23",
       "test": "tests/priceConfig.test.mjs"
+    },
+    "hours.max_age_months": {
+      "value": 12,
+      "unit": "months between the month the opening hours were read and the visit",
+      "kind": "estimate",
+      "source": "How old opening hours may be before 'Closed on Monday' stays unsaid (planner/dayHome.js). Hours differ by season and come back each year, so a year holds every season once; past that a new year's hours were missed. Not measured: no sight in the catalogue has hours yet",
+      "date": "2026-12-25",
+      "review": "2027-06-25",
+      "test": "tests/dayHome.test.mjs"
     }
   }
 }

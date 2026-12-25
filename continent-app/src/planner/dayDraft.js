@@ -17,6 +17,7 @@
 import { haversineKm, cityCoords } from '../lib/runtime_pricing.js';
 import { poiLabel } from '../lib/rating.js';
 import { cityFold } from '../lib/placeName.js';
+import { isOn } from '../lib/flags.js';
 import RATING from '../../config/rating.json' with { type: 'json' };
 
 /** Reorders a day's assigned activity indices to minimize backtracking, a
@@ -627,6 +628,34 @@ export function dwellMinutes(kind, factor = 1) {
   return Math.max(10, Math.round((KIND_DWELL[kind] ?? 40) * factor));
 }
 
+// E8 (I-11): the harvest files a third of all sights under "Square" or "Landmark", so
+// Pere Lachaise, Camp Nou and Casa Batllo all took 25 minutes. For those catch-alls the
+// name says more than the kind. First match wins.
+const CATCH_ALL_KINDS = new Set(['Square', 'Landmark', 'Attraction', '']);
+const NAME_DWELL = [
+  [/\b(theme park|amusement park|parque de atracciones|parc d'attractions|freizeitpark)\b/i, 240],
+  [/\b(zoo|zool[oó]gic\w*|safari|tierpark|aquarium)\b/i, 120],
+  [/\b(museums?|museo|museu|mus[eé]e|muzeum|muzeul|muzej|galler(?:y|ia)|galerie|pinacoteca|planetarium|science cent(?:er|re))\b/i, 75],
+  [/\b(castles?|ch[aâ]teau|castello|castillo|schloss|burg|kasteel|zamek|palaces?|palais|palazzo|palacio|pal[aá]cio|alc[aá]zar|fortress|fort|citadel)\b/i, 60],
+  [/\b(abbey|abbaye|abbazia|abtei|monastery|monasterio|convent|charterhouse|cartuja)\b/i, 45],
+  [/\b(cemetery|cimeti[eè]re|cimitero|cementerio|friedhof|park|parc|parque|parco|botanic\w*|gardens?|jardin|jard[ií]n|giardin[oi])\b/i, 50],
+  [/\b(stadium|stadion|stadio|estadio|est[aá]dio|camp nou|arena|velodrome)\b/i, 60],
+  [/\b(casa|house|haus|huis|villa|mansion|manor)\b/i, 45],
+  [/\b(market|mercado|mercato|markthalle|march[eé])\b/i, 45],
+  [/\b(cathedral|cath[eé]drale|catedral|duomo|dom|minster|basilica)\b/i, 40],
+  [/\b(old town|altstadt|centro storico|quarter|district|docks?)\b/i, 60],
+];
+
+/** Minutes at one stop. With E8 at `old` this is dwellMinutes of its kind, as before. */
+export function itemDwell(item, factor = 1) {
+  const kind = poiKind(item);
+  if (isOn('E8') && CATCH_ALL_KINDS.has(kind)) {
+    const hit = NAME_DWELL.find(([re]) => re.test(item?.name || ''));
+    if (hit) return Math.max(10, Math.round(hit[1] * factor));
+  }
+  return dwellMinutes(kind, factor);
+}
+
 /** "How long do you like at each stop?", scales every dwell estimate. */
 export const VISIT_PACES = [
   { key: 'quick', label: 'Quick looks', desc: 'Pop in, take it in, move on. You see more places', factor: 0.7 },
@@ -1046,6 +1075,14 @@ export function clusterIntoDays(pickIdx, items, numDays) {
 
 const WALK_EST_MIN = 15; // rough inter-stop walking allowance while drafting
 
+/** What a stop is worth on a drafted day: its own strength, and what this traveller likes. */
+export function draftScore(item, interests) {
+  const base = item.active
+    ? (kindDirectMatch(item.kind, interests) ? 2.5 : -1) + (item.heritage ? 0.25 : 0) + popBoost(item)
+    : poiScore(item) + (isMustSee(item) ? 0.6 : 0);
+  return base + (kindDirectMatch(item.kind, interests) ? 0.75 : 0);
+}
+
 /**
  * Auto-draft a whole visit: pick the best stops for this traveller and spread
  * them over `numDays` days, keeping each day geographically tight.
@@ -1081,12 +1118,7 @@ export function draftDays({ items, numDays, interests, paceKey, dwellFn, stopsMa
   // what they love, topped up with the city's best of the rest.
   let pool = all.filter(({ item }) => kindMatchesInterests(item.kind, interests));
   if (pool.length < pace.stops * numDays) pool = all;
-  const score = ({ item }) => {
-    const base = item.active
-      ? (kindDirectMatch(item.kind, interests) ? 2.5 : -1) + (item.heritage ? 0.25 : 0) + popBoost(item)
-      : poiScore(item) + (isMustSee(item) ? 0.6 : 0);
-    return base + (kindDirectMatch(item.kind, interests) ? 0.75 : 0);
-  };
+  const score = ({ item }) => draftScore(item, interests);
   const ranked = [...pool].sort((a, b) => score(b) - score(a));
   // Interest-less actives score below every sight; drop them from drafts.
   const usable = ranked.filter((r) => score(r) > 0);

@@ -43,6 +43,7 @@ import { cleanBlurb } from './format.js';
 import { parkingTruth } from './parkingTruth.js';
 import { routePageUrlHere } from './routeLinks.js';
 import { destShareUrl } from './dossier.js';
+import { bestMonthsFor } from './heatRisk.js';
 import { trailClimbUp, gradeLabelKey } from './trailStory.js';
 import { pdfOutdoorRows } from './destOverview.js';
 import { classRankLine, countryTag, natureRating, poiLabelWord, ratingWhy, ratingWords } from './rating.js';
@@ -52,7 +53,7 @@ const TAP = ['safe', 'bottled', 'varies'];
 const COUNT_LAYERS = ['trails', 'cycling', 'beaches', 'lakes', 'mountains'];
 
 export async function downloadDestinationPdf({
-  dossier, destination, cost, t, lang, lifestyleLabel, stayDays,
+  dossier, destination, cost, t, lang, lifestyleLabel, stayDays, heatGuard = false,
 }) {
   if (!dossier || !destination) return;
   const d = dossier;
@@ -91,7 +92,8 @@ export async function downloadDestinationPdf({
   const links = d.practical?.links || {};
   const getting = d.practical?.getting_there || {};
   const share = destShareUrl(destination.id);
-  const best = d.when?.best || [];
+  // The months the page names (E5); without the guard and with E5 old, the dossier's own.
+  const best = bestMonthsFor({ best: d.when?.best }, heatGuard, destination).best;
 
   const kit = await createPdf({
     footerLabel: `Viantra, ${city}. ${T('pdf.pricesOn', { date: dateLong })}`,

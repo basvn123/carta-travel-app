@@ -10,7 +10,7 @@ import { KIND_PHOTO_CREDITS } from '../../../assets/explore/kind-credits.js';
 import { FILTER_PHOTO_CREDITS } from '../../../assets/explore/filter-credits.js';
 import CreditFold from '../../CreditFold.jsx';
 import { Ic } from './icons.jsx';
-import { listLink } from './shareLink.js';
+import { listLink } from '../../../lib/shareKeys.js';
 
 /** One pill that goes somewhere: a country, a region, a tour. */
 export function FrontDoor({ icon = null, onClick, children, ...rest }) {

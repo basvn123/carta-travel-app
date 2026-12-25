@@ -37,6 +37,7 @@ import { DEFAULT_PRICE_REQUEST, priceDays } from './price/index.js';
 import { placeLine, isTemplateBlurb } from './placeStory.js';
 import { omioSlug } from './omio.js';
 import { isGateway } from './rating.js';
+import { withCountryMonths } from './countryMonths.js';
 
 /** Middle value of a sorted-in-place copy, or null for an empty set. */
 function median(values) {
@@ -138,6 +139,7 @@ export function buildCountryBriefs(destinations, insights = null, lifestyle = nu
   const out = new Map();
   for (const [country, rows] of byCountry) {
     const rec = insights?.[country] || null;
+    const when = withCountryMonths(rec, country, towns);
     const stays = [];
     const foods = [];
     const themeHits = new Map();
@@ -315,8 +317,8 @@ export function buildCountryBriefs(destinations, insights = null, lifestyle = nu
       budgetLevel: rec?.budget_level || null,
       currency: rec?.currency || null,
       languages: rec?.languages || [],
-      bestMonths: Array.isArray(rec?.best_months) ? rec.best_months : [],
-      bestTimeNote: rec?.best_time_note || null,
+      bestMonths: Array.isArray(when?.best_months) ? when.best_months : [],
+      bestTimeNote: when?.best_time_note || null,
       visit,
       themes,
       eat: rec?.food || [],

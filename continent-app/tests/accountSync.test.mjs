@@ -307,3 +307,253 @@ test('hashBody ignores key order', () => {
   assert.equal(hashBody({ a: 1, b: [1, { c: 2, d: 3 }] }), hashBody({ b: [1, { d: 3, c: 2 }], a: 1 }));
   assert.notEqual(hashBody({ a: 1 }), hashBody({ a: 2 }));
 });
+
+/* ---- J-10: the account decides, by its own clock (migration 089) ---- */
+
+const HOUR = 3600000;
+const T0 = Date.parse('2026-12-01T10:00:00Z');
+
+/**
+ * account() with merge_account_things on it: the same rule as the SQL
+ * (supabase/diagnostics/089_merge_on_server_test.sql tests that one), on a
+ * server clock the test sets. No device time reaches `rows`.
+ */
+function mergingAccount() {
+  const base = account();
+  const server = { now: T0, mergeCalls: 0, refuse: new Set() };
+  const iso = (ms) => new Date(ms).toISOString();
+  return Object.assign(server, {
+    rows: base.rows,
+    live: base.live,
+    fetch: base.fetch,
+    async upsert(list) { assert.fail(`the device wrote ${list.length} rows itself`); },
+    async merge(changes, userId) {
+      assert.equal(userId, U, 'the call names whose things these are');
+      server.mergeCalls += 1;
+      return JSON.parse(JSON.stringify(changes)).map((c) => {
+        const key = `${U}|${c.kind}|${c.item_id}`;
+        const r = base.rows.get(key);
+        const answer = (result, row) => ({
+          kind: c.kind, item_id: c.item_id, result,
+          body: result === 'kept' ? row.body : null,
+          updated_at: row?.updated_at ?? null, deleted_at: row?.deleted_at ?? null,
+        });
+        const changed = c.age_ms == null ? null : server.now - Math.max(0, c.age_ms);
+        const put = (at) => {
+          const row = {
+            user_id: U, kind: c.kind, item_id: c.item_id, body: c.deleted ? {} : c.body,
+            updated_at: iso(at), deleted_at: c.deleted ? iso(at) : null,
+          };
+          base.rows.set(key, row);
+          return answer('applied', row);
+        };
+        if (server.refuse.has(c.item_id)) return answer('refused');
+        if (!r) return c.deleted ? answer('gone') : put(changed ?? server.now);
+        const at = Date.parse(r.updated_at);
+        if (c.deleted ? r.deleted_at : !r.deleted_at && hashBody(r.body) === hashBody(c.body)) return answer('same', r);
+        if (c.seen_at === r.updated_at || (changed != null && changed > Math.min(at, server.now))) {
+          const stamp = changed ?? server.now;
+          return put(stamp <= at && at <= server.now ? at + 1 : stamp);
+        }
+        return answer('kept', r);
+      });
+    },
+  });
+}
+
+/** A device whose clock is `skew` ms off, on the test's one real timeline. */
+function clocked(cloud, skew, storage = device()) {
+  return {
+    storage,
+    keep: (nights, at) => storage.setItem(KEPT, JSON.stringify([{ ...kept('k-porto', 'Porto', at + skew), nights }])),
+    sync(at) {
+      cloud.now = at;
+      return syncAccountThings({ userId: U, storage, cloud, now: at + skew });
+    },
+    nights: () => storage.json(KEPT)?.[0]?.nights,
+  };
+}
+
+/** The wrong clock's old change, then a newer one on a good clock, or the other way round. */
+async function wrongClockStory(cloud, skew, wrongIsNewer) {
+  const wrong = clocked(cloud, skew);
+  const good = clocked(cloud, 0);
+  wrong.keep(1, T0);
+  await wrong.sync(T0);
+  await good.sync(T0 + 1000);
+  const [first, second] = wrongIsNewer ? [good, wrong] : [wrong, good];
+  first.keep(2, T0 + HOUR);
+  await first.sync(T0 + HOUR + 1000);
+  second.keep(3, T0 + 2 * HOUR);
+  await second.sync(T0 + 2 * HOUR + 1000);
+  await first.sync(T0 + 3 * HOUR);
+  await second.sync(T0 + 4 * HOUR);
+  return [first.nights(), second.nights(), cloud.rows.get(`${U}|kept|k-porto`).body.nights];
+}
+
+test('J-10: a clock a day fast or a day slow changes nothing about which change wins', async () => {
+  for (const skew of [24 * HOUR, -24 * HOUR]) {
+    for (const wrongIsNewer of [true, false]) {
+      assert.deepEqual(await wrongClockStory(mergingAccount(), skew, wrongIsNewer), [3, 3, 3], `${skew} ${wrongIsNewer}`);
+    }
+  }
+  // What it repairs: merging on the device, the fast clock's older change
+  // beats the newer one everywhere.
+  assert.deepEqual(await wrongClockStory(account(), 24 * HOUR, false), [2, 2, 2]);
+});
+
+test('J-10: no time in the account comes from a device, or lies ahead of the account\'s clock', async () => {
+  const cloud = mergingAccount();
+  const fast = clocked(cloud, 400 * 24 * HOUR);
+  fast.keep(1, T0 - HOUR);
+  await fast.sync(T0);
+  assert.equal(cloud.rows.get(`${U}|kept|k-porto`).updated_at, new Date(T0 - HOUR).toISOString());
+  // The clock is put right after a change: the change now seems to lie ahead.
+  fast.keep(2, T0 + HOUR);
+  cloud.now = T0 + 2 * HOUR;
+  await syncAccountThings({ userId: U, storage: fast.storage, cloud, now: T0 + 2 * HOUR });
+  assert.equal(cloud.rows.get(`${U}|kept|k-porto`).updated_at, new Date(T0 + 2 * HOUR).toISOString());
+  assert.equal(cloud.rows.get(`${U}|kept|k-porto`).body.nights, 2);
+});
+
+test('J-10: an offline device is judged by when it changed, not by when it came back', async () => {
+  for (const [offlineAt, onlineAt, winner] of [[1, 2, 'online'], [2, 1, 'offline']]) {
+    const cloud = mergingAccount();
+    const offline = clocked(cloud, -5 * HOUR);
+    const online = clocked(cloud, 0);
+    offline.keep(1, T0);
+    await offline.sync(T0);
+    await online.sync(T0 + 1000);
+    offline.keep('offline', T0 + offlineAt * HOUR);
+    online.keep('online', T0 + onlineAt * HOUR);
+    await online.sync(T0 + 3 * HOUR);
+    await offline.sync(T0 + 9 * HOUR);
+    await online.sync(T0 + 10 * HOUR);
+    assert.deepEqual([offline.nights(), online.nights()], [winner, winner]);
+  }
+});
+
+test('J-10: a removal is not undone by an older copy, and yields to a later change', async () => {
+  for (const [editAt, stays] of [[1, false], [3, true]]) {
+    const cloud = mergingAccount();
+    const phone = clocked(cloud, 0);
+    const laptop = clocked(cloud, 48 * HOUR);
+    phone.keep(1, T0);
+    await phone.sync(T0);
+    await laptop.sync(T0 + 1000);
+    phone.storage.setItem(KEPT, '[]');
+    await phone.sync(T0 + 2 * HOUR);
+    assert.ok(cloud.rows.get(`${U}|kept|k-porto`).deleted_at);
+    laptop.keep(5, T0 + editAt * HOUR); // offline until now
+    await laptop.sync(T0 + 4 * HOUR);
+    await phone.sync(T0 + 5 * HOUR);
+    const want = stays ? 5 : undefined;
+    assert.deepEqual([phone.nights(), laptop.nights()], [want, want]);
+  }
+});
+
+test('J-10: without migration 089 the merge is today\'s, row for row, and the function is asked for once', async () => {
+  for (const code of ['PGRST202', '42883']) {
+    const plain = account();
+    const old = account();
+    let asked = 0;
+    const missing = { fetch: old.fetch, upsert: old.upsert, merge: async () => { asked += 1; throw Object.assign(new Error('no function'), { code }); } };
+    const run = async (cloud) => {
+      const out = [];
+      const phone = phoneWithWork();
+      const laptop = device({ [KEPT]: JSON.stringify([kept('k-porto', 'Porto', 1800)]) });
+      out.push(await syncAccountThings({ userId: U, storage: phone, cloud, now: 5000 }));
+      out.push(await syncAccountThings({ userId: U, storage: laptop, cloud, now: 6000 }));
+      phone.setItem(KEPT, '[]');
+      out.push(await syncAccountThings({ userId: U, storage: phone, cloud, now: 7000 }));
+      return JSON.stringify([out, [phone, laptop].map((d) => [KEPT, SAVES, TRIPS_KEY, DEVICE, SYNC_KEY].map((k) => d.getItem(k)))])
+        .replace(/tr-[a-z0-9]{6,}-/g, 'tr-now-'); // an id made from the real time
+    };
+    // The rest of a trip id is random; fixed here so the two runs compare.
+    const random = Math.random;
+    Math.random = () => 0.5;
+    try {
+      assert.ok(await run(missing) === await run(plain), 'the same results and the same devices');
+    } finally { Math.random = random; }
+    assert.deepEqual([...old.rows], [...plain.rows]);
+    assert.equal(asked, 1);
+  }
+});
+
+test('J-10: another error than a missing function stops the sync and leaves the device as it was', async () => {
+  const cloud = mergingAccount();
+  const phone = phoneWithWork();
+  const before = [KEPT, SAVES, TRIPS_KEY, DEVICE].map((k) => phone.getItem(k));
+  const down = { ...cloud, merge: async () => { throw new Error('offline'); } };
+  await assert.rejects(syncAccountThings({ userId: U, storage: phone, cloud: down, now: T0 }), /offline/);
+  assert.deepEqual([KEPT, SAVES, TRIPS_KEY, DEVICE].map((k) => phone.getItem(k)), before);
+  assert.equal(phone.getItem(SYNC_KEY), null);
+});
+
+test('J-10: an answer that got lost: the same changes again write nothing twice', async () => {
+  const cloud = mergingAccount();
+  const phone = phoneWithWork();
+  const lossy = { ...cloud, fetch: cloud.fetch, merge: async (c, u) => { await cloud.merge(c, u); throw new Error('lost'); } };
+  await assert.rejects(syncAccountThings({ userId: U, storage: phone, cloud: lossy, now: T0 }), /lost/);
+  const written = JSON.stringify([...cloud.rows]);
+  cloud.now = T0 + 5000;
+  const again = await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 5000 });
+  assert.equal(again.pushed, 0);
+  assert.equal(JSON.stringify([...cloud.rows]), written);
+  // In sync: the next one does not even ask.
+  const calls = cloud.mergeCalls;
+  const third = await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 9000 });
+  assert.deepEqual([third.pushed, third.pulled, third.removed, cloud.mergeCalls], [0, 0, 0, calls]);
+});
+
+test('J-10: a new laptop gets everything, and signed-out work joins, as before 089', async () => {
+  const cloud = mergingAccount();
+  const first = await syncAccountThings({ userId: U, storage: phoneWithWork(), cloud, now: T0 });
+  assert.deepEqual(first.movedByKind, { kept: 2, journey: 1, trip: 2, device_trip: 1 });
+  const laptop = device({ [KEPT]: JSON.stringify([kept('k-gdansk', 'Gdansk', T0)]) });
+  const res = await syncAccountThings({ userId: U, storage: laptop, cloud, now: T0 + 1000 });
+  assert.deepEqual([res.moved, res.pulled], [1, 6]);
+  assert.deepEqual(laptop.json(KEPT).map((r) => r.id), ['k-gdansk', 'k-porto', 'k-split']);
+  assert.deepEqual(listTrips(laptop, T0 + 2000).map((t) => t.meta.name).sort(), ['Balkans', 'Baltics']);
+});
+
+test('J-10: a change made while the account answers stays, and the next sync sends it', async () => {
+  const cloud = mergingAccount();
+  const phone = clocked(cloud, 0);
+  phone.keep(1, T0);
+  const merge = cloud.merge;
+  cloud.merge = async (c, u) => { const a = await merge(c, u); phone.keep(2, T0 + 500); return a; };
+  await phone.sync(T0 + 400);
+  assert.equal(phone.nights(), 2);
+  cloud.merge = merge;
+  const res = await phone.sync(T0 + 2000);
+  assert.equal(res.pushed, 1);
+  assert.equal(cloud.rows.get(`${U}|kept|k-porto`).body.nights, 2);
+});
+
+test('J-10: a thing the account refuses stays on this device and does not stop the rest', async () => {
+  const cloud = mergingAccount();
+  cloud.refuse.add('k-split');
+  const phone = phoneWithWork();
+  await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 });
+  assert.deepEqual(cloud.live(U, 'kept'), ['k-porto']);
+  assert.deepEqual(phone.json(KEPT).map((r) => r.id).sort(), ['k-porto', 'k-split']);
+  cloud.refuse.clear();
+  assert.equal((await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 1000 })).pushed, 1);
+});
+
+test('J-10: a trip removed on another device stays while it is open here, then goes', async () => {
+  const cloud = mergingAccount();
+  const phone = device({ [PD]: plannerDraft('Rome'), [TD]: tripDraft(['d:rome']) });
+  listTrips(phone, T0);
+  const openId = activeTripId(phone);
+  await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 });
+  const seenAt = cloud.rows.get(`${U}|trip|${openId}`).updated_at;
+  await cloud.merge([{ kind: 'trip', item_id: openId, body: {}, deleted: true, age_ms: null, seen_at: seenAt }], U);
+  await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 1000 });
+  assert.equal(phone.getItem(TD), tripDraft(['d:rome']), 'the planner keys are untouched');
+  assert.deepEqual(cloud.live(U, 'trip'), [], 'and the removal stands');
+  startNewTrip(phone, T0 + 2000);
+  await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 3000 });
+  assert.equal(phone.json(TRIPS_KEY).trips.some((t) => t.id === openId), false);
+});

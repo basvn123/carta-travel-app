@@ -33,6 +33,7 @@ import { useAirlines, airlineName } from '../lib/flights/useAirlines.js';
 import { useLiveFlights, liveKey } from '../lib/flights/useLiveFlights.js';
 import { Stepper as KitStepper } from '../components/FilterControls.jsx';
 import { nightsOptions, applyNights } from '../lib/tripBalance.js';
+import { ownStayKeys } from '../lib/plan/ownStays.js';
 import { Balance } from './trip/Balance.jsx';
 import { RouteCodes } from './trip/RouteCodes.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
@@ -538,6 +539,8 @@ export function TripItinerary({
   // Viantra does not price flights (T273).
   // `when` is the date line Notities' Boekingen prints under each (K1 round 2, L11).
   const bookingRows = [];
+  // B-17: a price typed at the second visit of a town is that visit's own, never the first one's.
+  const bedKeys = ownStayKeys(stopDetails.map((s) => s.destinationId));
   const firstDay = stopDetails.find((s) => s.dest)?.arriveDate || '';
   const lastDay = [...stopDetails].reverse().find((s) => s.dest)?.departDate || '';
   if (flight?.combinable) {
@@ -1002,7 +1005,7 @@ export function TripItinerary({
                                 estimate={sc.estAccomTotal ?? sc.accomTotal}
                                 label={t('plan.bookingPrice')}
                                 addLabel={t('tp.pass.ownPrice')}
-                                onChange={(n) => onOwnStay(s.destinationId, n)}
+                                onChange={(n) => onOwnStay(bedKeys[i], n)}
                                 folded
                                 hint={false}
                               />

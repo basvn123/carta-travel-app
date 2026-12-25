@@ -11,7 +11,7 @@ import {
   tripGrade, tripHighlights, ROUTE_TYPES, tripRouteType,
   trailWaymarked, trailSeason,
 } from '../lib/trailCards.js';
-import { GRADE_LABEL_KEY, trailStory, trailReasons, trailPlace, isLongWalk, trailDays } from '../lib/trailStory.js';
+import { GRADE_LABEL_KEY, trailStory, trailReasons, trailPlace, isLongWalk, trailDays, trailClimb } from '../lib/trailStory.js';
 import {
   routePoints, routeLength, nearestOnRoute, sliceRoute, remainingRelief,
   hikeTimeMin, isLoopRoute, basesAlong,
@@ -603,8 +603,8 @@ export function TrailPage({ card, onClose, onSelectDest, onOpenNeighbour, dests,
   const highlightCodes = tripHighlights(src).length ? tripHighlights(src) : tripHighlights(tr);
   const family = detail?.family || tr.fam || null;
   const stops = detail?.stops;
-  const ascent = detail?.ascent_m ?? tr.ascent_m;
-  const descentM = detail?.descent_m ?? tr.descent_m;
+  // D-6: read uphill, so a walk drawn from the summit down has the climb here that its card and the filter give it.
+  const { up: ascent, down: descentM } = trailClimb({ ascent_m: detail?.ascent_m ?? tr.ascent_m, descent_m: detail?.descent_m ?? tr.descent_m });
   const highM = detail?.elevation?.ele_max_m;
   const dirUrl = start ? trailheadDirectionsUrl(start.lat, start.lon) : '';
   const nf = (v) => Math.round(v).toLocaleString(lang);

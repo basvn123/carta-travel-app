@@ -7405,6 +7405,8 @@ export const nl = {
   "dayws.receiptLifestyle": "Je Lifestyle aanpassen",
   "dayws.dayDone": "Dag klaar",
   "dayws.freeLeft": "Nog {dur} vrij",
+  "dayws.homeAbout": "Thuis rond {time}",
+  "dayws.closedOn": "Op {day} gesloten: {places}",
   "dayws.askCarta": "Vraag Viantra",
   "dayws.citiesAria": "Plaatsen in dit plan",
   "dayws.kitTitle": "Je dagkit",

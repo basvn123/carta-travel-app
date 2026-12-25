@@ -21,7 +21,9 @@
  *      Afterwards no uuid column of any public table holds the victim's id
  *      and no text or jsonb column holds the victim's address, except the
  *      admin audit trail's opaque account id (kept on purpose, ARTICLE30
- *      section 4), which must no longer carry the address or handle. The
+ *      section 4), which must no longer carry the address or handle, and
+ *      except the upload queue, which names the files still to be removed. An
+ *      account without a file in Storage leaves nothing there (092). The
  *      other traveller's rows are all still there; the VAT record
  *      (pass_grants) and the DSA record (content_reports) stay, anonymised.
  *   4. RETENTION. Rows older than their line and rows just inside it are
@@ -29,7 +31,8 @@
  *      deletes exactly the old ones and reports the counts; a signed-in
  *      traveller cannot run it.
  *   5. DOWN. 069_privacy_gdpr_down.sql puts schema 3 back and removes the
- *      trigger and the sweep; 069 then applies again.
+ *      trigger and the sweep; 069 then applies again. 092's down file puts
+ *      061's rule back, and 092 applies again.
  *
  * It creates and drops a database named carta_t1118_test and never touches
  * the live project. With no server reachable it SKIPS loudly and exits 0
@@ -60,7 +63,8 @@ const check = (name, cond, detail = '') => {
 function run(db, args) {
   const r = spawnSync(PSQL, ['-h', PG.host, '-p', PG.port, '-U', PG.user, '-d', db, '-w', '-q',
     '-v', 'ON_ERROR_STOP=1', ...args], { encoding: 'utf8', env: { ...process.env, PGCLIENTENCODING: 'UTF8' } });
-  return { ok: r.status === 0 && !r.error, out: String(r.stdout || '').trim(), err: String(r.stderr || (r.error ? r.error.message : '')) };
+  // psql on Windows ends its lines with CRLF: left in, every table name and column type read as another word.
+  return { ok: r.status === 0 && !r.error, out: String(r.stdout || '').replace(/\r/g, '').trim(), err: String(r.stderr || (r.error ? r.error.message : '')) };
 }
 const must = (db, args) => { const r = run(db, args); if (!r.ok) throw new Error(r.err.trim()); return r; };
 const q = (sql) => must(DB, ['-At', '-c', sql]).out;
@@ -134,7 +138,8 @@ function traces(uid, email) {
   for (const c of cols) {
     const [t, col, type] = c.split('.');
     const pred = type === 'uuid' ? `"${col}" = '${uid}'`
-      : type === 'text' ? `"${col}" ilike '%${email}%' or "${col}" = '${uid}'`
+      // Anywhere in the text: a storage path starts with the id.
+      : type === 'text' ? `"${col}" ilike '%${email}%' or "${col}" like '%${uid}%'`
         : `"${col}"::text ilike '%${email}%' or "${col}"::text like '%${uid}%'`;
     const n = Number(q(`select count(*) from public."${t}" where ${pred}`));
     if (n > 0) hits.push(`${t}.${col}=${n}`);
@@ -232,6 +237,14 @@ function runTests() {
       ['waitlist_signups.email', 'feedback.email', 'admin_audit_log.detail'].every((t) => controlLeft.some((h) => h.startsWith(`${t}=`))),
       controlLeft.join(' '));
 
+    // 092: an account that never uploaded has no folder to remove, so its id does not stay in the queue.
+    const PLAIN = '00000000-0000-0000-0000-00000000d0e0';
+    must(DB, ['-c', `insert into auth.users (id, email) values ('${PLAIN}', 'plain.t1118@example.test')`]);
+    must(DB, ['-c', `delete from auth.users where id = '${PLAIN}'`]);
+    const plainQueued = () => q(`select count(*) from public.upload_purge_queue where path like '${PLAIN}%'`);
+    check('an account without uploads leaves nothing in the queue', plainQueued() === '0');
+
+    must(DB, ['-c', `insert into storage.objects (bucket_id, name) values ('user-uploads', '${VICTIM}/x-d1.jpg'), ('user-uploads', '${VICTIM}/no-row.jpg')`]);
     const before = traces(VICTIM, VICTIM_EMAIL);
     check('before: the victim\'s id or address is in many tables (the probe sees them)', before.length >= 20, before.join(' '));
     const otherBefore = traces(OTHER, OTHER_EMAIL);
@@ -239,16 +252,17 @@ function runTests() {
     check('delete_user() runs as the victim', del.ok, firstError(del.err));
     check('the auth user is gone', q(`select count(*) from auth.users where id = '${VICTIM}'`) === '0');
     const after = traces(VICTIM, VICTIM_EMAIL);
-    const allowed = ['admin_audit_log.target_user', 'admin_audit_log.target'];
+    const allowed = ['admin_audit_log.target_user', 'admin_audit_log.target', 'upload_purge_queue.path'];
     const left = after.filter((h) => !allowed.some((a) => h.startsWith(`${a}=`)));
-    check('after: no table holds the victim\'s id or address, beyond the audit trail\'s opaque id', left.length === 0, left.join(' '));
+    check('after: no table holds the victim\'s id or address, beyond the audit trail\'s opaque id and the files still to be removed', left.length === 0, left.join(' '));
     check('the audit row is still there and lost the address and handle',
       q(`select count(*) from public.admin_audit_log where target_user = '${VICTIM}' and not (detail ? 'email') and not (detail ? 'handle') and detail ->> 'reason' = 'support ticket'`) === '1');
     check('the waitlist sign-up with the account\'s address is gone', q(`select count(*) from public.waitlist_signups where email = '${VICTIM_EMAIL}'`) === '0');
     check('the VAT record stays, anonymised', q(`select count(*) from public.pass_grants where session_id = 'cs_d1' and user_id is null`) === '1');
     check('the DSA report stays, without contact address or name',
       q(`select count(*) from public.content_reports where target_id = 'b-d1' and reporter_id is null and contact_email is null and reporter_name is null`) === '1');
-    check('the uploaded files are queued for removal (061)', Number(q(`select count(*) from public.upload_purge_queue where path like '${VICTIM}/%'`)) >= 1);
+    check('the uploaded file and the folder are queued for removal (061, 092)',
+      q(`select string_agg(path, ' ' order by path) from public.upload_purge_queue where path like '${VICTIM}/%'`) === `${VICTIM}/ ${VICTIM}/x-d1.jpg`);
     const otherAfter = traces(OTHER, OTHER_EMAIL);
     const otherLost = otherBefore.filter((h) => !otherAfter.includes(h)).filter((h) => !h.startsWith('group_trip_members.'));
     check('every row of the other traveller is still there (their membership of the victim\'s group goes with the group)', otherLost.length === 0, otherLost.join(' '));
@@ -308,6 +322,13 @@ function runTests() {
     check('069 applies again after its down file', up.ok && /privacy self-check passed/.test(up.err), firstError(up.err));
     const twice = run(DB, ['-f', resolve(migrations, '069_privacy_gdpr.sql')]);
     check('and a second paste is safe', twice.ok && /privacy self-check passed/.test(twice.err), firstError(twice.err));
+    const down92 = run(DB, ['-f', resolve(migrations, '092_purge_queue_min_down.sql')]);
+    must(DB, ['-c', `insert into auth.users (id) values ('${PLAIN}')`]);
+    must(DB, ['-c', `delete from auth.users where id = '${PLAIN}'`]);
+    check('092 down: every deleted account queues its folder again, as in 061', down92.ok && plainQueued() === '1', firstError(down92.err));
+    const up92 = run(DB, ['-f', resolve(migrations, '092_purge_queue_min.sql')]);
+    check('092 again: the empty folder leaves the queue, the one with files stays', up92.ok && /purge queue self-check passed/.test(up92.err)
+      && plainQueued() === '0' && q(`select count(*) from public.upload_purge_queue where path = '${VICTIM}/'`) === '1', firstError(up92.err));
     const four = asUser(OTHER, 'select (public.export_user_data() ->> \'schema\')');
     check('the export is schema 4 again', four.ok && four.out === '4', four.out || firstError(four.err));
   } finally {

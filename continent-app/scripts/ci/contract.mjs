@@ -385,6 +385,26 @@ export function validateTrailWayBack(files) {
 }
 
 /**
+ * What is wrong when a catalogue comes back from the boot index split ([] when
+ * nothing is). `sent` and `back` are the destination ids before and after,
+ * `aliases` the rows of config/place-aliases.json. A retired page (D15) must
+ * stay away when the page that stands for it is there; any other id must come
+ * back. The ids are compared, not the counts: one row lost must not pass
+ * because a retired one came back.
+ */
+export function mergeBackProblems(sent, back, aliases = []) {
+  const had = new Set(sent);
+  const got = new Set(back);
+  const retired = new Set(aliases.filter((a) => had.has(a.from) && had.has(a.to)).map((a) => a.from));
+  const say = (what, ids) => (ids.length ? [`${ids.length} ${what}: ${ids.slice(0, 5).join(', ')}`] : []);
+  return [
+    ...say('destinations lost', [...had].filter((id) => !got.has(id) && !retired.has(id))),
+    ...say('retired pages came back', [...retired].filter((id) => got.has(id))),
+    ...say('destinations that were never sent', [...got].filter((id) => !had.has(id))),
+  ];
+}
+
+/**
  * Validate the split wires that sit beside app_data.json (T267, closing the
  * gap T029 recorded): the boot index, the per-country destination files it
  * names, the per-destination POI shards and the country insights (the

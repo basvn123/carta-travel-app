@@ -691,7 +691,7 @@
           "minimum": 1,
           "maximum": 100,
           "x-presence": "pending",
-          "description": "the n of \"top n%\" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`)"
+          "description": "the n of \"top n%\" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`); pending until the committed wire carries it"
         },
         "country_tied": {
           "type": [
@@ -700,7 +700,7 @@
           ],
           "minimum": 1,
           "x-presence": "pending",
-          "description": "how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`)"
+          "description": "how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`); pending until the committed wire carries it"
         },
         "country_percentile": {
           "type": [

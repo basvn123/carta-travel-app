@@ -7,9 +7,9 @@ import {
   flattenRoutes, jobsForMinute, nextPause, routesInMinute, routesForMinute, slotsAt, SLOTS_PER_DAY, NIGHT_UTC, NEAR_CYCLE, FAR_CYCLE, FIND_CYCLE, NEAR_DAYS, FAR_WEEKS, km,
   PAUSE_BASE_MS, PAUSE_MAX_MS, lateJobsForMinute, lateJobsForRoute, lateFillOrder, LATE_CYCLE, LATE_WEEKS, farJobsInWindow,
   denseRoutes, farDays, farTurn, boxRoutes, boxJobsForMinute, DENSE_ROUTES, DENSE_NEAR, DENSE_UNTIL, FAST_UNTIL, SLOW_AFTER,
-  SLOW_CYCLE, BOX_DENSE_ROUTES,
+  SLOW_CYCLE, BOX_DENSE_ROUTES, countsAsMiss, oweMinutes, owedJobs, settleOwed, MINUTE_CAP, OWED_DAYS, DORMANT_AFTER, isoDay,
 } from "../workers/flight-sweep/src/plan.mjs";
-import { buildFile, buildIndex, nextBatch, priceOk, routeMoves } from "../workers/flight-sweep/src/publish.mjs";
+import { buildFile, buildIndex, nextBatch, priceOk, routeMoves, tierOf, NONE_FLIGHT } from "../workers/flight-sweep/src/publish.mjs";
 import { ingestFound, ingestRows, tokenOk, MAX_ROWS } from "../workers/flight-sweep/src/ingest.mjs";
 import { airportCountries, gapPairs } from "../workers/late-sweep/gaps.mjs";
 
@@ -104,18 +104,20 @@ test("the find tier skips pairs closer than 150 km and known routes", () => {
 
 test("the published file keeps the cheapest flight per day and marks empty days", () => {
   const rows = [
-    { dest: "BCN", date: "2026-11-18", price: 87, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: 1761080400 },
-    { dest: "BCN", date: "2026-11-20", price: null, airline: null, dep: null, arr: null, stops: null, checked: 1761080400 },
+    { dest: "BCN", date: "2026-11-18", price: 87, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: 1792616400 },
+    { dest: "BCN", date: "2026-11-20", price: null, flight_no: NONE_FLIGHT, airline: null, dep: null, arr: null, stops: null, checked: 1792616400 },
+    { dest: "BCN", date: "2026-11-21", price: null, flight_no: null, airline: null, dep: null, arr: null, stops: null, checked: 1792616400 },
   ];
   const back = [
-    { origin: "BCN", date: "2026-11-25", price: 64, airline: "FR", dep: "06:30", arr: "08:40", stops: 0, checked: 1761080400 },
+    { origin: "BCN", date: "2026-11-25", price: 64, airline: "FR", dep: "06:30", arr: "08:40", stops: 0, checked: 1792616400 },
   ];
   const file = buildFile("BRU", rows, "2026-10-21T21:07:00Z", back);
   assert.equal(file.v, 1);
   assert.equal(file.from, "BRU");
-  assert.deepEqual(file.to.BCN["2026-11-18"], [87, "VY", "21:55", "23:59", 0, 29351340]);
-  assert.equal(file.to.BCN["2026-11-20"], null);
-  assert.deepEqual(file.back.BCN["2026-11-25"], [64, "FR", "06:30", "08:40", 0, 29351340]);
+  assert.deepEqual(file.to.BCN["2026-11-18"], [87, "VY", "21:55", "23:59", 0, 29876940, "f"]);
+  assert.deepEqual(file.none, { to: { BCN: { "2026-11-20": [29876940, "f"] } }, back: {} }, "a proven none, and nothing for the unproven day");
+  assert.deepEqual(Object.keys(file.to.BCN), ["2026-11-18"], "an old reader never meets a day without a price");
+  assert.deepEqual(file.back.BCN["2026-11-25"], [64, "FR", "06:30", "08:40", 0, 29876940, "f"]);
 });
 
 test("the index names every airline and says which have a logo", () => {
@@ -145,10 +147,10 @@ test("buildFile leaves rejected days out and counts them", () => {
   const file = buildFile("BRU", [
     { dest: "BCN", date: "2026-11-18", price: 87, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: 1 },
     { dest: "BCN", date: "2026-11-19", price: 8700, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: 1 },
-    { dest: "BCN", date: "2026-11-20", price: null, checked: 1 },
+    { dest: "BCN", date: "2026-11-20", price: null, checked: 1 }, // stored before the proof existed
   ], "2026-10-23T20:00:00Z", [], airports, stats);
-  assert.deepEqual(Object.keys(file.to.BCN), ["2026-11-18", "2026-11-20"]);
-  assert.equal(file.to.BCN["2026-11-20"], null);
+  assert.deepEqual(Object.keys(file.to.BCN), ["2026-11-18"]);
+  assert.deepEqual(file.none, { to: {}, back: {} });
   assert.equal(stats.rejected, 1);
 });
 
@@ -276,7 +278,8 @@ test("ingest keeps fares that look like fares and drops the rest (T798)", () => 
     flightNo: "VY8481", dep: "07:00", arr: "09:05", stops: 0 };
   const { rows, dropped } = ingestRows({ rows: [
     good,
-    { o: "BRU", d: "BCN", date: "2027-06-22", price: null },
+    { o: "BRU", d: "BCN", date: "2027-06-22", price: null, none: true },
+    { o: "BRU", d: "BCN", date: "2027-06-23", price: null }, // a box from before the proof
     { ...good, o: "bru" },
     { ...good, d: "BRU" },
     { ...good, date: "2026-10-01" },
@@ -285,9 +288,10 @@ test("ingest keeps fares that look like fares and drops the rest (T798)", () => 
     { ...good, price: "41" },
   ] }, now);
   assert.equal(rows.length, 2);
-  assert.equal(dropped, 6);
+  assert.equal(dropped, 7);
   assert.deepEqual(rows[0], good);
   assert.equal(rows[1].airline, null, "no flight: no airline");
+  assert.equal(rows[1].flightNo, NONE_FLIGHT);
   assert.throws(() => ingestRows({}, now));
   assert.throws(() => ingestRows({ rows: new Array(MAX_ROWS + 1).fill(good) }, now));
 });
@@ -510,4 +514,76 @@ test("the box takes the routes ranked after the Worker's dense ones, the near da
   assert.equal(per.get(o + d), DENSE_NEAR - NEAR_DAYS.length);
   // A few seasonal routes have no near day in season.
   assert.ok(per.size <= box.length && per.size >= box.length - 10, `${per.size} routes`);
+});
+
+test("the tier of a check is how far ahead the day was then (E4d)", () => {
+  const at = Date.UTC(2026, 11, 1) / 1000;
+  assert.equal(tierOf("2026-12-10", at), "n");
+  assert.equal(tierOf("2027-02-01", at), "f");
+  assert.equal(tierOf("2027-06-01", at), "l");
+});
+
+test("only a far check can count towards putting a route to sleep (l9)", () => {
+  assert.deepEqual(["near", "dense", "box", "find", "far"].map(countsAsMiss), [false, false, false, false, true]);
+});
+
+test("a paused stretch is owed, night minutes are not, and too old falls off (l9)", () => {
+  const noon = Date.UTC(2026, 11, 10, 12) / 60000;
+  assert.deepEqual(oweMinutes([], noon - 1, noon), [], "nothing missed");
+  assert.deepEqual(oweMinutes([], 0, noon), [], "the first run owes nothing");
+  assert.deepEqual(oweMinutes([], noon - 61, noon), [[noon - 60, noon - 1, 0]]);
+  const night = oweMinutes([], noon - 24 * 60, noon);
+  assert.deepEqual(night, [[noon - 1439, noon - 14 * 60 - 1, 0], [noon - 7 * 60, noon - 1, 0]], "22:00 to 05:00 left out");
+  assert.deepEqual(oweMinutes([[noon - OWED_DAYS * 1440 - 50, noon - OWED_DAYS * 1440 - 10, 0]], noon - 1, noon), []);
+});
+
+test("after pauses every far search of the plan is still made, never above the cap, never twice (l9)", () => {
+  const list = flattenRoutes(realRoutes.routes);
+  const dense = denseRoutes(list, realRoutes.rank);
+  const memo = new Map();
+  const jobsOf = (m) => {
+    if (!memo.has(m)) memo.set(m, jobsForMinute(list, {}, m * 60000, new Set(), dense));
+    return memo.get(m);
+  };
+  const start = Date.UTC(2026, 11, 7, 5) / 60000;
+  const day = 17 * 60;
+  // Three pauses of an hour, two hours and one hour on the first day: 24% of its minutes.
+  const paused = (m) => [[90, 150], [400, 520], [700, 760]].some(([a, b]) => m - start >= a && m - start < b);
+  const want = new Map();
+  for (let m = start; m < start + day; m++) jobsOf(m).forEach((j) => { if (j.tier === "far") want.set(j.o + j.d + j.date, 0); });
+  let spans = [];
+  let last = start - 1;
+  let most = 0;
+  let old = 0;
+  for (let m = start; m < start + 3 * 1440; m++) {
+    if (paused(m)) continue;
+    const own = jobsOf(m);
+    spans = oweMinutes(spans, last, m);
+    last = m;
+    const room = slotsAt(m + 1) > slotsAt(m) ? MINUTE_CAP - own.length : 0;
+    const extra = owedJobs(spans, jobsOf, m * 60000, room);
+    spans = settleOwed(spans, extra.next);
+    if (extra.jobs.length) most = Math.max(most, own.length + extra.jobs.length);
+    for (const j of own) if (want.has(j.o + j.d + j.date)) { want.set(j.o + j.d + j.date, want.get(j.o + j.d + j.date) + 1); old += 1; }
+    for (const { job } of extra.jobs) if (want.has(job.o + job.d + job.date)) want.set(job.o + job.d + job.date, want.get(job.o + job.d + job.date) + 1);
+  }
+  const n = [...want.values()];
+  assert.ok(old < 0.8 * n.length, "the pauses really cost a fifth of the day before this");
+  assert.equal(n.filter((c) => c === 0).length, 0, "nothing of the day is lost");
+  assert.equal(n.filter((c) => c > 1).length, 0, "nothing is asked twice");
+  assert.ok(most <= MINUTE_CAP);
+  assert.deepEqual(spans, []);
+});
+
+test("a cut minute goes on where it stopped (l9)", () => {
+  const today = Date.UTC(2026, 11, 10, 12);
+  const m = today / 60000;
+  const jobsOf = () => Array.from({ length: 5 }, (_, i) => ({ o: "BRU", d: "BCN", date: isoDay(today + (30 + i) * 86400000), tier: "far" }));
+  const spans = oweMinutes([[m - 3, m - 3, 2]], m - 1, m);
+  const a = owedJobs(spans, jobsOf, today, 2);
+  assert.deepEqual([a.jobs.map((x) => x.index), a.next], [[2, 3], [m - 3, 4]]);
+  const left = settleOwed(spans, a.next);
+  assert.deepEqual(left, [[m - 3, m - 3, 4]]);
+  assert.deepEqual(settleOwed(left, owedJobs(left, jobsOf, today, 9).next), []);
+  assert.deepEqual(settleOwed(left, owedJobs(left, jobsOf, today, 0).next), left, "no room, nothing lost");
 });

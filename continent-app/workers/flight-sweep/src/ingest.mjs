@@ -4,13 +4,17 @@
  * the 10-minute publish ships them like any other.
  *
  * Body: { rows: [{ o, d, date, price, airline, airlineName, flightNo, dep,
- * arr, stops }] }, at most MAX_ROWS. price null means searched, no flight.
+ * arr, stops }] }, at most MAX_ROWS. price null with none: true means Google
+ * says there is no flight that day; without it the row is dropped (l9): an
+ * older box cannot tell a failed page from an empty day.
  * A row that does not look like a fare is dropped, not stored; the answer
  * says how many were.
  *
  * T915: the body may also carry found: [[o, d], ...], routes the box's gap
  * search saw a direct flight on, which join the sweep like the find tier's.
  */
+
+import { NONE_FLIGHT } from './publish.mjs';
 
 export const MAX_ROWS = 200;
 const IATA = /^[A-Z]{3}$/;
@@ -39,11 +43,12 @@ export function ingestRows(body, now = Date.now()) {
     if (!(ms >= today && ms <= today + MAX_AHEAD_DAYS * DAY)) continue;
     const price = r.price == null ? null : whole(r.price, 1, 20000);
     if (r.price != null && price == null) continue;
+    if (price == null && r.none !== true) continue;
     rows.push({
       o: r.o, d: r.d, date: r.date, price,
       airline: price != null && AIRLINE_KEY.test(r.airline) ? r.airline : null,
       airlineName: text(r.airlineName, 80),
-      flightNo: text(r.flightNo, 16),
+      flightNo: price == null ? NONE_FLIGHT : text(r.flightNo, 16),
       dep: text(r.dep, 32),
       arr: text(r.arr, 32),
       stops: price != null ? whole(r.stops, 0, 4) : null,

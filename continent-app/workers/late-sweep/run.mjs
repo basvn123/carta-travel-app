@@ -171,7 +171,7 @@ async function runJobs(jobs, gap) {
   let stopped = false;
   for (const j of jobs) {
     if (pausedUntil() > Date.now()) { stopped = true; break; }
-    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: !!j.direct });
+    const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: !!j.direct, whole: !j.direct });
     if (r.blocked) { blocked = r.reason; break; }
     if (!r.ok) counts.failed++;
     else {
@@ -179,7 +179,7 @@ async function runJobs(jobs, gap) {
       if (f) counts.ok++; else counts.empty++;
       if (j.direct) { if (r.flights.some((x) => x.stops === 0)) direct.push(j); }
       else {
-        rows.push({ o: j.o, d: j.d, date: j.date, price: f ? f.price : null, airline: f?.airline,
+        rows.push({ o: j.o, d: j.d, date: j.date, price: f ? f.price : null, none: !f, airline: f?.airline,
           airlineName: f?.airlineName, flightNo: f?.flightNo, dep: f?.dep, arr: f?.arr, stops: f?.stops });
       }
     }

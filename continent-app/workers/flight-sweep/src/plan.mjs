@@ -15,8 +15,13 @@
  * A route's slot is its index in the sorted list modulo the tier's cycle
  * length in minutes, so each minute takes a fixed share without scanning or
  * remembering anything. A route Eurostat saw only in some months is skipped
- * on dates in its off months; a route with no direct flight on six checks in
- * a row is dormant and only the find tier looks at it again.
+ * on dates in its off months; a route with no direct flight on six far turns
+ * in a row is dormant and only the find tier looks at it again.
+ *
+ * l9 (2026-12-24): a minute the sweep missed (a pause after a refusal, a run
+ * cut at 50 s) is owed and searched later in the room other minutes leave,
+ * see oweMinutes and owedJobs. Without it a far route had no price for two
+ * weeks: its turn comes once in 14 days and a fare lives 16.
  *
  * T1043: the slots are counted in half minutes, two to a minute by day and
  * one from 22:00 to 05:00 UTC, the hours Google refused the Worker every
@@ -93,7 +98,18 @@ export const DENSE_CHUNK = 1;
 // down to day 90 between two turns was already searched on its own day.
 export const DENSE_UNTIL = DENSE_DAYS + 14;
 export const FIND_MIN_KM = 150; // closer than this nobody flies
+// l9: six FAR turns (12 weeks), each a look at the next half year. Near checks
+// counted too until 2026-12-24, every 3 days and only 13 days ahead, so a
+// summer route fell asleep in winter within three weeks and stayed asleep.
 export const DORMANT_AFTER = 6;
+export const countsAsMiss = (tier) => tier === 'far';
+// l9: what a minute may carry with owed searches added, about the busiest
+// minute of the plan itself (41), so Google never sees a faster minute than
+// it already does; and how long a missed minute is still worth searching.
+export const MINUTE_CAP = 38;
+export const OWED_DAYS = 7;
+export const OWED_NEAR_DAYS = 1; // a near turn comes back in 3 days by itself
+export const OWED_LOOK = 6; // owed minutes planned at once
 // T1043: the night window, 22:00 to 05:00 UTC. N6: no slots in it (was one
 // a minute, half speed); a day minute has two.
 export const NIGHT_UTC = [22, 5];
@@ -296,6 +312,77 @@ export function jobsForMinute(list, airports, nowMs, dormant = new Set(), dense 
     }
   }
   return jobs;
+}
+
+/**
+ * The minutes the sweep still owes (l9), as spans [first, last, at]: every
+ * minute between two runs that had a turn in it. `at` is where to go on in
+ * the first minute's own job list, for a minute that was cut short.
+ * Night minutes have no slot and are never owed.
+ * @param {Array<[number,number,number]>} owed   the spans kept so far
+ * @param {number} last      the last minute the sweep ran (0: never)
+ * @param {number} minute    this minute
+ */
+export function oweMinutes(owed, last, minute) {
+  const oldest = minute - OWED_DAYS * 1440;
+  const spans = (Array.isArray(owed) ? owed : [])
+    .filter(([, b]) => b >= oldest)
+    .map(([a, b, at]) => (a < oldest ? [oldest, b, 0] : [a, b, at || 0]));
+  if (last > 0 && minute - last > 1) {
+    let from = null;
+    for (let m = Math.max(last + 1, oldest); m <= minute; m++) {
+      const turn = m < minute && slotsAt(m + 1) > slotsAt(m);
+      if (turn && from == null) from = m;
+      if (!turn && from != null) { spans.push([from, m - 1, 0]); from = null; }
+    }
+  }
+  return spans;
+}
+
+/**
+ * Owed searches to add to this minute, oldest first, at most `room`.
+ * `jobsOf(minute)` is that minute's own job list; its order never changes,
+ * so [minute, index] names a job. A find is not made up (it comes round), a
+ * near search only within OWED_NEAR_DAYS, a day already past never.
+ * @returns {{jobs:Array<{job:object, minute:number, index:number}>, next:[number,number]|null}}
+ *   next: where to go on when all of `jobs` were searched (null: nothing looked at)
+ */
+export function owedJobs(spans, jobsOf, nowMs, room) {
+  const today = isoDay(nowMs);
+  const minute = Math.floor(nowMs / 60000);
+  const nearEnd = isoDay(nowMs + DENSE_NEAR * DAY);
+  const jobs = [];
+  let next = null;
+  let looked = 0;
+  if (!(room > 0)) return { jobs, next };
+  for (const [a, b, at] of spans) {
+    for (let m = a; m <= b; m++) {
+      // Planning a minute costs CPU: a handful is more than one minute can hold.
+      if (looked >= OWED_LOOK) return { jobs, next };
+      looked += 1;
+      const late = minute - m > OWED_NEAR_DAYS * 1440;
+      const own = jobsOf(m);
+      for (let index = m === a ? at : 0; index < own.length; index++) {
+        const job = own[index];
+        if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd)) continue;
+        if (jobs.length >= room) return { jobs, next: [m, index] };
+        jobs.push({ job, minute: m, index });
+      }
+      next = [m + 1, 0];
+    }
+  }
+  return { jobs, next };
+}
+
+/** The spans left once everything before `next` ([minute, index]) is searched. */
+export function settleOwed(spans, next) {
+  if (!next) return spans;
+  const [m, at] = next;
+  return spans.flatMap(([a, b, from]) => {
+    if (b < m) return [];
+    if (a > m) return [[a, b, from]];
+    return [[m, b, a === m ? Math.max(at, from) : at]];
+  });
 }
 
 /**

@@ -10,12 +10,18 @@
  * to fetch a second file per destination.
  * Per day: the cheapest flight's price (EUR, one adult, one way), airline
  * IATA code, local departure and arrival, number of stops and the minute it
- * was checked (minutes since 1970). A day searched with no flight at all is
- * null, so the app can tell "no flight" from "not searched". Documented in
- * docs/SCHEMA.md.
+ * was checked (minutes since 1970), then the tier whose age limit it keeps
+ * (E4d: 'n' near, 'f' far, 'l' late). Documented in docs/SCHEMA.md.
+ *
+ * A day Google itself says has no flight stands apart, with its own check
+ * minute and tier, so it ages like a fare:
+ *     none: { to: { BCN: { "2026-11-19": [29355847, "n"] } }, back: { } }
+ * l9 (2026-12-24): it was a null among the fares, and 10 of 33 of those we
+ * asked again were failed pages, 5 had a flight. A row from before the proof
+ * existed has no NONE_FLIGHT mark and is left out: not checked.
  */
 
-import { km } from './plan.mjs';
+import { DENSE_NEAR, FAST_UNTIL, km } from './plan.mjs';
 import PRICING from '../../../config/pricing.json' with { type: 'json' };
 
 export const FILE_VERSION = 1;
@@ -45,9 +51,18 @@ export function priceOk(price, distance) {
   return price <= cap;
 }
 
-const day = (r) => (r.price == null
-  ? null
-  : [r.price, r.airline, r.dep, r.arr, r.stops, Math.floor(r.checked / 60)]);
+/** fares.flight_no of a day proven to have no flight (price NULL). */
+export const NONE_FLIGHT = 'NONE';
+
+/** The tier whose age limit a check keeps, by how far ahead the day was then. */
+export function tierOf(date, checkedSec) {
+  const ahead = (Date.parse(`${date}T00:00:00Z`) / 1000 - checkedSec) / 86400;
+  if (ahead <= DENSE_NEAR) return 'n';
+  return ahead <= FAST_UNTIL ? 'f' : 'l';
+}
+
+const minuteOf = (r) => Math.floor(r.checked / 60);
+const day = (r) => [r.price, r.airline, r.dep, r.arr, r.stops, minuteOf(r), tierOf(r.date, r.checked)];
 
 /**
  * out:  D1 rows {dest, date, price, airline, dep, arr, stops, checked} from the origin
@@ -59,16 +74,20 @@ export function buildFile(origin, out, checkedIso, back = [], airports = null, s
   const to = {};
   const home = {};
   let rejected = 0;
-  const keep = (r, other) => {
-    if (r.price == null) return true;
+  const none = { to: {}, back: {} };
+  const keep = (r, other, way) => {
+    if (r.price == null) {
+      if (r.flight_no === NONE_FLIGHT) (none[way][other] ||= {})[r.date] = [minuteOf(r), tierOf(r.date, r.checked)];
+      return false;
+    }
     const ok = priceOk(r.price, airports ? distance(airports[origin], airports[other]) : null);
     if (!ok) rejected += 1;
     return ok;
   };
-  for (const r of out) if (keep(r, r.dest)) (to[r.dest] ||= {})[r.date] = day(r);
-  for (const r of back) if (keep(r, r.origin)) (home[r.origin] ||= {})[r.date] = day(r);
+  for (const r of out) if (keep(r, r.dest, 'to')) (to[r.dest] ||= {})[r.date] = day(r);
+  for (const r of back) if (keep(r, r.origin, 'back')) (home[r.origin] ||= {})[r.date] = day(r);
   if (stats) stats.rejected = (stats.rejected || 0) + rejected;
-  return { v: FILE_VERSION, from: origin, checked: checkedIso, to, back: home };
+  return { v: FILE_VERSION, from: origin, checked: checkedIso, to, back: home, none };
 }
 
 const medianOf = (xs) => {

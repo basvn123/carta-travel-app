@@ -7,6 +7,7 @@ import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportL
 import { fmtDate } from '../../lib/dates.js';
 import { stayIsGuess } from '../../lib/price/display.js';
 import { cityLabel } from '../../lib/placeName.js';
+import { ownStayKeys } from '../../lib/plan/ownStays.js';
 import { PaidField } from '../PlanTotal.jsx';
 
 const LEG_ICON = { train: TrainIcon, bus: BusIcon, ferry: FerryIcon, fly: PlaneIcon };
@@ -24,7 +25,7 @@ const LEG_MODES = Object.keys(LEG_ICON);
  * a stay without a town have nothing to book and no row. One line under the
  * list says prices on those sites may have changed.
  *
- *   book   { onTravelPaid(dir, n), onOwnStay(destinationId, n), onOwnLeg(i, mode, n) }
+ *   book   { onTravelPaid(dir, n), onOwnStay(bedKey, n), onOwnLeg(i, mode, n) }
  */
 /**
  * The trip's bookable parts as rows (T887): what ReadyToBook lists and the
@@ -39,6 +40,8 @@ export function bookRows({
 }, { t, lang, airlines }) {
   const legs = priced?.legs || [];
   const bookedStays = new Set(booked?.stays || []);
+  // B-17: a price typed at the second visit of a town is that visit's own, never the first one's.
+  const bedKeys = ownStayKeys(stopDetails.map((s) => s.destinationId));
   const split = ownFlight && (ownFlight.costOut != null || ownFlight.costBack != null);
   const paid = {
     out: ownFlight ? (split ? Number(ownFlight.costOut) || 0 : Number(ownFlight.costTotal) || 0) : 0,
@@ -111,7 +114,7 @@ export function bookRows({
       link: find ? { href: find.href, label: t('plan.findOn', { provider: find.provider }) } : null,
       paid: book?.onOwnStay ? (
         <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal ?? sc.accomTotal}
-          label={t('plan.bookingPrice')} addLabel={t('travel.addWhatYouPaid')} onChange={(n) => book.onOwnStay(s.destinationId, n)} folded hint={false} />
+          label={t('plan.bookingPrice')} addLabel={t('travel.addWhatYouPaid')} onChange={(n) => book.onOwnStay(bedKeys[i], n)} folded hint={false} />
       ) : null,
     });
     const leg = i < stopDetails.length - 1 ? legs[i] : null;

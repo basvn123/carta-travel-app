@@ -17,6 +17,7 @@ import { useFirstRun } from '../lib/firstRunContext.js';
 import { useGuidedState } from '../lib/guidedData.js';
 import { placeLinkingOn } from '../lib/linking/flag.js';
 import { MATCH } from '../lib/match.js';
+import { shownAvoidHeat } from '../lib/heatRisk.js';
 import { overviewScore } from '../lib/placeOverview.js';
 import { FULL_RATING_RANGE } from '../lib/rating.js';
 import { loadSearchIndex, querySearchIndex } from '../lib/searchIndex.js';
@@ -195,7 +196,7 @@ export function ExploreTab({
     data, locationQuery, countryFilter: NO_LIST, countryNot: false, tripKinds,
     ratingRange, gemOnly: false, unescoOnly: false, topBeachOnly, bigOnly, topPick,
     reachHours, reachMinutes, sortKey: catSort, showFavOnly: false, favorites,
-    indices, searchHits, taste: matchTaste, month: matchMonth,
+    indices, searchHits, taste: matchTaste, month: matchMonth, avoidHeat: shownAvoidHeat(settings),
   });
   const { settingsLine, allRows, base, list, nearRow, gLabels, home, ctx } = useExploreRows({
     availableCountries, catAllRows, catRows, data, dstate, dxf, guided, lang, saved, sortKey, t,

@@ -18,6 +18,7 @@ import { quoteNights } from "../src/lib/price/nights.js";
 import { budgetSearch, normalizeQuery } from "../src/lib/budgetSearch.js";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { ownStayKeys } from "../src/lib/plan/ownStays.js";
 import { synth, CATALOGUE, TODAY } from "../scripts/eval/lib/totals-engine.mjs";
 
 const NEW = (fn) => withFlags({ E1: "new" }, fn);
@@ -69,6 +70,21 @@ test("E1: the trip names the stop with no bed price, on the quote, the receipt a
   const own = quoteTrip({ ...state, ownStays: { NOBED: "400" } }, { data: { destinations: CATALOGUE } });
   assert.equal(own.stayCosts[1].ownAccom, true);
   assert.deepEqual(own.missing.filter((m) => m.kind === "bed"), []);
+});
+
+test("B-17: a booked bed pays for its own visit; the same town again at the end keeps its estimate", () => {
+  const stop = (nights) => ({ destinationId: "BCN", nights, activities: [] });
+  const state = {
+    stops: [stop(3), { destinationId: "NOBED", nights: 2, activities: [] }, stop(2)], tripStart: "2027-03-06", tripEnd: "2027-03-13",
+    groupSize: 2, children: 0, babies: 0, transportPref: "owncar", baggage: "priority_10kg", ownFlight: null, carHome: null, stayTier: "home", lifestyle: null,
+  };
+  const beds = (ownStays) => quoteTrip({ ...state, ownStays }, { data: { destinations: CATALOGUE } }).stayCosts.map((s) => [s.ownAccom, s.accomTotal]);
+  const none = beds({});
+  const one = beds({ BCN: 400 });
+  assert.deepEqual(one[0], [true, 400]);
+  assert.deepEqual(one[2], [false, none[2][1]], "the second visit is not booked");
+  assert.deepEqual(beds({ BCN: 400, "BCN#2": 250 })[2], [true, 250]);
+  assert.deepEqual(ownStayKeys(["BCN", "NOBED", "BCN", "BCN"]), ["BCN", "NOBED", "BCN#2", "BCN#3"]);
 });
 
 test("E1: Palma with no fare is never cheapest and a partial total is never fits (B-4, H-2, A-10)", () => {
