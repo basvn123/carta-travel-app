@@ -2,8 +2,10 @@
  "_about": "RC16 guard (tests/priceConfig.test.mjs): top-level numeric constants in src/lib/ that are NOT price rules, each file with why. A new numeric constant in lib/ fails the guard until it moves to config/pricing.json (or config/*.json) or is added here with a reason. A name under ruleNumbers behaves like a rule number and says which engine wave moves it to config. The price modules are not listed: they are held to the stricter list in the test.",
  "files": {
   "ask/need.js": {
-   "why": "Somebody in need (ASK-051, E1): how far the whole line must lean before a heavy word beside a trip takes the answer's place. A share from 0 to 1, not a euro amount",
+   "why": "Somebody in need (ASK-051, E1): how far a line must lean before the help stands in the answer's place, beside it, or where there is no answer, shares from 0 to 1, and how many words are too few to judge by. Not euro amounts",
    "names": [
+    "FEW_WORDS",
+    "NO_ANSWER",
     "WORD_AND_TRIP"
    ]
   },
