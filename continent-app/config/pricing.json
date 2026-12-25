@@ -20,7 +20,7 @@
       "value": 2,
       "unit": "version",
       "kind": "sourced",
-      "source": "Viantra's own count of how a bed is priced, kept with a saved price so a correction of ours never reads as a market move: 1 the catalogue's block with the home fees on top, 2 the newer bed file and no fee on a price that holds it (D10, 2026-12-25). Raise it when a change of ours moves bed prices",
+      "source": "Viantra's own count of how a bed is priced, kept with a saved price so a correction of ours never reads as a market move: 1 the catalogue's block with the home fees on top, 2 the newer bed file and no fee on a price that holds it (D10, 2026-12-25). Raise it when a change of ours moves bed prices, a new bed build or estimates switched on included, in the release that brings them",
       "date": "2026-12-25",
       "review": "2027-04-24",
       "test": "tests/stayMethod.test.mjs"

@@ -4,7 +4,8 @@
  * day of saving with today's. When Viantra corrects how it prices a bed, the
  * two differ though no market moved, so a saved price keeps this version and
  * is compared only with a price made the same way. A save from before the
- * version has none, so it is not compared; the next save writes it.
+ * version has none, so it is not compared; the next save writes it (a trip by
+ * itself, a saved place once it is taken off and saved again).
  */
 import { rule } from './config.js';
 import { staysComplete, staysDataVersion } from '../staysData.js';
