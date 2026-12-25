@@ -17,7 +17,7 @@ The pipeline has no config file of its own: `pipeline/pricing_config.py` and `pi
 
 ## Contents
 
-- [continent-app/config/pricing.json](#continent-appconfigpricingjson): 61 keys, 1 dead
+- [continent-app/config/pricing.json](#continent-appconfigpricingjson): 62 keys, 1 dead
 - [continent-app/config/rating.json](#continent-appconfigratingjson): 113 keys, 3 dead
 - [continent-app/config/rating_anchors.json](#continent-appconfigrating_anchorsjson): 8 keys, 0 dead
 - [continent-app/config/recommend.json](#continent-appconfigrecommendjson): 49 keys, 0 dead
@@ -78,6 +78,7 @@ The pipeline has no config file of its own: `pipeline/pricing_config.py` and `pi
 | `origins.airport_access` | object (5) | `{"road_factor": 1.3, "drive_kmh": 85, "parking_eur_per_day": 12, "hours": [1, 2, 3], " ...` | road km per straight km, km/h, EUR a car a day, hours | `continent-app/src/lib/airportReach.js:30` | The drive, parking and time to the traveller's home airport. | [Airports in reach from home and the way to the airport](../HANDBOOK.md#airports-in-reach-from-home-and-the-way-to-the-airport) |
 | `flights.bag_fees` | object (2) | `{"airlines": {"FR": {"cabin": 20, "checked": 35, "source": "ryanair.com fees page", "r ...` | EUR per person per direction | `continent-app/src/lib/flights/bagFees.js:22` | The bag fee each airline adds to a flight price. | [Flights and fares in the app (swept and live)](../HANDBOOK.md#flights-and-fares-in-the-app-swept-and-live) |
 | `stays.model` | object (6) | `{"max_age_days": 400, "outlier": 2.5, "curve_min": 0.5, "curve_max": 2.2, "hw_private_ ...` | days, km, ratios | `pipeline/stays/build_stays.py:60` | How scraped stay prices are aged, cleaned and spread over the year. | [Stays: the Booking and Hostelworld scrape](../HANDBOOK.md#stays-the-booking-and-hostelworld-scrape) |
+| `stays.kind_guess` | boolean | `false` | on or off | `pipeline/stays/build_stays.py:78` | Whether a star class that was seen but has no price we trust gets an estimate. | [Stays: the Booking and Hostelworld scrape](../HANDBOOK.md#stays-the-booking-and-hostelworld-scrape) |
 | `car.fuel_by_country` | object (37) | `{"BE": 1.85, "NL": 2.3, "FR": 2.06, "DE": 1.96, "LU": 1.7, "IE": 1.84, "ES": 1.55, "PT ...` | EUR per litre petrol | `continent-app/src/lib/price/car.js:25`, `pipeline/car_layer.py:49` | The fuel price per country in a driving price. | [Driving your own car: fuel and tolls](../HANDBOOK.md#driving-your-own-car-fuel-and-tolls) |
 | `car.rental_by_country` | object (37) | `{"PT": 26, "ES": 30, "PL": 23, "GR": 35, "FR": 47, "IT": 52, "DE": 45, "NL": 49, "CH": ...` | EUR per car per day, annual midpoint | `continent-app/src/lib/price/car.js:24`, `pipeline/car_layer.py:56` | The car hire day rate per country. | [Car hire](../HANDBOOK.md#car-hire) |
 | `gate.stays` | object (7) | `{"reject_max": 0.05, "jump_country": 0.25, "jump_dest": 0.4, "coverage_drop": 0.02, "m ...` | shares, counts | `pipeline/stays/build_stays.py:61` | None directly: stops a stays scrape that moved too much, so the last good prices stay live. | [Stays: the Booking and Hostelworld scrape](../HANDBOOK.md#stays-the-booking-and-hostelworld-scrape) |

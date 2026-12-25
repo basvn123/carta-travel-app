@@ -61,8 +61,9 @@ from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, MASTER, OUT, RO
                     SERVED, STATE, UNITS, journal, load_destinations, median, now_iso,
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
-from bed_rules import clean_many  # noqa: E402
+from bed_rules import clean_many, country_medians  # noqa: E402
 import bed_model as pm  # noqa: E402
+import kind_guess  # noqa: E402
 import list_proof as lp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -73,6 +74,7 @@ from provenance import SCHEMA_VERSION  # noqa: E402  the manifest says the contr
 # T693: the model and gate numbers come from continent-app/config/pricing.json
 # (stays.model, gate.stays), the file the app reads too.
 _MODEL = rule("stays.model")
+KIND_GUESS = rule("stays.kind_guess")     # off until the owner says yes (D10)
 _GATE = rule("gate.stays")
 
 V = OUT / "v1"
@@ -468,6 +470,10 @@ def _records(dests, obs, proof):
     # one place the thin-sample rule can act; the country median needs every
     # record, hence a second pass. apply_stays runs the same clean_all.
     records, _dropped = clean_many(records, iso_of)
+    if KIND_GUESS:
+        seen = {i: {k for k in kind_guess.KINDS if g.get(k)} for i, g in by_dest.items()}
+        made = kind_guess.add(records, seen, iso_of, country_medians({i: r["beds"] for i, r in records.items()}, iso_of))
+        print(f"star classes estimated from the place's other kinds: {len(made)}")
     for did in list(records):
         rec = records[did]
         if not rec["beds"]:

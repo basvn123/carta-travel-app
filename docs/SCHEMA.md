@@ -1127,6 +1127,9 @@ old scripts are in `pipeline/archive/`.
   other towns or tiers. `dest.accommodation.est` lists the
   modelled tiers, absent when there are none, so a screen without the stays wire
   does not call them measured (`stayPrice.tierQuality`).
+  `guess: 1` with `err` (a share) and `n: 0` marks a star class estimated from the
+  place's other kinds (`kind_guess.py`); no build writes it while `stays.kind_guess`
+  is false.
 - **Versioned fetch (T646):** the app asks for each country file as
   `stays/v1/{cc}.json?b={built}` (the baked copy with `meta.stays.built`, the
   live copy with its manifest's `built`), so a fixed build reaches browsers at

@@ -1314,6 +1314,15 @@
       "review": "2026-12-31",
       "test": "pipeline/stays/tests/test_stays.py"
     },
+    "stays.kind_guess": {
+      "value": false,
+      "unit": "on or off",
+      "kind": "estimate",
+      "source": "An estimate for a two, three or four star price that was seen but thrown out, from the place's other kinds (D10). Off until the owner says yes; pipeline/stays/kind_guess.py",
+      "date": "2026-12-25",
+      "review": "2027-03-25",
+      "test": "pipeline/stays/tests/test_kind_guess.py"
+    },
     "car.fuel_by_country": {
       "value": {
         "BE": 1.85,

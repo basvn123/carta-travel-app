@@ -597,6 +597,7 @@ PRICE_EFFECT = {
     "origins.airport_access": "The drive, parking and time to the traveller's home airport.",
     "flights.bag_fees": "The bag fee each airline adds to a flight price.",
     "stays.model": "How scraped stay prices are aged, cleaned and spread over the year.",
+    "stays.kind_guess": "Whether a star class that was seen but has no price we trust gets an estimate.",
     "car.fuel_by_country": "The fuel price per country in a driving price.",
     "car.rental_by_country": "The car hire day rate per country.",
     "gate.stays": "None directly: stops a stays scrape that moved too much, so the last good prices stay live.",
