@@ -54,9 +54,10 @@
    ]
   },
   "ask/names.js": {
-   "why": "Which of two places of one name is meant (ASK-050, E1): the one more than so many times better known. A ratio, not a euro amount",
+   "why": "Which of two places of one name is meant (ASK-050, E1): the one more than so many times better known. A ratio, not a euro amount. SHORT: how many words a line may have for a town in small letters to count without a word before it",
    "names": [
-    "FAMOUS"
+    "FAMOUS",
+    "SHORT"
    ]
   },
   "ask/rank.js": {

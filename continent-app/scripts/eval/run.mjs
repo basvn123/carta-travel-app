@@ -123,12 +123,13 @@ export function dashboard(dir = RESULTS_DIR) {
   ];
   for (const r of latest) {
     const runs = history.filter((h) => h.eval === r.eval);
-    const values = runs.slice(-20).map((h) => h.headline?.value);
-    lines.push(`| ${r.title} (\`${r.eval}\`) | ${r.status} | ${r.gated ? 'yes' : 'no'} | ${r.headline.label} | ${pct(r.headline.value)} | ${values.length > 1 ? spark(values) : 'one run so far'} ${values.length > 1 ? `(${pct(Math.min(...values.filter(Number.isFinite)))} to ${pct(Math.max(...values.filter(Number.isFinite)))})` : ''} | ${runs.length} | ${r.at.slice(0, 16).replace('T', ' ')} UTC, \`${r.git || 'n/a'}\` |`);
+    // A skipped run has no value; two of those alone made the range read Infinity.
+    const values = runs.slice(-20).map((h) => h.headline?.value).filter(Number.isFinite);
+    lines.push(`| ${r.title} (\`${r.eval}\`) | ${r.status} | ${r.gated ? 'yes' : 'no'} | ${r.headline.label} | ${pct(r.headline.value)} | ${values.length > 1 ? spark(values) : runs.length > 1 ? 'too few values' : 'one run so far'} ${values.length > 1 ? `(${pct(Math.min(...values))} to ${pct(Math.max(...values))})` : ''} | ${runs.length} | ${r.at.slice(0, 16).replace('T', ' ')} UTC, \`${r.git || 'n/a'}\` |`);
   }
   for (const r of latest) {
     lines.push('', `## ${r.title}`, '');
-    if (r.gate) lines.push(`Gate: ${r.gate.rule}${r.gate.tolerance != null ? `, tolerance ${r.gate.tolerance}` : ''}${r.gate.baseline ? `, against ${r.gate.baseline}` : ''}. Result: **${r.gate.ok ? 'ok' : 'not ok'}**.`);
+    if (r.gate) lines.push(`Gate: ${r.gate.rule}${r.gate.tolerance != null ? `, tolerance ${r.gate.tolerance}` : ''}${r.gate.baseline ? `, against ${r.gate.baseline}` : ''}. Result: **${r.status === 'skipped' ? 'not measured' : r.gate.ok ? 'ok' : 'not ok'}**.`);
     if (r.cases) lines.push('', `Cases: ${r.cases.passed} of ${r.cases.n} pass.`);
     const fails = r.gate?.failures || [];
     if (fails.length) {
@@ -188,7 +189,8 @@ async function main() {
     const failed = results.filter((r) => r.gated && r.status === 'fail');
     if (errored.length) { console.log(`eval runner: ERROR in ${errored.map((r) => r.eval).join(', ')}`); process.exit(2); }
     if (failed.length) { console.log(`eval runner: FAIL in ${failed.map((r) => r.eval).join(', ')}`); process.exit(1); }
-    console.log('eval runner: pass');
+    const skipped = results.filter((r) => r.status === 'skipped').map((r) => r.eval);
+    console.log(`eval runner: pass${skipped.length ? `, not measured here: ${skipped.join(', ')}` : ''}`);
   }
 }
 
