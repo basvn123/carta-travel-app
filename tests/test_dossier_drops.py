@@ -48,9 +48,9 @@ def world(tmp_path, monkeypatch):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(doc), encoding="utf-8")
 
-    def go(new, capsys, rated=("other",), place="gem-somewhere", named=(), file=True, was=1, more=None):
+    def go(new, capsys, rated=("other",), place="gem-somewhere", named=(), file=True, was=1, more=None, more_was=None):
         """rated: ids (far away) or whole rows; was: how many rated rows the
-        file had before; more: the files of other countries."""
+        file had before; more and more_was: the files of other countries, now and before."""
         put(tmp_path, "named.json", {"drops": list(named)})
         monkeypatch.setattr(dossier_drops, "NAMED_FILE", tmp_path / "named.json")
         put(snap, f"{rel}/{place}.json", OLD)
@@ -61,6 +61,8 @@ def world(tmp_path, monkeypatch):
             put(base, f"{beaches}/GB.json", {"beaches": rows, "listed": []})
         for cc, rows in (more or {}).items():
             put(base, f"{beaches}/{cc}.json", {"beaches": rows})
+        for cc, rows in (more_was or {}).items():
+            put(snap, f"{beaches}/{cc}.json", {"beaches": rows})
         rc = gate.run("dossier", "HEAD", None, False, False, base=str(base), prev_dir=str(snap))
         return rc, capsys.readouterr().out
     return go
@@ -132,6 +134,22 @@ def test_a_rated_row_within_reach_should_have_been_shown(world, capsys, km, arou
     assert world(changed(lambda d: d.pop("nearby")), capsys, rated=rated)[0] == nearby
 
 
+@pytest.mark.parametrize("now, rc", [
+    (None, 1), ([], 1), ([row_at("se1", 200)], 1),                       # missing, empty, half of it
+    ([row_at("se1", 200), row_at("se2", 200)], 0),                       # the row here left, the file is whole
+])
+def test_the_country_next_door_has_to_be_whole_too(world, capsys, now, rc):
+    """`nearby` may have hidden a row of another country behind its cap."""
+    was = [row_at("near", 10), row_at("se1", 200)]
+    new = changed(lambda d: d.pop("nearby"))
+    assert world(new, capsys, more={} if now is None else {"SE": now}, more_was={"SE": was})[0] == rc
+
+
+def test_a_thin_file_far_away_does_not_matter(world, capsys):
+    was = [row_at(f"it{i}", 200) for i in range(9)]
+    assert world(changed(no_beaches), capsys, more_was={"IT": was})[0] == 0
+
+
 def test_a_place_without_coordinates_is_not_explained(world, capsys):
     def edit(d):
         no_beaches(d)
@@ -180,12 +198,14 @@ def test_a_text_that_is_not_about_the_place_does_not_replace_the_line(world, cap
 
 @pytest.mark.parametrize("body, new, rc", [
     ("Marathi is one of the official languages of India.", {"lead": "A port under a cliff."}, 0),
-    ("Marathi is one of the official languages of India.", {"short": "A port."}, 1),   # no line would be left
+    ("Marathi is one of the official languages of India.", {"short": "A port."}, 0),
+    ("Marathi is one of the official languages of India.", {"facts": {"population": 9}}, 1),   # nothing to read is left
+    ("There is more than one place called Somewhere:", {"short": "A port."}, 0),
     ("The next town is a port in the west of Norway.", {"lead": "A port under a cliff."}, 1),
     ("Somewhere has a harbour.", {"lead": "A port under a cliff."}, 1),
 ])
 def test_only_a_text_about_something_else_may_go(world, capsys, monkeypatch, body, new, rc):
-    monkeypatch.setitem(OLD, "intro", {"lead": "A port under a cliff.", "body": body, "grounding": [1]})
+    monkeypatch.setitem(OLD, "intro", {**new, "body": body, "grounding": [1]})
     assert world(changed(lambda d: d.update(intro=new)), capsys)[0] == rc
 
 
@@ -206,15 +226,31 @@ def test_a_written_lead_is_not_a_template(world, capsys, monkeypatch):
     ("Windsor Castle is a residence.", "Egeskov Castle", "Denmark", False),
     ("Milton Keynes is a city in the South East of England.", "Stony Stratford", "United Kingdom", True),
     ("", "Bard", "Italy", False),
+    ("There is more than one place called Rye:", "Rye", "United Kingdom", False),
+    ("Shannon may refer to:", "Shannon", "Ireland", False),
+    ("There's more than one place called the High Desert.", "High Fens", "Belgium", False),
+    ("The High Desert lies in California.", "High Fens", "Belgium", False),
+    ("Federico Castelluccio is an Italian-born American actor and painter.", "Castelluccio (Piano Grande)", "Italy", False),
+    ("Castelluccio is a village in Umbria.", "Castelluccio (Piano Grande)", "Italy", True),
+    ("A\u00efnhoa Risacher (born 13 July 2007) is a French professional basketball player.", "Ainhoa", "France", False),
+    ("Ch\u00e2teauneuf-du-Pape is a French wine, from the south of France.", "Ch\u00e2teauneuf", "France", False),
+    ("Toro is one of the headquarters area of Toro Local Government Area and a town in Bauchi State, Nigeria.", "Toro", "Spain", False),
+    ("The Hahn Automation Group Holding GmbH is a corporate group in Germany.", "Frankfurt-Hahn", "Germany", False),
 ])
 def test_what_makes_a_text_about_a_place(text, name, country, about):
     assert dossier_drops.place_text.is_about(text, name, country) is about
 
 
+def test_a_first_text_is_shown_for_a_person_to_read(world, capsys, monkeypatch):
+    monkeypatch.setitem(OLD, "intro", {"lead": "A port under a cliff."})
+    new = changed(lambda d: d["intro"].update(body=TEXT, grounding=["wikipedia"]))
+    rc, out = world(new, capsys)
+    assert rc == 0 and f"first text, read it: gem-somewhere: {TEXT[:80]}" in out
+
+
 def test_the_builder_leaves_a_text_about_something_else_out():
     """D15: Bard keeps its own line, whichever source brings the wrong article."""
     import build_dossier as b
-    import common
     dest = {"id": "gem:bard", "city": "Bard", "country": "Italy", "blurb": "A village known for its museum."}
     wrong = {"extract": BARD, "title": "Bard", "url": "u"}
     longer = {"status": "ok", "body": BARD, "grounding": [{"title": "Bard"}]}
@@ -224,7 +260,7 @@ def test_the_builder_leaves_a_text_about_something_else_out():
         assert "poet" not in intro["short"]
     right = {"extract": "Bard is a village in the Aosta valley under a large fort.", "title": "Bard (Italy)", "url": "u"}
     assert b.compose_intro(dest, {"gem:bard": right})["body"].startswith("Bard is a village")
-    assert dossier_drops.place_text.LETTERS == common.FOLD
+    assert dossier_drops.place_text.LETTERS == b.norm_name.__globals__["FOLD"]     # not `import common`: two folders have one
 
 
 # ---------------------------------------------------------------- badge, named drops, the rest
@@ -261,6 +297,17 @@ def test_an_explained_drop_does_not_carry_another_through(world, capsys):
         d["verdict"].pop("score")
     rc, out = world(changed(both), capsys)
     assert rc == 1 and "coverage fell: score 1 -> 0" in out and "meant, 2 time(s)" in out
+
+
+def test_a_gate_that_breaks_puts_the_old_files_back(tmp_path, monkeypatch, capsys):
+    import publish
+    done = []
+    monkeypatch.setattr(publish, "SNAP_ROOT", tmp_path)
+    monkeypatch.setattr(publish, "snapshot", lambda rels, snap: done.append("snapshot"))
+    monkeypatch.setattr(publish, "restore", lambda rels, snap: done.append("restore"))
+    monkeypatch.setattr(publish.gate, "run", lambda *a, **k: 1 / 0)
+    assert publish.main(["--layer", "dossier", "--", sys.executable, "-c", "pass"]) == 1
+    assert done == ["snapshot", "restore"] and "gate FAILED for dossier" in capsys.readouterr().out
 
 
 def test_other_layers_know_no_reasons():

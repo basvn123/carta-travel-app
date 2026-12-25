@@ -11,15 +11,18 @@ drop has one of these five causes or it stays refused:
 nature   every beach, lake or mountain the block showed has left the rated lists
          (continent-app/public/{layer}/{CC}.json), and no rated one lies within
          the reach the builder uses, so the block has nothing left to show.
-         Refused: a row that is still rated in any country, a country file that
-         is missing or holds under 80 percent of the rated rows it had, an
-         `around` without a count or with more counted than shown, and rows of
-         that kind that are still in the new block.
+         Refused: a row that is still rated in any country; a country file, its
+         own or one that had a rated row within that reach, that is missing or
+         holds under 80 percent of the rated rows it had; an `around` without a
+         count or with more counted than shown; rows of that kind that are
+         still in the new block.
 lead     the opening line was one of the catalogue's template sentences, and
          the new dossier has a text with a source in its place that names the
          place in its opening (dossier/place_text.py).
-text     the old text was about something else: it named neither the place nor
-         its country. The page keeps its opening line.
+text     the old text was about something else (dossier/place_text.py): it named
+         neither the place nor its country, it was a list of namesakes or about
+         a person, or it is one of five read by hand. The page keeps its
+         opening line or its short text.
 badge    the country badge is gone because the new rank lies past the badges
          the country gives (country_context_layer.py). A rank that is no whole
          number from 1 to the number of places: refused.
@@ -90,10 +93,11 @@ class Reasons:
     before(path) gives the previous version of a repo file, or None. Without
     it no nature drop is explained: there is nothing to hold the files against."""
 
-    def __init__(self, base, named=None, before=None):
+    def __init__(self, base, named=None, before=None, listed=None):
         self.public = Path(base) / "continent-app" / "public"
         self.before = before or (lambda path: None)
-        self.lists, self.whole = {}, {}
+        self.listed = listed or (lambda folder: [])
+        self.lists, self.whole, self.had = {}, {}, {}
         rows = json.loads(NAMED_FILE.read_text(encoding="utf-8"))["drops"] if named is None else named
         self.named = {(r["place"], r["block"], r.get("key")): r for r in rows}
 
@@ -105,36 +109,39 @@ class Reasons:
                 for p in sorted((self.public / layer).glob("[A-Z][A-Z].json"))}
         return self.lists[layer]
 
+    def _had(self, layer):
+        """{country: rated rows} of one layer as they were before."""
+        if layer not in self.had:
+            folder = f"continent-app/public/{layer}"
+            self.had[layer] = {
+                n[:2]: (self.before(f"{folder}/{n}") or {}).get(layer) or []
+                for n in self.listed(folder) if re.fullmatch(r"[A-Z]{2}\.json", n)}
+        return self.had[layer]
+
     def _is_whole(self, layer, cc):
         """True when the country file still holds about the rated rows it had."""
         at = (layer, cc)
         if at not in self.whole:
-            now = len(self._rated(layer).get(cc) or [])
-            was = len((self.before(f"continent-app/public/{layer}/{cc}.json") or {}).get(layer) or [])
+            now, was = len(self._rated(layer).get(cc) or []), len(self._had(layer).get(cc) or [])
             self.whole[at] = bool(now and was and now >= MIN_KEPT * was)
         return self.whole[at]
 
-    def _in_reach(self, block, layer, place):
-        """True when the builder still has a rated row to show, or when nobody can tell."""
-        lat, lon = place.get("lat"), place.get("lon")
-        if lat is None or lon is None:
-            return True
-        radii = NEAR_KM[layer]
+    def _in_reach(self, block, layer, place, files):
+        """The countries of `files` with a rated row the builder would show at this place."""
+        lat, lon, radii = place["lat"], place["lon"], NEAR_KM[layer]
         low, high = (0, AROUND_KM) if block == "around" else (
             INSIDE_KM, radii.get(place.get("class"), radii["town"]))
-        for rows in self._rated(layer).values():
-            for r in rows:
-                if not r.get("name") or r.get("lat") is None or abs(r["lat"] - lat) > 1:
-                    continue
-                if low <= km_between(lat, lon, r["lat"], r["lon"]) <= high:
-                    return True
-        return False
+        return [cc for cc, rows in files.items() if any(
+            r.get("name") and r.get("lat") is not None and abs(r["lat"] - lat) <= 1
+            and low <= km_between(lat, lon, r["lat"], r["lon"]) <= high for r in rows)]
 
     def _left(self, block, layer, prev, new):
         """True when every row the block showed of this layer is off the rated
         lists and the builder has none to put in their place."""
-        old = prev[block]
+        old, place = prev[block], new.get("place") or {}
         rows = old.get(layer) or []
+        if place.get("lat") is None or place.get("lon") is None:
+            return False
         # `nearby` never says how many it hid; there the reach is what tells.
         count = (old.get("counts") or {}).get(layer) if block == "around" else len(rows)
         if not rows or count != len(rows) or (new.get(block) or {}).get(layer):
@@ -143,7 +150,10 @@ class Reasons:
         for r in rows:
             if r.get("id") is None or str(r["id"]) in rated or not self._is_whole(layer, r.get("cc")):
                 return False
-        return not self._in_reach(block, layer, new.get("place") or {})
+        # The block may have hidden rows of the country next door: a file that had one here must be whole too.
+        if not all(self._is_whole(layer, cc) for cc in self._in_reach(block, layer, place, self._had(layer))):
+            return False
+        return not self._in_reach(block, layer, place, self._rated(layer))
 
     def why(self, place, prev, new, block, key=None):
         old = prev[block]
@@ -164,9 +174,12 @@ class Reasons:
                         and old["lead"].strip() not in body
                         and place_text.opening_names(body, at.get("name"))):
                     return "a sourced text instead of a template sentence"
-            elif (not body and text.get("lead") and at.get("name") and at.get("country") and old.get("body")
-                    and not place_text.is_about(old["body"], at["name"], at["country"])):
-                return "the old text named neither the place nor its country"
+            elif not body and (text.get("lead") or text.get("short")) and old.get("body"):
+                # Held against the name it had then: a name that broke in this build proves nothing.
+                was = prev.get("place") or {}
+                if was.get("name") and was.get("country") and not place_text.is_about(
+                        old["body"], was["name"], was["country"]):
+                    return "the old text was about something else"
         if (block, key) == ("verdict", "country_badge"):
             rank, n = new["verdict"].get("country_rank"), new["verdict"].get("country_n")
             if type(rank) is int and type(n) is int and badges_of(n) < rank <= n:

@@ -10,8 +10,11 @@ town next door). Measured on the 1,969 texts of 2026-12-25: 13 name neither, six
 of them about something else and six about a neighbour that they never tie to the
 place; the 13th is a spelling (Koufonisi for Koufonisia) and passes on its stem.
 
+A name alone proves little, so two kinds never count: a list of namesakes or a
+person with a birth date (64 texts), and five texts read by hand that carry the
+right name and are about something else (WRONG).
+
 No imports from the pipeline: the gate also runs where those are absent.
-ASCII clean, no em dashes.
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ LETTERS = str.maketrans({
     "ß": "ss", "đ": "d", "Đ": "D",
 })
 # A word that half the map carries says nothing about which place is meant.
-COMMON = {"Bay", "Beach", "Castle", "Cave", "Caves", "Coast", "East", "Forest", "Hill", "Hills", "Island",
+COMMON = {"Bay", "Beach", "Castle", "Cave", "Caves", "Coast", "East", "Forest", "High", "Hill", "Hills", "Island",
           "Islands", "Lake", "Monte", "Mount", "National", "North", "Park", "Peninsula", "Porto", "Saint",
           "Sainte", "Santa", "South", "Valley", "Villa", "West"}
 COUNTRY_WORDS = {
@@ -35,6 +38,16 @@ COUNTRY_WORDS = {
     "Czechia": ("Czech",),
     "Czech Republic": ("Czechia", "Czech"),
 }
+# "There is more than one place called Rye", "Shannon may refer to:", "Ainhoa Risacher (born 13 July 2007)".
+NO_PLACE = re.compile(r"more than one (?:place|article)|^\S+ may refer to|\(born \d", re.I)
+# How the text starts, not which place has it: a right text for the same place passes by itself.
+WRONG = (
+    "Federico Castelluccio is an Italian-born American actor",      # Castelluccio di Norcia
+    "Ainhoa Risacher (born",                                        # Ainhoa, a basketball player
+    "Chateauneuf-du-Pape is a French wine",                         # Chateauneuf in Burgundy
+    "Toro is one of the headquarters area of Toro Local Government Area",   # Toro in Spain; this one is in Nigeria
+    "The Hahn Automation Group Holding GmbH",                       # Frankfurt-Hahn
+)
 _TAIL = re.compile(r"\s*\([^)]*\)\s*$")
 
 
@@ -47,8 +60,16 @@ def _has(word, text, stem=False):
     return re.search(rf"(?<!\w){re.escape(word)}" + ("" if stem else r"(?!\w)"), text) is not None
 
 
+def is_something_else(text):
+    """True for a list of namesakes, a person, or a text known to be about something else."""
+    text = (text or "").strip()
+    return NO_PLACE.search(text[:300]) is not None or _plain(text).startswith(WRONG)
+
+
 def opening_names(text, name):
     """True when the opening carries the name, case and all: "a bard" is not Bard."""
+    if is_something_else(text):
+        return False
     head, name = _plain(text)[:OPENING], _plain(_TAIL.sub("", name or "")).strip()
     if not name:
         return False
@@ -60,6 +81,8 @@ def opening_names(text, name):
 
 def is_about(text, name, country):
     """True when the text names the place in its opening or its country anywhere."""
+    if is_something_else(text):
+        return False
     if opening_names(text, name):
         return True
     text = _plain(text)

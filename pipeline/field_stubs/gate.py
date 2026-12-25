@@ -367,7 +367,15 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
         kept = Path(prev_dir) / path if prev_dir else None
         return load(kept) if kept and kept.exists() else git_show(ref, path)
 
-    reasons, meant = (dossier_drops.Reasons(base, before=before) if layer == "dossier" else None), {}
+    def listed(folder):
+        kept = Path(prev_dir) / folder if prev_dir else None
+        if kept and kept.is_dir():
+            return [p.name for p in kept.iterdir()]
+        r = subprocess.run(["git", "ls-tree", "--name-only", ref, f"{folder}/"], cwd=ROOT, capture_output=True, text=True)
+        return [line.rsplit("/", 1)[-1] for line in r.stdout.splitlines()]
+
+    reasons = dossier_drops.Reasons(base, before=before, listed=listed) if layer == "dossier" else None
+    meant, first_texts = {}, []
     if kind == "dict":
         files = [rel]
     else:
@@ -400,6 +408,9 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
         if reasons:
             def why(r, k, place=Path(f).stem, old=prev_rows, new=new_rows):
                 return reasons.why(place, old, new, r, k)
+            body = (new_rows.get("intro") or {}).get("body")
+            if body and not (prev_rows.get("intro") or {}).get("body"):
+                first_texts.append(f"{Path(f).stem}: {' '.join(body.split())[:80]}")
         fl, inf = judge(prev_rows, new_rows, allow_row_loss or bounded,
                         label=f"{f}: ", layer=layer, why=why, meant=meant)
         all_fail += fl
@@ -420,6 +431,9 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
         shown = names if "text" in reason else names[:3]
         print(f"[gate:{layer}] meant, {len(where)} time(s): {reason} "
               f"({'' if shown == names else 'e.g. '}{', '.join(shown)})")
+    # No rule reads a new text the way a person does, so each one is shown once.
+    for line in first_texts:
+        print(f"[gate:{layer}] first text, read it: {line}".encode("ascii", "replace").decode())
     if verbose:
         for line in all_info:
             print("  info:", line)
