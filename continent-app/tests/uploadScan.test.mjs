@@ -133,21 +133,25 @@ test('the purge queue splits into files for one remove() and folders to list fir
  */
 function fakeDb({ queue = [], messages = [], fail = {} } = {}) {
   const log = [];
-  const state = { queue: queue.map((path, i) => ({ id: i + 1, path })), removed: [], log };
+  const state = { queue: queue.map((path, i) => ({ id: i + 1, path, turn_at: '2026-01-01T00:00:00.000Z' })), removed: [], log };
+  let clock = Date.parse('2026-02-01T00:00:00Z');
   const table = (name) => {
-    const q = { op: 'select', gt: 0, in: null, limit: Infinity };
+    const q = { op: 'select', lt: '', in: null, limit: Infinity, set: null };
     const answer = () => {
       const key = `${name}.${q.op}`;
       log.push(key);
       if (fail[key]) return typeof fail[key] === 'function' ? fail[key](q) : { data: null, error: fail[key] };
       if (name === 'circle_messages') return { data: messages.filter((p) => q.in.includes(p)).map((p) => ({ photo_path: p })).slice(0, q.limit), error: null };
       if (q.op === 'delete') { state.queue = state.queue.filter((r) => !q.in.includes(r.id)); return { data: null, error: null }; }
-      return { data: state.queue.filter((r) => r.id > q.gt).slice(0, q.limit), error: null };
+      if (q.op === 'update') { state.queue.forEach((r) => q.in.includes(r.id) && Object.assign(r, q.set)); return { data: null, error: null }; }
+      const byTurn = [...state.queue].sort((a, b) => a.turn_at.localeCompare(b.turn_at) || a.id - b.id);
+      return { data: byTurn.filter((r) => r.turn_at < q.lt).slice(0, q.limit).map(({ id, path }) => ({ id, path })), error: null };
     };
     const chain = {
       select: () => chain,
       delete: () => { q.op = 'delete'; return chain; },
-      gt: (_, v) => { q.gt = v; return chain; },
+      update: (v) => { q.op = 'update'; q.set = v; return chain; },
+      lt: (_, v) => { q.lt = v; return chain; },
       in: (_, v) => { q.in = v; return chain; },
       order: () => chain,
       limit: (n) => { q.limit = n; return chain; },
@@ -169,7 +173,8 @@ function fakeDb({ queue = [], messages = [], fail = {} } = {}) {
       }),
     },
   };
-  state.run = (opts) => purgeCirclePhotos(circlePhotoCalls(state.db), opts);
+  // Each run starts a quarter of an hour after the last one, as the schedule does.
+  state.run = (opts) => purgeCirclePhotos(circlePhotoCalls(state.db), { now: () => (clock += 900000), ...opts });
   return state;
 }
 const photo = (n) => `0c0c0c0c-0000-4000-8000-000000000001/0f0f0f0f-0000-4000-8000-${String(n).padStart(12, '0')}.jpg`;
@@ -191,9 +196,8 @@ test('a photo a message uses stays, and so does its row', async () => {
   assert.deepEqual(paths(s), [photo(2)]);
 });
 
-test('when the chat cannot be read, or its answer may be cut short, no photo is removed', async () => {
-  const cut = () => ({ data: Array(USED_LIMIT).fill({ photo_path: photo(1) }), error: null });
-  for (const bad of [{ code: '42P01' }, { code: '57014' }, () => { throw new Error('network'); }, () => ({ data: null, error: null }), cut]) {
+test('when the chat cannot be read, no photo is removed', async () => {
+  for (const bad of [{ code: '42P01' }, { code: '57014' }, () => { throw new Error('network'); }, () => ({ data: null, error: null })]) {
     const s = fakeDb({ queue: [photo(1), photo(2)], fail: { 'circle_messages.select': bad } });
     assert.deepEqual(await s.run(), { purged: 0, kept: 0, failed: 2 });
     assert.deepEqual(s.removed, []);
@@ -201,16 +205,50 @@ test('when the chat cannot be read, or its answer may be cut short, no photo is 
   }
 });
 
-test('a failed delete keeps its row, and does not hold up the next page', async () => {
+test('one bad file does not take its neighbours along, and never holds up the next page', async () => {
   const s = fakeDb({
     queue: [photo(1), photo(2), photo(3)],
     fail: { remove: (p) => (p.includes(photo(1)) ? { data: null, error: new Error('storage') } : null) },
   });
-  assert.deepEqual(await s.run({ page: 2 }), { purged: 1, kept: 0, failed: 2 });
-  assert.deepEqual(paths(s), [photo(1), photo(2)]);
+  assert.deepEqual(await s.run({ page: 2 }), { purged: 2, kept: 0, failed: 1 });
+  assert.deepEqual(paths(s), [photo(1)]);
   const threw = fakeDb({ queue: [photo(1)], fail: { remove: () => { throw new Error('network'); } } });
   assert.deepEqual(await threw.run(), { purged: 0, kept: 0, failed: 1 });
   assert.equal(threw.queue.length, 1);
+});
+
+test('200 rows that stay do not block the rows behind them', async () => {
+  const bad = Array.from({ length: 200 }, (_, i) => photo(i + 1));
+  const good = Array.from({ length: 60 }, (_, i) => photo(i + 1001));
+  const broken = fakeDb({
+    queue: [...bad, ...good],
+    fail: { remove: (p) => (p.some((x) => bad.includes(x)) ? { data: null, error: new Error('storage') } : null) },
+  });
+  assert.deepEqual(await broken.run(), { purged: 0, kept: 0, failed: 200 });
+  // The rows behind go first now, then the bad ones get their next try.
+  assert.equal((await broken.run()).purged, 60);
+  assert.deepEqual([...broken.removed].sort(), [...good].sort());
+  assert.deepEqual(paths(broken), bad);
+
+  const used = fakeDb({ queue: [...bad, ...good], messages: bad });
+  assert.deepEqual(await used.run(), { purged: 0, kept: 200, failed: 0 });
+  assert.equal((await used.run()).purged, 60);
+  assert.deepEqual(paths(used), bad);
+});
+
+test('a photo so many messages use that the answer is cut short stays, and its neighbours still go', async () => {
+  const s = fakeDb({ queue: [photo(1), photo(2)], messages: Array(USED_LIMIT + 5).fill(photo(1)) });
+  assert.deepEqual(await s.run(), { purged: 1, kept: 1, failed: 0 });
+  assert.deepEqual(s.removed, [photo(2)]);
+});
+
+test('when a row cannot be moved back, the run stops instead of trying it again and again', async () => {
+  const s = fakeDb({
+    queue: [photo(1), photo(2), photo(3)], messages: [photo(1)],
+    fail: { 'circle_photo_purge_queue.update': { code: '42501' } },
+  });
+  assert.deepEqual(await s.run({ page: 1 }), { purged: 0, kept: 1, failed: 0, code: 'move_back' });
+  assert.deepEqual(s.removed, []);
 });
 
 test('a row that could not be dropped is found again by the next run', async () => {

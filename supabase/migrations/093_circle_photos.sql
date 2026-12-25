@@ -22,8 +22,8 @@
 --   on circle_messages             a photo message goes, by whatever way: its
 --                                  file is queued, unless another message still
 --                                  uses it. A photo message arrives: its file
---                                  leaves the queue, so a photo that is in a
---                                  chat is never listed for removal.
+--                                  leaves the queue. (Listed and in a chat at
+--                                  once is possible only in the races below.)
 --   on auth.users                  files the account uploaded that no message
 --                                  of somebody else uses are queued.
 --   on circles                     every file in the circle's folder is queued.
@@ -46,10 +46,12 @@
 -- THE FILES GO ONLY ONCE upload-scan IS DEPLOYED WITH ITS CIRCLE HALF and runs.
 -- Until then a queued file is listed and still there.
 --
--- ONE KNOWN GAP. Two messages that use one file, deleted in two transactions at
+-- TWO KNOWN GAPS, neither loses a photo that is in a chat. Two messages that use one file, deleted in two transactions at
 -- the same moment, each still see the other, so neither queues the file. The
 -- app never makes two messages with one file; circle_photos_left_behind()
--- counts such a file a day later.
+-- counts such a file a day later. And when the last message with a file is
+-- deleted while another member posts that same file, the file is queued though
+-- it is in the chat: upload-scan asks the chat again and keeps it.
 --
 -- ORDER. Needs 061's Storage set-up and 087 (both live). Independent of 079,
 -- 088, 089, 092 and 094. Rolling 087 back takes these triggers off with its
@@ -78,13 +80,16 @@ create table if not exists public.circle_photo_purge_queue (
   -- One row a file, however many ways lead to it.
   path      text not null unique check (char_length(path) between 38 and 1100),
   reason    text not null check (reason in ('message_gone', 'account_deleted', 'circle_deleted', 'left_behind')),
-  queued_at timestamptz not null default now()
+  queued_at timestamptz not null default now(),
+  -- Whose turn it is: upload-scan takes the oldest first and moves a row it
+  -- could not finish to the back, so rows that keep failing never block the rest.
+  turn_at   timestamptz not null default now()
 );
 
 alter table public.circle_photo_purge_queue enable row level security;
 -- No policy on purpose: only upload-scan, as the service role, reads it.
 revoke all on table public.circle_photo_purge_queue from public, anon, authenticated;
-grant select, delete on table public.circle_photo_purge_queue to service_role;
+grant select, delete, update (turn_at) on table public.circle_photo_purge_queue to service_role;
 
 do $$
 declare
@@ -320,8 +325,9 @@ begin
   -- What upload-scan needs. Without the read of the chat it could not check a file before deleting it.
   if not has_table_privilege('service_role', 'public.circle_photo_purge_queue', 'select')
      or not has_table_privilege('service_role', 'public.circle_photo_purge_queue', 'delete')
+     or not has_column_privilege('service_role', 'public.circle_photo_purge_queue', 'turn_at', 'update')
      or not has_table_privilege('service_role', 'public.circle_messages', 'select') then
-    raise exception 'the service role cannot read the queue or the chat';
+    raise exception 'the service role cannot work the queue or read the chat';
   end if;
   foreach f in array array['circle_photo_message_gone()', 'circle_photo_message_added()', 'circle_photo_account_gone()',
                            'circle_photo_circle_gone()', 'circle_photos_unused()', 'circle_photos_left_behind()',
