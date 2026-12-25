@@ -52,16 +52,72 @@ def test_the_bound_is_two_percent_of_the_live_walks():
     assert eg.rows_lost({}, range(5), {})[0] is False, "a first export has nothing to lose"
 
 
-def test_v5_stays_with_a_walk_that_stays_and_its_loss_is_refused(tmp_path):
+def test_the_loss_of_v5_on_walks_that_stay_is_refused(tmp_path):
     write_live(tmp_path, 100)
     live = eg.read_live(tmp_path)
     assert len(live) == 102 and "geometry" not in live["1"]
     items = [{"id": i, "t": "r"} for i in range(1, 121)] + [{"id": 10_000, "t": "l"}]
     refused, line, lost = eg.v5_lost(live, items, {})
     assert refused and len(lost) == 100
-    assert eg.carry_v5(live, items) == 100
-    assert items[0]["v5"] == V5 and "v5" not in items[110] and "v5" not in items[-1]
-    assert eg.v5_lost(live, items, {})[0] is False
+    for i in items[:98]:
+        i["v5"] = V5
+    assert eg.v5_lost(live, items, {})[0] is False, "two of a hundred is the bound"
+
+
+# --- v5 is made from the row it stands on ------------------------------------
+
+KM = {1: 4000, 2: 9000, 3: 15000, 4: 21000}
+
+
+def wire(i, metres, **kw):
+    return {"id": i, "t": "r", "category": "hike", "country": "BE", "distance_m": metres, "ascent_m": 300 + i,
+            "duration_min": 200, "f": {"g": "moderate", "rt": "loop"}, "rating": 6.0, **kw}
+
+
+def lab_row(i, metres):
+    return {"id": i, "distance_m": metres, "ascent_m": 300 + i, "highlights": {"weight": 3.0 * i, "features": []},
+            "highlight_kinds": ["peak"] * i, "route_type": "loop", "surface": {"quality": i / 5}, "network": "lwn",
+            "popularity": None, "n_photos": i, "sac_worst": "mountain_hiking" if i == 4 else None}
+
+
+@pytest.fixture
+def tiers(monkeypatch):
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import nature_tiers as nt
+    asked = []
+
+    def fetch(conn, ids):
+        asked.append(list(ids))
+        return [lab_row(i, KM[i]) for i in ids]
+    monkeypatch.setattr(nt.scorer("trails"), "fetch_ids", fetch)
+    return nt, asked
+
+
+def test_rating_and_mark_are_both_new(tiers):
+    """An old v5 on a row with other facts is untrue (11,420 walks on 2026-12-25)."""
+    nt, asked = tiers
+    old = {"score": 9.4, "band": "exceptional", "rank": None, "facts": {"km": 99.0}, "confidence": "measured"}
+    items = [wire(1, KM[1], v5=old), wire(2, KM[2]), wire(3, KM[3], category="city"), {"id": 9, "t": "l"}]
+    assert nt.stamp_rows("trails", items, nt.read_raw(None, "trails", [1, 2, 3], batch=2)) == 2
+    assert asked == [[1, 2], [3]], "in batches, the whole set at once does not fit the box"
+    one, two, city, listed = items
+    assert one["v5"] != old and one["v5"]["facts"]["km"] == 4.0 and one["v5"]["facts"]["climb_m"] == 301
+    assert set(one["v5"]) == {"score", "band", "rank", "facts", "confidence"}
+    assert one["o"]["v5"]["score"] == one["v5"]["score"] and one["o"]["km"] == 4.0
+    assert "v5" not in city and city["o"]["km"] == 15.0 and set(listed) == {"id", "t"}
+
+
+def test_the_export_and_the_step_after_it_give_the_same_v5(tiers, tmp_path, monkeypatch):
+    nt, _ = tiers
+    items = [wire(i, KM[i]) for i in KM]
+    (tmp_path / "trails").mkdir()
+    for name in ("BE", "top"):
+        (tmp_path / "trails" / f"{name}.json").write_text(json.dumps({"trips": items}), encoding="utf-8")
+    nt.stamp_rows("trails", items, nt.read_raw(None, "trails", KM))
+    monkeypatch.setattr(nt, "PUBLIC", tmp_path)
+    monkeypatch.setattr(nt, "raw_parts", lambda kind, rows: nt.read_raw(None, kind, [r["id"] for r in rows]))
+    nt.write_kind("trails", nt.v5_of("trails", nt.measure_kind("trails", nt.frozen_part()["kinds"]["trails"])))
+    assert json.loads((tmp_path / "trails" / "BE.json").read_text(encoding="utf-8"))["trips"] == items
 
 
 def test_a_reason_covers_the_change_somebody_looked_at_and_no_more(tmp_path):
@@ -124,7 +180,9 @@ def exporter(monkeypatch, tmp_path):
     def stops(*a):
         raise Past
     monkeypatch.setattr(ew, "fetch_stops", stops)
-    monkeypatch.setattr(ew.export_gate.refuse, "__defaults__", (tmp_path / "report.json",))
+    monkeypatch.setattr(ew.export_gate, "REPORT", tmp_path / "report.json")
+    monkeypatch.setattr(ew, "OUT_DIR", out)
+    monkeypatch.setattr(ew.nature_tiers, "read_raw", lambda *a: ({}, {}))
 
     def run(ids, *args):
         line = {"type": "LineString", "coordinates": [[4, 50], [4.1, 50.1]]}
@@ -151,6 +209,7 @@ def test_a_refusal_leaves_every_live_file_as_it_was(exporter, capsys):
     kept = json.loads(report.read_text(encoding="utf-8"))
     assert kept["lost"] == 29 and kept["by_country"] == {"BE": 29} and kept["rated_8_or_more"] == 6
     assert kept["best"][0]["rating"] == 8.5
+    assert "rows_lost" in eg.standing_refusal(report)
 
 
 def test_a_normal_run_goes_on_and_a_broken_live_file_stops_it(exporter):
@@ -162,6 +221,65 @@ def test_a_normal_run_goes_on_and_a_broken_live_file_stops_it(exporter):
     (out / "BE.json").write_text('{"trips": [', encoding="utf-8")
     assert run([*range(1, 101)], "--countries", "BE") == eg.RC_REFUSED
     assert touched == ["promote"]
+
+
+@pytest.mark.parametrize("error", [SystemExit("no lab"), RuntimeError("connection lost")])
+def test_no_v5_for_the_new_set_means_no_export(exporter, monkeypatch, capsys, error):
+    out, touched, run, _, report = exporter
+    write_live(out, 100)
+    before = tree(out)
+
+    def fails(*a):
+        raise error
+    monkeypatch.setattr(sys.modules["export_wire"].nature_tiers, "read_raw", fails)
+    assert run([*range(1, 101), 10_000, 10_001], "--countries", "BE") == eg.RC_REFUSED
+    assert tree(out) == before and touched == []
+    assert "REFUSED trail gate v5: its parts cannot be read" in capsys.readouterr().out
+    assert "v5" in eg.standing_refusal(report)
+
+
+def test_a_trial_in_another_folder_says_nothing_about_the_live_files(exporter, monkeypatch, tmp_path):
+    out, _, run, _, report = exporter
+    write_live(out, 100)
+    monkeypatch.setattr(sys.modules["export_wire"], "OUT_DIR", tmp_path / "the live folder")
+    assert run(range(50, 100), "--countries", "BE") == eg.RC_REFUSED
+    assert not report.exists()
+
+
+# --- what else reads the lab in the same run -----------------------------------
+
+def test_a_refusal_stands_until_an_export_of_every_live_country(tmp_path):
+    report, live = tmp_path / "gate.json", {"1": {"cc": "BE"}, "2": {"cc": "NL"}}
+    assert eg.standing_refusal(report) is None
+    assert eg.refuse_plain("v5: no lab", report) == eg.RC_REFUSED
+    eg.went_through(live, ["BE"], report)
+    assert "v5: no lab" in eg.standing_refusal(report), "the other country still has its old walks"
+    eg.went_through(live, ["BE", "NL", "FR"], report)
+    assert eg.standing_refusal(report) is None
+    report.write_text("{", encoding="utf-8")
+    assert eg.standing_refusal(report), "a report nobody can read is no go"
+
+
+def test_the_weekly_rating_leaves_the_walks_alone_while_a_refusal_stands(tiers, tmp_path, monkeypatch, capsys):
+    nt, asked = tiers
+    monkeypatch.setattr(nt, "KINDS", ("trails",))
+    monkeypatch.setattr(eg.standing_refusal, "__defaults__", (tmp_path / "gate.json",))
+    eg.refuse_plain("v5: no lab", tmp_path / "gate.json")
+    monkeypatch.setattr(nt, "write_kind", lambda *a: pytest.fail("the live walks were written"))
+    assert nt.apply() == {} and asked == []
+    assert "KEPT as it is, trail gate v5: no lab" in capsys.readouterr().out
+
+
+def test_places_keep_the_walks_of_the_last_good_run(tmp_path):
+    """On 2026-12-25 the places named 7,273 walks and 2,024 of them were not in the new set."""
+    pytest.importorskip("psycopg")
+    import attach
+    write_live(tmp_path, 3)
+    assert attach.published_walk_ids(tmp_path) == {1, 2, 3, 10_000, 10_001}
+    old = {"A": {"hiking": [{"id": 1}], "cycling": [{"id": 7}]}, "B": {"hiking": [{"id": 2}]}, "C": {"cycling": [{"id": 8}]}}
+    new = {"A": {"hiking": [{"id": 99}], "cycling": [{"id": 9}]}, "D": {"node_network": {"km": 4}}}
+    assert attach.kept_walks(old, new) == {"A": {"hiking": [{"id": 1}], "cycling": [{"id": 9}]},
+                                           "B": {"hiking": [{"id": 2}]}, "D": {"node_network": {"km": 4}}}
 
 
 # --- the run shows it ---------------------------------------------------------

@@ -7,6 +7,10 @@ so a refusal leaves the files that are live whole. It refuses when
              row in the new set;
   v5_lost    walks that stay rated would lose their rating on the shared scale
              (`v5`, pipeline/nature_tiers.py), on more than that same share;
+  v5         that rating cannot be computed for the new set. It is a rating of
+             its own (score, band, rank, and the km, climb and grade it was made
+             from), so an old one beside a new row would be untrue: the exporter
+             computes it for every row before it writes the first file;
   unreadable a live country file cannot be read, so nothing can be compared.
 
 Why: on 2026-12-25 a full rebuild had 1,125 walks more than the live set, so
@@ -22,6 +26,11 @@ A large change that is meant is let through by an entry in REASONS
 
 `max` is a number of walks, so the entry covers the change somebody looked at
 and not the next one; after `until` it no longer counts.
+
+While a refusal stands the lab holds another set than the live files. What else
+reads the lab must then stay with the live files as well (standing_refusal):
+attach.py keeps its walks, nature_tiers.py leaves the trails as they are. The next export that covers every
+live country and is not refused ends that.
 
 A refusal is exit code RC_REFUSED. run_pipeline.py does not try it again, ships
 the rest with the old trail files, and ends the run as 6 (red for the heartbeat
@@ -70,19 +79,6 @@ def read_live(out_dir, countries=None):
     return live
 
 
-def carry_v5(live, items):
-    """The exporter writes rows without `v5`; nature_tiers.py stamps it in the
-    next step. Until then a walk that stays keeps the one it has, so a run that
-    stops in between never leaves the app without it. Returns how many."""
-    n = 0
-    for item in items:
-        old = live.get(str(item["id"]))
-        if old and "v5" in old and "v5" not in item and item.get("t") != "l":
-            item["v5"] = old["v5"]
-            n += 1
-    return n
-
-
 def load_reasons(path=REASONS, today=None):
     """{rule: entry} of the entries that still count. A broken file is an
     error: a reason nobody can read lets nothing through and hides nothing."""
@@ -123,6 +119,42 @@ def v5_lost(live, items, reasons):
     return *_judge("v5_lost", lost, len(had), "walks that stay would lose v5", reasons), lost
 
 
+def _keep(doc, report):
+    if report is None:
+        return
+    try:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"  the full list: {report}")
+    except OSError as exc:      # the refusal stands without its report
+        print(f"  (the report could not be written: {exc})")
+
+
+def standing_refusal(report=REPORT):
+    """The line of the last export's refusal, or None when it went through."""
+    try:
+        return json.loads(Path(report).read_text(encoding="utf-8"))["line"]
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return f"trail gate: {report} cannot be read ({type(exc).__name__})"
+
+
+def went_through(live, countries, report=REPORT):
+    """An export wrote its files: end a standing refusal, unless it left out a
+    country that is live (its rows are still the ones the lab moved away from)."""
+    if report is not None and {old["cc"] for old in live.values()} <= set(countries):
+        Path(report).unlink(missing_ok=True)
+
+
+def refuse_plain(why, report=REPORT):
+    """A refusal with no list of walks behind it."""
+    line = f"trail gate {why}"
+    print(f"REFUSED {line}; nothing was written or deleted")
+    _keep({"date": date.today().isoformat(), "line": line}, report)
+    return RC_REFUSED
+
+
 def refuse(line, live, lost, n_new, report=REPORT):
     """Say it in the log, keep who would leave, return the exit code."""
     best = sorted(lost, key=lambda k: -(live[k]["rating"] or 0))
@@ -137,10 +169,5 @@ def refuse(line, live, lost, n_new, report=REPORT):
           + ", ".join(f"[{r['id']}] {r['cc']} {r['name']}" for r in doc["best"][:5]))
     print(f"  nothing was written or deleted; the live files stay. If this is meant, name the reason in "
           f"{REASONS.relative_to(ROOT).as_posix()}")
-    try:
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"  the full list: {report}")
-    except OSError as exc:      # the refusal stands without its report
-        print(f"  (the report could not be written: {exc})")
+    _keep(doc, report)
     return RC_REFUSED

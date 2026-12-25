@@ -63,6 +63,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from db import connect  # noqa: E402  (also puts pipeline/ on sys.path)
 from validate import PILOT_COUNTRIES  # noqa: E402
 import export_gate  # noqa: E402  (D7: refuses before anything is written)
+import nature_tiers  # noqa: E402  (T761: v5, computed before the first file)
 import route_schema  # noqa: E402  (ROUTES.md R1: the route-layer keys)
 import names  # noqa: E402  (T1092: display names on the wire)
 import way_back  # noqa: E402  (T1185: the way back, D24)
@@ -1482,11 +1483,12 @@ def main():
     # The gate in front of every write (export_gate.py): what is live now, read
     # before the lab is asked anything.
     try:
+        # A trial into another folder says nothing about the files that are live.
+        report = export_gate.REPORT if out_dir.resolve() == OUT_DIR.resolve() else None
         live = export_gate.read_live(out_dir, set(countries))
         reasons = export_gate.load_reasons()
     except (export_gate.LiveUnreadable, OSError, ValueError, KeyError, TypeError) as exc:
-        print(f"REFUSED trail gate: {exc}; nothing was written or deleted")
-        return export_gate.RC_REFUSED
+        return export_gate.refuse_plain(exc, report)
 
     conn = connect()
     with conn.cursor() as cur:      # labs created before the review app exists
@@ -1538,7 +1540,7 @@ def main():
     refused, line, lost = export_gate.rows_lost(live, [t["id"] for t in trips], reasons)
     if refused:
         conn.close()
-        return export_gate.refuse(line, live, lost, len(trips))
+        return export_gate.refuse(line, live, lost, len(trips), report)
     print(f"  {line}")
 
     if args.dry_run:
@@ -1556,6 +1558,14 @@ def main():
               f"{len(countries or countries_with)} country file(s) plus "
               f"{len(trips)} detail file(s) under {out_dir}")
         return 0
+
+    # What v5 is made of, read while the lab is open and before anything in it
+    # changes. SystemExit is how nature_tiers says it cannot.
+    try:
+        v5_read = nature_tiers.read_raw(conn, "trails", [t["id"] for t in trips])
+    except (Exception, SystemExit) as exc:
+        conn.close()
+        return export_gate.refuse_plain(f"v5: its parts cannot be read ({type(exc).__name__}: {exc})", report)
 
     if fresh and not args.no_promote:
         moved = promote(conn, fresh, args.tolerance)
@@ -1609,11 +1619,14 @@ def main():
                           for t in by_country.get(country, [])]
                 for country in wanted}
     all_items = [i for items in items_of.values() for i in items]
-    kept_v5 = export_gate.carry_v5(live, all_items)
+    try:
+        n_v5 = nature_tiers.stamp_rows("trails", all_items, v5_read)
+    except (Exception, SystemExit) as exc:
+        return export_gate.refuse_plain(f"v5: it cannot be computed ({type(exc).__name__}: {exc})", report)
     refused, line, lost = export_gate.v5_lost(live, all_items, reasons)
     if refused:
-        return export_gate.refuse(line, live, lost, len(all_items))
-    print(f"  {line}; {kept_v5:,} row(s) keep the v5 they have until nature_tiers.py stamps it again")
+        return export_gate.refuse(line, live, lost, len(all_items), report)
+    print(f"  {line}; v5 computed for {n_v5:,} row(s)")
     bad = difficulty_mismatches(all_items)
     if bad:
         # Loud, not fatal: the row is still shippable, but the traveller reads
@@ -1752,6 +1765,7 @@ def main():
     # the country files just written, so it can never disagree with them.
     import export_top
     export_top.build(out_dir)
+    export_gate.went_through(live, wanted, report)
     return 0
 
 
