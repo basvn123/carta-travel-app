@@ -17,7 +17,7 @@ What stands for a listed place, first match wins:
 
     here      a row with the same name, up to NAME_KM away; a row that carries only a part of
               the name ("York" for the North York Moors) up to NEAR_KM
-    other     for a town, a row within SAME_KM: most often the same place under another name,
+    other     a row within SAME_KM of a town or AREA_SAME_KM of an area: most often the same place under another name,
               sometimes a neighbour; worth a look, since a traveller searches by the listed name
     near      a row within NEAR_KM of a town, or AREA_KM of an area (a coast, an island, a park)
               in the same country. This state hides places we lack: a town with a neighbour
@@ -51,6 +51,7 @@ LIST = ROOT / "data" / "catalogue" / "d15" / "watch.json"
 STATES = ("here", "other", "near", "missing")
 NAME_KM = 65.0      # the point of an area and the row with its name stand apart (Lofoten 45 km, Kiruna 61 km)
 SAME_KM = 3.0
+AREA_SAME_KM = 1.2  # an area under another name: Gorges du Verdon, Theth
 NEAR_KM = 10.0
 COMMON = frozenset("national natural nature park reserve island islands municipality the and".split())
 AREA_KM = 40.0      # the point of a coast, an island or a park is its middle
@@ -79,7 +80,7 @@ NO_TOWNS = {"MC", "SM"}     # a country that is one town: its page lists quarter
 
 def words(name):
     """The words that tell a place apart: "Vatnajökull National Park" is vatnajokull."""
-    s = (name or "").translate(str.maketrans({"\u0142": "l", "\u0141": "l", "\u00f8": "o", "\u00d8": "o", "\u00df": "ss", "\u00f0": "d", "\u00fe": "th", "\u00e6": "ae", "\u00c6": "ae", "\u0111": "d", "\u0110": "d"}))
+    s = (name or "").translate(str.maketrans({"\u0142": "l", "\u0141": "l", "\u00f8": "o", "\u00d8": "o", "\u00df": "ss", "\u00f0": "d", "\u00fe": "th", "\u00de": "th", "\u00e6": "ae", "\u00c6": "ae", "\u0111": "d", "\u0110": "d"}))
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
     return frozenset(w for w in re.findall(r"[a-z0-9]+", s) if len(w) > 2 and w not in COMMON)
 
@@ -115,7 +116,7 @@ def stands_for(row, dests):
         # Over a border the next place is not the same coast or park (Ruhnu and Cape Kolka, a sea between).
         reach = AREA_KM if row["kind"] == "area" and d.get("iso2") == row["iso2"] else NEAR_KM
         state = ("here" if same_name(row["name"], d.get("city"), dist) else
-                 "other" if dist <= SAME_KM and row["kind"] == "town" else
+                 "other" if dist <= (SAME_KM if row["kind"] == "town" else AREA_SAME_KM) else
                  "near" if dist <= reach else None)
         if state and (state not in best or dist < best[state][1]):
             best[state] = (i, dist)

@@ -71,6 +71,16 @@ def test_a_place_that_leaves_a_neighbour_behind_is_news():
     assert W.check(watch, {"n": near})[1] == []
 
 
+def test_an_area_under_another_name_is_news_when_it_leaves():
+    gorge = {**GHENT, "name": "Verdon Gorge", "kind": "area"}
+    own, off = {"city": "Gorges du Verdon", "lat": 51.05, "lon": 3.72, "iso2": "BE"}, {"city": "Elsewhere", "lat": 51.2, "lon": 3.72, "iso2": "BE"}
+    watch = {"places": [gorge], "known_missing": {}}
+    W.accept(watch, {"o": own, "n": off})
+    assert gorge["stands"][:2] == ["other", "o"]
+    assert W.check(watch, {"n": off})[1] == [gorge]
+    assert W.words("Þórsmörk") == W.words("Thórsmörk")
+
+
 def test_the_advice_ends_in_green():
     ghent = {"g": {"city": "Ghent", "lat": 51.05, "lon": 3.72}}
     watch = {"places": [dict(GHENT)], "known_missing": {}}

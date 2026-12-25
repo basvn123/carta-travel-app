@@ -398,7 +398,7 @@
    "lon": 19.7744,
    "source": "https://en.wikivoyage.org/wiki/Albania",
    "stands": [
-    "near",
+    "other",
     "gem:theth",
     0.8
    ]
@@ -576,7 +576,7 @@
    "lon": 13.6464,
    "source": "https://en.wikivoyage.org/wiki/Austria",
    "stands": [
-    "near",
+    "other",
     "gem:hallstatt",
     0.4
    ]
@@ -1531,7 +1531,7 @@
    "lon": 32.8333,
    "source": "https://en.wikivoyage.org/wiki/Cyprus",
    "stands": [
-    "near",
+    "other",
     "gem:troodos",
     0.0
    ]
@@ -1573,7 +1573,7 @@
    "lon": 15.6167,
    "source": "https://en.wikivoyage.org/wiki/Czech_Republic",
    "stands": [
-    "near",
+    "other",
     "gem:krkonose",
     0.0
    ]
@@ -3360,7 +3360,7 @@
    "lon": 6.3639,
    "source": "https://en.wikivoyage.org/wiki/France",
    "stands": [
-    "near",
+    "other",
     "gem:gorges-du-verdon",
     0.0
    ]
@@ -3940,7 +3940,7 @@
    "lon": -1.5667,
    "source": "https://en.wikivoyage.org/wiki/England",
    "stands": [
-    "near",
+    "other",
     "gem:lyndhurst",
     1.0
    ]
@@ -4830,7 +4830,7 @@
    "lon": -6.4493,
    "source": "https://en.wikivoyage.org/wiki/Ireland",
    "stands": [
-    "near",
+    "other",
     "gem:bru-na-boinne",
     0.0
    ]
@@ -5258,7 +5258,7 @@
    "lon": -19.4826,
    "source": "https://en.wikivoyage.org/wiki/Iceland",
    "stands": [
-    "near",
+    "here",
     "gem:thorsmork",
     0.0
    ]
@@ -6270,7 +6270,7 @@
    "lon": 19.0292,
    "source": "https://en.wikivoyage.org/wiki/Montenegro",
    "stands": [
-    "near",
+    "other",
     "gem:ostrog-monastery",
     0.0
    ]
@@ -7004,7 +7004,7 @@
    "lon": 4.8264,
    "source": "https://en.wikivoyage.org/wiki/Netherlands",
    "stands": [
-    "near",
+    "other",
     "gem:zaanse-schans",
     0.7
    ]
@@ -7018,7 +7018,7 @@
    "lon": 7.3545,
    "source": "https://en.wikivoyage.org/wiki/Norway",
    "stands": [
-    "near",
+    "other",
     "gem:atlantic-ocean-road",
     0.0
    ]
@@ -7650,7 +7650,7 @@
    "lon": -7.7463,
    "source": "https://en.wikivoyage.org/wiki/Portugal",
    "stands": [
-    "near",
+    "other",
     "gem:vila-real",
     0.6
    ]
@@ -7964,7 +7964,7 @@
    "lon": 21.8694,
    "source": "https://en.wikivoyage.org/wiki/Serbia",
    "stands": [
-    "near",
+    "other",
     "gem:soko-banja",
     0.5
    ]
@@ -8040,7 +8040,7 @@
    "lon": 22.5167,
    "source": "https://en.wikivoyage.org/wiki/Serbia",
    "stands": [
-    "near",
+    "other",
     "gem:iron-gates",
     1.1
    ]
