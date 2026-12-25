@@ -18,7 +18,6 @@ import { createPdf, fileSlug, clean } from './pdfKit.js';
 import { formatMoney } from './money.js';
 import { routeDay, isWalkable } from './dayRoute.js';
 import { fmtClockLoose } from '../planner/daySchedule.js';
-import { dayTimes, stayAnchorFor, startsWithRide } from '../planner/dayClock.js';
 import { fetchDrivingRoute, googleMapsDirParts, GMAPS_STOPS_PHONE } from './routing.js';
 import { addDays } from './dates.js';
 import { fmtKm } from '../planner/dayFormat.js';
@@ -36,15 +35,19 @@ function longDate(iso, lang) {
  * { [si]: { [di]: [idx] } }, itemsForStop(stop) => { items }, dwellOf(item),
  * startMin, stay { label, lat, lon } | null, pace, stepFree, groupSize, smallChild,
  * pinsOf(si, di) => { [idx]: band }, paceOfDay(si, di) => pace, dayTripMinOf(si) => minutes,
+ * clock { dayTimes, stayAnchorFor, startsWithRide } (planner/dayClock.js, handed in: an import here pulls the
+ * day planner's chunk, and with it its stylesheet, out of its own route),
  * dayFig(destId) => { eur, est } | null, t, lang, cityLabel(name)
  */
 export async function downloadDayPdf({
+  clock,
   label = '', stops = [], assignments = {}, itemsForStop, dwellOf, startMin = 9 * 60 + 30,
   stay = null, pace = 'balanced', stepFree = false, groupSize = 2, dayFig = () => null,
   t, lang = 'en', cityLabel = (s) => s,
   smallChild = false, pinsOf = () => null, paceOfDay = () => null, dayTripMinOf = () => 0,
 }) {
   if (!stops.length) return;
+  const { dayTimes, stayAnchorFor, startsWithRide } = clock;
   const name = clean(label || stops.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean).join(', '));
   const kit = await createPdf({
     footerLabel: `Viantra, ${name}`,
