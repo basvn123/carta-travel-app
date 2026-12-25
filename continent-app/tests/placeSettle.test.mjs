@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { settlePlaces, stayMoves } from '../src/lib/placeSettle.js';
+import { ownStayKeys } from '../src/lib/plan/ownStays.js';
 import { settleDevice } from '../src/lib/placeBoot.js';
 import { encodeTripShare, decodeTripShare, encodeDayShare, decodeDayShare } from '../src/lib/shareLink.js';
 import { ADAPTERS, SYNC_KEY, hashBody, syncAccountThings } from '../src/auth/accountSync.js';
@@ -59,8 +60,10 @@ test('both pages with another town between: two stays on one page, no date moves
   const trip = { stops: [stay('gem:giglio', 2), stay('PSA', 1), stay('gem:giglio-castello', 2)], ownStays: { 'gem:giglio': 100, 'gem:giglio-castello': 60 } };
   const out = settlePlaces(trip);
   assert.deepEqual(out.stops.map((s) => [s.destinationId, s.nights]), [['gem:giglio', 2], ['PSA', 1], ['gem:giglio', 2]]);
-  // One price a town in the trip, two stays there: the total stays what was typed.
-  assert.equal(out.ownStays['gem:giglio'] * 2, 160);
+  // Each visit keeps the price that was typed for it, also when only the second has one.
+  assert.deepEqual(out.ownStays, { 'gem:giglio': 100, 'gem:giglio#2': 60 });
+  assert.deepEqual(settlePlaces({ ...trip, ownStays: { 'gem:giglio-castello': 60 } }).ownStays, { 'gem:giglio#2': 60 });
+  assert.deepEqual(settlePlaces(out), out);
 });
 
 test('two stays that slept in another way, or with a typed fare between them, stay two', () => {
@@ -391,11 +394,14 @@ test('a pull moves only what it brought, before or after the trip is read', asyn
 });
 
 test('typed bed prices: the trip costs what it did, also with three stays on one place', () => {
-  const trip = { stops: [stay('gem:lampedusa', 2), stay('PSA', 1), stay('LMP', 2), stay('PSA', 1), stay('gem:lampedusa', 1)], ownStays: { 'gem:lampedusa': 60, LMP: 100, PSA: 40 } };
-  const total = (t) => t.stops.reduce((n, s) => n + t.ownStays[s.destinationId], 0);
+  const trip = { stops: [stay('gem:lampedusa', 2), stay('PSA', 1), stay('LMP', 2), stay('PSA', 1), stay('gem:lampedusa', 1)],
+    ownStays: { 'gem:lampedusa': 60, 'gem:lampedusa#2': 70, LMP: 100, PSA: 40, 'PSA#2': 45 } };
+  const total = (t) => ownStayKeys(t.stops.map((s) => s.destinationId)).reduce((n, k) => n + t.ownStays[k], 0);
   const out = settlePlaces(trip);
   assert.equal(out.stops.length, 5);
-  assert.ok(Math.abs(total(out) - total(trip)) < 0.02, `${total(trip)} became ${total(out)}`);
+  assert.equal(total(trip), 315);
+  assert.equal(total(out), 315);
+  assert.deepEqual(out.ownStays, { LMP: 60, 'LMP#2': 100, 'LMP#3': 70, PSA: 40, 'PSA#2': 45 });
 });
 
 test('the app does settle where it should: every hook is in place', () => {

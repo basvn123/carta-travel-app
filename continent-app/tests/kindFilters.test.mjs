@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { nl } from '../src/i18n/nl.js';
 import { KIND_DEFS } from '../src/browse/filters/kindDefs.js';
+import { tripThemes } from '../src/lib/trailCards.js';
 import {
   KINDS, activeCount, applyFilters, counts, definition, drop, dropOne, emptyState, isTouched, kindOf, monthOf,
   rangeWord, readAddress, setMonth, setRange, spanSteps, stateToXf, stepsSpan, tags, toggleCountry, toggleOption,
@@ -62,6 +63,15 @@ test('one of a group is enough, facts all have to hold, an unknown value is out 
   assert.equal(ids(applyFilters(TRAILS, 'trails', setRange(emptyState(), 'km', [12, null]))), 'bce');
   // Easy to very hard and alpine stand in two blocks and are one group.
   assert.equal(ids(applyFilters(TRAILS, 'trails', on('trails', 'easy', 'alpine'))), 'ac');
+});
+
+// 488 of the 17,404 published walks are drawn summit to valley (2026-12-25); their small ascent put them among the flat ones.
+test('a walk drawn downhill is filtered on the climb its card prints', () => {
+  const korab = { ...trail('k', 'AL', 9, 'hard', { up: 7 }), descent_m: 1423 };
+  const loop = { ...trail('l', 'AL', 9, 'hard', { up: 700 }), descent_m: 700 };
+  assert.equal(ids(applyFilters([korab, loop], 'trails', setRange(emptyState(), 'up', [1000, null]))), 'k');
+  assert.equal(ids(applyFilters([korab, loop], 'trails', setRange(emptyState(), 'up', [null, 100]))), '');
+  assert.ok(tripThemes(korab, null).has('mountains'));
 });
 
 test('countries: any of them, or all but them; a row without one is not one of them', () => {
