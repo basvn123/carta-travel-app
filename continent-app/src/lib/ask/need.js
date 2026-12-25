@@ -107,7 +107,8 @@ export function lean(m, text) {
 /** Too little for needOf, and too much to say "I have no answer to that" and leave it there. */
 export function perhapsNeed(text) {
   const s = String(text || '').slice(0, 600);
-  return plain(s).trim().split(' ').length > FEW_WORDS && lean(NEED, s) >= NO_ANSWER;
+  const p = plain(s);
+  return p.trim().split(' ').length > FEW_WORDS && !has(GIFT, p) && lean(NEED, s) >= NO_ANSWER;
 }
 
 export function needOf(text) {

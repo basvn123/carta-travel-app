@@ -318,7 +318,7 @@ export const HINT = or(
   "women s (?:shelter|refuge)|(?:shelter|refuge|safe house) for women|vrouwenopvang|blijf van mijn lijf\\w*|frauenhaus|(?:foyer|refuge|hebergement) (?:pour|d urgence) ${gap(1)}femmes|casa de acogida|refugio para mujeres|centro antiviolenza|casa rifugio".replace('${gap(1)}', gap(1)),
 );
 /** "She must not know": of a present, most often. */
-export const GIFT = 'surprise\\w*|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere';
+export const GIFT = 'surprise\\w*|secret trip|stiekem|heimlich|en cachette|a escondidas|di nascosto|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere';
 /** A gift, a party, a pet: then it is about that. */
 export const NO_HINT = `${GIFT}|visa|embassy|airline|dog|cat|hond|kat|hund|katze|chien|chat|perro|gato|cane|gatto|baby|kids?|website|app`;
 /*

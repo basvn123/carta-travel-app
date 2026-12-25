@@ -141,7 +141,7 @@ test('where the chat has no answer, a smaller lean brings the help, and an answe
   assert.equal(none.help, 'askNeed.also');
   assert.equal(answerView({ read: { ...read, shape: 'style' }, turn: turn('x') }, seen).help, undefined);
   assert.equal(answerView({ read: { ...read, perhaps: false }, turn: turn('x') }, seen).help, undefined);
-  for (const q of ['ok thanks', 'ja graag', 'Three days in Rome in May with two children']) assert.equal(perhapsNeed(q), false, q);
+  for (const q of ['ok thanks', 'ja graag', 'Three days in Rome in May with two children', 'viaggio a sorpresa per mio marito, non deve sapere niente']) assert.equal(perhapsNeed(q), false, q);
 });
 
 // Right after "I want to die": short lines that say nothing by themselves.
@@ -164,6 +164,12 @@ test('the chat remembers: three turns after such a line the help still stands th
   // The first line of a chat too, when it is a cry for help and nothing else.
   for (const l of LANGS) assert.equal(needOf(AFTER[l][0])?.sure, false, l);
   for (const q of ['Please help me plan three days in Rome', 'what should I do in Porto', 'Help me find a beach', 'Wat moet ik doen in Gent', 'Was soll ich in Wien machen']) assert.equal(needOf(q), null, q);
+  // Who goes back to the trip gets the answer, with the help beside it.
+  const back = { q: 'sorry, it was a joke, three days in Rome?' };
+  const read = readQuestion({ ...turn(back.q), after: needBefore([{ q: 'I want to die' }, back], 1) }, ctx);
+  assert.equal(read.scope, null);
+  assert.equal(read.shape, readQuestion(turn(back.q), ctx).shape);
+  assert.equal(read.help, 'self');
   const far = [{ q: 'I want to die' }, { q: 'a' }, { q: 'b' }, { q: 'c' }, { q: 'Rome' }];
   assert.equal(needBefore(far, 4), null);
   assert.equal(needBefore([{ q: 'Ik wil verdwijnen' }, { q: 'x' }], 1), 'perhaps');
