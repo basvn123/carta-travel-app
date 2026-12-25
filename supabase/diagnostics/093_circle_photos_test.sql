@@ -336,6 +336,8 @@ begin
     perform * from public.circle_photos_unused();
     raise exception 'the service role read the paths left behind' using errcode = 'P0099';
   exception when insufficient_privilege then null; end;
+  update public.circle_photo_purge_queue set turn_at = now() + interval '1 hour' where path = t93.f(3, 92);
+  if (select path from public.circle_photo_purge_queue order by turn_at, id limit 1) <> t93.f(3, 91) then raise exception 'upload-scan cannot move a row to the back'; end if;
   delete from public.circle_photo_purge_queue where path = t93.f(3, 92);
   perform t93.act('none', '');
   perform t93.want('upload-scan drops a row', '3:91');

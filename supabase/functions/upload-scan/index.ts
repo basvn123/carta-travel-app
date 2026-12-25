@@ -10,14 +10,15 @@
  *                        API (a row delete in storage.objects would leave the
  *                        file behind); a {uid}/ folder is listed first. A
  *                        queue row goes only once its delete succeeded.
- *   3. the circle photos the same for circle_photo_purge_queue (093) and the
- *                        bucket circle-album, after asking the chat once more
- *                        that no message uses the file (logic.mjs
- *                        purgeCirclePhotos). Without 093 this step does nothing.
- *   4. the privacy pass  every pending upload not yet scanned is downloaded
+ *   3. the privacy pass  every pending upload not yet scanned is downloaded
  *                        and run through logic.mjs scanUpload: a cleaned file
  *                        replaces the stored one, a refused one is removed;
  *                        upload_mark_scanned records the result.
+ *   4. the circle photos step 2 again for circle_photo_purge_queue (093) and
+ *                        the bucket circle-album, after asking the chat once
+ *                        more that no message uses the file (logic.mjs
+ *                        purgeCirclePhotos). Without 093 it does nothing. Last,
+ *                        so a slow bucket never holds up an upload's scan.
  *
  * Secrets: UPLOADS_SCAN_SECRET (a long random string, also the vault secret
  * uploads_scan_secret). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set by
@@ -110,7 +111,7 @@ Deno.serve(async (req) => {
   });
   const { data: swept, error: sweepErr } = await db.rpc('uploads_sweep');
   const purged = await purge(db);
-  const circlePhotos = await purgeCirclePhotos(circlePhotoCalls(db));
   const scanned = await scan(db);
+  const circlePhotos = await purgeCirclePhotos(circlePhotoCalls(db));
   return json(200, { swept: sweepErr ? { code: 'sweep' } : swept, ...purged, circlePhotos, ...scanned });
 });
