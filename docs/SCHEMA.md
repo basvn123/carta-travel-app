@@ -1502,7 +1502,9 @@ Stage row (`trips[]` and `listed[]`), key `trek` (absent when the row is not a
 stage of a built trek): `{id, cc, i, n}`, the trek id, the country file that
 holds it, this stage's number and the published count. The contract requires
 each pointer to name a trek that lists the row under that number, and each
-listed stage that is loaded to point back. Size on the 2026-09-13 wire: the 45
+listed stage that is loaded to point back. A group that is not shown to be
+(most of) its whole route gets no trek record (`mostly_missing`,
+`unproven_few` in `treks.py`, 2026-12-25): its stages carry no `trek`. Size on the 2026-09-13 wire: the 45
 country files grow by about 105 KB (0.32%); detail files are unchanged.
 
 ## Planned: local transport fare per place (T1115, 2026-11-06)
