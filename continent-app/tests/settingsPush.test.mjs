@@ -235,6 +235,35 @@ test("R7: a value changed twice without a line counts with its last time", async
   assert.equal(w.settings.sortKey, "name");
 });
 
+test("R9, a known limit: one time per key, so the phone's later bed also keeps its older party", async () => {
+  const w = world(OLD);
+  const tab = w.device();
+  w.phone("choices", { ...OLD.choices, group_size: 4 });
+  w.now += HOUR;
+  w.down = true;
+  await assert.rejects(tab.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 5 } }));
+  w.down = false;
+  w.now += HOUR;
+  w.phone("choices", { ...OLD.choices, group_size: 4, stay_tier: "hotel" });
+  w.now += HOUR;
+  await tab.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 5, trip_days: 5 } });
+  // With a time per part this would be 5 (ROADMAP I5). Nothing else is lost.
+  assert.deepEqual(w.settings.choices, { ...OLD.choices, group_size: 4, stay_tier: "hotel", trip_days: 5 });
+});
+
+test("a push the account refuses for good does not hold up the later ones", async () => {
+  const w = world(OLD);
+  const tab = settingsPush({ ...w.cloud, merge: async (list, user) => {
+    if (list.some((x) => JSON.stringify(x.value).length > 500)) throw Object.assign(new Error("at most 256 KB"), { code: "54000" });
+    return w.cloud.merge(list, user);
+  } });
+  tab.start(OLD);
+  await assert.rejects(tab.push("u", { ...OLD, note: "x".repeat(600) }), /256 KB/);
+  await tab.push("u", { ...OLD, note: "short", lang: "fr" });
+  assert.equal(w.settings.lang, "fr");
+  assert.equal(w.settings.note, "short");
+});
+
 test("R7: what waits belongs to one sign-in, and a very long wait keeps every change", async () => {
   const w = world(OLD);
   const p = w.device();

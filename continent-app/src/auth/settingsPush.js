@@ -6,6 +6,9 @@
  * account is read first and each changed key is merged with it (settingsMerge.js), `choices`, the lists and the styles by
  * part. Where both devices changed the same part the newer change stays, by its age (merge_user_settings).
  *
+ * Known limit: the account keeps one time per key, not per part. When the other device changed anything else in `choices`
+ * after this device's offline change, its older party or bed counts as the newer one and stays (ROADMAP I5).
+ *
  * On a project without 089 the merged keys are written into the account's own blob. There is no age there, so the same
  * part changed on both sides goes to whoever sends last.
  *
@@ -21,6 +24,8 @@
 import { isByPart, mergeSetting, same, textOf, withoutTakenBack } from './settingsMerge.js';
 
 const NO_FUNCTION = ['PGRST202', '42883'];
+// Too large or not a setting (migration 089): the same push fails every time, so it must not hold up the later ones.
+const REFUSED = ['54000', '22023'];
 // Another device can write between the read and the merge; then the key is merged again with what it left.
 const ROUNDS = 3;
 // A long day offline: past this many the oldest is left to the next one, which holds its changes with a later time.
@@ -72,8 +77,15 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
     while (kept.length && mine === visit) {
       const [first] = kept;
       const settings = first === push ? push.settings : withoutTakenBack(first.settings, push.settings, base);
-      done += await send(mine, userId, settings, first.made);
+      let refusal = null;
+      try {
+        done += await send(mine, userId, settings, first.made);
+      } catch (err) {
+        if (!REFUSED.includes(err?.code)) throw err;
+        refusal = err;
+      }
       if (mine === visit) kept = kept.slice(1);
+      if (refusal && first === push) throw refusal;
     }
     return done;
   }
