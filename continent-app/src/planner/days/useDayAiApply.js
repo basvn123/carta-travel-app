@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { DAY_STYLES } from '../dayDraft.js';
 
 export function useDayAiApply({
-  activities, aiGroupSize, aiKey, applyDraft, assignments, autoBusy, autoQueue, dayIdx, days,
-  entitlement, plan, prefs, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
+  activities, aiGroupSize, aiKey, applyDraft, autoBusy, autoQueue, dayIdx, days,
+  entitlement, liveRef, plan, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
   setOverview, setPrefs, setRouteMode, setStopIdx, stop, stopIdx, stops,
 }) {
   // "Put it on the map": catalogue stops become the day's assignments in the
@@ -18,6 +18,10 @@ export function useDayAiApply({
   // Returns how many places went on the day.
   const applyAiResult = (result, { keepOpen = false, items = null } = {}) => {
     const { orderedIdx } = splitAiPlan(result, items || activities.items);
+    // The days and answers as they are now: the queue waits seconds for the bot, and what the
+    // traveller changed on another day in that time was written over.
+    const { assignments, prefs, planId } = liveRef.current;
+    if (planId !== plan?.id) return 0;
     if (orderedIdx.length) {
       const next = {
         ...assignments,
