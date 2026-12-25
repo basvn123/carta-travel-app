@@ -33,8 +33,8 @@ The same report says whether the lab and the live files hold the same walks
 whole export of this lab wrote (went_through). So not after a refusal, not from
 the moment rate.py or an export starts until that export has written every live
 country, and not when other files were put in their place: the publish gate that
-restores, or weekly.sh, which puts the files of git back at every start. What
-else reads the lab then stays with the live files as well: attach.py keeps its
+restores, or a new main that brings its own index (update_code.py). What else
+reads the lab then stays with the live files as well: attach.py keeps its
 walks, nature_tiers.py leaves the trails as they are, and the run names it.
 
 A refusal is exit code RC_REFUSED. run_pipeline.py does not try it again, ships
