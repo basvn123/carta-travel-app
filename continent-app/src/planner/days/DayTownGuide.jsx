@@ -39,7 +39,7 @@ export function DayTownGuide({ dest, destId, month = null, showHead = true, fold
     return () => { live = false; };
   }, [destId]);
   const nameOf = useStopNames([dest]);
-  const rows = useMemo(() => townGuide(dossier, { month }), [dossier, month]);
+  const rows = useMemo(() => townGuide(dossier, { month, destination: dest }), [dossier, month, dest]);
   const photos = useMemo(() => townPhotos(dossier, dest), [dossier, dest]);
   const monthName = (m) => new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(2026, m - 1, 1));
   const est = (v) => formatEst(v, t('money.est'), { precision: 'whole', locale: lang });

@@ -7394,6 +7394,8 @@ export const fr = {
   "dayws.receiptLifestyle": "Changer votre Lifestyle",
   "dayws.dayDone": "Journée finie",
   "dayws.freeLeft": "Encore {dur} de libre",
+  "dayws.homeAbout": "À l'hébergement vers {time}",
+  "dayws.closedOn": "Fermé {day} : {places}",
   "dayws.askCarta": "Demander à Viantra",
   "dayws.citiesAria": "Villes de ce plan",
   "dayws.kitTitle": "Votre kit du jour",
