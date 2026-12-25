@@ -94,7 +94,12 @@ def main():
     dests = load_destinations()
     con = journal(JOURNAL_SCRAPE)
     obs = B.load_obs(con, {d["id"]: d["iso2"] for d in dests})
-    rows = table(dests, obs, B.build(dests, obs), searches(con), B.wrong_lists())
+    proof = B.prove_lists(dests, obs)
+    records = B.build(dests, obs, proof)
+    # A list found wrong is as good as not asked: its rows prove nothing about this place.
+    wrong = {i for i, p in proof.items() if p["word"] == B.lp.WRONG}
+    obs = [o for o in obs if not (o["src"] == "booking" and o["dest"] in wrong)]
+    rows = table(dests, obs, records, searches(con), wrong | set(B.wrong_lists()))
     write_json(a.out, rows)
     print(json.dumps(shares(rows, rows), indent=1))
 

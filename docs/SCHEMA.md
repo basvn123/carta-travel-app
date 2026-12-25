@@ -1120,9 +1120,11 @@ old scripts are in `pipeline/archive/`.
   another tier with 5 or more towns moves over 25%, a country loses over 35% of
   the towns of such a tier (private rooms excepted), or 2% of the places
   (`build_stays.method_change`, D10, 2026-12-24).
-- **`src[bed].q`:** `measured` means the town's own properties carry at least 40%
-  of the price (`bed_model.OWN_SHARE_MEASURED`), `modelled` means the country and
-  the town's other tiers carry more than that. `dest.accommodation.est` lists the
+- **`src[bed].q`:** `measured` means enough properties of the town itself, with a
+  dated price, in a list that proved its place (`bed_model.OWN_SHARE_MEASURED`,
+  `list_proof.py`). `modelled` means few properties, or resting on Hostelworld's
+  undated price, or a list that did not prove its place. Nothing is borrowed from
+  other towns or tiers. `dest.accommodation.est` lists the
   modelled tiers, absent when there are none, so a screen without the stays wire
   does not call them measured (`stayPrice.tierQuality`).
 - **Versioned fetch (T646):** the app asks for each country file as

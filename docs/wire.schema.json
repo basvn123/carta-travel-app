@@ -439,7 +439,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "the bed tiers whose price leans more on the country and the town's other tiers than on its own properties (D10); absent when there are none"
+              "description": "the bed tiers that read as an estimate: few properties, or resting on Hostelworld's undated price, or a list that did not prove its place (D10); absent when there are none"
             },
             "_src": {
               "$ref": "#/$defs/src"

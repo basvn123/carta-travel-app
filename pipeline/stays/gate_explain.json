@@ -3,7 +3,7 @@
   "key": "AL:hotel5:towns",
   "old": 7,
   "new": 4,
-  "reason": "Saranda, Himara and the Blue Eye had two or three 5-star hotels at a price that contradicts their 4-star; both classes went (bed_rules order rule)",
+  "reason": "Only the 5-star went, all three towns keep their 4-star. Saranda (82 euro, 4-star 90) and the Blue Eye (82, 4-star 100): three 5-star hotels each, cheaper than the 4-star (order rule). Himara: 372 euro from two hotels, over three times the country median",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
  },
@@ -11,7 +11,7 @@
   "key": "AT:private",
   "old": 248,
   "new": 76,
-  "reason": "Hostel rooms dearer than the town's own 4-star hotels went (Lech 455, St Anton 472, Soelden 396 euro); Vienna, Salzburg and Innsbruck stay",
+  "reason": "Hostel rooms dearer than the town's own 4-star hotels went (Lech 455, St Anton 472 euro), and Soelden 396 for being over three times the country median; Vienna, Salzburg and Innsbruck stay",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
  },
@@ -66,8 +66,8 @@
  {
   "key": "all:private:places",
   "old": 1529,
-  "new": 852,
-  "reason": "About 310 were apartments and hotels from the hostel search, about 150 cost more than the town's 4-star hotels, the rest are the wrong lists of search_text.json",
+  "new": 850,
+  "reason": "679 went: 392 had no real hostel row left (apartments and hotels from the hostel search), 158 cost more than the town's 4-star hotels, 93 were over three times the country median, 36 belong to the wrong lists of search_text.json",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
  }

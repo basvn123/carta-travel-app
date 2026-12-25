@@ -66,9 +66,9 @@ def compact(rec, medians=None):
     figure under the floor or a country outlier; the block every first paint
     reads never does. Same clean_all as build_stays.build().
 
-    `est` names the tiers the country and the town's other tiers priced more
-    than its own few hotels did (src[tier].q "modelled"), so the first paint,
-    which has no stays wire yet, does not call them measured."""
+    `est` names the tiers with few properties, or resting on Hostelworld's undated
+    price, or from a list that did not prove its place (src[tier].q "modelled"), so
+    the first paint, which has no stays wire yet, does not call them measured."""
     rec, _ = clean_all(rec, medians)
     if not rec["beds"]:
         return None

@@ -13,7 +13,10 @@ check-in date (source booking | hostelworld).
 Method, per destination and bed type:
   0. A list that belongs to another town is left out: search_text.json names
      those read by hand, bed_model.strangers finds hotels listed for two far
-     places. The rows of a city with several airports share what was found.
+     places, and list_proof.py asks every list to show from the names of its
+     properties that it stands in its place. "wrong" is out; "unchecked" keeps
+     its price, but the price reads as an estimate. The rows of a city with
+     several airports share what was found.
   1. Rows that break the observation contract are dropped (T643): a currency
      other than EUR, not one night, not the searched adults, no price, an
      unknown unit. A Hostelworld private price per person is one of two in the
@@ -54,12 +57,13 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, OUT, ROOT,  # noqa: E402
-                    STATE, UNITS, journal, load_destinations, median, now_iso,
+from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, MASTER, OUT, ROOT,  # noqa: E402
+                    SERVED, STATE, UNITS, journal, load_destinations, median, now_iso,
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
 from bed_rules import clean_many  # noqa: E402
 import bed_model as pm  # noqa: E402
+import list_proof as lp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from city_slot import slots  # noqa: E402
@@ -162,6 +166,11 @@ def wrong_lists():
     """{place: day}: what Booking listed for it before that day stands in another town
     (search_text.json, read by hand). Later rows, found with the new text, count."""
     return (read_json(Path(__file__).with_name("search_text.json"), {}) or {}).get("wrong_before") or {}
+
+
+def prove_lists(dests, obs):
+    """{place: what its own rows say about where its list stands} (list_proof.py)."""
+    return lp.check(dests, obs, ROOT, MASTER if MASTER.exists() else SERVED)
 
 
 def one_city(dests, obs):
@@ -284,17 +293,21 @@ LEVEL_KEYS = {"dorm": "dorm", "private": "private", "hotel2": "hotel2", "hotel3"
 def price_levels(by_dest):
     """({town: {wire tier: (level, properties, own share)}}, the source factors).
     The level is the town's own median; nothing is borrowed from other towns. The
-    own share leaves the undated "from" prices out: raised by a ratio, they are an estimate."""
+    own share leaves out the undated "from" prices (raised by a ratio, they are an estimate)
+    and the rows of a list that did not prove its place (`proven` False)."""
     raw = {d: {w: property_levels(groups[k]) for k, w in LEVEL_KEYS.items() if groups.get(k)}
            for d, groups in by_dest.items()}
     factors = pm.source_factors(raw)
+    wire_key = {w: k for k, w in LEVEL_KEYS.items()}
     own = {}
     for d, tiers in raw.items():
         for t, by in tiers.items():
-            lvl, n, undated = pm.pool(by, factors.get(t, 1.0))
+            lvl, n, _ = pm.pool(by, factors.get(t, 1.0))
             if lvl:
-                # Only a property with a price for a night counts toward "measured".
-                own.setdefault(d, {})[t] = (lvl, n, pm.own_share(round(n * (1 - undated)), t))
+                # Only a property with a price for a night, on a proven list, counts toward "measured".
+                sure = {o["key"] for o in by_dest[d][wire_key[t]] if o["src"] != pm.UNDATED
+                        and o.get("proven", True) and not is_weekend_probe(o["day"])}
+                own.setdefault(d, {})[t] = (lvl, n, pm.own_share(len(sure), t))
     return own, factors
 
 
@@ -348,8 +361,30 @@ def pair_ratio(obs, pick):
 
 # ---------------------------------------------------------------- the build -- #
 
-def build(dests, obs):
-    """{dest_id: record} for every destination the scrape priced."""
+def build(dests, obs, proof=None):
+    """{dest_id: record} for every destination the scrape priced.
+
+    `proof` is what prove_lists said. Without it no list is proven and no tier reads
+    "measured": a caller that forgets the check gets estimates, never a wrong measurement.
+    The price alarm (list_proof.price_alarm) is noted in it, and a list that is not proven
+    and whose price is far from its neighbours' becomes "wrong" there: it is left out too."""
+    proof = {} if proof is None else proof
+    records = _records(dests, obs, proof)
+    for i, odd in lp.price_alarm(records, dests, proof).items():
+        proof.setdefault(i, {"word": lp.UNCHECKED, "why": "no Booking list", "n": 0, "names": [], "far_names": []})
+        proof[i]["price"] = odd
+    # Dorms and hostel rooms are left aside: they come from Hostelworld, which is another list.
+    doubt = [i for i, p in proof.items() if p["word"] == lp.UNCHECKED and p["n"]
+             and any(t not in ("dorm", "private") for t, *_ in p.get("price") or ())]
+    for i in doubt:
+        proof[i].update(word=lp.WRONG, why=f"{proof[i]['why']}, and its price is far from the neighbours'")
+    return _records(dests, obs, proof) if doubt else records
+
+
+def _records(dests, obs, proof):
+    word = {i: p["word"] for i, p in proof.items()}
+    obs = [{**o, "proven": o["src"] != "booking" or word.get(o["dest"]) == lp.RIGHT} for o in obs
+           if o["src"] != "booking" or word.get(o["dest"]) != lp.WRONG]
     obs = one_city(dests, obs)
     by_dest = defaultdict(lambda: defaultdict(list))
     dorm_keys = {o["key"] for o in obs if o["bed"] == "dorm"}
@@ -359,6 +394,9 @@ def build(dests, obs):
             listed[o["dest"]].add(o["key"])
     elsewhere = pm.strangers(listed, {d["id"]: (d["lat"], d["lon"]) for d in dests if d.get("lat") is not None},
                              {d["id"]: d.get("city") for d in dests})
+    # A coast or a park has a list spread wide, and shares hotels with towns at both ends: not a namesake.
+    wide = {d["id"] for d in dests if lp.is_wide(d)}
+    elsewhere = {i: ks for i, ks in elsewhere.items() if not (i in wide and word.get(i, lp.WRONG) != lp.WRONG)}
     if elsewhere:
         print(f"another town's hotels left out for {len(elsewhere)} places: {', '.join(sorted(elsewhere))}")
     for o in obs:
@@ -672,9 +710,14 @@ def main():
     stats = {s: dict(v, rejected=dict(v["rejected"])) for s, v in stats.items()}
     for s, v in stats.items():
         print(f"contract {s}: {v['rows']} rows, {v['legacy']} legacy, rejected {v['rejected']}")
-    records = build(dests, obs)
+    proof = prove_lists(dests, obs)
+    records = build(dests, obs, proof)
+    write_json(STATE / "list_proof.json", proof)
+    proven = lp.summary(proof, dests)
+    print("\n".join(proven[:2]))
     prev_recs, prev, where = (None, None, None) if a.fresh else load_prev()
     fails, notes, rep = gates(records, iso_of, stats, prev_recs, prev, read_json(EXPLAIN, []) or [])
+    rep += ["", "## Do the lists stand in their place? (list_proof.py)", "", *proven]
     write_report(fails, notes, rep, where)
     levels, cc_cov = summarise(records, iso_of)
     manifest = {
