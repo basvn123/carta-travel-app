@@ -6,6 +6,7 @@ import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
+import { bedTierOf, bedTotalOf } from '../../lib/price/stay.js';
 import { PaidField } from '../PlanTotal.jsx';
 
 const LEG_ICON = { train: TrainIcon, bus: BusIcon, ferry: FerryIcon, fly: PlaneIcon };
@@ -99,17 +100,17 @@ export function bookRows({
       key: `stay-${i}`,
       icon: <BedIcon size={18} />,
       title: t('tp.rb.stay', { city, nights: t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights }) }),
-      sub: [sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`), s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
+      sub: [sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${bedTierOf(sc, tier || 'home')}`), s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
       pass: {
         kind: 'stay', city, nights: s.nights, checkin: s.arriveDate || '', checkout: s.departDate || '',
-        what: sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`),
+        what: sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${bedTierOf(sc, tier || 'home')}`),
       },
-      eur: sc.accomTotal ?? null,
+      eur: bedTotalOf(sc),
       yours: Boolean(sc.ownAccom),
       booked: isBooked,
       link: find ? { href: find.href, label: t('plan.findOn', { provider: find.provider }) } : null,
       paid: book?.onOwnStay ? (
-        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal ?? sc.accomTotal}
+        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.accomMissing ? null : sc.estAccomTotal ?? sc.accomTotal}
           label={t('plan.bookingPrice')} addLabel={t('travel.addWhatYouPaid')} onChange={(n) => book.onOwnStay(s.destinationId, n)} folded hint={false} />
       ) : null,
     });

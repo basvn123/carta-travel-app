@@ -11,6 +11,7 @@ import { round2 } from '../math.js';
 import { rule } from './config.js';
 import { DEFAULT_PRICE_REQUEST, atDates, seatsOf } from './request.js';
 import { priceDay, priceDays } from './priceDay.js';
+import { bedFallback } from './display.js';
 
 const MAX_SEATS = rule('party.limits').max_seats;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
@@ -58,6 +59,13 @@ export function priceDaysAtNights(destinations, req, start, nights) {
   const r = start ? atDates(req, start, addDays(start, nights)) : { ...req, nights };
   return priceDays(destinations, r);
 }
+
+/** What a stop's bed comes to (a stayCosts row), or null when its town has no bed price: `accomTotal` is 0
+ *  then so the sums hold, and a screen that prints it would say EUR 0,00 for a bed nobody gives away. */
+export const bedTotalOf = (row) => (!row || (row.accomMissing && !row.ownAccom) ? null : row.accomTotal ?? null);
+
+/** The kind of bed a stop's figure is for: the one the ladder reached when the town lacks the one asked for. */
+export const bedTierOf = (row, asked) => bedFallback(row?.day)?.tier || asked;
 
 /**
  * One stop: { day, accom, ground, accomTotal, groundTotal, total, nights, seats }.

@@ -6,6 +6,9 @@ import assert from "node:assert/strict";
 import { annualRate, bedPrice, bedBlock, chargesIn, tiersAt, STAY_TIERS } from "../src/lib/stayPrice.js";
 import { setStayRecords, stayFileHotels } from "../src/lib/staysData.js";
 import { quoteTrip } from "../src/lib/price/trip.js";
+import { bedTierOf, bedTotalOf } from "../src/lib/price/stay.js";
+import { tripPriceView, tripHasDay } from "../src/planner/trip/tripPrice.js";
+import { budgetCheck } from "../src/planner/flow/budget.js";
 import { tripLines } from "../src/lib/tripTotal.js";
 import { costTiles } from "../src/lib/price/tiles.js";
 import { computeCosts } from "../src/lib/costIndex.js";
@@ -154,6 +157,25 @@ test("a place without a bed price is never the cheapest, whatever E1 says", () =
     const pull = priorityPull([cheap, whole, dear], { priority: "price" });
     assert.ok(pull.get("whole") > pull.get("dear") && pull.get("dear") > pull.get("cheap"), E1);
   });
+  setStayRecords({});
+});
+
+test("a trip page never prints a missing bed as zero, nor spreads the other beds over its nights", () => {
+  seed(fileOf("FR", { other: RECORD, y: RECORD, h: { ...RECORD, beds: { hotel3: 100 }, month: { hotel3: flat(100) } } }));
+  const costs = { price_source: "x", level: "city", meal_mid_eur: 20, meal_cheap_eur: 12, fastfood_eur: 9, drink_out_eur: 5, coffee_eur: 3, grocery_day_eur: 9, club_entry_eur: 10, cocktail_eur: 9 };
+  const at = (id, i) => ({ ...place(OLD_BLOCK), id, city: id, country: "France", lat: 45 + i, lon: 5 + i, costs });
+  const destinations = { x: at("x", 0), y: at("y", 1), h: at("h", 2) };
+  const quote = (...ids) => quoteTrip({ groupSize: 2, stops: ids.map((destinationId) => ({ destinationId, nights: 3 })), tripStart: "2027-05-11", tripEnd: "2027-05-17" }, { data: { destinations } });
+  const part = quote("x", "y");
+  assert.deepEqual([bedTotalOf(part.stayCosts[0]), bedTotalOf(part.stayCosts[1]) > 0, bedTotalOf(null)], [null, true, null]);
+  assert.equal(bedTotalOf({ ...part.stayCosts[0], ownAccom: true, accomTotal: 90 }), 90, "what the traveller paid stands");
+  const view = tripPriceView(part, { span: "day", people: 2, nights: 6 });
+  assert.deepEqual([view.span, view.soFar, view.noBed, tripHasDay(part, 6)], ["trip", true, ["x"], false]);
+  assert.ok(tripPriceView(quote("x"), { people: 2, nights: 3 }).apart.includes("stay"), "no bed at all reads Not yet, never Not needed");
+  assert.equal(budgetCheck(part, { kind: "total", eur: 9000 }, { party: 2, nights: 6 }), null);
+  assert.equal(budgetCheck(part, { kind: "total", eur: 10 }, { party: 2, nights: 6 }).over, true);
+  // The row names the bed it prices.
+  assert.deepEqual([bedTierOf(quote("h").stayCosts[0], "home"), bedTierOf(part.stayCosts[1], "home")], ["hotel3", "home"]);
   setStayRecords({});
 });
 

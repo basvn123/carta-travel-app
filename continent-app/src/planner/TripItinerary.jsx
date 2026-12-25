@@ -12,6 +12,8 @@ import { loadTripExtras, persistTripExtras, subscribeDayPlanStore } from './dayP
 import { googleMapsDirParts, GMAPS_STOPS_PHONE, GMAPS_STOPS_DESKTOP } from '../lib/routing.js';
 import { cityCoords } from '../lib/runtime_pricing.js';
 import { shareTrip, downloadTripPdf } from '../lib/tripExport.js';
+import { bedTierOf, bedTotalOf } from '../lib/price/stay.js';
+import { NotYet } from '../components/ui/StateBlock.jsx';
 import { tripKml, downloadKml } from '../lib/kmlExport.js';
 import { tripIcs, downloadIcs } from '../lib/icsExport.js';
 import { useI18n } from '../i18n/index.jsx';
@@ -549,7 +551,7 @@ export function TripItinerary({
     if (!s.dest) return;
     bookingRows.push({
       when: [fmtLong(s.arriveDate), s.nights > 0 ? t(s.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: s.nights }) : ''].filter(Boolean).join(', '),
-      key: `stay-${i}`, label: t('extras.stayIn', { city: nameOf(s) }), estimate: stayCosts[i]?.accomTotal ?? null,
+      key: `stay-${i}`, label: t('extras.stayIn', { city: nameOf(s) }), estimate: bedTotalOf(stayCosts[i]),
       findUrl: stayBookLinks({
         tier: s.stayTier || tripStayTier, city: s.dest.city, country: s.dest.country, checkin: s.arriveDate, checkout: s.departDate,
         adults: party?.adults || groupSize, children: party?.children || 0,
@@ -840,7 +842,7 @@ export function TripItinerary({
   const lastIdx = stopDetails.length - 1;
   const lastStay = lastIdx >= 0 ? stayCosts[lastIdx] : null;
   const lastNights = lastIdx >= 0 ? stopDetails[lastIdx]?.nights : 0;
-  const oneMoreNight = lastStay && lastNights > 0
+  const oneMoreNight = bedTotalOf(lastStay) != null && lastNights > 0
     ? ((lastStay.accomTotal || 0) + (lastStay.groundTotal || 0)) / lastNights : 0;
 
   return (
@@ -914,6 +916,7 @@ export function TripItinerary({
                 const canDrag = Boolean(stopEdit && stopDetails.length > 1);
                 const stayOpts = stopEdit?.stayOptions || [];
                 const stayKind = !sc ? '' : sc.ownAccom ? t('trip.sum.ownStay')
+                  : bedTierOf(sc, null) ? t(`stay.${bedTierOf(sc)}`) // the bed the figure is for
                   : (s.stayTier && stayOpts.find((o) => o.tier === s.stayTier)?.label) || stopEdit?.tripStayLabel || t(`stay.${s.stayTier || tripStayTier || 'home'}`);
                 const details = (
                   <>
@@ -998,7 +1001,7 @@ export function TripItinerary({
                               <PaidField
                                 id={`paid-bed-${i}`}
                                 value={sc.ownAccom ? sc.accomTotal : 0}
-                                estimate={sc.estAccomTotal ?? sc.accomTotal}
+                                estimate={sc.accomMissing ? null : sc.estAccomTotal ?? sc.accomTotal}
                                 label={t('plan.bookingPrice')}
                                 addLabel={t('tp.pass.ownPrice')}
                                 onChange={(n) => onOwnStay(s.destinationId, n)}
@@ -1052,7 +1055,7 @@ export function TripItinerary({
                           <span className="itin-lodging-fig">
                             {sc.ownAccom
                               ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
-                              : <Money value={sc.accomTotal} est precision="cents" />}
+                              : bedTotalOf(sc) == null ? <NotYet /> : <Money value={sc.accomTotal} est precision="cents" />}
                           </span>
                         )}
                         {/* K1, reel tabs v2 (P51): one menu a stop at every width. It holds the

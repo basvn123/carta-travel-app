@@ -56,13 +56,14 @@ test("E1: the trip names the stop with no bed price, on the quote, the receipt a
   assert.deepEqual(q.missing.filter((m) => m.kind === "bed"), [{ kind: "bed", stop: 1 }]);
   assert.equal(q.complete, false);
   assert.equal(q.stayCosts[1].accomMissing, true);
-  const oldLines = OLD(() => tripLines(q));
-  assert.ok(!oldLines.some((l) => l.key === "bedsMissing"), "flag old prints today's receipt");
-  const line = NEW(() => tripLines(q)).find((l) => l.key === "bedsMissing");
-  assert.equal(line.kind, "missing");
-  assert.deepEqual(line.cities, ["NOBED"]);
-  assert.deepEqual(NEW(() => costTiles(q)).find((x) => x.key === "stay").leftOut, ["NOBED"]);
-  assert.equal(OLD(() => costTiles(q)).find((x) => x.key === "stay").leftOut.length, 0);
+  // D10, 2026-12-25: with the flag old too. Country-wide figures are no price any more, so 566 places
+  // have no bed price, and a trip through one of them may not read as complete.
+  for (const run of [OLD, NEW]) {
+    const line = run(() => tripLines(q)).find((l) => l.key === "bedsMissing");
+    assert.equal(line.kind, "missing");
+    assert.deepEqual(line.cities, ["NOBED"]);
+    assert.deepEqual(run(() => costTiles(q)).find((x) => x.key === "stay").leftOut, ["NOBED"]);
+  }
   // V1: the figure stays the engine's; only the label is new.
   assert.equal(NEW(() => quoteTrip(state, { data: { destinations: CATALOGUE } }).grandTotal), q.grandTotal);
   // A bed the traveller typed is a price: nothing is left out.

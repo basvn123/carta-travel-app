@@ -1170,7 +1170,7 @@ Worked example: an entire place for two from an Airbnb block, annual price EUR 9
 
 **Where it lives.** `continent-app/src/lib/stayPrice.js` (`bedPrice`, `bedBlock`, `chargesIn`, `tiersAt`, `monthRates`, `cheapestMonths`, `seasonCurve`), `continent-app/src/lib/costIndex.js` (`stayAtTier`, `countryStayMedians`, `costRow`).
 
-**Limits.** The scrape prices an entire place for two only. A town without a bed price has no day price, sorts last by price, is never within budget, and a trip through it names it ("Without beds in {city}"), also with E1 old. 173,754 Booking hotel rows have no star class and price no tier; the owner chose to leave them out (2026-11-12, T1021-c). 515 places have no scrape (T1021-d). Peak windows are Viantra estimates; the pipeline measures single days (T690-c). Hostelworld prices may leave out city tax (T643-c).
+**Limits.** The scrape prices an entire place for two only. A town without a bed price has no day price, sorts last by price, is never within budget, and a trip through it names it ("Without beds in {city}"), also with E1 old. On the trip page that stop reads "Not yet" (`bedTotalOf`), the price column says "so far" and drops its per day view, and a budget is only ever called passed, never met. 173,754 Booking hotel rows have no star class and price no tier; the owner chose to leave them out (2026-11-12, T1021-c). 515 places have no scrape (T1021-d). Peak windows are Viantra estimates; the pipeline measures single days (T690-c). Hostelworld prices may leave out city tax (T643-c).
 
 ---
 

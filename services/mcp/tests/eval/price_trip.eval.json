@@ -1,5 +1,5 @@
 {
-  "about": "price_trip eval (T1215, row T1155-c). Expected figures on the fixture wire data (tests/fixtures, schema 19), in EUR for the whole party. Each case was priced once with the app's quoteTrip and checked by hand against its parts: beds and days per stop are the engine's day row times seats times nights (the same figure the stays-only tool gave before T1215, 2096.01 and 1373.76), legs are the engine's hop option for the chosen mode, typed fares are added as given. A change in the engine or the fixture that moves a figure fails price_trip.eval.test.mjs; update a figure only with the reason in the commit message. Tolerance 0.01.",
+  "about": "price_trip eval (T1215, row T1155-c). Expected figures on the fixture wire data (tests/fixtures, schema 19), in EUR for the whole party. Each case was priced once with the app's quoteTrip and checked by hand against its parts: beds and days per stop are the engine's day row times seats times nights (the same figure the stays-only tool gave before T1215, 2096.01 and 1373.76), legs are the engine's hop option for the chosen mode, typed fares are added as given. A change in the engine or the fixture that moves a figure fails price_trip.eval.test.mjs; update a figure only with the reason in the commit message. D10, 2026-12-25: Ronda has no hostel, so its bed is an entire place at 104 a night; 2 x 104 = 208, without the 88.40 cleaning and service the engine added to a Booking price that already holds them (total 770.51 before). Tolerance 0.01.",
   "cases": [
     {
       "name": "two Belgian towns, two adults, hotel3, year average",
@@ -19,7 +19,7 @@
     {
       "name": "Spain solo in dorms by public transport",
       "input": { "stops": [{ "id": "BCN", "nights": 2 }, { "id": "MAD", "nights": 2 }, { "id": "gem:ronda", "nights": 2 }], "adults": 1, "stay": "dorm", "legs_by": "public" },
-      "expect": { "total_eur": 770.51, "parts": { "beds": 410.4, "days": 284.12, "between": 75.99 }, "legs": [["train", 40.92], ["train", 35.07]] }
+      "expect": { "total_eur": 682.11, "parts": { "beds": 322, "days": 284.12, "between": 75.99 }, "legs": [["train", 40.92], ["train", 35.07]] }
     },
     {
       "name": "Barcelona to Madrid, the bus chosen for the hop",
