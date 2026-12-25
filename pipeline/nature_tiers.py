@@ -227,17 +227,15 @@ def write_json(path, data):
                     encoding="utf-8")
 
 
+def on_ladder(kind, row):
+    """City walks are not on the walk ladder, and a listed row is not rated."""
+    return row.get("t", "r") == "r" and (kind != "trails" or row.get("category") == "hike")
+
+
 def wire_rows(kind):
-    """Every rated row of a kind, in file order: [(row, cc file)]."""
-    out = []
-    for path in cc_files(kind):
-        for row in read_json(path).get(ROW_KEY[kind]) or []:
-            if row.get("t", "r") != "r":
-                continue
-            if kind == "trails" and row.get("category") != "hike":
-                continue          # city walks are not on the walk ladder
-            out.append(row)
-    return out
+    """Every rated row of a kind, in file order."""
+    return [row for path in cc_files(kind) for row in read_json(path).get(ROW_KEY[kind]) or []
+            if on_ladder(kind, row)]
 
 
 def codes(row):
@@ -321,6 +319,19 @@ def lab_rows(kind, ids):
     LAB_CACHE.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps({str(k): _plain(dict(v)) for k, v in out.items()}), encoding="utf-8")
     return out
+
+
+def read_raw(conn, kind, ids, batch=1000):
+    """raw_parts for an exporter that has the lab open: ({id: parts}, {id: what
+    facts_of reads}). Straight from the lab, never from the saved copy, and in
+    batches that keep only this: 18,800 whole rows are too much for the 4 GB box
+    next to the lines an export already holds."""
+    mod, ids, raw, lab = scorer(kind), sorted(ids), {}, {}
+    for n in range(0, len(ids), batch):
+        for row in mod.fetch_ids(conn, ids[n:n + batch]):
+            raw[row["id"]] = mod.v5_raw(row)
+            lab[row["id"]] = {"sac_worst": row.get("sac_worst")}
+    return raw, lab
 
 
 def raw_parts(kind, rows):
@@ -414,10 +425,10 @@ def facts_of(kind, row, lab=None):
 # One kind, end to end
 # ---------------------------------------------------------------------------
 
-def item_parts(kind, rows, frozen=None):
+def item_parts(kind, rows, frozen=None, read=None):
     """{id: (parts on 0..1 or None, lab row)} for every rated row."""
     if kind in ("trails", "cycling"):
-        raw, lab = raw_parts(kind, rows)
+        raw, lab = read or raw_parts(kind, rows)
         names = list(scorer(kind).WEIGHTS)
         knots = (frozen or {}).get("part_knots")
         if knots is None:
@@ -433,12 +444,13 @@ def item_parts(kind, rows, frozen=None):
             for r in rows if r["id"] in saved}, None
 
 
-def measure_kind(kind, frozen=None):
+def measure_kind(kind, frozen=None, rows=None, read=None):
     """Scores for one kind. frozen=None measures the breakpoints (calibration);
-    otherwise the frozen ones are read and nothing is refit."""
+    otherwise the frozen ones are read and nothing is refit. `rows` and `read`
+    (read_raw) are for rows that are not on the wire yet."""
     mod = scorer(kind)
-    rows = wire_rows(kind)
-    parts, part_knots = item_parts(kind, rows, frozen)
+    rows = wire_rows(kind) if rows is None else rows
+    parts, part_knots = item_parts(kind, rows, frozen, read)
     weights = dict(mod.WEIGHTS)
     standout = tuple(getattr(mod, "STANDOUT_ON", ()))
     bonus = float(getattr(mod, "STANDOUT_BONUS", 0.0)) if standout else 0.0
@@ -575,10 +587,25 @@ def recalibrate(version):
     print(f"froze the nature part {version} in {path}")
 
 
+def lab_is_ahead(kind):
+    """Why this kind must be left as it is, or None. The parts of a walk come
+    from the lab; after a refused export (trails/export_gate.py) the lab holds
+    other walks and other facts than the live rows, and their v5 stays with them."""
+    if kind != "trails":
+        return None
+    sys.path.insert(0, str(HERE / "trails"))
+    import export_gate
+    return export_gate.standing_refusal()
+
+
 def apply(write=True, report=None):
     ref = frozen_part()
     summary = {}
     for kind in KINDS:
+        why = lab_is_ahead(kind)
+        if why:
+            print(f"{kind}: KEPT as it is, {why}")
+            continue
         m = measure_kind(kind, ref["kinds"][kind])
         v5 = v5_of(kind, m)
         bands = Counter(v["band"] for v in v5.values() if v["score"] is not None)
@@ -607,6 +634,24 @@ def apply(write=True, report=None):
 
 def public_v5(v):
     return {k: v[k] for k in ("score", "band", "rank", "facts", "confidence")}
+
+
+def stamp_rows(kind, items, read):
+    """Put `v5` and `o` on an exporter's rows before it writes them, with the
+    code and the frozen breakpoints write_kind's pass uses, so a rating never
+    ships beside the mark of an older one. `items` must be the whole set of the
+    run: the rank counts it. Returns how many rows have `v5`."""
+    rows = [r for r in items if on_ladder(kind, r)]
+    v5 = v5_of(kind, measure_kind(kind, frozen_part()["kinds"][kind], rows, read))
+    for row in items:
+        if row.get("t", "r") != "r":
+            continue
+        if row["id"] in v5:
+            row["v5"] = public_v5(v5[row["id"]])
+        o = outdoor_row(kind, row)
+        if o:
+            row["o"] = o
+    return len(v5)
 
 
 def write_kind(kind, v5):
