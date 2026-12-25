@@ -67,7 +67,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-042 A second reading of a question the rules are unsure of (E1, E7; flag `ask-read`, default old)
 - Decides: how a question is understood when the word lists fall short.
 - Rule: only a question the rules are unsure of (a word left over, a name no source knows, nothing to answer with, two asks, an ask the answer does not meet, another language, a follow-up bound to nothing) is sent, never a refused one and never from a traveller who keeps the model on the device. Gemini 3.5 Flash-Lite fills closed fields; code checks each against the words of the question, looks every place up itself and makes the reading. Nothing the model writes is shown. No answer in 2.5 seconds, a broken one or a used-up day leaves the rules' reading. The rules' refusals stand; the model may add one only where the rules saw no covered place, no outdoor kind and no travel word. In `shadow` the rules' reading is shown and only "same, other or none" is counted.
-- Constant: `READ_MS` = 2500 in `continent-app/src/browse/ask/useReading.js`; `CAP` = 300 calls a day, `MAX_FIELDS_TOKENS` = 400, one week of cache under a hash in `continent-app/functions/api/ask/read.js`; `MERGE`, `whyUnsure` in `continent-app/src/lib/ask/fields.js`
+- Constant: `READ_MS` = 2500 in `continent-app/src/browse/ask/useReading.js`; `CAP` = 300 calls a day, `MAX_FIELDS_TOKENS` = 460, one week of cache under a hash in `continent-app/functions/api/ask/read.js`; `MERGE`, `whyUnsure` in `continent-app/src/lib/ask/fields.js`
 - Test: `continent-app/tests/askFields.test.mjs`, `askReadFn.test.mjs`, `askReading.test.mjs`; scored by `continent-app/scripts/eval/ask-reader.mjs`
 
 ### ASK-043 Questions about the traveller's own trip (A10; flag `ask-trip`, default old, no screen calls it yet)
@@ -84,7 +84,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-046 A misspelt place name (E1, E7)
 - Decides: when a word nothing knows is read as a place, a country or an area Viantra covers.
-- Rule: asked only after the vocabulary, the names file and the gazetteer gave nothing, and never for a name a catalogue text holds (Mürren, the Alhambra). Same first letter, one slip (a letter too many, too few, wrong or two swapped), two in a word of 8 letters or more that is written as a name; 5 letters or more, a country 4. Of two names as near, only one that is much better known (0.12 of 1) is taken, else none. It is the answer only when `certain`: one slip, no other place one slip away, 7 letters or a well known place, and a gazetteer that loaded. Any other hit is asked ("Did you mean Altamura?"), with no place shown. A word in lower case must stand where a place stands and mean a well known place. An ordinary word of the app's or the catalogue's texts is never a slip ("campagne" is not Champagne, "waves" not Wales), and neither is a word of a famous sight, person, character, event or brand ("Chambord" is not Chambéry, "Dante" no lake; from `data/reference/ask_known_names.json`, Wikidata): `NO_SLIPS` in `continent-app/src/data/ask-names.js`, 4,091 words, made by `scripts/build_ask_names.py`. The answer says how it read the word (`askv.readAs`).
+- Rule: asked only after the vocabulary, the names file and the gazetteer gave nothing, and never for a name a catalogue text holds (Mürren, the Alhambra). Same first letter, one slip (a letter too many, too few, wrong or two swapped), two in a word of 8 letters or more that is written as a name; 5 letters or more, a country 4. Of two names as near, only one that is much better known (0.12 of 1) is taken, else none. It is the answer only when `certain`: one slip, no other place one slip away, 7 letters or a well known place, and a gazetteer that loaded. Any other hit is asked ("Did you mean Altamura?"), with no place shown. A word in lower case must stand where a place stands and mean a well known place. An ordinary word of the app's or the catalogue's texts is never a slip ("campagne" is not Champagne, "waves" not Wales), and neither is a word of a famous sight, person, character, event or brand ("Chambord" is not Chambéry, "Dante" no lake; from `data/reference/ask_known_names.json`, Wikidata): `NO_SLIPS` in `continent-app/src/data/ask-names.js`, 4,082 words, made by `scripts/build_ask_names.py`. The answer says how it read the word (`askv.readAs`).
 - Constant: the constants at the top of `continent-app/src/lib/ask/nearName.js`
 - Test: `continent-app/tests/askKinds.test.mjs`; on 2026-12-25, of 387 made slips on the 400 biggest places 343 were read right, 8 asked with the right name, 2 asked with another, none read wrong and 34 not found, and 0 of 1,607 rightly spelt lines of the open sets were changed or asked
 
@@ -118,7 +118,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Rule: a name that is also an ordinary word is the word, in lower case, for whoever writes that language, and for everybody when it is an English word ("nice beach"). In another language it is a name like all others. With its capital inside the sentence, or first with something said of it ("Leek with kids"), it is the place; German gives every noun a capital, so there a German word needs "in" or "nach" before it. A second name that is a word needs its capital too.
 - Rule: a well known town that is also a word (Granada, León, Porto, Rennes) is the town, and in lower case the word when it is said as a thing: behind "un", "des" or "la", or with a thing right behind a verb ("un león de verdad", "porto il cane").
 - Rule: only a name in lower case behind a word for a place ("naar", "in") is a town we lack in a sentence of more than four words. An ordinary word is never a misspelt town: behind "and" only when a place stands before it, and not in a line that writes other names with a capital.
-- Rule: a name goes on over "&" and over a first word nothing knew ("Emma Stone", "Moët & Chandon"), and stops at the end of a sentence. "Manchester by the Sea" is no Manchester.
+- Rule: a name goes on over "&" and over a first word nothing knew ("Emma Stone", "Moët & Chandon"), and stops at the end of a sentence. "Manchester by the Sea" is no Manchester. "And" parts two names when one of them is a town of ours ("Barcelona e Valenzia", also behind "fra"), and joins them when neither is ("Ortega y Gasset").
 - Rule: what is asked around a place gives the places near it, a day trip to a place is about that place, and a question about the train from a place is about it when no trip is asked for.
 - Rule: the chat asks back ("Did you mean Reading?") when nothing else was read and the word is a word of another language, or when a strange first word stands before the place ("Oktoberfest Munich dates"). It never says it does not have a place it has.
 - Rule: two places of one name: the exact spelling decides (Višegrad, Visegrád, Frankfurt (Oder)), else the better known one. A country right behind the name comes first ("Freiburg Schweiz", "Tomar (Portugal)"), also for a name that is a word. A short name (Freiburg, for Freiburg im Breisgau) counts as the place's own. When they lie in two countries, the answer says which it read.
@@ -172,25 +172,31 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-015 Find ranking weights
 - Decides: the order of places in a find answer.
 - Rule: score = weighted sum of relevance 1 / (1 + rank / 10), vibe score / 100, best month score / 100, quality / 10 and the traveller's taste fit; a weight with nothing to read (no retrieval, no vibe, no month, no taste) is shared out over the others in proportion.
-- Constant: `W` in `continent-app/src/lib/ask/rank.js:40` = { rel 0.1, vibe 0.25, month 0.1, rating 0.15, fit 0.15 }
+- Constant: `W` in `continent-app/src/lib/ask/rank.js:44` = { rel 0.1, vibe 0.25, month 0.1, rating 0.15, fit 0.15 }
 - Test: `continent-app/tests/askRetrieve.test.mjs` :: "recall@10 on GOLDEN: rules alone, then hybrid"
 
 ### ASK-016 Cheapest and near overrides
 - Decides: "cheapest" and "near X" questions put cost or distance first.
 - Rule: sort by cost replaces the score with 1 / (1 + dayEur / 50); a near question blends score x 0.5 + 0.5 / (1 + km / 15).
-- Constant: `continent-app/src/lib/ask/rank.js:118` and `:121`
+- Constant: `continent-app/src/lib/ask/rank.js:145` and `:148`
 - Test: no test
+
+### ASK-052 By train or car from a town (E1)
+- Decides: which places a question gets that names a start and a way over land, and no place to go to ("met de trein vanaf Utrecht naar zee").
+- Rule: with three or more fitting places within 500 km of the start, only those count; the score is then score x 0.5 + 0.5 / (1 + km / 150). A place near, an area or a country in the question goes first, and then this does nothing.
+- Constant: `OVERLAND_KM` = 500 and `OVERLAND_HALF` = 150 in `continent-app/src/lib/ask/rank.js`. The distance is as the crow flies, not the time by train: that comes with journey times.
+- Test: `continent-app/tests/askJoin.test.mjs`
 
 ### ASK-017 What warm means
 - Decides: which places count as warm.
 - Rule: a day high of at least 20 C in a month asked about; with no month, next month (today's month + 1).
-- Constant: `WARM_C` in `continent-app/src/lib/ask/rank.js:32` = 20
+- Constant: `WARM_C` in `continent-app/src/lib/ask/rank.js:36` = 20
 - Test: `continent-app/tests/askChat.test.mjs` :: "warm in a month keeps the warm places and lets the month's best list go"
 
 ### ASK-018 Loosening a thin answer
 - Decides: which asked-for facet is let go when fewer than 3 places fit.
 - Rule: while hits < 3, drop the next present facet in the order quiet, budget, warm, month, nb, nocar, vibe; a warm question drops month before warm. The loosened facets are recorded but no longer said in the answer (T583).
-- Constant: `RELAX` in `continent-app/src/lib/ask/rank.js:97`, `RELAX_WARM` in `rank.js:101`; threshold in `rank.js:180` (3)
+- Constant: `RELAX` in `continent-app/src/lib/ask/rank.js:122`, `RELAX_WARM` in `rank.js:126`; threshold in `rank.js:224` (3)
 - Test: `continent-app/tests/askChat.test.mjs` :: "warm in a month keeps the warm places and lets the month's best list go"
 - Test: `continent-app/tests/askChat.test.mjs` :: "a loosened filter is no longer said in the answer"
 - Test: `continent-app/tests/askAnswer.test.mjs` :: "golden questions: answer facts and the facts-only answer"
@@ -198,19 +204,19 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### ASK-019 How many picks, kept apart
 - Decides: how many places an answer leads with and that two rows of one town never both show.
 - Rule: at most 6 picks, 7 in the chat; a row is skipped when it is the same city in the same country (two airports) or within 3 km of a pick already kept.
-- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:34` = 6; `samePlace` in `rank.js:167`; `LIMIT` in `continent-app/src/browse/ask/useAnswer.js:28` = 7
+- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:38` = 6; `samePlace` in `rank.js:201`; `LIMIT` in `continent-app/src/browse/ask/useAnswer.js:44` = 7
 - Test: no test
 
 ### ASK-020 Budget answer order
 - Decides: the order of places in a total-budget answer.
 - Rule: places that fit or are tight (inside the budget with or without the buffer); in season first, then vibe score / 10 + Score + fit x 2, minus 1 point per 300 km from the home town when not flying; the home town itself is left out. When nothing fits, the cheapest places come instead, each with its own total, and the lead still says that none fits.
-- Constant: `continent-app/src/lib/ask/rank.js:218` to `:222`
+- Constant: `continent-app/src/lib/ask/rank.js:272` to `:282`
 - Test: `continent-app/tests/askAnswer.test.mjs` :: "golden questions: answer facts and the facts-only answer"
 
 ### ASK-021 Plan answer shape
 - Decides: how many stops a "plan me" answer routes.
 - Rule: days default 7; stops = 1 up to 3 days, 2 up to 5, 3 up to 8, 4 up to 12, else 5; stops at least 20 km apart; two or more named places are exactly the stops; with one named place it comes first and the others lie within `NEAR_STOP_KM` = 200 km of it; nights = days - 1 (at least 1).
-- Constant: `continent-app/src/lib/ask/rank.js:285` to `:304`
+- Constant: `continent-app/src/lib/ask/rank.js:353` to `:367`
 - Test: `continent-app/tests/askAnswer.test.mjs` :: "golden questions: answer facts and the facts-only answer"
 
 ### ASK-022 Comparisons and verdicts are written by code
@@ -241,7 +247,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-026 Daily Neurons cap
 - Decides: when the written answer stops for the day and only the facts answer shows.
-- Rule: a KV counter `n:<UTC date>` (kept 2 days); the worst case (input tokens at 1 token per 3.5 characters plus 380 output tokens, priced on the first model) is booked before the call and settled to the real cost after. Three ceilings on the same count: guests 7200 (`429 guests`), a free account 9000 (`429 cap`), a Pass 9900. The app sends an account only after a guest refusal, and Supabase says which plan it is; anything unclear reads as a guest.
+- Rule: a KV counter `n:<UTC date>` (kept 2 days); the worst case (input tokens at 1 token per 3.5 characters plus 380 output tokens, priced on the first model) is booked before the call and settled to the real cost after. With the flag `ask-share` off (as it stands) one ceiling holds for everybody, 9000 (`429 cap`), and no account is sent or asked. On: three ceilings on the same count: guests 7200 (`429 guests`), a free account 9000 (`429 cap`), a Pass 9900. The app sends an account only after a guest refusal, and Supabase says which plan it is; anything unclear reads as a guest.
 - Constant: `CEILINGS` in `continent-app/functions/_lib/askLimits.js:23`; `CAP` in `continent-app/functions/api/ask/answer.js:60`; booking `answer.js:152`
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "answers, caches, settles the count, and stops at the cap"
 - Test: `continent-app/tests/askGenerate.test.mjs` :: "every golden question's pack fits about 400 free answers a day"
@@ -255,7 +261,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-028 Body size, request rates and one visitor's day
 - Decides: when a busy or abusive caller is turned away.
-- Rule: an answer body over 8192 bytes is `413 size`; 8 new answers and 60 requests a minute per IP, and 60 searches a minute per IP, counted per isolate and by the `RATE_LIMIT` binding when the account has one (a failing binding never blocks). 20 written answers a day per visitor (`429 visitor`): an account when one was sent, else the network (an IPv6 /64), kept in KV only as a keyed daily hash. An account counts apart from its address, so a signed-in traveller has at most 40. A cached answer is free: it passes only the 60 a minute.
+- Rule: an answer body over 8192 bytes is `413 size`; 8 new answers and 60 requests a minute per IP, and 60 searches a minute per IP, counted per isolate and by the `RATE_LIMIT` binding when the account has one (a failing binding never blocks). Only with the flag `ask-share` on: 20 written answers a day per visitor (`429 visitor`): an account when one was sent, else the network (an IPv6 /64), kept in KV only as a keyed daily hash. An account counts apart from its address, so a signed-in traveller has at most 40. A cached answer is free: it passes only the 60 a minute.
 - Constant: `VISITOR_CAP` in `continent-app/functions/_lib/askLimits.js:21`; `RATE` = 8, `FLOOD` = 60 and `MAX_BODY` = 8192 in `continent-app/functions/api/ask/answer.js:62` to `:65`; limiter `max: 60` in `continent-app/functions/api/ask.js:35`
 - Test: `continent-app/tests/functionGuards.test.mjs` :: "the answer route refuses an oversized body with no content-length, and a missing binding first"
 - Test: `continent-app/tests/functionGuards.test.mjs` :: "the limiter counts per key inside its window and lets the window pass"

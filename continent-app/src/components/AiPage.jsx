@@ -2,6 +2,7 @@ import React from 'react';
 import { LegalDoc } from './LegalDoc.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { SUPPORT_EMAIL } from '../lib/contact.js';
+import { isOn } from '../lib/flags.js';
 
 /**
  * How Viantra uses AI (T1156, ROADMAP F8): the public page for the four places a
@@ -48,7 +49,8 @@ export function AiPage({ onClose }) {
       ))}
 
       <h3>{t('aiPage.wrongH')}</h3>
-      <p>{t('aiPage.wrongP')}</p>
+      {/* 30 days is true from migration 090 on, which the same flag waits for. */}
+      <p>{t(isOn('ask-report-keep') ? 'aiPage.wrongP30' : 'aiPage.wrongP')}</p>
       <p><a href={mail}>{t('aiPage.wrongLink')}</a></p>
       <p>{t('aiPage.humanP')}</p>
 

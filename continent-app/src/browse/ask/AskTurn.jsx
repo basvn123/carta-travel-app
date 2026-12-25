@@ -13,7 +13,6 @@ import { priceFigure } from '../../lib/settings/prices.js';
 import { AnswerActions } from './AnswerActions.jsx';
 import { CardRow, CostCard, Months, More, StylesCard, TripCard, Versus } from './cards.jsx';
 import { TripMore } from './TripMore.jsx';
-import { useAnswer } from './useAnswer.js';
 
 /**
  * One question and its answer (T571; K1, Explore's final round, the comp's
@@ -134,14 +133,14 @@ function Body({ turn, view, ctx }) {
   }
 }
 
-function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
+export function Turn({ turn, ctx, latest, view, written = null, writing = false, late = false }) {
   const { t } = ctx;
   const { land, isNew } = useArrival(turn, !!view, ctx.onLand);
   // While it writes there are sentences only when they stay (flag ask-stream).
   const words = written?.state === 'done' || writing ? replyText(written?.sentences) : '';
   const notes = [...(view?.notes || []), ...(turn.within ? [t('askChat.within', { filters: turn.within })] : [])];
   return (
-    <li className={`xc-t${isNew ? ' is-new' : ''}`} data-type={land ? view.type : undefined}>
+    <li className={`xc-t${isNew && !late ? ' is-new' : ''}`} data-type={land ? view.type : undefined}>
       <p className="xc-me"><span className="sr-only">{t('askChat.you')}: </span>{turn.q}</p>
       {!land && <Walk t={t} />}
       {land && (
@@ -161,21 +160,6 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
       )}
     </li>
   );
-}
-
-function AnswerTurn({ turn, vocab, ctx, latest }) {
-  const { view, written, writing } = useAnswer(turn, vocab, ctx);
-  const { onView } = ctx;
-  const subject = view?.subject || null;
-  const type = view?.type || '';
-  // What this answer was about, for the next question to point back to, and
-  // which answer it was, for "Also without a car" to go on from.
-  React.useEffect(() => {
-    if (!type) return;
-    const next = subject ? { id: subject.id, city: subject.city } : null;
-    if (turn.v !== type || (turn.subject?.id || null) !== (next?.id || null)) onView?.(turn.id, { v: type, subject: next });
-  }, [type, subject, turn.v, turn.subject, turn.id, onView]);
-  return <Turn turn={turn} ctx={ctx} latest={latest} view={view} written={written} writing={writing} />;
 }
 
 /** Turns kept from before this round: a place picked from a list, and "Not
@@ -201,6 +185,11 @@ function KeptTurn({ turn, ctx, latest }) {
   return <Turn turn={turn} ctx={ctx} latest={latest} view={view} />;
 }
 
-export function AskTurn(props) {
-  return props.turn.pick || props.turn.notYet ? <KeptTurn {...props} /> : <AnswerTurn {...props} />;
+/** `reader` is the part that reads and answers, in a file of its own (reader.js): until it is there the guide thinks. */
+export function AskTurn({ reader, ...props }) {
+  // Its question has come in already when the reader arrives, so it does not come in twice.
+  const [late] = React.useState(!reader);
+  if (props.turn.pick || props.turn.notYet) return <KeptTurn {...props} />;
+  if (!reader) return <Turn turn={props.turn} ctx={props.ctx} latest={props.latest} view={null} />;
+  return <reader.AnswerTurn {...props} late={late} />;
 }

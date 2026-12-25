@@ -28,6 +28,7 @@
  *   (lib/ai/quality.js takes the word before the colon and nothing else).
  */
 import { systemPrompt, userPrompt, wirePack } from './context.js';
+import { isOn } from '../flags.js';
 import { splitSentences, makeChecker, WITHDRAW, ASK_CITED_NOTES_LIVE } from './verify.js';
 import { makeAgreement } from './agree.js';
 import { createRelease } from './release.js';
@@ -59,7 +60,8 @@ async function askServer(pack, signal, token) {
   // At most one retry for each of the two reasons.
   for (let i = 0; i < 2 && (!res.ok || !res.body); i++) {
     const reason = await reasonOf(res);
-    if ((reason === 'guests' || reason === 'visitor') && !extra.authorization) {
+    // Off, no account travels at all (flag ask-share, docs/owner/ai.md AI-14).
+    if ((reason === 'guests' || reason === 'visitor') && !extra.authorization && isOn('ask-share')) {
       const jwt = await Promise.resolve(token?.()).catch(() => null);
       if (!jwt) return { res, reason };
       extra.authorization = `Bearer ${jwt}`;

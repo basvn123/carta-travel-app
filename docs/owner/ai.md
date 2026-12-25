@@ -127,8 +127,8 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    - These three sets were scored before and then opened, so their numbers compare the ways; they are no proof on new questions.
    Before the flag may leave `old`: the privacy page, the Ask lines of the AI page (`aiPage.askDoes`, `aiPage.askModel`) and `docs/legal/ARTICLE30.md` row 5b must say that the question and the last place's name go to Google Gemini. Undo: delete the `.jsonl` files; nothing in the app changes.
 
-14. **AI-14 · Keep one visitor from using up Ask (a6, ROADMAP E3; about 25 minutes).** The day limits work without this step, but the count per visitor then lives in one server's memory only. Parts A and B are safe to do right after the deploy; part C shows a new thing to travellers.
-   First, your yes on one sentence for the privacy page, after "with no account attached" (`continent-app/src/components/PrivacyPolicy.jsx`): "To share the answers fairly we count how many each visitor gets in a day, with a coded form of the network address that we cannot read back and that is deleted after two days. If you are signed in and the guest answers are used up, we check your account to give you your own share." A session puts it in.
+14. **AI-14 · Keep one visitor from using up Ask (a6, ROADMAP E3; about 25 minutes).** The day limits work without this step, but the count per visitor then lives in one server's memory only. Parts A and B are safe to do right after the deploy, and do nothing until the flag `ask-share` is `new`; part C shows a new thing to travellers.
+   First, your yes on one sentence for the privacy page, after "with no account attached" (`continent-app/src/components/PrivacyPolicy.jsx`): "To share the answers fairly we count how many each visitor gets in a day, with a coded form of the network address that we cannot read back and that is deleted after two days. If you are signed in and the guest answers are used up, we check your account to give you your own share." A session puts it in, in the same commit that sets `ask-share` to `new` in `continent-app/config/flags.json`. While the flag is `old` no sign-in goes along to Ask and nobody is counted per visitor.
    A. The count per visitor (5 minutes). In `continent-app/`: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`, then `npx wrangler pages secret put ASK_VISITOR_SECRET --project-name <the Pages project>` and paste it. Keep it nowhere else: a new one only starts the day's counts again.
    B. Signed-in travellers past the guest share (2 minutes). Set the variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the public anon key, never the service key) on the same Pages project. Without them everybody counts as a guest.
       Check A and B: ask 21 different new questions within a day on the live site, signed out and slower than 8 a minute. The 21st keeps its facts answer and gets no written text; signed in it is written again.
@@ -141,12 +141,13 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       Check: a normal question is answered without a puzzle; `curl -X POST https://<live site>/api/ask/answer` with a valid body and no token gives `403`.
    Undo: set the flag back to `old`, or delete the secret `TURNSTILE_SECRET`; for A, delete `ASK_VISITOR_SECRET`.
 
-15. **AI-15 · Apply migration 091, the AI quality counts (a7; about 5 minutes).** Opens: how many Ask answers are kept, taken back or used up, and how many day plans and bookings came back broken, per week. Counts only: no question, answer or person. The app and the functions work without it.
+15. **AI-15 · Apply migration 091, the AI quality counts (a7; about 5 minutes).** Opens: how many Ask answers are kept, taken back or used up, and how many day plans and bookings came back broken, per week. Counts only: no question, answer or person. The app and the functions work without it. Ask itself counts only once the flag `ask-counts` is `new` in `continent-app/config/flags.json`; until then it sends nothing.
    1. Paste `supabase/migrations/091_ai_quality_counts.sql` in the SQL editor, or:
       ```
       supabase db query --linked -f supabase/migrations/091_ai_quality_counts.sql
       ```
    2. Deploy the three functions after it, so they count too: `supabase functions deploy plan-day`, `suggest-city`, `parse-booking`.
+   3. After your yes a session sets `ask-counts` to `new` and you deploy the site.
    Check: ask one question on the live site, then `select * from public.ai_quality_counts;` shows a row for `ask`. Read it any week: run this in the SQL editor and save the cell itself as `rows.json` ("Copy as JSON" works too) (the function `admin_ai_quality_weekly` is for a signed-in admin with a second factor; the editor gets `forbidden` from it):
       ```
       select jsonb_build_object('rows', jsonb_agg(s)) from (select date_trunc('week', day)::date as week, feature, prompt_version as version, metric, sum(n) as n from public.ai_quality_counts group by 1, 2, 3, 4) s;
@@ -167,12 +168,17 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
    Check: the log ends with `alert.mjs exit 0` or a list of lines that start with `LOOK`, and `rclone ls r2:carta/status/evals` shows `history.jsonl`. The first run will name `data-quality` as long as the bed prices are not refilled. Not tried on the box: if the `injection` eval breaks there, install pytest in the box's Python (`~/venv/bin/pip install pytest`). Undo: `sudo systemctl disable --now carta-evals.timer`.
 
 17. **AI-17 · Reported answers become test cases (t6, ROADMAP F8; about 10 minutes).** Opens: the text of a report is deleted after 30 days instead of 180, and questions whose traveller ticked "may keep my question as a test question" come back every week as drafts. Wants your yes on one new tick box in the report form (before and after: `.work/2026-11-19-fix-ai4/preview/report-before.png` and `report-after.png`, not in git).
+   **Not agreed yet (2026-12-26).** What migration 090 does, so that you can say yes or no:
+      - It empties the question, answer and note of every report older than 30 days, at once and from then on. Today they stay 180 days. This cannot be brought back; read the old reports first if you want them.
+      - It gives a report three new fields: which places the answer showed, whether the traveller ticked "may keep my question as a test question", and when the text was emptied.
+      - It adds one export for the weekly run on the box, closed to visitors and to signed-in travellers.
+      - It changes nothing a traveller sees. The privacy page and the AI page go on saying what is true today (180 days) until the flag in step 2 is set.
    1. Apply the migration, before the flag. The app of today goes on working with it:
       ```
       supabase db query --linked -f supabase/migrations/090_ai_reports_keep.sql
       ```
       Check: `select count(*) from pg_proc where proname = 'ai_report';` answers 1.
-   2. After your yes a session sets `ask-report-keep` to `new` in `continent-app/config/flags.json`, puts "30 days" for "180 days" in the AI page and the privacy page where they speak of reports, and deploys. Check: report an answer on the live site with the box ticked, then `select keep, place_ids from public.ai_reports order by id desc limit 1;` shows `t` and the places.
+   2. After your yes a session sets `ask-report-keep` to `new` in `continent-app/config/flags.json`, sets the date of the privacy page (`UPDATED` in `PrivacyPolicy.jsx`) and deploys. The flag itself changes "180 days" to "30 days" on the AI page and the privacy page, in six languages (`aiReport.what30`, `aiPage.wrongP30`). Check: report an answer on the live site with the box ticked, then `select keep, place_ids from public.ai_reports order by id desc limit 1;` shows `t` and the places.
    3. The weekly run on the box (AI-16) then writes the drafts to `~/report-inbox/`. By hand, from a machine with the two keys of the box: `node continent-app/scripts/eval/golden/export-reports.mjs --out <folder>`. A session finds the right answer with a source and moves the row to `evals/golden/ask/set.json`; the check refuses it in the held-out set.
    Undo: set the flag to `old` and deploy, then `supabase/migrations/090_ai_reports_keep_down.sql` (text that was already deleted does not come back). Tested on a throwaway Postgres 18, up, down and up again: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_reports_keep.mjs` (17 checks).
 

@@ -60,7 +60,7 @@ function tokensOf(s) {
 }
 
 // Where the choice is between two names, six languages.
-const DOUBT = /\b(?:torn|undecided|hesitating|choosing|choose|decide|deciding|stuck)\s+between\s|\b(?:twijfel(?:en|t)?|kiezen)\s+(?:nog\s+)?tussen\s|\b(?:schwanken?|schwanke)\s+(?:noch\s+)?zwischen\s|\bh[ée]sit(?:e|es|ons|ez|ent|er)\s+(?:encore\s+)?entre\s|\b(?:estoy|estamos|dudo|dudamos|dudando)\s+(?:dudando\s+)?entre\s|\b(?:indecis[aoie]|incert[aoie])\s+(?:tra|fra)\s/iu;
+const DOUBT = /\b(?:torn|undecided|hesitating|choosing|choose|decide|deciding|stuck)\s+between\s|\b(?:twijfel(?:en|t)?|kiezen)\s+(?:nog\s+)?tussen\s|\b(?:schwanken?|schwanke)\s+(?:noch\s+)?zwischen\s|\bh[ée]sit(?:e|es|ons|ez|ent|er)\s+(?:encore\s+)?entre\s|\b(?:estoy|estamos|dudo|dudamos|dudando)\s+(?:dudando\s+)?entre\s|\b(?:indecis[aoie]|incert[aoie])\s+(?:tra|fra)\s|^\s*(?:between|tussen|zwischen|entre|tra|fra)\s(?=.*\b(?:better|which|rather|more sense|beter|welke|liever|besser|welche[rs]?|lieber|mieux|laquelle|lequel|plutôt|plus de sens|mejor|cu[aá]l|más sentido|meglio|quale|pi[uù] senso)\b)/iu;
 const AND = /\s(and|en|und|et|y|e|ed)\s/iu;
 const OR_OF = { and: 'or', en: 'of', und: 'oder', et: 'ou', y: 'o', e: 'o', ed: 'o' };
 
@@ -73,6 +73,8 @@ export function doubted(text) {
   return and ? `${s.slice(0, from + and.index)} ${OR_OF[and[1].toLowerCase()]} ${s.slice(from + and.index + and[0].length)}`.replace(m[0], ' ').trim() : s;
 }
 
+const BETWEEN = new Set(['between', 'tussen', 'zwischen', 'entre', 'tra', 'fra']);
+const ANDS = new Set(['and', 'en', 'und', 'et', 'y', 'e', 'ed', 'i']);
 /** Every run of capitalised words, with the small words inside it. */
 function runsOf(s, list, missed, lang, isPlace = () => false) {
   const runs = [];
@@ -81,9 +83,12 @@ function runsOf(s, list, missed, lang, isPlace = () => false) {
   // "Moët & Chandon" is one name.
   const joined = (i) => /^(?:[\s-]+|\s*&\s*)$/.test(s.slice(list[i - 1].end, list[i].at));
   for (let i = 0; i < list.length; i++) {
-    if (!list[i].up) continue;
+    // "Fra Oulu e Tampere": between the two, and no Fra Angelico.
+    if (!list[i].up || (list[i].opens && BETWEEN.has(list[i].f) && list.slice(i + 2, i + 6).some((x) => ANDS.has(x.w.toLowerCase())))) continue;
     let last = i;
     for (let j = i + 1; j < list.length && joined(j) && j - last <= 3; j++) {
+      // "Barcelona e Valenzia" are two: beside a town of ours "and" parts names. "Ortega y Gasset" is one.
+      if (ANDS.has(list[j].w.toLowerCase()) && list[j + 1]?.up && (isPlace(list.slice(i, j).map((x) => x.f).join(' ')) || isPlace(list[j + 1].f))) break;
       if (list[j].up) last = j;
       else if (!small(list[j])) break;
     }
@@ -127,7 +132,7 @@ export function unreadNames(text, unknown, { lang = 'en', isPlace } = {}) {
   return (out.some((x) => x.sure) ? out.filter((x) => x.sure) : out).slice(0, MOST);
 }
 
-const cased = (s, lang, missed = () => false) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, missed, lang).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
+const cased = (s, lang, missed = () => false, isPlace = undefined) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, missed, lang, isPlace).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
 
 // What a traveller does with a place, typed first ("Visit Lancaster"): no first name.
 const VISIT = set('visit visiting explore exploring discover discovering tour touring book booking see seeing reach reaching show hike hiking cycle cycling drive driving fly flying walk walking train bus ferry flight flights hotel hotels hostel camping things '
@@ -137,12 +142,12 @@ const VISIT = set('visit visiting explore exploring discover discovering tour to
   + 'visita visitar visitando descubrir explorar reservar ver muestra tren vuelo vuelos ruta excursion '
   + 'visitare visitando scoprire esplorare prenotare vedere mostra treno volo voli gita escursione');
 
-export function wholeName(text, part, { lang = 'en', unknown = [] } = {}) {
+export function wholeName(text, part, { lang = 'en', unknown = [], isPlace } = {}) {
   const s = String(text || '').slice(0, 200);
   const key = ` ${fold(part)} `;
   // "Visit Gilgamesh" opens with a word that was read, "Emma Stone" with one that nothing knew.
   const left = new Set(unknown.map(fold));
-  const { runs } = cased(s, lang, (x) => left.has(x.f) && !ASKED.has(x.f) && !VISIT.has(x.f) && !OPENERS.has(x.f) && !(lang === 'en' && x.f.endsWith('ing')));
+  const { runs } = cased(s, lang, (x) => left.has(x.f) && !ASKED.has(x.f) && !VISIT.has(x.f) && !OPENERS.has(x.f) && !(lang === 'en' && x.f.endsWith('ing')), isPlace);
   for (const { from, last, at: start, end } of runs) {
     // "redet seit Jahren von Monte Rosa": the noun before "von" is no part of the name.
     const at = start + (lang === 'de' ? /^.*\svon\s+(?=\p{Lu})/u.exec(s.slice(start, end))?.[0].length || 0 : 0);

@@ -288,9 +288,10 @@ function bySight(turn, ctx, r) {
 function misspelt(q, own, scope, { vocab, rows, lang }) {
   const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
   if (scope && scope.kind !== 'answer' && !lost) return null;
-  for (const { name: word, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang, isPlace: (w) => !!vocab.byKey?.get(w)?.some((e) => e.kind === 'place') })) {
+  const isPlace = (w) => !!vocab.byKey?.get(w)?.some((e) => e.kind === 'place');
+  for (const { name: word, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang, isPlace })) {
     // "Gran Cannaria" is one name; "Palio" of "Palio di Siena" is none.
-    const whole = wholeName(q, word, { lang });
+    const whole = wholeName(q, word, { lang, isPlace });
     const name = whole || word;
     const hit = nearPlace(name, { vocab, rows, sure: sure || !!whole });
     if (hit && !isSight(name) && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit, certain: hit.certain || (!!whole && hit.entry.keys.some((k) => bareName(k) === bareName(name))) };

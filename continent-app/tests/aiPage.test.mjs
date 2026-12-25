@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { flag } from '../src/lib/flags.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const en = read('src/i18n/en.js');
@@ -68,4 +69,23 @@ test('T1215: the page names the AI label and the Report button as live, not plan
   assert.match(read('src/planner/DayPlanPanel.jsx'), /<AiMark /);
   assert.match(read('src/planner/TownPickerStep.jsx'), /<AiMark /);
   assert.match(read('src/components/AiMark.jsx'), /href="\?legal=ai"/);
+});
+
+test('how long a report is kept: 180 days, in every language, until migration 090 and its flag', () => {
+  // Turning the flag on is the commit that may promise 30 days (docs/owner/ai.md AI-17).
+  assert.equal(flag('ask-report-keep'), 'old');
+  for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
+    const src = read(`src/i18n/${lang}.js`);
+    const say = (k) => src.match(new RegExp(`^\\s*"${k.replace('.', '\\.')}":\\s*"(.*)",$`, 'm'))?.[1] || '';
+    for (const k of ['aiReport.what', 'aiPage.wrongP']) {
+      if (k === 'aiReport.what' || lang === 'en') assert.match(say(k), /180/, `${lang} ${k}`);
+      assert.doesNotMatch(say(k), /\b30\b/, `${lang} ${k}`);
+      assert.match(say(`${k}30`), /\b30\b/, `${lang} ${k}30`);
+    }
+  }
+  for (const f of ['src/components/AiMark.jsx', 'src/components/AiPage.jsx']) assert.match(read(f), /isOn\('ask-report-keep'\) \? 'ai\w+\.\w+30' : 'ai\w+\.\w+'/, f);
+  const policy = read('src/components/PrivacyPolicy.jsx');
+  assert.match(policy, /const keeps = isOn\('ask-report-keep'\)/);
+  assert.match(policy, /\{keeps && '[^']*30 days/);
+  assert.match(policy, /\{keeps && \(\s*<tr>\s*<td>A question from an AI answer report/);
 });

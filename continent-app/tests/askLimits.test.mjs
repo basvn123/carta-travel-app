@@ -10,6 +10,8 @@ import { PROMPT_VERSION, packKey } from '../src/lib/ask/context.js';
 import { writeAnswer } from '../src/lib/ask/generate.js';
 import { withFlags } from '../src/lib/flags.js';
 
+/** The shares, with their switch on; the last tests hold them to what it was with it off. */
+const shared = (name, fn) => test(name, () => withFlags({ 'ask-share': 'new' }, fn));
 const TODAY = new Date().toISOString().slice(0, 10);
 const NOTES = ['Porto: est. 101 euro a person a day.', 'Lisbon: 31 mm of rain in May.'];
 const wire = (question) => ({ v: PROMPT_VERSION, lang: 'en', question, notes: NOTES });
@@ -23,9 +25,9 @@ const fakeAI = (calls) => ({
     return new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: {"response":"Lisbon gets 31 mm of rain in May [2]."}\n\ndata: [DONE]\n\n')); c.close(); } });
   },
 });
-async function ask(env, question, ip, headers = {}, opts = undefined) {
+async function ask(env, question, ip, headers = {}, opts = undefined, post = onRequestPost) {
   const pending = [];
-  const res = await onRequestPost({
+  const res = await post({
     request: new Request('https://x.test/api/ask/answer', { method: 'POST', body: JSON.stringify(wire(question)), headers: { 'cf-connecting-ip': ip, ...headers } }),
     env, waitUntil: (p) => pending.push(p),
   }, opts);
@@ -46,7 +48,7 @@ async function withFetch(f, run) {
   try { return await run(); } finally { globalThis.fetch = real; }
 }
 
-test('a burst of 1,000 new questions from 20 addresses: at most 20 written answers each, all at once', async () => {
+shared('a burst of 1,000 new questions from 20 addresses: at most 20 written answers each, all at once', async () => {
   const calls = [];
   const env = { AI: fakeAI(calls), ASK: fakeKV(), ASK_VISITOR_SECRET: 's' };
   const jobs = [];
@@ -61,7 +63,7 @@ test('a burst of 1,000 new questions from 20 addresses: at most 20 written answe
   assert.ok(Number(env.ASK.m.get(`n:${TODAY}`)) <= CEILINGS.guest);
 });
 
-test('one visitor stops at 20 a day, a cached answer still comes, and the next visitor is not touched', async () => {
+shared('one visitor stops at 20 a day, a cached answer still comes, and the next visitor is not touched', async () => {
   const calls = [];
   const secret = 's';
   const env = { AI: fakeAI(calls), ASK: fakeKV(), ASK_VISITOR_SECRET: secret };
@@ -76,7 +78,7 @@ test('one visitor stops at 20 a day, a cached answer still comes, and the next v
   assert.ok(![...env.ASK.m.keys()].some((k) => k.includes('10.8.0')), 'no address is stored');
 });
 
-test('a refusal hands over the bot check cookie, so an account gets through on the same one-time token', async () => {
+shared('a refusal hands over the bot check cookie, so an account gets through on the same one-time token', async () => {
   const env = { AI: fakeAI([]), ASK: fakeKV(), ASK_VISITOR_SECRET: 's', SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'k', TURNSTILE_SECRET: 't', ASK_COOKIE_SECRET: 'c' };
   const db = supabase();
   let used = 0;
@@ -95,7 +97,7 @@ test('a refusal hands over the bot check cookie, so an account gets through on t
   });
 });
 
-test('guests stop first, then accounts, a Pass holder last', async () => {
+shared('guests stop first, then accounts, a Pass holder last', async () => {
   const calls = [];
   const env = { AI: fakeAI(calls), ASK: fakeKV(), ASK_VISITOR_SECRET: 's', SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'k' };
   const as = (sub) => ({ authorization: `Bearer ${jwt({ role: 'authenticated', sub })}` });
@@ -112,7 +114,7 @@ test('guests stop first, then accounts, a Pass holder last', async () => {
   });
 });
 
-test('the app sends no token until the guests are refused, and then once', async () => {
+shared('the app sends no token until the guests are refused, and then once', async () => {
   const seen = [];
   const pack = { v: PROMPT_VERSION, lang: 'en', question: 'q', notes: NOTES.map((text) => ({ text })) };
   await withFetch(async (url, init) => { seen.push(init.headers.authorization || null); return new Response('event: error\ndata: {"reason":"guests"}\n\n', { status: 429 }); }, async () => {
@@ -124,7 +126,7 @@ test('the app sends no token until the guests are refused, and then once', async
   });
 });
 
-test('the tally never passes its ceiling when many book at once, and a refused KV write does not open it', async () => {
+shared('the tally never passes its ceiling when many book at once, and a refused KV write does not open it', async () => {
   for (const put of [async () => {}, async () => { throw new Error('429'); }]) {
     const t = createTally();
     const kv = { get: async () => null, put };
@@ -136,7 +138,7 @@ test('the tally never passes its ceiling when many book at once, and a refused K
   }
 });
 
-test('an address: an IPv6 household is one visitor, no secret means nothing to store, and the key changes every day', async () => {
+shared('an address: an IPv6 household is one visitor, no secret means nothing to store, and the key changes every day', async () => {
   assert.equal(networkOf('2001:db8:1:2:aaaa::1'), networkOf('2001:0db8:1:2:bbbb:1:2:3'));
   assert.notEqual(networkOf('2001:db8:1:2::1'), networkOf('2001:db8:1:3::1'));
   assert.equal(networkOf('1.2.3.4'), '1.2.3.4');
@@ -145,7 +147,7 @@ test('an address: an IPv6 household is one visitor, no secret means nothing to s
   assert.notEqual(await k('2026-12-24'), await k('2026-12-25'));
 });
 
-test('a token is worth nothing when Supabase is not set, slow or says no', async () => {
+shared('a token is worth nothing when Supabase is not set, slow or says no', async () => {
   const req = new Request('https://x.test/', { headers: { authorization: `Bearer ${jwt({ role: 'authenticated', sub: 'x' })}` } });
   const guest = { audience: 'guest', userId: null };
   const env = { SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'k' };
@@ -156,7 +158,7 @@ test('a token is worth nothing when Supabase is not set, slow or says no', async
   assert.deepEqual(await audienceOfRequest(anon, env, { fetchImpl: async () => Response.json({ tier: 'free' }) }), guest);
 });
 
-test('the bot check: off without the flag or a key; on, it fails closed and lasts half an hour on one network', async () => {
+shared('the bot check: off without the flag or a key; on, it fails closed and lasts half an hour on one network', async () => {
   const env = { TURNSTILE_SECRET: 't', ASK_COOKIE_SECRET: 'c' };
   const req = (headers = {}) => new Request('https://x.test/', { headers });
   const never = async () => { throw new Error('not called'); };
@@ -182,9 +184,45 @@ test('the bot check: off without the flag or a key; on, it fails closed and last
   assert.equal((await again(`${COOKIE}=${now + 9999}.${'0'.repeat(64)}`, '1.1.1.1', now)).ok, false);
 });
 
-test('the same question typed another way is the same cached answer; other words are not', async () => {
+shared('the same question typed another way is the same cached answer; other words are not', async () => {
   const key = (q) => packKey(wire(q));
   assert.equal(await key('Is Porto cheap?'), await key('  is porto   cheap ??'));
   assert.notEqual(await key('Is Porto cheap?'), await key('Is Porto warm?'));
   assert.notEqual(await key('Is Porto cheap?'), await packKey({ ...wire('Is Porto cheap?'), notes: [NOTES[0]] }));
+});
+
+// The switch as it stands: what the site did before (judgement of 2026-12-25, docs/owner/ai.md AI-14).
+test('with ask-share off no account leaves the app, whatever the server answers', async () => {
+  const pack = { v: PROMPT_VERSION, lang: 'en', question: 'q', notes: NOTES.map((text) => ({ text })) };
+  for (const reason of ['guests', 'visitor']) {
+    const seen = [];
+    let asked = 0;
+    await withFetch(async (url, init) => { seen.push(init.headers.authorization || null); return new Response(`event: error\ndata: {"reason":"${reason}"}\n\n`, { status: 429 }); }, async () => {
+      const r = await writeAnswer(pack, { token: async () => { asked += 1; return 'a.b.c'; } });
+      assert.equal(r.state, 'cap');
+    });
+    assert.deepEqual([seen, asked], [[null], 0], reason);
+  }
+});
+
+test('with ask-share off one ceiling holds for everybody, and nobody is counted or looked up', async () => {
+  const calls = [];
+  const env = { ASK: fakeKV(), AI: fakeAI(calls), ASK_VISITOR_SECRET: 's', SUPABASE_URL: 'https://s.test', SUPABASE_ANON_KEY: 'k' };
+  // More than the guests' share is used already, and it still answers.
+  env.ASK.m.set(`n:${TODAY}`, String(CEILINGS.guest + 100));
+  const urls = [];
+  // A server of its own: the one above has counted the other tests' answers.
+  const { onRequestPost: fresh } = await import('../functions/api/ask/answer.js?fresh');
+  const post = (q, headers = {}) => ask(env, q, '10.77.0.1', headers, undefined, fresh);
+  const { key } = await visitorKey({ ip: '10.77.0.1', day: TODAY, secret: 's' });
+  env.ASK.m.set(key, String(VISITOR_CAP + 5));
+  await withFetch(supabase(urls), async () => {
+    const as = { authorization: `Bearer ${jwt({ role: 'authenticated', sub: 'pass-1' })}` };
+    assert.equal((await post('past the share of a guest')).status, 200);
+    assert.equal((await post('past the share of a visitor', as)).status, 200);
+    env.ASK.m.set(`n:${TODAY}`, String(CEILINGS.free));
+    assert.equal((await post('one too many', as)).reason, 'cap', 'a Pass goes no further than the rest');
+  });
+  assert.equal(env.ASK.m.get(key), String(VISITOR_CAP + 5), 'no visitor is counted');
+  assert.deepEqual(urls, [], 'no account is asked for');
 });

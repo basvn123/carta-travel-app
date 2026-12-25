@@ -7,10 +7,8 @@ import { haptic } from '../../lib/haptics.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { loadSearchIndex } from '../../lib/searchIndex.js';
 import { loadAskLexicon } from '../../lib/ask/data.js';
-import { buildAskVocab } from '../../lib/ask/intent.js';
 import { usePlaceLink } from '../../hooks/usePlaceLink.js';
 import { makeRetriever } from '../../lib/ask/retrieve.js';
-import { goesOn } from '../../lib/ask/read.js';
 import { askPlanSeed } from '../../lib/plan/askSeed.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { isOn } from '../../lib/flags.js';
@@ -46,6 +44,7 @@ import '../../styles/99-explore-c-chat.css';
  *   favorites, onToggleFav
  */
 const RETRIEVE = makeRetriever();
+const loadReader = () => import('./reader.jsx');
 const PHONE = '(max-width: 699px)';
 const EARLIER = 30;
 const FEATURE = { trails: 'trail', beaches: 'beach', lakes: 'lake', mountains: 'mountain', cycling: 'cycle' };
@@ -157,6 +156,16 @@ export default function AskChat(props) {
   // The vocabulary, built once.
   const [index, setIndex] = React.useState(null);
   const [lexicon, setLexicon] = React.useState(undefined);
+  // What reads and answers comes after the first paint; when the line drops it is asked for again.
+  const [reader, setReader] = React.useState(null);
+  const readerRef = React.useRef(null);
+  React.useEffect(() => {
+    let live = true;
+    let timer = 0;
+    const get = () => loadReader().then((m) => { readerRef.current = m; if (live) setReader(m); }, () => { if (live) timer = setTimeout(get, 3000); });
+    get();
+    return () => { live = false; clearTimeout(timer); };
+  }, []);
   React.useEffect(() => {
     loadSearchIndex().then((ix) => setIndex(ix || {})).catch(() => setIndex({}));
     loadAskLexicon().then((l) => setLexicon(l || null));
@@ -164,9 +173,9 @@ export default function AskChat(props) {
   // T1215 (T1153-d): the place linker reads unknown place words, behind its flag.
   const link = usePlaceLink({ index, lexicon, rows });
   const vocab = React.useMemo(
-    () => (guided && rows?.length && index && lexicon !== undefined
-      ? buildAskVocab({ t, lang, guided, rows, countries, index, lexicon, link }) : null),
-    [guided, rows, countries, index, lexicon, t, lang, link],
+    () => (reader && guided && rows?.length && index && lexicon !== undefined
+      ? reader.buildAskVocab({ t, lang, guided, rows, countries, index, lexicon, link }) : null),
+    [reader, guided, rows, countries, index, lexicon, t, lang, link],
   );
   const byId = React.useMemo(() => new Map((rows || []).map((p) => [p.id, p])), [rows]);
 
@@ -187,9 +196,11 @@ export default function AskChat(props) {
   const now = React.useRef({});
   now.current = { here, within: within && !here ? filterText : '', lang };
 
-  const ask = React.useCallback((q) => {
+  const ask = React.useCallback(async (q) => {
     const question = String(q || '').trim();
     if (!question) return;
+    // Whether it goes on from the last one is for the reader to say; a first question waits for nothing.
+    if (chatRef.current?.turns.length && !readerRef.current) readerRef.current = await loadReader().catch(() => null);
     const at = Date.now();
     const cur = chatRef.current;
     const last = cur?.turns[cur.turns.length - 1] || null;
@@ -198,7 +209,7 @@ export default function AskChat(props) {
       id: newId(at), q: question, at,
       // T572: the place the last answer was about, for a follow-up to use.
       ...(last?.subject ? { ref: last.subject } : {}),
-      ...(goesOn(question, n.lang, last) ? { base: [...(last.base || []), last.q].slice(-4) } : {}),
+      ...(last && readerRef.current?.goesOn(question, n.lang, last) ? { base: [...(last.base || []), last.q].slice(-4) } : {}),
       ...(n.here ? { on: { kind: n.here.kind, id: n.here.id, name: n.here.name, cc: n.here.cc || '', photo: n.here.photo || '' } } : {}),
       ...(n.within ? { within: n.within } : {}),
       // So that two jokes in a row do not get the same line (talkView.js).
@@ -360,7 +371,7 @@ export default function AskChat(props) {
             onPick={(c) => { setChat(c); setView('chat'); }} />
         ) : chat ? (
           <ol className="xc-turns" ref={listRef}>
-            {chat.turns.map((turn, i) => <AskTurn key={turn.id} turn={turn} vocab={vocab} ctx={ctx} latest={i === turns - 1} />)}
+            {chat.turns.map((turn, i) => <AskTurn key={turn.id} reader={reader} turn={turn} vocab={vocab} ctx={ctx} latest={i === turns - 1} />)}
           </ol>
         ) : <Welcome t={t} lang={lang} prompts={prompts} onAsk={ask} headRef={titleRef} />}
       </div>

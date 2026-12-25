@@ -147,6 +147,8 @@ function rankScore(p, intent, ctx, months) {
     const near = ctx.byId.get(f.near);
     if (near) s = s * 0.5 + 0.5 / (1 + kmBetween(p, near) / 15);
   }
+  const start = overlandStart(intent, ctx);
+  if (start) s = s * 0.5 + 0.5 / (1 + kmBetween(p, start) / OVERLAND_HALF);
   return s;
 }
 
@@ -201,6 +203,16 @@ export function samePlace(a, b) {
   return (a.iso2 === b.iso2 && city(a) === city(b)) || kmBetween(a, b) < 3;
 }
 
+/** As far as a day over land goes, and how fast a place further on counts less. */
+const OVERLAND_KM = 500;
+const OVERLAND_HALF = 150;
+/** Where a train or a car starts, when nothing says where to. */
+function overlandStart(intent, ctx) {
+  const { facets: f, budget = {} } = intent;
+  if (!['public', 'car'].includes(budget?.mode) || !budget.origin || f.near || f.area || f.country) return null;
+  return ctx.byId.get(budget.origin) || null;
+}
+
 /** A find or near answer: filter, loosen if thin, rank, keep places apart. */
 export function findFacts(intent, ctx, n = PICKS) {
   const months = monthsOf(intent);
@@ -218,6 +230,10 @@ export function findFacts(intent, ctx, n = PICKS) {
     pred = predicateOf(intent, ctx, skip);
     hits = ctx.rows.filter(pred);
   }
+  // "By train from Utrecht to the sea": the coasts a train reaches, the closest first, before Corfu.
+  const start = overlandStart(intent, ctx);
+  const reach = start ? hits.filter((p) => p.id !== start.id && kmBetween(p, start) <= OVERLAND_KM) : [];
+  if (reach.length >= 3) hits = reach;
   let scored;
   if (ctx.retrieved && REL.mode === 'rrf') {
     // The rules order and the retrieved order, fused by reciprocal rank.

@@ -13,6 +13,7 @@
  * the weekly shares from it.
  */
 import { ask } from '../../../functions/_lib/prompts.js';
+import { isOn } from '../flags.js';
 
 /** Every word that can be counted; the check in migration 091 has the same list. */
 export const METRICS = Object.freeze([
@@ -45,6 +46,8 @@ export function metricsOf(r) {
 }
 
 function send(metrics, rpc) {
+  // Nothing is sent before migration 091 is there and the privacy page names it (docs/owner/ai.md AI-15).
+  if (!isOn('ask-counts')) return false;
   const list = metrics.filter((m) => METRICS.includes(m));
   if (!list.length) return false;
   const args = { p_version: String(ask.version), p_metrics: list };

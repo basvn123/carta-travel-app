@@ -403,9 +403,9 @@ Order: 088 first (step 4 above), then 091, then 090, each from the main checkout
    ```
    supabase db query --linked "select (select count(*) from pg_class where relname = 'ai_quality_counts' and relrowsecurity) as tbl, has_table_privilege('anon', 'public.ai_quality_counts', 'select') as anon_reads, has_table_privilege('authenticated', 'public.ai_quality_counts', 'insert') as user_writes"
    ```
-   It answers 1, false and false. Then ask Ask one question on the live site: `select * from public.ai_quality_counts` shows a row for `ask`.
+   It answers 1, false and false. A row for `ask` comes only once the flag `ask-counts` is on (`docs/owner/ai.md` AI-15 step 3).
    Way back: `supabase db query --linked -f supabase/migrations/091_ai_quality_counts_down.sql`. One-way for the counts, nothing else is touched; the functions ignore the missing counter, so they need no new deploy.
-2. **090, reported answers.** The day it runs, the text of every report older than 30 days is emptied (today it lives 180 days). To read old reports first: `select id, created_at, reason, question, answer, note from public.ai_reports order by id;`.
+2. **090, reported answers. Not agreed yet: first your yes at `docs/owner/ai.md` AI-17.** The day it runs, the text of every report older than 30 days is emptied (today it lives 180 days). To read old reports first: `select id, created_at, reason, question, answer, note from public.ai_reports order by id;`.
    ```
    supabase db query --linked -f supabase/migrations/090_ai_reports_keep.sql
    ```

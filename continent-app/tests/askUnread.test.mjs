@@ -114,6 +114,16 @@ test('a part of a name is not the name: the whole one is said, without the place
   assert.equal(read('es', 'dos noches en Zahara de la Sierra').place, 'gem:zahara-de-la-sierra');
 });
 
+test('"A and B" are two names when one is a town of ours, and one name when neither is', { skip }, () => {
+  for (const [lang, q] of [['it', 'tre giorni a Barcelona e Valenzia'], ['es', 'tres días en Barcelona y Valenzia']]) {
+    const r = read(lang, q);
+    assert.deepEqual([r.shape, r.lost, r.intent.places], ['mean', undefined, ['BCN']], q);
+  }
+  assert.deepEqual(read('it', 'Romeo e Giulietta a Verona').unread, ['Romeo e Giulietta']);
+  assert.deepEqual(read('it', 'tra Bari e Lecce quale è meglio in aprile').intent.compare.length, 2);
+  assert.deepEqual(read('en', 'Between Porto and Lisbon, which is better in May').intent.compare.length, 2);
+});
+
 test('a place that is only a word of a strange name is no answer, and reading it so is one tap away', { skip }, () => {
   for (const [lang, q, said, place] of [['en', 'How many days for Irving Berlin', 'Irving Berlin', 'Berlin'], ['nl', 'is een midweek Union Berlin genoeg', 'Union Berlin', 'Berlijn'], ['en', 'Battle of Hastings in May', 'Battle of Hastings', null], ['de', 'Neustadt an der Weinstraße im Mai', 'Neustadt an der Weinstraße', null]]) {
     const r = read(lang, q);

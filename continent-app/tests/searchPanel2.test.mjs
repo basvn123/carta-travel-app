@@ -25,6 +25,14 @@ test('Ask grows out of the guide: the whole screen on a phone, a panel beside th
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
+test('the chat draws before the part that reads: that one is loaded after, and waited for', () => {
+  const chat = read('src/browse/ask/AskChat.jsx');
+  // The names it knows are 290 KB gzipped; the greeting needs none of them.
+  assert.match(chat, /const loadReader = \(\) => import\('\.\/reader\.jsx'\);/);
+  for (const f of ['src/browse/ask/AskChat.jsx', 'src/browse/ask/AskTurn.jsx']) assert.doesNotMatch(read(f), /import [^;]*from '[^']*(?:ask\/(?:read|names|intent|scope|compose)|useAnswer|answerView|reader)\.jsx?'/, f);
+  assert.match(read('src/browse/ask/AskTurn.jsx'), /if \(!reader\) return <Turn /);
+});
+
 test('the desktop tab row closes with the List | Map switch; tabs take their word width', () => {
   const cats = read('src/browse/ExploreCategories.jsx');
   assert.match(cats, /<div ref=\{lineRef\} className=\{`xcats-line\$\{more\.start \? ' has-start' : ''\}\$\{more\.end \? ' has-end' : ''\}`\}>/);

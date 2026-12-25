@@ -53,6 +53,7 @@ import {
 import { clientIp, createLimiter, overLimit, methodNotAllowed } from '../../_lib/guard.js';
 import { CEILINGS, VISITOR_CAP, audienceOfRequest, createTally, visitorKey } from '../../_lib/askLimits.js';
 import { passBotCheck } from '../../_lib/botCheck.js';
+import { isOn } from '../../../src/lib/flags.js';
 import { AI_FEATURES, modelAccess, callModel, neuronPrice } from '../../_lib/aiModels.js';
 import { hashQuery, withStreamOutput, writeEvent } from '../../_lib/aiEvents.mjs';
 
@@ -134,7 +135,9 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
   try { wire = readWirePack(JSON.parse(raw)); } catch { wire = null; }
   if (!wire) return fail(400, 'pack');
   const ip = clientIp(request);
-  if (flood.hit(ip)) return fail(429, 'rate');
+  // Off: one ceiling for everybody, no count per visitor, no account asked, as it always was (flag ask-share, AI-14).
+  const shares = isOn('ask-share');
+  if (shares ? flood.hit(ip) : await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
   const input = guardAskInput(wire);
   if (!input.ok) return fail(400, 'unsafe');
 
@@ -154,15 +157,15 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
   }
 
   // From here on the answer costs something.
-  if (await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
+  if (shares && await overLimit(env, request, limiter, 'answer')) return fail(429, 'rate');
   const checked = await botCheck(request, env, ip);
   if (!checked.ok) return fail(403, 'check');
-  const { audience, userId } = await audienceOfRequest(request, env);
+  const { audience, userId } = shares ? await audienceOfRequest(request, env) : { audience: 'free', userId: null };
   const today = day();
   const visitor = await visitorKey({ ip, userId, day: today, secret: env.ASK_VISITOR_SECRET });
   const visitorKv = visitor.stored ? env.ASK : null;
   const visitorCap = audience === 'pass' ? Infinity : VISITOR_CAP;
-  if (!(await tally.reserve(visitorKv, visitor.key, 1, visitorCap, today))) return fail(429, 'visitor', checked.setCookie);
+  if (shares && !(await tally.reserve(visitorKv, visitor.key, 1, visitorCap, today))) return fail(429, 'visitor', checked.setCookie);
 
   const user = askUserPrompt(input, nonce);
   const tin = tokensOf(system) + tokensOf(user);
@@ -170,7 +173,7 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
   const worst = neurons(neuronPrice(access.cfg.models[0]), tin, MAX_ANSWER_TOKENS);
   // Book the worst case first, so two answers at once cannot both pass the cap.
   if (!(await tally.reserve(env.ASK, counter, worst, CEILINGS[audience], today))) {
-    await tally.settle(visitorKv, visitor.key, -1);
+    if (shares) await tally.settle(visitorKv, visitor.key, -1);
     return fail(429, audience === 'guest' ? 'guests' : 'cap', checked.setCookie);
   }
 
@@ -188,7 +191,7 @@ export async function onRequestPost({ request, env, waitUntil }, { botCheck = pa
   // a run of failures must not eat the day's Neurons, nor the visitor's answers.
   if (!ai.ok) {
     await tally.settle(env.ASK, counter, -worst);
-    await tally.settle(visitorKv, visitor.key, -1);
+    if (shares) await tally.settle(visitorKv, visitor.key, -1);
   }
   if (!ai.ok) return fail(ai.status, ai.code === 'global_cap' ? 'cap' : ai.code === 'no_ai' || ai.code === 'config' ? 'off' : 'model', checked.setCookie);
   const stream = ai.stream;

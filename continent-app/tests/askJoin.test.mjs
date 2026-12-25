@@ -11,7 +11,9 @@ import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
 import { DECLINED, Q, TYPE } from '../scripts/lib/askQuestions.mjs';
 import { answerView } from '../src/browse/ask/answerView.js';
 import { asksClimb } from '../src/lib/ask/kinds.js';
+import { findFacts } from '../src/lib/ask/rank.js';
 import { readQuestion } from '../src/lib/ask/read.js';
+import { kmBetween } from '../src/lib/guidedSearch.js';
 
 const skip = !catalogueAvailable() && 'no shipped catalogue (set CARTA_PUBLIC)';
 const AT = Date.parse('2026-12-23T12:00:00Z');
@@ -83,6 +85,19 @@ test('outdoor questions, climbs, follow-ups and pages are answered as before', {
     ['Wat kost het daar?', { ref: { id: 'FCO', city: 'Rome' } }]]) assert.equal(ask(q, 'nl', more).read.scope, null, q);
   // A named mountain outside Europe is on the list, so that is said.
   assert.equal(ask('Kan ik de Kilimanjaro beklimmen?').read.shape, 'outside');
+});
+
+test('by train or car from a town: what lies within a day comes before the best of Europe', { skip }, () => {
+  const byId = new Map(kit.cat.rows.map((p) => [p.id, p]));
+  const km = (q, lang, start) => {
+    const { picks } = findFacts(ask(q, lang).read.intent, { rows: kit.cat.rows, byId, guided: kit.cat.guided, today: new Date(AT) });
+    assert.ok(picks.length >= 3, q);
+    return Math.max(...picks.map((p) => kmBetween(p.dest, byId.get(start))));
+  };
+  assert.ok(km('met de trein vanaf Utrecht naar zee', 'nl', 'gem:utrecht') <= 500);
+  assert.ok(km('by car from Lyon to a lake', 'en', 'LYS') <= 500);
+  // Nothing said of a train or a car: a plane may well be meant.
+  assert.ok(km('from Dublin to a warm beach in May', 'en', 'DUB') > 500);
 });
 
 test('a place it lacks is said in an outdoor question and in a follow-up too', { skip }, () => {

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { METRICS, metricsOf, countAnswer, countTurn } from '../src/lib/ai/quality.js';
 import { countQuality, endedOf } from '../../supabase/functions/_shared/quality.mjs';
 import { promptOf } from '../functions/_lib/aiEvents.mjs';
+import { withFlags } from '../src/lib/flags.js';
 import { shares, toResult } from '../scripts/eval/ai-quality.mjs';
 import { validateResult } from '../scripts/eval/lib/results.mjs';
 
@@ -31,7 +32,16 @@ test('a result becomes at most eight words, and no name or figure gets through',
   assert.deepEqual(metricsOf({ state: 'done', cached: true, firstMs: 90 }), ['ok'], 'a cached answer says nothing about speed');
 });
 
-test('what is sent: the version, the words, nothing else; a failing backend is silent', async () => {
+test('with ask-counts off nothing is sent (docs/owner/ai.md AI-15)', () => {
+  const calls = [];
+  const rpc = async (...a) => { calls.push(a); };
+  assert.equal(countAnswer({ state: 'done', why: [] }, { rpc }), false);
+  assert.equal(countTurn('q0', { rpc }), false);
+  assert.deepEqual(calls, []);
+});
+
+const counting = (name, fn) => test(name, () => withFlags({ 'ask-counts': 'new' }, fn));
+counting('what is sent: the version, the words, nothing else; a failing backend is silent', async () => {
   const calls = [];
   const rpc = async (fn, args) => { calls.push([fn, args]); };
   assert.equal(countAnswer({ state: 'done', firstMs: 900, why: [] }, { rpc }), true);
