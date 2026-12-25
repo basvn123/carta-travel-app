@@ -1572,9 +1572,9 @@ def main():
         conn.close()
         return export_gate.refuse_plain(f"v5: its parts cannot be read ({type(exc).__name__}: {exc})", report)
 
+    moved = []
     if fresh and not args.no_promote:
-        moved = promote(conn, fresh, args.tolerance)
-        print(f"  promoted {len(moved)} of {len(fresh)} approved trip(s) to published")
+        moved = promote(conn, fresh, args.tolerance)    # committed below, after the last check
         blocked = [t for t in fresh if t.get("skipped")]
         for t in blocked:
             print(f"  SKIPPED [{t['id']}] {t['title'][:48]}: {t['skipped']}")
@@ -1633,6 +1633,8 @@ def main():
         return export_gate.refuse(line, live, lost, len(all_items), report)
     conn.commit()
     conn.close()
+    if moved:
+        print(f"  promoted {len(moved)} of {len(fresh)} approved trip(s) to published")
     print(f"  {line}; v5 computed for {n_v5:,} row(s)")
     bad = difficulty_mismatches(all_items)
     if bad:
