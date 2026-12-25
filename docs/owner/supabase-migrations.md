@@ -114,6 +114,87 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      One-way only for the rows it took out. They named folders without a file.
    - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards, with `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself.
+7. **Migration 093, a chat photo goes with its account or its circle (ROADMAP C9 and K1; written 2026-12-25, NOT applied).** Today the file of a photo in a circle's chat stays in the bucket `circle-album` for good when the account or the circle is deleted. 093 writes down which files must go, in a list of its own. **It deletes no file: that is step 11.** It also lists nothing old. It needs 087 (live) and nothing else, so it can go before or after 079, 088, 089, 092 and 094.
+
+   What works when:
+
+   | Live | A photo whose account or circle is deleted | "Download my data" |
+   |---|---|---|
+   | Nothing (today) | The file stays, and nothing lists it | No circles |
+   | 093 alone | The file is listed for removal **and is still there** | No circles |
+   | 094 alone | As today | The circles are in it (schema 5), complete |
+   | 093 and 094 | Listed, and still there | The circles are in it |
+   | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | As above |
+   | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | As above |
+
+   `upload-scan` is deployed today in an older version. It has no secret and no schedule yet (step 1 here, `docs/owner/uploads.md` step 1). Doing step 1 without step 11 removes no circle photo either: the older version does not know the list.
+   - Look first. It answers `true` and `0`: the chat is there, and the list is not:
+     ```
+     supabase db query --linked "select to_regclass('public.circle_messages') is not null as chat, (select count(*) from pg_class where relname = 'circle_photo_purge_queue') as list"
+     ```
+   - Apply:
+     ```
+     supabase db query --linked -f supabase/migrations/093_circle_photos.sql
+     ```
+     Applying it twice is safe. It runs in one transaction and stops by itself, with nothing changed, when a grant or a trigger is not as it should be.
+   - Check. It answers `4`, `0` and `false`: four triggers, nothing listed, and a signed-in traveller cannot read the list:
+     ```
+     supabase db query --linked "select (select count(*) from pg_trigger where not tgisinternal and tgname like '%circle_photo%') as triggers, (select count(*) from public.circle_photo_purge_queue) as listed, has_table_privilege('authenticated', 'public.circle_photo_purge_queue', 'select') as traveller_reads"
+     ```
+     `listed` is more than 0 only when somebody deleted a photo, a circle or an account in between.
+   - Undo:
+     ```
+     supabase db query --linked -f supabase/migrations/093_circle_photos_down.sql
+     ```
+     Not one-way: the files that wait are kept in the private schema `archive`, and applying 093 again puts them back. Without 093 the photos stay for good again. To roll back 087, undo 093 first.
+   - Good to know: when somebody leaves a circle, their messages and photos stay in it. That was so before 093 and does not change. They go with the account or the circle.
+   - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, stopped and deleted afterwards: `T093 all passed`, and part 6 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55493 -U postgres -d postgres -f supabase/diagnostics/093_circle_photos_test.sql`.
+8. **Migration 094, the circles in "Download my data" (ROADMAP C9 and K1; written 2026-12-25, NOT applied).** Today the file holds nothing of the circles. 094 adds the traveller's own rows and nothing of the other members, and leaves every part that is in the file today as it is. It works at once, on its own: no app version, no function and no 093 needed. 079 does not have to be live.
+   - Look first. It answers `true` and `false`: the export of today (schema 4), and no 094 yet:
+     ```
+     supabase db query --linked "select position('''schema'', 4' in pg_get_functiondef('public.export_user_data()'::regprocedure)) > 0 as schema_4, to_regprocedure('public.export_user_data_v4()') is not null as has_094"
+     ```
+   - Apply:
+     ```
+     supabase db query --linked -f supabase/migrations/094_export_circles.sql
+     ```
+     Applying it twice is safe. It runs in one transaction, and tries the export once before it is done.
+   - Check. The query above now answers `false` and `true`. Then sign in in the app, open the Account panel and choose "Download my data": the file says `"schema": 5` and your circles are under `circles`.
+   - Undo:
+     ```
+     supabase db query --linked -f supabase/migrations/094_export_circles_down.sql
+     ```
+     Not one-way: it puts the function of today back word for word, and no row changes.
+   - Good to know: applying 069 again later puts the old export back. Apply 094 again after it.
+   - Tested on 2026-12-25 on the same throwaway cluster, with part 7 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`: two travellers in each other's circles, neither with anything of the other in the new parts.
+9. **Count the photos left behind so far (after step 7; reads only).** This lists nothing and deletes nothing:
+   ```
+   supabase db query --linked "select public.circle_photos_left_behind()"
+   ```
+   It answers `files`, `bytes` (of the files whose size Storage knows), `filesWithoutSize` and `oldest`. It counts only files older than a day that no message uses and that are not on the list yet. Write the number of files down for step 10. If it is 0, skip step 10.
+10. **Put those old photos on the list, only after the owner's yes (NOT agreed yet).** Once step 11 and step 1 are live, the files on the list are deleted and nobody can bring them back.
+    - Run step 9 again right before, and put its `files` number in the place of `<files>`:
+      ```
+      supabase db query --linked "select public.circle_photos_queue_left_behind(<files>)"
+      ```
+    - Check: `queued` is that number and `matched` is true. With another number, or without one, it lists nothing and answers how many it `found`: count again.
+    - Undo, as long as the files are still there:
+      ```
+      supabase db query --linked "delete from public.circle_photo_purge_queue where reason = 'left_behind'"
+      ```
+      One-way from the moment `upload-scan` has run.
+11. **Deploy `upload-scan` with its circle half (NOT agreed yet).** Only this version removes the listed photos. It needs step 7; without it this half does nothing and the uploads go on as before. It also needs step 1, or nothing calls it.
+    - Look first. This is how many files the first run will start on; they are gone after it:
+      ```
+      supabase db query --linked "select reason, count(*) from public.circle_photo_purge_queue group by reason"
+      ```
+    - Deploy, from the main checkout with this version on `main`:
+      ```
+      supabase functions deploy upload-scan --no-verify-jwt
+      ```
+    - Check: with step 1 done, run the first query again after 15 minutes. The numbers go down, by at most 200 a run. A row that stays is a photo a message uses, or a delete that failed and is tried again.
+    - Undo: deploy the version from before this change again. One-way for the photos it removed.
+    - Tested on 2026-12-25 with a stand-in for the database and Storage (`continent-app/tests/uploadScan.test.mjs`), not on Supabase and not in Deno.
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 
