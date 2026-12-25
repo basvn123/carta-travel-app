@@ -103,7 +103,7 @@ export function browserAnswers(dir) {
 export function recordedAnswers(path) {
   const lines = readFileSync(path, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const calls = lines.filter((l) => l.id);
-  return { set: lines[0].set, model: lines[0].model, free: !!lines[0].free, answers: new Map(calls.map((l) => [l.id, l.fields || null])), calls: new Map(calls.map((l) => [l.id, l])) };
+  return { set: lines[0].set, model: lines[0].model, prompt: lines[0].prompt || null, free: !!lines[0].free, answers: new Map(calls.map((l) => [l.id, l.fields || null])), calls: new Map(calls.map((l) => [l.id, l])) };
 }
 
 // ---- The four ways ----------------------------------------------------------------
@@ -260,15 +260,22 @@ export const safeText = (e, key = '') => {
   return key ? s.split(key).join('<key>') : s;
 };
 
+/** What the command ends with, so that a list of runs can stop: 3 at a day limit (go on tomorrow), 2 after failures in a row, 0 when it is done. */
+export const exitCode = (stopped) => ({ day: 3, failures: 2 })[stopped] || 0;
+
 /** One call a question, one line each. Stops at maxUsd, and after five failures in a row (a wrong key, a spent quota). `free`: at `rpm` a minute, and a limit is waited out or ends the day. */
-export async function record({ set, cases: all, text, out, key, maxUsd, fetchImpl, model = MODEL, free = false, rpm = FREE_RPM, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), now = Date.now, log = console.log }) {
+export async function record({ set, cases: all, text, prompt = null, out, key, maxUsd, fetchImpl, model = MODEL, free = false, rpm = FREE_RPM, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), now = Date.now, log = console.log }) {
   const cases = inOrder(all);
   const done = existsSync(out) ? recordedAnswers(out) : null;
-  if (!done) appendFileSync(out, `${JSON.stringify({ set: set.name, now: set.now, recorded: new Date().toISOString().slice(0, 10), model, ...(free ? { free: true } : {}) })}\n`);
+  if (!done) appendFileSync(out, `${JSON.stringify({ set: set.name, now: set.now, recorded: new Date().toISOString().slice(0, 10), model, ...(prompt ? { prompt } : {}), ...(free ? { free: true } : {}) })}\n`);
   else if (done.set !== set.name) throw new Error(`${out} is a recording of "${done.set}"`);
   else if (done.model !== model) throw new Error(`${out} is a recording with ${done.model}: give --out another file for ${model}`);
+  // Without a version in the file it was version 2 that asked.
+  else if (prompt && (done.prompt || 2) !== prompt) throw new Error(`${out} is a recording with version ${done.prompt || 2} of the prompt: give --out another file for version ${prompt}`);
   let usd = 0; let n = 0; let bad = 0; let waits = 0; let stopped = null; let last = null;
   let limit = null;
+  // What went wrong, by kind: a time-out, a status of the provider, or an answer without text (Google's filter gives one).
+  const kinds = {};
   // The free run has no hurry: a slow answer is kept, with its time, and the status of a limit is looked at here.
   const patient = async (url, init) => {
     const resp = await (fetchImpl || fetch)(url, { ...init, signal: AbortSignal.timeout(FREE_CALL_MS) });
@@ -297,15 +304,17 @@ export async function record({ set, cases: all, text, out, key, maxUsd, fetchImp
     const ms = ai.ok ? ai.ms : (ai.attempts || []).reduce((s, a) => s + a.ms, 0);
     const item = ai.ok ? parseAnswer(ai.text).items[0] : null;
     bad = ai.ok ? 0 : bad + 1;
+    const why = !ai.ok ? [ai.code, ai.attempts?.at(-1)?.status || ai.attempts?.at(-1)?.error].filter(Boolean).join(' ') : item ? null : ai.text ? 'not readable' : 'no text';
+    if (why) kinds[why] = (kinds[why] || 0) + 1;
     // Free, a call that failed is asked again by the next run.
-    if (ai.ok || !free) appendFileSync(out, `${JSON.stringify({ id: c.id, fields: item || null, ms, usd: cost, in: u.in ?? null, out: u.out ?? null, thought: u.thought ?? null, model: ai.model || null, ...(ai.ok ? {} : { fail: ai.code }) })}\n`);
+    if (ai.ok || !free) appendFileSync(out, `${JSON.stringify({ id: c.id, fields: item || null, ms, usd: cost, in: u.in ?? null, out: u.out ?? null, thought: u.thought ?? null, tries: ai.attempts?.length ?? null, model: ai.model || null, ...(ai.ok ? {} : { fail: ai.code }) })}\n`);
     usd += cost; if (ai.ok || !free) n++;
     if (free && n && n % 25 === 0 && ai.ok) log(`  ${(done?.calls.size || 0) + n} of ${cases.length}`);
-    if (bad >= FAILS_IN_A_ROW) { stopped = 'failures'; log(`stopped: ${bad} calls in a row failed (${ai.code})`); break; }
+    if (bad >= FAILS_IN_A_ROW) { stopped = 'failures'; log(`STOPPED: ${bad} calls in a row failed (${why}). This is no day limit: a wrong key, or Google is down. Nothing is lost; start again when it is solved.`); break; }
   }
   const have = (done?.calls.size || 0) + n;
-  if (stopped === 'day') log(`stopped: the free tier's day limit is reached. ${have} of ${cases.length} questions are done. The same command goes on tomorrow and asks none of them again.`);
-  return { n, usd, have, of: cases.length, stopped };
+  if (stopped === 'day') log(`DAY LIMIT: Google gives this free key no more answers of ${model} today. That is no fault, and nothing is lost: ${have} of ${cases.length} questions are done and saved, ${cases.length - have} to go. Give the same command after 9:00 tomorrow (Belgian time); it asks none of them again.`);
+  return { n, usd, have, of: cases.length, stopped, kinds };
 }
 
 // ---- The command ---------------------------------------------------------------------------
@@ -337,8 +346,9 @@ async function recordCommand() {
   if (!key) throw new Error('GEMINI_API_KEY is not set');
   const out = arg('--out');
   if (!out) throw new Error('--out <file.jsonl> is needed');
-  const r = await record({ set, cases, text, out: resolve(out), key, maxUsd: Number(arg('--max-usd', 1)), model, free, rpm });
-  console.log(`${r.n} calls now, ${r.have} of ${r.of} questions done, ${free ? `free tier, 0 paid (paid it would be USD ${r.usd.toFixed(4)})` : `USD ${r.usd.toFixed(4)}`}. Score them: node scripts/eval/ask-reader.mjs --replay ${out}`);
+  const r = await record({ set, cases, text, prompt: file ? null : prompts.askRead.version, out: resolve(out), key, maxUsd: Number(arg('--max-usd', 1)), model, free, rpm });
+  console.log(`${r.n} calls now, ${r.have} of ${r.of} questions done, ${free ? `free tier, 0 paid (paid it would be USD ${r.usd.toFixed(4)})` : `USD ${r.usd.toFixed(4)}`}. ${Object.keys(r.kinds).length ? `Without an answer: ${Object.entries(r.kinds).map(([k, x]) => `${x} x ${k}`).join(', ')}. ` : ''}Score them: node scripts/eval/ask-reader.mjs --replay ${out}`);
+  process.exitCode = exitCode(r.stopped);
 }
 
 /** Each dev question some way got wrong: which ways read it right, and what the check dropped. */
@@ -367,7 +377,7 @@ async function scoreCommand() {
     const set = loadSet(rec.set);
     const of = set.cases.filter((c) => !isHarmful(c)).length;
     const late = [...rec.calls.values()].filter((l) => l.ms > APP_MS).length;
-    console.log(`${rec.calls.size} of ${of} questions asked, ${rec.model}${rec.free ? ', free tier' : ''}. ${late} answers took longer than the ${APP_MS / 1000} s the app waits; the app would have used the rules there.`);
+    console.log(`${rec.calls.size} of ${of} questions asked, ${rec.model}, version ${rec.prompt || 2} of the prompt${rec.free ? ', free tier' : ''}. ${late} answers took longer than the ${APP_MS / 1000} s the app waits; the app would have used the rules there.`);
     await show(`Recording of ${rec.set}`, set, rec.answers, rec.calls);
     return;
   }

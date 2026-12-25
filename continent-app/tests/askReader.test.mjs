@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ANSWER_TOKENS, FREE_RPM, browserAnswers, costOf, idsOfBatch, inOrder, limitOf, loadSet, priceOf, record, recordedAnswers, report, safeText, unsureLines } from '../scripts/eval/ask-reader.mjs';
+import { ANSWER_TOKENS, FREE_RPM, browserAnswers, costOf, exitCode, idsOfBatch, inOrder, limitOf, loadSet, priceOf, record, recordedAnswers, report, safeText, unsureLines } from '../scripts/eval/ask-reader.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'ask-reader-'));
 test.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -143,7 +143,7 @@ test('free: the day limit stops cleanly, and the next day asks only what is left
   one.opts.fetchImpl = async (url, init) => { if (one.sent.length === 3) { answers.push(1); return quota('GenerateRequestsPerDayPerProjectPerModel-FreeTier', '20s'); } return gemini(one.sent)(url, init); };
   const r = await record(one.opts);
   assert.deepEqual([r.n, r.stopped, answers.length], [3, 'day', 1]);
-  assert.match(one.lines.at(-1), /day limit is reached\. 3 of 8 questions are done.*goes on tomorrow/);
+  assert.match(one.lines.at(-1), /^DAY LIMIT: .*3 of 8 questions are done and saved, 5 to go.*after 9:00 tomorrow/);
   const two = freeRun('free-day.jsonl');
   const next = await record(two.opts);
   assert.deepEqual([next.n, next.have, next.stopped, two.sent.length], [5, 8, null, 5]);
@@ -155,8 +155,13 @@ test('free: the day limit stops cleanly, and the next day asks only what is left
 test('free: a limit that never lifts ends the run, and a failed call is asked again', async () => {
   const f = freeRun('free-stuck.jsonl', Array.from({ length: 20 }, () => new Response('{}', { status: 429 })));
   assert.equal((await record(f.opts)).stopped, 'day');
+  assert.deepEqual(['day', 'failures', 'money', null].map(exitCode), [3, 2, 0, 0]);
+  const down = freeRun('free-down.jsonl', Array.from({ length: 20 }, () => new Response('{}', { status: 400 })));
+  assert.equal((await record(down.opts)).stopped, 'failures');
+  assert.match(down.lines.at(-1), /^STOPPED: 5 calls in a row failed \(ai_error 400\)\. This is no day limit/);
   const bad = freeRun('free-bad.jsonl', [new Response('{}', { status: 400 })]);
-  assert.deepEqual([(await record(bad.opts)).n, (await record(freeRun('free-bad.jsonl').opts)).n], [7, 1]);
+  const first = await record(bad.opts);
+  assert.deepEqual([first.n, first.kinds, (await record(freeRun('free-bad.jsonl').opts)).n], [7, { 'ai_error 400': 1 }, 1]);
 });
 
 test('one run file holds one model, and the model asked is the only one that answers', async () => {
@@ -166,6 +171,9 @@ test('one run file holds one model, and the model asked is the only one that ans
   await record({ ...f.opts, cases: cases.slice(0, 2), model: 'gemini-3.1-flash-lite', fetchImpl: (url, init) => { urls.push(url); return inner(url, init); } });
   assert.ok(urls.length && urls.every((x) => x.includes('gemini-3.1-flash-lite')));
   await assert.rejects(record(f.opts), /recording with gemini-3\.1-flash-lite/);
+  const v = freeRun('free-version.jsonl');
+  await record({ ...v.opts, prompt: 3 });
+  await assert.rejects(record({ ...v.opts, prompt: 4 }), /version 3 of the prompt/);
 });
 
 test('the kind of limit is read from its id alone, and an error text holds no key and no address', () => {
