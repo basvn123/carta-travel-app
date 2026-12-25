@@ -2257,7 +2257,8 @@
   .tpg-reel.is-itinerary .tpg-itin { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; column-gap: 28px; }
   .tpg-reel.is-itinerary .tpg-itin > * { grid-column: 2; }
   .tpg-reel.is-itinerary .tpg-itin > .daystrip-wrap { grid-column: 1; grid-row: 1 / span 12; margin: 70px 0 0; padding: 0 0 var(--space-1); }
-  .tpg-reel.is-itinerary .daystrip { grid-template-columns: repeat(var(--days), minmax(0, 1fr)); column-gap: var(--space-1); width: 100%; }
+  /* A day never gets narrower than its own word: a long trip scrolls, as on a phone. */
+  .tpg-reel.is-itinerary .daystrip { grid-template-columns: repeat(var(--days), minmax(var(--day-disc-min), 1fr)); column-gap: var(--space-1); width: 100%; }
   .tpg-reel.is-itinerary .daystrip-day { width: 100%; }
 }
 
