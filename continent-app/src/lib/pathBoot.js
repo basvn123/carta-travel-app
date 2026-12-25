@@ -22,6 +22,7 @@
  */
 import { parsePath, pathToLegacyHash, legacyHashToPath } from './urlScheme.js';
 import { langFromPath, langRoot } from './langPath.js';
+import { resolvePlaceAddress, resolvePlacePath } from './placeAlias.js';
 
 /**
  * A destination path names the dossier slug and the app opens a destination by
@@ -34,8 +35,17 @@ function prerenderedBoot(doc) {
   return /^#dest=(gem%3A[a-z0-9-]{1,60}|[A-Z]{3})$/.test(v) ? v : null;
 }
 
+/** D15: an address that names a retired page (#dest=, ?fav=, ?dest=) names the
+ *  kept one before anything below or after this file reads it. */
+function settleAddress(loc, hist) {
+  const rest = `${loc.search || ''}${loc.hash || ''}`;
+  const now = resolvePlaceAddress(rest);
+  if (now !== rest) hist.replaceState(hist.state ?? null, '', `${loc.pathname || '/'}${now}`);
+}
+
 export function bootPaths(loc = window.location, hist = window.history, flagOn = false, doc = globalThis.document) {
   try {
+    settleAddress(loc, hist);
     const path = loc.pathname || '/';
     // The Trip Pass prices have their own address (T496, owner T488-d):
     // /pricing and its language forms open the pricing place.
@@ -55,8 +65,11 @@ export function bootPaths(loc = window.location, hist = window.history, flagOn =
     if (path !== '/') {
       const parsed = parsePath(path);
       // A destination's week page (T224) opens the destination it prices.
+      const dest = parsed?.kind === 'dest' || parsed?.kind === 'cost';
+      // The address of a retired page says which place it is by itself (D15).
+      const kept = dest ? resolvePlacePath(parsed.slug) : null;
       const hash = pathToLegacyHash(parsed)
-        || (parsed?.kind === 'dest' || parsed?.kind === 'cost' ? prerenderedBoot(doc) : null);
+        || (kept ? `#dest=${encodeURIComponent(kept.id)}` : dest ? resolvePlaceAddress(prerenderedBoot(doc)) || null : null);
       if (hash && !(loc.hash || '').includes('=')) {
         // The language prefix stays: /nl/spain/trails/1-x opens the trail at /nl/.
         hist.replaceState(null, '', `${langRoot(parsed?.lang)}${loc.search || ''}${hash}`);

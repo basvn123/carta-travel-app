@@ -11,6 +11,7 @@
  */
 import React from 'react';
 import { dataUrl } from './dataHost.js';
+import { dropRetiredPlaces } from './placeAlias.js';
 
 let promise = null;
 
@@ -18,6 +19,7 @@ export function loadGuidedData() {
   if (!promise) {
     promise = fetch(dataUrl('/search/guided.json'))
       .then((r) => (r.ok ? r.json() : null))
+      .then((g) => { dropRetiredPlaces(g?.d); return g; })
       .catch(() => null);
   }
   return promise;

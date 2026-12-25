@@ -37,6 +37,7 @@ import { dirname, resolve } from 'node:path';
 import { existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { stripDashes } from '../src/lib/format.js';
 import { shardName } from '../src/lib/poiShard.js';
+import { dropRetiredPlaces } from '../src/lib/placeAlias.js';
 import {
   splitCatalogue, mergeCatalogue, buildRankTier, decodeRankTier, RANK_PATH, RANK_FIELDS, projectField,
 } from '../src/lib/bootIndex.js';
@@ -53,6 +54,15 @@ const insightsSrc = resolve(repoRoot, 'app_data', 'country_insights.json');
 const flightAirports = resolve(repoRoot, 'data', 'flights', '_airports.json');
 
 const kb = (s) => `${Math.round(s.length / 1024)} KB`;
+
+// D15: the retired page of a place that has another page never ships, also from
+// a master the pipeline wrote before pipeline/place_alias.py ran on it.
+function withoutRetired(d) {
+  const n = dropRetiredPlaces(d.destinations);
+  if (n && d.meta?.n_destinations) d.meta.n_destinations = Object.keys(d.destinations).length;
+  if (n) console.log(`[sync-data] ${n} retired place pages left out`);
+  return d;
+}
 
 // A short, display-ready lead for the Wikivoyage guide: the first sentence or
 // two, capped, so the boot payload carries a blurb (shown in the detail panel)
@@ -88,7 +98,7 @@ function sanitizeDeep(o) {
 }
 
 if (process.argv.includes('--split-only')) {
-  writeSplit(readFileSync(resolve(publicDir, 'app_data.json'), 'utf-8'));
+  writeSplit(JSON.stringify(withoutRetired(JSON.parse(readFileSync(resolve(publicDir, 'app_data.json'), 'utf-8')))));
   process.exit(0);
 }
 
@@ -97,7 +107,7 @@ if (!existsSync(src)) {
   process.exit(0);
 }
 
-const data = JSON.parse(readFileSync(src, 'utf-8'));
+const data = withoutRetired(JSON.parse(readFileSync(src, 'utf-8')));
 
 // Split out the heavy parts the app doesn't need at boot.
 const activitiesFull = {};

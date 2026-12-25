@@ -46,6 +46,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COUNTRY_SLUGS, paths, parsePath } from '../../src/lib/urlScheme.js';
 import { prerenderKey } from '../../src/lib/prerenderShell.js';
+import { isRetiredPlace, resolvePlaceId } from '../../src/lib/placeAlias.js';
 import { priceDays, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { setStayRecords, mergeStayFiles } from '../../src/lib/staysData.js';
 import * as C from '../../src/lib/cycleStory.js';
@@ -157,6 +158,8 @@ const dests = new Map(); // id -> { id, slug, name, cc, score, dayEur, measured,
 const destByCity = new Map();
 for (const f of dossierFiles) {
   const d = readJson(`dossier/${f}`);
+  // D15: a retired page gets no page, card or sitemap line; its address answers with the kept one.
+  if (isRetiredPlace(d?.id) && destRows[resolvePlaceId(d.id)]) continue;
   if (!d?.slug || !d.place?.iso2 || !COUNTRY_SLUGS[d.place.iso2]) continue;
   const cost = costs.get(d.id);
   for (const x of d.around?.trails || []) {

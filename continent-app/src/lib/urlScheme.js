@@ -22,6 +22,8 @@
  * English is the root and the x-default; nl, de, fr, es and it are prefixes.
  */
 
+import { resolvePlacePath } from './placeAlias.js';
+
 /** Section words, reserved inside every country namespace. */
 export const SECTION_WORDS = Object.freeze([
   'trails', 'beaches', 'lakes', 'mountains', 'cycling', 'regions', 'trips', 'cost',
@@ -131,6 +133,17 @@ export const paths = {
   journey: (id, lang) => `${langPrefix(lang)}/journeys/${id}`,
   guide: (id, lang) => `${langPrefix(lang)}/guides/${id}`,
 };
+
+/**
+ * The address that took over a retired page's one (D15), or null: the page and
+ * its cost page, in the language of the request. functions/[[path]].js sends
+ * old links there.
+ */
+export function movedPath(pathname) {
+  const p = parsePath(pathname);
+  const kept = p?.kind === 'dest' || p?.kind === 'cost' ? resolvePlacePath(p.slug) : null;
+  return kept ? paths[p.kind](kept.slug, p.lang) : null;
+}
 
 const SEC_KIND = { beaches: 'beach', lakes: 'lake', mountains: 'mountain' };
 

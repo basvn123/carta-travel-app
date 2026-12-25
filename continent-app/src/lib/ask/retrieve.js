@@ -22,6 +22,7 @@
  *   }
  */
 import { dataUrl } from '../dataHost.js';
+import { resolvePlaceId } from '../placeAlias.js';
 import { bm25Query } from './query.js';
 import { ASK_BM25_BOOST, ASK_BM25_OPTIONS } from '../../../functions/_lib/askTerms.js';
 
@@ -91,6 +92,8 @@ export function makeRetriever({ endpoint = '/api/ask', timeoutMs = DENSE_TIMEOUT
       .then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(timer));
     const [index, dense] = await Promise.all([Promise.resolve(bm25()).catch(() => null), densePromise]);
 
+    // D15: an index built before a page was retired still answers with its id.
+    const kept = (rows) => uniq(rows.map((r) => resolvePlaceId(r[1])));
     const lists = [];
     if (index) {
       // T1141: English search words (query.js) and the field boosts the
@@ -99,22 +102,22 @@ export function makeRetriever({ endpoint = '/api/ask', timeoutMs = DENSE_TIMEOUT
       // The country a question names, as the dense half filters it (cc).
       const cc = intent.facets.country;
       const inCountry = (h) => !cc || !h.cc || h.cc === cc;
-      lists.push(uniq(hits.filter((h) => h.id.startsWith('dest:') && inCountry(h)).map((h) => h.id.slice(5))).slice(0, 60));
+      lists.push(uniq(hits.filter((h) => h.id.startsWith('dest:') && inCountry(h)).map((h) => resolvePlaceId(h.id.slice(5)))).slice(0, 60));
     }
     const passages = [];
     if (dense?.hits) {
       for (const [src, rows] of Object.entries(dense.hits)) {
-        if (src === 'dest') { lists.push(uniq(rows.map((r) => r[1]))); continue; }
-        lists.push(uniq(rows.map((r) => r[1])));
-        for (const [pid, destId, , ptext, name] of rows) passages.push({ pid, destId, text: ptext, source: src, name });
+        lists.push(kept(rows));
+        if (src === 'dest') continue;
+        for (const [pid, destId, , ptext, name] of rows) passages.push({ pid, destId: resolvePlaceId(destId), text: ptext, source: src, name });
       }
     }
     // T1141: BM25 over the server sources (beaches, lakes, peaks), as lists
     // and passages beside the dense ones.
     for (const [src, rows] of Object.entries(dense?.sparse || {})) {
-      lists.push(uniq(rows.map((r) => r[1])));
+      lists.push(kept(rows));
       for (const [pid, destId, , ptext, name] of rows) {
-        if (!passages.some((p) => p.pid === pid)) passages.push({ pid, destId, text: ptext, source: src, name });
+        if (!passages.some((p) => p.pid === pid)) passages.push({ pid, destId: resolvePlaceId(destId), text: ptext, source: src, name });
       }
     }
     const order = rrf(lists);

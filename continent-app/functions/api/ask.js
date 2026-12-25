@@ -28,6 +28,7 @@ import { createEmbedder } from '../_lib/askEmbed.js';
 import { search } from '../_lib/askScore.js';
 import { SPARSE_PER_SOURCE, loadSparse, sparseSearch } from '../_lib/askSparse.js';
 import { fail, methodNotAllowed, createLimiter, overLimit, rateRefusal, parseAskQuery } from '../_lib/guard.js';
+import { isRetiredPlace, resolvePlaceId } from '../../src/lib/placeAlias.js';
 import { withTracking } from '../_lib/track.js';
 
 const BASE = '/search/ask/';
@@ -100,7 +101,10 @@ async function handleGet({ request, env }) {
   try { s = await load(env, request); } catch { return fail(503, 'unavailable'); }
   const asked = (parsed.src.length ? parsed.src : ['dest', 'highlight']).filter((x) => s.manifest.sources[x] && x !== 'lexicon');
   const cc = new Set(parsed.cc.map((x) => x.toUpperCase()));
-  const d = new Set(parsed.d);
+  // D15: an old link or chat can name a retired page; the index, until its next
+  // build, can too. Its passages are the kept page's, so they are left out.
+  const d = new Set(parsed.d.map(resolvePlaceId));
+  const live = (rows) => rows.filter((r) => !isRetiredPlace(r[1]));
 
   const qvec = s.embedder.embed(q);
   const hits = {};
@@ -114,11 +118,11 @@ async function handleGet({ request, env }) {
         return true;
       };
       const k = PER_SOURCE[name] || 10;
-      hits[name] = search(qvec, src, { k1: Math.max(200, k * 10), k, filter: cc.size || d.size ? keep : undefined })
+      hits[name] = live(search(qvec, src, { k1: Math.max(200, k * 10), k, filter: cc.size || d.size ? keep : undefined })
         .map(({ i, score }) => {
           const r = src.rows[i];
           return [r[0], r[1], Math.round(score * 1000) / 1000, r[2], r[3]?.name || ''];
-        });
+        }));
     }
   } catch {
     return fail(503, 'unavailable');
@@ -132,7 +136,7 @@ async function handleGet({ request, env }) {
       if (!s.manifest.sources[name]) continue;
       try {
         const sp = await sparseSource(s, name, env, request);
-        sparse[name] = sparseSearch(sp.index, sp.rows, bwords, { k: SPARSE_PER_SOURCE[name] || 10, cc, d });
+        sparse[name] = live(sparseSearch(sp.index, sp.rows, bwords, { k: SPARSE_PER_SOURCE[name] || 10, cc, d }));
       } catch { /* this source stays dense only */ }
     }
   }

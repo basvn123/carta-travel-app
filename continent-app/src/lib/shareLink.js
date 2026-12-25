@@ -21,6 +21,7 @@ import { STAY_TIERS } from './stayPrice.js';
 import { rule } from './price/config.js';
 import { PLANNER_BAG } from './price/request.js';
 import { shareBase, tripForShare } from './shareKeys.js';
+import { settlePlaces } from './placeSettle.js';
 
 const LIMITS = rule('party.limits');   // T691: one cap for every screen
 
@@ -205,7 +206,9 @@ export async function decodeTripShare(raw) {
     } else if (marker !== '0') {
       return null;
     }
-    return sanitizeShared(JSON.parse(new TextDecoder().decode(bytes)));
+    // D15: an old link can name a page that was retired since; after the
+    // whitelist, so only a clean trip is ever walked.
+    return settlePlaces(sanitizeShared(JSON.parse(new TextDecoder().decode(bytes))));
   } catch {
     return null;
   }
@@ -315,7 +318,7 @@ export async function decodeDayShare(raw) {
     } else if (marker !== '0') {
       return null;
     }
-    return sanitizeDayShare(JSON.parse(new TextDecoder().decode(bytes)));
+    return settlePlaces(sanitizeDayShare(JSON.parse(new TextDecoder().decode(bytes))));
   } catch {
     return null;
   }

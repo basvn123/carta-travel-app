@@ -24,7 +24,7 @@ import {
   loadStandalonePlans, persistStandalonePlans, deleteStandalonePlan,
   loadAssignments, persistAssignments, loadPrefs, persistPrefs,
   loadTripExtras, persistTripExtras, hasTripExtras,
-  planTouchedAt, markPlanSynced, listLocalPlanIds, subscribeDayPlanStore,
+  planTouchedAt, markPlanSynced, listLocalPlanIds, subscribeDayPlanStore, settlePulledPlan,
   TRIP_DRAFT_PLAN_ID,
 } from './dayPlanStore.js';
 
@@ -136,6 +136,7 @@ async function merge(userId) {
       if (payload.assignments) persistAssignments(planId, payload.assignments, { remote: true });
       if (payload.prefs != null) persistPrefs(planId, payload.prefs, { remote: true });
       if (payload.extras != null) persistTripExtras(planId, payload.extras, { remote: true });
+      if (!payload.plan) settlePulledPlan(planId, payload); // D15: retired place pages
       markPlanSynced(planId, remoteAt);
     } else if (localAt > remoteAt) {
       dirty.set(planId, 'change');

@@ -23,6 +23,8 @@
  */
 
 import { deletePlanFiles } from './dayFileStore.js';
+import { namesRetiredPlace } from '../lib/placeAlias.js';
+import { moveSidecars, settlePlaces, stayMoves } from '../lib/placeSettle.js';
 
 const STANDALONE_KEY = 'carta.dayplans.v1';
 const META_KEY = 'carta.dayplan.meta.v1';
@@ -294,9 +296,53 @@ export function loadPrefs(planId) {
 }
 export function persistPrefs(planId, prefs, { remote = false } = {}) {
   if (!planId || typeof window === 'undefined') return;
+  // D15: screens write these answers from the fields they know, so the mark
+  // that the picks already moved (settlePlan) is carried over here.
+  const kept = !remote && prefs && !prefs.placesSettled && loadPrefs(planId)?.placesSettled ? { ...prefs, placesSettled: 1 } : prefs;
   try {
-    window.localStorage.setItem(prefsKey(planId), JSON.stringify(prefs));
+    window.localStorage.setItem(prefsKey(planId), JSON.stringify(kept));
   } catch { /* ignore */ }
   if (!remote) touch(planId);
   notify(planId, 'change', remote);
+}
+
+/* ---- an account's trip whose place page was retired (D15) ---- */
+
+const rawStops = new Map(); // planId -> its stays as the account stores them
+
+/**
+ * The day picks, bookings and answers of an account's trip are numbers beside
+ * its stays: the place of a stay in the trip and of a sight in the town. The
+ * stays keep their old ids in the account, so each read folds them again
+ * (auth/tripPlanStorage.js); what lies beside them moves once, here, and is
+ * marked. The mark travels with the answers to the other devices.
+ */
+export function settlePlan(planId, stops = rawStops.get(planId)) {
+  if (!planId || !stops || typeof window === 'undefined') return;
+  rawStops.set(planId, stops);
+  const prefs = loadPrefs(planId);
+  if (prefs?.placesSettled) return;
+  const moves = stayMoves(stops, { ownLegs: stops[0]?.choices?.ownLegs });
+  if (!moves) {
+    if (namesRetiredPlace(JSON.stringify(prefs || {}))) persistPrefs(planId, settlePlaces(prefs), { remote: true });
+    return;
+  }
+  const assignments = loadAssignments(planId);
+  const extras = hasTripExtras(planId) ? loadTripExtras(planId) : null;
+  const next = moveSidecars({ assignments, prefs: prefs || {}, extras }, stops, moves);
+  if (Object.keys(assignments).length) persistAssignments(planId, next.assignments, { remote: true });
+  if (extras) persistTripExtras(planId, next.extras, { remote: true });
+  // Written even with nothing to move: what is added from now on is in the new places.
+  persistPrefs(planId, { ...settlePlaces(next.prefs), placesSettled: 1 }, { remote: true });
+}
+
+/** A copy of the plan just came in from the account: its own mark counts, not this device's. */
+export function settlePulledPlan(planId, payload) {
+  if (!rawStops.has(planId)) return;
+  const prefs = loadPrefs(planId);
+  if (payload?.prefs == null && prefs?.placesSettled) {
+    const { placesSettled: _mark, ...rest } = prefs;
+    persistPrefs(planId, rest, { remote: true });
+  }
+  settlePlan(planId);
 }
