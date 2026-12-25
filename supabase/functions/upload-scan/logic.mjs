@@ -31,6 +31,12 @@ import { trimGpx } from '../_shared/gpxPrivacy.js';
 export const BUCKET = 'user-uploads';
 export const SCAN_BATCH = 20;
 export const PURGE_BATCH = 200;
+export const CIRCLE_BUCKET = 'circle-album';
+// The paths go into one GET address (50 x about 80 characters), so a page is small.
+export const CIRCLE_PAGE = 50;
+export const CIRCLE_PAGES = 4;
+// PostgREST cuts an answer at 1,000 rows without saying so.
+export const USED_LIMIT = 1000;
 
 const refused = (code) => ({
   result: `refused:${String(code || 'unreadable').toLowerCase().replace(/[^a-z_]/g, '_').slice(0, 40)}`,
@@ -100,4 +106,64 @@ export function splitPurge(rows) {
     else files.push(r);
   }
   return { files, folders };
+}
+
+/** A missing table: PostgREST's PGRST205 or Postgres' 42P01. */
+export const isMissingTable = (err) => err?.code === 'PGRST205' || err?.code === '42P01';
+
+/**
+ * The circle photos of 093's queue, as four calls on a Supabase client. Each
+ * answers { data, error } and never throws, so one bad call cannot stop a run.
+ */
+export function circlePhotoCalls(db) {
+  const quiet = async (call) => {
+    try { return await call(); } catch (e) { return { data: null, error: e || new Error('call') }; }
+  };
+  return {
+    nextRows: (afterId, limit) => quiet(() => db.from('circle_photo_purge_queue')
+      .select('id, path').gt('id', afterId).order('id').limit(limit)),
+    messagesUsing: (paths) => quiet(() => db.from('circle_messages')
+      .select('photo_path').in('photo_path', paths).limit(USED_LIMIT)),
+    removeFiles: (paths) => quiet(() => db.storage.from(CIRCLE_BUCKET).remove(paths)),
+    dropRows: (ids) => quiet(() => db.from('circle_photo_purge_queue').delete().in('id', ids)),
+  };
+}
+
+/**
+ * Empties 093's queue: removes each file from the bucket circle-album, then
+ * its row. -> { purged, kept, failed, code? }
+ *
+ * Just before a file goes, the chat is asked once more: a photo a message uses
+ * stays, and so does its row (kept). When the chat cannot be read, or answers
+ * with a full page that may be cut short, nothing of that page is removed. A
+ * failed delete keeps its row for the next run. Paging goes by id, so a page
+ * that fails never holds up the ones after it. Without 093 there is no queue:
+ * code 'no_queue', and the rest of the function goes on.
+ */
+export async function purgeCirclePhotos(calls, { page = CIRCLE_PAGE, pages = CIRCLE_PAGES } = {}) {
+  const out = { purged: 0, kept: 0, failed: 0 };
+  let after = 0;
+  for (let i = 0; i < pages; i += 1) {
+    const { data: rows, error } = await calls.nextRows(after, page);
+    if (error) return { ...out, code: isMissingTable(error) ? 'no_queue' : 'queue_read' };
+    if (!rows?.length) break;
+    after = rows[rows.length - 1].id;
+
+    const { data: used, error: usedErr } = await calls.messagesUsing(rows.map((r) => r.path));
+    if (usedErr || !Array.isArray(used) || used.length >= USED_LIMIT) { out.failed += rows.length; continue; }
+    const inUse = new Set(used.map((m) => m.photo_path));
+    const free = rows.filter((r) => !inUse.has(r.path));
+    out.kept += rows.length - free.length;
+
+    if (free.length) {
+      const { error: rmErr } = await calls.removeFiles(free.map((r) => r.path));
+      // The row goes last: a run that stops here finds it again, and removing
+      // a file that is already gone is no error.
+      const { error: dropErr } = rmErr ? { error: rmErr } : await calls.dropRows(free.map((r) => r.id));
+      if (dropErr) out.failed += free.length;
+      else out.purged += free.length;
+    }
+    if (rows.length < page) break;
+  }
+  return out;
 }
