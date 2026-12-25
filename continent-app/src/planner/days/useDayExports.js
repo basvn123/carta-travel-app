@@ -2,6 +2,7 @@ import { todayISO } from '../../lib/dates.js';
 import { loadStandalonePlans, persistStandalonePlans, persistAssignments, persistPrefs } from '../dayPlanStore.js';
 import { dwellMinutes, poiKind } from '../dayDraft.js';
 import { DAY_START_MIN } from '../daySchedule.js';
+import { dayTimes, stayAnchorFor, startsWithRide } from '../dayClock.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { openDayPlanKml } from '../dayPlanKml.js';
 import { openDayPlanIcs } from '../dayPlanIcs.js';
@@ -49,6 +50,7 @@ export function useDayExports({
     if (!paywall.require('export')) return;
     const { downloadDayPdf } = await import('../../lib/dayPdf.js');
     await downloadDayPdf({
+      clock: { dayTimes, stayAnchorFor, startsWithRide },
       label: plan?.label || '',
       stops,
       assignments,
