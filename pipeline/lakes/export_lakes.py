@@ -90,6 +90,7 @@ from harvest_lakes import COUNTRIES, fold, name_tokens  # noqa: E402
 import lake_index as li  # noqa: E402
 import nature_tiers  # noqa: E402  (v5 parts, T761)
 import lake_images  # noqa: E402
+import osm_water  # noqa: E402
 import seed_lakes  # noqa: E402
 import explore_overlay as xov  # noqa: E402  (T641 harvests: lake water detail)
 
@@ -884,12 +885,42 @@ def sea_beach(lake):
     return km <= SEA_NEAR_KM and (lake.get("sitelinks") or 0) < SEA_MAX_SITELINKS
 
 
+def not_a_lake(lake):
+    """True for a row only OpenStreetMap knows and the map itself does not call
+    standing water (osm_water.is_lake_water): a pool, a car park, a campsite, a
+    river. Rows swept before 2026-12-24 are still in the harvest, with the tags
+    that give them away. A seeded row is a person's choice and stays, a
+    Wikidata row is a lake by its class."""
+    if lake.get("seed") or "wikidata" in (lake.get("sources") or []):
+        return False
+    tags = lake.get("osm_tags")
+    return bool(tags) and not osm_water.is_lake_water(tags)
+
+
+def drop_shore_facts(lake):
+    """The lake without what a shore object lent it: a Wikidata lake matched to
+    the car park or campsite named after it took that object's id and surface."""
+    tags = lake.get("osm_tags") or {}
+    if "wikidata" not in (lake.get("sources") or []) or not lake.get("osm_id") \
+            or not tags or osm_water.is_lake_water(tags) or lake.get("seed"):
+        return lake
+    out = dict(lake, osm_id="")
+    if out.pop("area_from", None) == "osm":
+        out["area_km2"] = None
+    return out
+
+
 def score_country(cc):
     rich = load_cache("rich", cc)
     if not rich or not rich.get("lakes"):
         return []
-    sea = [lake for lake in rich["lakes"] if sea_beach(lake)]
-    lakes = [lake for lake in rich["lakes"] if not sea_beach(lake)]
+    dry = [lake for lake in rich["lakes"] if not_a_lake(lake)]
+    if dry:
+        print(f"  {cc}: {len(dry)} row(s) that are no standing water on the map left out, e.g. "
+              + ", ".join(str(lake.get("name")) for lake in dry[:3]))
+    wet = [drop_shore_facts(lake) for lake in rich["lakes"] if not not_a_lake(lake)]
+    sea = [lake for lake in wet if sea_beach(lake)]
+    lakes = [lake for lake in wet if not sea_beach(lake)]
     if sea:
         print(f"  {cc}: {len(sea)} sea beach(es), marina(s) or campsite(s) at the coast "
               f"left out (EEA site Coastal), e.g. "
@@ -1389,7 +1420,7 @@ def main():
             row["_photo_read"] = li.photo_raw(lake) is not None
             if score10 >= args.min_score:
                 rows.append(row)
-            elif score10 >= FLOOR_MIN_SCORE or lake.get("seed"):
+            elif score10 >= FLOOR_MIN_SCORE or lake.get("seed") or seed_lakes.is_famous(lake):
                 # A SEEDED entry can always fill a country's floor, whatever
                 # it scores. That is what the seed is for: San Marino's one
                 # lake is a pond at Faetano with no elevation, no area, no
@@ -1399,7 +1430,7 @@ def main():
                 # knowing exactly that. The score gate still decides the
                 # ORDER, and the country cap still decides how many.
                 spare.append(row)
-                if (lake.get("seed") or {}).get("why") == "famous":
+                if seed_lakes.is_famous(lake):
                     famous_spare.append(row)
         gated = {r["id"] for r in rows}
         rows = dedupe(rows)
@@ -1408,7 +1439,7 @@ def main():
         # D25: a famous lake that passed every gate is not cut by the region
         # quota or the country ceiling; it ships rated, beyond them.
         famous = {li.lake_id(lk) for lk, _c, _s in scored
-                  if (lk.get("seed") or {}).get("why") == "famous"}
+                  if seed_lakes.is_famous(lk)}
         rows = keep_famous(rows, kept, famous)
         rows.sort(key=lambda r: -r["score"])
 
@@ -1436,7 +1467,7 @@ def main():
                 rows.append(row)
                 have.add(row["id"])
         for lake, _comps, _score in unrated_pool:
-            if (lake.get("seed") or {}).get("why") != "famous":
+            if not seed_lakes.is_famous(lake):
                 continue
             row = wire_listed(lake)
             if row["id"] not in have:

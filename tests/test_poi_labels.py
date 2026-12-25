@@ -116,6 +116,43 @@ def test_label_rule_on_a_village():
                    "square": "recommended", "twin": None}, got
 
 
+def _village(items):
+    base = {"kind": "Castle", "lon": 14.0, "heritage": True}
+    return {"lat": 46.0, "lon": 14.0, "place": {"class": "village"},
+            "activities": {"items_full": [dict(base, **it) for it in items]}}
+
+
+def test_a_strong_sight_just_outside_is_close_by():
+    """E11, C-6: 5 to 25 km out, recognised and at least as strong as the
+    village's own must-see. It keeps its label and takes no place in the cap."""
+    dest = _village([
+        {"name": "own church", "lat": 46.01, "sig": 1.5},
+        {"name": "abbey", "lat": 46.08, "sig": 3.0},
+        {"name": "fort", "lat": 46.09, "sig": 2.5},
+        {"name": "third best", "lat": 46.10, "sig": 2.0},
+        {"name": "weaker chapel", "lat": 46.08, "sig": 1.0},
+        {"name": "unlisted tower", "lat": 46.08, "sig": 2.9, "heritage": False},
+        {"name": "too far", "lat": 46.30, "sig": 3.0},
+        {"name": "stale", "lat": 46.01, "sig": 0.1, "nearby": True, "km": 4.0}])
+    poi_labels.label_place(dest, {}, {})
+    items = dest["activities"]["items_full"]
+    assert {it["name"]: it["km"] for it in items if it.get("nearby")} == {"abbey": 8.9, "fort": 10.0}
+    assert {it["name"] for it in items if it["label"] == "must_see"} == {"own church", "stale"}
+    assert next(it for it in items if it["name"] == "abbey")["label"] == "worth_a_look"
+    assert "km" not in items[-1]
+
+
+def test_a_sight_does_not_borrow_the_fame_of_its_town():
+    """E11: a square linked to the town's own article was a must-see for the
+    town's 57 languages; a monastery filed as an area keeps its own."""
+    wd = {"w/Cassis": {"sitelinks": 57, "admin": True}, "w/Ostrog": {"sitelinks": 40, "admin": True}}
+    dest = _village([
+        {"name": "Place Baragnon", "kind": "Square", "lat": 46.0, "sig": 2.9, "heritage": False, "wiki": "w/Cassis"},
+        {"name": "Ostrog Monastery", "kind": "Monastery", "lat": 46.0, "sig": 2.0, "heritage": False, "wiki": "w/Ostrog"}])
+    poi_labels.label_place(dest, wd, {})
+    assert [it["label"] for it in dest["activities"]["items_full"]] == ["recommended", "must_see"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

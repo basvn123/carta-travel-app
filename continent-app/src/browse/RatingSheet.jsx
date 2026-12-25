@@ -1,8 +1,8 @@
 import React from 'react';
-import { PART_REACH, PART_WEIGHTS, classRank, ratingPart, ratingWhy } from '../lib/rating.js';
+import { PART_REACH, PART_WEIGHTS, classRank, countryStanding, ratingPart, ratingWhy } from '../lib/rating.js';
 import { ScoreChip } from '../components/RatingBadge.jsx';
 import { DialogSheet } from '../components/ui/index.js';
-import { countryStanding, partWidth } from '../lib/ratingStanding.js';
+import { partWidth } from '../lib/ratingStanding.js';
 import { useI18n } from '../i18n/index.jsx';
 
 /**
@@ -48,8 +48,11 @@ export function RatingSheet({ rating, destination, city, country, fmtScore, onCl
   const europe = !rank ? '' : rank.top ? t('rs.top', { pct: rank.top, cls }) : rank.pct >= 1 ? t('rs.above', { pct: rank.pct, cls }) : '';
   // Owner 2026-11-03: the standing in words a traveller reads at once, the
   // country rank as a share of its places, never "#176 of 300".
-  const standing = countryStanding(rating);
-  const inCountry = standing ? t(standing.key, { pct: standing.pct }) : '';
+  const stand = countryStanding(destination, rating);
+  const inCountry = !stand ? ''
+    : stand.kind === 'best' ? t('rs.cBest')
+    : stand.kind === 'top' ? t('rs.cTop', { pct: stand.pct })
+    : t('rs.cAbove', { pct: stand.pct });
   const parts = ORDER
     .map((k) => ({ k, v: ratingPart(rating, k) }))
     .filter((r) => r.v != null && PART_WEIGHTS[r.k] != null);

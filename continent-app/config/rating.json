@@ -207,7 +207,7 @@
   },
 
   "significance": {
-    "_about": "POI significance (score_significance.py): composite of open signals, z-scored on the FROZEN reference mean and spread, placed on the frozen breakpoints (sig 0 to 3), then local quotas give rate 3/2/1. prior is the POI's own old rate, so an unknown sight keeps a rank nobody measured. It goes to 0 (REQ-data-8) in the same run that measures the reference again, never alone: the frozen breakpoints were measured with it, and without it every sight that had a rate would sink on them (docs/owner/data-and-pipeline-runs.md step 16). The weights are a plain sum over z-scores and flags, not shares, so they need not add up to one.",
+    "_about": "POI significance (score_significance.py): composite of open signals, z-scored on the FROZEN reference mean and spread, placed on the frozen breakpoints (sig 0 to 3), then local quotas give rate 3/2/1. prior is the POI's own old rate, so an unknown sight keeps a rank nobody measured. It goes to 0 (REQ-data-8) in the same run that measures the reference again, never alone: the frozen breakpoints were measured with it, and without it every sight that had a rate would sink on them (docs/owner/data-and-pipeline-runs.md step 18). The weights are a plain sum over z-scores and flags, not shares, so they need not add up to one.",
     "weights": {"views": 0.30, "sitelinks": 0.30, "heritage": 0.15, "wv": 0.15, "prior": 0.10, "docum": 0.06},
     "local_blend": 0.6,
     "rate3_share": 0.12,

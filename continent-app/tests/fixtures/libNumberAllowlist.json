@@ -555,7 +555,7 @@
    "names": [
     "RATING_MIN",
     "RATING_MAX",
-    "CLASS_RANK_MIN_PCT",
+    "TOP_SHARE_MAX",
     "LEGACY_TIER_BAND"
    ]
   },

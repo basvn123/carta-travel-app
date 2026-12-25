@@ -1602,7 +1602,7 @@ def main():
         [i for items in items_of.values() for i in items],
         parent_osm=parent_osm_of(trips),
         registry=treks.Registry.load(),
-        asof=generated_at[:10])
+        asof=generated_at[:10], lengths=treks.WholeLengths.load())
     treks.apply({c: {"trips": items} for c, items in items_of.items()},
                 trek_list, trek_refs)
     # T1185 (D24): the way back, after the treks so a stage knows its trek.

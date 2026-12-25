@@ -148,7 +148,9 @@ export function landmassOf(dest) {
   if (iso === 'IE') return IE_ISLANDS.has(city) ? `ie:${city}` : 'ireland';
   if (iso === 'GB') {
     if (NI_CITIES.has(city)) return 'ireland';
-    return GB_ISLANDS.has(city) ? `gb:${city}` : 'britain';
+    if (GB_ISLANDS.has(city)) return `gb:${city}`;
+    // Rathlin stands in the box too, so the ferry islands go first.
+    return isOn('E4') && islandAt(dest) === 'ireland' ? 'ireland' : 'britain';
   }
   if (iso === 'IS') return city === 'Vestmannaeyjar' ? 'is:vestmannaeyjar' : 'iceland';
   if (iso === 'MT') return (city === 'Gozo' || city === 'Comino') ? `mt:${city}` : 'malta';

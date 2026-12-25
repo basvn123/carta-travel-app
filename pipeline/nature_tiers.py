@@ -534,6 +534,20 @@ def frozen_part():
     return rating_config.reference("nature")
 
 
+# Below this share of the rows that already carry a score, the saved parts are
+# older than the wire: the laptop's parts of October hold 2,056 of 2,749 beaches.
+FRESH_SHARE = 0.9
+
+
+def stale_parts(rows, scored):
+    """Why these parts may not be frozen, or None. Old parts freeze without an
+    error, and the shares look right because they are measured on themselves."""
+    have = sum(1 for r in rows if (r.get("v5") or {}).get("score") is not None)
+    if scored < FRESH_SHARE * have:
+        return f"parts for {scored:,} items, but {have:,} on the wire have a score"
+    return None
+
+
 def recalibrate(version):
     payload = {"_about": ("Nature ladder breakpoints (T761): per kind, the part "
                           "medians, the Europe-wide part knots of the two lab "
@@ -549,6 +563,10 @@ def recalibrate(version):
             "part_median": m["part_median"],
             "score_knots": m["score_knots"],
         }
+        why = stale_parts(m["rows"], payload["kinds"][kind]["n"])
+        if why:
+            raise SystemExit(f"REFUSED: {kind}: {why}. Run this where the exporters "
+                             f"wrote the parts last (the box)")
         if m["part_knots"] is not None:
             payload["kinds"][kind]["part_knots"] = m["part_knots"]
         print(f"  {kind}: {payload['kinds'][kind]['n']:,} items, "

@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
-import beauty_layer  # noqa: E402
+import city_slot  # noqa: E402
 
 _MASTER = ROOT / "app_data" / "app_data.json"
 _WIRE = ROOT / "continent-app" / "public" / "app_data.json"
@@ -32,7 +32,7 @@ def test_no_two_ranked_airport_rows_share_a_city():
     for did, d in _dests().items():
         if d.get("tier") == "airport" and d.get("rating"):
             by_city[(d.get("iso2"),
-                     beauty_layer._base_city(d.get("city")))].append(did)
+                     city_slot.base_city(d.get("city")))].append(did)
     shared = {k: v for k, v in by_city.items() if len(v) > 1}
     assert not shared, f"cities ranked more than once: {shared}"
 
@@ -47,8 +47,8 @@ def test_every_gateway_points_at_a_rated_city_row():
         city = dests.get(target) or {}
         if d.get("rating") or not city.get("rating") or city.get("gateway_of"):
             bad.append(did)
-        elif (beauty_layer._base_city(city.get("city"))
-              != beauty_layer._base_city(d.get("city"))):
+        elif (city_slot.base_city(city.get("city"))
+              != city_slot.base_city(d.get("city"))):
             bad.append(did)
     assert not bad, f"gateways with a rating or a bad city row: {bad}"
 

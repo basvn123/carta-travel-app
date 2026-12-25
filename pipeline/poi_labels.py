@@ -12,6 +12,11 @@ are worth their time, and that the rest exist. So every POI gets one label:
                   recommended_factor x the cap
     worth_a_look  every other POI
 
+A strong sight just outside the place is not one of its own, but a traveller
+staying there goes (a village 8 km from a World Heritage abbey). It keeps
+worth_a_look and gets `nearby: true` with its distance `km`, so a page can say
+"close by" (E11, C-6). It never counts toward a cap.
+
 Inside the place means within depth.poi_own_km of its centre (15 km metro,
 10 km city, 5 km town and village, any distance for an area), the radius
 depth uses, so Begunje no longer counts Bled's lake as its own must-see.
@@ -49,9 +54,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "pois"))
 
 import appeal_scale  # noqa: E402
 import beauty_layer  # noqa: E402
+from normalize_poi_kinds import NAME_KIND, SITE_NAME_RE  # noqa: E402
 from pipeline_io import atomic_write_json, load_json  # noqa: E402
 # T1214: the labels edit activities in place, so changed blocks are re-dated.
 from provenance import fingerprints, touch_changed  # noqa: E402
@@ -69,6 +76,8 @@ RECOMMENDED_FACTOR = int(cfg("poi_labels.recommended_factor"))
 MIN_LANGS = int(cfg("poi_labels.national_min_wiki_languages"))
 LABEL_RATE = section("poi_labels.label_rate")
 OWN_KM = section("depth.poi_own_km")
+# How far "close by" reaches: the half hour by road depth already uses.
+NEARBY_KM = float(cfg("depth.reach_km"))
 LABELS = tuple(LABEL_RATE)
 
 
@@ -87,11 +96,27 @@ def wiki_languages(item, wikidata):
     return entry.get("sitelinks")
 
 
+def borrowed_fame(item, entry):
+    """Is the linked article about the town, an area or a station rather than
+    this sight? A square in Cassis linked to "Cassis" had 57 languages and was a
+    must-see for it. The `admin` flag alone is too wide (it also marks 48 real
+    must-sees such as Ostrog Monastery), so a name that says what the sight is
+    keeps its article."""
+    if not (entry and (entry.get("admin") or entry.get("station"))):
+        return False
+    name = item.get("name") or ""
+    return not (SITE_NAME_RE.search(name)
+                or any(rx.search(name) for _kind, rx in NAME_KIND))
+
+
 def national(item, wikidata):
     """At least national recognition: a heritage listing, or Wikipedia in at
-    least MIN_LANGS languages (the Wikidata sitelink count)."""
+    least MIN_LANGS languages (the Wikidata sitelink count) for the sight
+    itself, not for the town it stands in."""
     if item.get("heritage"):
         return True
+    if borrowed_fame(item, wikidata.get(item.get("wiki") or "")):
+        return False
     return (wiki_languages(item, wikidata) or 0) >= MIN_LANGS
 
 
@@ -105,20 +130,40 @@ def tags_of(item, fees):
     return tags
 
 
-def inside(dest, items):
-    """Indices of the live items within the place (depth.poi_own_km)."""
+def outside_km(dest, item):
+    """km from the centre when the item lies outside the place, else None (an
+    area has no outside, and an item without coordinates is taken as inside)."""
     own = OWN_KM.get(appeal_scale.class_of(dest))
     lat, lon = beauty_layer.centre(dest)
-    out = []
+    if own is None or lat is None or not isinstance(item.get("lat"), (int, float)):
+        return None
+    km = beauty_layer._haversine_km(lat, lon, item["lat"], item["lon"])
+    return km if km > own else None
+
+
+def inside(dest, items):
+    """Indices of the live items within the place (depth.poi_own_km)."""
+    return [i for i, it in enumerate(items)
+            if not (it.get("dup") or it.get("noise")) and outside_km(dest, it) is None]
+
+
+def close_by(dest, items, must, wikidata, cap):
+    """{index: km} of the strong sights just outside the place: nationally
+    recognised, within NEARBY_KM, and at least as significant as the weakest
+    must-see the place has of its own (any such sight when it has none). The
+    strongest first, no more than the class's own must-see cap, so a village
+    beside Pisa lists the tower and the square and not all of Pisa."""
+    floor = min((items[i].get("sig") or 0.0 for i in must), default=0.0)
+    out = {}
     for i, it in enumerate(items):
         if it.get("dup") or it.get("noise"):
             continue
-        if (own is not None and lat is not None
-                and isinstance(it.get("lat"), (int, float))
-                and beauty_layer._haversine_km(lat, lon, it["lat"], it["lon"]) > own):
-            continue
-        out.append(i)
-    return out
+        km = outside_km(dest, it)
+        if (km is not None and km <= NEARBY_KM and (it.get("sig") or 0.0) >= floor
+                and national(it, wikidata)):
+            out[i] = km
+    best = sorted(out, key=lambda i: (-(items[i].get("sig") or 0.0), out[i], i))[:cap]
+    return {i: out[i] for i in best}
 
 
 def label_place(dest, wikidata, fees):
@@ -131,8 +176,14 @@ def label_place(dest, wikidata, fees):
     rest = [i for i in order if i not in must][:RECOMMENDED_FACTOR * cap]
     label = {i: "must_see" for i in must}
     label.update({i: "recommended" for i in rest})
+    near = close_by(dest, items, must, wikidata, cap)
     counts = Counter()
     for i, it in enumerate(items):
+        it.pop("nearby", None)
+        it.pop("km", None)
+        if i in near:
+            it["nearby"] = True
+            it["km"] = round(near[i], 1)
         if it.get("dup") or it.get("noise"):
             # A duplicate is hidden by the app; it never outranks its twin.
             it["label"] = None

@@ -84,7 +84,7 @@ from 35% to 40% villages, towns and landscapes, and Hallstatt, Zermatt,
 Meteora, Lauterbrunnen, Kotor and Taormina join it.
 
 Multi-airport cities are one destination (T755): the primary airport's row
-(beauty_layer.CITY_PRIMARY_IATA, else the busiest) carries the city's rating,
+(city_slot.CITY_PRIMARY_IATA, else the busiest) carries the city's rating,
 and every other airport of the city becomes a gateway - `gateway_of: <primary
 id>` and no rating block of its own - so Rome, Paris and London appear once in
 every ranking, rail and top list. Flight search still reads the airport rows.
@@ -93,9 +93,11 @@ every ranking, rail and top list. Flight search still reads the airport rows.
 import json
 import math
 from pathlib import Path
+from statistics import median
 
 import appeal_scale
 import beauty_layer
+import city_slot
 import place_registries
 import rating_config
 from rating_config import cfg, int_keys, section
@@ -182,6 +184,10 @@ SIG_MAX = _D["sig_max"]                     # it.sig runs 0-3 (score_significanc
 # name patterns.
 POI_KIND_CATEGORY = section("poi_categories.kind_category")
 
+# Evidence v2 (E11): the uncapped record of what stands in a place.
+LANDMARKS = ROOT / "cache" / "wikidata_landmarks.json"
+KNOWN_WEIGHT = 2.0
+
 # Acclaim: what membership of each register is worth, 0-1. The one table
 # (config recognition.weights); score_place_candidates reads it too (T761,
 # T754-d). A place in two
@@ -214,12 +220,19 @@ TIER_CUTOFFS = int_keys(cfg("tiers.cutoffs"))
 TIER_LABELS = int_keys(cfg("tiers.labels"))
 
 # Hidden gem: rated high AND in the catalogue's low-fame tail, or curated
-# as a gem by the editors (and still at least tier-1 quality).
+# as a gem by the editors (and still good), and never on unmeasured fame.
+# E11: read on the v5 bands, not the v4 tiers. The config keys keep their v4
+# names: "2" is the fame limit from Very good up, "1" the limit for Good.
 HIDDEN_GEM_FAME_PCTL = int_keys(cfg("hidden_gem.max_fame_pctl_by_tier"))
 HIDDEN_GEM_MIN_SCORE = cfg("hidden_gem.curated_min_score")
-# The curator flag alone can't overrule fame: a place in the catalogue's TOP
-# fame tail (Utrecht at ~13k views/day) is not hidden, whatever the flag says.
-HIDDEN_GEM_CURATED_MAX_FAME_PCTL = cfg("hidden_gem.curated_max_fame_pctl")
+# The curator flag alone can't overrule fame, so it gets no wider limit than the
+# best-rated places do. On the dev half of the 90 blind labels of 2026-12-23 the
+# config's own 0.60 let in 16 gems above the 40th percentile: 6 known places (Lake
+# Bohinj, La Maddalena, the Langhe), 6 borderline, 4 right. Under it all 11 were right.
+# REQUEST to logic4 (rating.json is theirs): curated_max_fame_pctl 0.6 -> 0.4;
+# the min() goes when that lands.
+HIDDEN_GEM_CURATED_MAX_FAME_PCTL = min(
+    cfg("hidden_gem.curated_max_fame_pctl"), HIDDEN_GEM_FAME_PCTL[2])
 
 RATING_MODEL = {
     # T754: the rating version (rating v5, batch R1). The model maths is still
@@ -233,8 +246,9 @@ RATING_MODEL = {
     "weights": WEIGHTS,
     "tier_cutoffs": {str(k): v for k, v in TIER_CUTOFFS.items()},
     "tier_labels": {str(k): v for k, v in TIER_LABELS.items()},
-    "hidden_gem": ("(tier>=2 & fame_pctl<=0.40) or (tier==1 & fame_pctl<=0.20) "
-                   "or (curated gem & score>=7.0 & fame_pctl<=0.6)"),
+    "hidden_gem": (f"fame measured and ((very_good+ & fame_pctl<={HIDDEN_GEM_FAME_PCTL[2]}) "
+                   f"or (good & fame_pctl<={HIDDEN_GEM_FAME_PCTL[1]}) or (curated gem & "
+                   f"score>={HIDDEN_GEM_MIN_SCORE} & fame_pctl<={HIDDEN_GEM_CURATED_MAX_FAME_PCTL}))"),
     "scale": "absolute 0-10 (no percentile re-spreading, none within size class)",
     "confidence": ("curated: a hand appeal score exists; modelled: the "
                    "quantile calibration produced it; provisional: modelled "
@@ -384,16 +398,14 @@ def depth_items(did, dest):
     setting = [it for rows in beauty_layer.setting_items(dest).values()
                for it in rows]
     ring = []
-    if lat is not None and lon is not None:
-        idx = beauty_layer.nature_index()
-        for kind in beauty_layer.NATURE_KINDS:
-            for km, row in idx[kind].near(lat, lon, DEPTH_REACH_KM):
-                if km <= beauty_layer.SETTING_KM:
-                    continue
-                if row["score"] >= DEPTH_NATURE_MIN:
-                    ring.append(row)
-                    out.append((row["key"], "nature",
-                                DEPTH_WEIGHT["nature_item"]))
+    for rows in beauty_layer.nature_near(dest, DEPTH_REACH_KM).values():
+        for km, row in rows:
+            if km <= beauty_layer.SETTING_KM:
+                continue
+            if row["score"] >= DEPTH_NATURE_MIN:
+                ring.append(row)
+                out.append((row["key"], "nature",
+                            DEPTH_WEIGHT["nature_item"]))
     known = setting + ring
 
     items = (dest.get("activities") or {}).get("items_full") or []
@@ -433,7 +445,69 @@ def depth_items(did, dest):
     return out
 
 
-def depth_raw(did, dest):
+def sights_of_note(dests):
+    """{id: how much of note stands in the place}, evidence v2 (E11).
+
+    Every sight of the landmark harvest (backfill_landmarks.py: one Wikidata box
+    per place, ten or more Wikipedia languages, no cap per place), each worth 0.3
+    at the ten-language floor and more with the log of its languages. Towns,
+    events and organisations are left out (names_a_sight).
+
+    A sight belongs to one place, the one it lies deepest inside (distance over
+    the place's own radius), so a suburb does not count the big city's sights;
+    an area counts all it holds. A place nobody looked at (no harvest, or one
+    taken around its airport) gets the middle of its class, not nought.
+    """
+    from backfill_landmarks import box_elsewhere, names_a_sight
+    rows = (json.loads(LANDMARKS.read_text(encoding="utf-8"))
+            if LANDMARKS.exists() else {})
+    best, held, blind = {}, {}, []
+    for did in city_slot.slots(dests):
+        lat, lon = beauty_layer.centre(dests[did])
+        cls = appeal_scale.class_of(dests[did])
+        got = rows.get(did)
+        if got is None or lat is None or box_elsewhere(got, lat, lon):
+            blind.append((did, cls))
+            continue
+        own = DEPTH_POI_OWN_KM.get(cls)
+        held[did] = {}
+        for qid, plat, plon, langs, _img, _art, label, desc, types in got:
+            if qid in held[did] or not names_a_sight(types, label, desc):
+                continue
+            km = beauty_layer._haversine_km(lat, lon, plat, plon)
+            if km > (own or DEPTH_REACH_KM):
+                continue
+            held[did][qid] = 0.3 + math.log(max(langs, 10) / 10.0)
+            if own and km / own < best.get(qid, (9.9, None))[0]:
+                best[qid] = (km / own, did)
+    out, by_class = {}, {}
+    for did, sights in held.items():
+        cls = appeal_scale.class_of(dests[did])
+        area = DEPTH_POI_OWN_KM.get(cls) is None
+        out[did] = sum(v for q, v in sights.items() if area or best[q][1] == did)
+        by_class.setdefault(cls, []).append(out[did])
+    for did, cls in blind:
+        out[did] = median(by_class.get(cls) or [0.0])
+    return out
+
+
+def raw_depths(dests):
+    """{id: raw depth} of a whole catalogue."""
+    note = sights_of_note(dests) if beauty_layer.EVIDENCE_V2 else {}
+    return {did: depth_raw(did, d, note.get(did, 0.0)) for did, d in dests.items()}
+
+
+def depth_raw(did, dest, note=0.0):
+    """How much there is to do: the listed items plus, with evidence v2 (OFF
+    until the owner approves: beauty_layer.EVIDENCE_V2), KNOWN_WEIGHT x log2(1 +
+    sights of note). The list alone is cut at 52 sights and the labels at 32, so
+    for a large place it only told which kinds happened to be listed: Berlin sat
+    at the 58th metro percentile and Tallinn at the 40th.
+    """
+    return depth_listed(did, dest) + KNOWN_WEIGHT * math.log2(1.0 + note)
+
+
+def depth_listed(did, dest):
     """Diminishing returns within a category (the i-th item counts w / i, up
     to DEPTH_PER_CATEGORY), plus a bonus per category covered, so variety
     beats ten churches."""
@@ -470,7 +544,7 @@ def depth_map(dests, knots=None):
     Returns (map, raw map)."""
     if knots is None:
         knots = rating_config.reference("rating")["depth_knots"]
-    raw = {did: depth_raw(did, d) for did, d in dests.items()}
+    raw = raw_depths(dests)
     out = {}
     for did, d in dests.items():
         k = knots.get(appeal_scale.class_of(d)) or knots.get("__pooled__")
@@ -755,7 +829,7 @@ def build_reference(dests):
     appeal = load_curated_appeal()
     pv = load_dest_pageviews()
     scales = appeal_scale.scales_for(dests, appeal)
-    raw = {did: depth_raw(did, d) for did, d in dests.items()}
+    raw = raw_depths(dests)
     raw_by_class = {}
     for did, d in dests.items():
         raw_by_class.setdefault(appeal_scale.class_of(d), []).append(raw[did])
@@ -773,6 +847,7 @@ def build_reference(dests):
     slots = _city_slots(dests, ids)
     slot_views = [pv.get(ids[i]) or 0 for i in sorted(set(slots))]
     return {
+        "evidence_v2": beauty_layer.EVIDENCE_V2,
         "n_destinations": len(dests),
         "n_curated": sum(len(v) for v in curated_by_class.values()),
         "n_fitted": sum(len(v) for v in fitted_by_class.values()),
@@ -793,24 +868,11 @@ def _city_slots(dests, ids):
     """index -> the index of its city's representative row.
 
     Multi-airport cities (Rome's FCO and CIA, London's four) are one city:
-    the primary airport (beauty_layer's convention) represents it.
+    the primary airport (city_slot.py) represents it.
     """
-    groups = {}
-    for i, did in enumerate(ids):
-        d = dests[did]
-        if d.get("tier") != "airport":
-            continue
-        key = (d.get("iso2"), beauty_layer._base_city(d.get("city")))
-        groups.setdefault(key, []).append(i)
-    rep = list(range(len(ids)))
-    for idxs in groups.values():
-        if len(idxs) < 2:
-            continue
-        recs = [dests[ids[i]] for i in idxs]
-        pi = idxs[recs.index(beauty_layer._pick_primary(recs))]
-        for i in idxs:
-            rep[i] = pi
-    return rep
+    index = {did: i for i, did in enumerate(ids)}
+    head = city_slot.primary_of({did: dests[did] for did in ids})
+    return [index[head[did]] for did in ids]
 
 
 def compute_ratings(dests):
@@ -824,6 +886,11 @@ def compute_ratings(dests):
     pv = load_dest_pageviews()
     appeal = load_appeal()
     ref = rating_config.reference("rating")
+    if bool(ref.get("evidence_v2")) != beauty_layer.EVIDENCE_V2:
+        raise ValueError(
+            "evidence_v2.live does not match the frozen rating reference: the depth "
+            "breakpoints were measured the other way. Recalibrate "
+            "(apply_rating_layer.py --recalibrate --version <new>) in the same run")
 
     scales = appeal_scale.frozen_scales()
     if DEPTH_LIVE:
@@ -950,7 +1017,7 @@ def compute_ratings(dests):
                             .read_text(encoding="utf-8"))
     except OSError:
         fabric = {}
-    measured_fame = set(pv)
+    measured_fame = {did for did, v in pv.items() if v is not None}
 
     counts = {3: 0, 2: 0, 1: 0, 0: 0, "hidden_gem": 0,
               "curated": 0, "modelled": 0, "provisional": 0,
@@ -968,11 +1035,8 @@ def compute_ratings(dests):
         if FORMULA == "v5" and "appeal" not in comps[i]:
             score = min(score, ESTIMATED_CAP)
         tier = tier_for(score)
-        fame_pct = fame_pctls[i]
-        hidden = ((tier >= 2 and fame_pct <= HIDDEN_GEM_FAME_PCTL[2])
-                  or (tier == 1 and fame_pct <= HIDDEN_GEM_FAME_PCTL[1])
-                  or (curated_gem[i] and score >= HIDDEN_GEM_MIN_SCORE
-                      and fame_pct <= HIDDEN_GEM_CURATED_MAX_FAME_PCTL))
+        hidden = is_hidden_gem(score, fame_pctls[i], did in measured_fame,
+                               curated_gem[i])
         conf, inputs = confidence_for(
             dests[did], "appeal" in comps[i],
             did in measured_fame, bool(fabric.get(did)))
@@ -1013,6 +1077,30 @@ def compute_ratings(dests):
         if dests[did].get("gateways"):
             dests[did]["gateways"].sort()
     return counts
+
+
+def is_hidden_gem(score, fame_pct, measured, curated):
+    """A place that rates well and that few people look up.
+
+    ``fame_pct`` is the frozen fame percentile (0 to 1), ``measured`` whether a
+    pageview count exists at all, ``curated`` the editors' gem flag. Unmeasured
+    fame reads as 0 views, the most hidden there is, so without a measurement
+    nothing is called hidden. Precision before count: a known place called a
+    hidden gem costs more trust than a missed one.
+    """
+    if not measured:
+        return False
+    band = band_of(score)
+    if band in ("exceptional", "excellent", "very_good"):
+        limit = HIDDEN_GEM_FAME_PCTL[2]
+    elif band == "good":
+        limit = HIDDEN_GEM_FAME_PCTL[1]
+    else:
+        limit = -1.0
+    if fame_pct <= limit:
+        return True
+    return bool(curated and score >= HIDDEN_GEM_MIN_SCORE
+                and fame_pct <= HIDDEN_GEM_CURATED_MAX_FAME_PCTL)
 
 
 def band_of(score):

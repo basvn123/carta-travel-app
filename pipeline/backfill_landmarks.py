@@ -95,6 +95,44 @@ BAD_DESC_RE = re.compile(
     r"conference|federation|trade union|department|agency|commission|committee",
     re.IGNORECASE)
 
+# E11: BAD_DESC_RE has no word boundaries and reads the whole description, so
+# "church in Warsaw" fell to "war", "museum in Amsterdam ... wartime diarist" to
+# the same, and "cathedral in Chichester District" to "district": 1 in 8 of the
+# rows no type rules out. names_a_sight reads the noun the description is about.
+_NOUN_END = re.compile(r"\b(?:in|of|at|near|on|from|to|for|by|between|within|located|"
+                       r"situated|dedicated|where|that|which|and part)\b|[,;:(]")
+_NOT_A_SIGHT_RE = re.compile(
+    r"\b(?:municipality|city|town|township|village|hamlet|locality|settlement|"
+    r"district|province|region|commune|comune|parish|neighbou?rhood|quarter|"
+    r"arrondissement|suburb|borough|county|area|community|subdivision|unit|"
+    r"voivodeship|country|capital|state|empire|kingdom|duchy|principality|dynasty|"
+    r"bombing|attack|massacre|battle|war|siege|treaty|riot|disaster|accident|crash|"
+    r"flight|event|edition|contest|competition|race|festival|championship|tournament|"
+    r"organi[sz]ation|association|institute|institution|university|college|school|"
+    r"club|company|team|conference|federation|union|department|agency|commission|"
+    r"committee|newspaper|magazine|airline|airport|station|street|road|river|"
+    r"diocese|archdiocese|bishopric|language|people|tribe|culture)(?:e?s)?$",
+    re.IGNORECASE)
+_EVENT_NAME_RE = re.compile(
+    r"\b(?:battle|siege|treaty|championships?|olympics?|grand prix|contest|bombing|"
+    r"attacks?|massacre|flight \d+|airport)\b", re.IGNORECASE)
+_ANCIENT_RE = re.compile(r"\b(?:ancient|archaeolog\w+|ruined|roman|prehistoric|protected|natural|"
+                         r"nature|recreation\w*|old town|historic(?:al)? district)\b",
+                         re.IGNORECASE)
+
+
+def names_a_sight(types, label, sdesc):
+    """Is this row something to stand in front of, not a town, an event or an
+    organisation? By type first, then by the noun of the English description
+    ("ancient city", "old town" and "protected area" are sights)."""
+    if any(t in TYPE_BLACKLIST for t in types or ()):
+        return False
+    if label and _EVENT_NAME_RE.search(label):
+        return False
+    noun = _NOUN_END.split(sdesc or "", maxsplit=1)[0].strip()
+    return not (_NOT_A_SIGHT_RE.search(noun) and not _ANCIENT_RE.search(noun))
+
+
 # P31 type -> human "kind" label, most-specific wins by list order.
 KIND_MAP = [
     ("Q2977", "Cathedral"), ("Q163687", "Basilica"), ("Q16970", "Church"),
@@ -160,6 +198,15 @@ def dest_center(d):
     return lat, lon
 
 
+def box_elsewhere(rows, lat, lon):
+    """Were these rows asked around another point? Every row lies in the box it
+    was asked for, so one outside today's box proves it. 73 airport places were
+    harvested around the runway before their city centre was known (Vienna,
+    Split, Lyon, Marseille), so the city itself was never looked at."""
+    edge = BOX_DEG + 0.0005
+    return any(abs(r[1] - lat) > edge or abs(r[2] - lon) > edge for r in rows)
+
+
 # --------------------------------------------------------------------------- #
 def query_box(lat, lon, lang, deg=BOX_DEG):
     """[(qid, lat, lon, sitelinks, img|None, article|None, label, shortdesc, types)]
@@ -221,7 +268,8 @@ def harvest(limit=None):
     cache = load(CACHE) if CACHE.exists() else {}
 
     todo = [(i, d) for i, d in dests.items()
-            if i not in cache and all(c is not None for c in dest_center(d))]
+            if all(c is not None for c in dest_center(d))
+            and (i not in cache or box_elsewhere(cache[i], *dest_center(d)))]
     if limit:
         todo = todo[:limit]
     print(f"{len(todo)} destinations to query (cache has {len(cache)})")
@@ -230,7 +278,8 @@ def harvest(limit=None):
     for i, d in todo:
         lat, lon = dest_center(d)
         lang = COUNTRY_LANG.get(d.get("iso2") or "", "en")
-        result, got = [], False
+        # a moved box that fails keeps its old rows and is tried again next run
+        result, got = cache.get(i, []), False
         for deg in (BOX_DEG, BOX_DEG / 2):
             for attempt in range(len(BACKOFFS) + 1):
                 try:
