@@ -25,9 +25,8 @@
    ]
   },
   "ask/read.js": {
-   "why": "Reading a question (E1): at most three names of one question are looked up in turn, and a town of at least so many people is no guess beside a strange word. Counts, no euro amount",
+   "why": "Reading a question (E1): at most three names of one question are looked up in turn. A count, no euro amount",
    "names": [
-    "BIG",
     "NAMES"
    ]
   },
