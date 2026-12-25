@@ -7,7 +7,7 @@ import { dayStrip, labelThatFits } from './dayStrip.js';
 
 /**
  * A town's bracket under its days. Its words are never cut: the town and its
- * nights, else the nights, else the number with a moon, else nothing. Measured,
+ * nights, else the nights, else the number with a moon, else the moon. Measured,
  * not guessed: the room and the words change with the width, the language, the
  * font and a name that comes in late. A screen reader always gets the whole.
  */
@@ -19,6 +19,7 @@ function Bracket({ b, on, name, nights }) {
     <><HouseIcon.pinSolid size={14} aria-hidden="true" /><b>{name}</b><span>{nights}</span></>,
     <span>{nights}</span>,
     <><span>{b.nights}</span><HouseIcon.moon size={12} aria-hidden="true" /></>,
+    <HouseIcon.moon size={12} aria-hidden="true" />,
   ];
   useLayoutEffect(() => {
     const el = box.current;
@@ -36,10 +37,10 @@ function Bracket({ b, on, name, nights }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <span ref={box} className={`daystrip-bracket${on ? ' is-on' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
+    <span ref={box} className={`daystrip-bracket${on ? ' is-on' : ''}${fit === 0 ? ' is-named' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
       data-from={b.from} data-to={b.to} data-nights={b.nights}>
       <span className="sr-only">{name}, {nights}</span>
-      {fit >= 0 && <span className="daystrip-label" aria-hidden="true">{labels[fit]}</span>}
+      <span className="daystrip-label" aria-hidden="true">{labels[fit]}</span>
       <span className="daystrip-sizes" aria-hidden="true" ref={sizes}>
         {labels.map((x, i) => <span key={i} className="daystrip-label">{x}</span>)}
       </span>

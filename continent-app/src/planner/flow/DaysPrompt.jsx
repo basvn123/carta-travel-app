@@ -201,7 +201,7 @@ export function DaysPrompt({ onClose, onPlan, day = null, defer = false }) {
  */
 function OneChips({ id, label, value, onChange, options }) {
   return (
-    <div className="pdh-group">
+    <div className="pdh-group is-wide">
       <p className="pdh-q" id={id}>{label}</p>
       <ChipGroup label={label} className="pdh-chips">
         {options.map((o) => (

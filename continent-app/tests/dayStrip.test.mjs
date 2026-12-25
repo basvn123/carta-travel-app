@@ -33,12 +33,12 @@ test("a stop with no nights takes no bracket; no stops is no days", () => {
   assert.deepEqual(dayStrip([], "2027-05-12"), { days: [], brackets: [], travel: [] });
 });
 
-test("a bracket says the longest label that fits whole, and nothing when none does", () => {
+test("a bracket says the longest label that fits whole, and the last when none does", () => {
   const widths = [120, 52, 24]; // the town and its nights, the nights, the number with the moon
   assert.equal(labelThatFits(widths, 200), 0);
   assert.equal(labelThatFits(widths, 120), 0, "an exact fit is a fit");
   assert.equal(labelThatFits(widths, 119), 1);
   assert.equal(labelThatFits(widths, 40), 2);
-  assert.equal(labelThatFits(widths, 23), -1);
-  assert.equal(labelThatFits([0, 0, 0], 100), -1, "a label that is not laid out has not been measured");
+  assert.equal(labelThatFits(widths, 23), 2, "too small for all: the last, never an empty bracket");
+  assert.equal(labelThatFits([0, 40, 24], 100), 1, "a label that is not laid out has not been measured");
 });

@@ -17,11 +17,12 @@ const DAY_MS = 86400000;
 
 /**
  * What fits under a town's days, whole: the first of the labels, longest first,
- * that is no wider than the room. -1 is none of them: a bare bracket says less
- * than a cut word, and never something wrong.
+ * that is no wider than the room. The last one (the moon) is the smallest and
+ * the way out: an empty bracket reads as something missing (owner, 2026-12-25).
  */
 export function labelThatFits(widths, room) {
-  return widths.findIndex((w) => w > 0 && w <= room);
+  const i = widths.findIndex((w) => w > 0 && w <= room);
+  return i < 0 ? widths.length - 1 : i;
 }
 
 function isoPlus(iso, n) {

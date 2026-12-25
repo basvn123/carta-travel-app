@@ -9322,7 +9322,7 @@ export const de = {
   "pf.o.food": "Essen",
   "pf.q.food": "Wie isst du am liebsten?",
   "pf.o.street": "Streetfood unterwegs",
-  "pf.o.local": "Lokale Lokale zum Sitzen",
+  "pf.o.local": "Lokale zum Hinsetzen",
   "pf.o.fine": "Gehobene Küche",
   "pf.o.cook": "Selbst kochen",
   "pf.q.around": "Wie bist du unterwegs?",

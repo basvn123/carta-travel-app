@@ -1831,6 +1831,8 @@
 }
 .daystrip-bracket { position: relative; }
 .daystrip-label { display: inline-flex; align-items: center; gap: var(--space-1); width: max-content; }
+/* A strip that scrolls hides a long bracket's middle, so the name stands at its start, read before anyone scrolls. */
+.daystrip-wrap:is(.has-more-l, .has-more-r) .daystrip-bracket.is-named { justify-content: flex-start; }
 /* The labels the bracket chooses from, laid out to be measured and never seen (DayStrip.jsx). */
 .daystrip-sizes { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
 .daystrip-bracket b { color: var(--text); font-weight: 800; }
@@ -1996,9 +1998,11 @@
 .tpg-reel .tpg-stub {
   bottom: calc(var(--space-5) + var(--space-2));
   overflow: hidden;
-  width: 66px;
+  /* As wide as its longest word or figure, so 134 days keep the air that 14 have. The painted edge is 12 px. */
+  width: min-content;
+  min-width: 66px;
   min-height: 0;
-  padding: var(--space-2) 6px 7px var(--space-4);
+  padding: var(--space-2) 6px 7px calc(12px + 6px);
   border-left: 0;
   border-radius: var(--radius-panel);
   rotate: 5deg;
