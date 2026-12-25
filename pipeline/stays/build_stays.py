@@ -366,19 +366,14 @@ def build(dests, obs, proof=None):
 
     `proof` is what prove_lists said. Without it no list is proven and no tier reads
     "measured": a caller that forgets the check gets estimates, never a wrong measurement.
-    The price alarm (list_proof.price_alarm) is noted in it, and a list that is not proven
-    and whose price is far from its neighbours' becomes "wrong" there: it is left out too."""
+    The price alarm (list_proof.price_alarm) is noted in it for a person to read. It takes
+    nothing out: the two lists it once did (Dorchester, the Jurassic Coast) stood in their place."""
     proof = {} if proof is None else proof
     records = _records(dests, obs, proof)
     for i, odd in lp.price_alarm(records, dests, proof).items():
         proof.setdefault(i, {"word": lp.UNCHECKED, "why": "no Booking list", "n": 0, "names": [], "far_names": []})
         proof[i]["price"] = odd
-    # Dorms and hostel rooms are left aside: they come from Hostelworld, which is another list.
-    doubt = [i for i, p in proof.items() if p["word"] == lp.UNCHECKED and p["n"]
-             and any(t not in ("dorm", "private") for t, *_ in p.get("price") or ())]
-    for i in doubt:
-        proof[i].update(word=lp.WRONG, why=f"{proof[i]['why']}, and its price is far from the neighbours'")
-    return _records(dests, obs, proof) if doubt else records
+    return records
 
 
 def _records(dests, obs, proof):

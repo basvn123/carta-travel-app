@@ -167,11 +167,11 @@ def around(price_x, word, near=6):
     return B.build(dests, obs, proof), proof
 
 
-def test_an_odd_price_takes_an_unproven_list_out_and_only_flags_a_proven_one():
-    recs, proof = around(250, P.UNCHECKED)
-    assert "x" not in recs and proof["x"]["word"] == P.WRONG and "price is far" in proof["x"]["why"]
-    recs, proof = around(250, P.RIGHT)
-    assert recs["x"]["beds"]["hotel3"] == 250 and proof["x"]["price"] == [("hotel3", 250, 102, 6)]
+def test_an_odd_price_is_listed_for_a_look_and_takes_nothing_out():
+    for word in (P.UNCHECKED, P.RIGHT):
+        recs, proof = around(250, word)
+        assert recs["x"]["beds"]["hotel3"] == 250 and proof["x"]["word"] == word
+        assert proof["x"]["price"] == [("hotel3", 250, 102, 6)]
     assert any("price to look at" in line for line in P.summary(proof, [dest("x", "Cervo", (0, 0))] + [
         dest(f"n{k}", "N", (0, 0)) for k in range(6)]))
 
@@ -182,4 +182,4 @@ def test_a_price_like_the_neighbours_or_without_neighbours_raises_nothing():
 
 
 def test_half_the_neighbours_price_is_odd_too():
-    assert "x" not in around(45, P.UNCHECKED)[0]
+    assert around(45, P.UNCHECKED)[1]["x"]["price"] == [("hotel3", 45, 102, 6)]
