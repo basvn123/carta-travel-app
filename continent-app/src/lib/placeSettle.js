@@ -236,17 +236,18 @@ function moveBookings(bookings, moves) {
   return out;
 }
 
-/** The typed bed prices of a trip, { [place]: euros }. Both pages priced: one
- *  stay costs both; two stays apart, which one price cannot tell apart, each
- *  take half, so the trip's total is what was typed. */
-function sumStays(own, stops) {
+/** The typed bed prices of a trip, { [place]: euros }: every stay costs the price
+ *  of its place. Both pages priced: the stays that are left share what the
+ *  stays before (`from`) cost together, so the trip's total is what was typed. */
+function sumStays(own, stops, from) {
   if (!isObj(own)) return own;
   const out = {};
   for (const [id, eur] of Object.entries(own)) {
     const to = resolvePlaceId(id);
     const twin = Object.keys(own).find((x) => x !== id && resolvePlaceId(x) === to);
-    const times = twin ? Math.max(1, stops.filter((s) => s?.[idKeyOf(s)] === to).length) : 1;
-    out[to] = twin ? Math.round(((Number(own[id]) || 0) + (Number(own[twin]) || 0)) * 100 / times) / 100 : eur;
+    const times = (list, x) => Math.max(1, list.filter((s) => s?.[idKeyOf(s)] === x).length);
+    const cost = (x) => (Number(own[x]) || 0) * times(from, x);
+    out[to] = twin ? Math.round((cost(id) + cost(twin)) * 100 / times(stops, to)) / 100 : eur;
   }
   return out;
 }
@@ -262,8 +263,8 @@ function settleTrip(trip) {
   const moves = stayMoves(trip.stops, { ownLegs: trip.ownLegs || trip.stops[0]?.choices?.ownLegs });
   const out = { ...trip, stops: moveStops(trip.stops, moves) };
   const own = out.stops[0]?.choices?.ownStays;
-  if (own) out.stops[0] = { ...out.stops[0], choices: { ...out.stops[0].choices, ownStays: sumStays(own, out.stops) } };
-  if (out.ownStays) out.ownStays = sumStays(out.ownStays, out.stops);
+  if (own) out.stops[0] = { ...out.stops[0], choices: { ...out.stops[0].choices, ownStays: sumStays(own, out.stops, trip.stops) } };
+  if (out.ownStays) out.ownStays = sumStays(out.ownStays, out.stops, trip.stops);
   if (moves) {
     for (const k of ['legModes', 'ownLegs']) if (k in out) out[k] = moveLegs(out[k], moves);
     if (Array.isArray(out.planBeds)) out.planBeds = out.planBeds.filter((_, i) => !moves.stays[i] || moves.stays[i].to !== moves.stays[i - 1]?.to);

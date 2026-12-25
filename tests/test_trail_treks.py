@@ -74,7 +74,8 @@ def test_counts_on_the_fixture(built):
     assert report["treks"] == 4
     assert report["refused"] == {"single_stage": 1, "order_conflict": 1,
                                  "loop_network": 1, "not_one_path": 1,
-                                 "too_many": 0}
+                                 "too_many": 0, "mostly_missing": 0,
+                                 "unproven_few": 0, "loose_ends": 0}
     assert report["rows_left_out"]["variant"] == 1
     assert report["stages_in_treks"] == len(refs) == 13
     assert report["treks_cross_border"] == 1
@@ -255,3 +256,69 @@ def test_hierarchy_gives_a_stage_its_superroute_count():
     assert out[1]["count"] == 3
     assert [out[i]["count"] for i in (2, 3, 4)] == [3, 3, 3]
     assert [out[i]["index"] for i in (2, 3, 4)] == [1, 2, 3]
+
+
+# -- D24 (data4): a few stages are not the whole route ------------------------
+
+def _trek(n, km=20.0, top=None, **kw):
+    top = top or n
+    return {"name": "Kette Weg", "n": n, "km": n * km,
+            "stages": [{"i": i} for i in range(top - n + 1, top + 1)], **kw}
+
+
+def test_three_stages_of_a_long_route_are_not_that_route():
+    whole = treks.WholeLengths([{"name": "Nordkalottruta", "osm_rel": 9, "qid": "Q1", "length_km": 800}])
+    for by in ({"osm": 9}, {"wd": "Q1"}, {"name": "Nordkalottruta"}):
+        assert treks.incomplete({**_trek(3), **by}, whole) == "mostly_missing"
+    assert treks.incomplete({**_trek(33), "osm": 9}, whole) is None        # 660 of 800 km
+
+
+def test_the_stage_count_and_the_highest_number_count_too():
+    none = treks.WholeLengths()
+    assert treks.incomplete(_trek(3, of=30), none) == "mostly_missing"
+    assert treks.incomplete(_trek(3, top=16), none) == "mostly_missing"
+    assert treks.incomplete(_trek(8, of=10), none) is None
+
+
+def test_a_few_stages_need_proof_that_they_are_all():
+    none = treks.WholeLengths()
+    assert treks.incomplete(_trek(2), none) == "unproven_few"
+    assert treks.incomplete(_trek(3), none) == "unproven_few"         # GR 249: 3 of 35
+    assert treks.incomplete(_trek(4), none) is None
+    assert treks.incomplete(_trek(2, of=2), none) is None
+    assert treks.incomplete(_trek(2), treks.WholeLengths([{"name": "Kette Weg", "length_km": 42}])) is None
+
+
+def test_a_refused_trek_leaves_its_stages_as_loose_walks():
+    rows = [_stage(1, P[0], P[1], pos=1), _stage(2, P[1], P[2], pos=2)]
+    assert treks.build(rows)[0]
+    trek_list, refs, report = treks.build(rows, lengths=treks.WholeLengths())
+    assert (trek_list, refs, report["refused"]["unproven_few"]) == ([], {}, 1)
+
+
+def _whole(n_parent, stages):
+    parent = {**_stage(90, P[0], P[3]), "name": "Kette Weg",
+              "h": {"cls": "parent", "n": n_parent}}
+    for s in stages:
+        s["h"]["of"] = 90
+    return treks.build([parent, *stages], lengths=treks.WholeLengths())
+
+
+def test_the_published_parent_row_says_how_many_stages_there_are():
+    three = [_stage(i, P[i - 1], P[i], pos=i) for i in (1, 2, 3)]
+    (trek,), _, _ = _whole(3, three)
+    assert (trek["n"], trek["of"], trek["row"]) == (3, 3, 90)
+    three = [_stage(i, P[i - 1], P[i], pos=i) for i in (1, 2, 3)]
+    assert _whole(9, three)[2]["refused"]["mostly_missing"] == 1
+
+
+def test_arms_that_do_not_meet_are_not_one_walk():
+    # Four side arms 10 km and more apart, near enough for the jump rule.
+    arms = [_stage(i, [10.0 + i * 0.2, 50.0], [10.0 + i * 0.2, 50.02], pos=i) for i in (1, 2, 3, 4)]
+    assert treks.build(arms)[0]
+    assert treks.build(arms, lengths=treks.WholeLengths())[2]["refused"]["loose_ends"] == 1
+
+
+def test_the_export_asks_for_the_whole_length():
+    src = (ROOT / "pipeline" / "trails" / "export_wire.py").read_text(encoding="utf-8")
+    assert "lengths=treks.WholeLengths.load()" in src

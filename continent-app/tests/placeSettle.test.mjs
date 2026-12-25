@@ -4,11 +4,12 @@
 // Run: npm test (continent-app/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { settlePlaces, stayMoves } from '../src/lib/placeSettle.js';
 import { settleDevice } from '../src/lib/placeBoot.js';
 import { encodeTripShare, decodeTripShare, encodeDayShare, decodeDayShare } from '../src/lib/shareLink.js';
 import { syncAccountThings } from '../src/auth/accountSync.js';
-import { listTrips, TRIPS_KEY } from '../src/planner/tripsStore.js';
+import { listTrips, startNewTrip, TRIPS_KEY } from '../src/planner/tripsStore.js';
 import { settleRows, storedRows } from '../src/auth/accountRows.js';
 
 const DRAFT = 'carta.tripDraft.v1';
@@ -199,6 +200,57 @@ test('a device that synced before the merge has nothing new to send after it, an
   assert.equal(cloud.pushed, 0);
 });
 
+/** One account, read by the old app (raw) and by this one (settled). */
+function account() {
+  const table = new Map();
+  const put = (rows) => { for (const r of rows) table.set(`${r.kind}|${r.item_id}`, structuredClone(r)); };
+  const all = () => [...table.values()].map((r) => structuredClone(r));
+  const seen = new Map();
+  return {
+    old: { fetch: async () => all(), upsert: async (rows) => put(rows) },
+    now: { fetch: async () => settleRows(all(), seen), upsert: async (rows) => put(storedRows(rows, seen)) },
+    trip: () => { const r = [...table.values()].find((x) => x.kind === 'trip'); return r.deleted_at ? null : JSON.parse(r.body.keys[DRAFT]); },
+  };
+}
+const editTrip = (dev, at, change) => {
+  const rec = dev.json(TRIPS_KEY);
+  const t = rec.trips.find((x) => x.keys?.[DRAFT]);
+  const d = JSON.parse(t.keys[DRAFT]);
+  change(d);
+  t.keys[DRAFT] = JSON.stringify(d);
+  t.updatedAt = at;
+  dev.setItem(TRIPS_KEY, JSON.stringify(rec));
+};
+
+for (const open of [false, true]) {
+  test(`an old copy on this device never beats what another device did since (trip ${open ? 'open' : 'not open'} here)`, async () => {
+    for (const what of ['edited there', 'removed there', 'edited here last']) {
+      const acc = account();
+      const sync = (storage, cloud, now) => syncAccountThings({ userId: 'u', storage, cloud, now });
+      const phone = device({ [DRAFT]: { planLabel: 'first', tripStart: '2027-05-01', tripEnd: '2027-05-05', stops: [stay('gem:brugnato-it', 4)], planned: true } });
+      listTrips(phone, 1000);
+      if (!open) startNewTrip(phone, 1100);
+      await sync(phone, acc.old, 2000);
+      const laptop = device();
+      await sync(laptop, acc.old, 3000);
+      if (what === 'removed there') laptop.setItem(TRIPS_KEY, JSON.stringify({ ...laptop.json(TRIPS_KEY), trips: [] }));
+      else editTrip(laptop, 50000, (d) => { d.planLabel = 'laptop'; d.stops.push(stay('PSA', 3)); });
+      await sync(laptop, acc.old, 51000);
+      if (what === 'edited here last') {
+        if (open) { const d = phone.json(DRAFT); phone.setItem(DRAFT, JSON.stringify({ ...d, planLabel: 'phone' })); }
+        editTrip(phone, 60000, (d) => { d.planLabel = 'phone'; });
+      }
+      settleDevice(phone);
+      settleDevice(phone); // started twice before it was online
+      await sync(phone, acc.now, 100000);
+      if (what === 'removed there' && !open) assert.equal(acc.trip(), null, 'a removed trip stays removed');
+      else if (what === 'edited there') assert.deepEqual([acc.trip().planLabel, acc.trip().stops.length], ['laptop', 2]);
+      else if (what === 'edited here last') assert.equal(acc.trip().planLabel, 'phone', 'an edit made offline still counts');
+      assert.equal(phone.json('carta.accountSync.v1').was, undefined, 'the next sync stands on its own marks');
+    }
+  });
+}
+
 /* ---- an account's trip: the stays stay as they are in the database, what lies beside them moves once ---- */
 
 test('the picks beside an account\'s trip move once, also when the trip is read again or synced', async () => {
@@ -229,4 +281,94 @@ test('the picks beside an account\'s trip move once, also when the trip is read 
     assert.deepEqual(loadAssignments('t1'), { 0: { 0: [2, 3] } });
     assert.equal(loadPrefs('t1').placesSettled, 1);
   } finally { delete globalThis.window; }
+});
+
+/** The plan store as one device has it: its own storage, its own memory. */
+async function planDevice(name, init = {}) {
+  const store = device(init);
+  const S = await import(`../src/planner/dayPlanStore.js?${name}`);
+  const on = (fn) => {
+    globalThis.window = { localStorage: store, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+    try { return fn(S); } finally { delete globalThis.window; }
+  };
+  return { on, S };
+}
+const row = (destination_id, position, arrive_date, depart_date) => ({ destination_id, position, arrive_date, depart_date, choices: {} });
+
+test('a trip saved under the kept pages still says where the old numbers point', async () => {
+  const { settleStops, choicesToSave } = await import('../src/auth/settleStops.js');
+  const { loadAssignments, loadTripExtras } = await import('../src/planner/dayPlanStore.js');
+  const here = (init, fn) => { globalThis.window = { localStorage: device(init) }; try { return fn(); } finally { delete globalThis.window; } };
+  const cases = [
+    ['s1', [row('gem:lampedusa', 0, '2027-05-01', '2027-05-03')],
+      { 'carta.dayplan.s1': { 0: { 0: [0, 4] } } }, { 0: { 0: [2, 6] } }, undefined],
+    ['s2', [row('gem:brugnato', 0, '2027-05-01', '2027-05-03'), row('gem:brugnato-it', 1, '2027-05-03', '2027-05-04'), row('PSA', 2, '2027-05-04', '2027-05-06')],
+      { 'carta.dayplan.s2': { 2: { 0: [7] } }, 'carta.tripextras.s2': { bookings: { 'stay-2': { ref: 'PISA' } } } }, { 1: { 0: [7] } }, { 'stay-1': { ref: 'PISA' } }],
+  ];
+  for (const [id, rows, stored, picks, bookings] of cases) {
+    const read = here(stored, () => settleStops(id, rows));
+    // Saved twice: the second save starts from what the first one wrote.
+    let saved = rows;
+    for (let i = 0; i < 2; i += 1) {
+      const stops = here({}, () => settleStops(id, saved));
+      assert.equal(stops[0].choices.placesWas, undefined, 'no screen sees the old stays');
+      assert.deepEqual(stops.map((s) => s.destination_id), read.map((s) => s.destination_id));
+      saved = stops.map((s, k) => (k ? s : { ...s, choices: choicesToSave(id, s.choices) }));
+    }
+    here(stored, () => {
+      settleStops(id, saved);
+      assert.deepEqual(loadAssignments(id), picks);
+      if (bookings) assert.deepEqual(loadTripExtras(id).bookings, bookings);
+      settleStops(id, saved);
+      assert.deepEqual(loadAssignments(id), picks, 'read again, moved once');
+    });
+  }
+  assert.deepEqual(choicesToSave('never-retired', { a: 1 }), { a: 1 });
+});
+
+test('a pull moves only what it brought, before or after the trip is read', async () => {
+  const stops = [row('LMP', 0, '2027-05-01', '2027-05-02'), row('gem:lampedusa', 1, '2027-05-02', '2027-05-03'), row('PSA', 2, '2027-05-03', '2027-05-04')];
+  for (const tripFirst of [true, false]) {
+    const { on } = await planDevice(`pull${tripFirst}`, { 'carta.dayplan.t': { 2: { 0: [7] } }, 'carta.tripextras.t': { bookings: { 'stay-2': { ref: 'PISA' } } } });
+    on((S) => S.settlePlan('t', stops));
+    const dev = tripFirst ? { on } : await planDevice('pull-reload', on((S) => ({
+      'carta.dayplan.t': S.loadAssignments('t'), 'carta.dayprefs.t': S.loadPrefs('t'), 'carta.tripextras.t': S.loadTripExtras('t') })));
+    dev.on((S) => {
+      const settled = Boolean(S.loadPrefs('t')?.placesSettled);
+      const payload = { assignments: { 2: { 0: [3] } }, prefs: { pace: 'slow' }, extras: null };   // the old app, without bookings
+      S.persistAssignments('t', payload.assignments, { remote: true });
+      S.persistPrefs('t', payload.prefs, { remote: true });
+      S.settlePulledPlan('t', payload, settled);
+      if (!tripFirst) S.settlePlan('t', stops);
+      assert.deepEqual(S.loadAssignments('t'), { 1: { 0: [3] } });
+      assert.deepEqual(S.loadTripExtras('t').bookings, { 'stay-1': { ref: 'PISA' } }, 'moved once');
+      assert.equal(S.loadPrefs('t').placesSettled, 1);
+    });
+  }
+});
+
+test('typed bed prices: the trip costs what it did, also with three stays on one place', () => {
+  const trip = { stops: [stay('gem:lampedusa', 2), stay('PSA', 1), stay('LMP', 2), stay('PSA', 1), stay('gem:lampedusa', 1)], ownStays: { 'gem:lampedusa': 60, LMP: 100, PSA: 40 } };
+  const total = (t) => t.stops.reduce((n, s) => n + t.ownStays[s.destinationId], 0);
+  const out = settlePlaces(trip);
+  assert.equal(out.stops.length, 5);
+  assert.ok(Math.abs(total(out) - total(trip)) < 0.02, `${total(trip)} became ${total(out)}`);
+});
+
+test('the app does settle where it should: every hook is in place', () => {
+  const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  const first = src('main.jsx').match(/^import .*$/m)[0];
+  assert.match(first, /placeBoot\.js/, 'before any store reads');
+  for (const [file, hook] of [
+    ['lib/supabaseClient.js', /fetch: settlingFetch\(/],
+    ['auth/tripPlanStorage.js', /byPlan\[id\] = settleStops\(/],
+    ['auth/tripPlanStorage.js', /const stops = settleStops\(tripPlanId, rows\)/],
+    ['auth/tripPlanStorage.js', /choicesToSave\(tripPlanId, /],
+    ['planner/dayPlanSync.js', /settlePulledPlan\(planId, payload, settledHere\)/],
+    ['auth/dayPlanCloud.js', /settlePlaces\(r\.payload/],
+    ['auth/accountThingsCloud.js', /settleRows\(/],
+    ['auth/accountThingsCloud.js', /storedRows\(/],
+    ['auth/accountSync.js', /carryMarks\(storage, /],
+    ['lib/guidedData.js', /dropRetiredPlaces\(/],
+  ]) assert.match(src(file), hook, `${file} lost its hook`);
 });

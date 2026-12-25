@@ -5,8 +5,10 @@
  * Runs once at the very start, before any store reads (main.jsx imports it
  * first), so the stores behind it never see a retired id. A device that names
  * none is left untouched: one text search per stored value. The account's
- * rows are never written from here, and no change time moves, so the account
- * sync sees nothing new to send.
+ * rows are never written from here, and no change time moves. The sync knows a
+ * thing by a hash of its text, which does change: what it read before is kept
+ * inside the sync's own record (`was`) until the next sync has carried its
+ * marks over (auth/settledMarks.js), or this old copy would pass for a new edit.
  */
 import { namesRetiredPlace, resolvePlaceText } from './placeAlias.js';
 import { settlePlaces, settleTripKeys } from './placeSettle.js';
@@ -19,6 +21,11 @@ const TRIP = ['carta.plannerDraft.v1', 'carta.tripDraft.v1', 'carta.dayplan.trip
 const PLANS = 'carta.dayplans.v1';
 const PREFS = 'carta.dayprefs.';
 const SIDE = ['carta.dayplan.', PREFS, 'carta.tripextras.'];
+
+const SYNC = 'carta.accountSync.v1';
+const TRIPS = 'carta.trips.v1';
+// What the sync reads a thing from (auth/accountSync.js ADAPTERS).
+const SYNCED = [SYNC, TRIPS, 'carta.keptTrips.v1', 'carta.deviceTrip.v1', 'carta.plan.place.v2', ...TRIP];
 
 const parseList = (raw) => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } catch { return []; } };
 
@@ -57,13 +64,45 @@ export function settleKeys(now) {
   return next;
 }
 
+/** The stored things a sync knew under their old text; null when it knew none. */
+function knownBefore(now) {
+  if (!now[SYNC]) return null;
+  const out = Object.fromEntries(SYNCED.filter((k) => now[k] != null).map((k) => [k, now[k]]));
+  if (out[TRIPS]) {
+    // Of the trips only those that change, and the open one, whose keys lie beside the list.
+    try {
+      const rec = JSON.parse(out[TRIPS]);
+      const trips = rec.trips.filter((e) => e?.id === rec.activeId || namesRetiredPlace(JSON.stringify(e)));
+      out[TRIPS] = JSON.stringify({ ...rec, trips });
+    } catch { delete out[TRIPS]; }
+  }
+  return out;
+}
+
+/** The sync's record without its `was`, and that. Old text on purpose: it is neither settled nor a reason to settle. */
+function takeWas(raw) {
+  if (!raw || !namesRetiredPlace(raw)) return { raw };
+  try {
+    const { was, ...rec } = JSON.parse(raw);
+    return was ? { raw: JSON.stringify(rec), was } : { raw };
+  } catch { return { raw }; }
+}
+
 /** Settle one Storage. Returns the keys it wrote. */
 export function settleDevice(storage) {
   let now;
   try { now = readAll(storage); } catch { return []; }
+  const stored = now[SYNC];
+  const { raw, was: known } = takeWas(stored);     // `was` from an earlier start, not synced since
+  if (known) now[SYNC] = raw;
   if (!Object.entries(now).some(([k, v]) => namesRetiredPlace(k) || namesRetiredPlace(v))) return [];
   const next = settleKeys(now);
   const wrote = [];
+  const was = known || knownBefore(now);
+  if (known) now[SYNC] = stored;
+  if (was) {
+    try { next[SYNC] = JSON.stringify({ ...JSON.parse(next[SYNC]), was }); } catch { /* no record of a sync */ }
+  }
   try {
     for (const [k, v] of Object.entries(next)) {
       if (v === now[k]) continue;

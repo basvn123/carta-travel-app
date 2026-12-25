@@ -1031,6 +1031,12 @@
    "names": [
     "WHERE_NEAR_KM"
    ]
+  },
+  "placeSettle.js": {
+   "why": "The most nights a share link carries for one stay (lib/shareLink.js), so two joined stays never make one longer; not a price",
+   "names": [
+    "MAX_NIGHTS"
+   ]
   }
  }
 }

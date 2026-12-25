@@ -1,20 +1,7 @@
 import { getSupabase } from '../lib/supabaseClient.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
 import { partyByPlan, withCircleParty } from '../together/circle/circleTrip.js';
-import { namesRetiredPlace } from '../lib/placeAlias.js';
-import { settlePlaces } from '../lib/placeSettle.js';
-import { settlePlan } from '../planner/dayPlanStore.js';
-
-/**
- * D15: a trip's stays with retired place pages resolved on read; the rows in
- * the account stay as they are. Two stays in a row that became one place read
- * as one, and the day picks kept beside the trip move with them.
- */
-function settleStops(planId, rows) {
-  if (!rows?.length || !namesRetiredPlace(JSON.stringify(rows))) return rows;
-  settlePlan(planId, rows);
-  return settlePlaces({ stops: rows }).stops;
-}
+import { choicesToSave, settleStops } from './settleStops.js'; // D15: retired place pages
 
 /**
  * The joined headcount of every group these plans were made from (081's
@@ -250,7 +237,7 @@ export async function saveTripPlanStops(tripPlanId, userId, stops) {
     depart_date: stop.departDate,
     transport_mode: stop.transportMode || null,
     transport_notes: stop.transportNotes || null,
-    choices: stop.choices || {},
+    choices: index === 0 ? choicesToSave(tripPlanId, stop.choices || {}) : stop.choices || {},
   }));
 
   const { error: insertError } = await supabase.from('trip_plan_stops').insert(rows);

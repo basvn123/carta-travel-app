@@ -308,20 +308,25 @@ export function persistPrefs(planId, prefs, { remote = false } = {}) {
 
 /* ---- an account's trip whose place page was retired (D15) ---- */
 
-const rawStops = new Map(); // planId -> its stays as the account stores them
+const rawStops = new Map(); // planId -> its stays as the account stored them, old ids
+const pulled = new Map();   // planId -> which parts a pull left in the old numbering
+const ALL = { assignments: true, prefs: true, extras: true };
 
 /**
  * The day picks, bookings and answers of an account's trip are numbers beside
  * its stays: the place of a stay in the trip and of a sight in the town. The
- * stays keep their old ids in the account, so each read folds them again
- * (auth/tripPlanStorage.js); what lies beside them moves once, here, and is
- * marked. The mark travels with the answers to the other devices.
+ * stays keep their old ids in the account until the trip is saved, and the save
+ * keeps the old stays with it (staysBefore), so any device can still tell where
+ * a number pointed; what lies beside them moves once, here, and is marked. The
+ * mark travels with the answers to the other devices.
  */
 export function settlePlan(planId, stops = rawStops.get(planId)) {
   if (!planId || !stops || typeof window === 'undefined') return;
   rawStops.set(planId, stops);
   const prefs = loadPrefs(planId);
-  if (prefs?.placesSettled) return;
+  const parts = pulled.get(planId) || (prefs?.placesSettled ? null : ALL);
+  pulled.delete(planId);
+  if (!parts) return;
   const moves = stayMoves(stops, { ownLegs: stops[0]?.choices?.ownLegs });
   if (!moves) {
     if (namesRetiredPlace(JSON.stringify(prefs || {}))) persistPrefs(planId, settlePlaces(prefs), { remote: true });
@@ -330,19 +335,33 @@ export function settlePlan(planId, stops = rawStops.get(planId)) {
   const assignments = loadAssignments(planId);
   const extras = hasTripExtras(planId) ? loadTripExtras(planId) : null;
   const next = moveSidecars({ assignments, prefs: prefs || {}, extras }, stops, moves);
-  if (Object.keys(assignments).length) persistAssignments(planId, next.assignments, { remote: true });
-  if (extras) persistTripExtras(planId, next.extras, { remote: true });
+  if (parts.assignments && Object.keys(assignments).length) persistAssignments(planId, next.assignments, { remote: true });
+  if (parts.extras && extras) persistTripExtras(planId, next.extras, { remote: true });
   // Written even with nothing to move: what is added from now on is in the new places.
-  persistPrefs(planId, { ...settlePlaces(next.prefs), placesSettled: 1 }, { remote: true });
+  persistPrefs(planId, { ...settlePlaces(parts.prefs ? next.prefs : prefs || {}), placesSettled: 1 }, { remote: true });
 }
 
-/** A copy of the plan just came in from the account: its own mark counts, not this device's. */
-export function settlePulledPlan(planId, payload) {
-  if (!rawStops.has(planId)) return;
-  const prefs = loadPrefs(planId);
-  if (payload?.prefs == null && prefs?.placesSettled) {
-    const { placesSettled: _mark, ...rest } = prefs;
-    persistPrefs(planId, rest, { remote: true });
-  }
+/**
+ * A copy of the plan just came in from the account. What it brought counts by
+ * its own mark, what it did not bring by this device's (`settledHere`: read
+ * before the copy was written). The trip itself may be read later: settlePlan
+ * then takes it from here.
+ */
+export function settlePulledPlan(planId, payload, settledHere) {
+  const theirs = Boolean(payload?.prefs?.placesSettled);
+  const old = (part) => !(payload?.[part] != null ? theirs : settledHere);
+  const parts = { assignments: old('assignments'), prefs: old('prefs'), extras: old('extras') };
+  if (Object.values(parts).some(Boolean)) pulled.set(planId, parts); else pulled.delete(planId);
   settlePlan(planId);
+}
+
+/** The stays a trip had before its place page was retired, for the save that
+ *  replaces them; undefined for every other trip. */
+export function staysBefore(planId) {
+  return rawStops.get(planId)?.map((s) => ({
+    destination_id: s.destination_id,
+    arrive_date: s.arrive_date,
+    depart_date: s.depart_date,
+    choices: Object.fromEntries(['nights', 'stayTier', 'ownLegs'].filter((k) => s.choices?.[k] != null).map((k) => [k, s.choices[k]])),
+  }));
 }
