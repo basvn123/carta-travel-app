@@ -76,3 +76,12 @@ def test_the_command_ends_with_1_on_a_difference_and_never_passes_on_no_answer(t
     assert run(json.dumps([live("f", "", "select 2")])).returncode == 1
     for nothing in ('{"rows": []}', "error: no access"):
         assert run(nothing).returncode not in (0, None)
+    # What a person gets without `-o json`: a table, with a bracket in a body somewhere.
+    for table in ("| name | args | body |\n| f | | select '{1,2}'::int[] |\n", '["no", "rows"]', '{"error": "x"}'):
+        got = run(table)
+        assert got.returncode == 1
+        assert "-o json" in got.stderr
+        assert "Traceback" not in got.stderr
+    answer.write_text(json.dumps([live("f", "", "select 1")]), encoding="utf-16")
+    got = subprocess.run([sys.executable, "-I", str(SCRIPT), str(answer), "--migrations", str(tmp_path)], capture_output=True, text=True, check=False)
+    assert "-o json" in got.stderr

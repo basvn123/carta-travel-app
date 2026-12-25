@@ -57,7 +57,8 @@
 --   everywhere                the id of another account that is still found
 --                             becomes "another-member".
 -- What stays on purpose: the handle of a friend and of a co-planner in friends
--- and coplanners (no id, and the list says nothing without it), and a name or
+-- and coplanners (no id, and the list says nothing without it), the title of a
+-- public guide the caller reported (reportsFiled.planLabel), and a name or
 -- text the caller typed. A cost for two people still shows what the other owes:
 -- the total less the own share.
 --

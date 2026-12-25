@@ -6,10 +6,10 @@ the body of every function in `public` against the newest one in supabase/migrat
 
 It reads only. Two steps, because the live database is asked by whoever may do that:
 
-    supabase db query --linked "$(python -I scripts/quality/live_functions.py --sql)" > live.json
+    supabase db query --linked -o json "$(python -I scripts/quality/live_functions.py --sql)" > live.json
     python -I scripts/quality/live_functions.py live.json
 
-It ends with 1 when a function is older than the repo, differs from it, is not in it, or
+In Git Bash: PowerShell's `>` writes UTF-16, which is refused. It ends with 1 when a function is older than the repo, differs from it, is not in it, or
 should be gone. `--without 093,094` leaves out migrations that are written and not applied.
 
 It knows functions that were dropped, renamed (069 and 094 keep the older export under
@@ -161,13 +161,20 @@ def compare(live: list[dict], here: dict, gone: dict) -> list[str]:
     return sorted(out)
 
 
+NO_JSON = "the answer is not JSON: ask again with -o json, in Git Bash"
+
+
 def read_live(text: str) -> list[dict]:
     """The rows of `supabase db query`, which may say something before its JSON."""
     starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
     if not starts:
-        raise SystemExit("no JSON in the answer of the database")
-    data = json.loads(text[min(starts):])
-    return data["rows"] if isinstance(data, dict) else data
+        raise SystemExit(NO_JSON)
+    try:
+        data = json.loads(text[min(starts):])
+        rows = data["rows"] if isinstance(data, dict) else data
+        return [{"name": r["name"], "args": r["args"], "body": r["body"]} for r in rows]
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit(NO_JSON) from None
 
 
 def main() -> int:
@@ -185,7 +192,7 @@ def main() -> int:
     skip = {x.strip() for x in a.without.split(",") if x.strip()}
     files = [(p.name, p.read_text(encoding="utf-8")) for p in sorted(a.migrations.glob("[0-9][0-9][0-9]_*.sql"))
              if not p.stem.endswith("_down") and p.name[:3] not in skip]
-    live = read_live(Path(a.live).read_text(encoding="utf-8"))
+    live = read_live(Path(a.live).read_bytes().decode("utf-8", errors="replace"))
     if not live:
         raise SystemExit("the database answered no function at all: nothing was compared")
     wrong = compare(live, *replay(files))

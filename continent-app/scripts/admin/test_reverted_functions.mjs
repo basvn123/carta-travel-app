@@ -16,7 +16,7 @@
  *   3. THE PAIR. 094 on top: schema 5. 095 once more after it: still schema 5, nothing else changed.
  *   4. TWO PEOPLE who are friends, plan together, report and are reported: in the keys that come back,
  *      nobody's id, address, name or text is in the other's file. Only the handle, in the two lists that
- *      are about that person.
+ *      are about that person, and the title of the public guide they reported, in that report.
  *   5. DOWN. 095's down file changes nothing. 094's and 069's work with 095 in place, and 095 without
  *      069 stops and changes nothing.
  *   6. A CLEAN DATABASE, every file once in its order, ends with the newest body of every function.
@@ -100,7 +100,7 @@ function twoFriends() {
       insert into public.feedback (user_id, email, kind, message) values ('${me}', '${n}@two.example', 'idea', 'feedback of ${n}');
       insert into public.user_achievements (user_id, badge) values ('${me}', 'copilot') on conflict do nothing;
       insert into public.content_reports (plan_id, plan_owner, plan_label, reason, source_hash, source_header, reporter_id, contact_email, reporter_name)
-        values ('${PLAN[you]}', '${you}', 'public title', 'a report written by ${n}', 'h-${n}', 'none', '${me}', '${n}@two.example', 'Reporter ${n}');
+        values ('${PLAN[you]}', '${you}', 'Trip of ${o}', 'a report written by ${n}', 'h-${n}', 'none', '${me}', '${n}@two.example', 'Reporter ${n}');
       insert into public.moderation_statements (plan_id, plan_label, owner_id, source, facts, decided_by, ground)
         values ('${PLAN[me]}', 'Trip of ${n}', '${me}', 'notice', 'facts about the plan of ${n}', '${ADMIN}', 'terms');
       insert into public.admin_audit_log (actor, action, target_user, detail) values ('${ADMIN}', 'reset_quota', '${me}', '{"reason":"asked by ${o}"}');
@@ -115,12 +115,13 @@ function nothingOfTheOther(schema) {
     const [n, o] = [who[me], who[you]];
     const mine = download(me);
     const own = [`Shown ${n}`, `Trip of ${n}`, `day note of ${n}`, `feedback of ${n}`, `a report written by ${n}`, `facts about the plan of ${n}`];
-    const text = JSON.stringify(mine);
+    check(`${n}: the title of the reported guide is in the report`, mine.reportsFiled?.length === 1 && mine.reportsFiled[0].planLabel === `Trip of ${o}`, JSON.stringify(mine.reportsFiled));
+    const text = JSON.stringify({ ...mine, reportsFiled: mine.reportsFiled?.map((r) => ({ ...r, planLabel: null })) });
     check(`${n}: schema ${schema}, with the own row of every key that came back`, mine.schema === schema && own.every((w) => text.includes(w))
       && mine.tripShares?.length === 1 && mine.accountActions?.length === 1 && mine.achievements?.some((a) => a.badge === 'copilot'), mine.failed || own.filter((w) => !text.includes(w)).join(', '));
     check(`${n}: the friend and the co-planner by handle`, mine.friends?.length === 1 && mine.friends[0].otherHandle === `${o}_handle`
       && mine.coplanners?.length === 2 && mine.coplanners.every((c) => c.otherHandle === `${o}_handle`), JSON.stringify([mine.friends, mine.coplanners]));
-    const rest = JSON.stringify({ ...mine, friends: null, coplanners: null });
+    const rest = JSON.stringify({ ...JSON.parse(text), friends: null, coplanners: null });
     const all = [you, ADMIN, `${o}@two.example`, `Shown ${o}`, `Reporter ${o}`, `of ${o}`, `by ${o}`];
     const leaked = [...all.filter((w) => text.includes(w)), ...(rest.includes(`${o}_handle`) ? ['the handle outside the two lists'] : [])];
     check(`${n}: no id, address, name or text of ${o} or of the admin`, !mine.failed && leaked.length === 0, leaked.join(', '));
