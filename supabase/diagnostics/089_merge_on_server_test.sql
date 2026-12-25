@@ -4,7 +4,7 @@
 -- a scratch cluster, e.g. port 55489:
 --   psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql
 -- Expect "merge on server self-check passed" (twice), "T089 things passed",
--- "T089 settings passed", "T089 roles passed", "merge on server removed"
+-- "T089 settings passed", "T089 parts passed", "T089 roles passed", "merge on server removed"
 -- (twice), "T089 down keeps the data", the self-check again, "T089 up again
 -- passed", and at the very end "T089 all passed".
 --
@@ -51,6 +51,38 @@ create function t89.setting(p_key text, p_value jsonb, p_age numeric, p_del bool
 returns jsonb language sql as $$
   select public.merge_user_settings(jsonb_build_array(jsonb_build_object(
     'key', p_key, 'value', p_value, 'deleted', p_del, 'age_ms', p_age, 'seen_at', p_seen)))->'settings' $$;
+-- An account whose only settings are these choices, nine hours old. A traveller cannot delete the row, so it is set here.
+create function t89.fresh(p_uid text, p_choices jsonb) returns void language plpgsql as $$
+begin
+  perform set_config('role', 'none', true);
+  delete from public.user_settings where user_id = p_uid::uuid;
+  perform t89.act('authenticated', p_uid);
+  perform t89.setting('choices', p_choices, 9 * 3600000);
+end $$;
+-- The other device picks one part of choices, in sync with the account.
+create function t89.phone(p_part text, p_value jsonb, p_age numeric) returns jsonb language sql as $$
+  select t89.setting('choices', (public.merge_user_settings('[]')->'settings'->'choices') || jsonb_build_object(p_part, p_value), p_age, false,
+    public.merge_user_settings('[]')->'key_times'->>'choices')->'choices' $$;
+-- What settingsPush.js does with one part changed here p_age ago: read, decide by the time of that part, write. A null
+-- value takes the part out; p_base is what both sides last had. p_between runs after the read, as another device can.
+create function t89.laptop(p_part text, p_value jsonb, p_age numeric, p_base jsonb, p_between text default null)
+returns jsonb language plpgsql as $$
+declare
+  a jsonb := public.merge_user_settings('[]');
+  theirs jsonb := a->'settings'->'choices';
+  last timestamptz := coalesce(a->'part_times'->'choices'->>p_part, a->'key_times'->>'choices');
+begin
+  if theirs->p_part is distinct from p_base and (a->>'now')::timestamptz - p_age * interval '1 millisecond' <= last then
+    return theirs;
+  end if;
+  if p_between is not null then execute p_between; end if;
+  return t89.setting('choices', case when p_value is null then theirs - p_part else theirs || jsonb_build_object(p_part, p_value) end,
+    p_age, false, a->'key_times'->>'choices')->'choices';
+end $$;
+-- How long ago the account says a part last changed, in whole minutes.
+create function t89.ago(p_part text) returns int language sql as $$
+  select round(extract(epoch from (a->>'now')::timestamptz - (a->'part_times'->'choices'->>p_part)::timestamptz) / 60)::int
+  from public.merge_user_settings('[]') as a $$;
 create function t89.fails(p_sql text, p_code text) returns void language plpgsql as $$
 begin
   begin
@@ -64,7 +96,7 @@ end $$;
 
 insert into auth.users values
   ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222'),
-  ('33333333-3333-4333-8333-333333333333');
+  ('33333333-3333-4333-8333-333333333333'), ('44444444-4444-4444-8444-444444444444');
 
 -- 1. Kept things.
 do $$
@@ -229,7 +261,103 @@ begin
   raise notice 'T089 settings passed';
 end $$;
 
--- 3. Roles: nobody reaches another account, and no account means no call.
+-- 3. A time per part (R7 and R9 of tests/settingsPush.test.mjs, here on the SQL itself).
+do $$
+declare
+  u4 constant text := '44444444-4444-4444-8444-444444444444';
+  hour constant numeric := 3600000;
+  start constant jsonb := '{"group_size":2,"stay_tier":"home","trip_days":7}';
+  s jsonb; a jsonb; b jsonb; r public.user_settings%rowtype;
+begin
+  perform t89.act('authenticated', u4);
+  a := public.merge_user_settings('[]');
+  if a->'part_times' <> '{}' or (a->>'now')::timestamptz is distinct from date_trunc('milliseconds', (a->>'now')::timestamptz)
+     or abs(extract(epoch from clock_timestamp() - (a->>'now')::timestamptz)) > 30 then
+    raise exception 'an account without settings: %', a;
+  end if;
+
+  -- R9. The phone's party 3 h ago and its bed 1 h ago; the party picked offline in between is the newest.
+  perform t89.fresh(u4, start);
+  if public.merge_user_settings('[]')->'part_times' <> '{}' then raise exception 'a first value has the time of its key'; end if;
+  perform t89.phone('group_size', '4', 3 * hour);
+  perform t89.phone('stay_tier', '"hotel4"', hour);
+  if array[t89.ago('group_size'), t89.ago('stay_tier'), t89.ago('trip_days')] <> array[180, 60, 540] then
+    raise exception 'the times of the parts: %', public.merge_user_settings('[]')->'part_times';
+  end if;
+  s := t89.laptop('group_size', '5', 2 * hour, '2');
+  s := t89.laptop('trip_days', '5', 0, '7');
+  if s <> '{"group_size":5,"stay_tier":"hotel4","trip_days":5}' then raise exception 'R9: %', s; end if;
+  -- Dated when it was made, and not after the bed: a third device's party from 90 minutes ago is newer.
+  if t89.ago('group_size') <> 120 then raise exception 'the offline party is dated % minutes back', t89.ago('group_size'); end if;
+  if t89.laptop('group_size', '3', 1.5 * hour, '2')->>'group_size' <> '3' then raise exception 'a newer party lost to its key'; end if;
+
+  -- The mirror: the phone's party is the newer one, so it stays.
+  perform t89.fresh(u4, start);
+  perform t89.phone('group_size', '4', 1.5 * hour);
+  perform t89.phone('stay_tier', '"hotel4"', hour);
+  s := t89.laptop('group_size', '5', 2 * hour, '2');
+  if s <> '{"group_size":4,"stay_tier":"hotel4","trip_days":7}' then raise exception 'the mirror of R9: %', s; end if;
+
+  -- R7: the offline party is older than the phone's; the days picked now go up beside it.
+  perform t89.fresh(u4, start);
+  perform t89.phone('group_size', '4', hour);
+  perform t89.laptop('group_size', '3', 2 * hour, '2');
+  s := t89.laptop('trip_days', '5', 0, '7');
+  if s <> '{"group_size":4,"stay_tier":"home","trip_days":5}' then raise exception 'R7: %', s; end if;
+
+  -- A part taken out keeps its time: an older pick does not bring it back, a later one does.
+  s := t89.laptop('trip_days', null, 0, '5');
+  if s ? 'trip_days' or t89.ago('trip_days') <> 0 then raise exception 'a part taken out: %', s; end if;
+  if t89.laptop('trip_days', '9', hour, '7') ? 'trip_days' then raise exception 'an older pick undid a removal'; end if;
+  perform pg_sleep(0.01);
+  if t89.laptop('trip_days', '9', 0, '7')->>'trip_days' <> '9' then raise exception 'a later pick after a removal lost'; end if;
+
+  -- Another device writes between the read and the write. Its own change is an hour old, so by age the merge would win
+  -- and put its older party back; the mark says it was made with another copy, so nothing is written.
+  perform t89.fresh(u4, start);
+  s := t89.laptop('trip_days', '5', 0, '7', format('select t89.phone(''group_size'', ''4'', %s)', hour));
+  if s <> '{"group_size":4,"stay_tier":"home","trip_days":7}' then raise exception 'written over what came in between: %', s; end if;
+  s := t89.laptop('trip_days', '5', 0, '7');
+  if s <> '{"group_size":4,"stay_tier":"home","trip_days":5}' then raise exception 'the second round: %', s; end if;
+  -- The same for a list, which is merged on the device too.
+  perform t89.setting('favorites', '["a"]', 9 * hour);
+  if t89.setting('favorites', '["b"]', 0) <> public.merge_user_settings('[]')->'settings'
+     or public.merge_user_settings('[]')->'settings'->'favorites' <> '["a"]' then
+    raise exception 'a list merged with no copy was written';
+  end if;
+
+  -- The app from before 089 replaces the blob, 90 minutes ago: which part it changed is not known, so every part has
+  -- that time and none keeps an older one. The times of before stay gone when the phone picks a bed after it.
+  update public.user_settings set settings = jsonb_build_object('choices', start || '{"group_size":6}'), updated_at = now() - interval '90 minutes';
+  if public.merge_user_settings('[]')->'part_times' <> '{}' then raise exception 'part times outlived the blob'; end if;
+  perform t89.phone('stay_tier', '"dorm"', hour);
+  if array[t89.ago('group_size'), t89.ago('stay_tier'), t89.ago('trip_days')] <> array[90, 60, 90] then
+    raise exception 'the times after the blob: %', public.merge_user_settings('[]')->'part_times';
+  end if;
+  if t89.laptop('group_size', '3', 2 * hour, '2')->>'group_size' <> '6' then raise exception 'older than the blob, and won'; end if;
+  if t89.laptop('group_size', '3', 1.2 * hour, '2')->>'group_size' <> '3' then raise exception 'newer than the blob, and lost'; end if;
+
+  -- The same call twice moves nothing; a value that is no object any more, or a removed key, leaves no part times.
+  select * into r from public.user_settings;
+  perform t89.setting('choices', r.settings->'choices', 0, false, r.key_times->>'choices');
+  if (select row(u.*)::text from public.user_settings u) <> row(r.*)::text then raise exception 'the same choices twice moved the row'; end if;
+  perform pg_sleep(0.01);
+  perform t89.setting('choices', null, 0, true);
+  if public.merge_user_settings('[]')->'part_times' ? 'choices' then raise exception 'a removed key left its parts'; end if;
+
+  -- The times are a help and no reason to refuse: past 64 KB they go, and the setting is written.
+  perform t89.setting('big', '{"a":1}', hour);
+  a := public.merge_user_settings('[]');
+  b := public.merge_user_settings(jsonb_build_array(jsonb_build_object('key', 'big', 'age_ms', 0, 'seen_at', a->'key_times'->'big',
+    'value', (select jsonb_object_agg('p' || g, g) from generate_series(1, 5000) g))));
+  if (b->'settings'->'big'->>'p5000') is distinct from '5000' or b->'part_times' <> '{}'
+     or (select part_times from public.user_settings) <> '{}' then
+    raise exception 'too many parts: %', b->'part_times';
+  end if;
+  raise notice 'T089 parts passed';
+end $$;
+
+-- 4. Roles: nobody reaches another account, and no account means no call.
 do $$
 declare u3 constant text := '33333333-3333-4333-8333-333333333333'; a jsonb; n int;
 begin
@@ -259,7 +387,7 @@ begin
   raise notice 'T089 roles passed';
 end $$;
 
--- 4. Down (twice), with every row still there, and up again.
+-- 5. Down (twice), with every row still there, and up again.
 create table t89.things as select * from public.account_things;
 create table t89.settings as select user_id, settings, updated_at from public.user_settings;
 \i supabase/migrations/089_merge_on_server_down.sql
@@ -271,7 +399,7 @@ begin
     raise exception 'the down file changed a row';
   end if;
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_settings'
-             and column_name in ('key_times', 'merged_at')) then
+             and column_name in ('key_times', 'part_times', 'merged_at')) then
     raise exception 'the down file left a column';
   end if;
   raise notice 'T089 down keeps the data';
@@ -283,6 +411,7 @@ begin
   perform t89.act('authenticated', '11111111-1111-4111-8111-111111111111');
   perform pg_sleep(0.01);
   s := t89.setting('sortKey', '"after"', 0);
+  if public.merge_user_settings('[]')->'part_times' <> '{}' then raise exception 'part times came back'; end if;
   if s->>'sortKey' <> 'after' or s->>'lang' <> 'nl' then raise exception 'settings after down and up: %', s; end if;
   if t89.thing('k2', '{"n":10}', 0)->>'result' <> 'applied' then raise exception 'things after down and up'; end if;
   raise notice 'T089 up again passed';

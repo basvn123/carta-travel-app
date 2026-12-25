@@ -74,7 +74,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
    A day later: the query of step AI-2 in `docs/owner/ai.md`.
    Way back, in this order: deploy the three functions again from the commit before the merge (`git worktree add ../wt/before-088 ab7f21231c`, then the same three deploy lines there, each with `--project-ref ntssxktaduxzpsmejwyv`, because a new worktree is not linked to the project), then, back in the main checkout, `supabase db query --linked -f supabase/migrations/088_ai_hygiene_down.sql`. The down file is one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants. The functions alone are the lighter way back: with 088 in place the old ones still work, because `ai_consume` is untouched.
 
-5. **Migration 089, the account decides which change is newer (logic program, rows l14 E9B-mig and J-10; written 2026-12-24, NOT applied).** Today a phone with a wrong clock can overwrite newer work from a laptop. With 089 the server compares the changes by its own clock. It adds two functions and two columns on `user_settings`; no row changes. It does not depend on 088, and the app works before and after it, so there is nothing to ship at the same moment.
+5. **Migration 089, the account decides which change is newer (logic program, rows l14 E9B-mig and J-10; written 2026-12-24, NOT applied).** Today a phone with a wrong clock can overwrite newer work from a laptop. With 089 the server compares the changes by its own clock. It adds two functions and three columns on `user_settings` (`key_times`, `part_times`, `merged_at`); no row changes. It does not depend on 088, and the app works before and after it, so there is nothing to ship at the same moment.
    - Apply:
      ```
      supabase db query --linked -f supabase/migrations/089_merge_on_server.sql
@@ -84,15 +84,19 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      supabase db query --linked "select proname, prosecdef, proconfig, has_function_privilege('anon', oid, 'execute') as anon, has_function_privilege('authenticated', oid, 'execute') as signed_in from pg_proc where proname in ('merge_account_things', 'merge_user_settings')"
      ```
-     It answers two rows, each with `prosecdef` false, `search_path=""`, `anon` false and `signed_in` true. Then, in `continent-app/`, `node scripts/verify_live_policies.mjs` passes. Last, with an app version that has the J-10 change: sign in on two devices, set one clock an hour ahead, keep a trip there, then remove it on the other. It is gone on both after both tabs were opened again.
+     It answers two rows, each with `prosecdef` false, `search_path=""`, `anon` false and `signed_in` true. Then the columns:
+     ```
+     supabase db query --linked "select column_name, data_type from information_schema.columns where table_schema = 'public' and table_name = 'user_settings' and column_name in ('key_times', 'part_times', 'merged_at') order by column_name"
+     ```
+     It answers three rows: `key_times` jsonb, `merged_at` timestamp with time zone, `part_times` jsonb. Then, in `continent-app/`, `node scripts/verify_live_policies.mjs` passes. Last, with an app version that has the J-10 change: sign in on two devices, set one clock an hour ahead, keep a trip there, then remove it on the other. It is gone on both after both tabs were opened again.
    - Undo:
      ```
      supabase db query --linked -f supabase/migrations/089_merge_on_server_down.sql
      ```
-     No kept trip and no setting is lost. One-way only for the record of when each settings key last changed. The app merges on the device again by itself.
+     No kept trip and no setting is lost. One-way only for the record of when each setting, and each part of it, last changed. The app merges on the device again by itself.
    - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. A tab of the new version that was already open when you apply 089 also keeps the way without it until it reloads: it merges the settings itself, without the age, so where both devices changed the same setting the last one to send wins. Kept trips, bookmarks, trips in progress, the device trip and the settings all use the new merge.
-   - Changed on 2026-12-25, before it was ever applied: both functions take a second value, `p_user`, and refuse a call for another account than the one signed in. If you applied an earlier copy of 089 by hand, run its down file first.
-   - Tested on 2026-12-24 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards: `T089 all passed` (089 twice, the scenarios as the signed-in role, down twice with every row kept, 089 again). It used stand-ins for `auth`, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql`.
+   - Changed on 2026-12-25, before it was ever applied: both functions take a second value, `p_user`, and refuse a call for another account than the one signed in; and the column `part_times` came in, so that a newer party picked offline is not lost when the other device changed only the bed after it. If you applied an earlier copy of 089 by hand, run its down file first.
+   - Tested on 2026-12-24, and again on 2026-12-25 with `part_times`, on a throwaway local PostgreSQL 18.1 cluster: `T089 all passed` (089 twice, the scenarios as the signed-in role, down twice with every row kept, 089 again). It used stand-ins for `auth`, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql`.
 6. **Migration 092, a deleted account without uploads leaves nothing in the upload queue (ROADMAP C9; written 2026-12-25, NOT applied).** Today every deleted account leaves its id in `upload_purge_queue`, also one that never uploaded a file, and while the upload scan of step 1 is not scheduled that row stays. 092 queues the folder only when there is a file in it, and takes out the rows that name an empty folder. It needs 061 (live) and nothing else, so it can go before or after 079 and 088 to 091. Do step 1 too: for an account that did upload, only the scan removes the files and then the row.
    - Look first. This counts the folders that wait and the ones 092 takes out (`waiting` minus `with_files`):
      ```

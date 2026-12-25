@@ -13,10 +13,16 @@
 --                                    and the device trip (table of 065), one
 --                                    decision per kind and id
 --   merge_user_settings(p_changes, p_user)
---                                    the settings blob, one decision per key
+--                                    the settings blob, one decision per key;
+--                                    answers the times and its own clock, so
+--                                    the device can decide part by part
 --   user_settings.key_times          when each settings key last changed, by
 --                                    the server's clock; a key that is here
 --                                    and not in settings was removed
+--   user_settings.part_times         the same for the parts directly under a
+--                                    key that is an object (the party, the bed
+--                                    and the dates all sit in "choices"). A key
+--                                    or a part that is not here: key_times says
 --   user_settings.merged_at          equal to updated_at when the merge was
 --                                    the last writer; if not, somebody
 --                                    replaced the whole blob the old way
@@ -41,6 +47,15 @@
 -- A removal leaves a tombstone, so an older copy cannot bring a thing back.
 -- The same call twice in a row writes nothing the second time.
 --
+-- A SETTING WITH PARTS is merged on the device (settingsMerge.js), because only
+-- the device knows what it changed. With one time for all of "choices", a party
+-- picked offline two hours ago lost to an older one as soon as the other device
+-- changed the bed after it. So each part keeps the time it last changed, and
+-- the answer holds "now", which the device takes the age of its change from. An
+-- object or a list sent with seen_at is a merge with exactly that copy: when
+-- somebody wrote in between it is not written, whatever its age, and the device
+-- merges again with what the call answers.
+--
 -- SECURITY INVOKER, on purpose: both functions run as the signed-in caller,
 -- so the row policies of 065 and schema.sql still decide what can be read and
 -- written. Rows are only ever the caller's own. p_user can only refuse: it is
@@ -49,7 +64,7 @@
 -- one traveller's work in the other's account. The empty search_path keeps a
 -- caller's schema out of it. anon cannot call either.
 --
--- IT IS ADDITIVE. Two columns on user_settings and two functions. No policy,
+-- IT IS ADDITIVE. Three columns on user_settings and two functions. No policy,
 -- grant or row changes, so an app version that still writes the tables
 -- directly keeps working next to it.
 --
@@ -76,10 +91,13 @@ end $$;
 
 alter table public.user_settings
   add column if not exists key_times jsonb not null default '{}'::jsonb,
+  add column if not exists part_times jsonb not null default '{}'::jsonb,
   add column if not exists merged_at timestamptz;
 
 comment on column public.user_settings.key_times is
   'When each settings key last changed, by the server''s clock (089). A key without a setting was removed.';
+comment on column public.user_settings.part_times is
+  'When each part of a settings key that is an object last changed, by the server''s clock (089). Not here: key_times counts.';
 comment on column public.user_settings.merged_at is
   'Equal to updated_at when merge_user_settings wrote last (089); otherwise the whole blob was replaced directly.';
 
@@ -220,7 +238,8 @@ grant execute on function public.merge_account_things(jsonb, uuid) to authentica
 
 -- p_changes: [{ key, value, deleted, age_ms, seen_at }], at most 64 keys and
 -- 256 KB; seen_at is the key's key_times value when the device read it, or null.
--- Returns { settings, key_times } as they now stand; an empty list only reads.
+-- Returns { settings, key_times, part_times, now } as they now stand; an empty
+-- list only reads.
 create or replace function public.merge_user_settings(p_changes jsonb, p_user uuid default null)
 returns jsonb
 language plpgsql
@@ -235,11 +254,14 @@ declare
   c          jsonb;
   v_settings jsonb;
   v_times    jsonb;
+  v_parts    jsonb;
   v_key      text;
   v_del      boolean;
   v_has      boolean;
   v_last     timestamptz;
   v_changed  timestamptz;
+  v_made     timestamptz;
+  v_was      jsonb;
   v_wrote    boolean := false;
 begin
   if v_uid is null then
@@ -261,7 +283,7 @@ begin
   select * into r from public.user_settings where user_id = v_uid for update;
   if not found then
     if jsonb_array_length(p_changes) = 0 then
-      return jsonb_build_object('settings', '{}'::jsonb, 'key_times', '{}'::jsonb);
+      return jsonb_build_object('settings', '{}'::jsonb, 'key_times', '{}'::jsonb, 'part_times', '{}'::jsonb, 'now', v_now);
     end if;
     insert into public.user_settings (user_id, settings, updated_at, merged_at)
       values (v_uid, '{}'::jsonb, v_now, v_now)
@@ -270,6 +292,7 @@ begin
   end if;
   v_settings := r.settings;
   v_times := r.key_times;
+  v_parts := r.part_times;
 
   -- The whole blob was replaced since the last merge (an app version from
   -- before 089, or an account that never merged): that write set every key it
@@ -284,6 +307,9 @@ begin
     end if;
     select v_times || coalesce(jsonb_object_agg(k, to_jsonb(v_last)), '{}'::jsonb)
       into v_times from jsonb_object_keys(v_settings) as k;
+    -- Which parts it changed is not known, so what was written down of them no
+    -- longer holds: the time of the whole counts for each.
+    v_parts := '{}'::jsonb;
   end if;
 
   for c in select value from jsonb_array_elements(p_changes) loop
@@ -298,16 +324,36 @@ begin
       v_changed := date_trunc('milliseconds',
         v_now - make_interval(secs => (least(greatest((c->>'age_ms')::numeric, 0), 315360000000) / 1000)::double precision));
     end if;
+    v_made := v_changed;
     v_has  := v_settings ? v_key;
     v_last := (v_times->>v_key)::timestamptz;
 
     continue when case when v_del then not v_has else v_has and v_settings->v_key = c->'value' end;
+    -- A merge with a copy that no longer stands would put back every part that
+    -- somebody else changed since, so here the age does not help.
+    continue when not v_del and c ? 'seen_at' and jsonb_typeof(c->'value') in ('object', 'array')
+      and (c->>'seen_at')::timestamptz is distinct from v_last;
     -- No time at all: the account never had this key, so it is simply kept.
     if v_changed <= v_last then
       -- Made on the copy that still stands (a shortlist joined with the
       -- account's own): nobody was in between, so it counts as the next one.
       continue when (c->>'seen_at')::timestamptz is distinct from v_last;
       v_changed := v_last + interval '1 millisecond';
+    end if;
+    if v_has and not v_del and jsonb_typeof(v_settings->v_key) = 'object' and jsonb_typeof(c->'value') = 'object' then
+      -- Until now every part had the time of the key. That one moves on below,
+      -- so it is written down for each before the first part gets its own.
+      v_was := coalesce(v_parts->v_key,
+        (select jsonb_object_agg(k, v_last) from jsonb_object_keys(v_settings->v_key) as k), '{}'::jsonb);
+      -- A part that was removed gets a time too, like a key.
+      select v_parts || jsonb_build_object(v_key, v_was || coalesce(jsonb_object_agg(k,
+          -- Changed on the copy that stood here, so never before that one.
+          greatest(v_made, (v_was->>k)::timestamptz + interval '1 millisecond')), '{}'::jsonb))
+        into v_parts
+        from jsonb_each(v_settings->v_key) as old (k, v) full join jsonb_each(c->'value') as new (k, v) using (k)
+        where old.v is distinct from new.v;
+    else
+      v_parts := v_parts - v_key;
     end if;
     if v_del then
       v_settings := v_settings - v_key;
@@ -322,11 +368,16 @@ begin
     if pg_column_size(v_settings) > 1048576 or (select count(*) from jsonb_object_keys(v_times)) > 200 then
       raise exception 'merge_user_settings: the settings are full' using errcode = 'program_limit_exceeded';
     end if;
+    -- Never a reason to refuse a setting. Without them a part has the time of
+    -- its key, which is later or the same.
+    if pg_column_size(v_parts) > 65536 then
+      v_parts := '{}'::jsonb;
+    end if;
     update public.user_settings
-      set settings = v_settings, key_times = v_times, updated_at = v_now, merged_at = v_now
+      set settings = v_settings, key_times = v_times, part_times = v_parts, updated_at = v_now, merged_at = v_now
       where user_id = v_uid;
   end if;
-  return jsonb_build_object('settings', v_settings, 'key_times', v_times);
+  return jsonb_build_object('settings', v_settings, 'key_times', v_times, 'part_times', v_parts, 'now', v_now);
 end;
 $$;
 
