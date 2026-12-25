@@ -16,9 +16,10 @@
  * hours below and not in the rule: that is as often our own line.
  *
  * The Worker is another case than the box (2026-12-26). Each of its minutes is a
- * run of its own, and in the week of 19 to 25 December 12% of them got nothing
- * readable while the next one was fine, at every pace. So such a run ends itself
- * after RULE.start pages (isDead). Whether one dead run is also the source
+ * run of its own, and in the week of 19 to 25 December 11% of them got nothing
+ * readable, twice as many in busy hours as in quiet ones, and three times in
+ * four the next one was fine. So such a run ends itself after RULE.start pages
+ * (isDead). Whether one dead run is also the source
  * refusing is the owner's choice: refusingRuns looks at the last RULE.runs runs
  * and is only used with SWEEP_STOP "runs" (flight-sweep/wrangler.toml).
  *
@@ -46,7 +47,8 @@ export function refusing(s) {
 export const isDead = (c) => !c.normal && c.refused >= RULE.start;
 
 /** The state after searches that were left out because their run was dead: they count as pages without data. */
-export const unasked = (s, n) => (n > 0 ? { run: (s?.run || 0) + n, last: s?.last || '' } : s);
+export const unasked = (s, n) => (n > 0
+  ? { run: (s?.run || 0) + n, last: `${s?.last || ''}${'0'.repeat(n)}`.slice(-RULE.last) } : s);
 
 /** The last runs, [pages, normal ones] each. A run without a single page says nothing. */
 export function seenRun(runs, c) {

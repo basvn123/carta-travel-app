@@ -194,6 +194,40 @@ test("a minute without one normal page ends after 5, keeps the fares and is aske
   assert.ok(wanted.every((j) => has.get(j.o, j.d, j.date).n === 1), "every search of the dead minute was made after all");
 });
 
+test("the live setting is the strict rule: runs needs the owner's yes", () => {
+  assert.match(read("../workers/flight-sweep/wrangler.toml"), /^SWEEP_STOP = "pages"\r?$/m);
+});
+
+test("a dead minute counts all its searches as odd pages, the ones it left out too", async () => {
+  const t = busy(8);
+  const size = jobsForMinute(flattenRoutes(MANY.routes), {}, t).length;
+  assert.ok(size < 20, `${size} would stop the sweep`);
+  const { db, DB } = d1();
+  body = ODD;
+  assert.equal((await sweepMinute({ DB, DATA: r2().DATA }, t)).jobs, 5);
+  assert.deepEqual(JSON.parse(stateOf(db).pages), { run: size, last: "0".repeat(size) });
+});
+
+test("/status describes the last odd page of the run, why it gave nothing, and how much of the run was odd", async () => {
+  const { DB } = d1();
+  const e = { DB, DATA: r2().DATA, SWEEP_STOP: "runs" };
+  const same = globalThis.fetch;
+  const seenDates = new Map();
+  // One answer a search, whatever it asks twice: a timeout first, then odd pages with a number of their own.
+  globalThis.fetch = async (url) => {
+    const k = String(url);
+    if (!seenDates.has(k)) seenDates.set(k, seenDates.size);
+    const i = seenDates.get(k);
+    if (i === 0) throw new Error("timeout");
+    return Object.defineProperty(new Response(`<title>odd ${i}</title>`), "url", { value: "https://www.google.com/travel/flights" });
+  };
+  try { assert.equal((await sweepMinute(e, busy(8))).jobs, 6); } finally { globalThis.fetch = same; }
+  const { oddPage } = await (await worker.fetch(new Request("https://x/status"), e)).json();
+  assert.deepEqual([oddPage.title, oddPage.ofRun, oddPage.data], [`odd ${seenDates.size - 1}`, "5/6", false]);
+  assert.ok(oddPage.reason, "the reason is there");
+  assert.equal(oddPage.at, new Date(busy(8)).toISOString());
+});
+
 test("a minute that had one normal page goes on", async () => {
   const { DB } = d1();
   const t = busy(8);

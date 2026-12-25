@@ -29,7 +29,8 @@ bucket_name = "carta"
 
 # When the sweep stops for pages without Google's data (shared/pageHealth.mjs):
 # "pages": 20 in a row, also inside one minute. "runs": under one in five normal
-# over the last 15 minutes that asked. "runs" only after the owner's yes.
+# over the last 15 minutes that asked, and half pace after a day with too many
+# minutes without data (src/brake.mjs). "runs" only after the owner's yes.
 [vars]
 SWEEP_STOP = "pages"
 

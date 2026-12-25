@@ -209,6 +209,15 @@ test("a run is dead after 5 pages without data and none with, and what it left o
   assert.equal(unasked(null, 0), null);
 });
 
+test("what a dead run left out counts in the last 60 too: the stop comes at the same page as if it was asked", () => {
+  const goodInFour = "0001".repeat(15);
+  const [asked, left] = [run("0".repeat(14)), unasked(run("00000"), 9)];
+  assert.deepEqual(left, asked);
+  const at = (s) => { for (let i = 0; i < goodInFour.length; i += 1) { s = seen(s, goodInFour[i] === "1"); if (refusing(s)) return [i, refusing(s)]; } return null; };
+  assert.deepEqual(at(left), [45, "few-normal-pages"], "14 and 46 are the 60");
+  assert.equal(unasked(run("1".repeat(60)), 30).last.length, RULE.last);
+});
+
 test("the last 15 runs are a refusal together under one normal page in five, a run of timeouts says nothing", () => {
   const runs = (list) => list.reduce((s, [normal, refused]) => seenRun(s, { normal, refused }), null);
   const dead = Array(14).fill([0, 5]);
@@ -224,6 +233,10 @@ test("a page without data is described in a few words, a normal one and a timeou
   const q = { from: "BRU", to: "BCN", date: "2026-11-18" };
   const odd = await searchDay({ ...q, fetchImpl: serve("<html><title> A  very odd page </title>") });
   assert.deepEqual([odd.normal, odd.odd], [false, { title: "A  very odd page", length: 39, data: false }]);
+  const long = await searchDay({ ...q, fetchImpl: serve(`<title>${"x".repeat(200)}</title>`) });
+  assert.equal(long.odd.title, "x".repeat(80));
+  const bare = alter(saved("gflights-failed-BRU-NCL-2027-04-17.txt"), (d) => { d[0][4] = null; });
+  assert.equal((await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", fetchImpl: serve(bare) })).odd.data, true, "Google's data, but no session id");
   assert.equal((await searchDay({ ...q, fetchImpl: serve(saved("gflights-BRU-BCN-2026-11-18.txt")) })).odd, undefined);
   assert.equal((await searchDay({ ...q, fetchImpl: async () => { throw new Error("timeout"); } })).odd, undefined);
 });

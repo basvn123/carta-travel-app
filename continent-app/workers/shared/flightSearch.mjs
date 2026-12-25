@@ -142,7 +142,7 @@ export async function searchDay(q) {
   const { page, ...answer } = await search(q);
   if (page == null) return answer;
   const useful = !!(answer.none || answer.flights?.length || answer.selfTransfer);
-  const data = pageData(page);
+  const data = useful ? null : pageData(page); // reading it costs time, and a price is proof enough
   const normal = !answer.blocked && (useful || hasSession(data));
   return normal ? { ...answer, normal } : { ...answer, normal, odd: oddPage(page, data) };
 }
