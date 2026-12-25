@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  splitNights, shapesFor, datesFor, startIn, bestMonth, setupMonth, transportFor, tasteFor, CANDIDATES,
+  shapesFor, datesFor, startIn, bestMonth, setupMonth, transportFor, tasteFor, CANDIDATES,
 } from "../src/lib/recommend/candidates.js";
 import { buildTrips, tripId, stableHash, receiptOf } from "../src/lib/recommend/trips.js";
 import { SLOT_ROWS, ADAPTERS, slotTotals } from "../src/lib/recommend/slots.js";
@@ -28,6 +28,7 @@ const countryInsights = read("country_insights.json")?.countries || null;
 const BRUSSELS = { iata: "BRU", lat: 50.85, lon: 4.35, name: "Brussels" };
 
 /** The plan's example answers. */
+import { splitNights } from "../src/lib/plan/splitNights.js";
 function example(over = {}) {
   return normalizeSettings({
     answered: ["who", "when"],
@@ -56,9 +57,11 @@ const input = (settings, over = {}) => ({
 });
 
 test("nights split the planner's way: the remainder to the first places", () => {
-  assert.deepEqual(splitNights(7, 2), [4, 3]);
-  assert.deepEqual(splitNights(7, 3), [3, 2, 2]);
-  assert.deepEqual(splitNights(2, 3), [1, 1, 1]);
+  assert.deepEqual(splitNights(7, 2, { min: 1 }), [4, 3]);
+  assert.deepEqual(splitNights(7, 3, { min: 1 }), [3, 2, 2]);
+  assert.deepEqual(splitNights(2, 3, { min: 1 }), [1, 1, 1]);
+  assert.deepEqual(splitNights(2, 3), [1, 1, 0], "a past trip may have passed through a stop (H-13)");
+  assert.deepEqual(splitNights(4, 0), []);
 });
 
 test("shapes: any means one place, a few towns and a road trip; no car means no road trip", () => {

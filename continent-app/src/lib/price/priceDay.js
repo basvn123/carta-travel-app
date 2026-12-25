@@ -3,7 +3,7 @@
  * one person, for one price request. The only door every day-price screen
  * goes through (V1, V2); it wraps lib/costIndex.js, which wraps bedPrice
  * (lib/stayPrice.js) and groundSpendPerPerson (lib/runtime_pricing.js), so
- * the bounds (EUR 6 to 400 a night), the country repair, the child share and
+ * the bounds a tier (stay.bounds_pp_night), the country repair, the child share and
  * the rounding are the same on every path.
  *
  * The answer is the cost row computeCosts documents (stayEur, foodEur,

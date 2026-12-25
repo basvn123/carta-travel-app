@@ -19,6 +19,7 @@
 import {
   isRetiredPlace, namesRetiredPlace, resolvePlaceId, resolvePlaceText, retiredPicks, retiredSights,
 } from './placeAlias.js';
+import { ownStayKeys } from './plan/ownStays.js';
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -236,19 +237,21 @@ function moveBookings(bookings, moves) {
   return out;
 }
 
-/** The typed bed prices of a trip, { [place]: euros }: every stay costs the price
- *  of its place. Both pages priced: the stays that are left share what the
- *  stays before (`from`) cost together, so the trip's total is what was typed. */
-function sumStays(own, stops, from) {
+/** The typed bed prices of a trip, one per visit (lib/plan/ownStays.js). Each
+ *  goes along with its stay: from the visit in `from` to where `moves` put it in
+ *  `stops`, and two stays that became one add up. A price that hangs on no stay
+ *  keeps its place's name. */
+function sumStays(own, stops, from, moves) {
   if (!isObj(own)) return own;
-  const out = {};
-  for (const [id, eur] of Object.entries(own)) {
-    const to = resolvePlaceId(id);
-    const twin = Object.keys(own).find((x) => x !== id && resolvePlaceId(x) === to);
-    const times = (list, x) => Math.max(1, list.filter((s) => s?.[idKeyOf(s)] === x).length);
-    const cost = (x) => (Number(own[x]) || 0) * times(from, x);
-    out[to] = twin ? Math.round((cost(id) + cost(twin)) * 100 / times(stops, to)) / 100 : eur;
-  }
+  const keysOf = (list) => ownStayKeys(list.map((s) => s?.[idKeyOf(s)] ?? ''));
+  const before = keysOf(from);
+  const after = keysOf(stops);
+  const out = Object.fromEntries(Object.entries(own).filter(([k]) => !before.includes(k)).map(([k, eur]) => [resolvePlaceText(k), eur]));
+  before.forEach((k, i) => {
+    if (own[k] == null) return;
+    const to = after[moves?.stays[i].to ?? i];
+    out[to] = to in out ? Math.round(((Number(out[to]) || 0) + (Number(own[k]) || 0)) * 100) / 100 : own[k];
+  });
   return out;
 }
 
@@ -263,8 +266,8 @@ function settleTrip(trip) {
   const moves = stayMoves(trip.stops, { ownLegs: trip.ownLegs || trip.stops[0]?.choices?.ownLegs });
   const out = { ...trip, stops: moveStops(trip.stops, moves) };
   const own = out.stops[0]?.choices?.ownStays;
-  if (own) out.stops[0] = { ...out.stops[0], choices: { ...out.stops[0].choices, ownStays: sumStays(own, out.stops, trip.stops) } };
-  if (out.ownStays) out.ownStays = sumStays(out.ownStays, out.stops, trip.stops);
+  if (own) out.stops[0] = { ...out.stops[0], choices: { ...out.stops[0].choices, ownStays: sumStays(own, out.stops, trip.stops, moves) } };
+  if (out.ownStays) out.ownStays = sumStays(out.ownStays, out.stops, trip.stops, moves);
   if (moves) {
     for (const k of ['legModes', 'ownLegs']) if (k in out) out[k] = moveLegs(out[k], moves);
     if (Array.isArray(out.planBeds)) out.planBeds = out.planBeds.filter((_, i) => !moves.stays[i] || moves.stays[i].to !== moves.stays[i - 1]?.to);
