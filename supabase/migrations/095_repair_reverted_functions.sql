@@ -1,9 +1,9 @@
 -- 095_repair_reverted_functions.sql
 --
--- *** WRITTEN, NOT APPLIED. THE OWNER APPLIES IT, BEFORE 094 (docs/owner/supabase-migrations.md). ***
--- "Download my data" fails for everybody on the live project (ROADMAP C9, C4; GDPR Art. 15 and 20).
+-- *** APPLIED ON THE LIVE PROJECT 2026-12-25, before 094 (docs/owner/supabase-migrations.md). ***
+-- "Download my data" failed for everybody on the live project (ROADMAP C9, C4; GDPR Art. 15 and 20).
 --
--- WHAT IS WRONG THERE, read on 2026-12-25. Four functions run an old body, because two old files
+-- WHAT WAS WRONG THERE, read on 2026-12-25. Four functions ran an old body, because two old files
 -- were pasted again after newer ones. The bodies are what was read; the order is the likely reason.
 --   024 again   export_user_data went from 051's body back to 024's, and 069 then kept that one as
 --               export_user_data_v3. It reads content_overrides.note, a column 045 dropped, so every
