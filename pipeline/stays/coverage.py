@@ -73,8 +73,9 @@ def table(dests, obs, records, searched, wrong):
     for d in dests:
         i = d["id"]
         src = (records.get(i) or {}).get("src") or {}
-        # Pages of a list that belongs to another town prove nothing about this one.
-        asked = searched.get(i, set()) - ({"all", *SEARCH_OF.values()} if i in wrong and i not in most else set())
+        # Pages of a list that belongs to another town prove nothing about this one, nor does a hostel
+        # search under the same wrong name ("London (Heathrow)" found no hostel).
+        asked = set() if i in wrong and i not in most else searched.get(i, set())
         out[i] = {t: word(t, (src.get(t) or {}).get("n") or 0, asked, most.get(i, 0 if "all" in asked else None),
                           t in seen[i])
                   for t in TYPES}
