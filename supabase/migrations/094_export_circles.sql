@@ -5,7 +5,8 @@
 --
 -- export_user_data() has been at schema 4 since 069. The circles came later
 -- (078 to 087), so the file says nothing of them. This is schema 5: every key
--- of schema 4 as it was, and two new ones.
+-- of schema 4 as it was, and three new ones. It does not make the file
+-- complete: price_alerts and price_alert_consent (073) are still not in it.
 --
 --   circles
 --     owned         the circles the caller owns, with what the owner sets
@@ -20,9 +21,10 @@
 --     notes         the caller's step notes (086)
 --     messages      what the caller wrote in the chat, photo paths included (087)
 --     hearts        the hearts the caller gave (087)
---     seats         seats the caller added, and the seat they took (083)
+--     seats         circle seats the caller added, and the seat they took (083)
 --     purse         costs and payments the caller entered in a circle's purse
 --                   (084), with their own share
+--   groupSeats      the same for the seats of a group trip (083's other table)
 --   linkCosts       costs shared by link (079): the caller's ledgers and the
 --                   lines and payments they entered. Empty where 079 is not
 --                   applied (it is not live today).
@@ -44,7 +46,7 @@
 -- export_user_data_v4, which no client may call, and the new one adds to its
 -- answer. No parameter: auth.uid() only. A table that is not there gives [].
 --
--- PASTING 069 AGAIN after this file puts schema 4 back: paste 094 again.
+-- UNDOING. Undo 094 before 069. PASTING 069 AGAIN after this file puts schema 4 back: paste 094 again.
 --
 -- ORDER. Needs 069 (live). Independent of 079, 088, 089, 092 and 093. The app
 -- needs no change: it takes schema 4 and up as it comes.
@@ -84,6 +86,7 @@ declare
     'votes', '[]'::jsonb, 'dates', '[]'::jsonb, 'budgets', '[]'::jsonb, 'styleOks', '[]'::jsonb,
     'notes', '[]'::jsonb, 'messages', '[]'::jsonb, 'hearts', '[]'::jsonb, 'seats', '[]'::jsonb,
     'purse', jsonb_build_object('costs', '[]'::jsonb, 'payments', '[]'::jsonb));
+  g_seats jsonb := '[]'::jsonb;
   l       jsonb := jsonb_build_object('ledgers', '[]'::jsonb, 'costs', '[]'::jsonb, 'payments', '[]'::jsonb);
   rows_1  jsonb;
   rows_2  jsonb;
@@ -198,6 +201,16 @@ begin
       into rows_1 from public.circle_seats s where s.created_by = v_uid or s.claimed_by = v_uid;
     c := c || jsonb_build_object('seats', rows_1);
   end if;
+  if to_regclass('public.group_trip_seats') is not null then
+    select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+             'groupId', s.group_id, 'addedByMe', s.created_by = v_uid,
+             'createdAt', case when s.created_by = v_uid then s.created_at end,
+             'takenByMe', s.claimed_by is not distinct from v_uid,
+             'name', case when s.claimed_by = v_uid then s.name end,
+             'takenAt', case when s.claimed_by = v_uid then s.claimed_at end))
+             order by s.created_at, s.id), '[]'::jsonb)
+      into g_seats from public.group_trip_seats s where s.created_by = v_uid or s.claimed_by = v_uid;
+  end if;
 
   -- The purse is a group trip with a mark on it (084).
   if exists (select 1 from pg_catalog.pg_attribute a
@@ -245,7 +258,7 @@ begin
     l := l || jsonb_build_object('costs', rows_1, 'payments', rows_2);
   end if;
 
-  return v_base || jsonb_build_object('schema', 5, 'circles', c, 'linkCosts', l);
+  return v_base || jsonb_build_object('schema', 5, 'circles', c, 'groupSeats', g_seats, 'linkCosts', l);
 end;
 $fn$;
 
