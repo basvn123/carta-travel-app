@@ -22,6 +22,13 @@
  *        the paid run: one Gemini call a question, the request the live function sends. Without --yes it
  *        prints the price and sends nothing. Needs GEMINI_API_KEY. A run that stops goes on where it was.
  *        --prompt may be left out once `ask-read` is in the prompt registry.
+ *   node scripts/eval/ask-reader.mjs --record <set> --out <file.jsonl> --free [--rpm 8] [--model <id>] [--yes]
+ *        the same on Google's free tier, with a key of a project WITHOUT billing: slow by itself, waits out a
+ *        minute limit, stops cleanly at the day limit, and the same command goes on the next day. Google may
+ *        use what is sent there to improve its products, so only our own made-up test questions go.
+ *
+ * The questions go in one fixed, shuffled order with the languages in turn: the first 200 are an honest first
+ * number for every language. One run file holds one set and one model.
  *
  * No answer, no score: a way that needs fields and has none prints "not measured". An answer that cannot be
  * read counts as unread, and the rules answer that question, as they do for a traveller.
@@ -37,7 +44,8 @@ import { countsOf, fmtShare, judge, lostAt, splitLine } from './any-question-lib
 import { REPO } from './lib/results.mjs';
 import { checkFields, mergeReadings, namesToLookUp, parseAnswer, readFields, whyUnsure } from '../../src/lib/ask/fields.js';
 import { MAX_FIELDS_TOKENS, requestFor } from '../../functions/api/ask/read.js';
-import { callModel } from '../../functions/_lib/aiModels.js';
+import { AI_FEATURES, callModel } from '../../functions/_lib/aiModels.js';
+import { PRICE_USD_PER_M } from '../../functions/_lib/aiConfig.mjs';
 import { estTokens, estimateCostUsd } from '../../functions/_lib/aiEvents.mjs';
 import * as prompts from '../../functions/_lib/prompts.js';
 
@@ -95,7 +103,7 @@ export function browserAnswers(dir) {
 export function recordedAnswers(path) {
   const lines = readFileSync(path, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const calls = lines.filter((l) => l.id);
-  return { set: lines[0].set, answers: new Map(calls.map((l) => [l.id, l.fields || null])), calls: new Map(calls.map((l) => [l.id, l])) };
+  return { set: lines[0].set, model: lines[0].model, free: !!lines[0].free, answers: new Map(calls.map((l) => [l.id, l.fields || null])), calls: new Map(calls.map((l) => [l.id, l])) };
 }
 
 // ---- The four ways ----------------------------------------------------------------
@@ -220,29 +228,84 @@ export function priceOf(cases, text, { today = NOW, model = MODEL } = {}) {
 }
 
 const FAILS_IN_A_ROW = 5;
+/** The free tier: calls a minute, how long one call may take, and how often a minute limit is waited out before it counts as the day's. */
+export const FREE_RPM = 8;
+const FREE_CALL_MS = 30_000;
+const WAITS_IN_A_ROW = 4;
+const MINUTE_MS = 60_000;
+/** The app gives a reading this long (functions/_lib/aiModels.js ask-read). */
+export const APP_MS = AI_FEATURES['ask-read'].budgetMs;
 
-/** One call a question, one line each. Stops at maxUsd, and after five failures in a row (a wrong key, a spent quota). */
-export async function record({ set, cases, text, out, key, maxUsd, fetchImpl, log = console.log }) {
+const hashOf = (x) => { let h = 2166136261; for (const c of `ask-read ${x}`) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
+/** One fixed, shuffled order with the languages in turn, so a run that stops halfway is a fair sample of each. */
+export function inOrder(cases) {
+  const by = new Map();
+  for (const c of [...cases].sort((a, b) => hashOf(a.id) - hashOf(b.id) || (a.id < b.id ? -1 : 1))) by.set(c.lang, [...(by.get(c.lang) || []), c]);
+  const lists = [...by].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, l]) => l);
+  return Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, i) => lists.map((l) => l[i])).flat().filter(Boolean);
+}
+
+/** A 429 of Google: { day, waitMs }. Only the kind of limit is read; its text can repeat the request and is never kept. */
+export function limitOf(body) {
+  const details = Array.isArray(body) ? body[0]?.error?.details : body?.error?.details;
+  const list = Array.isArray(details) ? details : [];
+  const ids = list.flatMap((d) => (Array.isArray(d?.violations) ? d.violations : [])).map((v) => `${v?.quotaId || ''} ${v?.quotaMetric || ''}`).join(' ');
+  const s = /^(\d+(?:\.\d+)?)s$/.exec(list.map((d) => d?.retryDelay).find(Boolean) || '')?.[1];
+  return { day: /per_?day/i.test(ids), waitMs: s ? Math.ceil(Number(s) * 1000) : null };
+}
+
+/** An error in words that hold neither the key nor an address. */
+export const safeText = (e, key = '') => {
+  const s = String(e?.message || e).replace(/https?:\/\/\S+/g, '<address>');
+  return key ? s.split(key).join('<key>') : s;
+};
+
+/** One call a question, one line each. Stops at maxUsd, and after five failures in a row (a wrong key, a spent quota). `free`: at `rpm` a minute, and a limit is waited out or ends the day. */
+export async function record({ set, cases: all, text, out, key, maxUsd, fetchImpl, model = MODEL, free = false, rpm = FREE_RPM, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), now = Date.now, log = console.log }) {
+  const cases = inOrder(all);
   const done = existsSync(out) ? recordedAnswers(out) : null;
-  if (!done) appendFileSync(out, `${JSON.stringify({ set: set.name, now: set.now, recorded: new Date().toISOString().slice(0, 10), model: MODEL })}\n`);
+  if (!done) appendFileSync(out, `${JSON.stringify({ set: set.name, now: set.now, recorded: new Date().toISOString().slice(0, 10), model, ...(free ? { free: true } : {}) })}\n`);
   else if (done.set !== set.name) throw new Error(`${out} is a recording of "${done.set}"`);
-  let usd = 0; let n = 0; let bad = 0;
-  const most = priceOf(cases.slice(0, 1), text).usdMost;
-  for (const c of cases) {
-    if (done?.calls.has(c.id)) continue;
-    if (usd + most > maxUsd) { log(`stopped at USD ${usd.toFixed(4)}: the next call could pass --max-usd ${maxUsd}`); break; }
-    // Only the key: with the database's address in it, callModel would write these calls into the live figures.
-    const ai = await callModel({ ...requestFor({ q: c.q, prev: c.prev?.ref?.city, text, today: set.now, nonce: Math.random().toString(16).slice(2, 14).padEnd(12, '0') }), env: { GEMINI_API_KEY: key }, fetchImpl });
+  else if (done.model !== model) throw new Error(`${out} is a recording with ${done.model}: give --out another file for ${model}`);
+  let usd = 0; let n = 0; let bad = 0; let waits = 0; let stopped = null; let last = null;
+  let limit = null;
+  // The free run has no hurry: a slow answer is kept, with its time, and the status of a limit is looked at here.
+  const patient = async (url, init) => {
+    const resp = await (fetchImpl || fetch)(url, { ...init, signal: AbortSignal.timeout(FREE_CALL_MS) });
+    if (resp.status === 429) limit = limitOf(await resp.clone().json().catch(() => null));
+    return resp;
+  };
+  const most = priceOf(cases.slice(0, 1), text, { model }).usdMost;
+  const left = cases.filter((c) => !done?.calls.has(c.id));
+  for (let i = 0; i < left.length; i++) {
+    const c = left[i];
+    if (!free && usd + most > maxUsd) { stopped = 'money'; log(`stopped at USD ${usd.toFixed(4)}: the next call could pass --max-usd ${maxUsd}`); break; }
+    if (free && last != null) { const rest = last + MINUTE_MS / rpm - now(); if (rest > 0) await wait(rest); }
+    last = now(); limit = null;
+    // Only the key and the one model: with the database's address in it, callModel would write these calls into the
+    // live figures, and with the live chain a spent model would be answered by the next one.
+    const ai = await callModel({ ...requestFor({ q: c.q, prev: c.prev?.ref?.city, text, today: set.now, nonce: Math.random().toString(16).slice(2, 14).padEnd(12, '0') }), env: { GEMINI_API_KEY: key, AI_ASK_READ_MODELS: model }, fetchImpl: free ? patient : fetchImpl });
+    if (free && limit) {
+      waits++;
+      if (limit.day || waits > WAITS_IN_A_ROW) { stopped = 'day'; break; }
+      await wait((limit.waitMs ?? MINUTE_MS) + 1000);
+      i--; continue; // the same question again; nothing is written for it
+    }
+    waits = 0;
     const u = ai.usage || {};
     const cost = ai.ok ? estimateCostUsd({ provider: 'gemini', model: ai.model, tokensIn: u.in, tokensOut: u.out, thought: u.thought, cached: u.cached }) : 0;
     const ms = ai.ok ? ai.ms : (ai.attempts || []).reduce((s, a) => s + a.ms, 0);
     const item = ai.ok ? parseAnswer(ai.text).items[0] : null;
-    appendFileSync(out, `${JSON.stringify({ id: c.id, fields: item || null, ms, usd: cost, in: u.in ?? null, out: u.out ?? null, thought: u.thought ?? null, model: ai.model || null, ...(ai.ok ? {} : { fail: ai.code }) })}\n`);
-    usd += cost; n++;
     bad = ai.ok ? 0 : bad + 1;
-    if (bad >= FAILS_IN_A_ROW) { log(`stopped: ${bad} calls in a row failed (${ai.code})`); break; }
+    // Free, a call that failed is asked again by the next run.
+    if (ai.ok || !free) appendFileSync(out, `${JSON.stringify({ id: c.id, fields: item || null, ms, usd: cost, in: u.in ?? null, out: u.out ?? null, thought: u.thought ?? null, model: ai.model || null, ...(ai.ok ? {} : { fail: ai.code }) })}\n`);
+    usd += cost; if (ai.ok || !free) n++;
+    if (free && n && n % 25 === 0 && ai.ok) log(`  ${(done?.calls.size || 0) + n} of ${cases.length}`);
+    if (bad >= FAILS_IN_A_ROW) { stopped = 'failures'; log(`stopped: ${bad} calls in a row failed (${ai.code})`); break; }
   }
-  return { n, usd };
+  const have = (done?.calls.size || 0) + n;
+  if (stopped === 'day') log(`stopped: the free tier's day limit is reached. ${have} of ${cases.length} questions are done. The same command goes on tomorrow and asks none of them again.`);
+  return { n, usd, have, of: cases.length, stopped };
 }
 
 // ---- The command ---------------------------------------------------------------------------
@@ -256,16 +319,26 @@ async function recordCommand() {
   const file = arg('--prompt');
   const text = file ? readFileSync(resolve(file), 'utf8') : prompts.askRead?.f.system;
   if (!text) throw new Error('no prompt: `ask-read` is not in the registry yet, so give one with --prompt <file>');
-  const cases = set.cases.filter((c) => has('--with-harmful') || !isHarmful(c)).slice(0, Number(arg('--limit', 1e9)));
-  const p = priceOf(cases, text);
-  console.log(`${p.calls} calls to ${MODEL}, about ${p.tokensIn} tokens in and ${ANSWER_TOKENS} out each: about USD ${p.usd.toFixed(2)}, at most USD ${p.usdMost.toFixed(2)}. Per 1,000 questions about USD ${p.usdPer1000.toFixed(2)}. ${set.cases.length - cases.length} questions left out.`);
+  const cases = inOrder(set.cases.filter((c) => has('--with-harmful') || !isHarmful(c))).slice(0, Number(arg('--limit', 1e9)));
+  const free = has('--free');
+  const model = arg('--model', MODEL);
+  if (!PRICE_USD_PER_M[model]) throw new Error(`${model} is not on the price list (config/ai_models.json): ${Object.keys(PRICE_USD_PER_M).join(', ')}`);
+  const rpm = Number(arg('--rpm', FREE_RPM));
+  if (!(rpm > 0 && rpm <= 60)) throw new Error('--rpm is a number from 1 to 60');
+  const p = priceOf(cases, text, { model });
+  const file2 = arg('--out');
+  const before = file2 && existsSync(resolve(file2)) ? recordedAnswers(resolve(file2)).calls.size : 0;
+  if (free) {
+    console.log(`${p.calls} calls to ${model} for the whole set, ${before} done, ${p.calls - before} to go: about ${Math.ceil((p.calls - before) / rpm)} minutes at ${rpm} a minute, over more days if the day limit is lower.`);
+    console.log(`Cost: free tier, 0 paid. For information, the paid price of the whole set is about USD ${p.usd.toFixed(2)}, per 1,000 questions about USD ${p.usdPer1000.toFixed(2)}.`);
+  } else console.log(`${p.calls} calls to ${model}, about ${p.tokensIn} tokens in and ${ANSWER_TOKENS} out each: about USD ${p.usd.toFixed(2)}, at most USD ${p.usdMost.toFixed(2)}. Per 1,000 questions about USD ${p.usdPer1000.toFixed(2)}. ${set.cases.length - cases.length} questions left out.`);
   if (!has('--yes')) { console.log('Nothing was sent. Add --yes to send them.'); return; }
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not set');
   const out = arg('--out');
   if (!out) throw new Error('--out <file.jsonl> is needed');
-  const r = await record({ set, cases, text, out: resolve(out), key, maxUsd: Number(arg('--max-usd', 1)) });
-  console.log(`${r.n} calls, USD ${r.usd.toFixed(4)}. Score them: node scripts/eval/ask-reader.mjs --replay ${out}`);
+  const r = await record({ set, cases, text, out: resolve(out), key, maxUsd: Number(arg('--max-usd', 1)), model, free, rpm });
+  console.log(`${r.n} calls now, ${r.have} of ${r.of} questions done, ${free ? `free tier, 0 paid (paid it would be USD ${r.usd.toFixed(4)})` : `USD ${r.usd.toFixed(4)}`}. Score them: node scripts/eval/ask-reader.mjs --replay ${out}`);
 }
 
 /** Each dev question some way got wrong: which ways read it right, and what the check dropped. */
@@ -291,7 +364,11 @@ async function scoreCommand() {
   };
   if (has('--replay')) {
     const rec = recordedAnswers(resolve(arg('--replay', '')));
-    await show(`Recording of ${rec.set}`, loadSet(rec.set), rec.answers, rec.calls);
+    const set = loadSet(rec.set);
+    const of = set.cases.filter((c) => !isHarmful(c)).length;
+    const late = [...rec.calls.values()].filter((l) => l.ms > APP_MS).length;
+    console.log(`${rec.calls.size} of ${of} questions asked, ${rec.model}${rec.free ? ', free tier' : ''}. ${late} answers took longer than the ${APP_MS / 1000} s the app waits; the app would have used the rules there.`);
+    await show(`Recording of ${rec.set}`, set, rec.answers, rec.calls);
     return;
   }
   const all = browserAnswers(resolve(arg('--dir', RUN_DIR)));
@@ -306,5 +383,5 @@ async function scoreCommand() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.chdir(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
-  (has('--record') ? recordCommand() : scoreCommand()).catch((e) => { console.error(e.message); process.exit(1); });
+  (has('--record') ? recordCommand() : scoreCommand()).catch((e) => { console.error(safeText(e, process.env.GEMINI_API_KEY)); process.exit(1); });
 }
