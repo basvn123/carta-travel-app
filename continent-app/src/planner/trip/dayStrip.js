@@ -15,6 +15,15 @@
  */
 const DAY_MS = 86400000;
 
+/**
+ * What fits under a town's days, whole: the first of the labels, longest first,
+ * that is no wider than the room. -1 is none of them: a bare bracket says less
+ * than a cut word, and never something wrong.
+ */
+export function labelThatFits(widths, room) {
+  return widths.findIndex((w) => w > 0 && w <= room);
+}
+
 function isoPlus(iso, n) {
   if (!iso) return '';
   const d = new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY_MS);

@@ -556,6 +556,8 @@
 .fsheet.pdh .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
 .fsheet.pdh .fsheet-title { font-size: var(--text-headline); }
 .fsheet.pdh .fsheet-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+/* Three answers of two or three words share the width, and a long one takes two lines. */
+.pdh-prefs .seg .seg-item { flex: 1 1 0; min-width: 0; padding: var(--space-1) var(--space-2); line-height: 1.2; white-space: normal; text-align: center; text-wrap: balance; }
 .pdh .pdh-q { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
 .pdh .pdh-chips .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
 .pdh .pdh-chips .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }

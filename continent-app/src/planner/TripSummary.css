@@ -1829,7 +1829,11 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.daystrip-bracket b { color: var(--text); font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+.daystrip-bracket { position: relative; }
+.daystrip-label { display: inline-flex; align-items: center; gap: var(--space-1); width: max-content; }
+/* The labels the bracket chooses from, laid out to be measured and never seen (DayStrip.jsx). */
+.daystrip-sizes { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.daystrip-bracket b { color: var(--text); font-weight: 800; }
 .daystrip-bracket.is-on { border: var(--plan-edge) solid var(--primary); border-top: 0; color: var(--action-hover); }
 .daystrip-bracket.is-on b,
 .daystrip-bracket.is-on svg { color: var(--primary); }

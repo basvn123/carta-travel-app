@@ -168,7 +168,7 @@ export function DaysPrompt({ onClose, onPlan, day = null, defer = false }) {
             </div>
             <OneChips id="pdh-start" label={t('pf.dh.start')} value={mornings} onChange={setMornings}
               options={['early', 'onthego', 'slow'].map((v) => ({ value: v, label: t(`pf.dh.start.${v}`) }))} />
-            <div className="pdh-group">
+            <div className="pdh-group is-wide">
               <p className="pdh-q">{t('pf.q.detail')}</p>
               <Segmented block label={t('pf.q.detail')} value={detail} onChange={setDetail}
                 options={RHYTHM.detail.map((v) => ({ value: v, label: t(`pf.o.${v}`) }))} />

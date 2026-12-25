@@ -3,7 +3,7 @@
 // the day a trip moves on is a travel day, the last day is the way home.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dayStrip } from "../src/planner/trip/dayStrip.js";
+import { dayStrip, labelThatFits } from "../src/planner/trip/dayStrip.js";
 
 const stop = (city, nights) => ({ nights, dest: { city } });
 
@@ -31,4 +31,14 @@ test("a stop with no nights takes no bracket; no stops is no days", () => {
   const s = dayStrip([stop("Porto", 2), stop("Braga", 0), stop("Pinhão", 1)], "2027-05-12");
   assert.deepEqual(s.brackets.map((b) => b.city), ["Porto", "Pinhão"]);
   assert.deepEqual(dayStrip([], "2027-05-12"), { days: [], brackets: [], travel: [] });
+});
+
+test("a bracket says the longest label that fits whole, and nothing when none does", () => {
+  const widths = [120, 52, 24]; // the town and its nights, the nights, the number with the moon
+  assert.equal(labelThatFits(widths, 200), 0);
+  assert.equal(labelThatFits(widths, 120), 0, "an exact fit is a fit");
+  assert.equal(labelThatFits(widths, 119), 1);
+  assert.equal(labelThatFits(widths, 40), 2);
+  assert.equal(labelThatFits(widths, 23), -1);
+  assert.equal(labelThatFits([0, 0, 0], 100), -1, "a label that is not laid out has not been measured");
 });

@@ -1,9 +1,51 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useStopNames } from './useStopNames.js';
-import { dayStrip } from './dayStrip.js';
+import { dayStrip, labelThatFits } from './dayStrip.js';
+
+/**
+ * A town's bracket under its days. Its words are never cut: the town and its
+ * nights, else the nights, else the number with a moon, else nothing. Measured,
+ * not guessed: the room and the words change with the width, the language, the
+ * font and a name that comes in late. A screen reader always gets the whole.
+ */
+function Bracket({ b, on, name, nights }) {
+  const box = useRef(null);
+  const sizes = useRef(null);
+  const [fit, setFit] = useState(0);
+  const labels = [
+    <><HouseIcon.pinSolid size={14} aria-hidden="true" /><b>{name}</b><span>{nights}</span></>,
+    <span>{nights}</span>,
+    <><span>{b.nights}</span><HouseIcon.moon size={12} aria-hidden="true" /></>,
+  ];
+  useLayoutEffect(() => {
+    const el = box.current;
+    const all = [...sizes.current.children];
+    const measure = () => {
+      const css = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+      // One pixel spare: these widths are rounded, and a page that slides in is scaled.
+      setFit(labelThatFits(all.map((x) => x.offsetWidth + 1), room));
+    };
+    measure();
+    if (typeof ResizeObserver !== 'function') return undefined;
+    const ro = new ResizeObserver(measure);
+    [el, ...all].forEach((x) => ro.observe(x));
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <span ref={box} className={`daystrip-bracket${on ? ' is-on' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
+      data-from={b.from} data-to={b.to} data-nights={b.nights}>
+      <span className="sr-only">{name}, {nights}</span>
+      {fit >= 0 && <span className="daystrip-label" aria-hidden="true">{labels[fit]}</span>}
+      <span className="daystrip-sizes" aria-hidden="true" ref={sizes}>
+        {labels.map((x, i) => <span key={i} className="daystrip-label">{x}</span>)}
+      </span>
+    </span>
+  );
+}
 
 /**
  * The strip of days with the towns bracketed under them (K1, reel tabs v2,
@@ -83,12 +125,8 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
           );
         })}
         {brackets.map((b) => (
-          <span key={`${b.stop}-${b.from}`} className={`daystrip-bracket${on === b ? ' is-on' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
-            data-from={b.from} data-to={b.to} data-nights={b.nights}>
-            <HouseIcon.pinSolid size={14} aria-hidden="true" />
-            <b>{nameOf(stopDetails[b.stop])}</b>
-            <span>{t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })}</span>
-          </span>
+          <Bracket key={`${b.stop}-${b.from}`} b={b} on={on === b} name={nameOf(stopDetails[b.stop])}
+            nights={t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })} />
         ))}
         {home && <span className="daystrip-bracket is-home" style={{ gridColumn: last.n }} title={t('itin.secGetHome')}>
           <HouseIcon.flight size={14} aria-hidden="true" />
