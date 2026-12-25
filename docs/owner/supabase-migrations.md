@@ -124,8 +124,8 @@ The sweep could not apply migrations or write secrets: the session's permission 
    | 093 alone | The file is listed for removal **and is still there** | Fails for everybody until 095 (step 8) |
    | 095 and 094 | As today | The circles are in it (schema 5). 094 cannot be applied before 095 |
    | 093, 095 and 094 | Listed, and still there | The circles are in it |
-   | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | As above |
-   | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | As above |
+   | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | The circles are in it only with 095 and 094 |
+   | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | The circles are in it only with 095 and 094 |
 
    `upload-scan` is deployed today in an older version. It has no secret and no schedule yet (step 1 here, `docs/owner/uploads.md` step 1). Doing step 1 without step 11 removes no circle photo either: the older version does not know the list.
    - Look first. It answers `true` and `0`: the chat is there, and the list is not:
@@ -190,6 +190,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked "select (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('privacy_own_share', 'privacy_trip_people', 'privacy_trip_cost', 'privacy_trip_extras', 'privacy_account_thing', 'privacy_drop_ids')) as helpers, has_function_privilege('authenticated', 'public.export_user_data_v4()', 'execute') as old_open, has_function_privilege('authenticated', 'public.privacy_drop_ids(jsonb,uuid)', 'execute') as helper_open, has_function_privilege('authenticated', 'public.export_user_data()', 'execute') as export_open"
      ```
      Then sign in in the app, open the Account panel and choose "Download my data": the file says `"schema": 5`, your circles are under `circles`, seats of group trips under `groupSeats`, and a shared cost under `groupTrips` has `my_share_cents` and no `shares`.
+     Last, the comparison of 8a once more, now with `--without=079,093`: it ends with "0 not as in" again.
    - Undo. **This brings the account ids and amounts of other members back into the file**, so only when the download is broken, and apply a repaired 094 soon after:
      ```
      supabase db query --linked -f supabase/migrations/094_export_circles_down.sql
