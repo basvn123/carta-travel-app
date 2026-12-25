@@ -3,6 +3,7 @@
 Run: python -m unittest tests.test_monitor_check -v   (from the repo root)
 """
 import json
+import re
 import sys
 import threading
 import unittest
@@ -193,6 +194,70 @@ class BackupFreshnessTests(unittest.TestCase):
     def test_unreadable_url_fails(self):
         [(_, ok, _d)] = check.check_backup({"enabled": True, "url": "http://127.0.0.1:9/backup.json"})
         self.assertFalse(ok)
+
+
+class Fares(unittest.TestCase):
+    """D10: what the sweep Worker reports about its sources turns the monitor red."""
+    NOW = datetime(2027, 1, 12, 12, 0, tzinfo=timezone.utc)
+    CFG = {"max_age_hours": 12}
+
+    def doc(self, at="2027-01-12T09:00:00.000Z", alarm=(), asked=25500):
+        day = {"asked": asked, "ok": 0, "empty": 0, "failed": 0, "refused": 0, "normal": asked}
+        return {"v": 1, "at": at, "alarm": list(alarm), "sources": {"worker": {"day": day, "share": 1, "paused": None, "alarm": []}}}
+
+    def ask(self, doc):
+        [(_, ok, detail)] = check.evaluate_fares(doc, self.CFG, self.NOW)
+        return ok, detail
+
+    def test_a_good_report_says_how_many_pages_were_normal(self):
+        self.assertEqual(self.ask(self.doc()), (True, "worker: 25500 normal pages of 25500 in a day"))
+        self.assertEqual(self.ask(self.doc(asked=0)), (True, "nothing asked yet"))
+
+    def test_its_alarm_an_old_report_and_junk_fail(self):
+        ok, detail = self.ask(self.doc(alarm=["box is refused by Google (no-normal-pages) and stopped until 2027-01-13 09:00 UTC"]))
+        self.assertFalse(ok)
+        self.assertIn("no-normal-pages", detail)
+        self.assertIn("27 hours", self.ask(self.doc(at="2027-01-11T09:00:00Z"))[1])
+        for junk in (None, {}, {"at": "today", "alarm": []}):
+            self.assertFalse(self.ask(junk)[0])
+
+    def test_a_planted_refusal_goes_out_as_an_alert_and_ends_red(self):
+        """The whole way: the file on the data host, the check, the message, the exit code that turns the run red."""
+        stub = Stub()
+        now = datetime.now(timezone.utc).isoformat()
+        url = stub.url
+        for alarm, code in (([], 0), (["worker got a normal page on 0 of its last 60 searches, over 3 hours"], 1)):
+            stub.routes["/health.json"] = (200, json.dumps(self.doc(at=now, alarm=alarm)).encode())
+            res = check.check_fares({"enabled": True, "url": f"{url}/health.json", "max_age_hours": 12})
+            payload = check.build_payload(res)
+            self.assertEqual(len(payload["failures"]), code)
+        check.notify(payload, f"{url}/hook")
+        self.assertIn("normal page on 0 of its last 60", json.dumps(stub.posted))
+        stub.stop()
+
+    def test_the_whole_monitor_asks_for_the_report(self):
+        """Through run(), or the check can be unplugged with every other test still green."""
+        stub = Stub()
+        self.addCleanup(stub.stop)
+        healthy(stub)
+        cfg = {**cfg_for(stub), "fares": {"enabled": True, "url": f"{stub.url}/health.json", "max_age_hours": 12}}
+        env = {"CARTA_SUPABASE_URL": stub.url, "CARTA_SUPABASE_SERVICE_KEY": "k"}
+        now = datetime.now(timezone.utc).isoformat()
+        for alarm, failing in (([], set()), (["worker is refused by Google"], {"fares"})):
+            stub.routes["/health.json"] = (200, json.dumps(self.doc(at=now, alarm=alarm)).encode())
+            self.assertEqual({n for n, ok, _ in check.run(cfg, env) if ok is False}, failing)
+
+    def test_it_reads_the_file_the_worker_writes(self):
+        root = Path(__file__).resolve().parents[1]
+        src = (root / "continent-app/workers/flight-sweep/src/index.mjs").read_text(encoding="utf-8")
+        prefix = re.search(r"const FILE_PREFIX = '([^']+)'", src).group(1)
+        name = re.search(r"HEALTH_KEY = `\$\{FILE_PREFIX\}([^`]+)`", src).group(1)
+        targets = json.loads((root / "scripts/monitor/targets.json").read_text(encoding="utf-8"))
+        self.assertTrue(targets["fares"]["url"].endswith(f"/{prefix}{name}"))
+
+    def test_off_by_default_is_a_skip(self):
+        self.assertIsNone(check.check_fares({"enabled": False})[0][1])
+        self.assertIsNone(check.check_fares(None)[0][1])
 
 
 if __name__ == "__main__":

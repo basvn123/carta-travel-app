@@ -112,7 +112,7 @@ fi
 
 bash "$HERE/run_pipeline.sh" "$@"
 rc=$?
-printf '%s pipeline run finished on %s with exit %d (0 ok, 1 task failed, 2 refused, 3 archive step failed, 6 only a known quality state is red, 75 already running)\n' \
+printf '%s pipeline run finished on %s with exit %d (0 ok, 1 task failed, 2 refused, 3 archive step failed, 6 only a known quality state is red or a writer kept its old files, 75 already running)\n' \
   "$(date -Is)" "$(hostname)" "$rc" >> "$LOG_DIR/weekly.log"
 
 # T218-c: run_pipeline.py pings the heartbeat itself (success or /fail) before

@@ -57,7 +57,8 @@
 --   everywhere                the id of another account that is still found
 --                             becomes "another-member".
 -- What stays on purpose: the handle of a friend and of a co-planner in friends
--- and coplanners (no id, and the list says nothing without it), and a name or
+-- and coplanners (no id, and the list says nothing without it), the title of a
+-- public guide the caller reported (reportsFiled.planLabel), and a name or
 -- text the caller typed. A cost for two people still shows what the other owes:
 -- the total less the own share.
 --
@@ -68,7 +69,8 @@
 -- UNDOING. Undo 094 before 069. PASTING 069 AGAIN after this file puts schema 4
 -- back, and with it the ids and amounts of other members: paste 094 again.
 --
--- ORDER. Needs 069 and, where 078 is there, 080 to 087 (all live). Independent
+-- ORDER. Needs 069 and, where 078 is there, 080 to 087 (all live). ON THE LIVE
+-- PROJECT 095 GOES FIRST: it repairs the function this one builds on. Independent
 -- of 079, 088, 089, 092 and 093. The app needs no change: it takes schema 4 and
 -- up as it comes.
 -- Pasting twice is safe. Look for "circle export self-check passed".
