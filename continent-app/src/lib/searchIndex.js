@@ -14,6 +14,7 @@
  */
 
 import { dataUrl } from './dataHost.js';
+import { isRetiredPlace, resolvePlaceId } from './placeAlias.js';
 import { pickedHits } from './search/picked.js';
 
 const FOLD_TABLE = {
@@ -29,12 +30,25 @@ export function foldName(s) {
   return x.replace(/[-'’]/g, ' ').toLowerCase().trim();
 }
 
+/** D15: a row of a retired page speaks for the page that stands for it, once.
+ *  Rows are [kind, id, ...]. Changes the index in place and gives it back. */
+export function settleIndex(index) {
+  for (const [key, rows] of Object.entries(index?.entries || {})) {
+    if (!rows.some((r) => isRetiredPlace(r[1]))) continue;
+    const seen = new Set();
+    index.entries[key] = rows.map((r) => (isRetiredPlace(r[1]) ? [r[0], resolvePlaceId(r[1]), ...r.slice(2)] : r))
+      .filter((r) => { const s = JSON.stringify(r); if (seen.has(s)) return false; seen.add(s); return true; });
+  }
+  return index;
+}
+
 let indexPromise = null;
 
 export function loadSearchIndex() {
   if (!indexPromise) {
     indexPromise = fetch(dataUrl('/search_index.json'))
       .then((r) => (r.ok ? r.json() : null))
+      .then(settleIndex)
       .catch(() => null);
   }
   return indexPromise;

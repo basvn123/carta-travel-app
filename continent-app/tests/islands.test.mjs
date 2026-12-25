@@ -89,6 +89,14 @@ test("E4a: a home on the shore beside an island stays on its own side", () => {
     ["la-graciosa", 29.23, -13.5, "ES"], ["lanzarote", 29.22, -13.45, "ES"], ["ireland", 54.18, -6.34, "GB"]]) assert.equal(land(lat, lon, iso2), id);
 });
 
+test("E4a: a town in Northern Ireland stands on Ireland, not on Britain", () => {
+  const lisburn = at("Lisburn", "GB", 54.52, -6.06);
+  assert.equal(NEW(() => landmassOf(lisburn)), "ireland");
+  assert.equal(OLD(() => landmassOf(lisburn)), "britain");
+  assert.equal(NEW(() => landmassOf(at("Rathlin Island", "GB", 55.29, -6.2))), "gb:Rathlin Island");
+  assert.equal(NEW(() => landmassOf(at("Glasgow", "GB", 55.86, -4.25))), "britain");
+});
+
 test("with E4 at old every place reads as it did", () => {
   assert.equal(OLD(() => landmassOf(SAME[3][1])), "continent");
   assert.equal(OLD(() => landmassOf(SAME[3][0])), "mallorca");

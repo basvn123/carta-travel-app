@@ -581,7 +581,7 @@
    "names": [
     "RATING_MIN",
     "RATING_MAX",
-    "CLASS_RANK_MIN_PCT",
+    "TOP_SHARE_MAX",
     "LEGACY_TIER_BAND"
    ]
   },
@@ -1075,10 +1075,24 @@
     "LONG"
    ]
   },
+  "ask/sights.js": {
+   "why": "How many words a sight's name may have, how many sights a question may name, and the letters a small one needs; no euro amount",
+   "names": [
+    "LONGEST",
+    "MOST",
+    "LONG"
+   ]
+  },
   "ask/talkReply.js": {
    "why": "the longest line back to a joke or a bad day, 160 characters; a text length, not a euro amount",
    "names": [
     "REPLY_MAX"
+   ]
+  },
+  "placeSettle.js": {
+   "why": "The most nights a share link carries for one stay (lib/shareLink.js), so two joined stays never make one longer; not a price",
+   "names": [
+    "MAX_NIGHTS"
    ]
   }
  }

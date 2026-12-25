@@ -49,6 +49,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(HERE), str(HERE / "scripts")]
 from ask_sights import KNOWN, known_words, load as load_json, sight_rows  # noqa: E402
+from pipeline.place_alias import resolve  # noqa: E402
 from pipeline.gazetteer_layer import fold as fold_name, read_admin1, read_countries, read_towns  # noqa: E402
 
 # What a feature is, beside its name: "Lake Bohinj", "Tremiti Islands", "Krka National Park".
@@ -358,6 +359,8 @@ def main():
 
     dests = load("app_data.json")["destinations"]
     dests = list(dests.values()) if isinstance(dests, dict) else dests
+    # A retired page's names belong to the page that stands for it (D15).
+    dests = [d for d in dests if resolve(d["id"]) == d["id"]]
     index = load("search_index.json")["entries"]
     guided = load("search/guided.json")
     lakes = load("lakes/top.json")
@@ -385,7 +388,8 @@ def main():
     for d in dests:
         hits = [g for g in by_name.get(parts(d), []) if towns[g]["cc"] == d["iso2"] and km(spot(d), (towns[g]["lat"], towns[g]["lon"])) <= NEAR_KM]
         if hits:
-            gid_of[d["id"]] = max(hits, key=lambda g: towns[g]["pop"])
+            # Of two as big the older record: a town was in before the district around it ("Halle (Saale)").
+            gid_of[d["id"]] = max(hits, key=lambda g: (towns[g]["pop"], -int(g)))
         else:
             features[d["id"]] = {parts(d)}
     # An island or a lake has more names in the search index ("tenerife" for the airport "Tenerife South").
@@ -556,6 +560,8 @@ def main():
     small, held = text_words(dests)
     # A name our texts hold needs no line here: read.js looks there itself.
     famous = load_json(HERE / KNOWN)
+    for s in famous["sights"]:
+        s["id"] = s["id"] and resolve(s["id"])
     no_slips = near_a_name(words | small | (known_words(famous, fold_name) - held), slip_names)
     where = {d["id"]: spot(d) for d in dests}
 

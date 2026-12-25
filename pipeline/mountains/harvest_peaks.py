@@ -918,11 +918,35 @@ def dedupe_rows(rows):
     return kept
 
 
+def _seed_cached(cc, cached):
+    """Pin the seeds over a cached country, so a new one arrives without
+    --refresh. Saved only when that adds a pin: a lookup that got no answer must
+    never unpin a mountain."""
+    rows = [dict(r) for r in cached.get("peaks") or []]
+    had = {r.get("wd") for r in rows if r.get("seed")}
+    for row in rows:
+        row.pop("seed", None)
+    rows, resolved, missing = resolve_seed(cc, rows)
+    pinned = {r.get("wd") for r in rows if r.get("seed")}
+    if len(pinned) < len(had) or pinned == had:
+        return cached
+    rows = dedupe_rows(rows)
+    ele_max = max([r.get("ele") or 0 for r in rows] or [0]) or 1
+    for row in rows:
+        row.setdefault("pre", round(pre_score(row, ele_max), 3))
+    rows.sort(key=lambda r: (-r["pre"], fold(r["name"])))
+    cached = dict(cached, peaks=rows, seed_resolved=resolved, seed_missing=missing)
+    save_cache(STAGE, cc, cached)
+    print(f"    {cc}: {resolved} seeds pinned, {len(missing)} unresolved")
+    return cached
+
+
 def harvest_country(cc, refresh=False, shortlist_n=SHORTLIST, use_spine=True,
                     use_osm=True):
-    if not refresh and load_cache(STAGE, cc) is not None:
+    cached = None if refresh else load_cache(STAGE, cc)
+    if cached is not None:
         print(f"  {cc}: cached")
-        return load_cache(STAGE, cc)
+        return _seed_cached(cc, cached)
 
     rows = []
     if use_spine:

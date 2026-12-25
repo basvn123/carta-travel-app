@@ -1,0 +1,14 @@
+{
+  "about": "Retired place pages and the page that stands for each (ROADMAP D15). Read by pipeline/place_alias.py and continent-app/src/lib/placeAlias.js. from: retired id, to: kept id, path: old and new page address, sights: how many sights both pages list, picks: old sight index to the kept page's index, only where the two lists differ in order.",
+  "aliases": [
+    {"from": "gem:aubeterre-sur-dronne-fr", "to": "gem:aubeterre-sur-dronne", "date": "2026-12-25", "why": "Same GeoNames place 2977155, same point, same sights", "path": ["france/aubeterre-sur-dronne-fr", "france/aubeterre-sur-dronne"], "sights": 27},
+    {"from": "gem:montreuil-bellay-fr", "to": "gem:montreuil-bellay", "date": "2026-12-25", "why": "Same GeoNames place 2992084, same point, same sights", "path": ["france/montreuil-bellay-fr", "france/montreuil-bellay"], "sights": 39},
+    {"from": "gem:moncontour-fr", "to": "gem:moncontour", "date": "2026-12-25", "why": "Same GeoNames place 2993379, same point, same sights", "path": ["france/moncontour-fr", "france/moncontour"], "sights": 37},
+    {"from": "gem:plombieres-les-bains-fr", "to": "gem:plombieres-les-bains", "date": "2026-12-25", "why": "Same GeoNames place 2986715, same point, same sights", "path": ["france/plombieres-les-bains-fr", "france/plombieres-les-bains"], "sights": 28},
+    {"from": "gem:brugnato-it", "to": "gem:brugnato", "date": "2026-12-25", "why": "Same GeoNames place 3181493, same point, same sights", "path": ["italy/brugnato-it", "italy/brugnato"], "sights": 44},
+    {"from": "gem:seborga-it", "to": "gem:seborga", "date": "2026-12-25", "why": "Same GeoNames place 3166848, same point, same sights", "path": ["italy/seborga-it", "italy/seborga"], "sights": 52},
+    {"from": "gem:lampedusa", "to": "LMP", "date": "2026-12-25", "why": "One island, one town, GeoNames 2524459, the same 11 sights", "path": ["italy/lampedusa-2", "italy/lampedusa"], "sights": 11, "picks": [2, 0, 1, 3, 6, 5, 7, 4, 9, 10, 8]},
+    {"from": "gem:elafonisos", "to": "gem:elafonisos-simos", "date": "2026-12-25", "why": "One island, one town, GeoNames 262817, the same 14 sights", "path": ["greece/elafonisos", "greece/elafonisos-simos-beach"], "sights": 14},
+    {"from": "gem:giglio-castello", "to": "gem:giglio", "date": "2026-12-25", "why": "The one hill town of the island, the same 23 sights", "path": ["italy/giglio-castello", "italy/giglio"], "sights": 23, "picks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 9, 10, 12, 16, 15, 13, 22, 18, 20, 14, 17, 19, 21]}
+  ]
+}

@@ -32,6 +32,7 @@
 import {
   prerenderKey, cardKey, sitemapKey, spliceShell, pageIsNoindex, isLangShellPath,
 } from '../src/lib/prerenderShell.js';
+import { movedPath } from '../src/lib/urlScheme.js';
 import { withTracking } from './_lib/track.js';
 
 const HTML = 'text/html; charset=utf-8';
@@ -77,6 +78,14 @@ async function handle(context) {
   const url = new URL(request.url);
   const sitemap = sitemapKey(url.pathname);
   if (sitemap) return serveSitemap(env, sitemap, request.method, next);
+  // D15: the address of a retired page answers with the page that stands for it.
+  const moved = movedPath(url.pathname);
+  if (moved) {
+    return new Response(null, {
+      status: 301,
+      headers: { location: `${moved}${url.search}`, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' },
+    });
+  }
   const card = cardKey(url.pathname);
   if (card) return serveCard(env, card, request.method, next);
   // A dotted last segment is a file (a shard on a same-origin build, a

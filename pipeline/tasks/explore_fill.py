@@ -167,7 +167,10 @@ TASKS = [
         "cmds": [
             [PY, "pipeline/mountains/enrich_peaks.py", "--context-only"],
             [PY, "pipeline/mountains/harvest_lift_hours.py"],
-            [PY, PUBLISH, "--layer", "peaks", "--", PY, "pipeline/mountains/export_peaks.py"],
+            # The outdoor pages pass owns `routes`, `lift_info` and `hut_info`:
+            # without it the gate refused the export on `routes N -> 0` (D25).
+            [PY, PUBLISH, "--layer", "peaks", "--", PY, "pipeline/mountains/export_peaks.py",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "mountains"],
         ],
         "note": ("--context-only re-asks the peaks with no OSM context or one "
                  "from before T630's hut records (8,898 enriched peaks today, "
@@ -193,7 +196,8 @@ TASKS = [
             [PY, "pipeline/lakes/enrich_lakes.py"],
             [PY, "pipeline/lakes/lake_outlines.py"],
             [PY, "pipeline/lakes/harvest_water_detail.py"],
-            [PY, PUBLISH, "--layer", "lakes", "--", PY, "pipeline/lakes/export_lakes.py"],
+            [PY, PUBLISH, "--layer", "lakes", "--", PY, "pipeline/lakes/export_lakes.py",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "lakes"],
         ],
         "note": ("after beach_context in this list because export_lakes joins the "
                  "beach wire (T642 beaches within 400 m of the outline). enrich is "
@@ -215,11 +219,14 @@ TASKS = [
                              ("cache/mountains/rich_*.json", 20, "pull mountains-cache from R2")),
         "cmds": [
             [PY, PUBLISH, "--layer", "beaches", "--", PY, "pipeline/beaches/export_beaches.py",
-             "--img-manifest", "cdn"],
+             "--img-manifest", "cdn",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "beaches"],
             [PY, PUBLISH, "--layer", "peaks", "--", PY, "pipeline/mountains/export_peaks.py",
-             "--img-manifest", "cdn"],
+             "--img-manifest", "cdn",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "mountains"],
             [PY, PUBLISH, "--layer", "lakes", "--", PY, "pipeline/lakes/export_lakes.py",
-             "--img-manifest", "cdn"],
+             "--img-manifest", "cdn",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "lakes"],
         ],
         "note": ("T052-d. Every export the pipeline runs already joins the "
                  "ladder (run_pipeline.py sets CARTA_IMG_MANIFEST=cdn), but a "

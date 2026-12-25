@@ -847,13 +847,33 @@ def fold_osm(cc):
     return cached
 
 
+def _seed_cached(cc, cached):
+    """Pin the seeds over a cached country, saved only when that adds one: a
+    lookup that got no answer must never unpin a lake."""
+    rows = [dict(r) for r in cached["lakes"]]
+    had = sum(1 for r in rows if r.get("seed"))
+    for row in rows:
+        row.pop("seed", None)
+    rows, seeded, missing = resolve_seed(cc, rows, LOCAL_LANG.get(cc, "en"))
+    if sum(1 for r in rows if r.get("seed")) <= had:
+        return cached
+    cached = dict(cached, lakes=rows, n_seeded=seeded, seed_missing=missing)
+    save_cache(STAGE, cc, cached)
+    print(f"    {cc}: {seeded} seeds pinned, {len(missing)} unresolved")
+    return cached
+
+
 def harvest_country(cc, refresh=False, classes=None, seed_only=False,
                     use_osm=True):
     """One country's water bodies, cached."""
     cached = None if refresh else load_cache(STAGE, cc)
     if cached and cached.get("lakes") and not refresh:
         print(f"  {cc}: {len(cached['lakes'])} water bodies (cached)")
-        return cached
+        # Neither a new sweep nor a new seed may need --refresh to arrive.
+        sweep = _osm_sweep(cc) if use_osm else None
+        if sweep and sweep.get("swept_at") != cached.get("osm_swept_at"):
+            return fold_osm(cc) or cached
+        return _seed_cached(cc, cached)
 
     lang = LOCAL_LANG.get(cc, "en")
     classes = classes or lake_classes()

@@ -26,10 +26,11 @@ import time
 import os
 
 try:                                   # flat import, as the pipeline scripts do
+    import place_alias
     import provenance
     from wire_contract import check_wire
 except ImportError:                    # imported as pipeline.pipeline_io
-    from . import provenance
+    from . import place_alias, provenance
     from .wire_contract import check_wire
 
 
@@ -50,10 +51,13 @@ def atomic_write_json(path, data, *, indent=1, ensure_ascii=False,
     that has no ``_src``/``_asof`` yet with its source and today's date
     (T1143, ``provenance.stamp_payload``) and lifts the schema to 20, and
     sets ``meta.categories`` to the categories the destinations use
-    (``sync_meta_categories``).
+    (``sync_meta_categories``). It also takes the retired rows of
+    ``place_alias`` out (D15), so no step can bring a second page of one
+    place back.
     """
     path = os.fspath(path)
     if provenance.is_stamped_path(path):
+        place_alias.drop_retired(data)
         provenance.stamp_payload(data)
         sync_meta_categories(data)
     check_wire(path, data)

@@ -1,6 +1,7 @@
 import { getSupabase } from '../lib/supabaseClient.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
 import { partyByPlan, withCircleParty } from '../together/circle/circleTrip.js';
+import { choicesToSave, settleStops } from './settleStops.js'; // D15: retired place pages
 
 /**
  * The joined headcount of every group these plans were made from (081's
@@ -60,6 +61,7 @@ export async function fetchTripPlans(userId) {
     .order('position', { ascending: true });
   const byPlan = {};
   (stops || []).forEach((s) => { (byPlan[s.trip_plan_id] = byPlan[s.trip_plan_id] || []).push(s); });
+  for (const id of Object.keys(byPlan)) byPlan[id] = settleStops(id, byPlan[id]);
   const parties = await circleParties(supabase, plans.filter((p) => noParty(byPlan[p.id]?.[0]?.choices)).map((p) => p.id));
 
   // Whose trip it is, for the ones that are not yours. Only asked when there
@@ -144,12 +146,13 @@ async function loadTripPlanWithStops(tripPlanId) {
     if (p) return { ...p, stops: p.stops.map((s, i) => ({ ...s, position: i, choices: i === 0 ? (p.choices || {}) : {} })) };
   }
   const supabase = await getSupabase();
-  const [{ data: plan, error: planError }, { data: stops, error: stopsError }] = await Promise.all([
+  const [{ data: plan, error: planError }, { data: rows, error: stopsError }] = await Promise.all([
     supabase.from('trip_plans').select('*').eq('id', tripPlanId).single(),
     supabase.from('trip_plan_stops').select('*').eq('trip_plan_id', tripPlanId).order('position', { ascending: true }),
   ]);
   if (planError) throw planError;
   if (stopsError) throw stopsError;
+  const stops = settleStops(tripPlanId, rows);
   // A group's trip without a party takes its group's headcount (see circleParties).
   if (stops?.length && noParty(stops[0].choices)) {
     const party = (await circleParties(supabase, [tripPlanId])).get(tripPlanId) || 0;
@@ -234,7 +237,7 @@ export async function saveTripPlanStops(tripPlanId, userId, stops) {
     depart_date: stop.departDate,
     transport_mode: stop.transportMode || null,
     transport_notes: stop.transportNotes || null,
-    choices: stop.choices || {},
+    choices: index === 0 ? choicesToSave(tripPlanId, stop.choices || {}) : stop.choices || {},
   }));
 
   const { error: insertError } = await supabase.from('trip_plan_stops').insert(rows);

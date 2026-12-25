@@ -3,6 +3,7 @@
 // See supabase/migrations/004_day_plans.sql. Callers handle errors: a
 // project that has not run the migration yet must degrade to local-only.
 import { getSupabase } from '../lib/supabaseClient.js';
+import { settlePlaces } from '../lib/placeSettle.js';
 
 export async function fetchDayPlanRows(userId) {
   const supabase = await getSupabase();
@@ -11,7 +12,10 @@ export async function fetchDayPlanRows(userId) {
     .select('plan_id, payload, updated_at, deleted_at')
     .eq('user_id', userId);
   if (error) throw error;
-  return data || [];
+  // D15: a plan's own towns come with its picks, so both settle here. The row
+  // of an account's trip holds no towns; its picks settle beside the trip
+  // (planner/dayPlanStore.js settlePlan).
+  return (data || []).map((r) => ({ ...r, payload: settlePlaces(r.payload, { keepAdded: !r.payload?.plan }) }));
 }
 
 /** Insert-or-replace one plan's cloud row. Passing deletedAt writes the

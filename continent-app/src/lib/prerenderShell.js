@@ -21,6 +21,7 @@
  * deploy serves. Data and deploy then move on their own cadences.
  */
 import { parsePath, COUNTRY_SLUGS } from './urlScheme.js';
+import { resolvePlacePath } from './placeAlias.js';
 
 /** Marker comments a stored page carries around its two parts. */
 export const HEAD_OPEN = '<!--carta:head-->';
@@ -98,7 +99,10 @@ export function isLangShellPath(pathname) {
  *  card of /austria, stored as og/en/austria.png. Null for anything else. */
 export function cardKey(pathname) {
   const m = /^\/og\/p\/([a-z]{2}(?:\/[a-z0-9_-]+)+)\.png$/.exec(String(pathname || ''));
-  return m && !m[1].includes('..') ? `og/${m[1]}.png` : null;
+  if (!m || m[1].includes('..')) return null;
+  // D15: the card of a retired page is the kept page's (en/italy/brugnato-it).
+  const kept = resolvePlacePath(m[1].slice(3));
+  return `og/${kept ? `${m[1].slice(0, 3)}${kept.slug}` : m[1]}.png`;
 }
 
 /** A sitemap file (T222) sits in the same bucket under sitemaps/: /sitemap.xml
