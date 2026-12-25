@@ -10,6 +10,9 @@
  * parameter, no storage key, so a traveller cannot flip an engine. An engine
  * that is not in the file, or a value that is not one of the three, throws,
  * so a typo fails at the call and not as a silent "old".
+ *
+ * `switches` in the same file are single lines of a screen with a key of their
+ * own ('day-home'), read the same way, so one can go on without its engine.
  */
 import FLAGS from '../../config/flags.json' with { type: 'json' };
 
@@ -18,7 +21,7 @@ export const ENGINES = Object.freeze(Object.keys(FLAGS.engines));
 export const FEATURES = Object.freeze(Object.keys(FLAGS.features));
 export const MODES = Object.freeze(['old', 'new', 'shadow']);
 
-const VALUES = { ...FLAGS.engines, ...FLAGS.features };
+const VALUES = { ...FLAGS.engines, ...FLAGS.features, ...FLAGS.switches };
 for (const [engine, mode] of Object.entries(VALUES)) {
   if (!MODES.includes(mode)) throw new Error(`config/flags.json: ${engine} is "${mode}", want one of ${MODES.join(', ')}`);
 }
@@ -35,11 +38,17 @@ export function flag(engine) {
   return mode;
 }
 
-/** Run `fn` (synchronous) with some engines forced, then put the file's values back. */
+/** Run `fn` with some engines forced, then put the file's values back. An async `fn` keeps them
+ *  until it settles, so await it: without that a path that waits ran half of it on the old flags. */
 export function withFlags(forced, fn) {
   const was = override;
+  const back = () => { override = was; };
   override = { ...(was || {}), ...forced };
-  try { return fn(); } finally { override = was; }
+  let out;
+  try { out = fn(); } catch (e) { back(); throw e; }
+  if (typeof out?.then === 'function') return out.finally(back);
+  back();
+  return out;
 }
 
 export const isOn = (engine) => flag(engine) === 'new';

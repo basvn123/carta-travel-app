@@ -13,6 +13,7 @@
  * Plain JS, node testable.
  */
 import { cityKeyName } from './placeName.js';
+import { splitNights } from './plan/splitNights.js';
 
 /** The prefix that tells a journey's card id from a trips-layer id. */
 export const JOURNEY_PREFIX = 'j:';
@@ -137,9 +138,8 @@ export function journeyStops(detail, card, index, destinations) {
     });
     if (!counted && stops.length) {
       // No sleep references: share the nights, the first bases taking any rest.
-      const each = Math.floor(nightsTotal / stops.length);
-      let rest = nightsTotal - each * stops.length;
-      stops = stops.map((s) => ({ ...s, nights: Math.max(1, each + (rest-- > 0 ? 1 : 0)) }));
+      const share = splitNights(nightsTotal, stops.length, { min: 1 });
+      stops = stops.map((s, i) => ({ ...s, nights: share[i] }));
     }
     stops = stops.filter((s) => s.nights > 0);
   }

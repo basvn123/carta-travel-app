@@ -6,14 +6,14 @@ import { isEmptyTaste } from '../lib/taste.js';
 import { isBigPlace } from '../lib/placeSize.js';
 import { priceDays, DEFAULT_PRICE_REQUEST } from '../lib/price/index.js';
 import { duplicateHeroes } from '../lib/heroImage.js';
-import { catalogueRows, dedupeGateways } from '../lib/catalogueRows.js';
+import { catalogueRows, dedupeGateways, exploreRow } from '../lib/catalogueRows.js';
 
 // Accent- and case-insensitive text key, so "malaga" matches "Málaga".
 function normalize(s) {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-export { dedupeGateways };
+export { dedupeGateways, exploreRow };
 
 /**
  * The Explore page's catalogue: every destination projected once (no pricing,
@@ -37,6 +37,8 @@ export function useExploreCatalog({
   // Strong match toggle (70% and up, a filter the traveller sets; fit alone
   // never hides a place).
   taste = null, month = null,
+  // G-13: "avoid heat" counts in the order as it does on the card.
+  avoidHeat = false,
 }) {
   const hasTaste = !!taste && !isEmptyTaste(taste);
   const rLo = ratingRange?.[0] ?? 0;
@@ -139,10 +141,10 @@ export function useExploreCatalog({
     }
     // T765: "For you" (lib/match.js), Q + lambda (F - 0.5); with no taste it
     // is the rating order, so nothing changes for a traveller who set none.
-    else if (key === 'foryou' && hasTaste) return sortForYou(base, taste, month);
+    else if (key === 'foryou' && hasTaste) return sortForYou(base, taste, month, { avoidHeat });
     else base.sort(byRating); // E-6: ties by fame, then id
     return base;
-  }, [filtered, sortKey, topPick, hasTaste, taste, month]);
+  }, [filtered, sortKey, topPick, hasTaste, taste, month, avoidHeat]);
 
   return { all, rows, availableCountries, indices };
 }

@@ -131,11 +131,11 @@ export function useAnswer(turn, vocab, ctx) {
     const slots = search?.slots && Object.keys(search.slots).length ? search.slots : null;
     const intent = slots ? { ...plan.intent, facets: { ...slots, ...plan.intent.facets }, semantic: true, unknown: [] } : plan.intent;
     const f = answerFacts(intent, {
-      rows: plan.rows, byId, guided, today, price, limit: LIMIT, taste: ctx.taste || null,
+      rows: plan.rows, byId, guided, today, price, limit: LIMIT, taste: ctx.taste || null, who: ctx.who || null,
       retrieved: search?.retrieved || null,
     });
     return { f, intent, semantic: !!slots, dense: !!search?.dense };
-  }, [plan, search, byId, guided, today, price, ctx.taste]);
+  }, [plan, search, byId, guided, today, price, ctx.taste, ctx.who]);
   const answer = React.useMemo(() => {
     if (!facts) return null;
     const a = composeAnswer(facts.f, facts.intent, {

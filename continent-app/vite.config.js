@@ -78,7 +78,9 @@ export default defineConfig({
   // so the written answer works on localhost on the same free daily cap.
   server: {
     port: 5173,
-    host: true,
+    // Only this computer. An open dev server is a way in (CVE-2026-140097, exploited in
+    // December 2026). For a phone on the same wifi: npm run dev -- --host
+    host: '127.0.0.1',
     // The node tests start this server only to load modules. Its watcher
     // walked public/ (thousands of synced data files, one fs.watch each on
     // Windows) and every module load queued behind that walk until Vite's

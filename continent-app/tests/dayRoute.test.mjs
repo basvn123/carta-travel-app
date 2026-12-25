@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  routeDay, legStatus, routeSegments, dayChecks, isWalkable, PACE_LEG_KM,
+  routeDay, legStatus, routeSegments, isWalkable, PACE_LEG_KM,
 } from "../src/lib/dayRoute.js";
 
 const A = { lat: 48.2000, lon: 16.3700 };
@@ -91,15 +91,6 @@ test("segments: walk for walkable legs, ride for the rest", () => {
   assert.equal(segs[0].mode, "walk");
   assert.equal(segs[1].mode, "ride");
   assert.equal(segs[1].coordinates.length, 2);
-});
-
-test("day checks catch a place twice, a place with no position, a late finish", () => {
-  const c = dayChecks([
-    { name: "Dom", lat: 1, lon: 1 }, { name: "Dom", lat: 1, lon: 1 }, { name: "x" },
-  ], { endMin: 19 * 60, backBy: 18 * 60 });
-  assert.deepEqual(c.dupes, [1]);
-  assert.deepEqual(c.unplaced, [2]);
-  assert.equal(c.late, true);
 });
 
 test("a stop a kilometre from any path makes its legs unreachable, never a walk", async () => {

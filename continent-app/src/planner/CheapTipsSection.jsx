@@ -7,6 +7,8 @@ import { SheetShell } from '../browse/SheetShell.jsx';
 import { durationMs } from '../lib/motion.js';
 import { monthName } from '../lib/dates.js';
 import { stripDashes } from '../lib/format.js';
+import { useFirstRun } from '../lib/firstRunContext.js';
+import { withCountryMonths } from '../lib/countryMonths.js';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import {
   CalendarIcon, TrainIcon, CarIcon, DiningIcon, StarIcon, InfoIcon, BulbIcon, ChevronRightIcon, PlaneIcon, BedIcon, TicketIcon, GlobeIcon,
@@ -81,6 +83,8 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
   const kept = saved || localKept;
   const keep = (next) => { if (onSaved) onSaved(next); else setLocalKept(next); };
 
+  const destinations = useFirstRun()?.data?.destinations;
+
   const countryNames = useMemo(() => {
     const m = new Map();
     for (const s of stopDetails) {
@@ -98,7 +102,7 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
 
   const cards = useMemo(() => {
     const out = [];
-    for (const { country, rec } of intelRecs) out.push(...countryCards(country, rec, lang));
+    for (const { country, rec } of intelRecs) out.push(...countryCards(country, withCountryMonths(rec, country, destinations), lang));
     picked.byCountry.forEach((g) => g.tips.forEach((tip) => {
       out.push({ key: tip.id, cat: CAT_KEY[tip.category] ? tip.category : 'know', country: countryNames.get(g.iso2) || g.iso2, title: clean(tip.title), text: clean(tip.tip), save: clean(tip.savings) });
     }));
@@ -107,7 +111,7 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
       picked.generic.forEach((tip) => out.push({ key: tip.id, cat: CAT_KEY[tip.category] ? tip.category : 'know', country: '', title: clean(tip.title), text: clean(tip.tip), save: clean(tip.savings) }));
     }
     return out;
-  }, [intelRecs, picked, countryNames, lang]);
+  }, [intelRecs, picked, countryNames, lang, destinations]);
 
   const cats = useMemo(() => tipCats(cards), [cards]);
   const deck = cat === 'all' ? cards : cards.filter((c) => c.cat === cat);

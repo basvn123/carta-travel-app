@@ -37,7 +37,7 @@ from common import (  # noqa: E402
 )
 
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "CartaDossier/1.0 (https://carta-europetravel.com; bas.vannieuwenhuyse123@gmail.com)"
+UA = "CartaDossier/1.0 (https://carta-europetravel.com; Viantra)"
 PACE_S = 0.6
 FILL_PATH = os.path.join(DCACHE, "licences.json")
 

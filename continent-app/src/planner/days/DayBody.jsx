@@ -21,7 +21,7 @@ export function DayBody({
   addBody, addCityId, addStandaloneCity, adding, aiPlan, allCityOptions, assignedItems,
   assignments, canMoveRow, cityAddOpen, dayBands, dayIdx, dayMonth, dayMoreItems,
   dayNumber, daySaveState, dayStepFree, dayTicketRows, dayTickets, dayTitle, dayTripFrom,
-  dayTripView, days, detail, downloadIcsFile, downloadKmlFile, downloadPdf, dwellOf,
+  dayTripView, days, detail, downloadIcsFile, downloadKmlFile, downloadPdf, dwellOf, fileBusy,
   flaggedLegs, flashRow, focusRow, gmapsParts, goToPlanDay, kitTools, moveAssigned,
   offPath, openAdd, optimizeNow, patchStandalone, pinnedWalksBlock, plan, planDays,
   removeStopWithUndo, routeState, rowRefs, saveToSavedTrips, scheduleShown, searchStay,
@@ -32,7 +32,7 @@ export function DayBody({
   onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
   addAsSheet = false, kitReq = 0, noteReq = 0,
   // K1 trip overview 5b: an empty trip day's ideas (a DayIdeas element).
-  dayIdeas = null, doneNames = null, nowDay = false,
+  dayIdeas = null, doneNames = null, nowDay = false, endNote = null,
 }) {
   // Below 1024 px the places to add are a sheet over the day, so the day stays drawn under it.
   const addingPage = adding && !addAsSheet;
@@ -147,6 +147,8 @@ export function DayBody({
             dayNumber={dayNumber}
             city={stop?.dest?.city || ''}
             schedule={scheduleShown}
+            endNote={endNote}
+            weekday={weekday}
             bands={dayBands}
             legs={assignedItems.map((_, i) => walkLeg(i))}
             stayLeg={stayLeg}
@@ -251,6 +253,7 @@ export function DayBody({
               onShareText={shareDay}
               onIcs={downloadIcsFile}
               onKml={downloadKmlFile}
+              busy={fileBusy}
               note={shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : ''}
             />}
           </div>}

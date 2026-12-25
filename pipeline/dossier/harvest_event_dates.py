@@ -44,7 +44,7 @@ EVENTS = os.path.join(CACHE, "events_wikidata.json")
 MEMO = os.path.join(DCACHE, "event_dates.json")
 API = "https://www.wikidata.org/w/api.php"
 UA = {"User-Agent": "CartaDossier/1.0 (https://carta-europetravel.com; "
-                    "bas.vannieuwenhuyse123@gmail.com)"}
+                    "Viantra)"}
 PACE_S = 0.35
 DATE_PROPS = ["P837", "P585", "P580", "P582"]
 TIME_RE = re.compile(r"^[+-](\d{4})-(\d{2})-(\d{2})")

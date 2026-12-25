@@ -1,7 +1,9 @@
+import { useRef, useState } from 'react';
 import { todayISO } from '../../lib/dates.js';
 import { loadStandalonePlans, persistStandalonePlans, persistAssignments, persistPrefs } from '../dayPlanStore.js';
-import { dwellMinutes, poiKind } from '../dayDraft.js';
+import { itemDwell } from '../dayDraft.js';
 import { DAY_START_MIN } from '../daySchedule.js';
+import { timedDays } from './timedDays.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { openDayPlanKml } from '../dayPlanKml.js';
 import { openDayPlanIcs } from '../dayPlanIcs.js';
@@ -9,11 +11,47 @@ import { buildDayShareUrl } from '../../lib/shareLink.js';
 import { trackFunnel } from '../../lib/funnelCounts.js';
 import { useResume } from '../../hooks/usePaywall.jsx';
 
+// The longest wait for the lists of places of all towns together.
+const LISTS_WAIT_MS = 4000;
+
 export function useDayExports({
-  aiGroupSize, assignedItems, assignments, costs, daySaveState, gmapsShareParts, isNarrow,
+  assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
   itemsForStop, lang, paywall, plan, prefs, setDaySaveState, setSaveToast, setShareState,
-  setStandalonePlans, stop, stopCost, stops, t, visitFactor,
+  setStandalonePlans, stop, stopCost, stops, t, tripSources, visitFactor,
 }) {
+  const startMin = Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN;
+  // The days for the PDF and the calendar, timed as the screen times them. A town that was not
+  // opened yet still has its short list, without coordinates: the full one is fetched first. Asked
+  // town by town, so one late town does not cost the others theirs.
+  const daysForFile = async () => {
+    let full; // the last answer holds every list that is in; none in time: what the screen has
+    let timer;
+    const lists = Promise.allSettled(stops.map(async (s) => { full = await ensurePois([s.destination_id]); }));
+    await Promise.race([lists, new Promise((done) => { timer = setTimeout(done, LISTS_WAIT_MS); })]);
+    clearTimeout(timer);
+    const inTime = full; // a list that lands later must not change the places halfway the file
+    return timedDays({
+      plan, stops, assignments, prefs, party: dayParty, visitFactor, startMin, sources: tripSources,
+      itemsForStop: (s) => itemsForStop(s, inTime),
+    });
+  };
+
+  // Making a file can take some seconds, so people tap again: that tap must not make a second
+  // file and send every request twice. Per plan, because another plan is another file.
+  const making = useRef(new Set());
+  const [madeNow, setMadeNow] = useState([]); // the same files, for the busy buttons
+  // The answer is the file on its way, or null at once when none is made: the pass is asked for
+  // before anything waits, so its dialog opens and the Share sheet closes in the same moment and
+  // the keyboard stays in the dialog.
+  const oneAtATime = (kind, gate, make) => () => {
+    const file = `${kind}:${plan?.id}`;
+    if (making.current.has(file) || !paywall.require(gate)) return null;
+    making.current.add(file);
+    setMadeNow([...making.current]);
+    return make().finally(() => { making.current.delete(file); setMadeNow([...making.current]); });
+  };
+  const fileBusy = { pdf: madeNow.includes(`pdf:${plan?.id}`), ics: madeNow.includes(`ics:${plan?.id}`) };
+
   // Snapshot a trip-based day plan (saved trip / trip draft) into the local
   // day-plan store, so it shows up under Saved trips like any standalone plan.
   const saveToSavedTrips = () => {
@@ -45,20 +83,15 @@ export function useDayExports({
   // T433: the Figtree booklet (lib/dayPdf.js), loaded on the tap so jsPDF
   // never rides in the day planner's own chunk. Every day is routed and timed
   // by the same checker and clock as the screen.
-  const downloadPdf = async () => {
-    if (!paywall.require('export')) return;
-    const { downloadDayPdf } = await import('../../lib/dayPdf.js');
+  const downloadPdf = oneAtATime('pdf', 'export', async () => {
+    const [{ downloadDayPdf }, dayOf] = await Promise.all([import('../../lib/dayPdf.js'), daysForFile()]);
     await downloadDayPdf({
       label: plan?.label || '',
       stops,
-      assignments,
-      itemsForStop,
-      dwellOf: (it) => dwellMinutes(poiKind(it), visitFactor),
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+      dayOf,
+      dwellOf: (it) => itemDwell(it, visitFactor),
+      startMin,
       stay: plan?.stayPoint ? { label: plan.stayPoint.shortLabel || plan.stayPoint.label || '', lat: plan.stayPoint.lat, lon: plan.stayPoint.lon } : null,
-      pace: prefs?.pace || 'balanced',
-      stepFree: !!prefs?.stepFree,
-      groupSize: prefs?.groupSize || aiGroupSize(),
       dayFig: (id) => {
         const c = stopCost(stops.find((s) => s.destination_id === id)) || costs?.get(id);
         return c && c.dayEur != null ? { eur: c.dayEur, est: c.stayLevel !== 'city' || c.foodLevel !== 'city' } : null;
@@ -67,7 +100,7 @@ export function useDayExports({
       lang,
       cityLabel,
     });
-  };
+  });
 
   // The same walk as the PDF, but as a KML download: every planned day a
   // My Maps folder of pins in walking order. The toast repeats the import
@@ -83,19 +116,15 @@ export function useDayExports({
 
   // Every planned day as timed calendar blocks, spoken in the same clock the
   // timeline shows, so the plan lands in Google/Apple/Outlook calendars.
-  const downloadIcsFile = () => {
-    if (!paywall.require('exportCal')) return;
-    const ok = openDayPlanIcs({
-      stop, stops, assignments, plan, visitFactor, itemsForStop, t,
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
-    });
+  const downloadIcsFile = oneAtATime('ics', 'exportCal', async () => {
+    const ok = openDayPlanIcs({ stop, stops, plan, dayOf: await daysForFile(), t });
     if (ok) {
       // The day planner's own words: the trip's hint spoke of "every flight
       // and stay", which a day plan has neither of (brief M9).
       setSaveToast(t('dayws.icsHint'));
       window.setTimeout(() => setSaveToast(''), 6000);
     }
-  };
+  });
 
   // A link that opens this plan on any device (T433): its towns, days, start
   // and places by index; the receiver re-routes every walk itself.
@@ -145,5 +174,5 @@ export function useDayExports({
   };
   // W1-L1: back from a pass bought at the day's PDF button, "Do it now" prints it.
   useResume('export', downloadPdf);
-  return { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay };
+  return { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, fileBusy, shareDayLink, shareDay };
 }

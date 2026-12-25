@@ -7993,6 +7993,8 @@ export const en = {
   "dayws.receiptLifestyle": "Change your Lifestyle",
   "dayws.dayDone": "Day done",
   "dayws.freeLeft": "{dur} still free",
+  "dayws.homeAbout": "Home about {time}",
+  "dayws.closedOn": "Closed on {day}: {places}",
   "dayws.askCarta": "Ask Viantra",
   "dayws.citiesAria": "Towns in this plan",
   "dayws.kitTitle": "Your day kit",

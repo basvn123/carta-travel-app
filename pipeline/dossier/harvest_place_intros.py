@@ -67,7 +67,7 @@ APIS = (
     ("wikipedia", "https://en.wikipedia.org/w/api.php", "https://en.wikipedia.org/wiki/"),
 )
 UA = {"User-Agent": "CartaDossier/1.0 (https://carta-europetravel.com; "
-                    "bas.vannieuwenhuyse123@gmail.com)"}
+                    "Viantra)"}
 PACE_S = 0.4
 LICENCE = "CC BY-SA 4.0"
 

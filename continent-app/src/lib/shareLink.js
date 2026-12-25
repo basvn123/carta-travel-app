@@ -20,6 +20,7 @@
 import { STAY_TIERS } from './stayPrice.js';
 import { rule } from './price/config.js';
 import { PLANNER_BAG } from './price/request.js';
+import { ownStayKeys } from './plan/ownStays.js';
 import { shareBase, tripForShare } from './shareKeys.js';
 import { settlePlaces } from './placeSettle.js';
 
@@ -163,7 +164,7 @@ function sanitizeShared(d) {
   // Beds the sender booked and typed in, by destination id (T432).
   const ownStays = {};
   if (d.ownStays && typeof d.ownStays === 'object') {
-    const ids = new Set(stops.map((s) => s.destinationId));
+    const ids = new Set(ownStayKeys(stops.map((s) => s.destinationId)));
     for (const [k, v] of Object.entries(d.ownStays)) {
       const n = Number(v);
       if (ids.has(k) && Number.isFinite(n) && n > 0) ownStays[k] = Math.min(99999, n);

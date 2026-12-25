@@ -17,19 +17,23 @@
  *   Reason = { k: 'vibe'|'month'|'warm'|'cost'|'quiet'|'nocar'|'near'|'nb'|'rating'|'fits', ... }
  *
  *   ctx: { rows, byId, guided, retrieved?: Map(destId -> {rank, pids}),
- *          price?: {lifestyle, stayTier, flights, bagKey}, today: Date }
+ *          price?: {lifestyle, stayTier, flights, bagKey}, today: Date,
+ *          who?: {avoid: [], children, babies} }   who travels, as Explore's month filter reads it (E5)
  */
 import {
   matchGuided, noCarOk, underOk, quietOk, monthOk, vibeScore, kmBetween, nbKm, NB_KM,
 } from '../guidedSearch.js';
 import { bandOf } from '../rating.js';
 import { fit, qualityOf } from '../match.js';
+import { shownAvoidHeat } from '../heatRisk.js';
 import { budgetSearch, normalizeQuery, priceForBudget } from '../budgetSearch.js';
 import { planRoute } from '../cartaRoute.js';
 import { cheapestStayMonths } from '../costIndex.js';
+import { SCALE, monthScore } from '../monthScore.js';
+import { isOn } from '../flags.js';
 
 /** Warm means a day high of at least this many degrees in the month. */
-export const WARM_C = 20;
+export const WARM_C = SCALE.warm_c;
 /** How many picks an answer leads with, and how many it hands the model. */
 export const PICKS = 6;
 /** The weights of a find answer (shared out over what a question reads).
@@ -58,7 +62,10 @@ export function localRanks(cands, retrieved) {
 // T766: fame left the ranking (rating v5 folds recognition into the score);
 // its weight is the traveller's fit (lib/match.js), which counts only when
 // the traveller has a taste, so Ask and Explore order places alike.
-const fitOf = (p, ctx, month) => (ctx.taste ? fit(ctx.taste, p.taste, month) : null);
+const fitOf = (p, ctx, month) => (ctx.taste ? fit(ctx.taste, p.taste, month, { avoidHeat: shownAvoidHeat(ctx.who), place: p }) : null);
+
+/** Who travels, for the month: the children a question names count before the ones in the settings. */
+const whoOf = (intent, ctx) => ({ ...ctx.who, children: intent.budget?.children || ctx.who?.children || 0 });
 
 /** One month of a place, from climate.m: [day high, night low, rain mm, score]. */
 export function monthRow(dest, m) {
@@ -87,6 +94,7 @@ export function monthsOf(intent) {
 export function predicateOf(intent, ctx, skip = new Set()) {
   const f = intent.facets;
   const months = monthsOf(intent);
+  const who = whoOf(intent, ctx);
   const nearRow = f.near ? ctx.byId.get(f.near) : null;
   const gctx = { guided: ctx.guided, nearRow };
   const g = {
@@ -95,7 +103,7 @@ export function predicateOf(intent, ctx, skip = new Set()) {
   };
   return (p) => {
     if (f.country && p.iso2 !== f.country) return false;
-    if (!skip.has('month') && months.length && !months.some((m) => monthOk(m)(p))) return false;
+    if (!skip.has('month') && months.length && !months.some((m) => monthOk(m, who)(p))) return false;
     if (!skip.has('warm') && f.warm) {
       const ms = months.length ? months : [((ctx.today || new Date()).getMonth() + 1) % 12 + 1];
       if (!ms.some((m) => warmOk(m)(p))) return false;
@@ -123,8 +131,9 @@ function rankScore(p, intent, ctx, months) {
   const r = hit ? (REL.local && ctx.localRank ? ctx.localRank.get(p.id) : hit.rank) : null;
   const rel = r != null ? 1 / (1 + r / REL.scale) : 0;
   const vibe = f.vibe ? vibeScore(ctx.guided, p.id, f.vibe) / 100 : 0;
-  const ms = months.length ? months.map((m) => monthRow(p, m)?.score ?? 0) : [];
-  const month = ms.length ? Math.max(...ms) / 100 : 0;
+  // E5: the month's score for the place; the old comfort figure puts every ski town last in January.
+  const ms = months.map((m) => (isOn('E5') ? monthScore(p, m, whoOf(intent, ctx)) : (monthRow(p, m)?.score ?? 0) / 100) ?? 0);
+  const month = ms.length ? Math.max(...ms) : 0;
   const rating = (qualityOf(p) ?? 0) / 10;
   const fv = fitOf(p, ctx, months[0] || null);
   // A weight with nothing to read is shared out over the others.
@@ -141,11 +150,17 @@ function rankScore(p, intent, ctx, months) {
   return s;
 }
 
+/** The month a pick speaks about: the first asked month that is good there, else the first asked. */
+function monthFor(p, intent, ctx) {
+  const months = monthsOf(intent);
+  const who = whoOf(intent, ctx);
+  return months.find((x) => monthOk(x, who)(p)) || months[0];
+}
+
 /** The facts a pick shows: each a thing the question asked for, read from the data. */
 export function reasonsFor(p, intent, ctx) {
   const f = intent.facets;
   const out = [];
-  const months = monthsOf(intent);
   if (f.near) {
     const near = ctx.byId.get(f.near);
     if (near) out.push({ k: 'near', km: Math.round(kmBetween(p, near) * 10) / 10, place: near.city });
@@ -155,7 +170,7 @@ export function reasonsFor(p, intent, ctx) {
     const d = nbKm(ctx.guided, p.id, kind);
     if (d != null && d <= NB_KM[kind]) out.push({ k: 'nb', kind, km: d });
   }
-  const m = months.find((x) => monthOk(x)(p)) || months[0];
+  const m = monthFor(p, intent, ctx);
   const row = m ? monthRow(p, m) : null;
   if (row) out.push({ k: f.warm ? 'warm' : 'month', ...row });
   if (p.cost?.dayEur != null) out.push({ k: 'cost', dayEur: Math.round(p.cost.dayEur), est: p.cost.stayLevel !== 'measured' });
@@ -166,8 +181,7 @@ export function reasonsFor(p, intent, ctx) {
 }
 
 function pickOf(p, intent, ctx, score) {
-  const months = monthsOf(intent);
-  const m = months.find((x) => monthOk(x)(p)) || months[0];
+  const m = monthFor(p, intent, ctx);
   return {
     id: p.id,
     dest: p,

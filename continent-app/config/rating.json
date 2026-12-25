@@ -63,6 +63,42 @@
       "city": {"metro": 1, "city": 0.85, "town": 0.4, "village": 0.1, "area": 0.1},
       "town": {"metro": 0.3, "city": 0.7, "town": 1, "village": 0.6, "area": 0.4},
       "village": {"metro": 0, "city": 0.15, "town": 0.5, "village": 1, "area": 1}
+    },
+    "place_fit": {
+      "_about": "The For you order and the match percent behind engine flag E6 (lib/placeFit.js); read only when config/flags.json sets E6 to new. A like counts by two witnesses: the place's own tags (known_tags, near_tags for a neighbouring word at near_share) for tag_weight, and the profile's value for the rest; a value nobody measured counts as unmeasured, never as zero or as absent. The likes make one figure as a weighted geometric mean over floor, so a wish that is not met pulls the whole down; a rarer wish weighs more: ln(1 / have_share) to the power rarity_power, have_share being the share of rated places that have any of it (measured 2026-12-24 on 3,855 places, frozen). A neighbouring word is one that goes with the like in the catalogue itself: alps for ski, measured skiing in 65% of the places tagged so against 5% of all. Size, quiet, car, spend and party are factors on that. The order is fit_weight x fit + (1 - fit_weight) x Q / 10. This is not the lambda formula above: it can move a place by more than one point, so turning E6 on needs the owner to revisit decision 9. Values are round numbers from the flat middle of a leave-one-persona-out grid on the dev personas (figures: docs/HANDBOOK.md, \"Personal match and For you\", rule 3b).",
+      "fit_weight": 0.5,
+      "tag_weight": 0.7,
+      "near_share": 0.5,
+      "unmeasured": 0.3,
+      "floor": 0.2,
+      "rarity_power": 0.5,
+      "size_weight": 0.15,
+      "quiet_weight": 0.15,
+      "car_factor": 0.5,
+      "party_factor": 0.8,
+      "spend": {"take": 0.25, "from_eur": 20, "to_eur": 45, "lifestyles": ["backpacker"]},
+      "fame_full": 3000,
+      "city_by_size": {"metro": 1, "city": 0.7, "town": 0.3, "village": 0, "area": 0},
+      "known_tags": {
+        "beach": ["beach"], "hiking": ["hiking"], "lakes": ["lake", "lakes"],
+        "culture": ["unesco", "art", "culture", "renaissance", "baroque", "roman"],
+        "food": ["food", "wine", "beer"], "nightlife": ["nightlife", "party"], "ski": ["skiing"],
+        "wellness": ["spa", "thermal"], "islands": ["island", "islands"]
+      },
+      "near_tags": {
+        "beach": ["coast"], "hiking": ["national-park", "mountains", "alps", "wilderness"],
+        "culture": ["medieval", "castle", "museum"], "ski": ["winter", "alps"]
+      },
+      "have_share": {
+        "beach": 0.222, "hiking": 0.789, "lakes": 0.292, "culture": 0.740, "city": 0.447, "food": 0.144,
+        "nightlife": 0.303, "hidden": 0.340, "cycling": 0.126, "ski": 0.053, "wellness": 0.056, "islands": 0.048
+      },
+      "season": {
+        "_about": "How far a like still holds in the month asked about, from the month's mean high (taste.tmax_by_month): beach and islands from cold to warm (warm_c is scale.warm_c of config/month.json, the one scale for warm); the other outdoor and town likes keep at least low_share, full between mild_c and hot_c and back down at too_hot_c. Skiing holds in ski_months; a bath house does not mind the month.",
+        "cold_c": 12, "warm_c": 20, "chill_c": 4, "mild_c": 15, "hot_c": 32, "too_hot_c": 42, "low_share": 0.4,
+        "ski_months": [12, 1, 2, 3, 4], "any_month": ["wellness"], "warm_likes": ["beach", "islands"]
+      },
+      "percent": {"_about": "The match percent: 1 / (1 + exp(-(a + b x order))), a two-parameter (Platt) curve: the chance of grade 2 or better, fitted on all 309 graded places of the dev personas (set.json and the dev rows of pool-2026-12-24.json). With a persona left out it beat steeper curves on part of the places and flatter ones. Monotone, so it moves no place. Refit it whenever a number above changes (w6/curve5.mjs).", "a": -5.34, "b": 8.52}
     }
   },
 
@@ -171,7 +207,7 @@
   },
 
   "significance": {
-    "_about": "POI significance (score_significance.py): composite of open signals, z-scored on the FROZEN reference mean and spread, placed on the frozen breakpoints (sig 0 to 3), then local quotas give rate 3/2/1.",
+    "_about": "POI significance (score_significance.py): composite of open signals, z-scored on the FROZEN reference mean and spread, placed on the frozen breakpoints (sig 0 to 3), then local quotas give rate 3/2/1. prior is the POI's own old rate, so an unknown sight keeps a rank nobody measured. It goes to 0 (REQ-data-8) in the same run that measures the reference again, never alone: the frozen breakpoints were measured with it, and without it every sight that had a rate would sink on them (docs/owner/data-and-pipeline-runs.md step 18). The weights are a plain sum over z-scores and flags, not shares, so they need not add up to one.",
     "weights": {"views": 0.30, "sitelinks": 0.30, "heritage": 0.15, "wv": 0.15, "prior": 0.10, "docum": 0.06},
     "local_blend": 0.6,
     "rate3_share": 0.12,
@@ -216,14 +252,18 @@
       "Square": "sights", "Church": "sights", "Cathedral": "sights", "Monastery": "sights", "Synagogue": "sights",
       "Mosque": "sights", "Castle": "sights", "Palace": "sights", "Tower": "sights", "Bridge": "sights",
       "Lighthouse": "sights", "Attraction": "sights", "Village": "sights", "Town": "sights",
+      "Monument": "sights", "Memorial": "sights", "Ruins": "sights", "Ancient site": "sights", "Stadium": "sights",
+      "Fountain": "sights", "Gate": "sights", "Windmill": "sights",
       "Museum": "museums",
       "Peak": "nature", "Nature reserve": "nature", "Glacier": "nature", "Canyon": "nature", "River": "nature",
       "Island": "nature", "Geyser": "nature", "Lake": "nature", "Waterfall": "nature", "Cliffs": "nature",
       "Beach": "nature", "Viewpoint": "nature", "National park": "nature",
+      "Park": "nature", "Cave": "nature",
       "Swimming": "active", "Skiing": "active", "Climbing": "active", "Diving": "active", "Surfing": "active",
       "Activity": "active", "Sauna & baths": "active",
       "Theme park": "family", "Water park": "family", "Ferris wheel": "family",
-      "Theatre": "nightlife"
+      "Theatre": "nightlife",
+      "Market": "markets"
     }
   },
 

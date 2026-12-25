@@ -48,7 +48,7 @@ COLS = 4
 PAD = 6
 LABEL_H = 22
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 
 LAYER_CACHE = {"beach": ("beaches", "beaches"), "lake": ("lakes", "lakes"),
                "mountain": ("mountains", "peaks")}

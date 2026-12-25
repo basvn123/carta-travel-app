@@ -24,12 +24,16 @@ import {
   fetchDrivingRoute, googleMapsDirUrl, googleMapsDirParts, GMAPS_STOPS_PHONE, GMAPS_STOPS_DESKTOP,
 } from '../lib/routing.js';
 import { routeDay, routeSegments, isWalkable } from '../lib/dayRoute.js';
+import { isOn } from '../lib/flags.js';
+import { dayEndNote } from './dayHome.js';
+import { clockDay, dayTimes, guessedLeg, startsWithRide } from './dayClock.js';
+import { pickDays, settleDays } from './dayPicks.js';
 import { useI18n } from '../i18n/index.jsx';
 import { geocodeAddress, reverseGeocode, geoLines } from '../lib/geocode.js';
 import { scenicWalksFor } from '../lib/scenicWalks.js';
 import { useCountryInsights } from '../hooks/useCountryInsights.js';
 import { addDays, todayISO, useToday, fmtDate as fmtDateFull } from '../lib/dates.js';
-import { draftDays, optimizeOrder, pickerDeck, walkableIdxSet, feasibilityLimits, isMustSee, dwellMinutes, scenicSuggestions, poiKind, canonicalPoiIndices, DAY_STYLES } from './dayDraft.js';
+import { draftDays, optimizeOrder, pickerDeck, walkableIdxSet, feasibilityLimits, isMustSee, dwellMinutes, itemDwell, scenicSuggestions, poiKind, canonicalPoiIndices, DAY_STYLES } from './dayDraft.js';
 import { DayBotChat } from './days/DayBotChat.jsx';
 import { AutoPlanBar } from './days/AutoPlanBar.jsx';
 import { TripDaysOverview } from './days/TripDaysOverview.jsx';
@@ -38,7 +42,7 @@ import { AI_PLAN_MOCK, buildAiCandidates, requestAiDayPlan, decorateAiStops } fr
 import { useAiStyle } from '../hooks/useAiStyle.js';
 import { estimateWalkMinutes, fmtDur } from './dayFormat.js';
 import {
-  buildDaySchedule, GAP_SUGGEST_MIN, DAY_START_MIN,
+  GAP_SUGGEST_MIN, DAY_START_MIN,
   rowBands, moveStopInDay, canMoveStop, insertStopInBand, optimizeWithinBands, prunePins,
 } from './daySchedule.js';
 import { loadDayDetail, saveDayDetail } from './dayDetail.js';
@@ -83,6 +87,8 @@ import { MagicImportZone } from './MagicImportZone.jsx';
 import { NO_PINS, buildStandalonePlan, mockTripPlans } from './days/dayPlannerData.js';
 import { useDayChatAi } from './days/useDayChatAi.js';
 import { useDayStartData } from './days/useDayStartData.js';
+import { layDraft, stillThere } from './days/layDraft.js';
+import { chosenWay, dayTripMinutes, doorWay, driveBetween } from './days/dayTripWay.js';
 import { useDayExports } from './days/useDayExports.js';
 import { useDayTrip } from './days/useDayTrip.js';
 import { useDayMapDecks } from './days/useDayMapDecks.js';
@@ -957,7 +963,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // drafts only the selected day (places already laid into the city's other
   // days stay put and are never duplicated); scope 'stay' drafts every day
   // of the current city.
+  // What the plan is now, for whoever waited: a draft and an AI answer land seconds after the tap.
+  const liveRef = useRef({ assignments, prefs, planId: plan?.id, towns: [] });
+  useEffect(() => {
+    liveRef.current = { assignments, prefs, planId: plan?.id, towns: stops.map((s) => s.destination_id), stays: stops };
+  });
   const applyDraft = async (p) => {
+    const before = assignments;
     const fullMap = await ensurePois([stop?.destination_id]);
     const interests = new Set(p.interests || []);
     // The feasibility answers (how long out, how much walking) bound every
@@ -968,44 +980,71 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ? new Set([...walkable].filter((i) => p.areaIdx.has(i)))
       : walkable;
     const dwellFn = (kind) => dwellMinutes(kind, limits.dwellFactor);
-    const next = { ...assignments };
+    let laid;
+    // E8: the days are picked on what they are worth near the door, timed, checked, and
+    // checked again on the real footpaths before they are laid down (dayPicks.js).
+    const checkedDays = async (numDays, fromDay, eligibleIdx) => {
+      const centre = cityCoords(stop?.dest);
+      const opts = {
+        items, numDays, interests, eligibleIdx, stopsMax: limits.stopsMax, factor: limits.dwellFactor,
+        stay: stayAnchor || (centre.lat != null ? { lat: centre.lat, lon: centre.lon } : null),
+        dates: days.slice(fromDay, fromDay + numDays), party: dayParty, town: stop?.dest?.city,
+        startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+      };
+      const picked = pickDays(opts);
+      const settled = settleDays(picked, {
+        ...opts,
+        routeOf: (points, from) => routeDay(points, { ...from, pace: dayPace, ...dayParty }),
+        roadOf: (a, b) => fetchDrivingRoute([a, b]),
+      });
+      // The public router has no time limit of its own; a slow one costs the footpath check, not the draft.
+      return Promise.race([settled, new Promise((done) => { setTimeout(() => done(picked), 8000); })]);
+    };
     if (p.scope === 'stay') {
-      const lists = draftDays({
+      const lists = isOn('E8') ? await checkedDays(stop?.nights || 1, 0, eligibleBase) : draftDays({
         items,
         numDays: stop?.nights || 1,
         interests,
         paceKey: 'balanced',
         dwellFn,
         eligibleIdx: eligibleBase,
+        town: stop?.dest?.city,
         ...limits,
       });
-      next[stopIdx] = {};
-      lists.forEach((lst, di) => { if (lst.length) next[stopIdx][di] = lst; });
+      laid = { lists: lists.map((lst, di) => [di, lst]), whole: true };
     } else {
       const usedElsewhere = new Set();
-      Object.entries(next[stopIdx] || {}).forEach(([di, lst]) => {
+      Object.entries(before[stopIdx] || {}).forEach(([di, lst]) => {
         if (Number(di) !== dayIdx) (lst || []).forEach((i) => usedElsewhere.add(i));
       });
       const eligible = new Set([...eligibleBase].filter((i) => !usedElsewhere.has(i)));
-      const lists = draftDays({
+      const lists = isOn('E8') ? await checkedDays(1, dayIdx, eligible) : draftDays({
         items,
         numDays: 1,
         interests,
         paceKey: 'balanced',
         dwellFn,
         eligibleIdx: eligible,
+        town: stop?.dest?.city,
         ...limits,
       });
-      next[stopIdx] = { ...(next[stopIdx] || {}), [dayIdx]: lists[0] || [] };
+      laid = { lists: [[dayIdx, lists[0] || []]] };
     }
+    // Another plan was opened, or this town left it, while the draft was made: it belongs nowhere now.
+    const live = liveRef.current;
+    if (!stillThere(live, { planId: plan?.id, stop, stopIdx })) return;
+    const next = layDraft({ now: live.assignments, before, stopIdx, ...laid });
     setAssignments(next);
     persistAssignments(plan?.id, next);
+    const has = live.prefs || {};
+    // The rest stays: the pace, the start of the day, step-free and the other days' pins were lost here.
+    // A redrafted day loses its pins, they belonged to the old order.
     const savedPrefs = {
+      ...has,
+      routeMode: has.routeMode ?? routeMode,
       style: p.style, interests: p.interests, dayLen: p.dayLen, walk: p.walk,
       fill: p.fill, visit: p.visit, areaKey: p.areaKey,
-      routeMode, tripModes: prefs?.tripModes,
-      dayWalks: prefs?.dayWalks, dayWalkLen: prefs?.dayWalkLen,
-      aiPlans: prunedAiPlans(p.scope),
+      aiPlans: withoutDays(has.aiPlans, p.scope), bandPins: withoutDays(has.bandPins, p.scope),
     };
     setPrefs(savedPrefs);
     persistPrefs(plan?.id, savedPrefs);
@@ -1021,8 +1060,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
   // A redraft invalidates the AI schedule it replaces: drop this day's entry
   // (or every entry of this city when the whole stay was redrafted).
-  function prunedAiPlans(scope) {
-    const m = { ...(prefs?.aiPlans || {}) };
+  function withoutDays(byDay, scope) {
+    const m = { ...(byDay || {}) };
     Object.keys(m).forEach((k) => {
       if (scope === 'stay' ? k.startsWith(`${stopIdx}:`) : k === aiKey) delete m[k];
     });
@@ -1100,9 +1139,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   };
 
   const { applyAiResult, fallbackAi } = useDayAiApply({
-    activities, aiGroupSize, aiKey, applyDraft, assignments, autoBusy, autoQueue, dayIdx, days,
-    entitlement, plan, prefs, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
-    setOverview, setPrefs, setRouteMode, setStopIdx, stop, stopIdx, stops,
+    activities, aiGroupSize, aiKey, applyDraft, autoBusy, autoQueue, dayIdx, days,
+    entitlement, plan, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
+    liveRef, setOverview, setPrefs, setRouteMode, setStopIdx, stop, stopIdx, stops,
   });
 
 
@@ -1110,15 +1149,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const assignedItems = dayAssignedIdx.map((i) => activities.items[i]).filter(Boolean);
   const shownAssignedIdx = dayAssignedIdx.filter((i) => activities.items[i]);
 
-  const { intel, stayAnchor, dayTripFrom, rideMinutes, dayTripView } = useDayTrip({ activities, countryInsights, data, destinations, plan, stop });
+  const { intel, stayAnchor, dayTripFrom, dayTripView } = useDayTrip({ activities, countryInsights, data, destinations, plan, stop });
 
   // The traveller's chosen way there (persisted per city); Viantra's
   // recommendation until they tap a different mode in the compare panel.
-  const tripMode = useMemo(() => {
-    const saved = prefs?.tripModes?.[stopIdx];
-    if (saved && dayTripView?.modes?.[saved]) return saved;
-    return dayTripView?.recommended || null;
-  }, [prefs, stopIdx, dayTripView]);
+  const tripMode = chosenWay(dayTripView, prefs?.tripModes?.[stopIdx]);
 
   const setTripMode = (m) => {
     const savedPrefs = { ...(prefs || {}), tripModes: { ...(prefs?.tripModes || {}), [stopIdx]: m } };
@@ -1246,14 +1281,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const bandsForOrder = (order, pins) => {
     const items = order.map((i) => activities.items[i]);
     const leg = (a, b) => {
+      if (isOn('E8')) return guessedLeg(a, b, dayParty)?.min ?? null;
       const km = a && b && Number.isFinite(a.lat) && Number.isFinite(b.lat)
         ? haversineKm(a.lat, a.lon, b.lat, b.lon) : null;
       return km == null ? null : estimateWalkMinutes(km * 1.3);
     };
-    return rowBands(buildDaySchedule({
+    return rowBands(clockDay({
       items,
       legMin: (i) => leg(items[i], items[i + 1]),
-      dwellMin: (it) => dwellMinutes(poiKind(it), visitFactor),
+      dwellMin: (it) => itemDwell(it, visitFactor),
       stayLegMin: stayLeg?.min || 0,
       startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
       pinOf: (_, k) => pins[order[k]] || null,
@@ -1305,24 +1341,17 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // Door -> first sight distance decides how the day STARTS: on foot when the
   // first stop is genuinely walkable from the stay, otherwise as a ride in the
   // chosen day-trip mode. Nobody walks three hours to their first sight.
-  const STAY_WALK_MAX_KM = 2.5;
-  const stayGapKm = (() => {
-    if (!stayAnchor || !assignedItems.length) return null;
-    const first = assignedItems[0];
-    if (first.lat == null || first.lon == null) return null;
-    return haversineKm(stayAnchor.lat, stayAnchor.lon, first.lat, first.lon);
-  })();
-  const stayLegRide = stayGapKm != null && stayGapKm > STAY_WALK_MAX_KM;
+  const stayLegRide = Boolean(startsWithRide(stayAnchor, assignedItems[0]));
 
   // Real routed road for the door -> first sight ride (distance + minutes).
   const [stayRideRoad, setStayRideRoad] = useState(null); // { key, km, min }
-  const stayRideKey = (stayLegRide && assignedItems[0]?.lat != null)
+  const stayRideKey = stayLegRide
     ? `${stayAnchor.lat.toFixed(4)},${stayAnchor.lon.toFixed(4)}>${assignedItems[0].lat.toFixed(4)},${assignedItems[0].lon.toFixed(4)}`
     : null;
   useEffect(() => {
     if (!stayRideKey) { setStayRideRoad(null); return; }
     let alive = true;
-    fetchDrivingRoute([stayAnchor, assignedItems[0]]).then((r) => {
+    driveBetween([stayAnchor, assignedItems[0]]).then((r) => {
       if (alive && r) setStayRideRoad({ key: stayRideKey, km: r.km, min: r.min });
     });
     return () => { alive = false; };
@@ -1347,11 +1376,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayPace = prefs?.dayPace?.[`${stopIdx}-${dayIdx}`] || prefs?.pace || 'balanced';
   const dayStepFree = !!prefs?.stepFree;
   const dayGroup = prefs?.groupSize || aiGroupSize();
+  // E8 (I-12): a child along sets the pace. Only the trip draft knows of one here.
+  const draftTrip = isOn('E8') && plan?.id === TRIP_DRAFT_PLAN_ID ? loadTripDraft() : null;
+  const daySmallChild = Boolean(draftTrip && ((draftTrip.children || 0) + (draftTrip.babies || 0)) > 0);
+  const dayParty = { groupSize: dayGroup, stepFree: dayStepFree, smallChild: daySmallChild };
   const startsAtStart = Boolean(stayAnchor) && !stayLegRide;
   const routeKey = [
     ...(startsAtStart ? [`${stayAnchor.lat.toFixed(5)},${stayAnchor.lon.toFixed(5)}`] : []),
     ...mapPins.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`),
-    dayPace, dayStepFree ? 'sf' : '', dayGroup,
+    dayPace, dayStepFree ? 'sf' : '', dayGroup, ...(daySmallChild ? ['kid'] : []),
   ].join(';');
   const [dayRoute, setDayRoute] = useState(null); // { key, pending?, ...routeDay() }
   useEffect(() => {
@@ -1359,67 +1392,47 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     let alive = true;
     setDayRoute((cur) => (cur && cur.key === routeKey && !cur.pending ? cur : { key: routeKey, pending: true }));
     routeDay(mapPins, {
-      start: stayAnchor, startsAtStart, pace: dayPace, stepFree: dayStepFree, groupSize: dayGroup,
+      start: stayAnchor, startsAtStart, pace: dayPace, ...dayParty,
     }).then((r) => { if (alive) setDayRoute({ key: routeKey, ...r }); });
     return () => { alive = false; };
   }, [routeKey]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by the rounded coordinates and the answers that change a verdict
   const routeOk = Boolean(dayRoute && dayRoute.key === routeKey && !dayRoute.pending);
   const routeChecked = routeOk && dayRoute.checked;
   const allPlaced = assignedItems.every((it) => it.lat != null && it.lon != null);
-  const routeLead = routeOk ? (dayRoute.lead || 0) : 0;
 
-  // A ride's minutes where no footpath serves: the straight line, street-
-  // corrected, at a city bus's door-to-door pace plus a wait. An estimate,
-  // and the row says so.
-  const rideMin = (km) => Math.max(10, Math.round(((km || 1) * 1.4 / 20) * 60) + 8);
-
-  const judged = (l) => (isWalkable(l.status)
-    ? { ...l, checked: true }
-    : { ...l, mode: 'transit', min: rideMin(l.straightKm) });
-
-  const walkLeg = (i) => {
-    const it = assignedItems[i];
-    const next = assignedItems[i + 1];
-    if (!next) return null;
-    if (routeChecked && allPlaced) {
-      const l = dayRoute.legs[i + routeLead];
-      if (l) return judged(l);
-    }
-    if (it.lat != null && it.lon != null && next.lat != null && next.lon != null) {
-      const km = haversineKm(it.lat, it.lon, next.lat, next.lon) * 1.25;
-      return { status: 'ok', km, min: estimateWalkMinutes(km), checked: false };
-    }
-    return null;
-  };
-
+  // The clock behind the timeline: per-kind visit estimates plus the real
+  // (or estimated) legs give every stop an arrival time, slot a lunch pause
+  // into the first opening past 12:30, and expose how much of the day is
+  // honestly still unscheduled. Cheap (a handful of stops), so it simply
+  // recomputes with the render it describes. The PDF and the calendar file
+  // make the same call for every day (days/timedDays.js).
+  const timed = dayTimes({
+    items: assignedItems, dest: stop?.dest, stay: plan?.stayPoint, party: dayParty,
+    route: routeOk ? dayRoute : null,
+    road: stayRideRoad && stayRideRoad.key === stayRideKey ? stayRideRoad : null,
+    mode: doorWay(dayTripView, tripMode),
+    // The minutes are the ones the "Getting there" card shows for the chosen way.
+    dayTripMin: dayTripMinutes(dayTripView, tripMode),
+    dwellMin: (it) => itemDwell(it, visitFactor),
+    // A traveller who said "late start" gets a day that starts late: the
+    // chat's answer follows the plan onto the timeline rather than being
+    // spent once on the prompt and then forgotten.
+    startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+    // A stop added to a part of the day waits for that part (T501).
+    pinOf: (_, k) => dayPins[shownAssignedIdx[k]] || null,
+  });
+  const schedule = assignedItems.length ? timed.schedule : null;
+  // The judged footpath, else an estimate, and the row says so.
+  const walkLeg = (i) => timed.legs[i] || null;
   // Door to first sight: a ride in the chosen mode beyond walking range,
   // otherwise the first routed leg.
-  const stayLeg = (() => {
-    if (!stayAnchor || !assignedItems.length) return null;
-    if (stayLegRide) {
-      const first = assignedItems[0];
-      const mode = dayTripView?.modes?.[tripMode] ? tripMode : 'car';
-      const road = stayRideRoad && stayRideRoad.key === stayRideKey ? stayRideRoad : null;
-      const roadKm = road ? road.km : stayGapKm * 1.3;
-      const drivingMin = road ? road.min : (roadKm / 50) * 60;
-      return {
-        ride: true,
-        status: 'far',
-        mode: mode === 'car' ? 'car' : 'transit',
-        km: roadKm,
-        min: rideMinutes(mode, roadKm, drivingMin),
-        dirUrl: googleMapsDirUrl(
-          [{ lat: stayAnchor.lat, lon: stayAnchor.lon }, { lat: first.lat, lon: first.lon }],
-          mode === 'car' ? 'driving' : 'transit',
-        ),
-      };
-    }
-    if (routeChecked && routeLead && dayRoute.legs[0]) return judged(dayRoute.legs[0]);
-    const first = assignedItems[0];
-    if (first.lat == null || first.lon == null) return null;
-    const km = haversineKm(stayAnchor.lat, stayAnchor.lon, first.lat, first.lon) * 1.25;
-    return km == null ? null : { status: 'ok', km, min: estimateWalkMinutes(km), checked: false };
-  })();
+  const stayLeg = timed.stayLeg?.ride ? {
+    ...timed.stayLeg,
+    dirUrl: googleMapsDirUrl(
+      [stayAnchor, assignedItems[0]].map((p) => ({ lat: p.lat, lon: p.lon })),
+      timed.stayLeg.mode === 'car' ? 'driving' : 'transit',
+    ),
+  } : timed.stayLeg;
 
   const flaggedLegs = routeChecked
     ? dayRoute.legs.filter((l) => !isWalkable(l.status)).length
@@ -1537,25 +1550,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     persistTripExtras(plan?.id, next);
   };
 
-  // The clock behind the timeline: per-kind visit estimates plus the real
-  // (or estimated) legs give every stop an arrival time, slot a lunch pause
-  // into the first opening past 12:30, and expose how much of the day is
-  // honestly still unscheduled. Cheap (a handful of stops), so it simply
-  // recomputes with the render it describes.
-  const schedule = assignedItems.length
-    ? buildDaySchedule({
-      items: assignedItems,
-      legMin: (i) => walkLeg(i)?.min ?? null,
-      dwellMin: (it) => dwellMinutes(poiKind(it), visitFactor),
-      stayLegMin: stayLeg?.min || 0,
-      // A traveller who said "late start" gets a day that starts late: the
-      // chat's answer follows the plan onto the timeline rather than being
-      // spent once on the prompt and then forgotten.
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
-      // A stop added to a part of the day waits for that part (T501).
-      pinOf: (_, k) => dayPins[shownAssignedIdx[k]] || null,
-    })
-    : null;
+  // The line under Day done: home about, or a stop that is shut that day.
+  const endNote = dayEndNote({ items: assignedItems, date: days[dayIdx], today, schedule, stay: stayAnchor, stayLeg, party: dayParty });
   // The part of the day each stop starts in, aligned to the stops.
   const dayBands = schedule ? rowBands(schedule) : NO_ASSIGNED;
 
@@ -1595,7 +1591,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const freeMin = schedule ? schedule.freeMin : 0;
   const gapIdeas = useMemo(() => (freeMin >= GAP_SUGGEST_MIN
     ? mapDeck
-      .filter(({ item }) => dwellMinutes(poiKind(item), visitFactor) + 15 <= freeMin)
+      .filter(({ item }) => itemDwell(item, visitFactor) + 15 <= freeMin)
       .slice(0, 3)
     : []), [freeMin, mapDeck, visitFactor]);
 
@@ -1629,7 +1625,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     ...gapIdeas.map(({ item, idx }) => ({
       item,
       idx,
-      note: t('day.gapFits', { dur: fmtDur(dwellMinutes(poiKind(item), visitFactor)) }),
+      note: t('day.gapFits', { dur: fmtDur(itemDwell(item, visitFactor)) }),
     })),
     ...scenic.map((s) => ({
       item: s.item,
@@ -1645,9 +1641,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   };
 
 
-  const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay } = useDayExports({
-    aiGroupSize, assignedItems, assignments, costs, daySaveState, gmapsShareParts, isNarrow,
-    itemsForStop, lang, paywall, plan, prefs, setDaySaveState, setSaveToast, setShareState,
+  const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, fileBusy, shareDayLink, shareDay } = useDayExports({
+    assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
+    itemsForStop, lang, paywall, plan, prefs, setDaySaveState, tripSources: { countryInsights, data, destinations }, setSaveToast, setShareState,
     setStandalonePlans, stop, stopCost, stops, t, visitFactor,
   });
 
@@ -2062,7 +2058,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     ? () => (plan.tripDraft || !onOpenTrip ? onPlanTrip?.() : onOpenTrip(plan.id))
     : null;
 
-  const dwellOf = (it) => dwellMinutes(poiKind(it), visitFactor);
+  const dwellOf = (it) => itemDwell(it, visitFactor);
   const startInfo = stayAnchor
     ? { label: stayLabel, lat: stayAnchor.lat, lon: stayAnchor.lon }
     : null;
@@ -2250,7 +2246,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         onBestOrder: assignedItems.length >= 2 ? () => setBestAsk(true) : null,
       }}
       share={overviewOn ? null : {
-        onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile,
+        onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile, busy: fileBusy,
         gmaps: gmapsParts, onKeep: daySaveState === 'saved' ? null : saveToSavedTrips,
         note: shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : '',
       }}
@@ -2380,7 +2376,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       if (!r?.item || seen.has(r.idx)) continue;
       seen.add(r.idx);
       const kind = poiKind(r.item);
-      rows.push({ idx: r.idx, item: r.item, line: [kind, fmtDur(dwellMinutes(kind, visitFactor))].filter(Boolean).join(', ') });
+      rows.push({ idx: r.idx, item: r.item, line: [kind, fmtDur(itemDwell(r.item, visitFactor))].filter(Boolean).join(', ') });
     }
     return <DayIdeas rows={rows} weekday={dayWeekday} onAdd={toggleStopWithUndo} />;
   })() : null;
@@ -2407,13 +2403,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       daySaveState={daySaveState} dayStepFree={dayStepFree} dayTicketRows={dayTicketRows}
       dayTickets={dayTickets} dayTitle={dayTitle} dayTripFrom={dayTripFrom}
       dayTripView={dayTripView} days={days} detail={detail} downloadIcsFile={downloadIcsFile}
-      downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf}
+      downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf} fileBusy={fileBusy}
       flaggedLegs={flaggedLegs} flashRow={flashRow} focusRow={focusRow} gmapsParts={gmapsParts}
       goToPlanDay={goToPlanDay} kitTools={kitTools}
       moveAssigned={moveAssigned} offPath={offPath} openAdd={startOrAdd} optimizeNow={optimizeNow}
       patchStandalone={patchStandalone} pinnedWalksBlock={pinnedWalksBlock} plan={plan}
       planDays={planDays} removeStopWithUndo={removeStopWithUndo} routeState={routeState}
-      rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown}
+      rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown} endNote={endNote}
       searchStay={searchStay} setAddCityId={setAddCityId} setAiOpen={setAiOpen}
       setBotPreset={setBotPreset} setCityAddOpen={setCityAddOpen} setDayIdx={setDayIdx}
       setHoverRow={setHoverRow} setOverview={setOverview}

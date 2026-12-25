@@ -1,0 +1,4656 @@
+{
+ "surface": "ranking",
+ "version": 1,
+ "about": "Grades for every place that either engine path (E6 old or new) put in a persona's top 10 on 2026-12-24 and nobody had graded: 115 places over the 18 personas of set.json, heldout.json and blind-2026-12-24.json. Without them a place only the new path finds counts as wrong. Model-drafted by a grader who saw neither the engine, the rank nor the percent; 72 places already in the sets were mixed in: 50 got the same grade, 71 within one, weighted kappa 0.83. Added next to the sets, never over them. Not yet checked by the owner.",
+ "agreement": [
+  {
+   "persona": "wellness",
+   "place_id": "OHD",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "wellness",
+   "place_id": "gem:cesky-krumlov",
+   "set": 1,
+   "pool": 0
+  },
+  {
+   "persona": "wellness",
+   "place_id": "gem:heviz",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "wellness",
+   "place_id": "CCF",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "winter-baths",
+   "place_id": "gem:bath",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "winter-baths",
+   "place_id": "gem:nerja",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "winter-baths",
+   "place_id": "gem:aachen",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "winter-baths",
+   "place_id": "BCN",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "family-toddler",
+   "place_id": "gem:salou",
+   "set": 3,
+   "pool": 1
+  },
+  {
+   "persona": "family-toddler",
+   "place_id": "DBV",
+   "set": 1,
+   "pool": 0
+  },
+  {
+   "persona": "family-toddler",
+   "place_id": "gem:bled",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "family-toddler",
+   "place_id": "gem:hondarribia",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "budget-beach-party",
+   "place_id": "gem:naxos",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "budget-beach-party",
+   "place_id": "MLA",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "budget-beach-party",
+   "place_id": "RMI",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "budget-beach-party",
+   "place_id": "gem:bled",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "no-car-rail",
+   "place_id": "MAD",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "no-car-rail",
+   "place_id": "AMS",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "no-car-rail",
+   "place_id": "VIE",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "no-car-rail",
+   "place_id": "LJU",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "cyclist",
+   "place_id": "OPO",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "cyclist",
+   "place_id": "gem:cochem",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "cyclist",
+   "place_id": "gem:giethoorn",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "cyclist",
+   "place_id": "gem:skocjan-caves",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "family-city",
+   "place_id": "LIS",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "family-city",
+   "place_id": "GOA",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "family-city",
+   "place_id": "gem:hallstatt",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "family-city",
+   "place_id": "HEL",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "foodie",
+   "place_id": "FLR",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "foodie",
+   "place_id": "FCO",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "foodie",
+   "place_id": "OPO",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "foodie",
+   "place_id": "gem:strasbourg",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "friends-out",
+   "place_id": "BUD",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "friends-out",
+   "place_id": "gem:bath",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "friends-out",
+   "place_id": "SPU",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "friends-out",
+   "place_id": "AMS",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "alps-no-car",
+   "place_id": "gem:zakopane",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "alps-no-car",
+   "place_id": "gem:hallstatt",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "alps-no-car",
+   "place_id": "gem:zell-am-see",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "alps-no-car",
+   "place_id": "gem:bruges",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "wine-villages",
+   "place_id": "IBZ",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "wine-villages",
+   "place_id": "gem:mikulov",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "wine-villages",
+   "place_id": "gem:san-gimignano",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "wine-villages",
+   "place_id": "gem:greve-in-chianti",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "island-hopper",
+   "place_id": "gem:gozo",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "island-hopper",
+   "place_id": "gem:favignana",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "island-hopper",
+   "place_id": "gem:naxos",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "island-hopper",
+   "place_id": "gem:lipari-aeolian",
+   "set": 3,
+   "pool": 2
+  },
+  {
+   "persona": "slow-culture",
+   "place_id": "SPU",
+   "set": 2,
+   "pool": 1
+  },
+  {
+   "persona": "slow-culture",
+   "place_id": "DBV",
+   "set": 2,
+   "pool": 1
+  },
+  {
+   "persona": "slow-culture",
+   "place_id": "gem:peja",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "slow-culture",
+   "place_id": "gem:montepulciano",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "hiking-couple",
+   "place_id": "gem:berchtesgaden",
+   "set": 3,
+   "pool": 2
+  },
+  {
+   "persona": "hiking-couple",
+   "place_id": "gem:lake-district",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "hiking-couple",
+   "place_id": "gem:myvatn",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "hiking-couple",
+   "place_id": "gem:bohinj",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "winter-sun",
+   "place_id": "RMI",
+   "set": 0,
+   "pool": 0
+  },
+  {
+   "persona": "winter-sun",
+   "place_id": "LPA",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "winter-sun",
+   "place_id": "gem:santa-cruz-de-tenerife",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "winter-sun",
+   "place_id": "MLA",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "backpacker",
+   "place_id": "LIS",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "backpacker",
+   "place_id": "INN",
+   "set": 1,
+   "pool": 2
+  },
+  {
+   "persona": "backpacker",
+   "place_id": "LJU",
+   "set": 2,
+   "pool": 3
+  },
+  {
+   "persona": "backpacker",
+   "place_id": "OHD",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "beach-family",
+   "place_id": "OHD",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "beach-family",
+   "place_id": "gem:bled",
+   "set": 1,
+   "pool": 0
+  },
+  {
+   "persona": "beach-family",
+   "place_id": "gem:alcudia",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "beach-family",
+   "place_id": "gem:milos",
+   "set": 2,
+   "pool": 2
+  },
+  {
+   "persona": "skier",
+   "place_id": "gem:verbier",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "skier",
+   "place_id": "gem:zermatt",
+   "set": 3,
+   "pool": 3
+  },
+  {
+   "persona": "skier",
+   "place_id": "gem:berchtesgaden",
+   "set": 1,
+   "pool": 1
+  },
+  {
+   "persona": "skier",
+   "place_id": "gem:appenzell",
+   "set": 1,
+   "pool": 1
+  }
+ ],
+ "rows": [
+  {
+   "id": "rank-wellness-gem-evian-les-bains",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "gem:evian-les-bains",
+    "city": "Évian-les-Bains"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://hautesavoiemontblanc-tourisme.com/en/offers/evian-thermal-center-evian-les-bains-en-6848195/",
+   "evidence": "A small spa town on Lake Geneva whose thermal centre is listed as open from January to mid December, so baths, lake and quiet all fit November.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wellness-gem-bad-kissingen",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "gem:bad-kissingen",
+    "city": "Bad Kissingen"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Bad_Kissingen",
+   "evidence": "A real spa town with seven mineral springs and a large thermal bath that works in any season, but no lake.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wellness-gem-frantiskovy-lazne",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "gem:frantiskovy-lazne",
+    "city": "Františkovy Lázně"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Františkovy_Lázně",
+   "evidence": "A small, calm UNESCO spa town with spa houses and a recreation pond nearby, though not a real lake destination.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wellness-gem-furnas",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "gem:furnas",
+    "city": "Furnas (Sao Miguel)"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Furnas",
+   "evidence": "A small village with hot spring pools and a peaceful crater lake, and rain in November hardly matters in warm water.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wellness-bud",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "BUD",
+    "city": "Budapest"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Budapest",
+   "evidence": "Exceptional thermal baths, but it is a big lively capital with no lake, so only one of the three wishes is met.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wellness-gem-balaton",
+   "input": {
+    "persona": "wellness",
+    "month": 11,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "wellness",
+      "lakes"
+     ],
+     "quiet": "quiet"
+    },
+    "place_id": "gem:balaton",
+    "city": "Tihany & Lake Balaton"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://dailynewshungary.com/lake-balaton-in-winter-restaurant-cafe/",
+   "evidence": "A quiet village on Lake Balaton, but many lake businesses close after September and wellness is limited to hotels.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wellness",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-fco",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "FCO",
+    "city": "Rome (Fiumicino)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://qcterme.com/en/roma",
+   "evidence": "A great city with a mild February and a few hammams and a large spa at Fiumicino, but baths are a side activity there.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-gem-bruges",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "gem:bruges",
+    "city": "Bruges"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bruges",
+   "evidence": "A small city that is pleasant in winter, but wellness is limited to small hotel saunas.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-winter-baths-gem-como",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "gem:como",
+    "city": "Lake Como"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://lakecomotravel.com/lake-como-in-winter/",
+   "evidence": "Some hotel spas stay open, but it is a lake region rather than a city and many villas are closed in February.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-szg",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "SZG",
+    "city": "Salzburg"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.salzburg.info/en/travel-info/infos/paracelsus-bad-kurhaus_az_7343",
+   "evidence": "A fine winter city with a central rooftop bath and sauna house, though its pools were reported closed for building work.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-opo",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "OPO",
+    "city": "Porto"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://weather-and-climate.com/Porto-February-averages",
+   "evidence": "A good city for friends, but February has about 14 rainy days and it has no known bath culture.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-gem-bad-kissingen",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "gem:bad-kissingen",
+    "city": "Bad Kissingen"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Bad_Kissingen",
+   "evidence": "The thermal bath is excellent, but this is a town of about 23,000 and not the city trip the friends asked for.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-winter-baths-gem-altaussee",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "gem:altaussee",
+    "city": "Altaussee"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://www.salzkammergut.at/en/oesterreich-unterkunft/detail/430016873/narzissen-vital-resort-bad-aussee.html",
+   "evidence": "An alpine lake village whose nearest brine bath is in the next town, so there is no city at all.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-bgo",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "BGO",
+    "city": "Bergen"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://fjordnorway.com/en/see-and-do/heit-bergen-sauna",
+   "evidence": "A compact city with floating saunas open through winter, but February is cold and very wet and there are no thermal baths.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-gem-pompeii",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "gem:pompeii",
+    "city": "Pompeii"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Pompeii",
+   "evidence": "Its baths are Roman ruins and the modern town offers neither wellness nor a city break.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-winter-baths-ccf",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "CCF",
+    "city": "Carcassonne"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": null,
+   "evidence": "A small fortress city in low season with no bath offer worth a trip.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-baths-ohd",
+   "input": {
+    "persona": "winter-baths",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "wellness",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "OHD",
+    "city": "Ohrid"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Ohrid",
+   "evidence": "A small lake town out of season in February, with only hotel spas and no city life.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-baths",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-family-toddler-biq",
+   "input": {
+    "persona": "family-toddler",
+    "month": 7,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "beach",
+      "lakes"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "BIQ",
+    "city": "Biarritz"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Biarritz",
+   "evidence": "It has beaches, but it is a major surf resort with a very crowded main beach, which is hard with a toddler who needs calm.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-toddler",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-toddler-gem-castro-urdiales",
+   "input": {
+    "persona": "family-toddler",
+    "month": 7,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "beach",
+      "lakes"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:castro-urdiales",
+    "city": "Castro-Urdiales"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.spain.info/en/beach/brazomar/",
+   "evidence": "A walkable seaside town with a sheltered, lifeguarded sandy beach, but the beach is very busy in summer.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-toddler",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-family-toddler-gem-colares",
+   "input": {
+    "persona": "family-toddler",
+    "month": 7,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "beach",
+      "lakes"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:colares",
+    "city": "Colares"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://visitportugal.com/en/node/141527",
+   "evidence": "Quiet enough, but its beaches face strong Atlantic waves and the summer sea is only about 17 to 18 degrees.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-toddler",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-family-toddler-gem-calpe",
+   "input": {
+    "persona": "family-toddler",
+    "month": 7,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "beach",
+      "lakes"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:calpe",
+    "city": "Calpe (Penon de Ifach)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Calpe",
+   "evidence": "Long fine sand beaches with lifeguards and a promenade suit a toddler, but it is a busy high-rise resort in July.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-toddler",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-pompeii",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:pompeii",
+    "city": "Pompeii"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Pompeii",
+   "evidence": "An archaeological site in heat of 32 to 35 degrees, with no beach and no nightlife.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-bruges",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:bruges",
+    "city": "Bruges"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bruges",
+   "evidence": "A crowded canal city with beer pubs and no beach.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-taormina",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:taormina",
+    "city": "Taormina"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Taormina",
+   "evidence": "Beaches lie below the town and August is busy, but evenings grow quiet and it is not a backpacker party place.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-fco",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "FCO",
+    "city": "Rome (Fiumicino)"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Rome",
+   "evidence": "There is nightlife and a beach suburb at Ostia, but August is very hot with many closures and it is no beach trip.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-lis",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "LIS",
+    "city": "Lisbon"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+   "evidence": "Big street nightlife in Bairro Alto and Atlantic beaches within reach by public transport, but the beach is a separate trip.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-portovenere",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:portovenere",
+    "city": "Portovenere"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": null,
+   "evidence": "A small, pricey harbour village with rocky swimming and no party scene.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-budget-beach-party-dbv",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "DBV",
+    "city": "Dubrovnik"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+   "evidence": "It has clubs and beaches, but the beaches are mostly pebble and it is the most expensive city in Croatia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-marbella",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:marbella",
+    "city": "Marbella"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Marbella",
+   "evidence": "Sandy beaches and clubs that run until morning, with a youth hostel in town, but the party scene is expensive.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-opo",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "OPO",
+    "city": "Porto"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Porto",
+   "evidence": "A cheap, lively city with bars and clubs and city beaches at Foz and Matosinhos, but the sea is cold and beaches are second.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-riomaggiore",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:riomaggiore",
+    "city": "Riomaggiore"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Riomaggiore",
+   "evidence": "A tiny cliff village with rocks for swimming and a single bar worth naming.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-budget-beach-party-gem-sitges",
+   "input": {
+    "persona": "budget-beach-party",
+    "month": 8,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "beach",
+      "nightlife"
+     ],
+     "quiet": "lively",
+     "lifestyle": "backpacker"
+    },
+    "place_id": "gem:sitges",
+    "city": "Sitges"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Sitges",
+   "evidence": "Seventeen beaches and a strong party area, but there are no budget beds in summer, so backpackers sleep in Barcelona.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "budget-beach-party",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-no-car-rail-nap",
+   "input": {
+    "persona": "no-car-rail",
+    "month": 5,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "city",
+      "culture"
+     ],
+     "size": "city",
+     "noCar": true
+    },
+    "place_id": "NAP",
+    "city": "Naples"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Naples",
+   "evidence": "A UNESCO centre and a top archaeological museum, fast trains from Rome, a metro and about 24 degrees in May.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "no-car-rail",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-no-car-rail-cdg",
+   "input": {
+    "persona": "no-car-rail",
+    "month": 5,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "city",
+      "culture"
+     ],
+     "size": "city",
+     "noCar": true
+    },
+    "place_id": "CDG",
+    "city": "Paris (CDG)"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Paris",
+   "evidence": "A world city of culture with seven rail terminals and a dense metro, and mild weather in May.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "no-car-rail",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-no-car-rail-ham",
+   "input": {
+    "persona": "no-car-rail",
+    "month": 5,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "city",
+      "culture"
+     ],
+     "size": "city",
+     "noCar": true
+    },
+    "place_id": "HAM",
+    "city": "Hamburg"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Hamburg",
+   "evidence": "A big city with busy rail links, theatres and the Elbphilharmonie, though a lesser culture choice than the great capitals.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "no-car-rail",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-bgo",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "BGO",
+    "city": "Bergen"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bergen",
+   "evidence": "It has an aquarium, a funicular and good museums, but October brings about 268 mm of rain.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-brn",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "BRN",
+    "city": "Bern"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bern",
+   "evidence": "A compact UNESCO old town with bears, a zoo and family museums, but a small and quiet city.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-vce",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "VCE",
+    "city": "Venice (Marco Polo)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Venice",
+   "evidence": "Unique culture and boats children enjoy, but the stepped bridges are tiring, it is crowded and high water starts in the colder months.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-ath",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "ATH",
+    "city": "Athens"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Athens",
+   "evidence": "The Acropolis and great museums, some free for children, with about 24 degrees and little rain in October.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-spu",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "SPU",
+    "city": "Split"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Split",
+   "evidence": "A compact, walkable city inside a Roman palace, but with fewer sights for a full city break with children.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-opo",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "OPO",
+    "city": "Porto"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Porto",
+   "evidence": "A UNESCO centre with trams and gardens, but hilly and with about 133 mm of rain in October.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-nap",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "NAP",
+    "city": "Naples"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Naples",
+   "evidence": "Castles, underground tours and Pompeii by train in 23 degree weather, but the city is intense with children.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-krk",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "KRK",
+    "city": "Krakow"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Kraków",
+   "evidence": "A compact UNESCO old town with a castle, museums and the Wieliczka salt mine, and October is cool but fairly dry.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-family-city-ohd",
+   "input": {
+    "persona": "family-city",
+    "month": 10,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "OHD",
+    "city": "Ohrid"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://weather2travel.com/north-macedonia/ohrid/october/",
+   "evidence": "It has real heritage and mild October days, but it is a small lake town and not a city.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "family-city",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-foodie-cdg",
+   "input": {
+    "persona": "foodie",
+    "month": 4,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "CDG",
+    "city": "Paris (CDG)"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Paris",
+   "evidence": "One of the world's great food cities, with street markets, bistros and top museums, even if April is cool.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "foodie",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-foodie-mad",
+   "input": {
+    "persona": "foodie",
+    "month": 4,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "MAD",
+    "city": "Madrid"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Madrid",
+   "evidence": "Market halls, tapas quarters and three great museums, with April among the best months.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "foodie",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-foodie-bio",
+   "input": {
+    "persona": "foodie",
+    "month": 4,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "BIO",
+    "city": "Bilbao"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bilbao",
+   "evidence": "Pintxos bars, one of Europe's biggest covered markets and the Guggenheim, with a mild though showery April.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "foodie",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-foodie-mxp",
+   "input": {
+    "persona": "foodie",
+    "month": 4,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "culture",
+      "city"
+     ],
+     "size": "city"
+    },
+    "place_id": "MXP",
+    "city": "Milan (Malpensa)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Milan",
+   "evidence": "Good Milanese food, aperitivo and La Scala, but it is a business city with less charm and many tourist traps in the centre.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "foodie",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-friends-out-ham",
+   "input": {
+    "persona": "friends-out",
+    "month": 6,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "nightlife",
+      "city",
+      "food"
+     ],
+     "size": "city",
+     "quiet": "lively"
+    },
+    "place_id": "HAM",
+    "city": "Hamburg"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Hamburg",
+   "evidence": "The Reeperbahn has a huge concentration of bars and clubs, weekend trains run all night and June is mild.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "friends-out",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-friends-out-skg",
+   "input": {
+    "persona": "friends-out",
+    "month": 6,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "nightlife",
+      "city",
+      "food"
+     ],
+     "size": "city",
+     "quiet": "lively"
+    },
+    "place_id": "SKG",
+    "city": "Thessaloniki"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://www.discovergreece.com/experiences/best-thessalonikis-legendary-nightlife-scene",
+   "evidence": "A UNESCO City of Gastronomy with a famous bar district in Ladadika and warm June nights by the sea.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "friends-out",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-alps-no-car-gem-amalfi-coast",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:amalfi-coast",
+    "city": "Amalfi Coast"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Amalfi_Coast",
+   "evidence": "The Path of the Gods is spectacular and buses run, but July is hot and the buses are slow and crowded.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-svg",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "SVG",
+    "city": "Stavanger"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://www.fjordnorway.com/en/inspiration/transport-to-preikestolen",
+   "evidence": "A direct summer bus reaches the Pulpit Rock hike, but Stavanger itself is a city and the walks are day trips.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-alps-no-car-gem-interlaken",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:interlaken",
+    "city": "Interlaken"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Interlaken",
+   "evidence": "A small town between two lakes with trains and mountain railways to many trails in full hiking season, though busy.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-szg",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "SZG",
+    "city": "Salzburg"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": null,
+   "evidence": "Easy by train and near hills, but it is a city for music and sights and not a hiking village.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-alps-no-car-gem-st-davids",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:st-davids",
+    "city": "St Davids"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/St_Davids",
+   "evidence": "Village sized, with the Pembrokeshire Coast Path close by and coastal buses that bring walkers back to their start.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-gem-st-moritz",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:st-moritz",
+    "city": "St. Moritz"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/St._Moritz",
+   "evidence": "Some 580 km of trails and hourly trains at 1,856 metres, but a chic resort town and not a village.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-gem-kotor",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:kotor",
+    "city": "Kotor"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Kotor",
+   "evidence": "Steep walks start at the old town and buses are frequent, but July is hot and cruise crowds fill the place.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-gem-cinque-terre",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:cinque-terre",
+    "city": "Cinque Terre"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Cinque_Terre",
+   "evidence": "Villages joined by trails and frequent trains, but July means harsh midday sun and crowds.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-gem-mdina",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:mdina",
+    "city": "Mdina"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Mdina",
+   "evidence": "A walled town you cross in ten minutes, with no real hiking and a hot July.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-alps-no-car-gem-portovenere",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:portovenere",
+    "city": "Portovenere"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://blog.komoot.de/guide/622203/hiking-around-portovenere",
+   "evidence": "A coast village with buses and one strong trail towards Riomaggiore, but few other hikes and a hot July.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-alps-no-car-gem-como",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:como",
+    "city": "Lake Como"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.in-lombardia.it/en/tourism-in-lombardy/tourism-lecco/il-sentiero-del-viandante-varenna",
+   "evidence": "The eastern shore railway serves the Wayfarer's Path between villages, but July is hot and the lake is busy.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-alps-no-car-gem-garda",
+   "input": {
+    "persona": "alps-no-car",
+    "month": 7,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "hiking"
+     ],
+     "size": "village",
+     "noCar": true
+    },
+    "place_id": "gem:garda",
+    "city": "Lake Garda"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://blog.komoot.de/guide/4083320/hikes-from-bus-stations-around-lake-garda",
+   "evidence": "Buses, ferries and the Monte Baldo cable car open good trails without a car, but July brings heat and long queues.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "alps-no-car",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-zatec",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:zatec",
+    "city": "Žatec"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Žatec",
+   "evidence": "Little known, with a hop harvest festival in September, but it is a town of 19,000 known for beer hops and not for food.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wine-villages-gem-salers",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:salers",
+    "city": "Salers"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://www.salers-tourisme.fr/en/gastronomie-savoir-faire/our-specialities",
+   "evidence": "A small mountain village that gives its name to a cheese and a beef breed, with cheese still being made in September.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-balazuc",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:balazuc",
+    "city": "Balazuc"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Balazuc",
+   "evidence": "A tiny cliff village of under 400 people that avoids mass tourism, but food is not a reason to come.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-albarracin",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:albarracin",
+    "city": "Albarracín"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://www.islands.com/1745925/albarracin-spains-hidden-gem-underrated-medieval-immaculate-food-overlooked-tourists",
+   "evidence": "A remote village of about 1,000 people with praised local cooking, lamb and truffles, and September is a good month.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-cudillero",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:cudillero",
+    "city": "Cudillero"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.turismoasturias.es/en/descubre/costa/villas-marineras/marinera-cudillero",
+   "evidence": "A fishing village with good seafood and cider houses round the harbour, but popular and sometimes crowded.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-scanno",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:scanno",
+    "city": "Scanno"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://gamberorossointernational.com/?p=370359",
+   "evidence": "A mountain village little known abroad, with its own cheeses, sweets and a lake, though September can be one of its livelier months.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-moustiers-sainte-marie",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:moustiers-sainte-marie",
+    "city": "Moustiers-Sainte-Marie"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://guide.michelin.com/en/provence-alpes-cote-dazur/moustiers-sainte-marie/restaurant/la-bastide-de-moustiers",
+   "evidence": "A small village with a Michelin star restaurant nearby, but it is a famous Verdon stop and far from hidden.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-carloforte",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:carloforte",
+    "city": "Carloforte"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://italyplanner.com/carloforte-san-pietro.html",
+   "evidence": "A small island town with its own Ligurian and Sardinian tuna cooking, and September is among the best and calmer months.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-myvatn",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:myvatn",
+    "city": "Lake Mývatn"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Mývatn",
+   "evidence": "Quiet and small, with rye bread and smoked trout, but people come for volcanoes and not for food or wine.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wine-villages-gem-foz-coa",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:foz-coa",
+    "city": "Vila Nova de Foz Coa"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.winedering.com/wine-tourism_vila-nova-de-foz-ca-municipality_g8010540",
+   "evidence": "A little visited small town in the Upper Douro wine area with rock art, but its food scene is thin.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-lednice-valtice",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:lednice-valtice",
+    "city": "Lednice-Valtice"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://zamek-valtice.cz/en/visitors-information/tours/13031-national-wine-competition-and-wine-tasting-exposition-wine-salon-of-the-czech-republic",
+   "evidence": "Old castle wine cellars and the national wine salon in small towns, but a UNESCO sight with many day visitors.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-santo-stefano-di-sessanio",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:santo-stefano-di-sessanio",
+    "city": "Santo Stefano di Sessanio"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Santo_Stefano_di_Sessanio",
+   "evidence": "A hill village of about 115 people with Slow Food lentils and a lentil festival in early September.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-theth",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:theth",
+    "city": "Theth & Albanian Alps"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.indietraveller.co/theth-albania-things-to-do/",
+   "evidence": "A remote mountain village that is calmer in September with home cooked guesthouse meals, but hiking is the draw and not food.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-lavaux",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:lavaux",
+    "city": "Lavaux"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.myswitzerland.com/en/destinations/lavaux-vineyard-terraces/",
+   "evidence": "Wine villages with cellars and small inns around harvest time, but a well known UNESCO sight beside Lausanne.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-peja",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:peja",
+    "city": "Peja & Rugova Canyon"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Peja",
+   "evidence": "Few travellers know it and the local food is good, but it is a city of about 96,000 and not a quiet village.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-wine-villages-gem-papingo",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:papingo",
+    "city": "Papingo (Zagori)"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://www.travel.gr/en/experiences-ee/travel-en/travel-diaries/zagorochoria-in-september-a-guide/",
+   "evidence": "A very quiet stone village in Zagori known for pies, slow cooked stews and local wine, and pleasant in September.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-wine-villages-gem-opi",
+   "input": {
+    "persona": "wine-villages",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "food",
+      "hidden"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:opi",
+    "city": "Opi"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://italymagazine.com/opi",
+   "evidence": "A small, quiet national park village with a few well rated restaurants, but nature is the main reason to go.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "wine-villages",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-island-hopper-gem-cies-islands",
+   "input": {
+    "persona": "island-hopper",
+    "month": 6,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "islands",
+      "beach"
+     ],
+     "size": "mix"
+    },
+    "place_id": "gem:cies-islands",
+    "city": "Cies Islands"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.novo-monde.com/en/cies-islands-vigo-galicia/",
+   "evidence": "A superb white beach on a protected island, but a permit is needed and the campsite is the only place to sleep.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "island-hopper",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-island-hopper-zth",
+   "input": {
+    "persona": "island-hopper",
+    "month": 6,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "islands",
+      "beach"
+     ],
+     "size": "mix"
+    },
+    "place_id": "ZTH",
+    "city": "Zakynthos"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Zakynthos",
+   "evidence": "Long sandy beaches in June, but only Kefalonia is an easy hop and part of the coast is a party strip.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "island-hopper",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-island-hopper-chq",
+   "input": {
+    "persona": "island-hopper",
+    "month": 6,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "islands",
+      "beach"
+     ],
+     "size": "mix"
+    },
+    "place_id": "CHQ",
+    "city": "Chania (Crete)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Chania",
+   "evidence": "A lovely harbour with Balos and Elafonisi in reach, but Crete is one big island and no base for hopping.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "island-hopper",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-opo",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "OPO",
+    "city": "Porto"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Porto",
+   "evidence": "Strong on culture and food, but a busy city with a wet October when a quiet town was asked for.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-gem-loire-valley",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:loire-valley",
+    "city": "Loire Valley (Tours)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Tours",
+   "evidence": "Chateaux, wine and good food from one base, but Tours is a lively city of 137,000 and not a quiet town.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-bod",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "BOD",
+    "city": "Bordeaux"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bordeaux",
+   "evidence": "A UNESCO centre with great wine and food, but it is a large city and neither a town nor quiet.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-gem-sarlat-la-caneda",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:sarlat-la-caneda",
+    "city": "Sarlat-la-Canéda"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Sarlat-la-Canéda",
+   "evidence": "A medieval market town in Périgord known for foie gras, and calmer in October than in its crowded summer.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-gem-zatec",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:zatec",
+    "city": "Žatec"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Žatec",
+   "evidence": "A quiet town with a UNESCO hop landscape, well kept centre and hop museum, but little of a food scene.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-gem-lednice-valtice",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:lednice-valtice",
+    "city": "Lednice-Valtice"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.visitczechia.com/en-us/things-to-do/places/gastronomic-tourism/wine-tourism/g-valtice-wine-salon",
+   "evidence": "Two chateaux in a UNESCO landscape and year-round wine tasting, but food beyond wine is modest.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-slow-culture-gem-douro",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:douro",
+    "city": "Douro Valley (Pinhão)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.cooldestinations.com/go/pinhao/calendar/",
+   "evidence": "A quiet wine valley with autumn colour and estates still open in October, but a village with few cultural sights.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-slow-culture-gem-burgos",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:burgos",
+    "city": "Burgos"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Burgos_(city)",
+   "evidence": "A UNESCO cathedral, a major human evolution museum and good tapas, but a city of 175,000 with chilly nights.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-slow-culture-gem-lavaux",
+   "input": {
+    "persona": "slow-culture",
+    "month": 10,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "culture",
+      "food"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:lavaux",
+    "city": "Lavaux"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.myswitzerland.com/en/destinations/lavaux-vineyard-terraces/",
+   "evidence": "Calm UNESCO wine villages with cellars and small inns in harvest time, but only light on culture.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "slow-culture",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-hiking-couple-gem-kandersteg",
+   "input": {
+    "persona": "hiking-couple",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "hiking",
+      "lakes"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:kandersteg",
+    "city": "Kandersteg"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Kandersteg",
+   "evidence": "A village of 1,200 with hundreds of kilometres of marked paths and the Oeschinen lake above it, with lifts running in September.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "hiking-couple",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-hiking-couple-gem-loch-lomond",
+   "input": {
+    "persona": "hiking-couple",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "hiking",
+      "lakes"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:loch-lomond",
+    "city": "Loch Lomond & Trossachs"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Loch_Lomond_and_The_Trossachs_National_Park",
+   "evidence": "Lochside villages, Ben Lomond and early autumn colour, but it feels busy and touristy near Glasgow and is often wet.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "hiking-couple",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-hiking-couple-gem-aukstaitija",
+   "input": {
+    "persona": "hiking-couple",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "hiking",
+      "lakes"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:aukstaitija",
+    "city": "Aukstaitija National Park"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://www.aparkai.lt/data/ckfinder/files/ANP-EN%20mazas(1).pdf",
+   "evidence": "Palūšė is a lakeside village where most of the park's marked trails start, and summer bathers are gone by September.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "hiking-couple",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-hiking-couple-gem-lavaux",
+   "input": {
+    "persona": "hiking-couple",
+    "month": 9,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "hiking",
+      "lakes"
+     ],
+     "size": "village",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:lavaux",
+    "city": "Lavaux"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://www.myswitzerland.com/en/destinations/lavaux-vineyard-terraces/",
+   "evidence": "Lovely village to village walks through vines above Lake Geneva, but gentle strolls more than hiking.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "hiking-couple",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-ponta-de-sao-lourenco",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:ponta-de-sao-lourenco",
+    "city": "Ponta de Sao Lourenco (Madeira)"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Ponta_de_São_Lourenço",
+   "evidence": "A superb coastal hike in mild Madeira winter weather with a small natural beach near by, but it is a headland and not a town.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-gem-amalfi-coast",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:amalfi-coast",
+    "city": "Amalfi Coast"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Amalfi_Coast",
+   "evidence": "Quiet towns and coast paths, but January is no beach month and many hotels are shut for the season.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-gem-pompeii",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:pompeii",
+    "city": "Pompeii"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Pompeii",
+   "evidence": "A ruins visit with no beach, and nothing of the winter sun trip they want.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-gem-sintra",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:sintra",
+    "city": "Sintra"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Sintra",
+   "evidence": "Pleasant hill walks in a small town, but the beach is a tram ride away and January is cool and damp.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-gem-cascais",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:cascais",
+    "city": "Cascais"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://weather-and-climate.com/cascais-January-averages",
+   "evidence": "A seaside town with coast walks at about 15 degrees, but the month is wet and the sea too cold for a beach trip.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-milos",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:milos",
+    "city": "Milos"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://www.greeka.com/cyclades/milos/best-time-visit/",
+   "evidence": "Most rooms and many restaurants close in winter, ferries are few and windy days cancel them.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-cinque-terre",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:cinque-terre",
+    "city": "Cinque Terre"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://www.cinqueterre.eu.com/en/cinque-terre-in-winter",
+   "evidence": "Very quiet with some trails open, but many businesses close, landslides shut paths and there is no beach weather.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-bruges",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:bruges",
+    "city": "Bruges"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Bruges",
+   "evidence": "A cold, inland canal city in January with no beach and no hiking.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-gem-cefalu",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:cefalu",
+    "city": "Cefalù"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://weather-and-climate.com/cefalu-January-averages",
+   "evidence": "A quiet beach town with the Rocca walk open, but at 12 to 14 degrees the beach is only for strolling.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-kotor",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:kotor",
+    "city": "Kotor"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://weather-and-climate.com/kotor-January-averages",
+   "evidence": "January highs of 7 to 9 degrees and very heavy rain spoil both the walking and any beach.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-riomaggiore",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:riomaggiore",
+    "city": "Riomaggiore"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Riomaggiore",
+   "evidence": "A quiet village with some coast walking, but January weather is hit or miss and there is no beach to enjoy.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-winter-sun-pdl",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "PDL",
+    "city": "Ponta Delgada (Azores)"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://www.weather2travel.com/january/portugal/azores",
+   "evidence": "Mild enough for trails at about 17 degrees, but January has rain on some 21 days and is no beach month.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-colares",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:colares",
+    "city": "Colares"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://visitportugal.com/en/node/141527",
+   "evidence": "A quiet village near wild Atlantic beaches and hill paths, but January is wet and the sea is cold and rough.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-portovenere",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:portovenere",
+    "city": "Portovenere"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://blog.komoot.de/guide/622203/hiking-around-portovenere",
+   "evidence": "A quiet village with a strong coast trail for clear winter days, but no beach weather and some rain and landslide closures.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-winter-sun-gem-portoferraio",
+   "input": {
+    "persona": "winter-sun",
+    "month": 1,
+    "taste": {
+     "party": "couple",
+     "likes": [
+      "beach",
+      "hiking"
+     ],
+     "size": "town",
+     "quiet": "quiet"
+    },
+    "place_id": "gem:portoferraio",
+    "city": "Portoferraio"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://www.infoelba.com/elba-winter/",
+   "evidence": "Good quiet winter walking on Elba, but it is 10 to 13 degrees and most hotels open only from April to October.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "winter-sun",
+    "from": "pooled",
+    "set": "blind"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-backpacker-gem-litomysl",
+   "input": {
+    "persona": "backpacker",
+    "month": 8,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "city",
+      "nightlife",
+      "hidden"
+     ],
+     "size": "city",
+     "lifestyle": "backpacker",
+     "noCar": true
+    },
+    "place_id": "gem:litomysl",
+    "city": "Litomysl"
+   },
+   "expect": {
+    "grade": 0
+   },
+   "source_url": "https://en.wikipedia.org/wiki/Litomyšl",
+   "evidence": "A pretty, little known town of about 10,000, but it is no city and has no nightlife to speak of.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "backpacker",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "low",
+   "read": true
+  },
+  {
+   "id": "rank-backpacker-ham",
+   "input": {
+    "persona": "backpacker",
+    "month": 8,
+    "taste": {
+     "party": "solo",
+     "likes": [
+      "city",
+      "nightlife",
+      "hidden"
+     ],
+     "size": "city",
+     "lifestyle": "backpacker",
+     "noCar": true
+    },
+    "place_id": "HAM",
+    "city": "Hamburg"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Hamburg",
+   "evidence": "First-rate nightlife and all night weekend trains in a big city, though it is pricier and hardly hidden.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "backpacker",
+    "from": "pooled",
+    "set": "held-out"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-beach-family-gem-la-maddalena",
+   "input": {
+    "persona": "beach-family",
+    "month": 7,
+    "taste": {
+     "party": "family",
+     "likes": [
+      "beach",
+      "islands"
+     ],
+     "size": "town"
+    },
+    "place_id": "gem:la-maddalena",
+    "city": "La Maddalena"
+   },
+   "expect": {
+    "grade": 3
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/La_Maddalena",
+   "evidence": "An island town with shallow sandy coves, a short ferry and boat trips to other islands, though beaches fill up in July.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "beach-family",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "normal",
+   "read": true
+  },
+  {
+   "id": "rank-skier-gem-kranjska-gora",
+   "input": {
+    "persona": "skier",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "ski"
+     ],
+     "size": "village"
+    },
+    "place_id": "gem:kranjska-gora",
+    "city": "Kranjska Gora"
+   },
+   "expect": {
+    "grade": 2
+   },
+   "source_url": "https://weski.com/ski-resorts/slovenia/kranjska-gora",
+   "evidence": "A true ski village with slopes at the door, but only about 20 km of mostly easy pistes.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "skier",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": false
+  },
+  {
+   "id": "rank-skier-gem-karpacz",
+   "input": {
+    "persona": "skier",
+    "month": 2,
+    "taste": {
+     "party": "friends",
+     "likes": [
+      "ski"
+     ],
+     "size": "village"
+    },
+    "place_id": "gem:karpacz",
+    "city": "Karpacz (Karkonosze)"
+   },
+   "expect": {
+    "grade": 1
+   },
+   "source_url": "https://en.wikivoyage.org/wiki/Karpacz",
+   "evidence": "A resort town with roughly 6 to 9 km of slopes and long queues at the popular lift.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24 (independent grader)",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "3c02aa3ca400",
+   "split": "dev",
+   "provenance": "drafted",
+   "slice": {
+    "persona": "skier",
+    "from": "pooled",
+    "set": "dev"
+   },
+   "confidence": "low",
+   "read": true
+  }
+ ]
+}

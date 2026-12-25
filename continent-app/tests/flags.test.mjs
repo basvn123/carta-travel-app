@@ -1,4 +1,4 @@
-// G7 (ROADMAP G4): the engine flags. Config only, default old, no traveller override.
+// G7 (ROADMAP G4): the flags. Config only, engines default old, no traveller override.
 // Run: node --test tests/flags.test.mjs (continent-app/)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -21,6 +21,17 @@ test("E1: reading an Ask question with fields has its own switch, and it is off"
   assert.equal(isOn("ask-read") || inShadow("ask-read"), false);
   withFlags({ "ask-read": "shadow" }, () => assert.equal(inShadow("ask-read"), true));
   assert.equal(flag("ask-read"), "old");
+});
+
+test("a switch is a line with its own key: day-home is on (2026-12-25), read like an engine, no engine itself", () => {
+  const { switches } = JSON.parse(readFileSync(new URL("../config/flags.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(switches), ["day-home"]);
+  assert.equal(flag("day-home"), "new");
+  assert.equal(isOn("day-home"), true);
+  assert.equal(isOn("E8"), false);
+  assert.ok(!ENGINES.includes("day-home"));
+  withFlags({ "day-home": "old" }, () => assert.equal(isOn("day-home"), false));
+  assert.equal(isOn("day-home"), true);
 });
 
 test("G7: an unknown engine throws, so a typo cannot read as old", () => {

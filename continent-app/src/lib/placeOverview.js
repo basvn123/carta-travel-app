@@ -9,6 +9,7 @@
  * in whole euros, the save control.
  */
 import { countryName } from './countryName.js';
+import { monthOk, bestMonthsOf } from './monthScore.js';
 
 // Which kind of named area reads best as "the region" of a place: a region
 // (Tuscany) before a coast (Amalfi Coast) before a range (Alps).
@@ -35,36 +36,27 @@ export function overviewRegion(guided, id, lang = 'en') {
 }
 
 /**
- * The score the overview shows: with a month, the month's score once the
- * wire carries one (roadmap 2.13: `rating.month_scores[m]`), else the base
- * Score; without a month, the base Score (owner decision T469-c).
+ * The score the overview shows: the place's Score, with or without a month
+ * (owner decision T469-c). The month speaks in the reason line instead
+ * (lib/monthScore.js, E5), never as a second score.
  */
-export function overviewScore(p, month = null) {
-  const r = p?.rating || null;
-  const m = Number(month);
-  const ms = r?.month_scores?.[m];
-  if (!r || !m || ms == null || !Number.isFinite(Number(ms))) return r;
-  return { ...r, score: Number(ms), month: m };
+export function overviewScore(p) {
+  return p?.rating || null;
 }
 
 /**
  * The one reason, as a descriptor the component words through i18n. The
  * first that exists wins:
  *   { kind: 'why', text }       the guided question's answer ("Beach 3 km away")
- *   { kind: 'monthWhy', text }  the month score's own sentence (2.13)
- *   { kind: 'goodIn', month }   the month is one of the place's best months
+ *   { kind: 'goodIn', month }   the month is good for the place
  *   { kind: 'bestIn', months }  the best months, when the month is not one
  * or null when there is nothing measured to say. Never two reasons.
  */
 export function overviewReason(p, { month = null, why = null } = {}) {
   if (why) return { kind: 'why', text: String(why) };
-  const best = Array.isArray(p?.climate?.best) ? p.climate.best : [];
+  const best = bestMonthsOf(p);
   const m = Number(month) || null;
-  if (m) {
-    const own = p?.rating?.month_why?.[m];
-    if (own) return { kind: 'monthWhy', text: String(own) };
-    if (best.includes(m)) return { kind: 'goodIn', month: m };
-  }
+  if (m && monthOk(p, m)) return { kind: 'goodIn', month: m };
   if (best.length) return { kind: 'bestIn', months: best };
   return null;
 }
@@ -72,8 +64,7 @@ export function overviewReason(p, { month = null, why = null } = {}) {
 /**
  * The reason a row shows under the applied chips: none when it is only the
  * month chip's own words ("Good in July" under the "Good in July" chip,
- * judgement-7). A month's own sentence or the best months differ by place
- * and stay. `month` is the month filter set by hand (a chip), not the
+ * judgement-7). The best months differ by place and stay. `month` is the month filter set by hand (a chip), not the
  * month of the traveller's dates (no chip says that one).
  */
 export function rowReason(reason, { month = null } = {}) {
@@ -88,7 +79,7 @@ export function rowReason(reason, { month = null } = {}) {
  */
 export function reasonText(reason, t, { monthName, monthRanges } = {}) {
   if (!reason) return null;
-  if (reason.kind === 'why' || reason.kind === 'monthWhy') return reason.text;
+  if (reason.kind === 'why') return reason.text;
   if (reason.kind === 'goodIn' && monthName) return t('gs.whyMonth', { month: monthName(reason.month) });
   if (reason.kind === 'bestIn' && monthRanges) return t('explore.bestMonths', { months: monthRanges(reason.months) });
   return null;

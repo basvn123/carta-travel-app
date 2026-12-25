@@ -95,15 +95,17 @@ const cell = (key, label, value, cls = '') => ({ key, label, value, cls });
  * raw OSM and Wikipedia titles, so a trailing disambiguator goes ("Montserrat
  * (mountain)", "Augstenberg (Liechtenstein)"; the place line says where), a
  * dash goes the house way (stripDashes; a spaced hyphen is a dash too), and
- * the first letter is a capital ("plage du Moulin-Blanc").
+ * the first letter is a capital ("plage du Moulin-Blanc"). `bracket` keeps a
+ * trailing bracket: on a walk it is the stretch, not a disambiguator ("South
+ * West Coast Path (Section 8: Westward Ho! to Clovelly)", D7).
  */
-export function displayName(name) {
+export function displayName(name, { bracket = false } = {}) {
   if (typeof name !== 'string') return name;
   let v = stripDashes(name).replace(/\s+-\s+/g, ', ');
   // Only when a name is left: "7 (Lindenweg)" keeps its bracket, because
   // the bracket is the name.
   const bare = v.replace(/\s*\([^()]*\)\s*$/, '').trim();
-  if (/\p{L}{3}/u.test(bare)) v = bare;
+  if (!bracket && /\p{L}{3}/u.test(bare)) v = bare;
   return v ? v.charAt(0).toLocaleUpperCase() + v.slice(1) : v;
 }
 
