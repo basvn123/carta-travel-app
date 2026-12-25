@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   pickValues, trailFilling, cycleFilling, cycleTourFilling, beachFilling, lakeFilling,
-  mountainFilling, VALUE_COUNT, ICON_MAX, placeLine,
+  mountainFilling, VALUE_COUNT, ICON_MAX, placeLine, displayName,
 } from '../src/lib/cardFillings.js';
+import { outdoorVm } from '../src/browse/explore/front/viewModels.js';
 
 // A catalogue stand-in: returns the key, with any params appended, so a test
 // can see which string a filling asked for.
@@ -158,4 +159,15 @@ test('a place line says each part once (T394)', () => {
   assert.equal(placeLine('valais', 'Valais', 'Switzerland'), 'valais, Switzerland');
   const lake = lakeFilling({ name: 'Bay of Kotor', region: 'Montenegro', size: {} }, { t, countryName: 'Montenegro' });
   assert.equal(lake.where, 'Montenegro');
+});
+
+test('two stretches of one walk keep two names on the Explore card, a place loses its bracket (D7)', () => {
+  const vm = (kind, name) => outdoorVm(kind, { id: 1, cc: 'GB', name }, { t, lang: 'en' }).name;
+  const a = vm('trails', 'South West Coast Path (Section 8: Westward Ho! to Clovelly)');
+  const b = vm('trails', 'South West Coast Path (Section 15: Padstow to Porthcothan)');
+  assert.equal(a, 'South West Coast Path (Section 8: Westward Ho! to Clovelly)');
+  assert.notEqual(a, b);
+  assert.equal(vm('mountains', 'Augstenberg (Liechtenstein)'), 'Augstenberg');
+  assert.equal(vm('lakes', 'Lake Bled (Slovenia)'), 'Lake Bled');
+  assert.equal(displayName('Montserrat (mountain)'), 'Montserrat');
 });
