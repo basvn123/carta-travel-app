@@ -30,8 +30,8 @@
  *
  * `partial` on an answer with flights: Google marked its own list as not
  * finished. Santorini to Helsinki read 838 euro that way and 167 when whole,
- * so such a list never sets a price: the sweep asks with `whole` and gets a
- * failed check ('unfinished'), the app prices from it nowhere (exactDay.js,
+ * so such a list never sets a price: every search that stores a fare asks with
+ * `whole` and gets a failed check ('unfinished'), the app prices from it nowhere (exactDay.js,
  * pickLeg in src/lib/flights/flights.js).
  *
  * `selfTransfer`: the cheapest fare on separate tickets, when that is below

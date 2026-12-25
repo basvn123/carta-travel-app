@@ -719,12 +719,14 @@ Per day: `[price, airline, dep, arr, stops, checkedMinute, tier]`, the cheapest
 flight's price on Google Flights (EUR, one adult, one way), the airline's
 IATA code, local departure and arrival, the number of stops and the minute
 it was checked (minutes since 1970). `tier` is how far ahead the day was at
-that check (`n` to 14 days, `f` to 104, `l` past it) and sets how long the
-fare lives (`flights.max_age_days`); a file from before 2026-12-24 has none.
+that check (`n` to 14 days, `f` to 104, `l` past it); a file from before
+2026-12-24 has none. With `E4` new it sets how long a fare lives
+(`flights.max_age_days`), except within 14 days of the day; with `E4` old the
+date alone does. A no-flight day uses the tier with either value.
 A missing date was not checked, or the check failed. `none` holds the days
 with proof that nothing flies: Google's page then offers other days or
 airports and names no airport to change at (`provenNone`,
-`workers/shared/flightSearch.mjs`); they age like a fare. A plain `null` among the fares is from before that proof existed and
+`workers/shared/flightSearch.mjs`); they age by their tier. A plain `null` among the fares is from before that proof existed and
 reads as not checked. Writer: `workers/flight-sweep/src/publish.mjs`.
 
 `data/flights/_index.json`: `{ checked, origins: { IATA: n }, airlines:
