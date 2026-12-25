@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { settlePlaces, stayMoves } from '../src/lib/placeSettle.js';
 import { settleDevice } from '../src/lib/placeBoot.js';
 import { encodeTripShare, decodeTripShare, encodeDayShare, decodeDayShare } from '../src/lib/shareLink.js';
-import { syncAccountThings } from '../src/auth/accountSync.js';
+import { ADAPTERS, SYNC_KEY, hashBody, syncAccountThings } from '../src/auth/accountSync.js';
+import { carryMarks } from '../src/auth/settledMarks.js';
 import { listTrips, startNewTrip, TRIPS_KEY } from '../src/planner/tripsStore.js';
 import { settleRows, storedRows } from '../src/auth/accountRows.js';
 
@@ -209,6 +210,7 @@ function account() {
   return {
     old: { fetch: async () => all(), upsert: async (rows) => put(rows) },
     now: { fetch: async () => settleRows(all(), seen), upsert: async (rows) => put(storedRows(rows, seen)) },
+    row: (kind, id) => table.get(`${kind}|${id}`),
     trip: () => { const r = [...table.values()].find((x) => x.kind === 'trip'); return r.deleted_at ? null : JSON.parse(r.body.keys[DRAFT]); },
   };
 }
@@ -250,6 +252,47 @@ for (const open of [false, true]) {
     }
   });
 }
+
+test('another trip opened before the first sync: the first one still does not pass for an edit', async () => {
+  for (const what of ['edited there', 'removed there']) {
+    const acc = account();
+    const sync = (storage, cloud, now) => syncAccountThings({ userId: 'u', storage, cloud, now });
+    const phone = device({ [DRAFT]: { planLabel: 'first', tripStart: '2027-05-01', tripEnd: '2027-05-05', stops: [stay('gem:brugnato-it', 4)], planned: true } });
+    listTrips(phone, 1000);
+    const id = phone.json(TRIPS_KEY).activeId;
+    await sync(phone, acc.old, 2000);
+    const laptop = device();
+    await sync(laptop, acc.old, 3000);
+    if (what === 'removed there') laptop.setItem(TRIPS_KEY, JSON.stringify({ ...laptop.json(TRIPS_KEY), trips: [] }));
+    else editTrip(laptop, 50000, (d) => { d.planLabel = 'laptop'; d.stops.push(stay('PSA', 3)); });
+    await sync(laptop, acc.old, 51000);
+    settleDevice(phone);
+    listTrips(phone, 60000);
+    startNewTrip(phone, 61000);
+    phone.setItem(DRAFT, JSON.stringify({ planLabel: 'Porto', stops: [stay('OPO', 2)], planned: true }));
+    phone.setItem(PREFS, JSON.stringify({ pace: 'slow' }));      // a part the first trip did not have
+    listTrips(phone, 61500);
+    await sync(phone, acc.now, 100000);
+    const row = acc.row('trip', id);
+    if (what === 'removed there') assert.ok(row.deleted_at, 'a removed trip stays removed');
+    else assert.equal(JSON.parse(row.body.keys[DRAFT]).planLabel, 'laptop');
+  }
+});
+
+test('an edit of the open trip that has no time yet still counts, and another account gets no marks', async () => {
+  const acc = account();
+  const sync = (userId, storage, cloud, now) => syncAccountThings({ userId, storage, cloud, now });
+  const phone = device({ [DRAFT]: { planLabel: 'first', tripStart: '2027-05-01', tripEnd: '2027-05-05', stops: [stay('gem:brugnato-it', 4)], planned: true } });
+  listTrips(phone, 1000);
+  await sync('u', phone, acc.old, 2000);
+  phone.setItem(DRAFT, JSON.stringify({ ...phone.json(DRAFT), planLabel: 'offline' }));      // the list has not seen it
+  settleDevice(phone);
+  await sync('u', phone, acc.now, 100000);
+  assert.equal(acc.trip().planLabel, 'offline');
+
+  const state = { v: 1, owner: 'b', seen: {}, was: { 'carta.accountSync.v1': JSON.stringify({ v: 1, owner: 'a', seen: { trip: {} } }) } };
+  assert.equal(carryMarks(phone, state, { adapters: ADAPTERS, hash: hashBody, syncKey: SYNC_KEY }), state);
+});
 
 /* ---- an account's trip: the stays stay as they are in the database, what lies beside them moves once ---- */
 

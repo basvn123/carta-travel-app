@@ -3501,7 +3501,7 @@ Since K1 reel tabs v2 (costs commit 3, 2026-12-02) the same ledger, sheets and k
 
 **Where it lives.** The files above; tests `tests/test_place_alias.py`, `continent-app/tests/placeAlias.test.mjs` and `continent-app/tests/placeSettle.test.mjs`.
 
-**Limits.** The rows carry no Wikidata id, so the guard cannot compare one. A shared list or a group vote that names both pages keeps two rows, because the votes and notes belong to each; both open the kept page. A typed bed price belongs to a place: when only one of the two pages had one, it counts for all stays there. A device that still runs the old app after another one saved the trip, and then changes its picks, sends them without a mark; they can move once too often. Four pairs wait for the owner (T1146-a).
+**Limits.** The rows carry no Wikidata id, so the guard cannot compare one. A shared list or a group vote that names both pages keeps two rows, because the votes and notes belong to each; both open the kept page. A typed bed price belongs to a place: when only one of the two pages had one, it counts for all stays there. A device that still runs the old app after another one saved the trip, and then changes its picks, sends them without a mark; they can move once too often. An old app that saves the trip again also drops `placesWas`, so a device that had not moved its picks yet cannot do it any more. A device whose store is nearly full is put back and not settled until there is room: nothing is lost, but a stay can miss its page after the box run. Four pairs wait for the owner (T1146-a).
 
 ### Link and page health (D16)
 

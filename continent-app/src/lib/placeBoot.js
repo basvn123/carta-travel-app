@@ -67,7 +67,8 @@ export function settleKeys(now) {
 /** The stored things a sync knew under their old text; null when it knew none. */
 function knownBefore(now) {
   if (!now[SYNC]) return null;
-  const out = Object.fromEntries(SYNCED.filter((k) => now[k] != null).map((k) => [k, now[k]]));
+  // What was empty is written down as empty: by the next sync another trip can lie in the open one's keys.
+  const out = Object.fromEntries(SYNCED.map((k) => [k, now[k] ?? null]));
   if (out[TRIPS]) {
     // Of the trips only those that change, and the open one, whose keys lie beside the list.
     try {
