@@ -40,7 +40,7 @@ import { candidateBound, floorHelps, pullRange, pullRoom, rankTrips } from '../.
 import { pinTop, pricingOrder } from '../../lib/recommend/early.js';
 import { priceFloor, quoteData, repriceTrip } from '../../lib/recommend/trips.js';
 import { useLiveDay } from '../../lib/flights/useLiveFlights.js';
-import { exactDayLive, exactDayNote, exactDayQueries } from '../../lib/flights/exactDay.js';
+import { exactDayLive, exactDayNote, exactDayQueries, flightOpen } from '../../lib/flights/exactDay.js';
 import { receiptDiff, receiptOfTrip } from '../../lib/price/receiptDiff.js';
 import { budgetSplit } from '../../lib/recommend/budgetCompass.js';
 import { readSkips } from '../../lib/recommend/keptStore.js';
@@ -441,6 +441,8 @@ export function useExactDayFlights(trip, onEdit, money) {
     const live = exactDayLive(asked, [out.answer, back.answer]);
     if (!live.length || done.current.id === trip.id) return;
     const next = repriceTrip(trip, live);
+    // An open slot that found no flight both ways stays open, without a word or a new total.
+    if (flightOpen(trip) && flightOpen(next)) { done.current = { id: trip.id, diff: null, facts: null }; return; }
     done.current = { id: trip.id, diff: receiptDiff(receiptOfTrip(trip), receiptOfTrip(next)), facts };
     onEdit(next);
     bump((n) => n + 1);
@@ -449,6 +451,8 @@ export function useExactDayFlights(trip, onEdit, money) {
     return exactDayNote({ facts: done.current.facts, statuses: [], diff: done.current.diff, money });
   }
   if (!asked) return queries ? exactDayNote({ facts, statuses: ['loading'], diff: null, money }) : null;
-  return exactDayNote({ facts, statuses: [out.status, back.status], diff: null, money });
+  // An unfinished list prices nothing, so for the line it is a search that failed: the kept fare names its own day.
+  const heard = (q) => (q.answer?.partial ? 'error' : q.status);
+  return exactDayNote({ facts, statuses: [heard(out), heard(back)], diff: null, money });
 }
 

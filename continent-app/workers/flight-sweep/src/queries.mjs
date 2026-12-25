@@ -18,9 +18,9 @@ export const Q = {
   changedAirports:
     `SELECT origin AS code FROM fares INDEXED BY fares_checked WHERE checked > ?1
      UNION SELECT dest AS code FROM fares INDEXED BY fares_checked WHERE checked > ?1`,
-  faresFrom: `SELECT dest, date, price, airline, dep, arr, stops, checked FROM fares
+  faresFrom: `SELECT dest, date, price, airline, flight_no, dep, arr, stops, checked FROM fares
        WHERE origin = ? AND date >= ? ORDER BY dest, date`,
-  faresTo: `SELECT origin, date, price, airline, dep, arr, stops, checked FROM fares
+  faresTo: `SELECT origin, date, price, airline, flight_no, dep, arr, stops, checked FROM fares
        WHERE dest = ? AND date >= ? ORDER BY origin, date`,
   // publish, once per finished queue (about hourly)
   pricedPerOrigin: 'SELECT origin, COUNT(*) AS n FROM fares WHERE price IS NOT NULL GROUP BY origin',

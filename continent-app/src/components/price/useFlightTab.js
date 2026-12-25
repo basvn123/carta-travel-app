@@ -13,12 +13,15 @@
  * until the traveller picks another flight, so it equals the cards.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { flightLegs } from '../../lib/price/flight.js';
 import { legCost, HOURS } from '../../lib/flights/flights.js';
 import { useLiveDay, liveKey } from '../../lib/flights/useLiveFlights.js';
 import { flightRows } from '../../planner/trip/changeFlight.js';
 import { destAnchor } from '../../lib/origins.js';
 import { seatsOf } from '../../lib/price/request.js';
+import { cheapestFlight, flightLegs } from '../../lib/price/flight.js';
+import { flightFiles } from '../../lib/settings/ways.js';
+import { pricedAirport } from '../../lib/price/planeWay.js';
+import { isOn } from '../../lib/flags.js';
 import { fareWindow, fareDays, stripColumns, pairFigure, airportPairs } from '../../lib/flights/fareDays.js';
 
 const DEBOUNCE_MS = 400;
@@ -35,7 +38,14 @@ export function useFlightTab({ place, data, request, way = null, active }) {
   const selected = data?.flights?.from || null;
   const [home, setHome] = useState(selected);
   const file = fileFor(data, home);
-  const airport = destAnchor(data?.destinations?.[place?.id]) || null;
+  // The airport the row was priced on (E4 names it), or the fares here would be another airport's.
+  // When the row goes by car or train it names none: the same rule as the place page's price card then.
+  const airport = useMemo(() => {
+    const dest = data?.destinations?.[place?.id];
+    if (way?.airport) return way.airport;
+    if (!isOn('E4') || !dest) return destAnchor(dest) || null;
+    return pricedAirport(dest, data.destinations, (a) => cheapestFlight(flightFiles(data), a, request));
+  }, [way?.airport, data, place?.id, request]);
   const party = useMemo(() => ({ ...(request?.group || {}), seats: seatsOf(request) }), [request]);
   const bagKey = request?.baggage;
   const now = Date.now();
