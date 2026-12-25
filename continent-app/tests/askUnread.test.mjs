@@ -86,6 +86,10 @@ test('the longer name, the pair and the thing behind "near" are read from the qu
   assert.equal(wholeName('meine Tochter redet seit Jahren von Monte Rosa', 'Rosa', { lang: 'de' }), 'Monte Rosa');
   assert.equal(wholeName('Krabben Husum im Mai', 'Husum', { lang: 'de' }), null);
   assert.equal(wholeName('a friend loves Ring of Kerry', 'Ring'), 'Ring of Kerry');
+  // A first word that nothing knew is a first name, a verb is none; "&" ties two words.
+  assert.equal(wholeName('Emma Stone en Semana Santa', 'Stone', { lang: 'es', unknown: ['emma', 'stone'] }), 'Emma Stone');
+  assert.equal(wholeName('Visit Lancaster', 'Lancaster', { unknown: ['visit', 'lancaster'] }), null);
+  assert.equal(wholeName('how do I get to Moët & Chandon', 'Chandon', { unknown: ['moet', 'chandon'] }), 'Moët & Chandon');
   assert.deepEqual(pairIn('Lisbon or Via Francigena, which one?').sides, ['Lisbon', 'Via Francigena']);
   assert.equal(pairIn('Lisbon or somewhere warm'), null);
   assert.equal(nearWhat('cycling near the persistence of memory', ['persistence', 'memory']), 'persistence of memory');

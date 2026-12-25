@@ -290,7 +290,9 @@ const AFTER_FIRST = set('in im en a au aux for fur voor pour para per por with m
   + 'dat die which who conviene januari has have hat heeft a tiene tem ha se si va vale vaut merece merita puo kann kan peut puede can does should');
 const JOIN = /^(?:de|del|della|dei|delle|degli|di|von|sur|ob|der|am|an|la|las|los|les|le|do|da|dos|upon|sous|aan|op|nad|du|des)$/;
 // Words with which a question opens and that no list of the parser has.
-const OPENERS = set('hab hat habe gibts gibt wer wie wo wann was warum kennt suche suchen brauche vale vorrei quiero queremos necesito busco buscamos cerco cerchiamo cherche cherchons je on nous ich wir we ik wij het er zijn heeft iemand someone anyone '
+/** Up to so many words are a search ("hotel husum parken"), more are a sentence. */
+const SHORT = 4;
+export const OPENERS = set('hab hat habe gibts gibt wer wie wo wann was warum kennt suche suchen brauche vale vorrei quiero queremos necesito busco buscamos cerco cerchiamo cherche cherchons je on nous ich wir we ik wij het er zijn heeft iemand someone anyone '
   + 'never nooit nie jamais nunca mai is are can does do have has '
   + 'andere anderer anderes other another autre autres otro otra altro altra welke welche welcher which what quel quelle que cual che quale '
   + 'looking thinking planning going hello hallo hola ciao salut bonjour moin servus hoi hey hi guten bon buenas buongiorno danke ok okay so also dann then well nee nein non no si ja yes oui vi jag czy jak gdzie onde qual tem');
@@ -302,7 +304,7 @@ const OPENERS = set('hab hat habe gibts gibt wer wie wo wann was warum kennt suc
  * or first in the sentence with something said of it.
  */
 export function looseNames(text, intent, { lang = 'en' } = {}) {
-  const unknown = new Set((intent?.unknown || []).map(fold));
+  const unknown = new Set((intent?.unknown || []).filter((w) => !intent.things?.includes(w)).map(fold));
   if (!unknown.size) return [];
   // Each word with what stands right before it, so that a comma parts two names.
   const list = [...String(text || '').slice(0, 200).matchAll(/([^\p{L}\p{N}]*)([\p{L}\p{N}][\p{L}\p{N}'’-]*)/gu)].map((m) => ({ gap: m[1], w: m[2], f: fold(m[2]) }));
@@ -336,7 +338,8 @@ export function looseNames(text, intent, { lang = 'en' } = {}) {
       least = lead ? 0 : 1000;
     } else {
       // In lower case only a real city, and not where the traveller does write names with a capital.
-      if ((anyCapital && !lead) || isPlainWord(f) || !isBigTown(f)) continue;
+      // "Mijn vriend speelt hoorn": in a whole sentence only where a place stands.
+      if ((!lead && (anyCapital || list.length > SHORT)) || isPlainWord(f) || !isBigTown(f)) continue;
       least = 20000;
     }
     let name = w;

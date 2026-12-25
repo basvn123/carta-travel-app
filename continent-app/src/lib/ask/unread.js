@@ -22,6 +22,7 @@
  * Pure: no React, no fetch.
  */
 import { words } from '../guidedSearch.js';
+import { OPENERS } from './names.js';
 
 const MOST = 2;
 const set = (s) => new Set(s.split(' '));
@@ -37,7 +38,7 @@ const AFTER_LEAD = new RegExp(`(?:^|[^\\p{L}])(?:${LEAD})\\s+${THE}$`, 'iu');
 const orOf = (lang) => `(?:or|oder|ou|o|vs|versus${lang === 'nl' ? '|of' : ''})`;
 const behindOr = (s, lang) => new RegExp(`(?:^|[^\\p{L}])${orOf(lang)}\\s+${THE}$`, 'iu').test(s);
 const beforeOr = (s, lang) => new RegExp(`^\\s*${orOf(lang)}\\s+\\p{Lu}`, 'iu').test(s);
-const DE_BARE = /(?:^|[^\p{L}])(?:bei|nach|von|um|in|für)\s+$/iu;
+const DE_BARE = /(?:^|[^\p{L}])(?:bei|nach|von|um|in|für|zu|über)\s+$/iu;
 
 /** Words a question is asked with, never what it was missed on: German writes "Tage" and "Reise" like a name. */
 export const ASKED = set('monday tuesday wednesday thursday friday saturday sunday exactly whereabouts europe europa europas european want would like without rushing love adore stay sleep sleeping close days nights day night need trip travel holiday where spend looking '
@@ -77,7 +78,8 @@ function runsOf(s, list, missed, lang, isPlace = () => false) {
   const runs = [];
   // In Dutch "of" is "or".
   const small = (x) => x.small || (lang !== 'nl' && x.w === 'of');
-  const joined = (i) => /^[\s-]+$/.test(s.slice(list[i - 1].end, list[i].at));
+  // "Moët & Chandon" is one name.
+  const joined = (i) => /^(?:[\s-]+|\s*&\s*)$/.test(s.slice(list[i - 1].end, list[i].at));
   for (let i = 0; i < list.length; i++) {
     if (!list[i].up) continue;
     let last = i;
@@ -86,7 +88,7 @@ function runsOf(s, list, missed, lang, isPlace = () => false) {
       else if (!small(list[j])) break;
     }
     // "Visit Gilgamesh": the word that opens the question has its capital from that. "Florence Nightingale" opens with a place.
-    const from = list[i].opens && last > i && !missed(list[i]) && !isPlace(list[i].f) ? list.findIndex((x, k) => k > i && x.up) : i;
+    const from = list[i].opens && last > i && !missed(list[i]) && !isPlace(list[i].f) && !/&/.test(s.slice(list[i].end, list[i + 1].at)) ? list.findIndex((x, k) => k > i && x.up) : i;
     runs.push({ from, last });
     i = last;
   }
@@ -125,12 +127,22 @@ export function unreadNames(text, unknown, { lang = 'en', isPlace } = {}) {
   return (out.some((x) => x.sure) ? out.filter((x) => x.sure) : out).slice(0, MOST);
 }
 
-const cased = (s, lang) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, () => false, lang).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
+const cased = (s, lang, missed = () => false) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, missed, lang).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
 
-export function wholeName(text, part, { lang = 'en' } = {}) {
+// What a traveller does with a place, typed first ("Visit Lancaster"): no first name.
+const VISIT = set('visit visiting explore exploring discover discovering tour touring book booking see seeing reach reaching show hike hiking cycle cycling drive driving fly flying walk walking train bus ferry flight flights hotel hotels hostel camping things '
+  + 'bezoek bezoeken ontdek ontdekken verken verkennen boek boeken bekijk toon trein vlucht veerboot wandelen fietsen rijden vliegen '
+  + 'besuch besuche besuchen entdecke entdecken erkunde erkunden buche buchen zeige zug flug fahre fahren wandern fliegen '
+  + 'visite visiter decouvrir explorer reserver voir montre vol vols balade randonnee '
+  + 'visita visitar visitando descubrir explorar reservar ver muestra tren vuelo vuelos ruta excursion '
+  + 'visitare visitando scoprire esplorare prenotare vedere mostra treno volo voli gita escursione');
+
+export function wholeName(text, part, { lang = 'en', unknown = [] } = {}) {
   const s = String(text || '').slice(0, 200);
   const key = ` ${fold(part)} `;
-  const { runs } = cased(s, lang);
+  // "Visit Gilgamesh" opens with a word that was read, "Emma Stone" with one that nothing knew.
+  const left = new Set(unknown.map(fold));
+  const { runs } = cased(s, lang, (x) => left.has(x.f) && !ASKED.has(x.f) && !VISIT.has(x.f) && !OPENERS.has(x.f) && !(lang === 'en' && x.f.endsWith('ing')));
   for (const { from, last, at: start, end } of runs) {
     // "redet seit Jahren von Monte Rosa": the noun before "von" is no part of the name.
     const at = start + (lang === 'de' ? /^.*\svon\s+(?=\p{Lu})/u.exec(s.slice(start, end))?.[0].length || 0 : 0);

@@ -165,9 +165,12 @@ export function isOutsideName(name) {
  */
 export function placeCandidate(text, intent, { bare = false } = {}) {
   if (!intent || intent.compare?.length) return null;
-  const unknown = new Set((intent.unknown || []).map(fold));
+  const unknown = new Set((intent.unknown || []).filter((w) => !intent.things?.includes(w)).map(fold));
   if (!unknown.size) return null;
-  const words = String(text || '').split(/[\s,.;:!?()"]+/).filter(Boolean);
+  const parts = String(text || '').split(/([\s,.;:!?()"]+)/);
+  const words = parts.filter((w, i) => i % 2 === 0 && w);
+  // "On a Sunday? We'll be there": a name never goes on behind the end of a sentence.
+  const stops = new Set(parts.filter((_, i) => i % 2 === 1 && i > (parts[0] ? 0 : 1)).map((gap, i) => (/[.;:!?]/.test(gap) ? i : -1)));
   const known = !!(intent.places?.length || intent.facets?.near || intent.facets?.country);
   const areaKnown = !!intent.facets?.area;
   for (let i = 0; i < words.length - 1; i++) {
@@ -180,7 +183,7 @@ export function placeCandidate(text, intent, { bare = false } = {}) {
     const f = fold(w);
     if (!unknown.has(f) || VERBS.has(f) || ARTICLES.has(f)) continue;
     if (NEEDS_CAPITAL.has(lead) && !capital(w)) continue;
-    const next = words[j + 1];
+    const next = stops.has(j) ? '' : words[j + 1];
     // A question that already names a covered area has no second destination: "Sardegna in barca" is
     // not a trip to "Barca". Only a name known to be outside Europe still counts.
     if (areaKnown && !capital(w) && !isOutsideName(w)) continue;
@@ -190,7 +193,7 @@ export function placeCandidate(text, intent, { bare = false } = {}) {
     // After an article only a name that looks like one ("in the way" is not a place).
     if (j > i + 1 && !capital(w)) continue;
     let name = w;
-    while (j + 1 < words.length && capital(words[j + 1]) && (unknown.has(fold(words[j + 1])) || head)) {
+    while (j + 1 < words.length && !stops.has(j) && capital(words[j + 1]) && (unknown.has(fold(words[j + 1])) || head)) {
       name += ` ${words[++j]}`;
       if (head && !unknown.has(fold(words[j]))) break;
     }

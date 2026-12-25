@@ -130,4 +130,9 @@ test('a word in lower case is a name only where a place stands', () => {
   assert.deepEqual(at('what to do in salzbrug', ['salzbrug']), ['salzbrug']);
   assert.deepEqual(at('my salzbrug is broken again', ['salzbrug', 'broken']), []);
   assert.deepEqual(at('not talk to anyone', ['anyone']), []);
+  // Behind an "and" only when a place stands before it, and never beside names that do have their capital.
+  const nl = (q, unknown) => nearNames(q, unknown, { lang: 'nl', isPlace: (w) => w === 'rome' }).map((x) => x.name);
+  assert.deepEqual(nl('we willen weg en dachten iets warms', ['dachten']), []);
+  assert.deepEqual(nl('rome en barcelonna deze zomer', ['barcelonna']), ['barcelonna']);
+  assert.deepEqual(at('we go to dachten with Mario', ['dachten', 'mario']), ['Mario']);
 });

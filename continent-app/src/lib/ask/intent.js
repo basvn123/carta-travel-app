@@ -300,17 +300,32 @@ const QUESTION = new Set(['is', 'are', 'does', 'do', 'can', 'will', 'was', 'ist'
 // "temporada alta". In any other language it is a name like all the others: "Fano con i bambini", "Kiel".
 // `any` are words that are part of names and brands everywhere ("Casa Blanca", "Villa Aurora").
 const WORD_IN = Object.entries({
-  any: 'spa sandwich bar rum tours derby pergola costa scala borgo als van mar paul kali lion mars arca bande camino chora cuba golem marsa mello mori sami sande star hall ham rose salt solo casa villa vera tata tui coca mode zone paredes pico vis',
-  en: 'nice split bath cork reading battle orange wells lens are ask place hot list lies loop lost moss ripple ruse sandy thorn worth anger barking best bury core dale deal each eyes hook leek leer odder ogre over plunge puke tab sort manger '
+  any: 'moana zara chia penne rugby spa sandwich bar rum tours derby pergola costa scala borgo als van mar paul kali lion mars arca bande camino chora cuba golem marsa mello mori sami sande star hall ham rose salt solo casa villa vera tata tui coca mode zone paredes pico vis',
+  en: 'rye hull bard bale bray bud bun convoy crooked cheddar flushing holy horning hum keel lizard mull mousehole needles pickering sever trinity roses nice split bath cork reading battle orange wells lens are ask place hot list lies loop lost moss ripple ruse sandy thorn worth anger barking best bury core dale deal each eyes hook leek leer odder ogre over plunge puke tab sort manger '
     + 'fur die quart sale man stage buck cross crest dover downe bran chard kind genes holt scale store fry knock settle vulcan rest gap',
-  nl: 'essen skien lens lies loop best deal leek leer over tab marken melk regen baden berg bergen die loket minden borre man stage kind alle namen warten buren tuin reis vals rest mol grazie',
-  de: 'mitte fussen orange lies lost deal leer tab marken regen essen baden berg bergen fur oder die halle quart man boda boden holt kind nette rose alle auch namen warten werfen ruinen reis rest hot',
-  fr: 'assise orange place ruse ogre sort manger marin halle nes quart lune stage bourg chard nette omis potes aucun permet',
-  es: 'dale leer lagos tarifa tomar aguilas campo barco cara caro alta baja flores frontera guarda posada corte roja muro muros seda mora pau luz stage arco banda boda comino genes perla pino pinos posta potes grado toro una redondo valle vals',
-  it: 'alle sella celle noia campo cara caro alta guarda fermo corte fondi muro allegre seda mora modica sale stage arco banda campi castelli dover perla piana pino posta scale sete siano baia grazie grado noto stampa toro rilievo una valle opi',
+  nl: 'geel hoorn hulst hoek haag sluis wedde bol hel kas stip wieden kleef borg lila doorn putten haren echt horst kampen essen skien lens lies loop best deal leek leer over tab marken melk regen baden berg bergen die loket minden borre man stage kind alle namen warten buren tuin reis vals rest mol grazie',
+  de: 'siegen singen kamen giessen ringe sonntag wenden jahrmarkt moos spital eide haag sitten lila weiden wangen laufen mitte fussen orange lies lost deal leer tab marken regen essen baden berg bergen fur oder die halle quart man boda boden holt kind nette rose alle auch namen warten werfen ruinen reis rest hot',
+  fr: 'grasse eu cassis cordes noyers roses rousse russe salies tonnerre aiguilles bouillon plaisance trente bol digne saintes sens assise orange place ruse ogre sort manger marin halle nes quart lune stage bourg chard nette omis potes aucun permet',
+  es: 'alba alcazar angustias salas tias cabo cedros graciosa ingenio pilas velas bol boticas frasco sacra lila arcos oliva rota mula torres dale leer lagos tarifa tomar aguilas campo barco cara caro alta baja flores frontera guarda posada corte roja muro muros seda mora pau luz stage arco banda boda comino genes perla pino pinos posta potes grado toro una redondo valle vals',
+  it: 'alba chiusi chiusa nona sacra caprioli ferro fiume furore mosso ottava scapoli gela marino massa latina vasto cento alle sella celle noia campo cara caro alta guarda fermo corte fondi muro allegre seda mora modica sale stage arco banda campi castelli dover perla piana pino posta scale sete siano baia grazie grado noto stampa toro rilievo una valle opi',
 }).reduce((m, [lang, list]) => { for (const w of list.split(' ')) m.set(w, [...(m.get(w) || []), lang]); return m; }, new Map());
 /** The languages a question is written in: the app's, and another one it holds a small word of ("wandelen in de bergen" in an English app). */
 const tonguesOf = (toks, lang) => new Set(['any', lang, ...LANGS.filter((l) => l !== lang && toks.some((w) => SMALL[l].has(w) && !SMALL[lang]?.has(w) && !WORD_IN.has(w)))]);
+/** Well known towns whose name is also a word: the town, unless what stands around it says otherwise ("un león de verdad", "porto il cane"). */
+const TOWN_OR_WORD = { fr: 'lourdes rennes vannes vienne menton grenade liege valence', es: 'granada leon palma cuenca ronda pisa brujas ginebra colonia faro', it: 'porto pisa prato potenza lodi faro brindisi colonia', nl: 'luik wenen leiden lier', de: 'leiden kiel' };
+const EITHER = Object.fromEntries(Object.entries(TOWN_OR_WORD).map(([l, list]) => [l, new Set(list.split(' '))]));
+// Before a thing and never before a town.
+const A_THING = { fr: 'un une des mon ma mes ton son sa ses leur nos vos notre votre ce cette ces deux trois quelques', es: 'un una unos unas mi mis tu tus su sus este esta estos estas ese esa esos esas dos tres muchos muchas hay', it: 'un uno una dei degli delle mio mia miei tuo tua suo sua questo questa questi queste due tre', nl: 'een mijn je jouw onze dit deze dat die twee drie', de: 'ein eine einen einem einer mein meine meinen dein unser unsere dieser diese dieses zwei drei' };
+const THING = Object.fromEntries(Object.entries(A_THING).map(([l, list]) => [l, new Set(list.split(' '))]));
+const THE_THING = { fr: 'le la les au aux du trop tres plus si se', es: 'el la los las al del muy mas tan se', it: 'il lo la i gli le al alla del della molto troppo piu si se io', nl: 'de het te heel erg zo', de: 'der die das den dem des sehr zu so unter' };
+const ONLY = Object.fromEntries(Object.entries(THE_THING).map(([l, list]) => [l, new Set(`${list} ${A_THING[l]}`.split(' '))]));
+const VERB_OF = { es: new Set('el la los las un una mi'.split(' ')), it: new Set('il lo la i gli le un una mio mia'.split(' ')) };
+/** A name in lower case that is only a word here, by the words right beside it. */
+function onlyWord(w, prev, next, lang) {
+  // A Dutch or a German one can stand before a town: "een parijs weekend".
+  if (THING[lang]?.has(prev) && !['nl', 'de'].includes(lang)) return true;
+  return !!EITHER[lang]?.has(w) && (!!ONLY[lang].has(prev) || (['porto', 'pisa'].includes(w) && !!VERB_OF[lang]?.has(next)));
+}
 const worded = (w, tongues) => !!WORD_IN.get(w)?.some((l) => tongues.has(l));
 /** Whether a name is an ordinary word for whoever wrote this. English is read everywhere: "nice beaches" in a Dutch app. */
 const ordinary = (w, tongues) => worded(w, tongues) || !!WORD_IN.get(w)?.includes('en');
@@ -666,7 +681,7 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
       const list = vocab.byKey.get(key);
       if (!list) continue;
       const places = list.filter((e) => e.kind === 'place');
-      if (!places.length) break;
+      if (!places.length || (n === 1 && isName.word?.(i))) break;
       const other = list.some((e) => e.kind !== 'place');
       // A word for something else is the place by its capital only where that is the whole name: "Lagos", not the Alcázar of Segovia.
       // Malta is the country, Monaco the one place of it.
@@ -690,6 +705,8 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
 }
 
 const ANY = new Set(['any', 'en']);
+/** Asked for a place to go to, or on the way out, whatever else is in the line. */
+const ANYWHERE = / (?:leav(?:e|ing)|depart(?:ing)?|start(?:ing)?|vertrek(?:ken)?|weg|wegfliegen|abreisen|losfahren|starten|part(?:ir|ons|ant|ire|iamo|endo|enza)|salir|salimos|saliendo|where|anywhere|somewhere|places?|destinations?|trips?|getaways?|waar|ergens|plekken|bestemming(?:en)?|uitstapjes?|wohin|irgendwohin|irgendwo|orte|ziele?|ausfluge?|reise|ou|quelque part|endroits?|destinations|voyage|escapades?|donde|adonde|algun|algunos|sitios?|lugares?|destinos?|viajes?|escapadas?|dove|posti?|mete|destinazioni|viaggi?o?|gite?|escursion[ei]) /;
 /** The countries a word names, or nothing. */
 const landOf = (vocab, w) => vocab.byKey.get(w)?.filter((e) => e.kind === 'country').map((e) => e.value);
 /** What follows a place that opens the question. */
@@ -715,7 +732,7 @@ function nameTest(toks, typed, vocab, lang, tongues) {
   const ends = (w) => !w || /^[0-9]/.test(w) || BEFORE_PLACE.has(w) || CONNECT.has(w) || AND.has(w) || STOP_ALL.has(w) || vocab.byKey.get(w)?.some((e) => e.kind === 'month' || e.kind === 'place');
   // "Nice in spring", "Split with kids": first, then when or for how long.
   const timed = (i) => /^[0-9]/.test(toks[i] || '') || NUM[toks[i]] || vocab.byKey.get(toks[i])?.some((e) => e.kind === 'month') || L.seasons.some(([, list]) => list.includes(toks[i]));
-  return (i) => {
+  const test = (i) => {
     const w = toks[i];
     if (toks.length === 1) return true;
     const [prev, next] = [toks[i - 1], toks[i + 1]];
@@ -737,8 +754,11 @@ function nameTest(toks, typed, vocab, lang, tongues) {
     if (!placed || w === 'fur' || w === 'oder' || (w === 'regen' && prev !== 'in' && prev !== 'nach')) return false;
     // German writes every noun with a capital, so there the small word before it has to carry it.
     if (caps?.[i]) return true;
-    return !(anyCaps && lang !== 'de') && ends(next);
+    // "Naar de bergen": in Dutch no town has an article of its own before it.
+    return !(anyCaps && lang !== 'de') && !(lang === 'nl' && here && (prev === 'de' || prev === 'het')) && ends(next);
   };
+  test.word = (i) => !typed?.[i] && onlyWord(toks[i], toks[i - 1], toks[i + 1], lang);
+  return test;
 }
 
 /** The vocabulary with those words taken out where they are only words. */
@@ -1006,6 +1026,7 @@ export function parseIntent(text, ctx) {
   // not a place to search around; take them out before the guided parse.
   const places = [];
   const compare = [];
+  let aroundSaid = false;
   if (type === 'compare') {
     for (const m of mentions) { if (!compare.includes(m.id)) compare.push(m.id); take(used, m.i, m.n); }
     for (let i = 0; i < toks.length; i++) if (!used[i] && CONNECT.has(toks[i])) used[i] = true;
@@ -1016,6 +1037,7 @@ export function parseIntent(text, ctx) {
     while (to > 0 && ARTICLE.has(toks[to - 1]) && L.near.some((p) => ` ${toks.slice(0, to - 1).join(' ')}`.endsWith(` ${p}`))) to -= 1;
     const before = toks.slice(0, to).join(' ');
     const nearWord = L.near.find((p) => ` ${before}`.endsWith(` ${p}`));
+    aroundSaid = !!nearWord || BETWEEN.has(toks[one.i - 1]);
     // The words of "du côté de" are no coast.
     if (nearWord) take(used, to - nearWord.split(' ').length, nearWord.split(' ').length);
     const nearSaid = asks.daytrip || BETWEEN.has(toks[one.i - 1]) || !!nearWord;
@@ -1041,10 +1063,12 @@ export function parseIntent(text, ctx) {
     if (n) take(used, i, n);
   }
   // A word that is only a word here ("nice", "für", "best") is no place below either.
-  const blocked = new Set(toks.filter((w, i) => !used[i] && ordinary(w, tongues) && !isName(i)));
+  const blocked = new Set(toks.filter((w, i) => !used[i] && ((ordinary(w, tongues) && !isName(i)) || isName.word(i))));
   const read = maskedVocab(vocab, blocked);
+  // Said as a thing ("un león"): no name for scope.js either.
+  const things = toks.filter((w, i) => blocked.has(w) && isName.word(i));
   // Only a word of another language: "split the cost" is no question about Split, "motel one reading parkplatz" may be one about Reading.
-  const strange = [...blocked].filter((w) => w.length > 2 && !STOP_ALL.has(w) && !FILLER.has(w) && !worded(w, tongues));
+  const strange = [...blocked].filter((w) => w.length > 2 && !STOP_ALL.has(w) && !FILLER.has(w) && !worded(w, tongues) && !things.includes(w));
   const word = strange.length === 1 ? strange[0] : null;
 
   const rest = toks.filter((_, i) => !used[i]).join(' ');
@@ -1123,6 +1147,11 @@ export function parseIntent(text, ctx) {
   const lone = parsed.parts.length === 1 && parsed.parts[0].kind === 'place' && !places.length && !around;
   if (lone && type === 'find') { type = 'about'; places.push(parsed.parts[0].value); }
   if (type === 'find' && facets.near) type = 'near';
+  // "What is there to see around Rome" asks for the places near it, "is a day trip to Siena worth it" about Siena.
+  if (type === 'about' && facets.near && !places.length) {
+    if (aroundSaid || !one || Object.keys(facets).length > 1) type = 'near';
+    else { places.push(one.id); delete facets.near; around = null; }
+  }
   if (type === 'plan' && facets.near && !places.length) { places.push(facets.near); }
   // "Ten days in Portugal" is a trip there, said without the word plan.
   if (type === 'find' && budget.days && (facets.country || facets.area) && (!facets.vibe || facets.vibe === 'family' || budget.days >= LONG) && !facets.nb && !facets.budget && !asks.practical
@@ -1147,6 +1176,9 @@ export function parseIntent(text, ctx) {
     const heard = asks.practical ? new Set() : askWords(toks);
     unknown = unknown.filter((w) => !FILLER.has(w) && !heard.has(w));
   }
+  // "The steam train from Keighley, does it run every day": a question about Keighley, and no wish for a trip that starts there.
+  const wishes = Object.keys(facets).length || places.length || compare.length || month || budget.days || budget.total || asks.vague || asks.list.includes('go');
+  const onlyFrom = type === 'find' && !!budget.origin && !wishes && unknown.some((w) => w.length > 3 && !FILLER.has(w)) && !ANYWHERE.test(` ${toks.join(' ')} `);
 
   return {
     type,
@@ -1163,6 +1195,8 @@ export function parseIntent(text, ctx) {
     // The names it was read with, and the one word that is also a place and was read as the word ("motel one reading parkplatz").
     named: mentions.map((m) => toks.slice(m.i, m.i + m.n).join(' ')),
     ...(word ? { word } : {}),
+    ...(things.length ? { things } : {}),
+    ...(onlyFrom ? { onlyFrom } : {}),
     fragment: parsed.fragment,
     ...(land ? { ground: { cc: land.cc || null, name: saidAs(text, land) || land.name, ids: land.ids, ...(land.said < TOLD ? { told: land.said } : {}) } } : {}),
     text: String(text || '').slice(0, 200),

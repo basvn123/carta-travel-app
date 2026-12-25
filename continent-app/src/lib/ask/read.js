@@ -116,7 +116,7 @@ const asksFor = (r) => placed(r) || !!r.kind || Object.values(r.intent?.facets |
  */
 function withUnread(turn, ctx, r) {
   // "Viantra does not have Rosa yet" is no answer to Monte Rosa, nor are the places near a Rosa.
-  const whole = r.scope?.kind === 'lacking' ? wholeName(turn.q, r.scope.place, { lang: ctx.lang }) : null;
+  const whole = r.scope?.kind === 'lacking' ? wholeName(turn.q, r.scope.place, { lang: ctx.lang, unknown: r.intent?.unknown }) : null;
   if (whole) return { ...r, scope: { ...r.scope, place: whole, nearest: [] } };
   // "Brmeen or Hanover?": Viantra has neither, and says both.
   const pair = r.scope?.kind === 'lacking' ? pairIn(turn.q, { lang: ctx.lang }) : null;
@@ -176,13 +176,13 @@ function withUnread(turn, ctx, r) {
 
 /** "Zahara de los Atunes" is not Zahara de la Sierra: a short name for a place goes on with a word nothing knows. */
 const GOES_ON = /^\s+(?:de|del|di|della|d['’]|sur|an der|am|aan|upon)\s+(?:(?:los|las|la|le|el|den|de)\s+)?([\p{L}\p{M}'’-]{4,})/iu;
-/** "Battle of Hastings", "Battle of the Bulge": no town in English goes on with "of". */
-const OF_A_NAME = /^\s+of\s+(?:the\s+)?\p{Lu}[\p{L}\p{M}'’-]+/u;
+/** "Battle of Hastings", "Battle of the Bulge", "Manchester by the Sea": no town goes on so in English, in whatever language the rest is. */
+const OF_A_NAME = /^\s+(?:of\s+(?:the\s+)?|by\s+the\s+)\p{Lu}[\p{L}\p{M}'’-]+/u;
 function longerThan(turn, { vocab, rows, lang }, r) {
   if (turn.on) return null;
   const list = [...turn.q.matchAll(/[\p{L}\p{M}'’-]{4,}/gu)];
   const lost = (said) => ({ ...r, kind: null, shape: null, place: null, about: false, unread: [said], lost: true, intent: { type: 'find', facets: {}, monthRange: null, budget: {}, places: [], compare: [], unknown: [said], fragment: '', text: r.intent.text } });
-  const towns = lang === 'en' ? idsOf(r).map((id) => (rows || []).find((x) => x.id === id)?.city).filter(Boolean).map(plain) : [];
+  const towns = lang !== 'nl' || / by the /.test(turn.q) ? idsOf(r).map((id) => (rows || []).find((x) => x.id === id)?.city).filter(Boolean).map(plain) : [];
   const own = list.map((m) => ({ said: m[0], of: towns.includes(plain(m[0])) ? OF_A_NAME.exec(turn.q.slice(m.index + m[0].length)) : null })).find((x) => x.of);
   if (own) return lost(`${own.said}${own.of[0]}`);
   const p = r.place ? (rows || []).find((x) => x.id === r.place) : null;
@@ -288,7 +288,7 @@ function bySight(turn, ctx, r) {
 function misspelt(q, own, scope, { vocab, rows, lang }) {
   const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
   if (scope && scope.kind !== 'answer' && !lost) return null;
-  for (const { name: word, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
+  for (const { name: word, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang, isPlace: (w) => !!vocab.byKey?.get(w)?.some((e) => e.kind === 'place') })) {
     // "Gran Cannaria" is one name; "Palio" of "Palio di Siena" is none.
     const whole = wholeName(q, word, { lang });
     const name = whole || word;
@@ -398,6 +398,8 @@ function readWith(turn, ctx, more) {
   const stays = !on && alone && !(base || []).length && !!ref?.id && !kind?.state.cc.length
     && staysNear(opens, intent, ref, { lang, more: goes, outdoor: !!kind });
   if (stays && kind) kind = { ...kind, near: ref.id };
+  // A question about the place a train leaves from, unless the chat was about another place.
+  if (alone && !prev && !on && intent.onlyFrom) intent = { ...intent, type: 'about', places: [intent.budget.origin] };
   let about = false;
   if (stays && !kind) {
     intent = { ...intent, type: 'near', facets: { ...intent.facets, near: ref.id }, around: true, followOf: ref.id };

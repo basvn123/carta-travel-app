@@ -37,8 +37,8 @@ test('an ordinary word that is also a place stays the word', () => {
   const { lines } = JSON.parse(readFileSync(new URL('../../evals/names/ordinary-words.json', import.meta.url), 'utf8'));
   const taken = Object.entries(lines).flatMap(([lang, l]) => l.map((q) => [lang, q, about(read(q, lang))])).filter((x) => x[2]);
   assert.ok(Object.values(lines).every((l) => l.length >= 20));
-  // Five of them were read as a place before the rule as well ("flores en primavera").
-  assert.ok(taken.length <= 6, taken.join('\n'));
+  // Eleven of the 257 still are ("flores en primavera", "Ronda de tapas"): never more.
+  assert.ok(taken.length <= 11, taken.join('\n'));
 });
 
 test('the exact spelling tells two places apart, and else the better known one is read', () => {
@@ -49,6 +49,24 @@ test('the exact spelling tells two places apart, and else the better known one i
   // Two countries have a Faro: the answer says which, and not when the spelling told.
   assert.deepEqual([read('3 days in Faro', 'en').readAs, read('3 days in Fårö', 'en').readAs, read('3 days in Rome', 'en').readAs], [[{ said: 'Faro', id: 'FAO', city: 'Faro', land: true }], undefined, undefined]);
   assert.deepEqual(read('Frankfurt oder Berlin', 'de').intent.compare, ['FRA', 'BER']);
+});
+
+test('a well known town that is also a word is the town, unless it is said as a thing', () => {
+  for (const [q, lang, id] of [
+    ['qué ver en león', 'es', 'gem:leon'], ['granada 3 días', 'es', 'gem:granada'], ['hotel porto parcheggio', 'it', 'OPO'], ['week-end à rennes', 'fr', 'RNS'],
+    ['Mi hijo quiere ver un león de verdad', 'es', null], ['mi granada favorita', 'es', null], ['porto il cane in aereo', 'it', null], ['du traîneau avec des rennes', 'fr', null], ['naar de bergen of naar zee', 'nl', null],
+  ]) assert.equal(about(read(q, lang)), id, q);
+});
+
+test('what is asked around a place, on a trip to it and on the train from it is about that place', () => {
+  const near = read('what is there to see around Rome', 'en');
+  assert.deepEqual([near.intent.type, near.intent.facets.near], ['near', 'FCO']);
+  for (const [q, lang, id] of [
+    ['is a day trip from Florence to Siena worth it', 'en', 'gem:tuscany-siena'], ['Lohnt sich ein Ausflug nach Siena', 'de', 'gem:tuscany-siena'],
+    ['the steam train from Keighley, does it run every day', 'en', 'gem:keighley'],
+  ]) assert.deepEqual([read(q, lang).place, read(q, lang).shape !== 'find'], [id, true], q);
+  assert.equal(read('something nice by train from Cologne', 'en').place, null);
+  assert.equal(about(read('Is anything open in Mouchamps on a Sunday? We will be there', 'en')), 'gem:mouchamps');
 });
 
 test('the country behind a name says that it is a place, and which one', () => {

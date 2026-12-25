@@ -44,6 +44,9 @@ const set = (s) => new Set(s.split(' '));
 const LEAD = set('in into around near via visit visiting naar bij rond rondom vanuit nach richtung vers desde hacia versus vs bezoeken besuchen visiter visitar visitare');
 // These stand before a place too, and before everything else: the word after them must be long to be a slip and no word of its own.
 const LOOSE = set('on op auf sur su sull sulla dell to from aus um bei au depuis en a da di per tra fra or of oder ou o than dan als que and y e et und');
+// Of these an "and" or an "or" has a place behind it only when one stands before it: "we willen weg en dachten".
+const JOINS = set('or oder ou o than dan als que and y e et und');
+const joins = (w, lang) => JOINS.has(w) || (lang === 'nl' && (w === 'en' || w === 'of'));
 const LONG = 7;
 const ARTICLE = set('the de het la le el il');
 
@@ -51,12 +54,14 @@ const fold = (s) => words(s).join(' ');
 const ORDINARY = new Set(NO_SLIPS.split(','));
 const capital = (w) => /^\p{Lu}\p{Ll}/u.test(w);
 
-export function nearNames(text, unknown, { guess = null, lang = 'en' } = {}) {
+export function nearNames(text, unknown, { guess = null, lang = 'en', isPlace = () => false } = {}) {
   const out = [];
   const add = (name, sure) => { if (fold(name).length >= MIN_COUNTRY && !out.some((x) => fold(x.name) === fold(name))) out.push({ name, sure }); };
   if (guess) add(guess, true);
   const left = new Set((unknown || []).map(fold));
   const list = String(text || '').slice(0, 200).match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) || [];
+  // Who writes names with a capital writes a misspelt one so too: "dachten aan Stockholm" holds no Drachten.
+  const cased = lang !== 'de' && list.some((w, i) => i > 0 && capital(w));
   list.forEach((w, i) => {
     if (!left.has(fold(w)) || /\d/.test(w)) return;
     const back = i > 1 && ARTICLE.has(fold(list[i - 1])) ? 2 : 1;
@@ -66,7 +71,7 @@ export function nearNames(text, unknown, { guess = null, lang = 'en' } = {}) {
     const opens = i === 0 && capital(w) && fold(w).length >= LONG;
     // German writes every noun so ("Was kostet Salzbrug"): there only a long one may be a name.
     const named = up && (lang !== 'de' || fold(w).length >= LONG);
-    if (LEAD.has(before) || opens || named || list.length <= 2 || (LOOSE.has(before) && (up || fold(w).length >= LONG))) add(w, up && (LEAD.has(before) || LOOSE.has(before)));
+    if (LEAD.has(before) || opens || named || list.length <= 2 || (LOOSE.has(before) && (up || (!cased && fold(w).length >= LONG && (!joins(before, lang) || isPlace(fold(list[i - back - 1]))))))) add(w, up && (LEAD.has(before) || LOOSE.has(before)));
   });
   return out;
 }
