@@ -72,7 +72,7 @@ from beaches.sources import (  # noqa: E402,F401
     SourceError, haversine_km, overpass, request)
 
 CACHE = ROOT / "cache" / "cycling"
-CONTACT = "bas.vannieuwenhuyse123@gmail.com"
+CONTACT = "Viantra"
 UA = f"CartaCycling/1.0 (https://carta-europetravel.com; {CONTACT})"
 
 LICENSE_OSM = "ODbL 1.0"

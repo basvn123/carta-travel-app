@@ -60,7 +60,7 @@ KEY_ENV = "CARTA_GEOGRAPH_KEY"
 MAX_DISTANCE_KM = 20      # the syndicator's own cap
 PER_PAGE = 100            # likewise
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 
 
 # ---------------------------------------------------------------------------

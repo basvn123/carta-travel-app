@@ -68,7 +68,7 @@ sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[1]
 CACHE = ROOT / "cache" / "uk_bathing_water.json"
 
-CONTACT = "bas.vannieuwenhuyse123@gmail.com"
+CONTACT = "Viantra"
 UA = f"CartaBeaches/1.0 (https://carta-europetravel.com; {CONTACT})"
 
 # The documented entry points. `_pageSize` is the service's own paging

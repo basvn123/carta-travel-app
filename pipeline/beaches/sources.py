@@ -47,7 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "cache" / "beaches"
 
-CONTACT = "bas.vannieuwenhuyse123@gmail.com"
+CONTACT = "Viantra"
 UA = f"CartaBeaches/1.0 (https://carta-europetravel.com; {CONTACT})"
 
 WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"

@@ -46,7 +46,7 @@ RAW = ROOT / "cache" / "unesco_whc_raw.xml"
 OUT = ROOT / "cache" / "unesco_whc.json"
 PREV = ROOT / "cache" / "unesco_whc_prev.json"
 URL = "https://whc.unesco.org/en/list/xml/"
-UA = {"User-Agent": "CartaTravelApp/1.0 (portfolio; bas.vannieuwenhuyse123@gmail.com)"}
+UA = {"User-Agent": "CartaTravelApp/1.0 (portfolio; Viantra)"}
 
 
 def fetch():

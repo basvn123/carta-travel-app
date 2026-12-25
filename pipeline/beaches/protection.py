@@ -69,7 +69,7 @@ ROOT = HERE.parents[1]
 CACHE_DIR = ROOT / "cache" / "beaches"
 CACHE = CACHE_DIR / "protected_sites.geojson"
 
-CONTACT = "bas.vannieuwenhuyse123@gmail.com"
+CONTACT = "Viantra"
 UA = f"CartaBeaches/1.0 (https://carta-europetravel.com; {CONTACT})"
 
 ARCGIS = "https://bio.discomap.eea.europa.eu/arcgis/rest/services/ProtectedSites"
