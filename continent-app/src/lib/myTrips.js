@@ -11,6 +11,7 @@
  */
 import { quoteTrip, PLANNER_BAG } from './tripTotal.js';
 import { rule } from './price/config.js';
+import { ownStayKeys } from './plan/ownStays.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -433,7 +434,8 @@ export function readinessSteps(plan, { assignments = {}, extras = {} } = {}) {
   const travel = Boolean(c.ownFlight?.booked)
     || FLIGHT_ROWS.some((k) => filled(bookings[k]))
     || customs.some((b) => FLIGHT_KINDS.includes(b?.kind) && filled(b));
-  const bedsBooked = stops.filter((s, i) => filled(bookings[`stay-${i}`]) || c.ownStays?.[s.id] != null).length;
+  const bedKeys = ownStayKeys(stops.map((s) => s.id));
+  const bedsBooked = stops.filter((s, i) => filled(bookings[`stay-${i}`]) || c.ownStays?.[bedKeys[i]] != null).length;
   const totalDays = stops.reduce((n, s) => n + s.nights, 0);
   const planned = Math.min(totalDays, plannedDayNumbers(plan, { assignments, extras }).length);
   const steps = [

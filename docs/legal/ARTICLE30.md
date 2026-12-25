@@ -81,7 +81,7 @@ Every table, personal or not, has its retention line in section 2a.
 
 ## 2a. Retention, table by table
 
-Every table in `public` after 074, in the order `\dt` lists them. "Cascade"
+Every table in `public` after 092, in the order `\dt` lists them. "Cascade"
 means the rows go when the account is deleted (`delete_user()`, 005, or
 `admin_delete_user`, 064), through `on delete cascade`. "Sweep" means
 `privacy_retention_sweep()` (069), which pg_cron runs daily at 03:23 UTC once
@@ -109,11 +109,29 @@ legal review (T1118-a); each is one constant in 069.
 | `channel_daily_total` | 067 | No | Not limited | None needed |
 | `funnel_counts` | 070 | No | Not limited | None needed |
 | `funnel_daily_total` | 070 | No | Not limited | None needed |
+| `circle_availability` | 078 | Yes (when someone can travel) | Until the member takes the dates out, or the circle or the member's account is deleted | Cascade |
+| `circle_budgets` | 080 | Yes (a private limit) | Until the member leaves, or the circle or the member's account is deleted | Cascade from `circle_members` |
+| `circle_members` | 078 | Yes | Until the member leaves, or the circle or the member's account is deleted; who invited them is set to null when that account goes | Cascade |
+| `circle_messages` | 087 | Yes (texts, photo paths) | Until the author takes it out, or the circle or the author's account is deleted. This is the row only: see the note on `circle-album` below the table | Cascade |
+| `circle_notes` | 086 | Yes | Until the author takes it out, or the circle or the author's account is deleted | Cascade |
+| `circle_proposals` | 078 | Yes | Until taken out, or the circle or the proposer's account is deleted | Cascade |
+| `circle_reactions` | 087 | Yes | Until taken back, or the message or the member's account is deleted | Cascade |
+| `circle_seats` | 083 | Yes (a name typed for someone without an account) | Until taken out (only while nobody claimed it), or the circle or the account that typed it is deleted; who claimed it is set to null when that account goes | Cascade |
+| `circle_style_ok` | 086 | Yes | Until the circle's style changes, or the circle or the member's account is deleted | Cleared by the style functions (086), cascade |
+| `circle_votes` | 078 | Yes | Until the vote is taken back, or the proposal, the circle or the voter's account is deleted | Cascade |
+| `circles` | 078 | Yes | Until the owner's account is deleted, or the owner removes it | Cascade |
 | `content_overrides` | 018 | Admin id only | While the override is in force | By hand (admins) |
 | `content_report_salt` | 037 | No (a secret) | Not limited | None needed |
 | `content_reports` | 037 | Yes | 12 months after the decision; contact address cleared on decision (051); reporter id, address and name cleared when the reporter's account goes | 051 purge in the sweep, erase |
 | `coplan_link_attempts` | 052 | Yes | 7 days | Sweep, cascade |
 | `coplan_links` | 052 | Yes | Until revoked or the account is deleted | Cascade |
+| `cost_ledger_attempts` | 079 (not applied) | Pseudonymous hash of the network address, or a ledger's or person's id | 24 hours | Writer prune (`costs_note` on each attempt) |
+| `cost_ledger_entries` | 079 (not applied) | Yes | Until taken out, or the ledger or its owner's account is deleted | Cascade from `cost_ledgers` |
+| `cost_ledger_links` | 079 (not applied) | Hash of the link's secret; who made it | Until the ledger or its owner's account is deleted, a withdrawn link included | Cascade from `cost_ledgers` |
+| `cost_ledger_people` | 079 (not applied) | Yes (a name, also of people without an account) | Until the owner takes it out (only while no cost names that person), or the ledger or its owner's account is deleted. When a person's own account goes, its id is set to null and the name stays in the ledger | Cascade from `cost_ledgers`, set null |
+| `cost_ledger_salt` | 079 (not applied) | No (a secret) | Not limited | None needed |
+| `cost_ledger_settlements` | 079 (not applied) | Yes | Until taken out, or the ledger or its owner's account is deleted | Cascade from `cost_ledgers` |
+| `cost_ledgers` | 079 (not applied) | Yes | Until the owner deletes it or the owner's account is deleted | Cascade |
 | `day_plans` | 004 | Yes | Until the account is deleted, tombstones included | Cascade |
 | `edge_error_daily_total` | 040 | No | Not limited | None needed |
 | `edge_errors` | 040 | Yes | 90 days; account id set to null on deletion | Writer prune, sweep |
@@ -127,9 +145,10 @@ legal review (T1118-a); each is one constant in 069.
 | `group_trip_expenses` | 058 | Yes | Until the group, or the payer's or author's account, is deleted | Cascade |
 | `group_trip_members` | 055 | Yes | Until the group or the member's account is deleted | Cascade |
 | `group_trip_options` | 055 | Yes | Until the group or the author's account is deleted | Cascade |
+| `group_trip_seats` | 083 | Yes (a name typed for someone without an account) | Until taken out (only while nobody claimed it), or the group or the account that typed it is deleted; who claimed it is set to null when that account goes | Cascade |
 | `group_trip_settlements` | 058 | Yes | Until the group or either party's account is deleted | Cascade |
 | `group_trip_votes` | 055 | Yes | Until the group or the voter's account is deleted | Cascade |
-| `group_trips` | 055 | Yes | Until the owner's account is deleted | Cascade |
+| `group_trips` | 055 | Yes | Until the owner's account is deleted, a circle's purse (084) included | Cascade |
 | `guide_view_counts` | 045 | No (one total per guide) | While the guide exists | Cascade from `trip_plans` |
 | `guide_view_salt` | 045 | No (a secret) | Not limited | None needed |
 | `guide_views` | 045 | Pseudonymous hash | Today and yesterday only | Writer prune, sweep |
@@ -161,11 +180,16 @@ legal review (T1118-a); each is one constant in 069.
 | `trip_plan_stops` | 002 | Yes | Until the account is deleted | Cascade |
 | `trip_plans` | 002 | Yes | Until the account is deleted | Cascade |
 | `trip_shares` | 009 | Yes | Until revoked, expired or the account is deleted | Cascade |
-| `upload_purge_queue` | 061 | File paths (hold the account id) | Until upload-scan deletes the files, every 15 minutes | upload-scan |
+| `upload_purge_queue` | 061, 092 | File paths (hold the account id) | Until upload-scan has deleted the files, every 15 minutes once it is scheduled (`docs/owner/supabase-migrations.md` step 1; until then a row stays). An account without a file leaves no row once 092 is applied | upload-scan |
 | `user_achievements` | 013 | Yes | Until the account is deleted | Cascade |
 | `user_settings` | schema.sql | Yes | Until the account is deleted | Cascade |
 | `user_uploads` | 061 | Yes | Until removed or the account is deleted; files of declined uploads after the contest period | Cascade, 061 sweep |
 | `waitlist_signups` | 066 | Yes | Unconfirmed 30 days; confirmed until unsubscribe; unsubscribed kept as the do-not-mail list; deleted with an account of the same address | 066 purge in the sweep, erase |
+
+Photos of a circle's chat lie in the private Storage bucket `circle-album`
+(087), not in a table. A member's own Delete removes the file. Deleting the
+account or the circle removes the message, not the file: no retention exists
+for it yet (question to the owner, 2026-12-25).
 
 Outside `public`: `auth.users` (Supabase Auth) until the account is deleted;
 Storage objects in `user-uploads` as `upload_purge_queue` above; provider logs
@@ -187,9 +211,9 @@ as row 19.
 
 | Right | How it is met | Source |
 |---|---|---|
-| Access, Art. 15, and portability, Art. 20 | "Download my data" in the Account panel calls `export_user_data()`, which reads `auth.uid()` only, and downloads one JSON file. Schema 4 (069) adds settings, saved trips, Ask chats, synced things, email preferences and log, uploads, group trips, shared lists, friend visibility, join requests, co-plan links and the waitlist sign-up with the account's address to schema 3's keys, so every table with a user column is in the file; other travellers' ids are stripped | `024_export_user_data.sql`, `045` (schema 2), `048`/`051` (schema 3), `069` (schema 4), `src/auth/AccountPanel.jsx` |
+| Access, Art. 15, and portability, Art. 20 | "Download my data" in the Account panel calls `export_user_data()`, which reads `auth.uid()` only, and downloads one JSON file. Schema 4 (069) adds settings, saved trips, Ask chats, synced things, email preferences and log, uploads, group trips, shared lists, friend visibility, join requests, co-plan links and the waitlist sign-up with the account's address to schema 3's keys, so every table with a user column up to 069 is in the file (not yet: the circles, seats and shared costs of 078 to 087, ROADMAP C9); other travellers' ids are stripped | `024_export_user_data.sql`, `045` (schema 2), `048`/`051` (schema 3), `069` (schema 4), `src/auth/AccountPanel.jsx` |
 | Rectification, Art. 16 | Name, handle and trips are edited in the app; email through Supabase Auth | `AccountPanel.jsx` |
-| Erasure, Art. 17 | "Delete my account" calls `delete_user()`, which deletes the calling user. Cascades empty rows 1 to 4, 7 and 20 to 24; 069's trigger then deletes the waitlist sign-up with the account's address and the traveller's feedback, clears the contact address and name on reports they filed and the address and handle in audit rows about them. Kept, anonymised: the purchase record (row 8, VAT), paywall, failure and parse rows (9 to 11), the DSA records (15, 16) and the audit row's opaque account id (17). Proved end to end by `test_privacy_gdpr.mjs`: after the delete no uuid column holds the account id and no text column holds the address, outside that audit id | `005_delete_user.sql`, `069_privacy_gdpr.sql`, the `on delete` clauses in section 2a |
+| Erasure, Art. 17 | "Delete my account" calls `delete_user()`, which deletes the calling user. Cascades empty rows 1 to 4, 7 and 20 to 24; 069's trigger then deletes the waitlist sign-up with the account's address and the traveller's feedback, clears the contact address and name on reports they filed and the address and handle in audit rows about them. Kept, anonymised: the purchase record (row 8, VAT), paywall, failure and parse rows (9 to 11), the DSA records (15, 16) and the audit row's opaque account id (17). Proved end to end by `test_privacy_gdpr.mjs`: after the delete no uuid column holds the account id and no text column holds the address, outside that audit id and the paths of uploaded files still waiting to be removed (`upload_purge_queue`) | `005_delete_user.sql`, `069_privacy_gdpr.sql`, the `on delete` clauses in section 2a |
 | Objection, Art. 21 | By email; no in-app switch | Privacy policy |
 | Automated decisions, Art. 22 | None. AI output is a suggestion the traveller reads; no decision about a person is automated | `TermsOfService.jsx` "The Carta bot and other AI features"; `moderation_statements.automated` is always false (039) |
 | Answer time | 30 days | Privacy policy "Your rights" |

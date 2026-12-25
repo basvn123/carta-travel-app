@@ -19,6 +19,7 @@
 import { makeSeed } from './seed.js';
 import { cityKeyName } from '../placeName.js';
 import { haversineKm } from '../nearby.js';
+import { splitNights } from './splitNights.js';
 
 const PLACE_SOURCES = ['place', 'region', 'country'];
 const ISO2_RE = /^[A-Za-z]{2}$/;
@@ -107,9 +108,8 @@ function basecampStops(trip, byName) {
   const days = Number(trip.durationDays) || 0;
   const nights = Math.max(1, days > 1 ? days - 1 : ids.length);
   const towns = ids.slice(0, nights);
-  const base = Math.floor(nights / towns.length);
-  const extra = nights - base * towns.length;
-  return towns.map((dest, i) => ({ dest, nights: base + (i < extra ? 1 : 0), dayActivities: [] }));
+  const share = splitNights(nights, towns.length);
+  return towns.map((dest, i) => ({ dest, nights: share[i], dayActivities: [] }));
 }
 
 /** The catalogue town for a journey stop: the same name first, else the nearest within NEAR_KM. */

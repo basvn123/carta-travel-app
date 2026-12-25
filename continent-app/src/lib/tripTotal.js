@@ -21,6 +21,7 @@ import { addDays } from './dates.js';
 import { MAX_PARTY, PLANNER_BAG } from './price/trip.js';
 import { isOn } from './flags.js';
 import { leftOutOf } from './price/gaps.js';
+import { stopParts } from './plan/stopParts.js';
 
 // T702: the trip price lives in the engine (lib/price/trip.js); the names
 // the screens import from here stay.
@@ -115,6 +116,7 @@ export function wizardPlannerState(payload, { stayTier = 'home', lifestyle = nul
     destinationId: s.destinationId,
     nights: Math.max(1, s.nights || 1),
     activities: s.activities || [],
+    ...stopParts(s),
   }));
   const total = stops.reduce((sum, s) => sum + s.nights, 0);
   return {

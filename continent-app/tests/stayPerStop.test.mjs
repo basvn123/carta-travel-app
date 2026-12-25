@@ -5,7 +5,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { quoteTrip } from "../src/lib/tripTotal.js";
+import { quoteTrip, wizardPlannerState } from "../src/lib/tripTotal.js";
+import { routeSeedOf } from "../src/lib/plan/seedWriters.js";
+import { seedToSharedTrip } from "../src/lib/plan/seed.js";
+import { selectionOfPlan } from "../src/lib/plan/doors.js";
+import { planOf } from "../src/planner/finder/planOf.js";
 import { costTiles } from "../src/lib/price/tiles.js";
 
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -41,4 +45,26 @@ test("a day trip from a base is priced there and back in Getting around", { skip
   const around = costTiles(withTrip).find((t) => t.key === "around");
   assert.ok(around.parts.includes("daytrips"));
   assert.equal(r2(costTiles(withTrip).reduce((n, t) => n + t.eur, 0)), withTrip.grandTotal);
+});
+
+test("H-6: a kept trip opened again keeps its day trips and a stop's own bed", () => {
+  const kept = { id: "t1", name: "Salzburg", stops: [
+    { dest: "gem:hallstatt", nights: 4, dayTrips: [{ destinationId: "SZG", day: 2 }] },
+    { dest: "SZG", nights: 3, stayTier: "dorm", dayTrips: [] },
+  ] };
+  const handed = seedToSharedTrip(JSON.parse(JSON.stringify(routeSeedOf(kept, { source: "trip" }))));
+  const { stops } = wizardPlannerState(handed);
+  assert.deepEqual(stops[0].dayTrips, [{ destinationId: "SZG", day: 2 }]);
+  assert.equal(stops[1].stayTier, "dorm");
+  assert.equal("dayTrips" in stops[1], false);
+  // A bed Viantra does not know is not passed on.
+  assert.equal("stayTier" in wizardPlannerState({ stops: [{ destinationId: "SZG", nights: 1, stayTier: "castle" }] }).stops[0], false);
+});
+
+test("H-15: a flight the traveller booked stays theirs when the found trip becomes a plan", () => {
+  const ownFlight = { mode: "fly", booked: true, costTotal: 180 };
+  const trip = { id: "x", places: [{ id: "SZG", nights: 3 }], party: { adults: 2 }, dates: { out: "2027-05-01", back: "2027-05-04" }, slots: [], state: { ownFlight } };
+  const sel = selectionOfPlan(planOf(trip));
+  assert.deepEqual(sel.ownFlight, ownFlight);
+  assert.deepEqual(wizardPlannerState(sel).ownFlight, ownFlight);
 });

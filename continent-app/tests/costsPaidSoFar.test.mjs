@@ -27,6 +27,18 @@ test("plan only: the own flight and the priced bed, no payer", () => {
   assert.equal(sum(r), r.paidCents);
 });
 
+test("R3: the same town twice, both booked: one line with both prices, and a ledger row about the town replaces it", () => {
+  const twice = priced({
+    flight: null,
+    stayCosts: [{ ownAccom: true, accomTotal: 400 }, { ownAccom: false, accomTotal: 90 }, { ownAccom: true, accomTotal: 250 }],
+    stopDetails: [{ destinationId: "BCN" }, { destinationId: "opo" }, { destinationId: "BCN" }],
+  });
+  const r = paidSoFar(twice, []);
+  assert.deepEqual(r.lines.map((l) => [l.key, l.paidCents]), [["stay:BCN", 65000]]);
+  assert.equal(r.paidCents, 65000);
+  assert.equal(paidSoFar(twice, [row("b", 60000, { about: "stay:BCN" })]).paidCents, 60000);
+});
+
 test("ledger only: rows add under their category", () => {
   const r = paidSoFar(null, [row("a", 2450), row("b", 1000, { cat: "transport" })]);
   assert.equal(r.paidCents, 3450);
