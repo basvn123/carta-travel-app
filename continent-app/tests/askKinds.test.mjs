@@ -76,6 +76,30 @@ test('a name that is right, a village and an ordinary word are never put right',
   }
 });
 
+// "Visit the Alhambra" was Altamura and "la casa di Dante" a lake in Slovenia: the whole class, not the line.
+const FAMOUS = 'Alhambra Acropolis Parthenon Colosseum Louvre Prado Uffizi Rijksmuseum Stonehenge Chambord Chenonceau Neuschwanstein Notre-Dame Atomium Efteling Legoland Belvedere Hofburg Wawel Generalife Alcazar Rialto Guggenheim Wembley Oktoberfest Palio Biennale Hogmanay Tomatina Tomorrowland Napoleon Caesar Cleopatra Mozart Beethoven Chopin Vivaldi Verdi Monet Manet Picasso Rembrandt Vermeer Rubens Munch Botticelli Caravaggio Michelangelo Shakespeare Dante Goethe Kafka Cervantes Hemingway Newton Darwin Einstein Calvin Luther Columbus Dracula Romeo Asterix Churchill'.split(' ');
+test(`${FAMOUS.length} famous sights, people and events are no misspelt town and no region`, { skip }, () => {
+  assert.ok(FAMOUS.length >= 60);
+  for (const n of FAMOUS) {
+    for (const [lang, q] of [['en', `visit the ${n}`], ['en', `in the footsteps of ${n}`], ['nl', `hotel bij de ${n}`], ['de', `Hotel bei ${n}`], ['fr', `pr\u00e8s de ${n}`], ['es', `museo de ${n}`], ['it', `la casa di ${n}`]]) {
+      const r = read(q, lang);
+      assert.equal(r.readAs, undefined, `${q} -> ${r.readAs?.[0].city}`);
+      assert.equal(r.intent?.ground, undefined, `${q} -> the region ${r.intent?.ground?.name}`);
+      const v = shown(r, lang);
+      assert.doesNotMatch(v.say, new RegExp(`(?:in|en|\u00e0|a) ${n}\\.`), q);
+    }
+  }
+});
+
+test('"near" and "and" are no word for "in": a hotel by Big Ben is in no region Big', { skip }, () => {
+  for (const [lang, q] of [['nl', 'hotel bij de Big Ben'], ['nl', 'Romeo en Julia'], ['de', 'Bach und Beethoven']]) {
+    const r = read(q, lang);
+    assert.deepEqual([r.readAs, r.intent?.ground], [undefined, undefined], q);
+  }
+  assert.ok(read('weekend in de Ardennen', 'nl').intent.ground, 'a region behind "in" stays one');
+  assert.ok(read('un week-end en Bourgogne', 'fr').intent.ground || read('un week-end en Bourgogne', 'fr').intent.facets.area, 'the French "en" is "in"');
+});
+
 const ENTRY = (value, label) => ({ kind: 'place', value, label });
 const TWINS = {
   vocab: { byKey: new Map([['geneva', [ENTRY('GVA')]], ['genova', [ENTRY('GOA')]], ['paris', [ENTRY('PAR')]], ['parma', [ENTRY('PMF')]]]) },

@@ -19,8 +19,9 @@ continent-app/src/data/attribution.js). This keeps only what the app lacks:
            typed in lower case is only worth a look in the gazetteer when it is here
   words    ordinary words of the app's six languages that are also the name of a
            town ("auch", "essen", "mira"), read from the app's own texts
-  no slips ordinary words, from the app's and the catalogue's texts, that lie a letter or
-           two from the name of a place ("campagne", "waves", "sites"): never a misspelt name
+  no slips ordinary words, from the app's and the catalogue's texts, and the words of well known
+           sights, events and people, that lie a letter or two from the name of a place
+           ("campagne", "waves", "Chambord", "Dante"): never a misspelt name
 
 A catalogue place is matched to a GeoNames town by name and position. A lake, an
 island or a mountain area has no position in the names file: there the record
@@ -46,7 +47,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from pipeline.gazetteer_layer import fold as fold_name, read_admin1, read_towns  # noqa: E402
+from pipeline.gazetteer_layer import fold as fold_name, read_admin1, read_countries, read_towns  # noqa: E402
 
 # What a feature is, beside its name: "Lake Bohinj", "Tremiti Islands", "Krka National Park".
 KIND_WORDS = set((
@@ -275,7 +276,7 @@ def app_words(app):
 
 
 def text_words(dests):
-    """Words the English place texts write small, at least three times as often as with a capital."""
+    """Words the English place texts write small, at least three times as often as with a capital, and every word they hold."""
     low, up = Counter(), Counter()
 
     def walk(v):
@@ -291,13 +292,61 @@ def text_words(dests):
     for d in dests:
         for f in ("blurb", "guide", "local_transport", "activities", "transfer", "nature"):
             walk(d.get(f))
-    return {w for w, n in low.items() if n >= 2 and n >= 3 * up[w]}
+    return {w for w, n in low.items() if n >= 2 and n >= 3 * up[w]}, set(low) | set(up)
 
 
-# Names of sights a letter from a place, which no text of ours writes small.
-NO_NAMES = ["eiffel"]
+# People, works and events travellers ask after. The sights bring their own words (sight_words); a painter or a
+# festival is often in no sight's name. One word each, as it is typed; one that is a covered place falls out by itself.
+NO_NAMES = """
+eiffel chambord chenonceau legoland disneyland efteling hogwarts atlantis avalon camelot neverland
+caesar cleopatra hannibal hadrian augustus nero spartacus charlemagne barbarossa saladin richelieu robespierre napoleon
+wellington nelson bismarck churchill garibaldi mussolini franco lenin stalin trotsky gorbachev kennedy
+columbus magellan amundsen nansen shackleton livingstone odysseus ulysses hercules achilles merlin lancelot siegfried
+dracula frankenstein sherlock watson poirot maigret tintin asterix obelix pinocchio heidi paddington gulliver pippi moomin
+romeo juliet juliette giulietta hamlet macbeth othello quixote quijote carmen figaro
+mozart beethoven bach haydn handel vivaldi verdi puccini rossini wagner schubert schumann strauss mahler brahms mendelssohn
+chopin liszt dvorak smetana sibelius grieg debussy ravel tchaikovsky paganini monteverdi callas pavarotti caruso
+beatles bowie queen coldplay piaf brel stromae
+monet manet renoir cezanne matisse picasso dali miro goya velazquez greco gaudi rembrandt vermeer rubens bruegel brueghel bosch
+gogh mondriaan mondrian magritte ensor klimt schiele kokoschka munch durer holbein cranach caravaggio leonardo michelangelo raphael
+botticelli titian tintoretto canaletto giotto donatello bernini borromini brunelleschi palladio modigliani degas gauguin seurat signac
+rodin toulouse chagall kandinsky malevich hundertwasser banksy turner constable whistler klee macke kirchner richter
+horta corbusier gropius bauhaus gehry calatrava zaha niemeyer mucha hopper warhol
+shakespeare dickens austen bronte joyce wilde yeats beckett shaw byron shelley keats wordsworth tolkien rowling orwell woolf christie
+goethe schiller kafka mann hesse brecht grimm rilke nietzsche hegel marx engels kant freud jung einstein
+dante petrarca boccaccio machiavelli galileo volta marconi fermi montessori ferrante montalbano
+cervantes lorca pessoa saramago camoes hemingway moliere voltaire rousseau hugo balzac zola flaubert proust sartre camus verne
+andersen ibsen strindberg lindgren larsson kierkegaard erasmus luther calvin zwingli newton darwin copernicus kepler nobel curie pasteur
+descartes spinoza plato aristotle socrates homer virgil ovid cicero
+chanel dior vuitton gucci prada versace armani ferrari lamborghini porsche maserati ducati bugatti mercedes
+messi ronaldo maradona cruyff beckham zidane schumacher senna verstappen hamilton federer nadal djokovic merckx pantani
+oktoberfest tomorrowland glastonbury sziget eurovision tomatina palio biennale carnaval carnival karneval fasching berlinale
+roskilde primavera sonar wacken pinkpop lowlands exit untold hellfest benicassim sanremo wimbledon wembley anfield bernabeu
+giro vuelta roubaix marathon triathlon hogmanay fallas feria semana midsommar walpurgis juhannus krampus
+outlander bridgerton vikings witcher poldark downton inspector emily bond skyfall westeros winterfell
+""".split()
+# A sight counts when Wikipedia has it in this many languages, an event in half as many.
+SIGHT_LANGS = 20
 # "La montaña" is an old name of Cantabria, and in a question the mountains. ("The Marches" stays a region.)
 LANDSCAPE = set("la montana,las montanas,la montagna,la montagne,les montagnes,la campagne,la campagna,la campina,la costa,la cote,il mare,la mer,el mar,la playa,el lago,il lago,le lac,la isla,l'ile,l'isola,de bergen,die berge,the mountains,the coast,the sea,the lakes,de kust,die kuste,el bosque,la foret,il bosco".split(","))
+
+
+def sight_words(cache):
+    """Words with a capital in the names of well known sights and events, and in what Wikidata says of them ("by Antoni Gaudi")."""
+    out = set()
+
+    def take(s):
+        out.update(fold_name(w) for w in re.findall(r"[^\W\d_]{4,}", s or "") if w[0].isupper())
+    for rows in json.loads((cache / "wikidata_landmarks.json").read_text(encoding="utf-8")).values():
+        for r in rows:
+            if r[3] >= SIGHT_LANGS:
+                take(r[6])
+                take(r[7])
+    for rows in json.loads((cache / "events_wikidata.json").read_text(encoding="utf-8"))["dests"].values():
+        for r in rows:
+            if r["links"] >= SIGHT_LANGS // 2:
+                take(r["name"])
+    return out
 
 
 def shorter(w, n):
@@ -395,7 +444,8 @@ def main():
     lake_names = {i: [key(n) for n in (x.get("name"), x.get("nameLocal")) if n] for i, x in enumerate(lakes)}
     land_rows = [(row.split(";") + [""])[:6] + [kind] for kind, block in (("", LANDS), ("trail", TRAILS)) for row in block.strip().splitlines()]
     wanted_names = {key(r[0]) for r in land_rows if not r[6]} | {n for l in features.values() for n in l} | {n for l in area_names.values() for n in l} | {n for l in lake_names.values() for n in l}
-    keep = set(gid_of.values()) | {r["gid"] for r in admin.values()}
+    lands_of = {c["gid"] for c in read_countries(cache / "geonames" / "countryInfo.txt").values()}
+    keep = set(gid_of.values()) | {r["gid"] for r in admin.values()} | lands_of
 
     stash = Path(a.keep) if a.keep else None
     if stash and stash.exists():
@@ -549,7 +599,10 @@ def main():
 
     # Every name the chat can take a word for; the search index has the countries.
     slip_names = covered | set(area_known) | set(lake_rows) | {n for r in regions for n in r[3]} | {n for x in lands for n in x.split("|")[6].split(",")}
-    no_slips = near_a_name(words | text_words(dests) | set(NO_NAMES), slip_names)
+    slip_names |= {n for g in lands_of for n in flat(names.get(g, {}))}
+    small, held = text_words(dests)
+    # A name our texts hold needs no line here: read.js looks there itself.
+    no_slips = near_a_name(words | small | ((sight_words(cache) | set(NO_NAMES)) - held), slip_names)
 
     def packed(rows):
         """One line a row; a sorted list compresses well as it is."""

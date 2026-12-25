@@ -20,8 +20,9 @@ const read = (lang, q, { ref = null, gaz } = {}) => readQuestion({ q, at, ref: r
 const need = { skip: kit ? false : 'no catalogue' };
 const all = (rows, check) => { for (const [lang, q, ...want] of rows) check(read(lang, q), want, `${lang} ${q}`); };
 
-test('the names file stays under 80 KB gzipped and out of public/', () => {
-  assert.ok(gzipSync(readFileSync(new URL('../src/data/ask-names.js', import.meta.url))).length < 80 * 1024);
+// Loaded with the chat, not with the app. 80 until the words of famous sights came in (2026-12-25), which keep the Alhambra from being Altamura.
+test('the names file stays under 88 KB gzipped and out of public/', () => {
+  assert.ok(gzipSync(readFileSync(new URL('../src/data/ask-names.js', import.meta.url))).length < 88 * 1024);
   assert.ok(!existsSync(new URL('../public/ask-names.js', import.meta.url)));
 });
 

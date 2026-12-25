@@ -234,8 +234,9 @@ export function mentionedBy(rows, name, { count = 3 } = {}) {
 const REGION_MENTIONS = 3;
 // Such a region is only looked for right behind a word for "in": "the Alhambra", "a Gaudí tour" and "le
 // Tour de France" stand in three texts too, and are a sight, a person and a race.
-const IN = 'in|into|around|near|round|through|across|naar|rond|rondom|doorheen|langs|im|ins|nach|um|durch|rund um|dans|autour|vers|au|aux|en|hacia|nel|nella|nei|nelle|nello|negli|verso|w';
-const TO_ONLY = { en: 'to', es: 'a|al|por', fr: 'à', it: 'a|al|alla', nl: 'door|bij', de: 'bei' };
+const IN = 'in|into|around|near|round|through|across|naar|rond|rondom|doorheen|langs|im|ins|nach|um|durch|rund um|dans|autour|vers|au|aux|hacia|nel|nella|nei|nelle|nello|negli|verso|w';
+// No "bij" and "bei": a hotel "bij de Big Ben" is beside it. The Dutch "en" is "and".
+const TO_ONLY = { en: 'to', es: 'en|a|al|por', fr: 'en|à', it: 'a|al|alla', nl: 'door' };
 const THE = "(?:(?:the|de|het|der|die|das|den|dem|la|le|les|el|los|las|il|lo|gli|i) |l['’])?";
 /** Does `name` stand in the text where a region stands: "in de Ardennen"? */
 function standsIn(text, name, lang) {

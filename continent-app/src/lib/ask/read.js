@@ -33,7 +33,7 @@
 import { parseIntent } from './intent.js';
 import { afterNod, asksOn, bindFollowUp, staysNear } from './followup.js';
 import { placeCandidate } from './outside.js';
-import { askScope, needsGazetteer, plain } from './scope.js';
+import { askScope, mentionedBy, needsGazetteer, plain } from './scope.js';
 import { inEnglish, plus, withNames } from './names.js';
 import { nearNames, nearPlace } from './nearName.js';
 import { mayLookUp, talkOf } from './talk.js';
@@ -87,13 +87,13 @@ export function readQuestion(turn, ctx) {
   return readWith(q === turn.q ? turn : { ...turn, q }, { ...ctx, vocab }, NAMES);
 }
 
-/** The first word that is a misspelt place, or null. A name the catalogue's own text holds (Mürren) is a village, not a slip. */
+/** The first word that is a misspelt place, or null. A name the catalogue's own text holds (Mürren, the Alhambra) is a village or a sight, not a slip. */
 function misspelt(q, own, scope, { vocab, rows, lang }) {
   const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
   if (scope && scope.kind !== 'answer' && !lost) return null;
   for (const { name, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
     const hit = nearPlace(name, { vocab, rows, sure });
-    if (hit) return { said: name, ...hit };
+    if (hit && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit };
   }
   return null;
 }
