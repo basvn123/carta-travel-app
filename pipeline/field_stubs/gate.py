@@ -361,7 +361,13 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
     lost_total = 0
     base = Path(base) if base else ROOT
     all_fail, all_info = [], []
-    reasons, meant = (dossier_drops.Reasons(base) if layer == "dossier" else None), {}
+
+    def before(path):
+        # A snapshot holds the gated layer only; the files beside it come from git.
+        kept = Path(prev_dir) / path if prev_dir else None
+        return load(kept) if kept and kept.exists() else git_show(ref, path)
+
+    reasons, meant = (dossier_drops.Reasons(base, before=before) if layer == "dossier" else None), {}
     if kind == "dict":
         files = [rel]
     else:
@@ -409,8 +415,11 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
         else:
             print(f"[gate:{layer}] {line}")
     for reason, where in sorted(meant.items(), key=lambda kv: -len(kv[1])):
+        # A text is read by a person, so every place is named; rows by the hundred are not.
+        names = [w.rsplit('/', 1)[-1] for w in where]
+        shown = names if "text" in reason else names[:3]
         print(f"[gate:{layer}] meant, {len(where)} time(s): {reason} "
-              f"(e.g. {', '.join(w.rsplit('/', 1)[-1] for w in where[:3])})")
+              f"({'' if shown == names else 'e.g. '}{', '.join(shown)})")
     if verbose:
         for line in all_info:
             print("  info:", line)
