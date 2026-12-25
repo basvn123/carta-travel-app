@@ -11,6 +11,7 @@ import { packingList, packMonth } from '../lib/packing.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { seasonCurve } from '../lib/stayPrice.js';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
+import { bedTier } from '../lib/price/display.js';
 import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
@@ -468,7 +469,7 @@ export function DestinationPage({
   const profileKey = matchProfile(choices?.lifestyle || {});
   const lifestyleLine = t('cost.atLifestyle', {
     profile: profileKey ? t(PROFILE_LABEL_KEYS[profileKey]) : t('lifestyle.custom'),
-    stay: t(`stay.${costRow?.stayTier || choices?.stay_tier || 'home'}`).toLowerCase(),
+    stay: t(`stay.${bedTier(costRow, costRow?.stayTier || choices?.stay_tier || 'home')}`).toLowerCase(),
   });
   const exportPdf = async () => {
     if (pdfBusy || !d) return;

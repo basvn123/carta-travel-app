@@ -76,6 +76,7 @@ export function LinePicker({ trip, slot, onApply, ui, note = '', cityOf = null }
                   t={t}
                   lang={lang}
                   label={t(o.labelKey)}
+                  sub={o.guess ? t('price.bedGuess') : ''}
                   eur={o.eur}
                   delta={o.delta}
                   chosen={current}

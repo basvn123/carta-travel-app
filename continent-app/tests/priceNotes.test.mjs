@@ -69,6 +69,50 @@ test('an estimated bed price says so, in one word, and never that listings were 
   assert.equal(m.priceNotes(m.noteRow({ ownAccom: false, day: row })).guessBed, true);
 });
 
+test('a bed priced at another kind than the one asked for is named by the kind it is', async () => {
+  const m = await load();
+  const { bedTier } = await vite.ssrLoadModule('/src/lib/price/display.js');
+  m.setStayRecords(FX.stays);
+  const dest = JSON.parse(JSON.stringify(ALL.LIS));
+  dest.accommodation.beds = { dorm: 30, private: 80, hotel4: 150 };
+  const at = (stay) => m.priceDay(dest, { ...m.DEFAULT_PRICE_REQUEST, stay }, { ...ALL, LIS: dest });
+  assert.equal(bedTier(at('hotel3'), 'hotel3'), 'hotel4', 'not an entire place, and not the three stars asked for');
+  assert.equal(bedTier(at('hotel4'), 'hotel4'), 'hotel4');
+  dest.accommodation.beds = { dorm: 30, private: 80 };
+  const none = at('hotel3');
+  assert.equal(none.stayEur, null, 'a hostel is no price for a hotel');
+  assert.equal(none.dayEur, null);
+  for (const f of ['browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx', 'components/price/PriceSheet.jsx', 'browse/DestinationPage.jsx']) assert.match(src(f), /bedTier\(/, f);
+});
+
+test('the found trip says estimate at its stay, and at each bed it offers instead', async () => {
+  const m = await load();
+  m.setStayRecords(FX.stays);
+  const { stay } = await vite.ssrLoadModule('/src/lib/recommend/adapters/stay.js');
+  const { quoteStay } = await vite.ssrLoadModule('/src/lib/price/stay.js');
+  const { buildSlots, chooseOption } = await vite.ssrLoadModule('/src/lib/recommend/slots.js');
+  const dest = JSON.parse(JSON.stringify(ALL.LIS));
+  dest.accommodation.beds = { hotel4: 150, bnb_home: { 2: 90 } };
+  dest.accommodation.guess = { hotel3: 120 };
+  const destinations = { ...ALL, LIS: dest };
+  const trip = (tier) => {
+    const request = { ...m.DEFAULT_PRICE_REQUEST, stay: tier };
+    const q = quoteStay(dest, 3, null, request, destinations);
+    const quote = { request, stayCosts: [q], stopDetails: [{ dest, nights: 3, arriveDate: null }], plannedNights: 3, groupSize: 2, parts: { beds: q.accomTotal } };
+    const rows = [{ id: 'stay', order: 1, adapter: 'stay', status: 'live', pickable: true, labelKey: 'x', options: [{ id: 'hotel3' }, { id: 'hotel4' }] }];
+    return buildSlots({ quote, state: { stayTier: tier }, ctx: { data: { destinations } } }, { rows, adapters: { stay } })[0];
+  };
+  const est = trip('hotel3');
+  assert.equal(est.guess, true);
+  assert.deepEqual(est.options.map((o) => [o.id, !!o.guess]), [['hotel3', true], ['hotel4', false]]);
+  assert.equal(chooseOption(est, 'hotel4').guess, undefined);
+  const plain = trip('hotel4');
+  assert.equal(plain.guess, undefined);
+  assert.equal(chooseOption(plain, 'hotel3').guess, true);
+  assert.match(src('planner/finder/FoundTripPage.jsx'), /\?\.guess \? t\('price\.bedGuessSub'/);
+  assert.match(src('planner/finder/LinePicker.jsx'), /o\.guess \? t\('price\.bedGuess'\)/);
+});
+
 test('every screen that opens a bed price prints the word', () => {
   assert.match(src('browse/DestPriceCard.jsx'), /l\.guess \? <GuessBedNote/);
   assert.match(src('components/price/PriceSheet.jsx'), /bedIsGuess\(s\.cost\) \? t\('price\.bedGuessSub'/);

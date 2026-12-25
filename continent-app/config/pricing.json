@@ -74,7 +74,7 @@
         "dorm": ["dorm", "private", "hotel2", "hotel3", "home"],
         "private": ["private", "hotel2", "hotel3", "home"],
         "room": ["room", "private", "hotel2", "hotel3", "home"],
-        "hotel2": ["hotel2", "hotel3", "private", "home"],
+        "hotel2": ["hotel2", "hotel3", "home"],
         "hotel3": ["hotel3", "hotel2", "hotel4", "home"],
         "hotel4": ["hotel4", "hotel5", "hotel3", "hotel2"],
         "hotel5": ["hotel5", "hotel4", "hotel3"],
@@ -82,7 +82,7 @@
       },
       "unit": "tiers, first offered wins",
       "kind": "estimate",
-      "source": "Owner default 3 (2026-11-23, E3): a cheap request falls dorm, private room, 2-star, 3-star and an entire place only last, labelled; a dear request falls 5-star, 4-star, 3-star. Read when flag E3 is new",
+      "source": "Owner default 3 (2026-11-23, E3): a cheap request falls dorm, private room, 2-star, 3-star and an entire place only last, labelled; a dear request falls 5-star, 4-star, 3-star. A hotel or an entire place never falls to a hostel (D10, 2026-12-25). Read when flag E3 is new",
       "date": "2026-11-23",
       "review": "2027-04-24",
       "test": "tests/stayLadder.test.mjs"

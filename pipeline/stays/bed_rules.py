@@ -97,6 +97,9 @@ FLOOR_EUR = 10          # a bed or room under this is a parse error, not a price
 MIN_PROPS = 3           # properties behind a tier; fewer is a thin sample
 OUTLIER_X = 3.0         # a tier this many times the country median is wrong
 WELL, WELL_X = 8, 2     # see DORM_PAIRS below
+# A private room is under twice the 3-star in all 48 places where 8 or more properties
+# price it, a whole home for two under twice the 4-star in 93% (n 2,598, build of 2026-12-25).
+ROOM_X = HOME_X = 2.0
 MIN_COUNTRY_PLACES = 5  # no country median from fewer places
 STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # The dorm figure is the doubtful one against these (wave 1: Hostelworld lists
@@ -106,7 +109,10 @@ STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # is the doubtful one. A private room is a room for two and can undercut
 # a 2-star, so it is only held against the 4-star: a hostel room dearer than that is
 # mostly one listing that sells a room for four or five (Andorra la Vella 886 euro).
-# bnb_home is a whole home and is not ordered against hotels.
+# Without a 4-star it is held against ROOM_X times the 3-star: a "private room" of 250 euro
+# beside a 3-star of 57 is a whole house (Koprivshtitsa).
+# bnb_home is a whole home and is not ordered against hotels; only one that rests on a thin
+# sample is held against them (thin_dear_home).
 DORM_PAIRS = (("dorm", "private"), ("dorm", "hotel3"))
 
 
@@ -135,7 +141,20 @@ def order_violations(beds):
     a, b = _tier_value(beds.get("private")), _tier_value(beds.get("hotel4"))
     if a is not None and b is not None and a > b:
         out.append(("private", "hotel4"))
+    three = _tier_value(beds.get("hotel3"))
+    if a is not None and b is None and three is not None and a > ROOM_X * three:
+        out.append(("private", "hotel3"))
     return out
+
+
+def thin_dear_home(beds, src):
+    """True when a whole home rests on fewer than MIN_PROPS properties and costs over HOME_X
+    times the 4-star, or the 3-star without one (Berlin: 370 euro from two homes beside a
+    4-star of 127). thin_tiers keeps such a home when it is labelled an estimate; at this
+    price two homes say more about themselves than about the town."""
+    home, n = _tier_value(beds.get("bnb_home")), ((src or {}).get("bnb_home") or {}).get("n")
+    hotel = _tier_value(beds.get("hotel4")) or _tier_value(beds.get("hotel3"))
+    return bool(home and hotel and _num(n) and n < MIN_PROPS and home > HOME_X * hotel)
 
 
 def under_floor(beds):
@@ -185,7 +204,8 @@ def clean_all(rec_or_beds, medians=None):
 
     In order: thin sample (from `src`, when the record has it), under the
     floor, above OUTLIER_X times `medians` (the country's {tier: median}),
-    then tiers out of order (dorm_pairs and the star chain, see above). A
+    then tiers out of order (dorm_pairs and the star chain, see above) and a
+    thin home far above the hotels, until nothing more drops. A
     dropped tier also leaves `month` and `src`. Pure: the input is not
     changed, and cleaning the output again drops nothing."""
     is_rec = isinstance(rec_or_beds, dict) and isinstance(rec_or_beds.get("beds"), dict)
@@ -209,17 +229,22 @@ def clean_all(rec_or_beds, medians=None):
         v = _tier_value(beds.get(t))
         if v is not None and _num(m) and m > 0 and v > OUTLIER_X * m:
             drop(t, "country_x3")
-    for lo, hi in order_violations(beds):
-        if lo not in beds or hi not in beds:
-            continue        # an earlier pair already took one: the other is not in doubt
-        if lo not in STARS:
-            drop(lo, "order")
-            continue
-        n_lo, n_hi = ((src.get(t) or {}).get("n") or 0 for t in (lo, hi))
-        if not (n_lo >= WELL and n_lo >= WELL_X * n_hi):
-            drop(lo, "order")
-        if not (n_hi >= WELL and n_hi >= WELL_X * n_lo):
-            drop(hi, "order")
+    before = None
+    while before != len(dropped):       # a 4-star that goes leaves the private room to the 3-star
+        before = len(dropped)
+        for lo, hi in order_violations(beds):
+            if lo not in beds or hi not in beds:
+                continue        # an earlier pair already took one: the other is not in doubt
+            if lo not in STARS:
+                drop(lo, "order")
+                continue
+            n_lo, n_hi = ((src.get(t) or {}).get("n") or 0 for t in (lo, hi))
+            if not (n_lo >= WELL and n_lo >= WELL_X * n_hi):
+                drop(lo, "order")
+            if not (n_hi >= WELL and n_hi >= WELL_X * n_lo):
+                drop(hi, "order")
+        if thin_dear_home(beds, src):
+            drop("bnb_home", "thin_dear")
     if not is_rec:
         return beds, dropped
     out = dict(rec_or_beds)

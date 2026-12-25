@@ -89,6 +89,9 @@ export function bedFallback(row) {
   return x?.basis?.tierFallback && x.basis.tierAsked && x.basis.tier ? { asked: x.basis.tierAsked, tier: x.basis.tier } : null;
 }
 
+/** The tier the bed is priced at: the one asked for, or the one that stands in for it where the town lacks it. */
+export const bedTier = (row, asked = 'home') => bedFallback(row)?.tier || asked;
+
 /** True when the bed price rests on few scraped properties (stay.thin_obs or fewer). */
 export function bedIsThin(row) {
   return !!(row?.lines || []).find((l) => l.key === 'bed')?.thin;

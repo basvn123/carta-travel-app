@@ -34,7 +34,7 @@ import { minutesText } from '../../lib/journeys.js';
 import { priceDay } from '../../lib/price/priceDay.js';
 import { usualDayEur } from '../../lib/price/styleDay.js';
 import { dayInsight, receiptLines, wayLegNote } from '../../lib/price/priceSheet.js';
-import { bedIsGuess, bedIsThin } from '../../lib/price/display.js';
+import { bedIsGuess, bedIsThin, bedTier } from '../../lib/price/display.js';
 import { offeredStayTiers, DEFAULT_LIFESTYLE } from '../../lib/runtime_pricing.js';
 import { partyOf } from '../../lib/party.js';
 import { destAnchor } from '../../lib/origins.js';
@@ -344,6 +344,8 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
   const view = useDayView();
   const set = useTripSet(ctx);
   const tier = tierOf(ctx?.choices?.stay_tier);
+  // The kind the night is priced at, which is another than the one asked for where the town lacks that.
+  const priced = bedTier(s.cost, tier);
   const thin = bedIsThin(s.cost);
   const tiers = useMemo(() => offeredStayTiers(data?.meta), [data?.meta]);
   const dest = destOf(data, s);
@@ -358,8 +360,8 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
     }).filter((o) => o.eur != null || o.tier === tier);
   }, [open, dest, tiers, view.request, data, r.group, r.n, tier]);
   return (
-    <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')}
-      sub={bedIsGuess(s.cost) ? t('price.bedGuessSub', { bed: t(`stay.${tier}`) }) : t(`stay.${tier}`)}
+    <Row kind="bed" pic={bedClay(priced)} title={t('price.item.bed')}
+      sub={bedIsGuess(s.cost) ? t('price.bedGuessSub', { bed: t(`stay.${priced}`) }) : t(`stay.${priced}`)}
       amount={cents(r.bed.eur) ?? <NotYet />}
       each={r.bed.each != null ? t('price.perNight', { price: formatMoney(r.bed.each) }) : null}
       mark={thin ? <span className="rcp-thin" role="img" aria-label={t('price.bedThin')} title={t('price.bedThin')} /> : null}

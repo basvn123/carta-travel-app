@@ -102,6 +102,7 @@ function toSlot(row, out, head, owner, lift = 1) {
     because: out.because ?? null,
     quality: QUALITIES.includes(out.quality) ? out.quality : 'missing',
     ...(out.absent ? { absent: true } : {}),
+    ...(out.guess ? { guess: true } : {}),
     ...(lift !== 1 ? { lift } : {}),
   };
 }
@@ -166,11 +167,12 @@ function balanced(slots, head) {
 export function chooseOption(slot, optionId) {
   const o = slot?.options?.find((x) => x.id === optionId);
   if (!o || o.eur == null) return slot;
-  // The option says for itself whether it has anything to price.
-  const { absent: _was, ...rest } = slot;
+  // The option says for itself whether it has anything to price, and whether its price is an estimate.
+  const { absent: _was, guess: _wasGuess, ...rest } = slot;
   return {
     ...rest,
     ...(o.absent ? { absent: true } : {}),
+    ...(o.guess ? { guess: true } : {}),
     eur: o.eur,
     eurGroup: cents(o.eurGroup),
     pick: slot.owner === 'carta' ? { id: o.id, labelKey: o.labelKey, facts: o.facts, eur: o.eur, eurGroup: o.eurGroup } : null,

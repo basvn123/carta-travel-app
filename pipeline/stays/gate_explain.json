@@ -16,6 +16,14 @@
   "date": "2026-12-25"
  },
  {
+  "key": "BG:private",
+  "old": 110,
+  "new": 31,
+  "reason": "No price of a town moved: 11 towns lost their hostel room and 9 keep it (24 to 54 euro, Sofia 29 and Plovdiv 29 among them). Chernomorets 211, Koprivshtitsa 250, Sveti Vlas 160 and Rila 196 were over twice the 3-star of their own town; the other seven, one to three properties each at 117 to 222 euro, then stood over three times the country median",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
   "key": "CY:private",
   "old": 253,
   "new": 58,
@@ -66,8 +74,8 @@
  {
   "key": "all:private:places",
   "old": 1529,
-  "new": 868,
-  "reason": "669 went and 8 came, the ten cities among them: 392 had no real hostel row left (apartments and hotels from the hostel search), 155 cost more than the town's 4-star hotels, 94 were over three times the country median, 21 belong to a list of another town, 7 rest on a hostel price no bed can have",
+  "new": 852,
+  "reason": "685 went and 8 came, the ten cities among them: 392 had no real hostel row left (apartments and hotels from the hostel search), 155 cost more than the town's 4-star hotels, 9 more than twice its 3-star where it has no 4-star, 101 were over three times the country median, 21 belong to a list of another town, 7 rest on a hostel price no bed can have",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
  },

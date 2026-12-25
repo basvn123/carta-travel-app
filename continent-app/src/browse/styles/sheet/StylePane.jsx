@@ -9,7 +9,7 @@ import { useFocusTrap } from '../../../hooks/useFocusTrap.js';
 import { useI18n } from '../../../i18n/index.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
 import { formatMoney } from '../../../lib/money.js';
-import { bedIsGuess } from '../../../lib/price/display.js';
+import { bedIsGuess, bedTier } from '../../../lib/price/display.js';
 import { prefersReducedMotion, useDialogExit } from '../../../lib/motion.js';
 import { offeredStayTiers } from '../../../lib/runtime_pricing.js';
 import { MAX_STYLES, WHO_KINDS, afterChoicesChange, draftFromTemplate, kindOfCounts } from '../../../lib/travelStyles.js';
@@ -412,7 +412,7 @@ function Rolling({ value }) {
 /** The place's own day: the figure, its parts, the receipt a tap further. */
 function PlaceTop({ t, place, shown, onReceipt }) {
   const { day, cost } = place;
-  const stay = cost.tierFallback ? 'home' : shown.stay;
+  const stay = bedTier(cost, shown.stay);
   const [key, args] = day.basis;
   const bed = bedLine(t, stay);
   return (

@@ -60,7 +60,7 @@ rules:
   - {id: prices.accommodation_scraped, layer: prices, field: accommodation_scraped, level: must_have, kind: soft, min: 0.84}  # 86.6%
   # Measured is stricter since 2026-12-25 (bed_rules.is_measured): a place whose
   # every price is an estimate no longer counts. On the build of the October
-  # journal 3,285 places have a scraped price (85.2%) and 3,146 a measured one
+  # journal 3,276 places have a scraped price (85.2%) and 3,137 a measured one
   # (81.6%); the floor is under that. Before, one rule with the floor above
   # stood for both and called those 139 places measured. The scraped rule only warns
   # here, and the publish guard refuses on it under the name of the measured one,

@@ -85,6 +85,33 @@ def test_a_dorm_dearer_than_a_private_room_or_hotel3_drops_the_dorm_only():
     assert order_violations({"private": 70, "hotel2": 90, "hotel3": 90, "bnb_home": {"2": 40}}) == []
 
 
+def test_without_a_4_star_a_private_room_above_twice_the_3_star_goes():
+    # Koprivshtitsa: one whole house sold as a hostel's private room.
+    assert clean_all({"private": 250, "hotel2": 45, "hotel3": 57}) == ({"hotel2": 45, "hotel3": 57}, [("private", "order")])
+    assert clean_all({"private": 114, "hotel3": 57})[1] == []
+    # With a 4-star that one decides, as before; without any hotel nothing contradicts the room.
+    assert clean_all({"private": 130, "hotel3": 57, "hotel4": 140})[1] == []
+    assert clean_all({"private": 250, "dorm": 30})[1] == []
+    # Two stars that cancel each other leave the room to the 3-star, and a second pass drops nothing.
+    beds = {"private": 200, "hotel3": 80, "hotel4": 260, "hotel5": 250}
+    out, dropped = clean_all(beds)
+    assert out == {"hotel3": 80} and clean_all(out)[1] == [] and ("private", "order") in dropped
+
+
+def test_a_thin_home_far_above_the_hotels_goes():
+    def rec(n, home, **hotels):
+        beds = {"bnb_home": {"2": home}, **hotels}
+        return {"beds": beds, "month": {}, "src": {"bnb_home": {"n": n, "q": "modelled"}, **{t: {"n": 9} for t in hotels}}}
+    # Berlin: two homes at 370 euro beside a 4-star of 127.
+    out, dropped = clean_all(rec(2, 370, hotel3=90, hotel4=127))
+    assert dropped == [("bnb_home", "thin_dear")] and "bnb_home" not in out["src"]
+    assert clean_all(rec(2, 254, hotel4=127))[1] == []          # twice is not over twice
+    assert clean_all(rec(3, 370, hotel4=127))[1] == []          # enough homes: the town is dear
+    assert clean_all(rec(1, 200, hotel3=90))[1] == [("bnb_home", "thin_dear")]      # no 4-star: the 3-star
+    assert clean_all(rec(1, 370))[1] == []                      # nothing to hold it against
+    assert clean_all({"bnb_home": {"2": 370}, "hotel4": 127})[1] == []              # the master knows no sample
+
+
 def test_a_figure_under_the_floor_is_dropped_bnb_home_too():
     assert under_floor({"dorm": 9, "hotel3": 10, "bnb_home": {"2": 5}}) == ["dorm", "bnb_home"]
     beds, dropped = clean_all({"dorm": 9, "hotel3": 100, "bnb_home": {"2": 5}})

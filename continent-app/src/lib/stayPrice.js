@@ -38,7 +38,7 @@
 import { stayRecord } from './staysData.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
-import { pickTier, roomsFor, dormBeds } from './price/ladder.js';
+import { pickTier, standIns, roomsFor, dormBeds } from './price/ladder.js';
 
 export const STAY_TIERS = ['dorm', 'private', 'room', 'home', 'hotel2', 'hotel3', 'hotel4', 'hotel5'];
 
@@ -221,7 +221,8 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null
  *   month     1..12 when there is no start date (the Explore month filter)
  *   fees      meta.stays.fees
  *
- * Returns null when the destination has no bed price at all, else
+ * Returns null when the destination has no bed price at all, or only of a kind that may not stand in for
+ * the one asked for (a hostel for a hotel or an entire place: price/ladder.js standIns), else
  *   { total, perPerson, perNight, nightlyPp, rate, unit, units, tier,
  *     tierRequested, fallback, season, cleaning, service, weeklyDiscount,
  *     q, guess, from, km, n, captured, basis }
@@ -233,7 +234,7 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
   month = null, fees = null } = {}) {
   if (!dest?.accommodation?.beds) return null;
   const want = normaliseTier(tier);
-  const offered = tiersAt(dest);
+  const offered = standIns(want, tiersAt(dest));
   const e3 = isOn('E3');
   // E3 (A-2, G-6): a tier the town lacks falls down the declared ladder (config stay.fallback_order),
   // the entire place last; before, it was the entire place, else whatever came first.
