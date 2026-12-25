@@ -1,5 +1,5 @@
 {
- "about": "D7 (data4): real rows of the trails lab, 2026-12. want is typed from the row's own tags, never from an output. Already good rows must stay byte for byte. Halves judge_1 and judge_2: the rows the judges found worse, coded or cut, and their right neighbours, so not blind.",
+ "about": "D7 (data4): real rows of the trails lab, 2026-12. want is typed from the row's own tags, never from an output. Already good rows must stay byte for byte. Halves judge_1, judge_2 and judge_3: the rows the judges found worse, coded or cut, and their right neighbours, so not blind.",
  "rows": [
   {"id": 134171, "country": "NL", "cause": "cut / stage number lost", "tags": {"to": "pontje Varik", "ref": "LAW4", "from": "Lus Rossum", "name": "MvR Etappe03-Alt2", "operator": "Wandelnet / Nivon", "wikidata": "Q2077406", "wikipedia": "nl:Maarten van Rossumpad"}, "want": "Maarten van Rossumpad Etappe 03-Alt2", "half": "dev"},
   {"id": 31397, "country": "FR", "cause": "cut / place lost: the start", "tags": {"name": "E12 France, Salses-le-Château - Port-la-Nouvelle"}, "want": "E12 France, Salses-le-Château - Port-la-Nouvelle", "half": "held_out"},
@@ -163,6 +163,7 @@
   {"id": 184903, "country": "DE", "cause": "already good", "tags": {"name": "Zubringer zum E11", "ref": "ZE11", "from": "Bahnhof Küstrin-Kietz", "to": "Reitwein"}, "want": "Zubringer zum E11", "half": "judge_2"},
   {"id": 38978, "country": "FR", "cause": "already good", "tags": {"name": "Liaison GR34 - GR38", "operator": "FFRP"}, "want": "Liaison GR34 - GR38", "half": "judge_2"},
   {"id": 75624, "country": "BG", "cause": "coded / code in front", "tags": {"name": "ST701 Sofia - Mladost3", "name:en": "ST701 Sofia - Mladost3", "ref": "ST701", "from": "Nedelya, Sofia centre", "to": "Mladost 3", "operator": "Sultans Trail Foundation", "description": "Stage in the Sultans Trail, a historic and cultural long-distance hiking route from Vienna to Istanbul.", "wikipedia": "en:Sultans Trail"}, "want": "Sofia - Mladost3", "half": "judge_2"},
-  {"id": 72936, "country": "HU", "cause": "already good", "tags": {"name": "IVV, Tatai körtúra (Zöld IVV - Öreg-tó)"}, "want": "IVV, Tatai körtúra (Zöld IVV - Öreg-tó)", "half": "judge_2"}
+  {"id": 72936, "country": "HU", "cause": "already good", "tags": {"name": "IVV, Tatai körtúra (Zöld IVV - Öreg-tó)"}, "want": "IVV, Tatai körtúra (Zöld IVV - Öreg-tó)", "half": "judge_2"},
+  {"id": 134191, "country": "NL", "cause": "a stage without its places", "tags": {"name": "Nederlands Kustpad deel 3, sectie 03", "ref": "LAW 5-3", "from": "Makkum", "to": "Harlingen", "symbol": "white-over-red", "operator": "Wandelnet / Nivon", "wikipedia": "nl:Nederlands Kustpad"}, "want": "Nederlands Kustpad deel 3, sectie 03: Makkum - Harlingen", "half": "judge_3"}
  ]
 }

@@ -1314,7 +1314,7 @@ def never_worse(original, cleaned, country=None, content=True):
 # ---------------------------------------------------------------------------
 
 _STAGE_RE = re.compile(r"(?i)\b(etappe|stage|\u00e9tape|etapa|tappa|section|abschnitt|teil|deel|"
-                       r"odcinek|\u00fasek|etap|sektion|secteur|tramo)\b")
+                       r"odcinek|\u00fasek|etap|sektion|sectie|secteur|tramo)\b")
 _GENERIC_RE = re.compile(r"(?i)^(rundweg|wanderweg|rundwanderweg|wandelroute|circuit|sentier|"
                          r"sentiero|ruta|trail|route|weg|loop|walk|szlak|camino|percorso)\s*"
                          r"(nr\.?|no\.?|n\u00b0)?\s*[\w\-]{0,4}\d+\s*$")

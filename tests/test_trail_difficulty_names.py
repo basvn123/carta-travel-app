@@ -805,8 +805,8 @@ def test_a_prefix_never_ends_at_an_in_word_hyphen_and_a_cut_is_at_a_boundary():
 # -- D7 (data4): the golden set ------------------------------------------------
 # 120 real rows: 60 the old code shipped cut, coded or under another name, and
 # 60 it had right. "want" is typed from the row's own tags. The rules were made
-# on the dev half; the held-out half was only run at the end. judge_1 and judge_2
-# hold the rows the judges (2026-12) found worse, coded or cut, each with its cause.
+# on the dev half; the held-out half was only run at the end. judge_1, judge_2 and
+# judge_3 hold the rows the judges (2026-12) found worse, coded or cut, each with its cause.
 GOLDEN = json.loads((ROOT / "tests" / "fixtures" / "trail_name_golden.json").read_text(encoding="utf-8"))["rows"]
 
 
@@ -831,10 +831,10 @@ def golden_names(rows):
 GOLDEN_MISSES = {62602: "E7: Murtenica – Sjenica", 67962: "E7: Sjenica – Gradac"}
 
 
-@pytest.mark.parametrize("half", ["dev", "held_out", "judge_1", "judge_2"])
+@pytest.mark.parametrize("half", ["dev", "held_out", "judge_1", "judge_2", "judge_3"])
 def test_the_golden_rows_ship_the_name_their_tags_say(half):
     rows = [r for r in GOLDEN if r["half"] == half]
-    assert len(rows) == {"dev": 60, "held_out": 60, "judge_1": 21, "judge_2": 22}[half]
+    assert len(rows) == {"dev": 60, "held_out": 60, "judge_1": 21, "judge_2": 22, "judge_3": 1}[half]
     got = golden_names(rows)
     wrong = {r["id"]: (got[r["id"]], r["want"]) for r in rows if got[r["id"]] != r["want"]}
     assert {i: g for i, (g, _want) in wrong.items()} == {r["id"]: GOLDEN_MISSES[r["id"]] for r in rows if r["id"] in GOLDEN_MISSES}
