@@ -201,13 +201,27 @@
    ]
   },
   "dayRoute.js": {
-   "why": "geodesy or a distance cut for places and maps; not a euro amount",
+   "why": "geodesy or a distance cut for places and maps, and the walking speeds (km/h) past which a routed minute count is no walk; not a euro amount",
    "names": [
     "STEP_FREE_LEG_KM",
     "DETOUR_RATIO",
     "DETOUR_EXTRA_KM",
     "FAR_KM",
-    "OFF_PATH_M"
+    "OFF_PATH_M",
+    "TOO_FAST_KMH",
+    "STROLL_KMH"
+   ]
+  },
+  "dayCheck.js": {
+   "why": "when a day must be home, the earliest visit, the lunch gap, the slack between two stops and a visit without a length, in minutes, and the age under which a child sets the pace; not a euro amount. They stay in the file because an Edge Function runs it without the app's config; the walking and lunch numbers it shares with the day clock come from DAY in planner/daySchedule.js",
+   "names": [
+    "HOME_BY_MIN",
+    "HOME_BY_CHILD_MIN",
+    "SMALL_CHILD_AGE",
+    "EARLIEST_VISIT_MIN",
+    "LEG_SLACK_MIN",
+    "DEFAULT_DWELL_MIN",
+    "LUNCH_GAP_MIN"
    ]
   },
   "daySpread.js": {

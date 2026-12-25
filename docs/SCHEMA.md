@@ -388,7 +388,10 @@ Rewritten for rating v5 (T762); the section described rating_v2 until then.
                                  //   | good >= 6.9 | pleasant >= 6.0 | null
   "why": "Ancient capital ...",  // v19: the English reason (hand, else rubric); the other
                                  //   five languages are lazy files, see Schema v19
-  "class_rank": { "class": "metro", "pct": 99, "scope": "europe" }   // v19
+  "class_rank": { "class": "metro", "pct": 99, "scope": "europe", "top": 2 }
+                                 // v19; `top` (E11, additive, absent before the first run) is the n of
+                                 //   "Top n%": the share of the class scoring at least as high, rounded
+                                 //   up. `pct` gives a tie its best position: never print it as "top n%"
 }
 ```
 
@@ -1063,6 +1066,8 @@ here yet.
 | `place` | destination | every | not yet described (place class and visit hours, `apply_place_layer.py`) |
 | `country_rank` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_n` | destination | every | not yet described (`country_context_layer.py`) |
+| `country_top_pct` | destination | pending | the n of "top n%" in the country: the share of its places scoring at least as high, rounded up, so a tie shares the lower claim (E11, `country_context_layer.py`); pending until the committed wire carries it |
+| `country_tied` | destination | pending | how many places of the country hold this score, itself included; 1 = alone (E11, `country_context_layer.py`); pending until the committed wire carries it |
 | `country_percentile` | destination | every | not yet described (`country_context_layer.py`) |
 | `country_badge` | destination | every | not yet described (`country_context_layer.py`) |
 | `class_percentile` | destination | every | not yet described (`country_context_layer.py`) |
@@ -1328,6 +1333,10 @@ meaning; R4 replaces the old keys.
   per place class (pipeline/poi_labels.py). `rate` is derived from it (3/2/1,
   1 for a null label). Since T785 the shards ship `label` only and
   `lib/appData.js` `fetchDestPois` derives `rate` on load; the master keeps both.
+- `nearby` (true) and `km` (E11, additive, both absent otherwise): a nationally
+  recognised sight outside the place but within `depth.reach_km` (25 km), at
+  least as significant as the place's own weakest must-see. Its `label` stays
+  `worth_a_look`; at most the class's must-see cap per place. No page reads it yet.
 - `category`: one of the eight of config `poi_categories`.
 - `tags`: practical tags from OpenStreetMap where a harvest answered
   (`free` from the `fee` tag); a key absent is unknown, never false.

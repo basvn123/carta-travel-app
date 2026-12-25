@@ -81,6 +81,7 @@ import {
   extractSupabaseCalls, validateDbContract,
   normaliseCatalogue, CATALOGUE_SQL, validateV19Pois, validateNatureWires, validateTrailImages, validateTrailTreks, validateTrailWayBack,
   validateEntryRules,
+  mergeBackProblems,
 } from './contract.mjs';
 import { schemaKeySet } from '../../src/lib/wireSchema.js';
 import { splitCatalogue, mergeCatalogue } from '../../src/lib/bootIndex.js';
@@ -401,14 +402,26 @@ if (seed && seed in PAYLOAD_SEEDS) {
       // with items_full stripped, so they are checked only where they exist.
       const { boot, chunks } = splitCatalogue(clone(real));
       for (const k of Object.keys(chunks)) boot.chunks[k] = 'derived';
-      const { core, missing } = mergeCatalogue(boot, chunks);
-      const back = Object.keys(core.destinations).length;
-      if (missing || back !== Object.keys(real.destinations).length) {
-        fail(`the boot index split does not merge back: ${missing} rows missing, `
-          + `${back} of ${Object.keys(real.destinations).length} destinations returned`);
+      const sent = Object.keys(real.destinations);
+      const { aliases } = JSON.parse(fs.readFileSync(path.join(APP_ROOT, 'config', 'place-aliases.json'), 'utf8'));
+      const mergedBack = (files) => {
+        const { core, missing } = mergeCatalogue(boot, files);
+        const back = Object.keys(core.destinations);
+        return { n: back.length, problems: [...(missing ? [`${missing} rows missing`] : []), ...mergeBackProblems(sent, back, aliases)] };
+      };
+      const { n: back, problems: lost } = mergedBack(chunks);
+      if (lost.length) {
+        fail(`the boot index split does not merge back: ${lost.join('; ')}`);
       } else {
-        pass(`boot index derived in memory with splitCatalogue() and merged back with mergeCatalogue() (${back} destinations)`);
+        pass(`boot index derived in memory with splitCatalogue() and merged back with mergeCatalogue() (${back} destinations`
+          + `${back < sent.length ? `, ${sent.length - back} retired pages left out` : ''})`);
       }
+      // The check must notice one lost row, whatever the retired pages do.
+      const known = new Set(aliases.flatMap((a) => [a.from, a.to]));
+      const [file, victim] = Object.entries(chunks).flatMap(([k, rows]) => Object.keys(rows).map((id) => [k, id])).find(([, id]) => !known.has(id));
+      const rest = Object.fromEntries(Object.entries(chunks[file]).filter(([id]) => id !== victim));
+      if (mergedBack({ ...chunks, [file]: rest }).problems.length) pass(`merge back with one row lost (${victim})  ->  rejected`);
+      else fail(`merge back with one row lost (${victim}) was ACCEPTED; the gate is vacuous for it`);
       const names = Object.keys(chunks).sort();
       wires = {
         boot,

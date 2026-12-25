@@ -263,6 +263,12 @@
 .day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) { grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: var(--tap); }
 .day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-body { grid-column: 3 / -1; padding: 0; }
 .day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-time { padding: 0 0 0 var(--space-1); color: var(--text-2); font-size: var(--text-label); }
+/* With the home line (dayHome.js) the row holds three lines or more: the time and its mark
+   stay on "Day done", else 15:15 stands beside "Closed on Monday". */
+.day-ws .dayp .dayt.is-grid > li.dayt-end.has-note { align-items: start; }
+.day-ws .dayp .dayt.is-grid > li.dayt-end.has-note > :is(.dayt-time, .dayt-rail, .dayt-body) { padding-top: var(--space-2); }
+.day-ws .dayp .dayt.is-grid > li.dayt-end.has-note > .dayt-rail { align-items: flex-start; }
+.day-ws .dayp .dayt.is-grid > li.dayt-end.has-note > .dayt-rail::before { bottom: auto; height: var(--space-2); }
 .day-ws .dayp .dayt.is-grid .dayt-time { display: block; }
 .day-ws .dayp .dayt.is-grid .dayt-rail > svg { border: 0; background: var(--plan-sand); outline-color: var(--plan-sand); color: var(--text-2); }
 .day-ws .dayp .dayt.is-grid > li.dayt-stop {
