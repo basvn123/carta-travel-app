@@ -934,6 +934,9 @@ function constAt(code, name, at) {
   if (at === Infinity) return all.length ? all[0] : -1;
   const taken = takenAt(code, name, at);
   const near = all.filter((j) => j <= at && j > taken && inScope(code, j, at)).pop();
+  // A `let` or a destructured name nearer than that const hides it too.
+  const other = new RegExp(`\\b(?:(?:let|var)\\s[^;=]*|const\\s*[{[][^;=]*)(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
+  if ([...code.slice(0, at).matchAll(other)].some((m) => m.index > (near ?? -1) && inScope(code, m.index, at))) return -1;
   if (taken >= 0) return near ?? -1;
   return near ?? ends(new RegExp(`^(?:export\\s+)?${decl}`, 'gm')).find((j) => j > at) ?? -1;
 }

@@ -48,7 +48,10 @@ test("a parameter or a loop variable hides a const of the same name", () => {
     "const t = 'a_one'; ['a_two'].forEach((t) => supabase.from(t).delete());",
     "const t = 'a_one'; ['a_two'].forEach(t => supabase.from(t).delete());",
     "const t = 'a_one'; for (const t of list) { supabase.from(t).delete(); }",
+    "const t = 'a_one'; function f() { let t = 'a_two'; return supabase.from(t).delete(); }",
+    "const t = 'a_one'; function f(o) { const { t } = o; return supabase.from(t).delete(); }",
   ]) assert.equal(read(code).dynamic.length, 1, code);
+  assert.deepEqual(tables("const t = 'a_one'; function f() { let t = 'a_two'; }\nsupabase.from(t).delete();"), ["a_one:"]);
   // Only inside it: a function that is already closed hides nothing.
   assert.deepEqual(tables("const t = 'a_one'; const ids = list.map((t) => t.id); supabase.from(t).delete();"), ["a_one:"]);
 });

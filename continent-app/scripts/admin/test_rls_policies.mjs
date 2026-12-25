@@ -1386,6 +1386,17 @@ function runTests(bin) {
       const r = affectedAs('third', sql);
       check(`a joined member cannot ${what}`, nothing(r), describe(r));
     }
+    // And the other way round: the owner of a circle is no owner of what a member puts in.
+    const ownLimit = affectedAs('third', `insert into public.circle_budgets (circle_id, max_trip) values ('${CIRCLE}', 450)`);
+    const limitSeen = countAs('victim', 'circle_budgets', `circle_id = '${CIRCLE}' and user_id = '${THIRD}'`);
+    check('the owner does not read the limit of a member', ownLimit.ok && ownLimit.out === '1' && limitSeen.ok && limitSeen.out === '0',
+      `${describe(ownLimit)} / ${describe(limitSeen)}`);
+    const ownMessage = affectedAs('third', `insert into public.circle_messages (circle_id, body) values ('${CIRCLE}', 'from a member')`);
+    const messageGone = affectedAs('victim', `delete from public.circle_messages where circle_id = '${CIRCLE}' and author = '${THIRD}' and body = 'from a member'`);
+    check('the owner cannot take away the message of a member', ownMessage.ok && ownMessage.out === '1' && nothing(messageGone),
+      `${describe(ownMessage)} / ${describe(messageGone)}`);
+    affectedAs('third', `delete from public.circle_budgets where circle_id = '${CIRCLE}' and user_id = '${THIRD}'`);
+    affectedAs('third', `delete from public.circle_messages where circle_id = '${CIRCLE}' and author = '${THIRD}' and body = 'from a member'`);
     const strangerCircle = runAs('victim', `insert into public.circle_members (circle_id, user_id, invited_by) values ('${CIRCLE}', '${PLAIN}', '${VICTIM}')`);
     check('and the owner cannot invite somebody who is not a friend (078)',
       !strangerCircle.ok && /row-level security/i.test(strangerCircle.err), describe(strangerCircle));
