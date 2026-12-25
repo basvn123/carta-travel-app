@@ -484,6 +484,16 @@
    "note": "famous coverage: 22 Wikipedia languages, missing from the wire"
   },
   {
+   "n": "Lake Velence",
+   "cc": "HU",
+   "kind": "lake",
+   "wd": "Q847072",
+   "why": "famous",
+   "note": "famous coverage: 29 Wikipedia languages, missing from the wire",
+   "lat": 47.2083,
+   "lon": 18.6
+  },
+  {
    "n": "Lough Allen",
    "cc": "IE",
    "kind": "lake",
@@ -674,6 +684,16 @@
    "note": "famous coverage: 88 Wikipedia languages, missing from the wire"
   },
   {
+   "n": "Drūkšiai",
+   "cc": "LT",
+   "kind": "lake",
+   "wd": "Q597311",
+   "why": "famous",
+   "note": "famous coverage: 34 Wikipedia languages, missing from the wire",
+   "lat": 55.6219,
+   "lon": 26.5825
+  },
+  {
    "n": "Lake Burtnieks",
    "cc": "LV",
    "kind": "lake",
@@ -752,6 +772,36 @@
    "wd": "Q861703",
    "why": "famous",
    "note": "famous coverage: 23 Wikipedia languages, missing from the wire"
+  },
+  {
+   "n": "Dąbie Lake",
+   "cc": "PL",
+   "kind": "lake",
+   "wd": "Q1158664",
+   "why": "famous",
+   "note": "famous coverage: 26 Wikipedia languages, missing from the wire",
+   "lat": 53.4658,
+   "lon": 14.6531
+  },
+  {
+   "n": "Lake Solina",
+   "cc": "PL",
+   "kind": "lake",
+   "wd": "Q1760896",
+   "why": "famous",
+   "note": "famous coverage: 20 Wikipedia languages, missing from the wire",
+   "lat": 49.3742,
+   "lon": 22.4522
+  },
+  {
+   "n": "Bâlea Lak",
+   "cc": "RO",
+   "kind": "lake",
+   "wd": "Q794973",
+   "why": "famous",
+   "note": "famous coverage: 22 Wikipedia languages, missing from the wire",
+   "lat": 45.602,
+   "lon": 24.617
   },
   {
    "n": "Palić Lake",

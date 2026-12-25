@@ -71,6 +71,7 @@ from peak_sources import haversine_km, load_cache  # noqa: E402
 from harvest_peaks import (COUNTRIES, COUNTRY_QID, fold,  # noqa: E402
                            name_tokens)
 import peak_index as pi  # noqa: E402
+import seed_peaks  # noqa: E402
 import nature_tiers  # noqa: E402  (v5 parts, T761)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import explore_overlay as xov  # noqa: E402  (T641: lift hours)
@@ -1442,12 +1443,15 @@ def main():
 
         # STEP 3: dedupe, then STEP 4: the region quota, then the country's
         # sanity ceiling.
-        rows = dedupe(rows)
+        famous = {peak_id(p) for p, _c, _s in scored
+                  if seed_peaks.is_famous(p)}
+        # The famous one wins over a better scoring needle next door: Torre
+        # Lavaredo stands 900 m from the Tre Cime it belongs to.
+        rows = dedupe(sorted(rows, key=lambda r: r["id"] not in famous))
+        rows.sort(key=lambda r: -r["score"])
         kept = quota_ordered(rows, qmod)[:args.max_per_country]
         # D25: a famous mountain that passed every gate is not cut by the
         # region quota or the country ceiling; it ships rated, beyond them.
-        famous = {peak_id(p) for p, _c, _s in scored
-                  if (p.get("seed") or {}).get("why") == "famous"}
         rows = keep_famous(rows, kept, famous | kept_before)
         rows.sort(key=lambda r: -r["score"])
 
@@ -1464,8 +1468,7 @@ def main():
         # it on the list, the famous coverage report did.
         for peak, _comps, _score in unrated_pool:
             rid = peak_id(peak)
-            if (peak.get("seed") or {}).get("why") != "famous" \
-                    and rid not in kept_before:
+            if not seed_peaks.is_famous(peak) and rid not in kept_before:
                 continue
             if rid in seen_ids or any(
                     haversine_km(peak["lat"], peak["lon"], r["lat"], r["lon"])

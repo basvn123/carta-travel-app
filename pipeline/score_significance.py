@@ -11,8 +11,11 @@ independent open signals, per the 2026-08 open-data playbook:
   s_heritage   heritage designation (Wikidata P1435 or the OTM register flag)
   s_wv         Wikivoyage See/Do listing membership, weighted by how early
                the editor placed it (expert curation, counters popularity bias)
-  s_prior      the old rate as a weak prior (keeps harvest knowledge alive
-               for POIs no external source corroborates)
+  s_prior      RETIRED (E11, C-2): the old rate as a weak prior. Since T761
+               the rate is derived from the label, and the label from this
+               very score, so it fed the score its own last answer. It is
+               left out as soon as the frozen reference is recalibrated (see
+               compute); until then the old breakpoints still expect it
 
 2026-09 (A2): POIs without a wiki URL - 84% of the catalogue - used to fall
 through to prior-plus-heritage only, which collapsed them into six giant tie
@@ -80,7 +83,8 @@ from provenance import fingerprints, touch_changed  # T1214: activities is edite
 import rating_config
 from rating_config import cfg, section
 from dedupe_pois import name_core, haversine_km
-from backfill_landmarks import TYPE_BLACKLIST, BAD_DESC_RE, tokens
+from backfill_landmarks import TYPE_BLACKLIST, BAD_DESC_RE, names_a_sight, tokens
+import poi_labels
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -139,6 +143,9 @@ def zlog(values, stats):
 
 
 SIG_ANCHOR_KNOTS = cfg("significance.knots")
+
+# The signals of the composite, as a recalibration stamps them on the reference.
+INPUTS = ("views", "sitelinks", "heritage", "wv", "docum")
 
 
 def build_knots(scores, n_knots=SIG_ANCHOR_KNOTS):
@@ -248,8 +255,11 @@ LM_MATCH_M = 0.160     # km: shared-name-token acceptance radius
 LM_TIGHT_M = 0.070     # km: same-place acceptance radius, name or not
 
 
-def build_lm_index(lm):
-    """dest id -> [(qid, lat, lon, sl, art, label_tokens)] worth matching."""
+def build_lm_index(lm, by_noun=True):
+    """dest id -> [(qid, lat, lon, sl, art, label_tokens)] worth matching.
+    ``by_noun`` reads the description properly (names_a_sight, E11); without it
+    the old word search, which loses every "church in Warsaw" to "war", is kept
+    for a reference that was measured with it."""
     out = {}
     for did, rows in lm.items():
         keep = []
@@ -258,11 +268,12 @@ def build_lm_index(lm):
                 qid, lat, lon, sl, _img, art, label, sdesc, types = row
             except (TypeError, ValueError):
                 continue
-            if any(t in TYPE_BLACKLIST for t in types or ()):
-                continue
-            if sdesc and BAD_DESC_RE.search(sdesc):
-                continue
-            if label and BAD_DESC_RE.search(label):
+            if by_noun:
+                if not names_a_sight(types, label, sdesc):
+                    continue
+            elif (any(t in TYPE_BLACKLIST for t in types or ())
+                    or BAD_DESC_RE.search(sdesc or "")
+                    or BAD_DESC_RE.search(label or "")):
                 continue
             keep.append((qid, lat, lon, sl, art, tokens(label or "")))
         if keep:
@@ -294,12 +305,23 @@ def lm_match(item, lm_rows):
 
 def compute(data, ref=None):
     """Score every live POI. ``ref`` is the frozen "significance" reference
-    ({zlog: {views, sitelinks}, knots}); a recalibration passes its own."""
+    ({zlog: {views, sitelinks}, knots, inputs}); a recalibration passes its own.
+
+    ``inputs`` names the signals the breakpoints were measured on. The prior
+    (it.rate) is not among them any more (INPUTS), but a reference from before
+    E11 has no such list and was measured with it: dropping the signal while
+    reading the old breakpoints would push every rated sight down at once. So
+    the recalibration is the switch, and it is the owner's to run.
+    REQUEST to logic4: significance.weights.prior 0.10 -> 0 in rating.json, in
+    the commit that bumps reference_versions.significance to v5.1.
+    """
     if ref is None:
         ref = rating_config.reference("significance")
+    use_prior = "prior" in ref.get("inputs", ("prior",))
     pop = (load_json(ENRICH_CACHE).get("pop")) or {}
     wd = load_json(WD_CACHE)
-    lm_index = build_lm_index(load_json(LM_CACHE) if LM_CACHE.exists() else {})
+    lm_index = build_lm_index(load_json(LM_CACHE) if LM_CACHE.exists() else {},
+                              by_noun=not use_prior)
     wv_index = build_wv_index(load_json(WV_CACHE))
 
     rows = []                      # one per live POI
@@ -339,9 +361,11 @@ def compute(data, ref=None):
                 "did": did, "i": i, "it": it, "mis": misattributed,
                 "views": views, "sl": sl, "heritage": heritage,
                 "wv": wvw, "visitors": visitors, "docum": docum,
-                "prior": (it.get("rate") or 0) / 3.0,
+                "prior": (it.get("rate") or 0) / 3.0 if use_prior else 0.0,
                 "corroborated": bool((url and not misattributed)
                                      or heritage or wvw > 0 or lm_hit),
+                # the label's own reading of the same flag (poi_labels.py)
+                "own_article": bool(url and not poi_labels.borrowed_fame(it, wrec)),
             })
 
     zs_views = zlog([r["views"] for r in rows], ref["zlog"]["views"])
@@ -419,28 +443,39 @@ def compute(data, ref=None):
 
 
 def validate(rows):
-    """Anchor checks standing in for a hand-labelled gold set."""
+    """Anchor checks standing in for a hand-labelled gold set.
+
+    Read on the LABELS (E11, C-17), so call it after poi_labels.label_all: the
+    labels are what a traveller sees, and the quota rate this used to read is
+    overwritten by them. The quota passed 1,664 of 1,664 famous monuments while
+    227 of them shipped as "worth a look".
+    """
     checks = {}
+
+    def picked(r):
+        return r["it"].get("label") in ("must_see", "recommended")
+
     # 1. Unmissable anchors: heritage-designated AND >= 25 sitelinks (a
-    #    world-famous protected monument) must land rate >= 2.
+    #    world-famous protected monument) must be must-see or recommended.
     anchors = [r for r in rows if r["heritage"] and r["sl"] >= 25]
-    ok = sum(1 for r in anchors if r["new_rate"] >= 2)
-    checks["famous_heritage_rate2plus"] = {
+    ok = sum(1 for r in anchors if picked(r))
+    checks["famous_heritage_recommended"] = {
         "total": len(anchors), "pass": ok,
         "recall": round(ok / len(anchors), 3) if anchors else None}
-    # 2. Wikivoyage editors' top picks (first third of See listings) >= 2.
+    # 2. Wikivoyage editors' top picks (first third of See listings), the same.
     picks = [r for r in rows if r["wv"] >= 0.85]
-    ok2 = sum(1 for r in picks if r["new_rate"] >= 2)
-    checks["wv_top_listings_rate2plus"] = {
+    ok2 = sum(1 for r in picks if picked(r))
+    checks["wv_top_listings_recommended"] = {
         "total": len(picks), "pass": ok2,
         "recall": round(ok2 / len(picks), 3) if picks else None}
-    # 3. Anti-noise: nothing uncorroborated may hold rate 3.
-    bad3 = sum(1 for r in rows if r["new_rate"] == 3 and not r["corroborated"])
-    checks["uncorroborated_rate3"] = {"count": bad3, "pass": bad3 == 0}
+    # 3. Anti-noise: nothing without evidence of its own may be a must-see.
+    bad3 = sum(1 for r in rows if r["it"].get("label") == "must_see"
+               and not (r["corroborated"] or r["own_article"]))
+    checks["uncorroborated_must_see"] = {"count": bad3, "pass": bad3 == 0}
     # gate
     recalls = [c["recall"] for c in
-               (checks["famous_heritage_rate2plus"],
-                checks["wv_top_listings_rate2plus"]) if c["recall"] is not None]
+               (checks["famous_heritage_recommended"],
+                checks["wv_top_listings_recommended"]) if c["recall"] is not None]
     checks["gate_passed"] = (bool(recalls)
                              and min(recalls) >= GATE_MIN_ANCHOR_RECALL
                              and bad3 == 0)
@@ -465,13 +500,13 @@ def recalibrate(data, version):
     the second scores them with those stats and samples the breakpoints.
     """
     probe = {"zlog": {"views": (0.0, 1.0), "sitelinks": (0.0, 1.0)},
-             "knots": [[0.0, 0.0], [1.0, 1.0]]}
+             "knots": [[0.0, 0.0], [1.0, 1.0]], "inputs": list(INPUTS)}
     rows, _ = compute(data, probe)
     stats = {"views": zlog_stats([r["views"] for r in rows]),
              "sitelinks": zlog_stats([r["sl"] for r in rows])}
     ref = {"zlog": {k: [round(m, 6), round(sd, 6)] for k, (m, sd)
                     in stats.items()},
-           "knots": [[0.0, 0.0], [1.0, 1.0]]}
+           "knots": [[0.0, 0.0], [1.0, 1.0]], "inputs": list(INPUTS)}
     rows, _ = compute(data, ref)
     ref["knots"] = build_knots([r["score"] for r in rows])
     ref["n_reference_pois"] = len(rows)
@@ -482,6 +517,34 @@ def recalibrate(data, version):
     path = rating_config.write_part("significance", ref, version)
     print(f"significance reference {version}: {len(rows)} POIs, zlog "
           f"{ref['zlog']} -> {path}")
+
+
+def put_back(data, rows, sig_only=False):
+    """Write sig, pop and the labels of ``rows`` into ``data`` (in memory).
+    Returns (n sig changed, n pop set, {class: Counter(label)})."""
+    pop = (load_json(ENRICH_CACHE).get("pop")) or {}
+    n_sig = n_pop = 0
+    for r in rows:
+        it = r["it"]
+        if it.get("sig") != r["sig"]:
+            it["sig"] = r["sig"]
+            n_sig += 1
+        if sig_only:
+            continue
+        url = it.get("wiki")
+        if r["mis"]:
+            # town/station article fame is not this POI's fame; the UI
+            # orders same-rate sights by pop, so a poisoned value would
+            # float the knockoffs.
+            it.pop("pop", None)
+        elif url and url in pop and it.get("pop") != int(pop[url]):
+            it["pop"] = int(pop[url])
+            n_pop += 1
+    # v5 (T761): the labels (must-see, recommended, worth a look, capped per
+    # place class) decide what the traveller sees, and `rate` is derived from
+    # them until the app reads the label (R4). The quota rate stays in the
+    # report and the ledger only.
+    return n_sig, n_pop, {} if sig_only else poi_labels.label_all(data)
 
 
 def main():
@@ -505,6 +568,13 @@ def main():
         recalibrate(data, args.version)
         return
     rows, by_dest = compute(data)
+    # Write into the loaded copy first and label it, so the gate below judges the
+    # labels a traveller would get; the file is written only after it passed.
+    before = fingerprints(data["destinations"], "activities")
+    for r in rows:
+        r["old_rate"] = r["it"].get("rate") or 0
+    n_sig, n_pop, by_class = put_back(data, rows, args.sig_only)
+    n_rate = sum((r["it"].get("rate") or 0) != r["old_rate"] for r in rows)
     checks = validate(rows)
 
     old_dist = defaultdict(int)
@@ -512,12 +582,12 @@ def main():
     movers = []
     cors = []
     for did, rs in by_dest.items():
-        cor = spearman([r["it"].get("rate") or 0 for r in rs],
+        cor = spearman([r["old_rate"] for r in rs],
                        [r["new_rate"] for r in rs])
         if cor is not None:
             cors.append((did, round(cor, 3)))
     for r in rows:
-        old = r["it"].get("rate") or 0
+        old = r["old_rate"]
         old_dist[old] += 1
         new_dist[r["new_rate"]] += 1
         if abs(old - r["new_rate"]) >= 2:
@@ -550,7 +620,7 @@ def main():
     atomic_write_json(OUT_REPORT, report)
     ledger = defaultdict(list)
     for r in rows:
-        ledger[r["did"]].append([r["i"], r["it"].get("rate") or 0,
+        ledger[r["did"]].append([r["i"], r["old_rate"],
                                  r["new_rate"], round(r["blend"], 4)])
     atomic_write_json(OUT_LEDGER, ledger, indent=None, separators=(",", ":"))
     print(f"report -> {OUT_REPORT}\nledger -> {OUT_LEDGER}")
@@ -559,38 +629,8 @@ def main():
         if not checks["gate_passed"]:
             print("GATE FAILED: not writing the master.")
             sys.exit(1)
-        pop = (load_json(ENRICH_CACHE).get("pop")) or {}
-        before = fingerprints(data["destinations"], "activities")
-        n_rate = n_pop = n_sig = 0
-        for r in rows:
-            it = r["it"]
-            if it.get("sig") != r["sig"]:
-                it["sig"] = r["sig"]
-                n_sig += 1
-            if args.sig_only:
-                continue
-            if (it.get("rate") or 0) != r["new_rate"]:
-                it["rate"] = r["new_rate"]
-                n_rate += 1
-            url = it.get("wiki")
-            if r["mis"]:
-                # town/station article fame is not this POI's fame; the UI
-                # orders same-rate sights by pop, so a poisoned value would
-                # float the knockoffs.
-                if "pop" in it:
-                    del it["pop"]
-            elif url and url in pop and it.get("pop") != int(pop[url]):
-                it["pop"] = int(pop[url])
-                n_pop += 1
-        if not args.sig_only:
-            # v5 (T761): the quota rate above orders a place's POIs; the
-            # labels (must-see, recommended, worth a look, capped per place
-            # class) decide what the traveller sees, and `rate` is derived
-            # from them until the app reads the label (R4).
-            import poi_labels
-            by_class = poi_labels.label_all(data)
-            for cls, c in sorted(by_class.items()):
-                print(f"  labels {cls}: " + ", ".join(f"{k} {c[k]:,}" for k in poi_labels.LABELS))
+        for cls, c in sorted(by_class.items()):
+            print(f"  labels {cls}: " + ", ".join(f"{k} {c[k]:,}" for k in poi_labels.LABELS))
         n_touched = touch_changed(data["destinations"], "activities", before)
         print(f"  provenance: {n_touched} activities blocks re-dated")
         atomic_write_json(DATA, data)

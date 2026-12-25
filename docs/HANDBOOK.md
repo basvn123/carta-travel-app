@@ -561,6 +561,7 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **Where it lives.** App: `continent-app/src/lib/rating.js`, `continent-app/config/rating.json`, `continent-app/src/components/RatingBadge.jsx`. Pipeline: `pipeline/rating_layer.py`, `pipeline/apply_rating_layer.py`, `pipeline/appeal_scale.py`, `pipeline/rating_config.py`. Docs: `archive/execution-2026-11-11:archive/docs-2026-11/RATING_RUBRIC.md`.
 
 **Limits.**
+- About a third of the places (1,396 of 3,855) sit under 6.0 and carry no band word. That is by construction (the class averages lie between 6.2 and 7.0), not missing data.
 - `rating_layer.py`'s module docstring still describes rating v4 (weights 0.70/0.13/0.06/0.11). That is the rollback path (`formula: "v4"`), not what runs.
 - `rating.month_scores` (a score per month) is read by `lib/match.js` and `lib/placeOverview.js` but no pipeline code writes it, so the base score is always used. Not found in code (register T504-d).
 - POI lists are cut at 52 items for 1,674 places, which skews depth for large places (T761-c).
@@ -632,7 +633,9 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 
 **Where it lives.** `pipeline/rating_layer.py`.
 
-**Limits.** No shipped POI kind is food, drink or market, so those categories are empty (T761-f). The 52-item POI cap truncates big cities (T761-c).
+**Evidence v2 (E11, built, OFF, not recommended yet).** `evidence_v2.live` in `rating.json`, absent = off (`rating_config.switch`). It measures a lake to its shore instead of its middle point, and adds to the raw depth the sights of note no cap has cut (`sights_of_note`, the landmark harvest, each sight counted for one place). Depth then agrees better with the hand scores (rank correlation for metros 0.31 to 0.62, cities 0.08 to 0.31, villages 0.05 to 0.17), but the sourced pairs do not improve: dev 63 to 64 of 69, fresh 57 to 56 of 60, while about 1,800 places move 0.3 or more. A reference measured the other way is refused, so turning it on needs a recalibration in the same run.
+
+**Limits.** No shipped POI kind is food, drink or market, so those categories are empty (T761-f). The 52-item POI cap truncates big cities (T761-c): it is why Berlin and Lisbon score low on depth.
 
 ---
 
@@ -678,8 +681,9 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 
 **How it works.**
 - Reason: `ratingWhy` loads the reader's language file, English as fallback.
-- In Europe: from `rating.class_rank.pct`. Inside the top 10% (`CLASS_RANK_MIN_PCT` 90) it reads "Top n% of villages" with `n = max(1, round(100 - pct))`; otherwise "above n%".
-- In the country: `share = country_rank / country_n`. Rank 1 reads "best in the country"; share at most 0.1 reads "top n%"; otherwise "above (1 - share) x 100%".
+- In Europe: from `rating.class_rank.top` (E11). At 10 or less (`TOP_SHARE_MAX`) it reads "Top n% of villages"; otherwise "above (100 - n)%". Data without `top` shows no line.
+- In the country (`countryStanding`): from `country_top_pct`. Alone at rank 1 (`country_tied` 1) reads "best in the country"; 10 or less reads "top n%"; otherwise "above (100 - n)%". Data without the field shows no line.
+- The "Top of {country}" tag on the place page and the PDF cover also asks for `country_tied` 1 (`isTopOfCountry`); a shared or uncounted first place carries no country tag (`countryTag`), and the static pages leave out "Rated 1 of n" for it.
 - Parts in order appeal, depth, beauty, recognition, each value out of 10 (`ratingPart`). Labels carry the reach: beauty 5 km, depth 30 minutes (`PART_REACH`).
 - No "Measured" word is shown.
 
@@ -695,11 +699,12 @@ Every rating number lives in one file, `continent-app/config/rating.json` (versi
 **What it does.** Next to the absolute score, each place knows its rank in its own country and its percentile within its class across Europe. This keeps a country with few high scorers readable ("one of the best in Finland").
 
 **How it works.** (`country_context_layer.py`)
-- One slot per city (airports share it), slot score = best score of its rows.
+- One slot per city (`city_slot.py`, the one grouping that beauty, registers, rating, standings and vibes all use): the primary airport row stands for the city, the others are gateways and get nulls.
 - Competition ranking, ties share a rank.
-- `country_percentile = round(100 x (n - rank) / (n - 1))`.
+- `country_top_pct` and `rating.class_rank.top` (`standing.py`, E11): `ceil(100 x places scoring at least as high / places)`, so a tie shares the lower claim. `country_tied` counts the places on that score. Before this, 410 of 442 "Top n%" lines on the site claimed more than the truth.
+- `country_percentile = round(100 x (n - rank) / (n - 1))`; kept one release for old readers, never to be printed as "top n%".
 - `country_badge`: `top_of_country` for rank 1, `best_of_country` for ranks up to `max(3, round(0.08 x slots))` (`MIN_BADGED`, `TOP_SHARE`).
-- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe"}`.
+- `class_percentile` the same formula within the place class, also written as `rating.class_rank = {class, pct, scope: "europe", top}`.
 - The layer reads `rating.score` only and refuses to write if any score moved.
 
 **Data behind it.** `python run_pipeline.py --only country_context`, weekly.
@@ -2470,7 +2475,7 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
    - An EEA site joins an existing beach within `MERGE_KM = 1.2` when the names agree, or `SAME_PLACE_KM = 0.2` without a name match.
    - `_ISO_ALIAS` maps EL to GR and UK to GB. Without it, Greece's 1,734 sites were lost.
 2. **Harvest.** OSM from Geofabrik extracts: `natural=beach|shingle|sand` and `leisure=beach_resort|swimming_area`.
-   - Unnamed beaches borrow the nearest bay or village name (`nameSrc: osm_near`).
+   - Unnamed beaches borrow the nearest bay or village name (`nameSrc: osm_near`). A borrowed name is proven when it is itself a bay or a beach, or when a photo names it together with a beach word (`borrowed_name`, D25, 2026-12-24). The proving photo leads, the others of that name follow. An unproven one is never rated, its photos of the village are dropped, and it fills a floor only after every beach with a name of its own. `CALLED_AFTER_PLACE` holds the beaches read by hand that share the village's name.
    - Length is read from the geometry. Wikidata adds names, images and sitelinks.
 3. **Water quality.** Classes are `CLASSES` (Excellent, Good, Sufficient, Poor) for `YEAR = 2025` (`harvest_bathing_water.py`).
    - In the score (`WATER_VALUE`): Excellent 1.0, Good 0.7, Sufficient 0.35, Poor 0.0. An unmeasured beach gets `WATER_DEFAULT = 0.62`.
@@ -2525,7 +2530,8 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
 **How it works.**
 1. **Selection.**
    - Wikidata lakes, reservoirs and lagoons: `FAME_N = 700` by fame plus `AREA_N = 250` by area per country.
-   - OSM water bodies of at least `MIN_AREA_HA = 5.0` (`osm_water.py`).
+   - OSM water bodies of at least `MIN_AREA_HA = 5.0` (`osm_water.py`). Only standing water counts (`is_lake_water`, D25, 2026-12-24): `natural=water` or a `water=*` value that is not a river, canal, harbour, dock, lock, moat or fountain, and no second tag that says fountain, marina, dock or river (`ALSO_SAYS_NO`). `SWEEP_RULES` is raised when that rule changes: a sweep of an older version is made again from the extract on disk, and a country already harvested takes in a new sweep and new seeds without `--refresh`. The export applies the same test to rows harvested earlier (`not_a_lake`); a hand seed or a Wikidata lake stays, but gives back the id and the area a car park or campsite lent it (`drop_shore_facts`).
+   - A lake is famous by its Wikidata id (`seed_lakes.is_famous`, tier A of `data/famous/lakes.json`), whatever its hand seed says. Mountains use the same rule (`seed_peaks.is_famous`).
    - A shore path counts when a path runs within `PATH_BUFFER_M = 50` of the shore for at least `PATH_MIN_M = 300`.
 2. **Swim verdict** (`lake_index.swim_rule()`), first match wins:
    1. a curated seed value;
@@ -2584,14 +2590,15 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
    - Snow lies below minus 2 C and none lies above 4 C.
    - Good months have snow under `BEST_MAX_SNOW = 35` percent and temperature over `BEST_MIN_TEMP_C = 3`. If no month qualifies, the 3 warmest are named and the peak is marked `snowbound`.
    - The page marks snow months at 75 percent or more and storm months at 30 percent or more.
-5. **Lifts.** `harvest_lift_hours.py` reads OSM `opening_hours` and `charge` on aerialways or funiculars within `LIFT_M = 2500` of peaks already marked lift-served. `NEAR_LIFT_M = 3000`. The fare is recorded but not shown.
+5. **Lifts.** `harvest_lift_hours.py` reads OSM `opening_hours` and `charge` on aerialways or funiculars within `LIFT_M = 2500` of peaks already marked lift-served. The fare is recorded but not shown.
+   - `lift_of()` counts only what a person without skis can ride (`RIDES`: cable car, gondola, chairlift, mixed lift). Within `SUMMIT_LIFT_M = 250` it goes to the top, within `NEAR_LIFT_M = 1500` it is a lift on the mountain, further out it is not named (3,000 until 2026-12-24, D25). `ride_m` is the distance to the nearest END of a rideable line, where a person gets off, and `ride` its kind; rows enriched before that date have only `lift_m`, the nearest aerialway of any kind.
 6. **Routes to the top.** `derive_outdoor_pages.py` lists trails that pass within `SUMMIT_M = 150` of the summit and within `SUMMIT_DZ = 60` m of its height, up to `ROUTES_MAX = 4`.
 7. **Gate** (`export_peaks.py`):
    - `MIN_SCORE = 5.0`, `MIN_IMAGES = 4`, `PUBLISH_MAX = 300`, `DUPLICATE_KM = 1.0`;
    - at least `COUNTRY_FLOOR = 8` per country and `RANGE_FLOOR = 2` per GMBA range;
    - tiers are rated, listed and editorial;
    - a peak the current wire already publishes with a Wikidata id (`-Q…` in its id) is kept like a famous seed: rated beyond the quota and the country cap when it passes the gates, listed when it does not (`published_wikidata_ids`, owner call 2026-12-01, after the D25 re-ranking cut 183 published peaks);
-   - the `mountains` task publishes the export and `derive_outdoor_pages.py --layers mountains` together, because that pass owns `routes`, `lift_info` and `hut_info` and the export never writes them. The `beaches` and `lakes` tasks do the same with `--layers beaches` and `--layers lakes` (2026-12-08: the bare builds failed the gate on `access.parking` and `alt_m` falling to 0, fields that pass owns). The gate allows a sea temperature down to -2 C (`sst`, `sea_temp`), since Baltic winter months read just under 0.
+   - the `mountains` task publishes the export and `derive_outdoor_pages.py --layers mountains` together, because that pass owns `routes`, `lift_info` and `hut_info` and the export never writes them. The `beaches` and `lakes` tasks do the same with `--layers beaches` and `--layers lakes`, and so do `beach_context`, `peak_context`, `lake_detail` and `picture_join` (2026-12-08: the bare builds failed the gate on `access.parking` and `alt_m` falling to 0, fields that pass owns). The gate allows a sea temperature down to -2 C (`sst`, `sea_temp`), since Baltic winter months read just under 0.
    - the lake export leaves out the sea (`export_lakes.sea_beach`, 2026-12-08): a row whose EEA bathing site is `Coastal` or `Transitional` is dropped when its name is a sea inlet (ría, fjord, bay, golfo) within 3 km, or a beach, marina, campsite or car park word within 3 km (Nordic sea compounds too: -satama, -lahti, -ranta, -hamn, -vik, -havn; 2026-12-09), or it is under 50 ha, within 1 km of the site and has fewer than 5 language articles. A lake word in the name (also as a compound ending: -sø, -see, -järvi; salt pans and lagoons: salines, stagno) or a seed keeps it. On the box's caches: 2,756 of 22,394 rows.
 8. **Page sections** (`MountainPage.jsx`): routes to the top, huts and lifts, when to go, before you go (hazards, slope, safety), other peaks. The page never writes a route description.
 
@@ -2604,7 +2611,7 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
 - Monaco's floor cannot be met (only 2 rows).
 - Routes to the top are found for 275 of 2,143 peaks. Lift and hut info are placeholders (T918-d).
 - Storm and crowd data are open (T921-a).
-- `SUMMIT_LIFT_M` is 250 in `peak_index.py` and 700 in `enrich_peaks.py`.
+- Until `enrich_peaks.py --context-only` has run once (owner step 19; it asks again for every mountain whose sweep has no `ride`, and the quarterly `peak_context` task runs it too) a drag lift near the top can still lend its distance to a cable car elsewhere on the same mountain.
 
 ### Shared outdoor page pattern
 

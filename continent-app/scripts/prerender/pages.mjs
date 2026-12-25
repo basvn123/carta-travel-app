@@ -484,9 +484,11 @@ export function destPage(dos, ctx) {
       ? `A day in ${name} costs about ${day} for one person: a bed measured from ${cost.listings ? `${n0(cost.listings)} stays in the town` : 'stays in the town'} and a day of food.`
       : `A day in ${name} costs about ${day} for one person, from ${cost.stayLevel === 'region' ? 'the nearest measured town' : 'national figures'} rather than stays measured in the town.`)
     : null;
-  const rankLine = isNum(v.country_rank) && isNum(v.country_n) ? `Rated ${n0(v.country_rank)} of ${n0(v.country_n)} places in ${countryName(cc)}.` : null;
+  // A shared first place is not "Rated 1 of 300" (E11): five places of Spain said so.
+  const ranked = isNum(v.country_rank) && isNum(v.country_n) && (v.country_rank > 1 || v.country_tied === 1);
+  const rankLine = ranked ? `Rated ${n0(v.country_rank)} of ${n0(v.country_n)} places in ${countryName(cc)}.` : null;
   const derivedLead = foreign ? D.destLead(lang, { name, country: cname, score: v.score, day }) : null;
-  const derivedRank = foreign && isNum(v.country_rank) && isNum(v.country_n)
+  const derivedRank = foreign && ranked
     ? D.destRank(lang, { rank: v.country_rank, n: v.country_n, country: cname }) : null;
   const image = destImage(dos, name);
   const ar = dos.around || {};

@@ -208,7 +208,15 @@ SUMMIT_LIFT_M = 250
 # top, the Harderbahn, Ulriksbanen, the Ljubljana castle funicular and the
 # Montjuic cable car at the top of their hills. Wikidata ids.
 LIFT_TOP_CONFIRMED = {"Q1072105", "Q382484", "Q386192", "Q60357008", "Q1122701"}
-NEAR_LIFT_M = 3000           # further out it is a lift on the mountain
+CONFIRMED_LIFT_M = 3000      # how far out a lift checked by hand may be mapped
+# A lift this close is a lift on this mountain. Was 3,000 m until 2026-12-24
+# (D25): half of the 268 claims stood further out than 1,500 m, where the lift
+# is on the next ridge (Parseierspitze, 2,604 m).
+NEAR_LIFT_M = 1500
+
+# The aerialways a person without skis can ride. A drag lift, a T-bar or a
+# goods line is not a way up, and used to be called a chairlift.
+RIDES = ("cable_car", "gondola", "chair_lift", "mixed_lift")
 
 LIFT_WORDS = {
     "cable_car": "cableCar", "gondola": "gondola", "funicular": "funicular",
@@ -248,15 +256,24 @@ def lift_of(peak):
     has_rack = any(k.startswith("railway=rack") or k.startswith("railway=funicular")
                    for k in tags)
     kind, metres, src = "", None, ""
+    # Since 2026-12-24 `ride` and `ride_m` are the nearest lift a person can
+    # board, measured to where it ends; an older row only says how near the
+    # nearest aerialway of any type is, a pylon or a drag lift included.
+    ride = _osm(peak).get("ride")
+    if "ride" in _osm(peak):
+        lift_m = near.get("ride_m")
+    elif not any(f"aerialway={r}" in tags for r in RIDES):
+        lift_m = None
 
     confirmed = peak.get("wd") in LIFT_TOP_CONFIRMED
-    if lift_m is not None and (lift_m <= SUMMIT_LIFT_M or (confirmed and lift_m <= NEAR_LIFT_M)):
-        kind = "cableCar" if any(k.startswith("aerialway=cable_car") for k in tags) \
+    if lift_m is not None and (lift_m <= SUMMIT_LIFT_M or (confirmed and lift_m <= CONFIRMED_LIFT_M)):
+        kind = {"cable_car": "cableCar", "gondola": "gondola"}.get(ride, "chairlift") if ride \
+            else "cableCar" if any(k.startswith("aerialway=cable_car") for k in tags) \
             else "gondola" if any(k.startswith("aerialway=gondola") for k in tags) \
             else "chairlift"
         metres, src = lift_m, "osm"
     elif has_rack and rail_m is not None and (rail_m <= SUMMIT_LIFT_M
-                                              or (confirmed and rail_m <= NEAR_LIFT_M)):
+                                              or (confirmed and rail_m <= CONFIRMED_LIFT_M)):
         kind = "funicular" if any(k.startswith("railway=funicular") for k in tags) \
             else "rackRailway"
         metres, src = rail_m, "osm"
