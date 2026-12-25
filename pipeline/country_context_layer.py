@@ -143,10 +143,13 @@ def compute(dests):
     return out, badged_per_country
 
 
-def put_class_rank(dest, fields):
-    """Move the class rank out of the top-level fields into rating.class_rank
-    (schema v19, T762)."""
-    rank = fields.pop("_class_rank", None)
+def put_context(dest, fields):
+    """Write one row's context: the class rank into rating.class_rank (schema
+    v19, T762), the rest on the row. `fields` stays whole: the master and the
+    served copy are written from the same dict, and taking the rank out of it
+    at the master left the served copy without one until the next sync (E11)."""
+    dest.update({f: fields[f] for f in FIELDS})
+    rank = fields.get("_class_rank")
     if dest.get("rating") is not None:
         if rank is None:
             dest["rating"].pop("class_rank", None)
@@ -163,8 +166,7 @@ def main():
               for did, d in dests.items()}
     ctx, badged = compute(dests)
     for did, d in dests.items():
-        put_class_rank(d, ctx[did])
-        d.update(ctx[did])
+        put_context(d, ctx[did])
     after = {did: (d.get("rating") or {}).get("score")
              for did, d in dests.items()}
     moved = [did for did in before if before[did] != after[did]]
@@ -196,8 +198,7 @@ def main():
     n = 0
     for did, d in served.get("destinations", {}).items():
         if did in ctx:
-            put_class_rank(d, ctx[did])
-            d.update(ctx[did])
+            put_context(d, ctx[did])
             n += 1
     served["meta"]["country_context_model"] = COUNTRY_CONTEXT_MODEL
     served["meta"]["generated_at"] = data["meta"]["generated_at"]
