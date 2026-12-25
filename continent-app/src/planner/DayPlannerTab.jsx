@@ -87,6 +87,8 @@ import { MagicImportZone } from './MagicImportZone.jsx';
 import { NO_PINS, buildStandalonePlan, mockTripPlans } from './days/dayPlannerData.js';
 import { useDayChatAi } from './days/useDayChatAi.js';
 import { useDayStartData } from './days/useDayStartData.js';
+import { layDraft } from './days/layDraft.js';
+import { dayTripMinutes } from './days/dayTripWay.js';
 import { useDayExports } from './days/useDayExports.js';
 import { useDayTrip } from './days/useDayTrip.js';
 import { useDayMapDecks } from './days/useDayMapDecks.js';
@@ -961,7 +963,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // drafts only the selected day (places already laid into the city's other
   // days stay put and are never duplicated); scope 'stay' drafts every day
   // of the current city.
+  // What the plan is now, for whoever waited: a draft and an AI answer land seconds after the tap.
+  const liveRef = useRef({ assignments, prefs, planId: plan?.id, towns: [] });
+  useEffect(() => {
+    liveRef.current = { assignments, prefs, planId: plan?.id, towns: stops.map((s) => s.destination_id) };
+  });
   const applyDraft = async (p) => {
+    const before = assignments;
     const fullMap = await ensurePois([stop?.destination_id]);
     const interests = new Set(p.interests || []);
     // The feasibility answers (how long out, how much walking) bound every
@@ -972,7 +980,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ? new Set([...walkable].filter((i) => p.areaIdx.has(i)))
       : walkable;
     const dwellFn = (kind) => dwellMinutes(kind, limits.dwellFactor);
-    const next = { ...assignments };
+    let laid;
     // E8: the days are picked on what they are worth near the door, timed, checked, and
     // checked again on the real footpaths before they are laid down (dayPicks.js).
     const checkedDays = async (numDays, fromDay, eligibleIdx) => {
@@ -1003,11 +1011,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         town: stop?.dest?.city,
         ...limits,
       });
-      next[stopIdx] = {};
-      lists.forEach((lst, di) => { if (lst.length) next[stopIdx][di] = lst; });
+      laid = { lists: lists.map((lst, di) => [di, lst]), whole: true };
     } else {
       const usedElsewhere = new Set();
-      Object.entries(next[stopIdx] || {}).forEach(([di, lst]) => {
+      Object.entries(before[stopIdx] || {}).forEach(([di, lst]) => {
         if (Number(di) !== dayIdx) (lst || []).forEach((i) => usedElsewhere.add(i));
       });
       const eligible = new Set([...eligibleBase].filter((i) => !usedElsewhere.has(i)));
@@ -1021,16 +1028,23 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         town: stop?.dest?.city,
         ...limits,
       });
-      next[stopIdx] = { ...(next[stopIdx] || {}), [dayIdx]: lists[0] || [] };
+      laid = { lists: [[dayIdx, lists[0] || []]] };
     }
+    // Another plan was opened, or this town left it, while the draft was made: it belongs nowhere now.
+    const live = liveRef.current;
+    if (live.planId !== plan?.id || live.towns[stopIdx] !== stop?.destination_id) return;
+    const next = layDraft({ now: live.assignments, before, stopIdx, ...laid });
     setAssignments(next);
     persistAssignments(plan?.id, next);
+    const has = live.prefs || {};
+    // The rest stays: the pace, the start of the day, step-free and the other days' pins were lost here.
+    // A redrafted day loses its pins, they belonged to the old order.
     const savedPrefs = {
+      ...has,
+      routeMode: has.routeMode ?? routeMode,
       style: p.style, interests: p.interests, dayLen: p.dayLen, walk: p.walk,
       fill: p.fill, visit: p.visit, areaKey: p.areaKey,
-      routeMode, tripModes: prefs?.tripModes,
-      dayWalks: prefs?.dayWalks, dayWalkLen: prefs?.dayWalkLen,
-      aiPlans: prunedAiPlans(p.scope),
+      aiPlans: withoutDays(has.aiPlans, p.scope), bandPins: withoutDays(has.bandPins, p.scope),
     };
     setPrefs(savedPrefs);
     persistPrefs(plan?.id, savedPrefs);
@@ -1046,8 +1060,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
   // A redraft invalidates the AI schedule it replaces: drop this day's entry
   // (or every entry of this city when the whole stay was redrafted).
-  function prunedAiPlans(scope) {
-    const m = { ...(prefs?.aiPlans || {}) };
+  function withoutDays(byDay, scope) {
+    const m = { ...(byDay || {}) };
     Object.keys(m).forEach((k) => {
       if (scope === 'stay' ? k.startsWith(`${stopIdx}:`) : k === aiKey) delete m[k];
     });
@@ -1125,9 +1139,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   };
 
   const { applyAiResult, fallbackAi } = useDayAiApply({
-    activities, aiGroupSize, aiKey, applyDraft, assignments, autoBusy, autoQueue, dayIdx, days,
-    entitlement, plan, prefs, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
-    setOverview, setPrefs, setRouteMode, setStopIdx, stop, stopIdx, stops,
+    activities, aiGroupSize, aiKey, applyDraft, autoBusy, autoQueue, dayIdx, days,
+    entitlement, plan, runAi, setAiOpen, setAssignments, setAutoQueue, setDayIdx,
+    liveRef, setOverview, setPrefs, setRouteMode, setStopIdx, stop, stopIdx, stops,
   });
 
 
@@ -1427,10 +1441,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     if (routeChecked && routeLead && dayRoute.legs[0]) return judgedLeg(dayRoute.legs[0]);
     return guessedLeg(stayAnchor, assignedItems[0], dayParty);
   })();
-  // E8 (I-8): a stay in another town is a day trip, and its ride out and back is part of the
-  // day. The minutes are the ones the "Getting there" card shows for the chosen way.
-  const dayTripMin = isOn('E8') && !stayAnchor && dayTripView && !dayTripView.local
-    ? Math.round((dayTripView.modes?.[tripMode]?.hours || 0) * 60) : 0;
+  // The minutes are the ones the "Getting there" card shows for the chosen way.
+  const dayTripMin = stayAnchor ? 0 : dayTripMinutes(dayTripView, tripMode);
   const wayBackMin = dayTripMin || (isOn('E8') && stayAnchor
     ? returnLegFor({ stay: stayAnchor, last: assignedItems[assignedItems.length - 1], stayLeg, party: dayParty })?.min || 0 : 0);
 
@@ -1662,8 +1674,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
 
   const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay } = useDayExports({
-    aiGroupSize, assignedItems, assignments, costs, daySaveState, gmapsShareParts, isNarrow,
-    itemsForStop, lang, paywall, plan, prefs, setDaySaveState, setSaveToast, setShareState,
+    assignedItems, assignments, costs, daySaveState, dayParty, gmapsShareParts, isNarrow,
+    itemsForStop, lang, paywall, plan, prefs, setDaySaveState, tripSources: { countryInsights, data, destinations }, setSaveToast, setShareState,
     setStandalonePlans, stop, stopCost, stops, t, visitFactor,
   });
 
