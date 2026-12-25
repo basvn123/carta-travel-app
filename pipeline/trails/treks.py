@@ -37,6 +37,11 @@ Grouping is refused, with a reason, rather than guessed:
                    is not the walking order); a group tied only by names
                    must also share an end (TOUCH_KM) on most neighbours
   too_many         more than MAX_STAGES stages (a network, not a trek)
+  mostly_missing   the stages shown are under COVER_MIN of the whole route, by
+                   its known length, its stage count or its highest stage
+                   number (3 stages of the 800 km Nordkalottruta are not it)
+  unproven_few     FEW_STAGES stages or less and nothing that says how long the
+                   route is: half of those are a piece of a longer one
 
 and a row is left out of a group, with a reason, when it is a variant
 (`h.cls == "variant"`), not a walk (category other than hike) or has no
@@ -69,6 +74,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import names  # noqa: E402
 
 REGISTRY = ROOT / "data" / "trails" / "famous_registry.json"
+FAMOUS = ROOT / "data" / "famous" / "trails.json"
 WIRE_DIR = ROOT / "continent-app" / "public" / "trails"
 REPORT = ROOT / "data" / "reports" / "trails_treks.json"
 
@@ -78,10 +84,12 @@ MAX_JUMP_KM = 40.0        # per missing stage between consecutive endpoints
 TOUCH_KM = 3.0            # two stages "share an end" within this
 LOOP_KM = 0.5             # a stage whose own ends are this close is a loop
 CHAIN_KM = 0.2            # T1201: stage ends this close chain (the third order)
+COVER_MIN = 0.8           # the stages shown, as a share of the whole route
+FEW_STAGES = 3            # this few stages need proof that they are all of it
 SRC = "osm"               # pipeline/config/sources.yaml id
 
 REFUSALS = ("single_stage", "order_conflict", "loop_network", "not_one_path",
-            "too_many")
+            "too_many", "mostly_missing", "unproven_few")
 ROW_SKIPS = ("variant", "not_a_walk", "no_order")
 
 # Stage markers in the catalogue's languages. Kept beside names.SECTION_RE
@@ -211,6 +219,46 @@ class Registry:
             return self.by_rel[int(osm)]
         k = key_of(name)
         return self.by_name.get(k) if k else None
+
+
+class WholeLengths:
+    """How long a famous route is in all (data/famous/trails.json `length_km`),
+    by relation id, Wikidata id and folded name."""
+
+    def __init__(self, rows=()):
+        self.by = {}
+        for r in rows:
+            km = r.get("length_km")
+            if not km:
+                continue
+            for k in [r.get("osm_rel"), r.get("qid"), key_of(r.get("name"))] + [
+                    key_of(n) for n in r.get("labels") or r.get("names") or []]:
+                if k:
+                    self.by.setdefault(k, float(km))
+
+    @classmethod
+    def load(cls, path=FAMOUS):
+        try:
+            doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return cls()
+        return cls(doc.get("rows") or [])
+
+    def find(self, trek):
+        return next((self.by[k] for k in (trek.get("osm"), trek.get("wd"), key_of(trek["name"]))
+                     if k and k in self.by), None)
+
+
+def incomplete(trek, lengths):
+    """Why a trek may not be shown as the whole route, or None. The block prints
+    its kilometres and days as the route's own, so a few stages must not pass."""
+    km = lengths.find(trek)
+    top = max(trek.get("of") or 0, max(s["i"] for s in trek["stages"]))
+    if trek["n"] < COVER_MIN * top or (km and trek["km"] < COVER_MIN * km):
+        return "mostly_missing"
+    if trek["n"] <= FEW_STAGES and not km and not trek.get("of"):
+        return "unproven_few"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -361,7 +409,7 @@ def _continuity(ordered, label):
     return worst, missing, touching
 
 
-def build(rows, parent_osm=None, registry=None, asof=None):
+def build(rows, parent_osm=None, registry=None, asof=None, lengths=None):
     """Group a run's wire rows into treks.
 
     rows        wire items from every country of the run (export_wire.wire_item
@@ -370,6 +418,8 @@ def build(rows, parent_osm=None, registry=None, asof=None):
     parent_osm  {row id: parent relation id} from the lab (`stage_of`, else
                 the first `parent_refs`), optional
     registry    a Registry, optional
+    lengths     WholeLengths; given, a trek that is not most of its route is
+                refused (`incomplete`). The export and the CLI give it.
 
     Returns (treks, refs, report): treks is a list of trek records, refs maps
     a stage row id to its `trek` block, report counts every decision."""
@@ -532,6 +582,10 @@ def build(rows, parent_osm=None, registry=None, asof=None):
             trek["missing"] = missing[:40]
         if reg and (reg.get("evidence") or {}).get("wikidata"):
             trek["wd"] = reg["evidence"]["wikidata"]
+        why = incomplete(trek, lengths) if lengths is not None else None
+        if why:
+            refuse(why, km=trek["km"])
+            continue
         treks.append(trek)
         kept_keys.append(key)
         for s in stages:
@@ -627,7 +681,7 @@ def main(argv=None):
     files = read_wire(args.wire)
     rows = [r for doc in files.values()
             for k in ("trips", "listed") for r in doc.get(k) or []]
-    treks, refs, report = build(rows, registry=Registry.load())
+    treks, refs, report = build(rows, registry=Registry.load(), lengths=WholeLengths.load())
     report["wire"] = str(args.wire)
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).write_text(json.dumps(report, indent=1, ensure_ascii=False),
