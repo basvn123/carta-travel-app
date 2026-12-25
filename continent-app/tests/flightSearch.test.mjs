@@ -97,6 +97,15 @@ test("a fare on separate tickets is never a plain fare, only a mark (l9)", async
   assert.equal(plain.selfTransfer, undefined);
   assert.equal(r.selfTransfer, 87);
   assert.ok(r.flights[0].price > 87);
+  // D10: a price is Google's data, so such a page is a normal one, also without the session id.
+  const only = page.replace(DS, (_, a, d, z) => {
+    const x = JSON.parse(d);
+    for (const i of [2, 3]) for (const row of x[i]?.[0] || []) row[0][26] = [1];
+    x[0][4] = null;
+    return `${a}${JSON.stringify(x)}${z}`;
+  });
+  const own = await searchDay({ ...q, fetchImpl: serve(only) });
+  assert.deepEqual([own.ok, own.reason, own.normal], [false, "self-transfer-only", true]);
 });
 
 test("block reasons", () => {
