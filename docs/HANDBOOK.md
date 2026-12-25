@@ -3501,7 +3501,17 @@ Since K1 reel tabs v2 (costs commit 3, 2026-12-02) the same ledger, sheets and k
 
 **Where it lives.** The files above; tests `tests/test_place_alias.py`, `continent-app/tests/placeAlias.test.mjs` and `continent-app/tests/placeSettle.test.mjs`.
 
-**Limits.** The rows carry no Wikidata id, so the guard cannot compare one. A shared list or a group vote that names both pages keeps two rows, because the votes and notes belong to each; both open the kept page. A typed bed price belongs to a place: when only one of the two pages had one, it counts for all stays there. A device that still runs the old app after another one saved the trip, and then changes its picks, sends them without a mark; they can move once too often. An old app that saves the trip again also drops `placesWas`, so a device that had not moved its picks yet cannot do it any more. A device whose store is nearly full is put back and not settled until there is room: nothing is lost, but a stay can miss its page after the box run. Four pairs wait for the owner (T1146-a).
+**Limits.** The rows carry no Wikidata id, so the guard cannot compare one. A shared list or a group vote that names both pages keeps two rows, because the votes and notes belong to each; both open the kept page. A typed bed price belongs to a place: when only one of the two pages had one, it counts for all stays there. A device that still runs the old app after another one saved the trip, and then changes its picks, sends them without a mark; they can move once too often. An old app that saves the trip again also drops `placesWas`, so a device that had not moved its picks yet cannot do it any more. A device whose store is nearly full is put back and not settled until there is room: nothing is lost, but a stay can miss its page after the box run. With a store that is full to the last character the day picks of an account's trip can move again at each read. Four pairs wait for the owner (T1146-a).
+
+### Watch list for famous places (D15)
+
+**What it does.** Tells which places a traveller expects are not in Viantra, and fails a test when one we had goes missing. It adds nothing by itself.
+
+**How it works.** `pipeline/destination_watch.py` compares the catalogue with `data/catalogue/d15/watch.json`: 633 places that the editors of Wikivoyage list on the page of each country (up to nine cities and nine other destinations), with Wikidata id, point and source page. Each one is `here` (a row with that name within 60 km), `other` (a row within 3 km under another name), `near` (a row within 10 km of a town or 40 km of an area) or `missing`. Known missing ones stand in `known_missing` with a reason; anything else fails `tests/test_destination_watch.py`. `--harvest` reads the pages again, slowly, because the wikis turn away a fast reader. For missing places it also asks how many people read their English Wikipedia page in twelve months.
+
+**First result (2026-12-25).** 433 here, 14 under another name, 122 near, 64 missing (52 towns, 12 areas). Most read of the missing: Wrexham, Gagauzia, Dunfermline, Vlorë, Zenica, Letterkenny, Newry, Bangor in Northern Ireland, Neum, Omagh, Koper.
+
+**Limits.** The list follows the taste of Wikivoyage's editors: every country has about the same number, so a small country's seventh town is on it and France's tenth is not. Seven entries have no id or point and are left out. A point can be off (Victoria on Gozo stands near Mdina there), so `other` and `near` are worth a look by hand.
 
 ### Link and page health (D16)
 
