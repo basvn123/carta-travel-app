@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { useSettings } from '../../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
 import { foodBreakdown, priceDay } from '../../../lib/price/priceDay.js';
-import { bedIsGuess } from '../../../lib/price/display.js';
+import { bedIsGuess, shownCost } from '../../../lib/price/display.js';
 import { DEFAULT_PRICE_REQUEST, priceRequest } from '../../../lib/price/request.js';
 import { PROFILES } from '../../../lib/lifestyleProfiles.js';
 import { dayOf } from './dayOf.js';
@@ -41,7 +41,7 @@ export function usePlaceDay(place) {
 
   return useMemo(() => {
     if (!dest) return null;
-    const cost = { ...priceDay(dest, request, all), way };
+    const cost = shownCost({ ...priceDay(dest, request, all), way });
     const day = dayOf(cost, model);
     const times = day.group ? day.n : 1;
     const beds = new Map();

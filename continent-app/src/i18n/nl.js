@@ -8388,6 +8388,8 @@ export const nl = {
   "price.item.way": "{mode} heen en terug",
   "price.close": "Sluiten",
   "price.basis.day": "per dag, per persoon",
+  "price.basisRoom": "{basis}, privékamer",
+  "price.roomName": "privékamer",
   "price.basis.dayGroup": "per dag voor {n}",
   "price.basis.trip": "{nights} nachten, per persoon",
   "price.basis.tripOne": "1 nacht, per persoon",

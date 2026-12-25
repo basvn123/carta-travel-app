@@ -23,7 +23,7 @@
  *             internal views only (rule 5); a traveller sees the amount.
  *   request   the request the row was priced for
  */
-import { COST_SLICE, costContext, costContextSteps, costRow, dayBandOf, runSteps } from '../costIndex.js';
+import { COST_SLICE, costContext, costContextSteps, costRow, dayBandOf, roomRow, runSteps } from '../costIndex.js';
 import { isOn } from '../flags.js';
 import { groundSpendPerPerson } from '../runtime_pricing.js';
 import { foodShare, ticketShare } from '../party.js';
@@ -201,6 +201,15 @@ function answer(row, req, iso2 = null, dest = null) {
   };
 }
 
+/** A place's answer, with the town's private room beside it (`room`) where no home and no hotel has a price. */
+function answerFor(dest, ctx, req) {
+  const row = costRow(dest, ctx);
+  const out = answer(row, req, dest.iso2, dest);
+  const room = roomRow(dest, ctx, row);
+  if (room) out.room = answer(room, { ...req, stay: 'private' }, dest.iso2, dest);
+  return out;
+}
+
 /**
  * Every destination's day price for one request: Map id -> answer. Compute
  * once per request (useMemo) and hand around.
@@ -218,7 +227,7 @@ function* priceDaysSteps(destinations, req) {
   let n = 0;
   for (const [id, d] of Object.entries(destinations || {})) {
     if (++n % COST_SLICE === 0) yield;
-    out.set(id, answer(costRow(d, ctx), r, d.iso2, d));
+    out.set(id, answerFor(d, ctx, r));
   }
   return out;
 }
@@ -267,7 +276,7 @@ export function priceDay(dest, req = DEFAULT_PRICE_REQUEST, destinations = null)
   if (!dest) return null;
   const r = req || DEFAULT_PRICE_REQUEST;
   const ctx = costContext(destinations || { [dest.id]: dest }, costChoices(r));
-  return answer(costRow(dest, ctx), r, dest.iso2, dest);
+  return answerFor(dest, ctx, r);
 }
 
 /**

@@ -11,7 +11,7 @@ import { packingList, packMonth } from '../lib/packing.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { seasonCurve } from '../lib/stayPrice.js';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
-import { bedTier } from '../lib/price/display.js';
+import { bedTier, shownCost } from '../lib/price/display.js';
 import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
@@ -589,7 +589,11 @@ export function DestinationPage({
     noCar: getting?.car_needed === false,
   }, t, lang);
 
-  const dayEur = costRow?.dayEur;
+  // A town with no home and no hotel price shows its private room, by name (D10).
+  const shown = shownCost(costRow);
+  const dayEur = shown?.dayEur;
+  // "Not yet" stands alone: "Not yet a day" says nothing.
+  const unitOf = (unit) => (!Number.isFinite(dayEur) ? '' : shown?.standIn ? t('price.basisRoom', { basis: unit }) : unit);
   const price = {
     value: Number.isFinite(dayEur) ? <Money value={view.day(dayEur)} /> : t('money.onRequest'),
     label: t('destx.dayCosts'),
@@ -669,8 +673,8 @@ export function DestinationPage({
       onWhy={() => setRatingOpen(true)}
       tabs={tabs}
       loading={!settled}
-      foot={{ price: { ...price, unit: view.total ? view.unit : t('cost.perDay') }, go: plan }}
-      aside={<FrameCard price={{ ...price, unit: view.unit }} go={plan}>{tile({ compact: true })}</FrameCard>}
+      foot={{ price: { ...price, unit: unitOf(view.total ? view.unit : t('cost.perDay')) }, go: plan }}
+      aside={<FrameCard price={{ ...price, unit: unitOf(view.unit) }} go={plan}>{tile({ compact: true })}</FrameCard>}
       onBack={onClose}
       backLabel={backLabel || t('detail.backToList')}
       skipEscapeWhen={skipEscape}

@@ -8377,6 +8377,8 @@ export const es = {
   "price.item.way": "{mode} de ida y vuelta",
   "price.close": "Cerrar",
   "price.basis.day": "al día, por persona",
+  "price.basisRoom": "{basis}, habitación privada",
+  "price.roomName": "habitación privada",
   "price.basis.dayGroup": "al día para {n}",
   "price.basis.trip": "{nights} noches, por persona",
   "price.basis.tripOne": "1 noche, por persona",

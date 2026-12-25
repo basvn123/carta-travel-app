@@ -201,8 +201,10 @@ function Receipt({ s, data, onPlan, t }) {
   const r = useMemo(() => receiptLines({ cost: s.cost }, model || {}), [s.cost, model]);
   const [open, setOpen] = useState(null);
   const usual = useUsualDay(ctx?.choices, data?.destinations);
-  const insight = dayInsight(s.cost?.dayEur, usual, r.group ? r.n : 1);
+  // A private room that stands in (D10) is not weighed against a usual day in another kind of bed.
+  const insight = s.cost?.standIn ? null : dayInsight(s.cost?.dayEur, usual, r.group ? r.n : 1);
   const [bKey, bArgs] = r.basis;
+  const basis = s.cost?.standIn ? t('price.basisRoom', { basis: t(bKey, bArgs) }) : t(bKey, bArgs);
   const toggle = (k) => setOpen((v) => (v === k ? null : k));
 
   const plan = () => {
@@ -221,7 +223,7 @@ function Receipt({ s, data, onPlan, t }) {
       <div className="rcp-top">
         <p className="rcp-total">
           {r.total == null ? <NotYet className="rcp-big" /> : <Money value={r.total} className="rcp-big" />}
-          {r.total != null && <span className="rcp-basis">{t(bKey, bArgs)}</span>}
+          {r.total != null && <span className="rcp-basis">{basis}</span>}
         </p>
         {insight && (
           <p className={`rcp-insight is-${insight.dir}`}>

@@ -8969,6 +8969,8 @@ export const en = {
   "price.item.way": "{mode} there and back",
   "price.close": "Close",
   "price.basis.day": "a day, each",
+  "price.basisRoom": "{basis}, private room",
+  "price.roomName": "private room",
   "price.basis.dayGroup": "a day for {n}",
   "price.basis.trip": "{nights} nights, each",
   "price.basis.tripOne": "1 night, each",

@@ -64,7 +64,7 @@
 import {
   DEFAULT_LIFESTYLE, CLUB_DRINKS_PER_NIGHT, groundSpendPerPerson,
 } from './runtime_pricing.js';
-import { bedPrice, cheapestMonths, isMeasured } from './stayPrice.js';
+import { bedPrice, cheapestMonths, isMeasured, normaliseTier } from './stayPrice.js';
 import { isOn } from './flags.js';
 import { staysDataVersion } from './staysData.js';
 import { foodShare, partyOf } from './party.js';
@@ -410,6 +410,20 @@ export function costRow(d, ctx) {
     stayMeasured: !repaired && isMeasured(a) && levelOf(at.bed?.q || a.q, false) === 'city',
     stayUnits: at.bed ? { unit: at.bed.unit, units: at.bed.units, tier: at.bed.tier, basis: at.bed.basis } : null,
   };
+}
+
+/**
+ * The private room of a town that has no home and no hotel price (D10: London, Paris, Rome and seven more
+ * cities until their hotels are measured again), as a row of its own, or null. It never becomes the row's
+ * price: a sort, a filter, a median, a trip total and Ask see no bed price there. Only a screen that can
+ * name it shows it (lib/price/display.js shownCost). A dorm bed never stands in. The first home or hotel
+ * price the town gets ends it by itself.
+ */
+export function roomRow(d, ctx, row) {
+  if (row.stayEur != null || !(d.accommodation?.beds?.private > 0)) return null;
+  if (!['home', 'hotel2', 'hotel3', 'hotel4', 'hotel5'].includes(normaliseTier(ctx.stayTier))) return null;
+  const room = costRow(d, { ...ctx, stayTier: 'private', scale: bandScale(ctx.lifestyle, 'private'), atById: null, medians: new Map() });
+  return room.stayEur != null ? room : null;
 }
 
 /** The seven things a place prices (a coffee, a meal), in display order. */

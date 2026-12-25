@@ -90,7 +90,15 @@ export function bedFallback(row) {
 }
 
 /** The tier the bed is priced at: the one asked for, or the one that stands in for it where the town lacks it. */
-export const bedTier = (row, asked = 'home') => bedFallback(row)?.tier || asked;
+export const bedTier = (row, asked = 'home') => row?.standIn || bedFallback(row)?.tier || asked;
+
+/**
+ * The row a screen draws: the row itself, or the town's private room where it has no home and no hotel price
+ * (`room`, lib/costIndex.js roomRow), marked `standIn: 'private'`. Only for a screen that names the room
+ * beside the price; everything else keeps the row, which has no price.
+ */
+export const shownCost = (row) => (row?.room && row.dayEur == null && row.room.dayEur != null
+  ? { ...row.room, way: row.way, standIn: 'private' } : row);
 
 /** True when the bed price rests on few scraped properties (stay.thin_obs or fewer). */
 export function bedIsThin(row) {
