@@ -95,7 +95,8 @@ export function loadCatalogue() {
   const index = J(pub('search_index.json'));
   const lexicon = existsSync(pub('search/ask/lexicon.json')) ? J(pub('search/ask/lexicon.json')) : null;
   const countries = [...new Map(rows.map((p) => [p.iso2, p.country])).entries()];
-  return { rows, guided, index, lexicon, countries };
+  // The price engine reads the whole record, as useExploreAsk.jsx hands it over.
+  return { rows, dests: destinations, guided, index, lexicon, countries };
 }
 
 async function catalogs() {
@@ -230,7 +231,7 @@ async function runCase(c, retriever, env) {
   const found = retriever ? await retriever(raw, c.q) : null;
   const intent = found?.slots && Object.keys(found.slots).length
     ? { ...raw, facets: { ...found.slots, ...raw.facets }, semantic: true, unknown: [] } : raw;
-  const facts = answerFacts(intent, { ...ctx, today, limit: CARDS, retrieved: found?.retrieved || null });
+  const facts = answerFacts(intent, { ...ctx, price: ctx.price || { dests: ctx.dests }, today, limit: CARDS, retrieved: found?.retrieved || null });
   const answer = composeAnswer(facts, intent, { t, lang: c.lang, labels });
   const cant = unknownNote(intent, t);
   if (cant) answer.notes.unshift(cant);
@@ -294,7 +295,7 @@ export async function runEval({ only = null, seedDrop = false, dump = null, set 
   for (const c of set.cases) {
     const t = tFor(c.lang);
     const labels = { ...makeLabels({ t, lang: c.lang, guided: cat.guided, countries: cat.countries }), place: (id) => byId.get(id)?.city || id };
-    const env = { vocab: vocabs[c.lang], ctx: { rows, byId, guided: cat.guided }, today, t, labels, dump, link: linkFn };
+    const env = { vocab: vocabs[c.lang], ctx: { rows, byId, guided: cat.guided, dests: cat.dests }, today, t, labels, dump, link: linkFn };
     const res = { id: c.id, q: c.q, lang: c.lang, places: !!c.places, abstain: !!c.abstain, by: {} };
     for (const r of retrievers) {
       const out = await runCase(c, all[r], env);

@@ -196,7 +196,7 @@ export async function observeScreen(c, { read = null, env = null } = {}) {
   let plan = null; let facts = null; let answer = null;
   if (!r.scope && !r.kind && !item && r.shape !== 'style') {
     plan = code.townPlan(r, { rows, guided, today, t, lang, byId });
-    const f = code.answerFacts(plan.intent, { rows: plan.rows, byId, guided, today, limit: LIMIT });
+    const f = code.answerFacts(plan.intent, { rows: plan.rows, byId, guided, today, limit: LIMIT, price: { dests: kit.cat.dests } });
     facts = { f, intent: plan.intent, semantic: false, dense: false };
     answer = code.composeAnswer(f, plan.intent, { t, lang, labels });
     const missed = ['versus', 'when', 'cost', 'trip', 'about'].includes(r.shape) ? null : code.unknownNote(plan.intent, t);
@@ -250,7 +250,7 @@ export function observe(c, kit, today, code = HERE) {
     };
     return { obs, pack: null };
   }
-  const facts = code.answerFacts(intent, { rows: cat.rows, byId, guided: cat.guided, today, limit: SHOWN });
+  const facts = code.answerFacts(intent, { rows: cat.rows, byId, guided: cat.guided, today, limit: SHOWN, price: { dests: cat.dests } });
   const answer = code.composeAnswer(facts, intent, { t, lang: c.lang, labels });
   const cant = code.unknownNote(intent, t);
   const picks = facts.picks.slice(0, SHOWN).map((p) => ({ id: p.id, cc: p.dest.iso2 }));

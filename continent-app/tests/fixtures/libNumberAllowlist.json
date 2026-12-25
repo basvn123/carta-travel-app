@@ -25,8 +25,9 @@
    ]
   },
   "ask/read.js": {
-   "why": "Reading a question (E1): at most three names of one question are looked up in turn. A count, not a euro amount",
+   "why": "Reading a question (E1): at most three names of one question are looked up in turn, and a town of at least so many people is no guess beside a strange word. Counts, no euro amount",
    "names": [
+    "BIG",
     "NAMES"
    ]
   },
@@ -1073,6 +1074,12 @@
     "AHEAD",
     "WELL_KNOWN",
     "LONG"
+   ]
+  },
+  "ask/unread.js": {
+   "why": "How many names nothing could read are said in one line (E1); a count, not a euro amount",
+   "names": [
+    "MOST"
    ]
   },
   "ask/sights.js": {
