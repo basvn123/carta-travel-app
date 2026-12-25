@@ -2806,7 +2806,7 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
    Output: `data/reports/image_audit.json` and `image_audit_sheet.html`.
 2. **`hero_audit`** (monthly, `audit_hero_images.py`, after `images`). It checks destination heroes, fixes them (the article's own images first, then a Commons geosearch). The `dupes` pass is run by hand. Its last steps write every hero block afresh and then its size (`apply_image_dims.py --offline`, no network; the `images` backfill ends the same way). Output: `data/reports/hero_images_audit.json` and a contact sheet for review by eye.
 3. **`drop_dead_files.py`** clears a URL only after the Commons API confirms the file is missing.
-4. **`apply_image_dims.py`** runs after every task that writes the heroes, and by hand after a patch by hand (`dupes`, `refresh`). `--offline` knows only the sizes in the cache: a hero new since the last `hero_audit` waits for that. The hard rule `imagery.image.w` (at least 97% of the places, 99.3% on 2026-12-25) stops a build without the sizes. It writes `image.w` and `image.h` from `cache/hero_image_meta.json`.
+4. **`apply_image_dims.py`** runs after every task that writes the heroes, and by hand after a patch by hand (`dupes`, `refresh`). `--offline` knows only the sizes in the cache: a hero new since the last `hero_audit` waits for that. It writes the master only: with `--ship none` the quality check still reads the app's older copy, without the sizes, and turns red until the next ship. The hard rule `imagery.image.w` (at least 97% of the places, 99.3% on 2026-12-25) stops a build without the sizes. It writes `image.w` and `image.h` from `cache/hero_image_meta.json`.
 
 **Data behind it.** The image wire files, the Commons API and the HTTP probe.
 
