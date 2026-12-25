@@ -1,0 +1,3846 @@
+BRU	Brussels	BE	50.90	4.48	1887.2
+CRL	Charleroi	BE	50.46	4.45	347.2
+MAD	Madrid	ES	40.47	-3.56	2546.0
+BCN	Barcelona	ES	41.30	2.08	3219.0
+AGP	Malaga	ES	36.67	-4.50	1213.3
+VLC	Valencia	ES	39.49	-0.48	1664.4
+PMI	Palma de Mallorca	ES	39.55	2.74	763.7
+ALC	Alicante	ES	38.28	-0.56	821.5
+SVQ	Seville	ES	37.42	-5.89	1878.9
+BIO	Bilbao	ES	43.30	-2.91	1398.7
+IBZ	Ibiza	ES	38.87	1.37	1426.8
+MAH	Menorca	ES	39.86	4.22	560.0
+SCQ	Santiago de Compostela	ES	42.90	-8.42	873.0
+LCG	A Coruna	ES	43.30	-8.38	588.3
+SDR	Santander	ES	43.43	-3.82	464.7
+REU	Reus	ES	41.15	1.17	139.0
+GRO	Girona	ES	41.90	2.76	496.5
+ZAZ	Zaragoza	ES	41.67	-1.04	857.5
+VLL	Valladolid	ES	41.71	-4.85	550.4
+MJV	Murcia	ES	37.80	-1.13	570.7
+VIT	Vitoria-Gasteiz	ES	42.88	-2.72	430.1
+ACE	Lanzarote	ES	28.95	-13.61	718.5
+FUE	Fuerteventura	ES	28.45	-13.86	526.3
+LPA	Gran Canaria	ES	27.93	-15.39	646.4
+TFS	Tenerife South	ES	28.04	-16.57	1844.6
+TFN	Tenerife North	ES	28.48	-16.34	1846.2
+SPC	La Palma	ES	28.63	-17.76	468.0
+VDE	El Hierro	ES	27.81	-17.89	159.2
+XRY	Jerez	ES	36.74	-6.06	233.9
+BJZ	Badajoz	ES	38.89	-6.82	226.3
+OVD	Asturias	ES	43.56	-6.03	943.3
+PNA	Pamplona	ES	42.77	-1.65	668.4
+FCO	Rome	IT	41.80	12.24	4039.0
+MXP	Milan	IT	45.63	8.73	3240.6
+VCE	Venice	IT	45.51	12.35	3023.4
+VRN	Verona	IT	45.40	10.89	942.1
+BLQ	Bologna	IT	44.54	11.29	1494.2
+FLR	Florence	IT	43.81	11.21	2042.2
+PSA	Pisa	IT	43.68	10.39	628.4
+NAP	Naples	IT	40.89	14.29	2195.6
+BRI	Bari	IT	41.14	16.76	828.2
+BDS	Brindisi	IT	40.66	17.95	350.4
+PMO	Palermo	IT	38.18	13.09	1214.2
+CTA	Catania	IT	37.47	15.07	610.3
+TPS	Trapani	IT	37.91	12.49	201.4
+CAG	Cagliari	IT	39.25	9.05	530.4
+OLB	Olbia	IT	40.90	9.52	135.1
+AHO	Alghero	IT	40.63	8.29	2176.6
+REG	Reggio Calabria	IT	38.07	15.65	324.3
+LMP	Lampedusa	IT	35.50	12.62	338.8
+PNL	Pantelleria	IT	36.82	11.97	341.1
+AOI	Ancona	IT	43.62	13.36	323.3
+PEG	Perugia	IT	43.10	12.51	565.1
+PSR	Pescara	IT	42.43	14.18	249.9
+CUF	Cuneo	IT	44.55	7.62	141.1
+TRN	Turin	IT	45.20	7.65	1686.9
+GOA	Genoa	IT	44.41	8.84	1698.6
+TRS	Trieste	IT	45.83	13.47	1282.4
+RMI	Rimini	IT	44.02	12.61	422.9
+LMZ	Lamezia Terme	IT	38.91	16.24	100.2
+CRV	Crotone	IT	39.00	17.08	187.6
+QSR	Salerno	IT	40.62	14.91	372.9
+LIS	Lisbon	PT	38.78	-9.14	2134.7
+OPO	Porto	PT	41.25	-8.68	1215.5
+FAO	Faro	PT	37.01	-7.97	368.1
+FNC	Funchal	PT	32.70	-16.77	866.8
+PDL	Ponta Delgada	PT	37.74	-25.70	477.8
+TER	Terceira	PT	38.76	-27.09	255.2
+ATH	Athens	GR	37.94	23.94	2502.4
+SKG	Thessaloniki	GR	40.52	22.97	1863.2
+HER	Heraklion	GR	35.34	25.18	653.7
+CHQ	Chania	GR	35.53	24.15	432.1
+RHO	Rhodes	GR	36.41	28.09	1178.2
+CFU	Corfu	GR	39.60	19.91	1257.3
+ZTH	Zakynthos	GR	37.75	20.88	407.9
+KGS	Kos	GR	36.79	27.09	380.0
+JMK	Mykonos	GR	37.44	25.35	478.3
+JTR	Santorini	GR	36.40	25.48	1179.0
+EFL	Kefalonia	GR	38.12	20.50	371.0
+PVK	Preveza	GR	38.93	20.77	136.7
+KLX	Kalamata	GR	37.07	22.03	273.0
+VOL	Volos	GR	39.22	22.79	192.2
+SMI	Samos	GR	37.69	26.91	339.0
+MJT	Mytilene	GR	39.06	26.60	211.2
+KVA	Kavala	GR	40.91	24.62	257.7
+BER	Berlin	DE	52.37	13.50	4574.2
+MUC	Munich	DE	48.35	11.79	2483.0
+FRA	Frankfurt	DE	50.04	8.56	1766.5
+HHN	Frankfurt-Hahn	DE	49.95	7.26	1763.9
+CGN	Cologne-Bonn	DE	50.87	7.14	2061.7
+DUS	Düsseldorf	DE	51.29	6.77	1158.3
+HAM	Hamburg	DE	53.63	10.01	2086.5
+STR	Stuttgart	DE	48.69	9.22	1259.0
+NUE	Nuremberg	DE	49.50	11.08	2294.7
+LEJ	Leipzig	DE	51.42	12.24	1223.5
+DRS	Dresden	DE	51.13	13.77	1352.0
+BRE	Bremen	DE	53.05	8.79	755.3
+FMM	Memmingen	DE	47.99	10.24	184.6
+FKB	Karlsruhe-Baden	DE	48.78	8.08	400.8
+FDH	Friedrichshafen	DE	47.67	9.51	143.1
+CDG	Paris	FR	49.01	2.55	4946.7
+MRS	Marseille	FR	43.44	5.22	1851.9
+NCE	Nice	FR	43.66	7.21	1460.7
+LYS	Lyon	FR	45.73	5.08	1474.0
+TLS	Toulouse	FR	43.63	1.36	1134.7
+BOD	Bordeaux	FR	44.83	-0.72	1121.4
+NTE	Nantes	FR	47.15	-1.61	697.3
+MPL	Montpellier	FR	43.58	3.96	698.4
+BIQ	Biarritz	FR	43.47	-1.53	453.6
+LDE	Lourdes	FR	43.18	-0.01	420.2
+CCF	Carcassonne	FR	43.22	2.31	780.2
+PGF	Perpignan	FR	42.74	2.87	397.9
+EGC	Bergerac	FR	44.83	0.52	93.0
+LRH	La Rochelle	FR	46.18	-1.20	463.2
+BES	Brest	FR	48.45	-4.42	394.1
+RNS	Rennes	FR	48.07	-1.73	472.9
+BVE	Brive	FR	45.04	1.49	70.8
+LIG	Limoges	FR	45.86	1.18	290.8
+BZR	Béziers	FR	43.32	3.35	260.8
+NIM	Nîmes	FR	43.76	4.42	400.0
+FSC	Figari	FR	41.50	9.10	15.5
+BIA	Bastia	FR	42.55	9.48	128.2
+AJA	Ajaccio	FR	41.92	8.80	439.9
+CLY	Calvi	FR	42.53	8.79	45.4
+RDZ	Rodez	FR	44.41	2.48	114.4
+DUB	Dublin	IE	53.42	-6.27	2792.5
+ORK	Cork	IE	51.84	-8.49	1231.7
+SNN	Shannon	IE	52.70	-8.92	102.5
+KIR	Kerry	IE	52.18	-9.52	152.7
+KOW	Knock	IE	53.91	-8.82	92.3
+LHR	London	GB	51.47	-0.45	8132.8
+MAN	Manchester	GB	53.35	-2.27	2846.0
+EDI	Edinburgh	GB	55.95	-3.36	2968.8
+GLA	Glasgow	GB	55.87	-4.43	2332.5
+BHX	Birmingham	GB	52.45	-1.75	3137.5
+LPL	Liverpool	GB	53.33	-2.85	2404.8
+LBA	Leeds Bradford	GB	53.87	-1.66	1516.4
+NCL	Newcastle	GB	55.04	-1.69	1968.3
+BFS	Belfast	GB	54.66	-6.22	2061.1
+BRS	Bristol	GB	51.38	-2.72	1903.2
+EMA	East Midlands	GB	52.83	-1.33	498.6
+BOH	Bournemouth	GB	50.78	-1.84	1080.3
+EXT	Exeter	GB	50.73	-3.41	676.0
+CWL	Cardiff	GB	51.40	-3.34	1429.3
+NWI	Norwich	GB	52.68	1.28	790.2
+WAW	Warsaw	PL	52.17	20.97	2260.2
+KRK	Krakow	PL	50.08	19.78	1544.8
+GDN	Gdansk	PL	54.38	18.47	1499.1
+WRO	Wroclaw	PL	51.10	16.89	1378.7
+POZ	Poznan	PL	52.42	16.83	729.0
+KTW	Katowice	PL	50.47	19.08	549.5
+LCJ	Lodz	PL	51.72	19.40	662.9
+RZE	Rzeszow	PL	50.11	22.02	264.9
+BZG	Bydgoszcz	PL	53.10	17.98	319.4
+LUZ	Lublin	PL	51.24	22.71	444.6
+SZZ	Szczecin	PL	53.58	14.90	579.1
+PRG	Prague	CZ	50.10	14.26	3527.0
+BRQ	Brno	CZ	49.15	16.69	719.2
+BTS	Bratislava	SK	48.17	17.21	1418.5
+KSC	Kosice	SK	48.66	21.24	380.2
+BUD	Budapest	HU	47.44	19.26	3060.5
+DEB	Debrecen	HU	47.49	21.62	277.2
+VIE	Vienna	AT	48.11	16.57	3377.3
+SZG	Salzburg	AT	47.79	13.00	1293.6
+INN	Innsbruck	AT	47.26	11.34	706.1
+GRZ	Graz	AT	46.99	15.44	701.9
+KLU	Klagenfurt	AT	46.64	14.34	191.4
+ZRH	Zurich	CH	47.46	8.55	1483.5
+GVA	Geneva	CH	46.24	6.11	1829.5
+BSL	Basel	CH	47.59	7.53	1165.3
+AMS	Amsterdam	NL	52.31	4.76	3243.0
+EIN	Eindhoven	NL	51.45	5.37	572.4
+MST	Maastricht	NL	50.91	5.77	568.0
+GRQ	Groningen	NL	53.12	6.58	382.1
+LUX	Luxembourg	LU	49.62	6.20	4755.5
+CPH	Copenhagen	DK	55.62	12.66	2497.5
+BLL	Billund	DK	55.74	9.15	220.8
+AAL	Aalborg	DK	57.09	9.85	304.9
+ARN	Stockholm	SE	59.65	17.92	2080.1
+GOT	Gothenburg	SE	57.67	12.30	1275.7
+MMX	Malmö	SE	55.54	13.38	860.9
+OSL	Oslo	NO	60.19	11.10	1745.5
+BGO	Bergen	NO	60.29	5.22	857.5
+TRD	Trondheim	NO	63.46	10.92	719.6
+SVG	Stavanger	NO	58.88	5.64	451.9
+TOS	Tromsø	NO	69.68	18.92	734.0
+HEL	Helsinki	FI	60.32	24.96	1642.1
+TMP	Tampere	FI	61.41	23.60	508.8
+TKU	Turku	FI	60.51	22.26	474.3
+RVN	Rovaniemi	FI	66.56	25.83	427.0
+OUL	Oulu	FI	64.93	25.35	383.3
+KEF	Reykjavik	IS	63.98	-22.61	1824.6
+AEY	Akureyri	IS	65.66	-18.07	313.0
+VNO	Vilnius	LT	54.63	25.29	1232.1
+KUN	Kaunas	LT	54.96	24.08	498.1
+PLQ	Palanga	LT	55.97	21.09	95.0
+RIX	Riga	LV	56.92	23.97	1237.3
+TLL	Tallinn	EE	59.41	24.83	1386.0
+OTP	Bucharest	RO	44.57	26.09	1600.5
+CLJ	Cluj-Napoca	RO	46.79	23.69	699.2
+TSR	Timisoara	RO	45.81	21.34	504.7
+IAS	Iasi	RO	47.18	27.62	374.2
+SBZ	Sibiu	RO	45.79	24.09	300.9
+CND	Constanta	RO	44.36	28.49	390.5
+CRA	Craiova	RO	44.32	23.89	208.5
+BCM	Bacau	RO	46.52	26.91	93.9
+OMR	Oradea	RO	47.03	21.90	227.5
+SUJ	Suceava	RO	47.69	26.35	128.5
+TGM	Targu Mures	RO	46.47	24.41	157.8
+SOF	Sofia	BG	42.70	23.41	1414.2
+BOJ	Burgas	BG	42.57	27.52	256.3
+VAR	Varna	BG	43.23	27.83	484.7
+PDV	Plovdiv	BG	42.07	24.85	651.7
+ZAG	Zagreb	HR	45.74	16.07	1216.7
+SPU	Split	HR	43.54	16.30	1179.4
+DBV	Dubrovnik	HR	42.56	18.27	1115.6
+PUY	Pula	HR	44.89	13.92	472.1
+ZAD	Zadar	HR	44.11	15.35	579.5
+RJK	Rijeka	HR	45.22	14.57	590.7
+OSI	Osijek	HR	45.46	18.81	273.1
+LJU	Ljubljana	SI	46.22	14.46	1405.9
+MBX	Maribor	SI	46.48	15.69	285.5
+SJJ	Sarajevo	BA	43.82	18.33	1898.4
+BNX	Banja Luka	BA	44.94	17.30	459.4
+TZL	Tuzla	BA	44.46	18.72	276.5
+BEG	Belgrade	RS	44.82	20.31	1906.1
+INI	Nis	RS	43.34	21.85	346.3
+TIV	Tivat	ME	42.40	18.72	148.9
+TGD	Podgorica	ME	42.36	19.25	598.8
+TIA	Tirana	AL	41.41	19.72	935.4
+SKP	Skopje	MK	41.96	21.62	999.1
+OHD	Ohrid	MK	41.18	20.74	341.4
+LCA	Larnaca	CY	34.88	33.62	324.3
+PFO	Paphos	CY	34.72	32.49	468.9
+MLA	Malta	MT	35.86	14.48	6328.3
+PRN	Pristina	XK	42.57	21.04	834.0
+KIV	Chișinău	MD	46.93	28.93	850.3
+FAE	Vágar	FO	62.06	-7.28	48.8
+JER	Jersey	GB	49.21	-2.20	2778.2
+GCI	Guernsey	GB	49.44	-2.60	1595.1
+ACI	Alderney	GB	49.71	-2.21	424.3
+IOM	Isle of Man	GB	54.08	-4.62	3981.6
+BRN	Bern	CH	46.91	7.50	1031.2
+LNZ	Linz	AT	48.23	14.19	488.1
+BOO	Bodø	NO	67.27	14.37	144.6
+AES	Ålesund	NO	62.56	6.12	263.4
+INV	Inverness	GB	57.54	-4.05	976.2
+gem:bruges	Bruges	BE	51.21	3.22	1090.7
+gem:ghent	Ghent	BE	51.05	3.72	876.0
+gem:antwerp	Antwerp	BE	51.22	4.40	1329.9
+gem:utrecht	Utrecht	NL	52.09	5.12	12840.4
+gem:rotterdam	Rotterdam	NL	51.92	4.48	1092.4
+gem:delft	Delft	NL	52.01	4.36	423.1
+gem:haarlem	Haarlem	NL	52.39	4.65	389.0
+gem:zaanse-schans	Zaanse Schans	NL	52.47	4.82	147.6
+gem:rothenburg	Rothenburg ob der Tauber	DE	49.38	10.18	393.4
+gem:heidelberg	Heidelberg	DE	49.40	8.67	855.5
+gem:bamberg	Bamberg	DE	49.90	10.90	309.7
+gem:regensburg	Regensburg	DE	49.01	12.10	596.8
+gem:wurzburg	Würzburg	DE	49.79	9.95	458.7
+gem:garmisch	Garmisch-Partenkirchen	DE	47.49	11.10	364.2
+gem:neuschwanstein	Neuschwanstein	DE	47.56	10.75	2410.3
+gem:baden-baden	Baden-Baden	DE	48.76	8.24	403.9
+gem:dresden-saxon	Saxon Switzerland	DE	50.88	14.08	119.1
+gem:cesky-krumlov	Český Krumlov	CZ	48.81	14.32	294.3
+gem:karlovy-vary	Karlovy Vary	CZ	50.23	12.87	479.2
+gem:kutna-hora	Kutná Hora	CZ	49.95	15.27	530.9
+gem:plzen	Pilsen	CZ	49.74	13.37	369.8
+gem:olomouc	Olomouc	CZ	49.59	17.25	237.1
+gem:hallstatt	Hallstatt	AT	47.56	13.65	630.6
+gem:bad-ischl	Bad Ischl	AT	47.71	13.63	98.3
+gem:st-anton	St. Anton am Arlberg	AT	47.13	10.26	14.9
+gem:zell-am-see	Zell am See	AT	47.33	12.79	168.2
+gem:durnstein	Dürnstein	AT	48.40	15.52	74.8
+gem:bled	Lake Bled	SI	46.37	14.11	355.1
+gem:bohinj	Lake Bohinj	SI	46.28	13.88	57.0
+gem:piran	Piran	SI	45.53	13.57	153.2
+gem:interlaken	Interlaken	CH	46.69	7.86	267.7
+gem:zermatt	Zermatt	CH	46.02	7.75	436.3
+gem:lucerne	Lucerne	CH	47.05	8.31	649.2
+gem:st-moritz	St. Moritz	CH	46.50	9.84	429.8
+gem:grindelwald	Grindelwald	CH	46.62	8.04	282.2
+gem:lauterbrunnen	Lauterbrunnen	CH	46.59	7.91	245.3
+gem:cinque-terre	Cinque Terre	IT	44.13	9.71	963.5
+gem:amalfi-coast	Amalfi Coast	IT	40.63	14.60	1037.5
+gem:portofino	Portofino	IT	44.30	9.21	458.1
+gem:como	Lake Como	IT	46.00	9.26	996.7
+gem:garda	Lake Garda	IT	45.65	10.70	513.6
+gem:dolomites	Dolomites (Cortina)	IT	46.54	12.14	1710.1
+gem:tuscany-siena	Siena & Val d'Orcia	IT	43.32	11.33	114.1
+gem:matera	Matera	IT	40.67	16.60	738.4
+gem:alberobello	Alberobello	IT	40.78	17.23	277.4
+gem:lecce	Lecce	IT	40.35	18.18	400.2
+gem:polignano	Polignano a Mare	IT	41.00	17.22	115.2
+gem:ravenna	Ravenna	IT	44.42	12.20	831.9
+gem:urbino	Urbino	IT	43.73	12.64	213.3
+gem:annecy	Annecy	FR	45.90	6.13	564.3
+gem:colmar	Colmar	FR	48.08	7.36	524.0
+gem:strasbourg	Strasbourg	FR	48.57	7.75	1732.0
+gem:avignon	Avignon	FR	43.95	4.81	677.5
+gem:aix	Aix-en-Provence	FR	43.53	5.45	598.8
+gem:etretat	Étretat	FR	49.71	0.21	109.0
+gem:mont-saint-michel	Mont-Saint-Michel	FR	48.64	-1.51	2351.6
+gem:saint-malo	Saint-Malo	FR	48.65	-2.03	491.6
+gem:chamonix	Chamonix	FR	45.92	6.87	493.0
+gem:loire-valley	Loire Valley (Tours)	FR	47.39	0.68	349.0
+gem:provence-luberon	Luberon (Gordes)	FR	43.91	5.20	87.7
+gem:biarritz-coast	Saint-Jean-de-Luz	FR	43.39	-1.66	132.6
+gem:nice-villefranche	Villefranche-sur-Mer	FR	43.70	7.31	211.2
+gem:ronda	Ronda	ES	36.74	-5.17	675.5
+gem:cordoba	Córdoba	ES	37.88	-4.78	872.3
+gem:granada	Granada	ES	37.18	-3.60	965.1
+gem:toledo	Toledo	ES	39.86	-4.03	782.6
+gem:salamanca	Salamanca	ES	40.97	-5.66	494.4
+gem:segovia	Segovia	ES	40.95	-4.12	331.8
+gem:san-sebastian	San Sebastián	ES	43.32	-1.98	1287.1
+gem:sintra	Sintra	PT	38.80	-9.39	486.2
+gem:evora	Évora	PT	38.57	-7.91	176.1
+gem:obidos	Óbidos	PT	39.36	-9.16	194.0
+gem:douro	Douro Valley (Pinhão)	PT	41.19	-7.55	16.2
+gem:nazare	Nazaré	PT	39.60	-9.07	369.4
+gem:meteora	Meteora	GR	39.72	21.63	599.2
+gem:delphi	Delphi	GR	38.48	22.50	872.6
+gem:naxos	Naxos	GR	37.09	25.37	351.8
+gem:paros	Paros	GR	37.09	25.15	245.9
+gem:milos	Milos	GR	36.72	24.45	348.8
+gem:plitvice	Plitvice Lakes	HR	44.87	15.58	194.7
+gem:hvar	Hvar	HR	43.17	16.44	186.0
+gem:korcula	Korčula	HR	42.96	17.14	169.1
+gem:mostar-ba	Mostar	BA	43.34	17.81	545.9
+gem:eger	Eger	HU	47.90	20.38	121.2
+gem:lofoten	Lofoten Islands	NO	68.15	13.75	383.9
+gem:geiranger	Geirangerfjord	NO	62.10	7.21	110.8
+gem:bergen-nearby	Sognefjord	NO	61.06	6.65	132.3
+gem:kiruna	Kiruna / Abisko	SE	67.86	20.23	294.4
+gem:visby	Visby (Gotland)	SE	57.63	18.29	208.1
+gem:dalarna	Dalarna	SE	60.61	15.64	121.4
+gem:vik	Vík & South Coast	IS	63.42	-19.01	97.5
+gem:skaftafell	Skaftafell / Vatnajökull	IS	64.02	-16.97	56.8
+gem:brasov	Brașov & Bran	RO	45.66	25.60	42.0
+gem:sighisoara	Sighișoara	RO	46.22	24.79	232.7
+gem:rila	Rila Monastery	BG	42.13	23.34	132.6
+gem:veliko-tarnovo	Veliko Tarnovo	BG	43.08	25.62	226.4
+gem:berat	Berat	AL	40.71	19.95	193.2
+gem:gjirokaster	Gjirokastër	AL	40.08	20.14	268.9
+gem:ksamil	Ksamil	AL	39.77	20.01	159.0
+gem:kotor	Kotor	ME	42.42	18.77	478.3
+gem:budva	Budva	ME	42.29	18.84	203.7
+gem:torshavn	Tórshavn	FO	62.01	-6.78	491.1
+gem:bath	Bath	GB	51.38	-2.36	1636.2
+gem:oxford	Oxford	GB	51.75	-1.26	1425.4
+gem:cambridge	Cambridge	GB	52.21	0.12	1207.5
+gem:york	York	GB	53.96	-1.09	1364.1
+gem:cotswolds	Cotswolds	GB	51.83	-1.84	1740.6
+gem:lake-district	Lake District	GB	54.46	-3.09	612.0
+gem:isle-of-skye	Isle of Skye	GB	57.27	-6.22	715.7
+gem:st-ives	St Ives	GB	50.21	-5.48	228.6
+gem:galway-cliffs	Galway & Cliffs of Moher	IE	53.27	-9.06	567.3
+gem:dingle	Dingle	IE	52.14	-10.27	219.1
+gem:connemara	Connemara	IE	53.55	-9.85	281.8
+gem:zakopane	Zakopane	PL	49.30	19.95	256.8
+gem:auschwitz	Auschwitz / Wieliczka	PL	50.03	19.20	475.4
+gem:masuria	Masurian Lakes	PL	53.70	21.60	67.2
+gem:high-tatras	High Tatras	SK	49.20	20.08	93.2
+gem:vaduz	Vaduz	LI	47.14	9.52	455.3
+gem:andorra-la-vella	Andorra la Vella	AD	42.51	1.52	365.2
+gem:san-marino	San Marino	SM	43.94	12.46	3230.7
+gem:monaco-mc	Monaco	MC	43.74	7.42	7174.2
+gem:leuven	Leuven	BE	50.88	4.70	458.2
+gem:mechelen	Mechelen	BE	51.03	4.48	243.4
+gem:dinant	Dinant	BE	50.26	4.91	167.6
+gem:giethoorn	Giethoorn	NL	52.74	6.08	134.2
+gem:kinderdijk	Kinderdijk	NL	51.88	4.64	93.5
+gem:texel	Texel	NL	53.05	4.80	142.2
+gem:leiden	Leiden	NL	52.16	4.50	406.8
+gem:killarney	Killarney	IE	52.06	-9.50	395.5
+gem:kilkenny	Kilkenny	IE	52.65	-7.24	392.6
+gem:doolin	Doolin	IE	53.01	-9.38	52.1
+gem:aran-islands	Aran Islands (Inishmore)	IE	53.13	-9.74	321.8
+gem:telc	Telč	CZ	49.18	15.45	33.1
+gem:mikulov	Mikulov	CZ	48.81	16.64	73.8
+gem:melk	Melk	AT	48.23	15.33	91.2
+gem:st-wolfgang	St. Wolfgang	AT	47.74	13.44	41.7
+gem:montreux	Montreux	CH	46.43	6.91	257.8
+gem:lausanne	Lausanne	CH	46.52	6.63	809.5
+gem:lugano	Lugano	CH	46.00	8.95	483.4
+gem:appenzell	Appenzell	CH	47.33	9.41	60.9
+gem:coimbra	Coimbra	PT	40.21	-8.42	383.7
+gem:lagos-pt	Lagos	PT	37.10	-8.67	1999.0
+gem:tavira	Tavira	PT	37.13	-7.65	148.6
+gem:aveiro	Aveiro	PT	40.64	-8.65	186.6
+gem:monsaraz	Monsaraz	PT	38.44	-7.38	40.3
+gem:tomar	Tomar	PT	39.60	-8.41	155.4
+gem:pecs	Pécs	HU	46.07	18.23	225.2
+gem:szeged	Szeged	HU	46.25	20.14	281.9
+gem:balaton	Tihany & Lake Balaton	HU	46.91	17.89	302.4
+gem:holloko	Hollókő	HU	48.00	19.59	125.7
+gem:banska-stiavnica	Banská Štiavnica	SK	48.46	18.89	70.1
+gem:spis-castle	Spiš Castle & Levoča	SK	49.00	20.77	38.8
+gem:bardejov	Bardejov	SK	49.29	21.28	65.8
+gem:porvoo	Porvoo	FI	60.39	25.66	162.8
+gem:savonlinna	Savonlinna	FI	61.87	28.89	59.7
+gem:parnu	Pärnu	EE	58.39	24.50	137.5
+gem:tartu	Tartu	EE	58.38	26.73	307.2
+gem:saaremaa	Saaremaa	EE	58.25	22.50	200.4
+gem:sigulda	Sigulda	LV	57.15	24.86	59.1
+gem:cesis	Cēsis	LV	57.31	25.27	55.5
+gem:jurmala	Jūrmala	LV	56.97	23.77	106.4
+gem:trakai	Trakai	LT	54.64	24.93	100.8
+gem:hill-of-crosses	Hill of Crosses	LT	56.02	23.42	187.7
+gem:curonian-spit	Curonian Spit (Nida)	LT	55.30	21.01	161.0
+gem:postojna	Postojna Cave & Predjama	SI	45.78	14.20	135.0
+gem:soca-valley	Soča Valley (Bovec)	SI	46.34	13.55	88.5
+gem:rovinj	Rovinj	HR	45.08	13.64	191.4
+gem:trogir	Trogir	HR	43.51	16.25	169.0
+gem:krka	Krka National Park	HR	43.80	15.98	83.3
+gem:mljet	Mljet	HR	42.73	17.53	64.8
+gem:monemvasia	Monemvasia	GR	36.69	23.05	397.9
+gem:nafplio	Nafplio	GR	37.57	22.80	308.8
+gem:cuenca	Cuenca	ES	40.07	-2.14	125.1
+gem:albarracin	Albarracín	ES	40.41	-1.44	54.1
+gem:cadaques	Cadaqués	ES	42.29	3.28	138.3
+gem:honfleur	Honfleur	FR	49.42	0.23	148.6
+gem:eze	Èze	FR	43.73	7.36	263.1
+gem:orvieto	Orvieto	IT	42.72	12.11	221.7
+gem:volterra	Volterra	IT	43.40	10.86	179.0
+gem:assisi	Assisi	IT	43.07	12.62	384.0
+gem:san-gimignano	San Gimignano	IT	43.47	11.04	405.1
+gem:stratford	Stratford-upon-Avon	GB	52.19	-1.71	945.6
+gem:rye	Rye	GB	50.95	0.73	728.3
+gem:quedlinburg	Quedlinburg	DE	51.79	11.14	146.1
+gem:lubeck	Lübeck	DE	53.87	10.69	515.6
+gem:motovun	Motovun	HR	45.33	13.83	99.2
+gem:groznjan	Grožnjan	HR	45.38	13.72	45.5
+gem:aarhus	Aarhus	DK	56.16	10.21	560.7
+gem:odense	Odense	DK	55.40	10.39	357.7
+gem:skagen	Skagen	DK	57.72	10.58	157.9
+gem:ribe	Ribe	DK	55.33	8.76	85.1
+gem:roskilde	Roskilde	DK	55.65	12.08	162.8
+gem:mons-klint	Møns Klint	DK	54.96	12.55	62.9
+gem:lahemaa	Lahemaa National Park	EE	59.57	25.80	25.0
+gem:haapsalu	Haapsalu	EE	58.94	23.54	61.6
+gem:kuldiga	Kuldīga	LV	56.97	21.97	59.5
+gem:rundale	Rundāle Palace	LV	56.41	24.02	72.1
+gem:liepaja	Liepāja	LV	56.51	21.01	214.0
+gem:kernave	Kernavė	LT	54.88	24.85	54.9
+gem:druskininkai	Druskininkai	LT	54.02	23.97	62.4
+gem:prizren	Prizren	XK	42.21	20.74	294.0
+gem:peja	Peja & Rugova Canyon	XK	42.66	20.29	26.1
+gem:matka	Matka Canyon	MK	41.94	21.30	59.4
+gem:bitola	Bitola	MK	41.03	21.33	249.0
+gem:troodos	Troodos Mountains	CY	34.92	32.83	114.4
+gem:polis-akamas	Polis & Akamas	CY	35.03	32.43	38.2
+gem:nicosia	Nicosia	CY	35.17	33.37	989.4
+gem:ayia-napa	Ayia Napa & Cape Greco	CY	34.98	34.00	211.9
+gem:limassol	Limassol	CY	34.67	33.04	583.1
+gem:gjogv	Gjógv	FO	62.33	-6.94	26.4
+gem:saksun	Saksun	FO	62.25	-7.18	18.9
+gem:mykines	Mykines	FO	62.10	-7.60	66.5
+gem:snaefellsnes	Snæfellsnes	IS	64.86	-23.11	70.4
+gem:golden-circle	Golden Circle (Þingvellir)	IS	64.25	-21.04	90.4
+gem:jokulsarlon	Jökulsárlón	IS	64.07	-16.21	77.5
+gem:myvatn	Lake Mývatn	IS	65.60	-17.00	48.8
+gem:blagaj	Blagaj	BA	43.26	17.89	75.2
+gem:pocitelj	Počitelj	BA	43.13	17.73	44.4
+gem:jajce	Jajce	BA	44.34	17.27	120.3
+gem:bihac-una	Bihać & Una Falls	BA	44.81	15.87	50.3
+gem:durmitor	Durmitor (Žabljak)	ME	43.16	19.12	45.9
+gem:perast	Perast	ME	42.49	18.70	94.5
+gem:sveti-stefan	Sveti Stefan	ME	42.26	18.89	176.3
+gem:ulcinj	Ulcinj	ME	41.92	19.20	158.0
+gem:theth	Theth & Albanian Alps	AL	42.40	19.77	84.0
+gem:himara	Himara	AL	40.12	19.73	55.6
+gem:kruje	Krujë	AL	41.51	19.79	99.1
+gem:shkoder	Shkodër	AL	42.07	19.51	332.6
+gem:novi-sad	Novi Sad	RS	45.25	19.84	568.8
+gem:uvac	Uvac Canyon	RS	43.32	19.88	19.2
+gem:mokra-gora	Mokra Gora & Tara	RS	43.79	19.51	35.2
+gem:bojnice	Bojnice	SK	48.78	18.58	36.7
+gem:slovak-paradise	Slovak Paradise	SK	48.92	20.42	20.4
+gem:vlkolinec	Vlkolínec	SK	49.04	19.27	28.5
+gem:bansko	Bansko	BG	41.83	23.50	85.1
+gem:koprivshtitsa	Koprivshtitsa	BG	42.63	24.35	36.0
+gem:melnik	Melnik	BG	41.52	23.40	40.8
+gem:nesebar	Nesebar	BG	42.65	27.73	107.1
+gem:szentendre	Szentendre	HU	47.70	19.07	101.0
+gem:tokaj	Tokaj	HU	48.12	21.42	38.9
+gem:rauma	Rauma	FI	61.13	21.50	100.4
+gem:aland	Åland (Mariehamn)	FI	60.10	19.93	1184.8
+gem:uppsala	Uppsala	SE	59.86	17.64	547.8
+gem:vaxholm	Stockholm Archipelago (Vaxholm)	SE	59.40	18.33	122.9
+gem:bohemian-switzerland	Bohemian Switzerland	CZ	50.83	14.25	66.8
+gem:vianden	Vianden	LU	49.90	6.20	42.6
+gem:echternach	Echternach & Mullerthal	LU	49.81	6.42	31.4
+gem:gozo	Gozo	MT	36.05	14.25	507.7
+gem:mdina	Mdina	MT	35.89	14.40	369.1
+gem:ypres	Ypres	BE	50.85	2.88	422.0
+gem:bouillon	Bouillon	BE	49.79	5.07	37.8
+gem:orheiul-vechi	Orheiul Vechi	MD	47.32	28.97	40.6
+gem:makarska	Makarska	HR	43.30	17.03	79.2
+gem:sibenik	Šibenik	HR	43.73	15.89	187.8
+gem:lago-maggiore	Lago Maggiore (Stresa)	IT	45.88	8.54	300.1
+gem:taormina	Taormina	IT	37.85	15.29	344.6
+gem:capri	Capri	IT	40.55	14.23	684.8
+gem:tropea	Tropea	IT	38.68	15.89	211.5
+gem:cassis	Cassis	FR	43.22	5.54	152.2
+gem:menton	Menton	FR	43.77	7.50	281.0
+gem:bonifacio	Bonifacio	FR	41.39	9.16	127.6
+gem:hydra	Hydra	GR	37.34	23.47	322.1
+gem:nerja	Nerja	ES	36.75	-3.88	131.9
+gem:besalu	Besalú	ES	42.20	2.70	53.7
+gem:cadiz	Cadiz	ES	36.53	-6.30	817.7
+gem:guimaraes	Guimaraes	PT	41.45	-8.29	249.7
+gem:avila	Avila	ES	40.65	-4.68	159.7
+gem:caceres	Caceres	ES	39.48	-6.37	141.2
+gem:tarragona	Tarragona	ES	41.12	1.25	326.6
+gem:braga	Braga	PT	41.55	-8.43	395.6
+gem:cudillero	Cudillero	ES	43.56	-6.15	55.3
+gem:soller	Soller	ES	39.77	2.71	125.6
+gem:hondarribia	Hondarribia	ES	43.37	-1.80	202.1
+gem:merida	Merida	ES	38.90	-6.33	185.0
+gem:santillana-del-mar	Santillana del Mar	ES	43.39	-4.10	46.0
+gem:vejer-de-la-frontera	Vejer de la Frontera	ES	36.25	-5.97	59.6
+gem:cangas-de-onis	Cangas de Onis	ES	43.35	-5.13	46.1
+gem:monsanto	Monsanto	PT	40.04	-7.11	40.2
+gem:ericeira	Ericeira	PT	38.96	-9.42	73.6
+gem:setenil-de-las-bodegas	Setenil de las Bodegas	ES	36.86	-5.18	118.4
+gem:sitges	Sitges	ES	41.24	1.82	268.4
+gem:cartagena	Cartagena	ES	37.60	-0.98	528.2
+gem:cambados	Cambados	ES	42.51	-8.81	47.0
+gem:elvas	Elvas	PT	38.87	-7.15	47.1
+gem:viana-do-castelo	Viana do Castelo	PT	41.70	-8.83	120.1
+gem:riquewihr	Riquewihr	FR	48.17	7.30	88.0
+gem:saint-paul-de-vence	Saint-Paul-de-Vence	FR	43.70	7.12	258.0
+gem:rocamadour	Rocamadour	FR	44.80	1.62	154.7
+gem:saint-emilion	Saint-Émilion	FR	44.89	-0.15	183.8
+gem:sarlat-la-caneda	Sarlat-la-Canéda	FR	44.89	1.22	93.6
+gem:the-hague	The Hague	NL	52.08	4.31	2537.2
+gem:collioure	Collioure	FR	42.53	3.08	111.2
+gem:eguisheim	Eguisheim	FR	48.04	7.31	56.1
+gem:arles	Arles	FR	43.68	4.63	488.9
+gem:beaune	Beaune	FR	47.02	4.84	129.5
+gem:dinan	Dinan	FR	48.46	-2.05	82.9
+gem:ile-de-re	Île de Ré	FR	46.20	-1.42	230.1
+gem:albi	Albi	FR	43.93	2.15	165.4
+gem:moustiers-sainte-marie	Moustiers-Sainte-Marie	FR	43.85	6.22	79.4
+gem:durbuy	Durbuy	BE	50.35	5.46	54.0
+gem:s-hertogenbosch	's-Hertogenbosch	NL	51.68	5.30	385.5
+gem:conques	Conques	FR	44.60	2.40	43.7
+gem:arcachon	Arcachon	FR	44.65	-1.17	116.1
+gem:namur	Namur	BE	50.47	4.87	211.4
+gem:valkenburg	Valkenburg	NL	50.87	5.83	47.5
+gem:gouda	Gouda	NL	52.01	4.71	142.0
+gem:esch-sur-sure	Esch-sur-Sûre	LU	49.91	5.93	17.8
+gem:lucca	Lucca	IT	43.84	10.50	563.1
+gem:syracuse	Syracuse (Ortigia)	IT	37.07	15.29	917.9
+gem:freiburg	Freiburg im Breisgau	DE	47.99	7.85	695.8
+gem:berchtesgaden	Berchtesgaden	DE	47.63	13.00	514.2
+gem:cefalu	Cefalù	IT	38.03	14.02	193.2
+gem:noto	Noto	IT	36.89	15.07	144.1
+gem:ostuni	Ostuni	IT	40.73	17.58	103.9
+gem:trier	Trier	DE	49.76	6.64	788.6
+gem:gruyeres	Gruyères	CH	46.58	7.08	79.2
+gem:procida	Procida	IT	40.76	14.02	126.8
+gem:gorlitz	Görlitz	DE	51.15	14.99	218.8
+gem:modena	Modena	IT	44.65	10.93	522.5
+gem:kitzbuhel	Kitzbühel	AT	47.45	12.39	192.9
+gem:cochem	Cochem	DE	50.15	7.17	191.8
+gem:stein-am-rhein	Stein am Rhein	CH	47.67	8.85	44.0
+gem:kandersteg	Kandersteg	CH	46.50	7.67	68.4
+gem:ragusa	Ragusa	IT	36.93	14.73	134.3
+gem:mantua	Mantua	IT	45.16	10.79	374.7
+gem:lindau	Lindau	DE	47.55	9.68	116.2
+gem:bad-gastein	Bad Gastein	AT	47.12	13.13	74.9
+gem:dinkelsbuhl	Dinkelsbühl	DE	49.07	10.32	82.7
+gem:erice	Erice	IT	38.04	12.59	146.0
+gem:civita-di-bagnoregio	Civita di Bagnoregio	IT	42.63	12.11	221.9
+gem:camogli	Camogli	IT	44.35	9.16	87.5
+gem:ascona	Ascona	CH	46.16	8.77	49.3
+gem:tubingen	Tübingen	DE	48.52	9.06	233.7
+gem:alpbach	Alpbach	AT	47.40	11.94	32.8
+gem:ortisei	Ortisei (Val Gardena)	IT	46.57	11.67	140.1
+gem:marsaxlokk	Marsaxlokk	MT	35.84	14.54	137.9
+gem:flam	Flam	NO	60.86	7.12	79.0
+gem:gudhjem	Gudhjem (Bornholm)	DK	55.21	14.97	16.7
+gem:aeroskobing	Aeroskobing	DK	54.89	10.41	20.3
+gem:roros	Roros	NO	62.57	11.38	117.1
+gem:senja	Senja	NO	69.08	16.80	51.5
+gem:husavik	Husavik	IS	66.05	-17.32	96.3
+gem:vestmannaeyjar	Vestmannaeyjar	IS	63.42	-20.28	187.7
+gem:fjallbacka	Fjallbacka	SE	58.60	11.28	35.2
+gem:ystad	Ystad	SE	55.42	13.83	142.6
+gem:klaipeda	Klaipeda	LT	55.71	21.14	359.5
+gem:naantali	Naantali	FI	60.47	22.03	54.3
+gem:klaksvik	Klaksvik	FO	62.22	-6.58	69.0
+gem:odda	Odda	NO	60.07	6.54	48.9
+gem:viljandi	Viljandi	EE	58.37	25.60	73.6
+gem:hanko	Hanko	FI	59.83	22.97	161.4
+gem:marstrand	Marstrand	SE	57.88	11.58	30.0
+gem:dragor	Dragor	DK	55.58	12.67	36.6
+gem:ventspils	Ventspils	LV	57.39	21.57	90.9
+gem:torun	Torun	PL	53.02	18.61	359.8
+gem:sinaia	Sinaia	RO	45.35	25.55	90.2
+gem:sozopol	Sozopol	BG	42.42	27.70	82.9
+gem:loket	Loket	CZ	50.19	12.75	26.5
+gem:viscri	Viscri	RO	46.11	25.06	13.9
+gem:zamosc	Zamosc	PL	50.72	23.25	136.0
+gem:sopron	Sopron	HU	47.68	16.58	156.0
+gem:gura-humorului	Gura Humorului	RO	47.55	25.89	26.1
+gem:kazimierz-dolny	Kazimierz Dolny	PL	51.32	21.95	49.5
+gem:litomysl	Litomysl	CZ	49.87	16.31	31.1
+gem:belogradchik	Belogradchik	BG	43.62	22.68	35.1
+gem:esztergom	Esztergom	HU	47.79	18.74	206.7
+gem:alba-iulia	Alba Iulia	RO	46.07	23.57	154.6
+gem:balchik	Balchik	BG	43.43	28.16	47.4
+gem:heviz	Heviz	HU	46.79	17.18	37.0
+gem:kromeriz	Kromeriz	CZ	49.30	17.39	42.2
+gem:trencin	Trencin	SK	48.89	18.04	125.7
+gem:sandomierz	Sandomierz	PL	50.68	21.75	73.9
+gem:sighetu-marmatiei	Sighetu Marmatiei	RO	47.93	23.89	77.5
+gem:cricova	Cricova	MD	47.13	28.87	21.7
+gem:trebinje	Trebinje	BA	42.71	18.35	181.5
+gem:symi	Symi	GR	36.58	27.83	153.3
+gem:vis	Vis	HR	43.07	16.18	119.2
+gem:folegandros	Folegandros	GR	36.62	24.90	93.2
+gem:parga	Parga	GR	39.28	20.40	198.4
+gem:kardamyli	Kardamyli	GR	36.88	22.23	58.7
+gem:papingo	Papingo (Zagori)	GR	39.97	20.73	28.3
+gem:ostrog-monastery	Ostrog Monastery	ME	42.67	19.03	114.4
+gem:ston	Ston	HR	42.83	17.70	70.6
+gem:ptuj	Ptuj	SI	46.42	15.87	94.6
+gem:virpazar	Virpazar	ME	42.25	19.10	17.3
+gem:makrinitsa	Makrinitsa	GR	39.40	22.98	19.5
+gem:golubac	Golubac	RS	44.66	21.68	33.4
+gem:subotica	Subotica	RS	46.10	19.67	237.9
+gem:skocjan-caves	Škocjan Caves	SI	45.67	14.00	55.7
+gem:visegrad	Višegrad	BA	43.78	19.29	105.4
+gem:krusevo	Kruševo	MK	41.37	21.25	74.7
+gem:lefkara	Lefkara	CY	34.87	33.31	20.0
+gem:gjakova	Gjakova	XK	42.38	20.43	115.8
+gem:dhermi	Dhërmi	AL	40.15	19.64	57.0
+gem:fort-william	Fort William (Glencoe)	GB	56.82	-5.11	845.0
+gem:portrush	Portrush (Causeway Coast)	GB	55.20	-6.65	219.9
+gem:conwy	Conwy	GB	53.28	-3.83	142.3
+gem:kinsale	Kinsale	IE	51.71	-8.52	118.2
+gem:oban	Oban	GB	56.41	-5.47	365.2
+gem:whitby	Whitby	GB	54.49	-0.62	376.3
+gem:st-andrews	St Andrews	GB	56.34	-2.80	413.9
+gem:durham	Durham	GB	54.78	-1.57	570.9
+gem:tenby	Tenby	GB	51.67	-4.70	121.8
+gem:glendalough	Glendalough (Wicklow)	IE	53.01	-6.33	186.9
+gem:westport	Westport	IE	53.80	-9.53	123.0
+gem:ullapool	Ullapool	GB	57.90	-5.17	151.9
+gem:st-davids	St Davids	GB	51.88	-5.27	182.9
+gem:canterbury	Canterbury	GB	51.28	1.08	664.5
+gem:derry	Derry	GB	55.00	-7.32	1323.1
+gem:stirling	Stirling	GB	56.12	-3.94	435.7
+gem:salisbury	Salisbury	GB	51.07	-1.79	467.0
+gem:cobh	Cobh	IE	51.85	-8.30	252.0
+gem:marbella	Marbella	ES	36.52	-4.88	861.5
+gem:formentera	Formentera	ES	38.70	1.45	209.9
+gem:rouen	Rouen	FR	49.44	1.09	728.8
+gem:bayeux	Bayeux	FR	49.28	-0.70	191.9
+gem:reims	Reims	FR	49.26	4.03	735.5
+gem:passau	Passau	DE	48.57	13.46	344.4
+gem:weimar	Weimar	DE	50.98	11.33	496.5
+gem:bolzano	Bolzano	IT	46.50	11.35	593.0
+gem:ferrara	Ferrara	IT	44.84	11.62	306.4
+gem:sorrento	Sorrento	IT	40.63	14.38	340.0
+gem:chester	Chester	GB	53.19	-2.89	694.2
+gem:giants-causeway	Giant's Causeway	GB	55.24	-6.51	1034.6
+gem:glencoe	Glen Coe	GB	56.67	-4.99	125.1
+gem:lefkada	Lefkada (Porto Katsiki)	GR	38.72	20.65	242.9
+gem:bol-brac	Bol (Zlatni Rat)	HR	43.27	16.65	27.0
+gem:tarifa	Tarifa	ES	36.01	-5.61	39.4
+gem:vieste	Vieste (Gargano)	IT	41.88	16.18	49.3
+gem:villasimius	Villasimius	IT	39.14	9.52	23.3
+gem:la-maddalena	La Maddalena	IT	41.22	9.41	83.4
+gem:sagres	Sagres	PT	37.01	-8.94	76.3
+gem:comporta	Comporta	PT	38.38	-8.79	30.7
+gem:ios	Ios	GR	36.72	25.34	201.9
+gem:carvoeiro	Carvoeiro	PT	37.10	-8.47	90.4
+gem:gallipoli-puglia	Gallipoli (Puglia)	IT	40.06	17.99	400.7
+gem:otranto	Otranto	IT	40.15	18.49	160.3
+gem:snowdonia	Snowdonia (Eryri)	GB	52.90	-3.85	413.1
+gem:brecon-beacons	Brecon Beacons	GB	51.88	-3.44	160.7
+gem:peak-district	Peak District	GB	53.38	-1.87	330.9
+gem:yorkshire-dales	Yorkshire Dales	GB	54.27	-2.08	268.2
+gem:dartmoor	Dartmoor	GB	50.57	-4.00	348.1
+gem:cairngorms	Cairngorms	GB	57.10	-3.68	168.0
+gem:loch-lomond	Loch Lomond & Trossachs	GB	56.07	-4.58	329.5
+gem:ordesa	Ordesa & Monte Perdido	ES	42.67	0.06	43.0
+gem:camargue	Camargue	FR	43.53	4.50	109.5
+gem:kranjska-gora	Kranjska Gora	SI	46.49	13.79	84.6
+gem:titisee	Titisee (Black Forest)	DE	47.90	8.15	46.9
+gem:transfagarasan	Transfagarasan	RO	45.60	24.62	238.5
+gem:jurassic-coast	Jurassic Coast (Durdle Door)	GB	50.71	-2.99	351.5
+gem:samaria-gorge	Samaria Gorge	GR	35.27	23.96	82.3
+gem:pulpit-rock	Preikestolen (Pulpit Rock)	NO	58.99	6.19	198.0
+gem:millau	Millau (Tarn Gorges)	FR	44.10	3.08	59.2
+gem:malbork	Malbork	PL	54.03	19.03	158.9
+gem:bacharach	Bacharach (Rhine Gorge)	DE	50.07	7.77	74.0
+gem:aachen	Aachen	DE	50.78	6.08	1052.5
+gem:vicenza	Vicenza	IT	45.55	11.55	325.0
+gem:padua	Padua	IT	45.41	11.87	601.9
+gem:parma	Parma	IT	44.80	10.33	453.3
+gem:chartres	Chartres	FR	48.46	1.48	184.9
+gem:figueres	Figueres	ES	42.27	2.96	186.7
+gem:peniscola	Peñíscola	ES	40.36	0.41	89.7
+gem:trento	Trento	IT	46.07	11.12	495.6
+gem:portovenere	Portovenere	IT	44.05	9.84	90.5
+gem:langhe	Langhe (Barolo & Alba)	IT	44.61	7.97	78.8
+gem:bergamo-alta	Bergamo (Città Alta)	IT	45.70	9.67	603.4
+gem:erfurt	Erfurt	DE	50.98	11.03	376.4
+gem:potsdam	Potsdam	DE	52.40	13.06	606.1
+gem:bourtange	Bourtange	NL	53.01	7.19	44.6
+gem:vlieland	Vlieland	NL	53.30	5.07	37.8
+gem:villers-abbey	Villers Abbey	BE	50.59	4.53	22.6
+gem:hallerbos	Hallerbos	BE	50.70	4.29	18.7
+gem:ninglinspo	Ninglinspo Valley	BE	50.47	5.75	14.1
+gem:waterloo-lions-mound	Waterloo (Lion's Mound)	BE	50.68	4.40	319.2
+gem:humlebaek-louisiana	Humlebaek (Louisiana)	DK	55.97	12.54	21.7
+gem:camp-adventure-tower	Camp Adventure Forest Tower	DK	55.24	12.06	22.4
+gem:rabjerg-mile	Rabjerg Mile	DK	57.65	10.41	30.9
+gem:svendborg	Svendborg	DK	55.06	10.61	55.1
+gem:fur-island	Fur	DK	56.83	9.02	213.5
+gem:tisvildeleje	Tisvildeleje	DK	56.06	12.07	9.3
+gem:terschelling	Terschelling	NL	53.40	5.32	59.3
+gem:ameland	Ameland	NL	53.45	5.77	52.7
+gem:schiermonnikoog	Schiermonnikoog	NL	53.49	6.22	65.0
+gem:veere	Veere	NL	51.55	3.67	31.5
+gem:middelburg	Middelburg	NL	51.50	3.62	118.1
+gem:domburg	Domburg	NL	51.56	3.50	22.4
+gem:zierikzee	Zierikzee	NL	51.65	3.92	34.9
+gem:hoge-veluwe	Hoge Veluwe (Kroller-Muller)	NL	52.08	5.80	36.7
+gem:keukenhof	Keukenhof (Lisse)	NL	52.27	4.55	192.3
+gem:edam-volendam	Edam & Volendam	NL	52.52	5.05	20.8
+gem:marken	Marken	NL	52.46	5.11	54.2
+gem:enkhuizen	Enkhuizen	NL	52.70	5.30	82.2
+gem:alkmaar	Alkmaar	NL	52.63	4.75	225.2
+gem:naarden	Naarden	NL	52.30	5.16	64.7
+gem:thorn-nl	Thorn	NL	51.17	5.83	23.4
+gem:heusden	Heusden	NL	51.68	5.13	23.2
+gem:deventer	Deventer	NL	52.25	6.15	241.8
+gem:efteling	Efteling (Kaatsheuvel)	NL	51.65	5.05	282.7
+gem:la-roche-en-ardenne	La Roche-en-Ardenne	BE	50.18	5.58	33.1
+gem:han-sur-lesse	Han-sur-Lesse	BE	50.13	5.19	17.1
+gem:spa-belgium	Spa	BE	50.49	5.86	244.8
+gem:stavelot	Stavelot	BE	50.38	5.93	86.1
+gem:high-fens	High Fens	BE	50.54	6.08	45.9
+gem:tournai	Tournai	BE	50.61	3.39	169.7
+gem:mons-belgium	Mons	BE	50.45	3.95	197.4
+gem:ostend	Ostend	BE	51.23	2.92	228.1
+gem:de-haan	De Haan	BE	51.27	3.03	25.7
+gem:lier	Lier	BE	51.13	4.57	60.7
+gem:clervaux	Clervaux	LU	50.05	6.03	37.5
+gem:bourscheid	Bourscheid	LU	49.91	6.08	11.7
+gem:remich	Remich	LU	49.54	6.37	22.2
+gem:helsingor	Helsingor	DK	56.04	12.61	157.1
+gem:hillerod	Hillerod (Frederiksborg)	DK	55.94	12.30	91.9
+gem:stevns-klint	Stevns Klint	DK	55.27	12.42	37.0
+gem:ebeltoft	Ebeltoft	DK	56.19	10.68	28.7
+gem:faaborg	Faaborg	DK	55.10	10.23	21.5
+gem:egeskov	Egeskov Castle	DK	55.18	10.49	38.0
+gem:fano	Fano	DK	55.41	8.41	101.4
+gem:romo	Romo	DK	55.13	8.52	31.3
+gem:mogeltonder	Mogeltonder	DK	54.94	8.80	47.1
+gem:klitmoller	Klitmoller (Cold Hawaii)	DK	57.03	8.50	13.5
+gem:lonstrup	Lonstrup (Rubjerg Knude)	DK	57.47	9.79	11.9
+gem:christiansfeld	Christiansfeld	DK	55.36	9.49	31.7
+gem:jelling	Jelling	DK	55.75	9.41	52.6
+gem:silkeborg	Silkeborg	DK	56.18	9.55	93.8
+gem:samso	Samso	DK	55.87	10.62	46.7
+gem:jested	Ještěd	CZ	50.73	14.99	27.6
+gem:pernstejn	Pernštejn Castle	CZ	49.45	16.32	40.3
+gem:zatec	Žatec	CZ	50.33	13.54	53.2
+gem:cachtice	Čachtice Castle	SK	48.73	17.76	150.7
+gem:kezmarok	Kežmarok	SK	49.13	20.43	70.5
+gem:sulov-rocks	Súľov Rocks	SK	49.18	18.58	8.6
+gem:tapolca	Tapolca	HU	46.88	17.41	28.8
+gem:villany	Villány	HU	45.87	18.46	14.1
+gem:sarospatak	Sárospatak	HU	48.32	21.57	26.9
+gem:lipica	Lipica Stud Farm	SI	45.67	13.88	26.2
+gem:jeruzalem	Jeruzalem Wine Hills	SI	46.47	16.19	21.0
+gem:adrspach-teplice-rocks	Adršpach-Teplice Rocks	CZ	50.61	16.11	71.4
+gem:bohemian-paradise	Bohemian Paradise (Český ráj)	CZ	50.52	15.17	106.9
+gem:moravian-karst	Moravian Karst	CZ	49.28	16.73	24.1
+gem:krkonose	Krkonoše (Sněžka)	CZ	50.77	15.62	113.4
+gem:znojmo	Znojmo	CZ	48.86	16.05	86.2
+gem:lednice-valtice	Lednice-Valtice	CZ	48.78	16.77	49.1
+gem:trebic	Třebíč	CZ	49.22	15.88	41.2
+gem:marianske-lazne	Mariánské Lázně	CZ	49.96	12.70	83.2
+gem:trebon	Třeboň	CZ	49.00	14.77	27.4
+gem:slavonice	Slavonice	CZ	49.00	15.35	17.1
+gem:karlstejn	Karlštejn Castle	CZ	49.94	14.19	113.3
+gem:hluboka-castle	Hluboká Castle	CZ	49.05	14.44	43.2
+gem:ceske-budejovice	České Budějovice	CZ	48.97	14.47	178.4
+gem:sumava	Šumava National Park	CZ	49.06	13.48	26.5
+gem:stramberk	Štramberk	CZ	49.59	18.12	17.1
+gem:orava-castle	Orava Castle	SK	49.26	19.36	183.2
+gem:mala-fatra	Malá Fatra (Terchová)	SK	49.17	19.00	18.6
+gem:dunajec-gorge	Pieniny (Dunajec Gorge)	SK	49.41	20.43	21.9
+gem:low-tatras	Low Tatras (Jasná)	SK	48.95	19.50	25.3
+gem:cicmany	Čičmany	SK	48.95	18.52	21.7
+gem:kremnica	Kremnica	SK	48.70	18.92	31.0
+gem:banska-bystrica	Banská Bystrica	SK	48.74	19.15	134.4
+gem:visegrad-hu	Visegrád (Danube Bend)	HU	47.78	18.97	122.0
+gem:gyor	Győr	HU	47.68	17.63	227.8
+gem:pannonhalma	Pannonhalma Archabbey	HU	47.55	17.76	87.3
+gem:hortobagy	Hortobágy National Park	HU	47.60	21.10	42.0
+gem:aggtelek	Aggtelek (Baradla Cave)	HU	48.48	20.49	11.5
+gem:lillafured	Lillafüred	HU	48.10	20.63	24.8
+gem:koszeg	Kőszeg	HU	47.38	16.55	40.3
+gem:veszprem	Veszprém	HU	47.09	17.91	81.8
+gem:eszterhaza	Fertőd (Esterháza Palace)	HU	47.62	16.87	15.2
+gem:godollo	Gödöllő	HU	47.60	19.35	52.6
+gem:logar-valley	Logar Valley	SI	46.39	14.63	14.9
+gem:velika-planina	Velika Planina	SI	46.30	14.65	23.6
+gem:vipava-valley	Vipava Valley	SI	45.88	13.90	22.0
+gem:goriska-brda	Goriška Brda (Šmartno)	SI	45.99	13.49	18.7
+gem:skofja-loka	Škofja Loka	SI	46.17	14.30	60.6
+gem:idrija	Idrija	SI	46.00	14.03	51.7
+gem:lake-cerknica	Lake Cerknica	SI	45.75	14.38	23.1
+gem:celje	Celje	SI	46.24	15.27	173.6
+gem:rakotzbrucke	Rakotzbrücke (Kromlau)	DE	51.54	14.64	35.3
+gem:externsteine	Externsteine	DE	51.87	8.92	93.5
+gem:maulbronn	Maulbronn Monastery	DE	49.00	8.81	32.0
+gem:fischland-darss	Fischland-Darß-Zingst	DE	54.41	12.54	11.7
+gem:hohenzollern-castle	Hohenzollern Castle	DE	48.32	8.97	660.9
+gem:lichtenstein-castle	Lichtenstein Castle	DE	48.41	9.26	102.6
+gem:walchensee	Walchensee	DE	47.59	11.35	38.7
+gem:meissen	Meissen	DE	51.17	13.48	115.5
+gem:boppard	Boppard	DE	50.23	7.59	71.1
+gem:sankt-peter-ording	Sankt Peter-Ording	DE	54.30	8.65	31.9
+gem:liechtensteinklamm	Liechtensteinklamm	AT	47.31	13.19	19.6
+gem:stubaital-neustift	Neustift (Stubaital)	AT	47.11	11.31	22.2
+gem:lunersee	Lünersee	AT	47.05	9.75	16.9
+gem:trift-bridge	Trift Bridge	CH	46.69	8.36	12.6
+gem:klontalersee	Klöntalersee	CH	47.03	8.98	16.7
+gem:soglio	Soglio	CH	46.34	9.54	18.8
+gem:stoos	Stoos	CH	46.98	8.66	42.1
+gem:lavaux	Lavaux	CH	46.49	6.75	39.4
+gem:fribourg	Fribourg	CH	46.80	7.15	241.9
+gem:grimentz	Grimentz	CH	46.18	7.58	29.2
+gem:verbier	Verbier	CH	46.10	7.22	107.0
+gem:ruinaulta	Ruinaulta (Rhine Gorge)	CH	46.81	9.31	15.8
+gem:ruegen-jasmund	Rügen (Jasmund chalk cliffs)	DE	54.55	13.65	223.8
+gem:usedom	Usedom	DE	53.93	14.08	127.2
+gem:sylt	Sylt	DE	54.90	8.33	181.5
+gem:heligoland	Heligoland	DE	54.18	7.89	720.8
+gem:stralsund	Stralsund	DE	54.31	13.08	190.6
+gem:schwerin	Schwerin	DE	53.63	11.42	203.8
+gem:spreewald-lubbenau	Spreewald (Lübbenau)	DE	51.87	13.97	36.8
+gem:goslar	Goslar	DE	51.91	10.43	137.7
+gem:wernigerode	Wernigerode	DE	51.84	10.79	68.0
+gem:monschau	Monschau	DE	50.56	6.26	84.8
+gem:burg-eltz	Burg Eltz	DE	50.21	7.34	636.8
+gem:bernkastel-kues	Bernkastel-Kues	DE	49.92	7.07	80.9
+gem:rudesheim	Rüdesheim am Rhein	DE	49.98	7.93	76.8
+gem:sankt-goar	Sankt Goar (Loreley)	DE	50.15	7.72	40.3
+gem:triberg	Triberg	DE	48.13	8.23	44.1
+gem:schiltach	Schiltach	DE	48.29	8.34	28.4
+gem:meersburg	Meersburg	DE	47.70	9.27	36.5
+gem:oberstdorf	Oberstdorf	DE	47.42	10.28	87.0
+gem:mittenwald	Mittenwald	DE	47.42	11.25	54.9
+gem:oberammergau	Oberammergau	DE	47.60	11.06	132.5
+gem:chiemsee	Chiemsee (Herrenchiemsee)	DE	47.89	12.47	78.2
+gem:nordlingen	Nördlingen	DE	48.85	10.49	207.1
+gem:ulm	Ulm	DE	48.40	9.99	465.9
+gem:blautopf	Blaubeuren (Blautopf)	DE	48.42	9.78	29.5
+gem:grossglockner-road	Grossglockner High Alpine Road	AT	47.08	12.84	94.8
+gem:werfen-eisriesenwelt	Werfen (Eisriesenwelt)	AT	47.50	13.19	63.6
+gem:krimml-waterfalls	Krimml Waterfalls	AT	47.20	12.17	28.5
+gem:gosau	Gosau (Gosausee)	AT	47.58	13.53	20.5
+gem:altaussee	Altaussee	AT	47.61	13.78	94.0
+gem:gmunden	Gmunden	AT	47.92	13.80	84.3
+gem:mayrhofen	Mayrhofen (Zillertal)	AT	47.17	11.87	64.6
+gem:solden	Sölden (Ötztal)	AT	46.97	11.00	60.0
+gem:achensee	Achensee	AT	47.43	11.72	34.5
+gem:hall-in-tirol	Hall in Tirol	AT	47.28	11.50	43.1
+gem:bregenz	Bregenz	AT	47.51	9.75	150.5
+gem:lech-am-arlberg	Lech am Arlberg	AT	47.20	10.15	60.0
+gem:gruner-see	Grüner See	AT	47.55	15.06	43.1
+gem:weissensee-carinthia	Weissensee	AT	46.71	13.34	14.2
+gem:rhine-falls	Rhine Falls (Schaffhausen)	CH	47.68	8.62	238.3
+gem:verzasca-lavertezzo	Verzasca Valley (Lavertezzo)	CH	46.25	8.83	27.3
+gem:bellinzona	Bellinzona	CH	46.20	9.03	135.8
+gem:morcote	Morcote	CH	45.92	8.92	30.1
+gem:aletsch-glacier	Aletsch Glacier (Bettmeralp)	CH	46.44	8.08	88.0
+gem:creux-du-van	Creux du Van	CH	46.93	6.72	31.5
+gem:saas-fee	Saas-Fee	CH	46.11	7.93	91.3
+gem:engelberg	Engelberg (Titlis)	CH	46.82	8.41	67.3
+gem:st-gallen	St. Gallen	CH	47.42	9.37	314.0
+gem:calanques-de-piana	Calanques de Piana	FR	42.25	8.66	21.5
+gem:porto-vecchio-palombaggia	Porto-Vecchio (Palombaggia)	FR	41.59	9.28	42.9
+gem:corte-restonica	Corte (Restonica)	FR	42.31	9.15	51.3
+gem:aiguilles-de-bavella	Aiguilles de Bavella	FR	41.80	9.21	19.8
+gem:cap-corse	Cap Corse	FR	42.83	9.42	21.7
+gem:saint-florent-corsica	Saint-Florent	FR	42.68	9.30	17.5
+gem:gorges-du-verdon	Gorges du Verdon	FR	43.74	6.36	150.3
+gem:les-baux-de-provence	Les Baux-de-Provence	FR	43.74	4.80	115.1
+gem:saint-tropez	Saint-Tropez	FR	43.27	6.64	663.9
+gem:cannes	Cannes	FR	43.55	7.01	540.3
+gem:antibes	Antibes	FR	43.58	7.12	349.8
+gem:grasse	Grasse	FR	43.67	6.92	223.9
+gem:massif-esterel	Massif de l'Esterel	FR	43.50	6.82	39.6
+gem:porquerolles	Porquerolles	FR	43.00	6.22	79.3
+gem:mont-ventoux	Mont Ventoux	FR	44.17	5.28	366.9
+gem:vaison-la-romaine	Vaison-la-Romaine	FR	44.24	5.07	46.2
+gem:orange-vaucluse	Orange	FR	44.14	4.81	212.7
+gem:pont-du-gard	Pont du Gard	FR	43.95	4.54	402.0
+gem:uzes	Uzès	FR	44.01	4.42	85.4
+gem:sete	Sète	FR	43.41	3.70	150.7
+gem:saint-guilhem-le-desert	Saint-Guilhem-le-Désert	FR	43.73	3.55	47.1
+gem:minerve-herault	Minerve	FR	43.35	2.75	121.5
+gem:peyrepertuse	Château de Peyrepertuse	FR	42.87	2.56	25.5
+gem:cirque-de-gavarnie	Cirque de Gavarnie	FR	42.70	-0.01	43.9
+gem:cauterets	Cauterets (Pont d'Espagne)	FR	42.89	-0.11	36.4
+gem:pic-du-midi	Pic du Midi de Bigorre	FR	42.94	0.14	51.5
+gem:saint-jean-pied-de-port	Saint-Jean-Pied-de-Port	FR	43.16	-1.24	106.2
+gem:la-rhune	La Rhune	FR	43.31	-1.64	19.0
+gem:hossegor	Hossegor	FR	43.66	-1.43	58.9
+gem:cordes-sur-ciel	Cordes-sur-Ciel	FR	44.06	1.95	43.0
+gem:najac	Najac	FR	44.22	1.98	29.4
+gem:saint-cirq-lapopie	Saint-Cirq-Lapopie	FR	44.47	1.67	46.4
+gem:cahors	Cahors	FR	44.45	1.44	152.2
+gem:collonges-la-rouge	Collonges-la-Rouge	FR	45.06	1.66	28.6
+gem:la-roque-gageac	La Roque-Gageac	FR	44.83	1.18	44.9
+gem:brantome	Brantôme	FR	45.36	0.65	15.5
+gem:montignac-lascaux	Montignac (Lascaux)	FR	45.05	1.17	26.6
+gem:le-puy-en-velay	Le Puy-en-Velay	FR	45.04	3.88	102.8
+gem:puy-de-dome	Puy de Dôme	FR	45.77	2.96	92.2
+gem:puy-mary	Puy Mary	FR	45.11	2.68	17.1
+gem:salers	Salers	FR	45.14	2.50	19.6
+gem:vichy	Vichy	FR	46.13	3.43	352.0
+gem:gorges-de-lardeche	Gorges de l'Ardèche	FR	44.36	4.45	23.2
+gem:perouges	Pérouges	FR	45.91	5.17	61.0
+gem:baume-les-messieurs	Baume-les-Messieurs	FR	46.71	5.65	17.1
+gem:yvoire	Yvoire	FR	46.37	6.33	46.9
+gem:evian-les-bains	Évian-les-Bains	FR	46.38	6.58	324.8
+gem:megeve	Megève	FR	45.86	6.62	98.0
+gem:sixt-fer-a-cheval	Sixt-Fer-à-Cheval	FR	46.06	6.78	22.2
+gem:briancon	Briançon	FR	44.90	6.64	111.6
+gem:vezelay	Vézelay	FR	47.47	3.75	77.5
+gem:dijon	Dijon	FR	47.32	5.02	543.6
+gem:troyes	Troyes	FR	48.30	4.08	238.7
+gem:epernay	Épernay	FR	49.04	3.96	106.0
+gem:nancy	Nancy	FR	48.69	6.18	379.1
+gem:metz	Metz	FR	49.12	6.18	535.0
+gem:haut-koenigsbourg	Château du Haut-Koenigsbourg	FR	48.25	7.34	84.0
+gem:giverny	Giverny	FR	49.08	1.53	115.4
+gem:deauville	Deauville	FR	49.36	0.08	146.1
+gem:baie-de-somme	Baie de Somme	FR	50.20	1.63	23.2
+gem:amiens	Amiens	FR	49.89	2.30	465.3
+gem:lille	Lille	FR	50.63	3.06	821.0
+gem:fontainebleau	Fontainebleau	FR	48.41	2.70	337.1
+gem:provins	Provins	FR	48.56	3.30	65.1
+gem:ploumanach	Ploumanac'h (Pink Granite Coast)	FR	48.83	-3.48	33.9
+gem:crozon	Crozon Peninsula	FR	48.25	-4.49	13.6
+gem:pointe-du-raz	Pointe du Raz	FR	48.04	-4.74	24.9
+gem:locronan	Locronan	FR	48.10	-4.21	50.8
+gem:concarneau	Concarneau	FR	47.88	-3.92	75.5
+gem:quiberon	Quiberon	FR	47.48	-3.12	62.1
+gem:belle-ile	Belle-Île-en-Mer	FR	47.33	-3.18	69.0
+gem:carnac	Carnac	FR	47.58	-3.08	68.0
+gem:vannes	Vannes	FR	47.66	-2.76	133.4
+gem:rochefort-en-terre	Rochefort-en-Terre	FR	47.70	-2.34	28.9
+gem:cap-frehel	Cap Fréhel	FR	48.68	-2.32	19.1
+gem:guerande	Guérande	FR	47.32	-2.42	49.1
+gem:marais-poitevin	Marais Poitevin	FR	46.33	-0.67	25.0
+gem:puy-du-fou	Puy du Fou	FR	46.89	-0.93	204.1
+gem:dimitsana	Dimitsana (Lousios Gorge)	GR	37.60	22.05	26.4
+gem:kalavryta	Kalavryta (Vouraikos Railway)	GR	38.03	22.12	82.4
+gem:epidaurus	Epidaurus	GR	37.60	23.07	147.9
+gem:mycenae	Mycenae	GR	37.73	22.76	708.0
+gem:diros-caves	Diros Caves	GR	36.63	22.38	13.6
+gem:lake-kerkini	Lake Kerkini	GR	41.21	23.13	33.6
+gem:edessa	Edessa	GR	40.80	22.05	308.4
+gem:acheron-springs	Acheron Springs (Glyki)	GR	39.24	20.48	95.5
+gem:skyros	Skyros	GR	38.87	24.52	90.3
+gem:leros	Leros	GR	37.15	26.85	97.4
+gem:antiparos	Antiparos	GR	37.01	25.06	60.3
+gem:kea	Kea (Tzia)	GR	37.62	24.34	453.6
+gem:kythnos	Kythnos	GR	37.39	24.43	59.7
+gem:gavdos	Gavdos	GR	34.83	24.08	114.9
+gem:falasarna	Falasarna	GR	35.51	23.57	27.8
+gem:matala	Matala	GR	34.99	24.75	59.6
+gem:methoni	Methoni	GR	36.82	21.71	55.8
+gem:kourion	Kourion	CY	34.66	32.89	64.4
+gem:karpas-peninsula	Karpas Peninsula	CY	35.53	34.28	24.7
+gem:nymfaio	Nymfaio	GR	40.65	21.50	22.0
+gem:lake-plastiras	Lake Plastiras	GR	39.30	21.75	15.5
+gem:sifnos	Sifnos	GR	36.99	24.67	91.8
+gem:serifos	Serifos	GR	37.15	24.50	77.6
+gem:amorgos	Amorgos	GR	36.85	25.90	94.0
+gem:koufonisia	Koufonisia	GR	36.93	25.60	43.6
+gem:syros-ermoupoli	Syros (Ermoupoli)	GR	37.43	24.92	249.7
+gem:tinos	Tinos	GR	37.62	25.13	141.0
+gem:andros	Andros	GR	37.84	24.93	31.7
+gem:anafi	Anafi	GR	36.37	25.80	62.6
+gem:karpathos	Karpathos	GR	35.58	27.13	161.8
+gem:patmos	Patmos	GR	37.33	26.54	545.3
+gem:kalymnos	Kalymnos	GR	36.99	26.98	122.8
+gem:nisyros	Nisyros	GR	36.58	27.17	100.4
+gem:astypalaia	Astypalaia	GR	36.55	26.35	67.6
+gem:halki	Halki	GR	36.23	27.57	37.0
+gem:kastellorizo	Kastellorizo	GR	36.15	29.59	181.2
+gem:skiathos	Skiathos	GR	39.17	23.48	173.4
+gem:skopelos	Skopelos	GR	39.12	23.72	190.6
+gem:alonissos	Alonissos	GR	39.15	23.83	67.9
+gem:paxos-antipaxos	Paxos & Antipaxos	GR	39.20	20.17	141.4
+gem:ithaca	Ithaca	GR	38.37	20.72	550.2
+gem:kythira	Kythira	GR	36.26	23.00	209.0
+gem:ikaria	Ikaria	GR	37.58	26.17	242.5
+gem:chios-mastic	Chios (Mastic Villages)	GR	38.38	26.07	368.8
+gem:thasos	Thasos	GR	40.68	24.65	187.4
+gem:samothrace	Samothrace	GR	40.45	25.59	187.8
+gem:rethymno	Rethymno	GR	35.37	24.47	121.1
+gem:balos-lagoon	Balos Lagoon	GR	35.61	23.58	43.6
+gem:elafonisi-crete	Elafonisi	GR	35.27	23.53	64.3
+gem:loutro	Loutro	GR	35.20	24.08	42.0
+gem:elounda-spinalonga	Elounda & Spinalonga	GR	35.30	25.74	231.2
+gem:preveli	Preveli	GR	35.16	24.46	41.1
+gem:vai-palm-beach	Vai Palm Beach	GR	35.25	26.26	33.8
+gem:mount-olympus	Mount Olympus (Litochoro)	GR	40.09	22.36	1251.2
+gem:prespa-lakes	Prespa Lakes	GR	40.90	21.03	61.3
+gem:sithonia	Sithonia (Halkidiki)	GR	40.10	23.88	54.5
+gem:kastoria	Kastoria	GR	40.52	21.27	108.9
+gem:vergina	Vergina	GR	40.48	22.32	169.5
+gem:mystras	Mystras	GR	37.07	22.38	188.0
+gem:ancient-olympia	Ancient Olympia	GR	37.64	21.63	479.0
+gem:voidokilia	Voidokilia (Pylos)	GR	36.96	21.66	75.3
+gem:elafonisos-simos	Elafonisos (Simos Beach)	GR	36.49	22.96	42.0
+gem:vatheia-mani	Vatheia (Deep Mani)	GR	36.45	22.47	26.6
+gem:cape-sounion	Cape Sounion	GR	37.65	24.03	80.2
+gem:aegina	Aegina	GR	37.73	23.49	253.6
+gem:spetses	Spetses	GR	37.26	23.14	129.4
+gem:ioannina	Ioannina	GR	39.66	20.85	318.7
+gem:metsovo	Metsovo	GR	39.77	21.18	64.0
+gem:nafpaktos	Nafpaktos	GR	38.39	21.83	96.6
+gem:galaxidi	Galaxidi	GR	38.38	22.38	30.2
+gem:tsagkarada-pelion	Tsagkarada (Pelion)	GR	39.38	23.18	16.9
+gem:syvota-epirus	Sivota (Syvota)	GR	39.40	20.25	59.9
+gem:kyrenia	Kyrenia	CY	35.34	33.32	120.5
+gem:famagusta	Famagusta	CY	35.13	33.94	322.0
+gem:petra-tou-romiou	Petra tou Romiou (Aphrodite's Rock)	CY	34.66	32.63	63.4
+gem:alpe-di-siusi	Alpe di Siusi	IT	46.54	11.64	80.9
+gem:val-di-funes	Val di Funes	IT	46.65	11.68	27.2
+gem:tre-cime-di-lavaredo	Tre Cime di Lavaredo	IT	46.62	12.30	203.6
+gem:lago-di-braies	Lago di Braies	IT	46.69	12.08	134.3
+gem:corvara-alta-badia	Corvara (Alta Badia)	IT	46.55	11.87	96.4
+gem:canazei	Canazei (Val di Fassa)	IT	46.48	11.77	29.7
+gem:madonna-di-campiglio	Madonna di Campiglio	IT	46.23	10.83	62.6
+gem:san-martino-di-castrozza	San Martino di Castrozza	IT	46.27	11.80	250.2
+gem:merano	Merano	IT	46.67	11.17	202.1
+gem:courmayeur	Courmayeur	IT	45.78	6.97	108.6
+gem:cogne-gran-paradiso	Cogne (Gran Paradiso)	IT	45.61	7.36	32.8
+gem:breuil-cervinia	Breuil-Cervinia	IT	45.93	7.63	81.3
+gem:orta-san-giulio	Orta San Giulio	IT	45.80	8.42	60.4
+gem:monte-isola	Monte Isola (Lake Iseo)	IT	45.72	10.08	41.2
+gem:sacra-di-san-michele	Sacra di San Michele	IT	45.10	7.34	106.0
+gem:asolo	Asolo	IT	45.80	11.92	75.5
+gem:bassano-del-grappa	Bassano del Grappa	IT	45.77	11.73	259.0
+gem:cividale-del-friuli	Cividale del Friuli	IT	46.10	13.43	79.3
+gem:brisighella	Brisighella	IT	44.22	11.77	40.9
+gem:san-leo	San Leo	IT	43.90	12.34	21.2
+gem:sirolo-conero	Sirolo (Monte Conero)	IT	43.53	13.62	21.3
+gem:ascoli-piceno	Ascoli Piceno	IT	42.85	13.58	142.0
+gem:frasassi-caves	Frasassi Caves	IT	43.40	12.96	61.0
+gem:elba-portoferraio	Elba (Portoferraio)	IT	42.78	10.28	614.1
+gem:saturnia	Saturnia	IT	42.67	11.50	88.3
+gem:pitigliano	Pitigliano	IT	42.63	11.67	113.8
+gem:cortona	Cortona	IT	43.28	11.99	151.6
+gem:arezzo	Arezzo	IT	43.46	11.88	257.3
+gem:gubbio	Gubbio	IT	43.35	12.58	99.1
+gem:spello	Spello	IT	42.99	12.67	67.6
+gem:spoleto	Spoleto	IT	42.73	12.74	128.8
+gem:cascata-delle-marmore	Cascata delle Marmore	IT	42.55	12.71	187.4
+gem:castelluccio-di-norcia	Castelluccio (Piano Grande)	IT	42.83	13.21	49.1
+gem:tivoli	Tivoli	IT	41.96	12.80	190.1
+gem:sperlonga	Sperlonga	IT	41.26	13.43	103.1
+gem:ponza	Ponza	IT	40.91	12.95	121.0
+gem:pompeii	Pompeii	IT	40.75	14.49	3030.4
+gem:ischia	Ischia	IT	40.73	13.90	406.9
+gem:paestum	Paestum	IT	40.42	15.01	293.7
+gem:reggia-di-caserta	Caserta (Reggia)	IT	41.07	14.33	191.5
+gem:palinuro	Palinuro (Cilento)	IT	40.03	15.28	24.5
+gem:rocca-calascio	Rocca Calascio	IT	42.33	13.69	174.2
+gem:campo-imperatore	Campo Imperatore (Gran Sasso)	IT	42.44	13.59	72.8
+gem:scanno	Scanno	IT	41.90	13.88	36.8
+gem:sulmona	Sulmona	IT	42.03	13.93	103.9
+gem:monopoli	Monopoli	IT	40.95	17.30	135.0
+gem:locorotondo	Locorotondo	IT	40.76	17.33	84.4
+gem:trani	Trani	IT	41.27	16.42	72.1
+gem:castel-del-monte	Castel del Monte	IT	41.08	16.27	139.9
+gem:santa-maria-di-leuca	Santa Maria di Leuca	IT	39.80	18.36	66.5
+gem:tremiti-islands	Tremiti Islands	IT	42.12	15.50	70.2
+gem:maratea	Maratea	IT	39.99	15.72	81.6
+gem:castelmezzano	Castelmezzano	IT	40.53	16.05	32.9
+gem:craco	Craco	IT	40.38	16.44	135.8
+gem:scilla	Scilla	IT	38.25	15.72	88.7
+gem:gerace	Gerace	IT	38.27	16.22	30.2
+gem:le-castella	Le Castella	IT	38.91	17.02	16.3
+gem:agrigento-valle-dei-templi	Agrigento (Valley of the Temples)	IT	37.29	13.59	255.1
+gem:scala-dei-turchi	Scala dei Turchi	IT	37.29	13.47	110.0
+gem:favignana	Favignana	IT	37.93	12.33	92.8
+gem:lipari-aeolian	Lipari (Aeolian Islands)	IT	38.47	14.95	217.7
+gem:stromboli	Stromboli	IT	38.79	15.21	443.6
+gem:modica	Modica	IT	36.86	14.76	73.3
+gem:marzamemi	Marzamemi	IT	36.74	15.12	45.3
+gem:san-vito-lo-capo	San Vito Lo Capo	IT	38.17	12.75	54.6
+gem:piazza-armerina	Piazza Armerina (Villa Romana)	IT	37.36	14.33	55.8
+gem:mount-etna	Mount Etna	IT	37.76	14.99	1307.1
+gem:caltagirone	Caltagirone	IT	37.24	14.51	64.6
+gem:cala-gonone	Cala Gonone (Golfo di Orosei)	IT	40.28	9.63	50.6
+gem:su-nuraxi	Su Nuraxi (Barumini)	IT	39.71	8.99	49.8
+gem:castelsardo	Castelsardo	IT	40.91	8.71	43.9
+gem:bosa	Bosa	IT	40.30	8.50	49.9
+gem:stintino-la-pelosa	Stintino (La Pelosa)	IT	40.94	8.23	25.0
+gem:chia	Chia	IT	38.91	8.88	9.1
+gem:carloforte	Carloforte	IT	39.14	8.31	44.7
+gem:sestri-levante	Sestri Levante	IT	44.27	9.40	88.9
+gem:finale-ligure	Finale Ligure (Finalborgo)	IT	44.17	8.34	50.8
+gem:dolceacqua	Dolceacqua	IT	43.85	7.62	45.4
+gem:comino	Comino	MT	36.01	14.34	110.6
+gem:atlantic-ocean-road	Atlantic Ocean Road	NO	63.02	7.35	105.2
+gem:trollstigen	Trollstigen	NO	62.47	7.67	54.5
+gem:jotunheimen	Jotunheimen	NO	61.60	8.48	67.5
+gem:kjerag	Kjerag	NO	59.02	6.59	46.6
+gem:voringsfossen	Vøringsfossen (Eidfjord)	NO	60.43	7.25	22.1
+gem:loen-nordfjord	Loen (Nordfjord)	NO	61.87	6.85	26.2
+gem:briksdalsbreen	Briksdalsbreen	NO	61.67	6.89	32.2
+gem:runde	Runde	NO	62.40	5.62	23.4
+gem:saltstraumen	Saltstraumen	NO	67.23	14.62	95.3
+gem:lyngen-alps	Lyngen Alps	NO	69.79	20.17	34.4
+gem:sommaroy	Sommarøy	NO	69.63	18.01	1271.5
+gem:nordkapp	Nordkapp (North Cape)	NO	71.17	25.78	162.4
+gem:vesteralen-andenes	Vesterålen (Andenes)	NO	69.31	16.12	42.4
+gem:lillehammer	Lillehammer	NO	61.12	10.47	274.7
+gem:fredrikstad	Fredrikstad	NO	59.21	10.95	164.6
+gem:rjukan	Rjukan	NO	59.88	8.59	153.9
+gem:risor	Risør	NO	58.73	9.19	14.8
+gem:kristiansand	Kristiansand	NO	58.15	8.00	232.0
+gem:hoddevik	Hoddevik	NO	62.12	5.17	8.7
+gem:oland	Öland	SE	56.73	16.67	132.0
+gem:high-coast	High Coast	SE	63.00	18.50	60.9
+gem:are-sweden	Åre	SE	63.40	13.08	153.1
+gem:smogen	Smögen	SE	58.36	11.23	29.2
+gem:koster-islands	Koster Islands	SE	58.88	11.00	16.9
+gem:sandhamn	Sandhamn	SE	59.29	18.92	59.8
+gem:faro-gotland	Fårö (Gotland)	SE	57.95	19.15	123.2
+gem:lund	Lund	SE	55.70	13.20	286.5
+gem:kalmar	Kalmar	SE	56.66	16.36	156.2
+gem:karlskrona	Karlskrona	SE	56.16	15.59	109.6
+gem:molle-kullaberg	Mölle (Kullaberg)	SE	56.28	12.50	15.5
+gem:sigtuna	Sigtuna	SE	59.62	17.72	85.5
+gem:vadstena	Vadstena	SE	58.45	14.90	29.1
+gem:gammelstad	Gammelstad (Luleå)	SE	65.65	22.03	18.0
+gem:nagu-archipelago	Nagu (Turku Archipelago)	FI	60.19	21.91	17.9
+gem:koli	Koli National Park	FI	63.06	29.89	27.1
+gem:oulanka	Oulanka National Park	FI	66.38	29.34	17.4
+gem:levi	Levi (Lapland)	FI	67.81	24.80	345.1
+gem:inari	Inari	FI	68.91	27.03	89.1
+gem:nuuksio	Nuuksio National Park	FI	60.31	24.50	20.3
+gem:blue-lagoon	Blue Lagoon	IS	63.88	-22.45	181.9
+gem:landmannalaugar	Landmannalaugar	IS	63.98	-19.07	52.0
+gem:thorsmork	Þórsmörk	IS	63.68	-19.48	27.8
+gem:kerlingarfjoll	Kerlingarfjöll	IS	64.65	-19.25	21.6
+gem:westfjords	Westfjords (Ísafjörður)	IS	65.74	-22.17	108.1
+gem:seydisfjordur	Seyðisfjörður	IS	65.26	-14.01	81.8
+gem:studlagil	Stuðlagil Canyon	IS	65.14	-15.31	40.0
+gem:dettifoss	Dettifoss	IS	65.81	-16.38	100.5
+gem:asbyrgi	Ásbyrgi	IS	66.01	-16.50	32.4
+gem:hraunfossar	Hraunfossar	IS	64.70	-20.98	21.0
+gem:kalsoy	Kalsoy	FO	62.28	-6.73	42.6
+gem:suduroy	Suðuroy	FO	61.53	-6.85	39.1
+gem:vestmanna	Vestmanna	FO	62.16	-7.17	19.0
+gem:babia-gora	Babia Gora	PL	49.58	19.53	30.2
+gem:frombork	Frombork	PL	54.35	19.68	56.5
+gem:chelmno	Chelmno	PL	53.35	18.42	77.1
+gem:tarnow	Tarnow	PL	50.01	20.99	132.0
+gem:wigry	Wigry National Park	PL	54.00	23.05	11.8
+gem:crooked-forest	Crooked Forest	PL	53.21	14.47	128.3
+gem:rumsiskes	Rumsiskes	LT	54.86	24.22	20.3
+gem:pavilosta	Pavilosta	LV	56.88	21.17	11.6
+gem:rummu-quarry	Rummu Quarry	EE	59.23	24.20	27.8
+gem:otepaa	Otepaa	EE	58.06	26.50	68.0
+gem:morskie-oko	Morskie Oko (Tatra NP)	PL	49.20	20.07	104.1
+gem:bieszczady	Bieszczady Mountains	PL	49.28	22.48	52.3
+gem:hel-peninsula	Hel Peninsula	PL	54.64	18.78	69.0
+gem:slowinski-dunes	Slowinski Dunes (Leba)	PL	54.70	17.31	28.2
+gem:sopot	Sopot	PL	54.43	18.55	195.1
+gem:swinoujscie	Swinoujscie	PL	53.92	14.25	124.6
+gem:kolobrzeg	Kolobrzeg	PL	54.18	15.58	105.1
+gem:karpacz	Karpacz (Karkonosze)	PL	50.78	15.76	37.5
+gem:szczeliniec-wielki	Table Mountains (Szczeliniec)	PL	50.48	16.34	22.8
+gem:ksiaz-castle	Ksiaz Castle	PL	50.84	16.29	108.6
+gem:bialowieza	Bialowieza Forest	PL	52.75	23.95	298.6
+gem:ojcow	Ojcow National Park	PL	50.21	19.83	22.0
+gem:ogrodzieniec	Ogrodzieniec Castle	PL	50.45	19.55	30.5
+gem:lancut	Lancut Castle	PL	50.07	22.23	24.4
+gem:zalipie	Zalipie	PL	50.22	20.85	21.1
+gem:czestochowa	Czestochowa (Jasna Gora)	PL	50.80	19.12	250.7
+gem:przemysl	Przemysl	PL	49.78	22.77	247.1
+gem:elblag-canal	Elblag Canal	PL	54.02	19.60	35.2
+gem:aukstaitija	Aukstaitija National Park	LT	55.34	26.06	14.1
+gem:anyksciai	Anyksciai	LT	55.53	25.10	23.4
+gem:zemaitija	Zemaitija NP (Plateliai)	LT	56.05	21.89	13.2
+gem:cape-kolka	Cape Kolka	LV	57.76	22.60	13.9
+gem:kemeri	Kemeri National Park	LV	56.95	23.51	18.5
+gem:daugavpils	Daugavpils	LV	55.88	26.54	292.1
+gem:hiiumaa	Hiiumaa	EE	58.88	22.64	107.5
+gem:muhu	Muhu	EE	58.60	23.24	38.9
+gem:soomaa	Soomaa National Park	EE	58.44	25.11	17.5
+gem:kihnu	Kihnu	EE	58.13	23.99	40.7
+gem:narva	Narva	EE	59.38	28.20	369.9
+gem:bucaco	Bucaco Forest (Luso)	PT	40.35	-8.35	22.7
+gem:conimbriga	Conimbriga	PT	40.10	-8.49	39.7
+gem:almourol	Castle of Almourol	PT	39.46	-8.38	42.9
+gem:trancoso	Trancoso	PT	40.78	-7.35	19.0
+gem:castelo-rodrigo	Castelo Rodrigo	PT	40.88	-6.96	16.6
+gem:alvao-fisgas	Alvao (Fisgas de Ermelo)	PT	41.37	-7.82	9.6
+gem:miranda-do-douro	Miranda do Douro	PT	41.49	-6.27	40.9
+gem:chaves	Chaves	PT	41.74	-7.47	66.4
+gem:alcoutim	Alcoutim	PT	37.47	-7.47	31.8
+gem:setubal	Setubal	PT	38.52	-8.89	219.8
+gem:vila-franca-islet	Vila Franca Islet (Sao Miguel)	PT	37.71	-25.44	42.3
+gem:graciosa-azores	Graciosa (Azores)	PT	39.05	-28.01	33.4
+gem:fanal-madeira	Fanal Forest (Madeira)	PT	32.80	-17.11	215.6
+gem:cascais	Cascais	PT	38.70	-9.42	321.5
+gem:arrabida	Arrabida (Portinho)	PT	38.48	-8.99	29.9
+gem:sesimbra	Sesimbra	PT	38.44	-9.10	43.0
+gem:azenhas-do-mar	Azenhas do Mar	PT	38.84	-9.46	76.5
+gem:mafra	Mafra	PT	38.94	-9.33	56.6
+gem:peniche	Peniche (Baleal)	PT	39.35	-9.37	84.5
+gem:berlengas	Berlengas Islands	PT	39.45	-9.53	47.7
+gem:sao-martinho-do-porto	Sao Martinho do Porto	PT	39.51	-9.13	21.0
+gem:batalha	Batalha	PT	39.66	-8.83	41.9
+gem:alcobaca	Alcobaca	PT	39.55	-8.98	47.5
+gem:fatima	Fatima	PT	39.63	-8.67	1238.8
+gem:silves	Silves	PT	37.19	-8.44	66.4
+gem:praia-da-falesia	Praia da Falesia	PT	37.09	-8.17	18.6
+gem:albufeira	Albufeira	PT	37.09	-8.25	178.1
+gem:cacela-velha	Cacela Velha	PT	37.16	-7.55	39.3
+gem:monchique	Monchique (Foia)	PT	37.32	-8.60	33.0
+gem:aljezur	Aljezur (Arrifana)	PT	37.32	-8.80	31.1
+gem:carrapateira	Carrapateira (Praia da Bordeira)	PT	37.18	-8.90	17.9
+gem:odeceixe	Odeceixe	PT	37.43	-8.77	25.5
+gem:zambujeira-do-mar	Zambujeira do Mar	PT	37.53	-8.78	22.2
+gem:vila-nova-de-milfontes	Vila Nova de Milfontes	PT	37.73	-8.78	28.4
+gem:porto-covo	Porto Covo	PT	37.85	-8.79	29.7
+gem:mertola	Mertola	PT	37.64	-7.66	35.3
+gem:marvao	Marvao	PT	39.39	-7.38	31.8
+gem:castelo-de-vide	Castelo de Vide	PT	39.33	-7.52	19.3
+gem:estremoz	Estremoz	PT	38.85	-7.58	23.4
+gem:vila-vicosa	Vila Vicosa	PT	38.78	-7.42	52.2
+gem:sortelha	Sortelha	PT	40.33	-7.22	10.3
+gem:almeida	Almeida	PT	40.72	-6.90	33.1
+gem:belmonte	Belmonte	PT	40.35	-7.35	39.0
+gem:serra-da-estrela	Serra da Estrela (Manteigas)	PT	40.32	-7.61	98.1
+gem:lousa	Lousa (Talasnal)	PT	40.12	-8.25	32.1
+gem:arouca	Arouca (Passadicos do Paiva)	PT	40.92	-8.25	41.1
+gem:amarante	Amarante	PT	41.27	-8.08	64.3
+gem:lamego	Lamego	PT	41.10	-7.81	56.0
+gem:foz-coa	Vila Nova de Foz Coa	PT	41.08	-7.14	16.1
+gem:ponte-de-lima	Ponte de Lima	PT	41.77	-8.57	62.9
+gem:valenca	Valenca	PT	42.02	-8.63	47.1
+gem:peneda-geres	Peneda-Geres National Park	PT	41.73	-8.16	84.9
+gem:braganca	Braganca	PT	41.81	-6.76	80.1
+gem:sete-cidades	Sete Cidades (Sao Miguel)	PT	37.85	-25.79	42.5
+gem:furnas	Furnas (Sao Miguel)	PT	37.77	-25.31	34.4
+gem:pico-azores	Pico Island (Azores)	PT	38.47	-28.33	134.1
+gem:faial-azores	Faial (Horta)	PT	38.58	-28.70	83.4
+gem:sao-jorge-azores	Sao Jorge (Azores)	PT	38.64	-28.04	214.9
+gem:flores-azores	Flores (Azores)	PT	39.44	-31.20	339.1
+gem:santa-maria-azores	Santa Maria (Azores)	PT	36.97	-25.09	93.4
+gem:porto-moniz	Porto Moniz (Madeira)	PT	32.81	-17.15	37.4
+gem:ponta-de-sao-lourenco	Ponta de Sao Lourenco (Madeira)	PT	32.75	-16.71	25.7
+gem:pico-do-arieiro	Pico do Arieiro (Madeira)	PT	32.74	-16.93	77.8
+gem:santana-madeira	Santana (Madeira)	PT	32.80	-16.88	21.1
+gem:curral-das-freiras	Curral das Freiras (Madeira)	PT	32.72	-16.97	32.9
+gem:camara-de-lobos	Camara de Lobos (Madeira)	PT	32.70	-16.98	46.2
+gem:rabacal-25-fontes	Rabacal (Levada das 25 Fontes)	PT	32.76	-17.13	12.1
+gem:porto-santo	Porto Santo	PT	33.06	-16.36	119.7
+gem:madriu-valley	Madriu-Perafita-Claror Valley	AD	42.49	1.60	19.0
+gem:soldeu	Soldeu (Vall d'Incles)	AD	42.58	1.67	33.8
+gem:sapanta-merry-cemetery	Sapanta (Merry Cemetery)	RO	47.97	23.70	17.8
+gem:lake-sfanta-ana	Lake Sfanta Ana	RO	46.13	25.89	21.2
+gem:densus-church	Densus Church	RO	45.58	22.81	20.1
+gem:prohodna	Prohodna (Eyes of God)	BG	43.18	24.07	28.9
+gem:devils-bridge-ardino	Devil's Bridge (Ardino)	BG	41.62	25.11	134.6
+gem:pobiti-kamani	Pobiti Kamani	BG	43.23	27.71	26.2
+gem:kovachevitsa	Kovachevitsa	BG	41.68	23.83	14.4
+gem:central-balkan	Central Balkan (Kalofer)	BG	42.77	24.50	229.2
+gem:tipova	Tipova Cave Monastery	MD	47.57	29.02	12.1
+gem:tiraspol	Tiraspol (Transnistria)	MD	46.84	29.64	467.2
+gem:biertan	Biertan	RO	46.14	24.52	32.5
+gem:turda-salt-mine	Turda (Salina & Gorge)	RO	46.59	23.79	74.4
+gem:rimetea	Rimetea	RO	46.45	23.57	22.9
+gem:corvin-castle	Hunedoara (Corvin Castle)	RO	45.75	22.89	82.3
+gem:sarmizegetusa-regia	Sarmizegetusa Regia	RO	45.62	23.31	110.0
+gem:retezat	Retezat National Park	RO	45.34	22.83	21.4
+gem:apuseni-scarisoara	Apuseni (Scarisoara Ice Cave)	RO	46.49	22.81	52.5
+gem:baile-herculane	Baile Herculane	RO	44.88	22.41	50.5
+gem:iron-gates	Iron Gates (Danube Boilers)	RO	44.67	22.53	195.6
+gem:danube-delta	Danube Delta (Tulcea)	RO	45.20	29.50	287.8
+gem:vama-veche	Vama Veche	RO	43.75	28.57	21.0
+gem:sucevita	Sucevita Monastery	RO	47.78	25.71	22.7
+gem:breb	Breb	RO	47.75	23.91	25.8
+gem:barsana	Barsana	RO	47.81	24.06	220.2
+gem:viseu-de-sus	Viseu de Sus (Mocanita)	RO	47.71	24.42	23.3
+gem:bicaz-gorge	Bicaz Gorge & Lacu Rosu	RO	46.81	25.82	34.9
+gem:piatra-craiului	Piatra Craiului (Zarnesti)	RO	45.53	25.22	24.8
+gem:targu-jiu	Targu Jiu (Brancusi)	RO	45.03	23.27	52.1
+gem:horezu	Horezu Monastery	RO	45.17	24.01	20.5
+gem:berca-mud-volcanoes	Berca Mud Volcanoes	RO	45.35	26.72	17.0
+gem:cheile-nerei	Nera Gorge (Beusnita)	RO	44.92	21.80	12.7
+gem:seven-rila-lakes	Seven Rila Lakes	BG	42.20	23.32	65.2
+gem:shiroka-laka	Shiroka Laka	BG	41.68	24.57	14.5
+gem:trigrad	Trigrad Gorge	BG	41.62	24.38	18.3
+gem:wonderful-bridges	Wonderful Bridges	BG	41.82	24.58	48.6
+gem:krushuna-falls	Krushuna Falls	BG	43.24	25.03	12.1
+gem:buzludzha	Buzludzha Monument	BG	42.74	25.39	198.3
+gem:kazanlak	Kazanlak (Rose Valley)	BG	42.62	25.40	67.5
+gem:tryavna	Tryavna	BG	42.87	25.50	22.2
+gem:ruse	Ruse	BG	43.82	25.95	180.1
+gem:kaliakra	Cape Kaliakra	BG	43.37	28.47	28.3
+gem:sinemorets	Sinemorets	BG	42.07	27.98	18.1
+gem:tyulenovo	Tyulenovo	BG	43.48	28.58	10.7
+gem:perperikon	Perperikon	BG	41.71	25.47	37.1
+gem:bachkovo	Bachkovo Monastery	BG	41.94	24.85	31.3
+gem:madara-rider	Madara	BG	43.28	27.12	13.2
+gem:milestii-mici	Milestii Mici	MD	46.89	28.76	18.0
+gem:soroca	Soroca	MD	48.17	28.30	57.9
+gem:saharna	Saharna Monastery	MD	47.70	28.97	11.2
+gem:tossa-de-mar	Tossa de Mar	ES	41.72	2.93	179.3
+gem:calella-de-palafrugell	Calella de Palafrugell	ES	41.89	3.18	69.8
+gem:begur	Begur	ES	41.95	3.21	50.9
+gem:peratallada	Peratallada	ES	41.98	3.09	28.1
+gem:montserrat	Montserrat	ES	41.59	1.84	1994.1
+gem:aiguestortes	Aiguestortes National Park	ES	42.59	0.97	27.1
+gem:vall-de-boi	Vall de Boi (Taull)	ES	42.52	0.85	15.0
+gem:siurana	Siurana	ES	41.25	0.93	7.1
+gem:ainsa	Ainsa	ES	42.42	0.13	18.8
+gem:alquezar	Alquezar	ES	42.17	-0.03	23.2
+gem:teruel	Teruel	ES	40.34	-1.11	135.6
+gem:monasterio-de-piedra	Monasterio de Piedra	ES	41.19	-1.78	14.9
+gem:bardenas-reales	Bardenas Reales	ES	42.19	-1.47	82.0
+gem:olite	Olite	ES	42.49	-1.66	24.8
+gem:laguardia	Laguardia	ES	42.55	-2.58	32.5
+gem:gaztelugatxe	San Juan de Gaztelugatxe	ES	43.45	-2.79	128.7
+gem:zumaia	Zumaia	ES	43.30	-2.26	52.4
+gem:getaria	Getaria	ES	43.30	-2.20	47.2
+gem:picos-de-europa	Picos de Europa (Potes & Fuente De)	ES	43.20	-4.80	212.0
+gem:comillas	Comillas	ES	43.39	-4.29	34.9
+gem:san-vicente-de-la-barquera	San Vicente de la Barquera	ES	43.38	-4.40	26.3
+gem:llanes	Llanes	ES	43.42	-4.76	40.6
+gem:ribadesella	Ribadesella	ES	43.46	-5.06	37.2
+gem:luarca	Luarca	ES	43.54	-6.54	37.8
+gem:cies-islands	Cies Islands	ES	42.22	-8.90	63.9
+gem:as-catedrais	Praia das Catedrais (Ribadeo)	ES	43.55	-7.16	51.9
+gem:fisterra	Fisterra (Cape Finisterre)	ES	42.91	-9.26	74.6
+gem:ribeira-sacra	Ribeira Sacra	ES	42.52	-7.52	24.7
+gem:lugo	Lugo	ES	43.02	-7.55	178.4
+gem:las-medulas	Las Medulas	ES	42.46	-6.76	171.8
+gem:burgos	Burgos	ES	42.35	-3.71	379.7
+gem:leon	Leon	ES	42.61	-5.57	255.2
+gem:el-escorial	San Lorenzo de El Escorial	ES	40.59	-4.15	70.6
+gem:consuegra	Consuegra	ES	39.46	-3.61	30.7
+gem:pedraza	Pedraza	ES	41.13	-3.81	17.8
+gem:siguenza	Siguenza	ES	41.07	-2.64	25.8
+gem:trujillo	Trujillo	ES	39.47	-5.88	41.2
+gem:guadalupe	Guadalupe	ES	39.45	-5.33	1909.5
+gem:monfrague	Monfrague National Park	ES	39.84	-6.03	31.3
+gem:la-alberca	La Alberca	ES	40.49	-6.11	19.9
+gem:arcos-de-la-frontera	Arcos de la Frontera	ES	36.75	-5.81	42.7
+gem:grazalema	Grazalema	ES	36.76	-5.37	44.0
+gem:zahara-de-la-sierra	Zahara de la Sierra	ES	36.84	-5.39	44.4
+gem:carmona	Carmona	ES	37.47	-5.63	74.3
+gem:el-rocio	El Rocio	ES	37.13	-6.48	14.0
+gem:aracena	Aracena	ES	37.89	-6.56	19.9
+gem:antequera	Antequera	ES	37.02	-4.56	103.7
+gem:caminito-del-rey	Caminito del Rey	ES	36.92	-4.77	196.9
+gem:alpujarras-pampaneira	Alpujarras (Pampaneira)	ES	36.93	-3.35	73.5
+gem:ubeda	Ubeda	ES	38.01	-3.37	59.8
+gem:cazorla	Cazorla	ES	37.90	-3.00	18.1
+gem:mojacar	Mojacar	ES	37.14	-1.85	74.7
+gem:cabo-de-gata	Cabo de Gata	ES	36.78	-2.10	22.3
+gem:morella	Morella	ES	40.62	-0.10	30.8
+gem:altea	Altea	ES	38.60	-0.05	148.6
+gem:calpe	Calpe (Penon de Ifach)	ES	38.64	0.05	94.1
+gem:guadalest	Guadalest	ES	38.68	-0.20	79.8
+gem:xativa	Xativa	ES	38.99	-0.52	100.6
+gem:valldemossa	Valldemossa	ES	39.71	2.62	162.9
+gem:deia	Deia	ES	39.75	2.65	70.5
+gem:cap-de-formentor	Cap de Formentor	ES	39.95	3.18	53.3
+gem:sa-calobra	Sa Calobra	ES	39.84	2.79	64.3
+gem:alcudia	Alcudia	ES	39.85	3.12	86.1
+gem:es-trenc	Es Trenc	ES	39.34	2.99	48.0
+gem:la-gomera	La Gomera	ES	28.11	-17.23	216.1
+gem:la-graciosa	La Graciosa	ES	29.25	-13.51	85.4
+gem:torridon	Torridon	GB	57.55	-5.52	44.1
+gem:north-berwick	North Berwick	GB	56.06	-2.72	181.8
+gem:culross	Culross	GB	56.06	-3.63	101.9
+gem:pitlochry	Pitlochry	GB	56.70	-3.73	169.7
+gem:st-abbs	St Abbs	GB	55.90	-2.13	58.1
+gem:sandwood-bay	Sandwood Bay	GB	58.54	-5.06	31.5
+gem:wells-next-the-sea	Wells-next-the-Sea (Holkham)	GB	52.95	0.85	73.6
+gem:ludlow	Ludlow	GB	52.37	-2.72	242.1
+gem:shaftesbury	Shaftesbury	GB	51.01	-2.20	128.9
+gem:wells-somerset	Wells	GB	51.21	-2.65	249.8
+gem:polperro	Polperro	GB	50.33	-4.52	101.9
+gem:woolacombe	Woolacombe	GB	51.17	-4.21	43.7
+gem:symonds-yat	Symonds Yat	GB	51.84	-2.65	76.7
+gem:ironbridge	Ironbridge	GB	52.63	-2.48	128.2
+gem:flamborough-head	Flamborough Head	GB	54.12	-0.08	66.8
+gem:tintern-abbey	Tintern Abbey	GB	51.70	-2.68	162.8
+gem:elan-valley	Elan Valley	GB	52.26	-3.59	52.0
+gem:devils-bridge-wales	Devil's Bridge	GB	52.38	-3.85	135.1
+gem:the-gobbins	The Gobbins	GB	54.80	-5.69	15.3
+gem:cuilcagh	Cuilcagh Boardwalk	GB	54.20	-7.81	29.9
+gem:rathlin-island	Rathlin Island	GB	55.30	-6.20	175.6
+gem:fanad-head	Fanad Head	IE	55.28	-7.63	27.6
+gem:hook-head	Hook Head	IE	52.12	-6.93	13.9
+gem:clonmacnoise	Clonmacnoise	IE	53.32	-7.99	94.6
+gem:lough-hyne	Lough Hyne (Baltimore)	IE	51.50	-9.30	26.7
+gem:inishbofin	Inishbofin	IE	53.62	-10.20	68.2
+gem:downpatrick-head	Downpatrick Head (Dun Briste)	IE	54.33	-9.35	147.0
+gem:glenfinnan	Glenfinnan	GB	56.87	-5.45	84.8
+gem:eilean-donan	Eilean Donan Castle	GB	57.27	-5.52	285.4
+gem:loch-ness	Loch Ness (Urquhart Castle)	GB	57.30	-4.45	921.2
+gem:dunnottar-castle	Stonehaven (Dunnottar Castle)	GB	56.95	-2.20	94.1
+gem:isle-of-mull	Isle of Mull (Tobermory)	GB	56.45	-6.00	476.2
+gem:islay	Islay	GB	55.77	-6.15	282.0
+gem:isle-of-arran	Isle of Arran	GB	55.58	-5.24	323.8
+gem:harris-luskentyre	Isle of Harris (Luskentyre)	GB	57.88	-6.94	135.5
+gem:orkney	Orkney (Kirkwall & Skara Brae)	GB	59.00	-3.00	1009.2
+gem:durness	Durness	GB	58.57	-4.75	53.7
+gem:applecross	Applecross	GB	57.43	-5.81	66.8
+gem:plockton	Plockton	GB	57.34	-5.65	74.9
+gem:achmelvich	Achmelvich (Assynt)	GB	58.17	-5.30	47.8
+gem:glen-affric	Glen Affric	GB	57.24	-5.15	236.7
+gem:mourne-mountains	Mourne Mountains	GB	54.15	-6.05	124.0
+gem:tintagel	Tintagel	GB	50.66	-4.75	190.7
+gem:kynance-cove	Kynance Cove (Lizard)	GB	49.97	-5.23	68.9
+gem:st-michaels-mount	St Michael's Mount	GB	50.12	-5.48	655.8
+gem:porthcurno	Porthcurno (Minack Theatre)	GB	50.04	-5.65	56.3
+gem:padstow	Padstow	GB	50.54	-4.94	107.6
+gem:port-isaac	Port Isaac	GB	50.59	-4.83	213.4
+gem:fowey	Fowey	GB	50.34	-4.64	115.3
+gem:falmouth	Falmouth	GB	50.15	-5.07	186.4
+gem:newquay	Newquay	GB	50.41	-5.08	155.6
+gem:isles-of-scilly	Isles of Scilly	GB	49.92	-6.30	1001.5
+gem:salcombe	Salcombe	GB	50.24	-3.78	116.5
+gem:dartmouth-devon	Dartmouth	GB	50.35	-3.58	208.2
+gem:clovelly	Clovelly	GB	51.00	-4.40	197.8
+gem:lynmouth-exmoor	Lynton & Lynmouth (Exmoor)	GB	51.23	-3.83	23.8
+gem:cheddar-gorge	Cheddar Gorge	GB	51.28	-2.77	327.9
+gem:glastonbury	Glastonbury	GB	51.15	-2.72	360.3
+gem:avebury	Avebury	GB	51.43	-1.85	273.7
+gem:winchester	Winchester	GB	51.06	-1.31	786.0
+gem:windsor	Windsor	GB	51.48	-0.61	2744.5
+gem:brighton	Brighton	GB	50.82	-0.14	1271.7
+gem:seven-sisters	Seven Sisters Cliffs	GB	50.76	0.16	345.7
+gem:white-cliffs-dover	White Cliffs of Dover	GB	51.11	1.28	533.4
+gem:isle-of-wight	Isle of Wight (The Needles)	GB	50.80	-1.30	1677.2
+gem:bamburgh	Bamburgh	GB	55.60	-1.72	226.4
+gem:lindisfarne	Lindisfarne (Holy Island)	GB	55.68	-1.80	1387.6
+gem:alnwick	Alnwick	GB	55.41	-1.71	153.9
+gem:hadrians-wall	Hadrian's Wall (Housesteads)	GB	55.02	-2.28	1978.1
+gem:southwold	Southwold	GB	52.33	1.68	142.4
+gem:rhossili	Rhossili (Gower)	GB	51.57	-4.29	32.2
+gem:barafundle-bay	Barafundle Bay	GB	51.62	-4.90	46.2
+gem:portmeirion	Portmeirion	GB	52.91	-4.10	649.6
+gem:anglesey	Anglesey (Ynys Llanddwyn)	GB	53.28	-4.33	558.2
+gem:hay-on-wye	Hay-on-Wye	GB	52.08	-3.13	195.9
+gem:llangollen	Llangollen	GB	52.97	-3.17	145.2
+gem:llyn-peninsula	Llyn Peninsula (Aberdaron)	GB	52.80	-4.70	85.1
+gem:skellig-michael	Skellig Michael (Portmagee)	IE	51.77	-10.54	360.9
+gem:slieve-league	Slieve League	IE	54.64	-8.68	87.5
+gem:glenveagh	Glenveagh National Park	IE	55.02	-8.00	35.3
+gem:dunfanaghy	Dunfanaghy	IE	55.18	-7.97	35.8
+gem:malin-head	Malin Head	IE	55.38	-7.37	67.4
+gem:achill-island	Achill Island (Keem Bay)	IE	53.96	-10.00	173.2
+gem:rock-of-cashel	Rock of Cashel	IE	52.52	-7.89	261.2
+gem:beara-peninsula	Beara Peninsula	IE	51.73	-9.84	66.2
+gem:mizen-head	Mizen Head	IE	51.45	-9.82	50.3
+gem:loop-head	Loop Head	IE	52.56	-9.93	15.8
+gem:benbulbin-sligo	Sligo (Benbulbin)	IE	54.37	-8.47	334.3
+gem:bru-na-boinne	Newgrange (Bru na Boinne)	IE	53.69	-6.45	522.8
+gem:adare	Adare	IE	52.56	-8.79	73.2
+gem:clonakilty	Clonakilty (Inchydoney)	IE	51.62	-8.89	83.0
+gem:waterford	Waterford	IE	52.26	-7.13	354.8
+gem:cres-lubenice	Cres (Lubenice)	HR	44.96	14.41	74.9
+gem:northern-velebit	Northern Velebit	HR	44.80	14.98	62.9
+gem:zrmanja	Zrmanja Canyon (Obrovac)	HR	44.20	15.59	15.3
+gem:trakoscan	Trakošćan Castle	HR	46.26	15.95	33.3
+gem:kopacki-rit	Kopački Rit	HR	45.63	18.89	14.6
+gem:prokosko-lake	Prokoško Lake	BA	43.96	17.75	13.1
+gem:lake-piva	Lake Piva (Plužine)	ME	43.16	18.86	18.5
+gem:blue-eye-saranda	Blue Eye (Sarandë)	AL	39.92	20.19	1657.2
+gem:apollonia	Apollonia (Fier)	AL	40.72	19.47	132.9
+gem:voskopoja	Voskopoja	AL	40.63	20.59	11.2
+gem:manasija	Manasija Monastery	RS	44.10	21.47	33.4
+gem:lepenski-vir	Lepenski Vir	RS	44.56	22.02	118.3
+gem:gracanica	Gračanica Monastery	XK	42.60	21.19	57.9
+gem:mirusha	Mirusha Waterfalls	XK	42.52	20.58	10.1
+gem:pelister	Pelister National Park	MK	40.98	21.19	17.2
+gem:lastovo	Lastovo	HR	42.75	16.87	97.0
+gem:pag-island	Pag Island (Novalja)	HR	44.48	14.97	50.9
+gem:rab	Rab	HR	44.76	14.76	55.1
+gem:mali-losinj	Mali Lošinj	HR	44.53	14.47	40.6
+gem:krk-baska	Krk (Baška)	HR	45.07	14.60	138.3
+gem:paklenica	Paklenica (Starigrad)	HR	44.37	15.43	25.5
+gem:dugi-otok	Dugi Otok (Telašćica)	HR	43.95	15.06	42.1
+gem:kornati	Kornati Islands	HR	43.78	15.33	30.3
+gem:opatija	Opatija	HR	45.33	14.30	121.2
+gem:varazdin	Varaždin	HR	46.31	16.34	118.0
+gem:rastoke	Rastoke	HR	45.12	15.59	52.7
+gem:nin	Nin	HR	44.23	15.18	51.2
+gem:primosten	Primošten	HR	43.59	15.93	41.8
+gem:omis	Omiš	HR	43.43	16.68	85.6
+gem:labin	Labin	HR	45.09	14.12	43.8
+gem:hum-istria	Hum	HR	45.35	14.05	64.1
+gem:porec	Poreč	HR	45.23	13.60	87.1
+gem:brijuni	Brijuni Islands	HR	44.92	13.77	84.1
+gem:imotski	Imotski	HR	43.45	17.22	73.4
+gem:kravice-falls	Kravica Waterfalls	BA	43.15	17.60	36.3
+gem:sutjeska	Sutjeska (Tjentište)	BA	43.33	18.68	39.2
+gem:travnik	Travnik	BA	44.23	17.66	114.6
+gem:konjic	Konjic	BA	43.65	17.96	81.4
+gem:lukomir	Lukomir	BA	43.63	18.18	42.7
+gem:stolac	Stolac	BA	43.08	17.96	72.5
+gem:plav-prokletije	Plav (Prokletije)	ME	42.60	19.94	57.0
+gem:biogradska-gora	Biogradska Gora (Kolašin)	ME	42.90	19.60	30.3
+gem:cetinje	Cetinje	ME	42.39	18.92	230.2
+gem:lovcen	Lovćen	ME	42.40	18.82	69.1
+gem:herceg-novi	Herceg Novi	ME	42.45	18.53	144.1
+gem:stari-bar	Stari Bar	ME	42.09	19.13	39.4
+gem:rijeka-crnojevica	Rijeka Crnojevića	ME	42.35	19.03	22.8
+gem:valbona	Valbona Valley	AL	42.45	19.89	29.1
+gem:lake-koman	Lake Koman	AL	42.22	19.90	36.2
+gem:saranda	Sarandë	AL	39.88	20.01	182.3
+gem:borsh	Borsh	AL	40.06	19.86	28.9
+gem:permet	Përmet	AL	40.23	20.35	44.6
+gem:osum-canyon	Osum Canyon (Çorovodë)	AL	40.47	20.25	15.8
+gem:korca	Korçë	AL	40.62	20.77	177.1
+gem:djavolja-varos	Đavolja Varoš	RS	42.99	21.41	27.0
+gem:studenica	Studenica Monastery	RS	43.49	20.54	49.7
+gem:zlatibor	Zlatibor	RS	43.65	19.68	46.5
+gem:kopaonik	Kopaonik	RS	43.27	20.82	68.1
+gem:sremski-karlovci	Sremski Karlovci	RS	45.20	19.93	62.4
+gem:brezovica	Brezovica	XK	42.22	21.00	31.1
+gem:visoki-decani	Visoki Dečani	XK	42.55	20.27	67.3
+gem:mavrovo	Mavrovo National Park	MK	41.68	20.70	25.8
+gem:kratovo	Kratovo	MK	42.07	22.18	28.6
+gem:berovo	Berovo	MK	41.71	22.85	23.4
+gem:versailles	Versailles	FR	48.80	2.13	2079.6
+gem:eisenach	Eisenach	DE	50.98	10.32	201.1
+gem:rodos	Ródos	GR	36.44	28.22	1189.0
+gem:bayreuth	Bayreuth	DE	49.95	11.58	247.0
+gem:woodstock	Woodstock	GB	51.85	-1.35	1987.6
+gem:darmstadt	Darmstadt	DE	49.87	8.65	364.1
+gem:gaeta	Gaeta	IT	41.21	13.57	218.6
+gem:ripon	Ripon	GB	54.14	-1.53	235.9
+gem:essen	Essen	DE	51.46	7.01	521.1
+gem:norrkoping	Norrköping	SE	58.59	16.18	155.4
+gem:augsburg	Augsburg	DE	48.37	10.90	589.9
+gem:llanberis	Llanberis	GB	53.12	-4.13	75.4
+gem:cromford	Cromford	GB	53.11	-1.56	38.2
+gem:lanark	Lanark	GB	55.67	-3.78	137.0
+gem:oviedo	Oviedo	ES	43.36	-5.84	553.1
+gem:koblenz	Koblenz	DE	50.35	7.58	440.1
+gem:bourges	Bourges	FR	47.08	2.40	162.0
+gem:dundee	Dundee	GB	56.47	-2.97	681.9
+gem:kingston-upon-thames	Kingston upon Thames	GB	51.41	-0.30	590.6
+gem:pesaro	Pesaro	IT	43.91	12.92	151.4
+gem:brecon	Brecon	GB	51.95	-3.39	91.3
+gem:bruhl	Brühl	DE	50.83	6.90	1779.0
+gem:faenza	Faenza	IT	44.29	11.88	116.8
+gem:dessau	Dessau	DE	51.84	12.25	141.6
+gem:gijon	Gijón	ES	43.54	-5.66	401.7
+gem:l-aquila	L'Aquila	IT	42.35	13.40	213.1
+gem:castell-arquato	Castell'Arquato	IT	44.85	9.87	80.3
+gem:nottingham	Nottingham	GB	52.95	-1.15	1055.9
+gem:gdynia	Gdynia	PL	54.52	18.53	295.2
+gem:keswick	Keswick	GB	54.60	-3.13	126.9
+gem:lyndhurst	Lyndhurst	GB	50.87	-1.58	60.5
+gem:windermere	Windermere	GB	54.38	-2.91	237.8
+gem:northampton	Northampton	GB	52.25	-0.88	657.5
+gem:chemnitz	Chemnitz	DE	50.84	12.93	392.1
+gem:benidorm	Benidorm	ES	38.54	-0.13	659.6
+gem:bakewell	Bakewell	GB	53.21	-1.67	162.9
+gem:mulhouse	Mulhouse	FR	47.75	7.33	289.3
+gem:richmond	Richmond	GB	54.40	-1.73	153.7
+gem:hildesheim	Hildesheim	DE	52.15	9.95	190.9
+gem:germoe	Germoe	GB	50.12	-5.38	11.0
+gem:hobro	Hobro	DK	56.64	9.79	24.4
+gem:bury-st-edmunds	Bury St Edmunds	GB	52.25	0.71	451.7
+gem:coleford	Coleford	GB	51.80	-2.61	11.8
+gem:portoferraio	Portoferraio	IT	42.81	10.31	68.1
+gem:montsoreau	Montsoreau	FR	47.22	0.06	34.3
+gem:penrith	Penrith	GB	54.67	-2.76	139.9
+gem:alcala-de-henares	Alcalá de Henares	ES	40.48	-3.36	167.2
+gem:sveti-vlas	Sveti Vlas	BG	42.71	27.76	27.8
+gem:palazzolo-acreide	Palazzolo Acreide	IT	37.06	14.91	28.9
+gem:speyer	Speyer	DE	49.32	8.43	249.3
+gem:san-felice-circeo	San Felice Circeo	IT	41.24	13.09	32.3
+gem:almeria	Almería	ES	36.84	-2.46	403.5
+gem:chelmsford	Chelmsford	GB	51.74	0.47	423.0
+gem:hardegg	Hardegg	AT	48.85	15.85	13.7
+gem:maussane-les-alpilles	Maussane-les-Alpilles	FR	43.72	4.80	16.0
+gem:anghiari	Anghiari	IT	43.54	12.06	27.8
+gem:roussillon	Roussillon	FR	43.90	5.29	106.0
+gem:shrewsbury	Shrewsbury	GB	52.71	-2.75	515.5
+gem:fordingbridge	Fordingbridge	GB	50.93	-1.79	64.2
+gem:melilla	Melilla	ES	35.29	-2.94	1269.6
+gem:brescia	Brescia	IT	45.54	10.21	464.7
+gem:wissembourg	Wissembourg	FR	49.04	7.95	55.8
+gem:saltaire	Saltaire	GB	53.83	-1.78	210.0
+gem:basford-stoke-on-trent	Basford, Stoke-on-Trent	GB	53.02	-2.21	11.1
+gem:hebden-bridge	Hebden Bridge	GB	53.74	-2.01	407.1
+gem:wittenberg	Wittenberg	DE	51.87	12.65	257.7
+gem:liege	Liège	BE	50.63	5.57	568.3
+gem:eastbourne	Eastbourne	GB	50.77	0.28	316.2
+gem:subiaco	Subiaco	IT	41.93	13.09	104.3
+gem:veenhuizen	Veenhuizen	NL	53.03	6.40	16.3
+gem:mannheim	Mannheim	DE	49.49	8.47	590.7
+gem:tanumshede	Tanumshede	SE	58.72	11.33	15.5
+gem:treviso	Treviso	IT	45.67	12.24	310.3
+gem:ashbourne	Ashbourne	GB	53.02	-1.73	97.5
+gem:pienza	Pienza	IT	43.08	11.68	139.2
+gem:l-escala	l'Escala	ES	42.13	3.13	28.9
+gem:kortrijk	Kortrijk	BE	50.83	3.26	176.8
+gem:huddersfield	Huddersfield	GB	53.65	-1.78	332.7
+gem:gradara	Gradara	IT	43.94	12.77	35.1
+gem:denia	Denia	ES	38.84	0.11	110.1
+gem:bayonne	Bayonne	FR	43.49	-1.47	378.8
+gem:hastings	Hastings	GB	50.86	0.58	489.8
+gem:pavia	Pavia	IT	45.19	9.16	295.7
+gem:sabbioneta	Sabbioneta	IT	45.00	10.49	34.4
+gem:cosham	Cosham	GB	50.85	-1.06	19.7
+gem:fabriano	Fabriano	IT	43.34	12.90	56.9
+gem:vimbodi	Vimbodí	ES	41.40	1.05	9.8
+gem:knebel	Knebel	DK	56.21	10.49	9.1
+gem:mamaia-sat	Mamaia-Sat	RO	44.31	28.63	15.5
+gem:brampton	Brampton	GB	54.95	-2.73	618.6
+gem:saint-etienne	Saint-Étienne	FR	45.43	4.39	301.2
+gem:besancon	Besançon	FR	47.25	6.02	270.0
+gem:jaen	Jaén	ES	37.77	-3.79	146.4
+gem:wuppertal	Wuppertal	DE	51.26	7.15	292.0
+gem:fuengirola	Fuengirola	ES	36.54	-4.62	132.8
+gem:saint-martin-le-vinoux	Saint-Martin-le-Vinoux	FR	45.20	5.72	7.6
+gem:winchcombe	Winchcombe	GB	51.95	-1.96	56.0
+gem:faversham	Faversham	GB	51.31	0.89	134.5
+gem:alfriston	Alfriston	GB	50.81	0.16	61.0
+gem:franeker	Franeker	NL	53.19	5.54	35.2
+gem:le-havre	Le Havre	FR	49.49	0.11	522.7
+gem:fermo	Fermo	IT	43.16	13.72	64.3
+gem:petronell-carnuntum	Petronell-Carnuntum	AT	48.11	16.87	20.6
+gem:aberdeen	Aberdeen	GB	57.14	-2.10	939.4
+gem:el-puerto-de-santa-maria	El Puerto de Santa María	ES	36.59	-6.23	78.9
+gem:hexham	Hexham	GB	54.97	-2.10	219.8
+gem:santa-eularia-des-riu	Santa Eulària des Riu	ES	38.98	1.53	32.2
+gem:halle-saale	Halle (Saale)	DE	51.48	11.98	284.7
+gem:san-pedro-alcantara	San Pedro Alcántara	ES	36.49	-4.99	69.0
+gem:aranjuez	Aranjuez	ES	40.03	-3.60	91.1
+gem:torrevieja	Torrevieja	ES	37.98	-0.68	158.8
+gem:ceuta	Ceuta	ES	35.89	-5.32	3142.8
+gem:krinides	Krinídes	GR	41.01	24.30	15.5
+gem:elche	Elche	ES	38.26	-0.70	280.1
+gem:high-wycombe	High Wycombe	GB	51.63	-0.75	385.3
+gem:pesmes	Pesmes	FR	47.28	5.57	18.3
+gem:piombino	Piombino	IT	42.93	10.53	63.3
+gem:pontevedra	Pontevedra	ES	42.43	-8.64	159.2
+gem:caernarfon	Caernarfon	GB	53.14	-4.27	199.1
+gem:colchester	Colchester	GB	51.89	0.90	568.8
+gem:cirencester	Cirencester	GB	51.72	-1.97	381.0
+gem:castel-san-pietro-romano	Castel San Pietro Romano	IT	41.85	12.89	13.0
+gem:aylesbury	Aylesbury	GB	51.82	-0.81	298.2
+gem:scicli	Scicli	IT	36.79	14.70	40.8
+gem:xanten	Xanten	DE	51.66	6.45	121.3
+gem:keighley	Keighley	GB	53.87	-1.91	205.1
+gem:riomaggiore	Riomaggiore	IT	44.10	9.74	102.4
+gem:bridgnorth	Bridgnorth	GB	52.54	-2.42	143.8
+gem:perigueux	Périgueux	FR	45.19	0.71	93.2
+gem:witten	Witten	DE	51.44	7.35	49.3
+gem:la-linea-de-la-concepcion	La Línea de la Concepción	ES	36.17	-5.35	109.7
+gem:rochefort	Rochefort	FR	45.94	-0.97	85.9
+gem:sunderland	Sunderland	GB	54.90	-1.38	909.1
+gem:grosseto	Grosseto	IT	42.76	11.11	126.1
+gem:oswestry	Oswestry	GB	52.86	-3.05	230.2
+gem:taunton	Taunton	GB	51.01	-3.10	274.2
+gem:naumburg	Naumburg	DE	51.15	11.81	54.7
+gem:stara-zagora	Stara Zagora	BG	42.43	25.64	118.2
+gem:sherborne	Sherborne	GB	50.95	-2.52	149.8
+gem:livorno	Livorno	IT	43.54	10.33	339.9
+gem:hoek	Hoek	NL	53.20	5.80	6.2
+gem:kassel	Kassel	DE	51.32	9.50	352.7
+gem:sankt-andreasberg	Sankt Andreasberg	DE	51.71	10.52	16.7
+gem:nuoro	Nuoro	IT	40.32	9.33	60.2
+gem:emporeio	Emporeío	GR	36.36	25.45	9.7
+gem:rochester	Rochester	GB	51.39	0.51	12.5
+gem:craven-arms	Craven Arms	GB	52.44	-2.84	44.4
+gem:amersfoort	Amersfoort	NL	52.16	5.39	165.0
+gem:forte-dei-marmi	Forte dei Marmi	IT	43.96	10.17	170.4
+gem:ambleside	Ambleside	GB	54.43	-2.96	126.3
+gem:cremona	Cremona	IT	45.13	10.02	498.0
+gem:grottammare	Grottammare	IT	42.98	13.87	24.5
+gem:frome	Frome	GB	51.23	-2.32	232.0
+gem:ledbury	Ledbury	GB	52.04	-2.43	105.9
+gem:buxton	Buxton	GB	53.26	-1.91	252.3
+gem:bras-sur-meuse	Bras-sur-Meuse	FR	49.21	5.38	6.3
+gem:nantwich	Nantwich	GB	53.07	-2.52	115.9
+gem:lourmarin	Lourmarin	FR	43.76	5.36	59.1
+gem:ostersund	Östersund	SE	63.18	14.64	151.2
+gem:halifax	Halifax	GB	53.72	-1.85	519.2
+gem:viareggio	Viareggio	IT	43.87	10.25	146.3
+gem:villajoyosa	Villajoyosa	ES	38.51	-0.23	114.7
+gem:tavistock	Tavistock	GB	50.55	-4.14	115.5
+gem:calatayud	Calatayud	ES	41.35	-1.64	64.6
+gem:voiteur	Voiteur	FR	46.75	5.61	8.0
+gem:bolton	Bolton	GB	53.58	-2.43	454.5
+gem:chichester	Chichester	GB	50.84	-0.78	422.1
+gem:langemark	Langemark	BE	50.91	2.92	18.4
+gem:la-roche-guyon	La Roche-Guyon	FR	49.08	1.63	49.6
+gem:orpington	Orpington	GB	51.37	0.10	157.5
+gem:vigo	Vigo	ES	42.23	-8.72	486.6
+gem:spitz	Spitz	AT	48.37	15.41	575.6
+gem:angouleme	Angoulême	FR	45.65	0.15	200.1
+gem:waltham-abbey	Waltham Abbey	GB	51.69	-0.00	88.8
+gem:porto-ercole	Porto Ercole	IT	42.40	11.21	67.8
+gem:udine	Udine	IT	46.07	13.24	411.8
+gem:forli	Forlì	IT	44.22	12.04	137.0
+gem:bautzen	Bautzen	DE	51.18	14.43	107.0
+gem:san-ildefonso	San Ildefonso	ES	40.90	-4.01	23.6
+gem:castel-gandolfo	Castel Gandolfo	IT	41.75	12.65	265.0
+gem:annelund	Annelund	SE	60.00	16.03	7.0
+gem:chippenham	Chippenham	GB	51.46	-2.12	180.4
+gem:brilon	Brilon	DE	51.39	8.57	92.3
+gem:arqua-petrarca	Arquà Petrarca	IT	45.27	11.72	27.1
+gem:umea	Umeå	SE	63.83	20.26	256.9
+gem:cheltenham	Cheltenham	GB	51.90	-2.08	493.7
+gem:bergisch-gladbach	Bergisch Gladbach	DE	50.99	7.13	122.2
+gem:llandudno	Llandudno	GB	53.32	-3.83	245.3
+gem:auvillar	Auvillar	FR	44.07	0.90	13.2
+gem:beynac-et-cazenac	Beynac-et-Cazenac	FR	44.84	1.14	33.8
+gem:viterbo	Viterbo	IT	42.42	12.11	167.1
+gem:montepulciano	Montepulciano	IT	43.10	11.79	189.4
+gem:bishop-auckland	Bishop Auckland	GB	54.66	-1.68	200.2
+gem:henley-on-thames	Henley-on-Thames	GB	51.53	-0.90	286.6
+gem:loches	Loches	FR	47.13	1.00	33.2
+gem:sheffield	Sheffield	GB	53.38	-1.47	1308.1
+gem:senigallia	Senigallia	IT	43.72	13.21	130.3
+gem:sant-antoni-de-portmany	Sant Antoni de Portmany	ES	38.98	1.30	57.1
+gem:arendal	Arendal	NO	58.46	8.77	57.8
+gem:plymouth	Plymouth	GB	50.37	-4.14	758.2
+gem:salou	Salou	ES	41.08	1.14	119.8
+gem:sainte-enimie	Sainte-Enimie	FR	44.37	3.41	17.8
+gem:aquileia	Aquileia	IT	45.77	13.37	213.8
+gem:reggio-nell-emilia	Reggio nell'Emilia	IT	44.70	10.63	310.2
+gem:karlsruhe	Karlsruhe	DE	49.01	8.40	520.4
+gem:bremerhaven	Bremerhaven	DE	53.55	8.58	245.3
+gem:pistoia	Pistoia	IT	43.93	10.92	115.3
+gem:pilsrundale	Pilsrundāle	LV	56.43	23.99	8.7
+gem:bobbio	Bobbio	IT	44.77	9.38	43.9
+gem:knaresborough	Knaresborough	GB	54.01	-1.47	195.8
+gem:capo-di-ponte	Capo di Ponte	IT	46.03	10.34	12.7
+gem:saffron-walden	Saffron Walden	GB	52.02	0.24	207.0
+gem:pescasseroli	Pescasseroli	IT	41.80	13.79	21.7
+gem:lloret-de-mar	Lloret de Mar	ES	41.70	2.85	140.6
+gem:riccione	Riccione	IT	44.00	12.66	64.2
+gem:penzance	Penzance	GB	50.12	-5.54	316.2
+gem:maidstone	Maidstone	GB	51.27	0.52	287.8
+gem:lavrio	Lávrio	GR	37.71	24.06	34.6
+gem:bridgwater	Bridgwater	GB	51.13	-3.00	142.0
+gem:oulchy-le-chateau	Oulchy-le-Château	FR	49.21	3.37	5.7
+gem:rugby	Rugby	GB	52.37	-1.26	6.9
+gem:pont-aven	Pont-Aven	FR	47.86	-3.75	36.4
+gem:worcester	Worcester	GB	52.19	-2.22	379.3
+gem:church-stretton	Church Stretton	GB	52.54	-2.80	59.5
+gem:plouharnel	Plouharnel	FR	47.60	-3.11	10.8
+gem:lido-di-jesolo	Lido di Jesolo	IT	45.51	12.65	80.4
+gem:ivanovo	Ivanovo	BG	43.69	25.96	104.2
+gem:kolding	Kolding	DK	55.49	9.47	85.8
+gem:mustair	Müstair	CH	46.63	10.45	14.5
+gem:lodi	Lodi	IT	45.31	9.50	134.8
+gem:great-malvern	Great Malvern	GB	52.11	-2.33	81.4
+gem:lierganes	Liérganes	ES	43.35	-3.75	13.7
+gem:clausthal-zellerfeld	Clausthal-Zellerfeld	DE	51.81	10.34	35.0
+gem:gloucester	Gloucester	GB	51.87	-2.24	487.6
+gem:biella	Biella	IT	45.56	8.06	107.9
+gem:aschaffenburg	Aschaffenburg	DE	49.98	9.15	195.9
+gem:gabrovo	Gabrovo	BG	42.87	25.32	48.8
+gem:venosa	Venosa	IT	40.96	15.81	50.7
+gem:skipton	Skipton	GB	53.96	-2.02	189.4
+gem:leek	Leek	GB	53.10	-2.02	627.9
+gem:toro	Toro	ES	41.52	-5.40	14.8
+gem:middenbeemster	Middenbeemster	NL	52.55	4.91	12.4
+gem:romsey	Romsey	GB	50.99	-1.50	94.5
+gem:saint-remy-de-provence	Saint-Rémy-de-Provence	FR	43.79	4.83	222.4
+gem:helmsley	Helmsley	GB	54.25	-1.06	75.1
+gem:midhurst	Midhurst	GB	50.99	-0.74	75.4
+gem:worms	Worms	DE	49.63	8.36	414.3
+gem:westerham	Westerham	GB	51.27	0.07	45.7
+gem:munster	Münster	DE	51.96	7.63	486.2
+gem:colunga	Colunga	ES	43.49	-5.27	21.3
+gem:gottingen	Göttingen	DE	51.53	9.93	307.8
+gem:godalming	Godalming	GB	51.19	-0.61	214.8
+gem:monpazier	Monpazier	FR	44.68	0.89	34.5
+gem:blois	Blois	FR	47.59	1.33	172.3
+gem:randers	Randers	DK	56.46	10.04	75.5
+gem:mitte	Mitte	DE	52.37	9.74	89.5
+gem:swanage	Swanage	GB	50.61	-1.96	136.5
+gem:triora	Triora	IT	43.99	7.76	37.2
+gem:arundel	Arundel	GB	50.85	-0.55	204.9
+gem:helsingborg	Helsingborg	SE	56.05	12.69	241.3
+gem:guildford	Guildford	GB	51.24	-0.57	474.2
+gem:halver	Halver	DE	51.19	7.50	12.9
+gem:tabor	Tábor	CZ	49.41	14.66	94.0
+gem:solothurn	Solothurn	CH	47.21	7.54	145.5
+gem:burnley	Burnley	GB	53.80	-2.23	487.2
+gem:noli	Noli	IT	44.21	8.41	47.1
+gem:ingolstadt	Ingolstadt	DE	48.77	11.42	523.1
+gem:bewdley	Bewdley	GB	52.38	-2.32	99.5
+gem:darlington	Darlington	GB	54.52	-1.55	321.2
+gem:monmouth	Monmouth	GB	51.81	-2.71	180.4
+gem:castro-urdiales	Castro-Urdiales	ES	43.38	-3.22	41.7
+gem:mellie-a	Mellieħa	MT	35.96	14.36	90.4
+gem:morpeth	Morpeth	GB	55.17	-1.69	15.1
+gem:zamora	Zamora	ES	41.51	-5.74	113.2
+gem:chagford	Chagford	GB	50.68	-3.84	42.0
+gem:saarbrucken	Saarbrücken	DE	49.23	7.01	401.0
+gem:hereford	Hereford	GB	52.06	-2.71	451.7
+gem:wetzlar	Wetzlar	DE	50.56	8.50	108.1
+gem:noyers	Noyers	FR	47.70	3.99	18.0
+gem:ruddington	Ruddington	GB	52.89	-1.15	26.4
+gem:royal-tunbridge-wells	Royal Tunbridge Wells	GB	51.13	0.26	314.6
+gem:siofok	Siófok	HU	46.90	18.06	49.2
+gem:siano	Siano	IT	38.92	16.60	8.1
+gem:folkestone	Folkestone	GB	51.08	1.17	270.9
+gem:biot	Biot	FR	43.63	7.10	48.8
+gem:le-mans	Le Mans	FR	48.00	0.20	430.5
+gem:castello-de-la-plana	Castelló de la Plana	ES	39.99	-0.05	187.7
+gem:oundle	Oundle	GB	52.48	-0.47	77.4
+gem:dorchester	Dorchester	GB	50.72	-2.43	90.7
+gem:estepona	Estepona	ES	36.43	-5.15	233.1
+gem:osnabruck	Osnabrück	DE	52.27	8.05	263.0
+gem:knokke	Knokke	BE	51.35	3.29	70.6
+gem:carlisle	Carlisle	GB	54.90	-2.94	573.3
+gem:chorley	Chorley	GB	53.65	-2.62	166.3
+gem:coventry	Coventry	GB	52.41	-1.51	1082.3
+gem:settle	Settle	GB	54.07	-2.28	7.2
+gem:wigan	Wigan	GB	53.54	-2.64	436.7
+gem:medinaceli	Medinaceli	ES	41.17	-2.43	31.6
+gem:scarborough	Scarborough	GB	54.28	-0.40	372.2
+gem:prato	Prato	IT	43.88	11.10	184.8
+gem:zdar-nad-sazavou	Žďár nad Sázavou	CZ	49.56	15.94	31.7
+gem:cluny	Cluny	FR	46.43	4.66	61.5
+gem:kecskemet	Kecskemét	HU	46.91	19.69	89.8
+gem:greve-in-chianti	Greve in Chianti	IT	43.59	11.32	66.4
+gem:ostrava	Ostrava	CZ	49.83	18.28	346.5
+gem:abergavenny	Abergavenny	GB	51.82	-3.02	173.3
+gem:radevormwald	Radevormwald	DE	51.20	7.36	16.1
+gem:lindlar	Lindlar	DE	51.02	7.38	13.6
+gem:berwick-upon-tweed	Berwick-Upon-Tweed	GB	55.77	-2.01	546.8
+gem:ruthin	Ruthin	GB	53.11	-3.32	74.7
+gem:warwick	Warwick	GB	52.28	-1.58	257.3
+gem:meschede	Meschede	DE	51.35	8.28	34.0
+gem:alcoy	Alcoy	ES	38.71	-0.47	46.8
+gem:sos-del-rey-catolico	Sos del Rey Católico	ES	42.50	-1.22	27.0
+gem:fira	Firá	GR	36.42	25.43	112.1
+gem:terracina	Terracina	IT	41.29	13.24	109.0
+gem:soria	Soria	ES	41.76	-2.47	96.3
+gem:blackpool	Blackpool	GB	53.82	-3.05	685.7
+gem:roses	Roses	ES	42.26	3.18	1264.2
+gem:frantiskovy-lazne	Františkovy Lázně	CZ	50.12	12.35	33.4
+gem:otley	Otley	GB	53.91	-1.69	89.8
+gem:ayr	Ayr	GB	55.46	-4.63	257.4
+gem:a-guarda	A Guarda	ES	41.90	-8.87	17.1
+gem:grassington	Grassington	GB	54.07	-2.00	109.8
+gem:aberystwyth	Aberystwyth	GB	52.42	-4.08	343.3
+gem:wolverhampton	Wolverhampton	GB	52.59	-2.12	774.3
+gem:landshut	Landshut	DE	48.53	12.16	116.8
+gem:newton-abbot	Newton Abbot	GB	50.53	-3.61	130.3
+gem:pezenas	Pézenas	FR	43.46	3.42	46.1
+gem:astorga	Astorga	ES	42.46	-6.06	70.7
+gem:paignton	Paignton	GB	50.44	-3.57	103.8
+gem:savona	Savona	IT	44.31	8.48	157.6
+gem:clitheroe	Clitheroe	GB	53.87	-2.40	149.9
+gem:vallon-pont-d-arc	Vallon-Pont-d'Arc	FR	44.41	4.39	25.9
+gem:sutomore	Sutomore	ME	42.14	19.05	28.9
+gem:fontenay-le-comte	Fontenay-le-Comte	FR	46.47	-0.81	27.8
+gem:perth	Perth	GB	56.40	-3.43	2027.3
+gem:benevento	Benevento	IT	41.13	14.78	213.0
+gem:diksmuide	Diksmuide	BE	51.03	2.86	42.0
+gem:berkhamsted	Berkhamsted	GB	51.76	-0.57	174.0
+gem:orebro	Örebro	SE	59.27	15.21	189.2
+gem:luneburg	Lüneburg	DE	53.25	10.42	212.7
+gem:devizes	Devizes	GB	51.35	-1.99	140.3
+gem:beroun	Beroun	CZ	49.96	14.07	50.9
+gem:hawes	Hawes	GB	54.30	-2.20	64.2
+gem:armagh	Armagh	GB	54.35	-6.67	246.6
+gem:much-wenlock	Much Wenlock	GB	52.60	-2.56	93.2
+gem:kirkby-stephen	Kirkby Stephen	GB	54.47	-2.35	67.4
+gem:chinon	Chinon	FR	47.17	0.24	125.6
+gem:rovereto	Rovereto	IT	45.89	11.04	82.9
+gem:kiel	Kiel	DE	54.32	10.13	503.8
+gem:tarnowskie-gory	Tarnowskie Góry	PL	50.45	18.86	32.9
+gem:bromley	Bromley	GB	51.41	0.02	459.2
+gem:langport	Langport	GB	51.04	-2.83	40.0
+gem:sanremo	Sanremo	IT	43.82	7.78	332.8
+gem:fulwood	Fulwood	GB	53.35	-1.55	6.2
+gem:villena	Villena	ES	38.64	-0.87	178.2
+gem:medebach	Medebach	DE	51.20	8.71	9.7
+gem:de-panne	De Panne	BE	51.10	2.59	34.7
+gem:paderborn	Paderborn	DE	51.72	8.75	214.7
+gem:menerbes	Ménerbes	FR	43.83	5.21	36.9
+gem:toulon	Toulon	FR	43.12	5.93	401.8
+gem:bishops-stortford	Bishops Stortford	GB	51.87	0.16	200.6
+gem:wiesbaden	Wiesbaden	DE	50.09	8.24	440.6
+gem:marsberg	Marsberg	DE	51.46	8.85	15.2
+gem:kudowa-zdroj	Kudowa-Zdrój	PL	50.44	16.24	21.8
+gem:wattwiller	Wattwiller	FR	47.84	7.18	10.1
+gem:cesenatico	Cesenatico	IT	44.20	12.40	56.4
+gem:liberec	Liberec	CZ	50.77	15.06	187.6
+gem:otterlo	Otterlo	NL	52.10	5.77	35.6
+gem:sainte-suzanne	Sainte-Suzanne	FR	48.10	-0.35	20.7
+gem:zernez	Zernez	CH	46.70	10.09	21.6
+gem:aosta	Aosta	IT	45.74	7.32	233.3
+gem:albacete	Albacete	ES	38.99	-1.86	241.5
+gem:evesham	Evesham	GB	52.09	-1.95	148.3
+gem:biel-bienne	Biel/Bienne	CH	47.14	7.25	153.7
+gem:bedford	Bedford	GB	52.13	-0.47	414.5
+gem:kington	Kington	GB	52.20	-3.03	465.2
+gem:bova	Bova	IT	38.00	15.93	17.3
+gem:lark-hill	Lark Hill	GB	51.20	-1.82	59.0
+gem:swindon	Swindon	GB	51.56	-1.78	549.1
+gem:plasencia	Plasencia	ES	40.03	-6.09	53.3
+gem:natzwiller	Natzwiller	FR	48.44	7.26	12.6
+gem:hathersage	Hathersage	GB	53.33	-1.65	54.4
+gem:lignano-sabbiadoro	Lignano Sabbiadoro	IT	45.68	13.12	44.5
+gem:magdeburg	Magdeburg	DE	52.13	11.63	466.4
+gem:bad-schandau	Bad Schandau	DE	50.92	14.15	46.9
+gem:sisteron	Sisteron	FR	44.19	5.95	55.1
+gem:mangalia	Mangalia	RO	43.82	28.58	91.4
+gem:cottbus	Cottbus	DE	51.76	14.33	189.7
+gem:luso	Luso	PT	40.38	-8.38	24.3
+gem:brandenburg-an-der-havel	Brandenburg an der Havel	DE	52.42	12.55	142.7
+gem:leiria	Leiria	PT	39.74	-8.81	118.6
+gem:matalascanas	Matalascañas	ES	37.00	-6.55	20.4
+gem:newark-on-trent	Newark on Trent	GB	53.07	-0.82	197.9
+gem:savoca	Savoca	IT	37.95	15.34	66.8
+gem:oia	Oía	GR	36.46	25.38	229.3
+gem:divaca	Divača	SI	45.68	13.97	17.1
+gem:szczawnica	Szczawnica	PL	49.42	20.48	23.5
+gem:coningsby	Coningsby	GB	53.11	-0.18	44.8
+gem:messina	Messina	IT	38.19	15.55	509.4
+gem:vasteras	Västerås	SE	59.62	16.55	189.0
+gem:ootmarsum	Ootmarsum	NL	52.41	6.90	15.3
+gem:egersund	Egersund	NO	58.45	6.00	34.2
+gem:st-austell	St Austell	GB	50.34	-4.77	118.6
+gem:pomorie	Pomorie	BG	42.56	27.63	46.4
+gem:blaenavon	Blaenavon	GB	51.77	-3.09	48.6
+gem:saintes-maries-de-la-mer	Saintes-Maries-de-la-Mer	FR	43.45	4.43	108.7
+gem:solingen	Solingen	DE	51.17	7.08	219.4
+gem:taggia	Taggia	IT	43.85	7.85	36.0
+gem:achicourt	Achicourt	FR	50.27	2.76	9.9
+gem:bestwig	Bestwig	DE	51.36	8.40	9.5
+gem:chepstow	Chepstow	GB	51.64	-2.68	131.4
+gem:palazzuolo-sul-senio	Palazzuolo sul Senio	IT	44.11	11.54	10.5
+gem:logrono	Logroño	ES	42.47	-2.45	169.2
+gem:vilanova-i-la-geltru	Vilanova i la Geltrú	ES	41.22	1.73	106.8
+gem:landore	Landore	GB	51.64	-3.94	11.2
+gem:carucedo	Carucedo	ES	42.49	-6.77	7.3
+gem:zwolle	Zwolle	NL	52.51	6.09	229.7
+gem:cambrai	Cambrai	FR	50.18	3.23	148.4
+gem:chesterfield	Chesterfield	GB	53.25	-1.42	262.5
+gem:margate	Margate	GB	51.38	1.39	307.0
+gem:foligno	Foligno	IT	42.95	12.70	62.1
+gem:enniskillen	Enniskillen	GB	54.35	-7.64	228.8
+gem:la-manga-del-mar-menor	La Manga del Mar Menor	ES	37.64	-0.72	97.4
+gem:gelsenkirchen	Gelsenkirchen	DE	51.51	7.10	474.8
+gem:stony-stratford	Stony Stratford	GB	52.06	-0.85	49.5
+gem:carrara	Carrara	IT	44.08	10.10	262.9
+gem:vir	Vir	HR	44.30	15.09	16.7
+gem:clermont-ferrand	Clermont-Ferrand	FR	45.78	3.09	344.6
+gem:almunecar	Almuñécar	ES	36.73	-3.69	73.2
+gem:balatonfured	Balatonfüred	HU	46.96	17.87	35.5
+gem:hillsborough	Hillsborough	GB	54.46	-6.08	146.3
+gem:rothbury	Rothbury	GB	55.31	-1.91	85.8
+gem:macerata	Macerata	IT	43.30	13.45	72.2
+gem:gavle	Gävle	SE	60.67	17.14	162.9
+gem:manilva	Manilva	ES	36.38	-5.25	58.8
+gem:southampton	Southampton	GB	50.90	-1.40	1303.6
+gem:tortosa	Tortosa	ES	40.81	0.52	86.0
+gem:roissy-en-france	Roissy-en-France	FR	49.00	2.52	48.7
+gem:kempten-allgau	Kempten (Allgäu)	DE	47.73	10.31	64.6
+gem:southport	Southport	GB	53.65	-3.01	449.6
+gem:ciutadella	Ciutadella	ES	40.00	3.84	54.1
+gem:lorsch	Lorsch	DE	49.65	8.57	20.1
+gem:bonn	Bonn	DE	50.73	7.10	1064.8
+gem:bellaria-igea-marina	Bellaria-Igea Marina	IT	44.14	12.47	16.7
+gem:gruiten	Gruiten	DE	51.22	7.01	7.5
+gem:hyeres	Hyères	FR	43.12	6.13	82.6
+gem:kardzhali	Kardzhali	BG	41.65	25.37	85.2
+gem:linkoping	Linköping	SE	58.41	15.62	255.2
+gem:wakefield	Wakefield	GB	53.68	-1.50	324.0
+gem:lisburn	Lisburn	GB	54.52	-6.04	190.1
+gem:sambuca-di-sicilia	Sambuca di Sicilia	IT	37.65	13.11	51.0
+gem:szilvasvarad	Szilvásvárad	HU	48.10	20.40	10.8
+gem:poitiers	Poitiers	FR	46.58	0.34	353.1
+gem:lovere	Lovere	IT	45.81	10.07	28.0
+gem:le-cap-d-agde	Le Cap d'Agde	FR	43.28	3.51	347.4
+gem:campiglia-marittima	Campiglia Marittima	IT	43.06	10.61	19.4
+gem:montefalco	Montefalco	IT	42.89	12.65	44.6
+gem:newbury	Newbury	GB	51.40	-1.32	244.0
+gem:neath	Neath	GB	51.66	-3.80	110.4
+gem:fulda	Fulda	DE	50.55	9.68	226.2
+gem:dalby	Dalby	SE	55.67	13.35	11.2
+gem:ligourion	Ligourión	GR	37.61	23.04	21.4
+gem:jyvaskyla	Jyväskylä	FI	62.24	25.72	204.1
+gem:market-drayton	Market Drayton	GB	52.91	-2.49	82.5
+gem:betws-y-coed	Betws-y-Coed	GB	53.09	-3.81	119.7
+gem:josselin	Josselin	FR	47.96	-2.55	27.0
+gem:monchengladbach	Mönchengladbach	DE	51.19	6.44	302.8
+gem:szekesfehervar	Székesfehérvár	HU	47.19	18.41	361.4
+gem:eslohe	Eslohe	DE	51.25	8.17	9.6
+gem:reading	Reading	GB	51.46	-0.97	728.7
+gem:macclesfield	Macclesfield	GB	53.26	-2.13	481.9
+gem:chatillon-sur-seine	Châtillon-sur-Seine	FR	47.86	4.57	22.2
+gem:kingston-upon-hull	Kingston upon Hull	GB	53.74	-0.34	929.9
+gem:potes	Potes	ES	43.15	-4.62	34.0
+gem:ponte-arche	Ponte Arche	IT	46.04	10.87	7.0
+gem:santa-teresa-gallura	Santa Teresa Gallura	IT	41.24	9.19	29.8
+gem:derby	Derby	GB	52.92	-1.48	648.1
+gem:kielce	Kielce	PL	50.87	20.63	175.7
+gem:coburg	Coburg	DE	50.26	10.96	276.0
+gem:apsley	Apsley	GB	51.74	-0.47	159.6
+gem:santo-stefano-di-sessanio	Santo Stefano di Sessanio	IT	42.34	13.64	38.8
+gem:huntingdon	Huntingdon	GB	52.33	-0.19	279.7
+gem:arevalo	Arévalo	ES	41.06	-4.72	25.1
+gem:pravia	Pravia	ES	43.49	-6.11	22.9
+gem:llandeilo	Llandeilo	GB	51.88	-3.99	57.3
+gem:stafford	Stafford	GB	52.81	-2.12	230.5
+gem:chioggia	Chioggia	IT	45.22	12.28	106.3
+gem:leicester	Leicester	GB	52.64	-1.13	966.8
+gem:vittorio-veneto	Vittorio Veneto	IT	45.98	12.30	64.2
+gem:lectoure	Lectoure	FR	43.93	0.62	21.1
+gem:long-eaton	Long Eaton	GB	52.90	-1.27	66.9
+gem:marburg-an-der-lahn	Marburg an der Lahn	DE	50.81	8.77	207.7
+gem:lednice	Lednice	CZ	48.80	16.80	28.1
+gem:ablain-saint-nazaire	Ablain-Saint-Nazaire	FR	50.39	2.71	9.4
+gem:jaujac	Jaujac	FR	44.64	4.26	16.3
+gem:bad-grund	Bad Grund	DE	51.81	10.24	11.4
+gem:wellingborough	Wellingborough	GB	52.30	-0.69	141.0
+gem:gotha	Gotha	DE	50.95	10.70	118.6
+gem:castiglione-della-pescaia	Castiglione della Pescaia	IT	42.77	10.88	47.8
+gem:peterborough	Peterborough	GB	52.57	-0.25	527.2
+gem:turnhout	Turnhout	BE	51.32	4.94	56.9
+gem:asti	Asti	IT	44.90	8.21	164.9
+gem:great-yarmouth	Great Yarmouth	GB	52.61	1.73	369.9
+gem:le-touquet-paris-plage	Le Touquet-Paris-Plage	FR	50.52	1.59	79.4
+gem:cangas-do-morrazo	Cangas do Morrazo	ES	42.26	-8.78	16.0
+gem:camerino	Camerino	IT	43.14	13.07	10.6
+gem:lytham-st-annes	Lytham St Annes	GB	53.74	-3.00	151.3
+gem:kilsyth	Kilsyth	GB	55.98	-4.06	48.9
+gem:la-cabanasse	La Cabanasse	FR	42.50	2.11	8.0
+gem:kivik	Kivik	SE	55.69	14.22	14.1
+gem:burton-upon-trent	Burton upon Trent	GB	52.81	-1.64	317.1
+gem:biggleswade	Biggleswade	GB	52.09	-0.26	90.0
+gem:marco-de-canavezes	Marco de Canavezes	PT	41.18	-8.15	62.0
+gem:tenno	Tenno	IT	45.92	10.83	2414.7
+gem:conegliano	Conegliano	IT	45.89	12.30	117.0
+gem:saint-geniez-d-olt	Saint-Geniez-d'Olt	FR	44.47	2.97	8.1
+gem:tortona	Tortona	IT	44.90	8.86	67.3
+gem:meiningen	Meiningen	DE	50.57	10.42	51.8
+gem:maury	Maury	FR	42.81	2.59	19.7
+gem:stroud	Stroud	GB	51.75	-2.20	237.5
+gem:stamford	Stamford	GB	52.65	-0.48	275.8
+gem:narni	Narni	IT	42.52	12.53	67.7
+gem:saltash	Saltash	GB	50.41	-4.23	57.8
+gem:estella-lizarra	Estella-Lizarra	ES	42.67	-2.03	39.7
+gem:zonnebeke	Zonnebeke	BE	50.87	2.99	31.6
+gem:messel	Messel	DE	49.94	8.74	15.3
+gem:battle	Battle	GB	50.92	0.48	142.7
+gem:langres	Langres	FR	47.86	5.33	74.8
+gem:montegridolfo	Montegridolfo	IT	43.86	12.69	10.2
+gem:cuellar	Cuéllar	ES	41.40	-4.31	18.9
+gem:kurten	Kürten	DE	51.05	7.27	11.5
+gem:carmarthen	Carmarthen	GB	51.86	-4.31	205.2
+gem:yeovil	Yeovil	GB	50.94	-2.63	192.3
+gem:detmold	Detmold	DE	51.94	8.87	102.7
+gem:huesca	Huesca	ES	42.14	-0.41	154.4
+gem:pickering	Pickering	GB	54.25	-0.77	144.3
+gem:ipswich	Ipswich	GB	52.06	1.16	680.2
+gem:lerici	Lerici	IT	44.08	9.91	57.0
+gem:ourense	Ourense	ES	42.34	-7.86	120.9
+gem:angers	Angers	FR	47.47	-0.55	429.6
+gem:malcesine	Malcesine	IT	45.76	10.81	52.1
+gem:ogre	Ogre	LV	56.82	24.61	463.3
+gem:torgau	Torgau	DE	51.56	13.00	89.9
+gem:benicassim	Benicàssim	ES	40.05	0.07	53.8
+gem:cardaillac	Cardaillac	FR	44.68	2.00	16.0
+gem:den-helder	Den Helder	NL	52.96	4.76	73.6
+gem:montagnana	Montagnana	IT	45.23	11.46	26.0
+gem:treuchtlingen	Treuchtlingen	DE	48.95	10.91	12.6
+gem:keszthely	Keszthely	HU	46.77	17.24	43.1
+gem:requena	Requena	ES	39.49	-1.10	16.7
+gem:sommepy-tahure	Sommepy-Tahure	FR	49.25	4.56	7.7
+gem:alassio	Alassio	IT	44.00	8.17	74.6
+gem:kleve	Kleve	DE	51.79	6.14	112.0
+gem:rottweil	Rottweil	DE	48.17	8.63	161.9
+gem:lleida	Lleida	ES	41.62	0.62	177.2
+gem:vuillafans	Vuillafans	FR	47.06	6.22	15.6
+gem:vernet-les-bains	Vernet-les-Bains	FR	42.55	2.39	17.4
+gem:norre-vorupor	Nørre Vorupør	DK	56.95	8.38	10.4
+gem:bochum	Bochum	DE	51.48	7.22	251.6
+gem:vejle	Vejle	DK	55.71	9.54	139.9
+gem:sparta	Sparta	GR	37.07	22.43	2666.2
+gem:guardamar-del-segura	Guardamar del Segura	ES	38.09	-0.66	47.9
+gem:scalea	Scalea	IT	39.81	15.80	47.7
+gem:szombathely	Szombathely	HU	47.23	16.62	118.0
+gem:ullastret	Ullastret	ES	42.00	3.07	17.7
+gem:soko-banja	Soko Banja	RS	43.64	21.87	32.2
+gem:saint-lary-soulan	Saint-Lary-Soulan	FR	42.82	0.32	13.9
+gem:autun	Autun	FR	46.95	4.30	104.7
+gem:cingoli	Cingoli	IT	43.38	13.21	19.7
+gem:ciritei	Ciritei	RO	46.93	26.41	4.8
+gem:choustnikovo-hradiste	Choustníkovo Hradiště	CZ	50.43	15.88	6.8
+gem:mondonedo	Mondoñedo	ES	43.43	-7.36	16.2
+gem:kelsterbach	Kelsterbach	DE	50.06	8.53	15.2
+gem:patra	Pátra	GR	38.25	21.74	423.7
+gem:kastel	Kastel	DE	50.01	8.28	130.2
+gem:bialystok	Białystok	PL	53.13	23.16	406.1
+gem:bad-homburg-vor-der-hohe	Bad Homburg vor der Höhe	DE	50.23	8.62	137.8
+gem:blankenberge	Blankenberge	BE	51.31	3.13	49.3
+gem:viseu	Viseu	PT	40.66	-7.91	145.6
+gem:ansbach	Ansbach	DE	49.30	10.59	123.9
+gem:piacenza	Piacenza	IT	45.05	9.69	324.4
+gem:foggia	Foggia	IT	41.46	15.55	255.7
+gem:loro-ciuffenna	Loro Ciuffenna	IT	43.59	11.63	14.5
+gem:barletta	Barletta	IT	41.31	16.28	97.6
+gem:olsberg	Olsberg	DE	51.36	8.49	12.5
+gem:szklarska-poreba	Szklarska Poręba	PL	50.83	15.52	35.1
+gem:skalanion	Skalánion	GR	35.28	25.19	10.2
+gem:ceaulmont	Ceaulmont	FR	46.52	1.58	6.2
+gem:spindleruv-mlyn	Špindlerův Mlýn	CZ	50.73	15.61	47.3
+gem:winterberg	Winterberg	DE	51.19	8.53	48.9
+gem:vic	Vic	ES	41.93	2.25	74.6
+gem:le-bonhomme	Le Bonhomme	FR	48.17	7.12	8.6
+gem:hallenberg	Hallenberg	DE	51.11	8.62	9.1
+gem:buonconvento	Buonconvento	IT	43.13	11.48	21.6
+gem:vrnjacka-banja	Vrnjačka Banja	RS	43.63	20.90	40.6
+gem:rieti	Rieti	IT	42.40	12.86	85.0
+gem:bad-ems	Bad Ems	DE	50.34	7.71	56.5
+gem:bad-durkheim	Bad Dürkheim	DE	49.46	8.17	52.3
+gem:kaysersberg	Kaysersberg	FR	48.14	7.26	128.6
+gem:montecatini-terme	Montecatini-Terme	IT	43.88	10.77	89.8
+gem:segorbe	Segorbe	ES	39.85	-0.48	15.8
+gem:sutri	Sutri	IT	42.25	12.22	40.2
+gem:moret-sur-loing	Moret-sur-Loing	FR	48.37	2.82	36.8
+gem:tongeren	Tongeren	BE	50.78	5.46	64.1
+gem:caen	Caen	FR	49.19	-0.36	415.8
+gem:alta	Alta	NO	69.97	23.27	139.8
+gem:glorenza	Glorenza	IT	46.67	10.56	20.6
+gem:chipiona	Chipiona	ES	36.74	-6.44	30.9
+gem:campobasso	Campobasso	IT	41.56	14.67	173.0
+gem:lagrasse	Lagrasse	FR	43.09	2.62	30.3
+gem:castellane	Castellane	FR	43.85	6.51	30.8
+gem:amboise	Amboise	FR	47.41	0.98	98.2
+gem:miedzyzdroje	Międzyzdroje	PL	53.93	14.45	31.8
+gem:figeac	Figeac	FR	44.61	2.03	46.8
+gem:bielefeld	Bielefeld	DE	52.03	8.53	341.7
+gem:bordighera	Bordighera	IT	43.78	7.66	152.1
+gem:holstebro	Holstebro	DK	56.36	8.62	43.9
+gem:chauvigny	Chauvigny	FR	46.57	0.64	17.1
+gem:chambery	Chambéry	FR	45.57	5.92	252.7
+gem:norderney	Norderney	DE	53.71	7.16	45.8
+gem:ploiesti	Ploieşti	RO	44.95	26.02	146.8
+gem:le-croisic	Le Croisic	FR	47.29	-2.52	19.4
+gem:moneglia	Moneglia	IT	44.24	9.49	39.0
+gem:grazie	Grazie	IT	45.15	10.69	9.5
+gem:saint-cyr-sur-mer	Saint-Cyr-sur-Mer	FR	43.18	5.70	49.6
+gem:javea	Javea	ES	38.78	0.17	109.8
+gem:flensburg	Flensburg	DE	54.79	9.44	275.9
+gem:wipperfurth	Wipperfürth	DE	51.12	7.40	13.1
+gem:heilbronn	Heilbronn	DE	49.14	9.22	214.5
+gem:schwabisch-hall	Schwäbisch Hall	DE	49.11	9.74	102.5
+gem:shtip	Shtip	MK	41.75	22.20	66.4
+gem:bad-kissingen	Bad Kissingen	DE	50.20	10.08	83.0
+gem:greoux-les-bains	Gréoux-les-Bains	FR	43.76	5.88	14.9
+gem:aviles	Avilés	ES	43.55	-5.92	80.7
+gem:pergola	Pergola	IT	43.55	12.84	250.5
+gem:gliwice	Gliwice	PL	50.30	18.68	197.0
+gem:falkenberg	Falkenberg	SE	56.91	12.49	41.3
+gem:oldenburg	Oldenburg	DE	53.14	8.21	197.4
+gem:palencia	Palencia	ES	42.01	-4.52	103.6
+gem:burghausen	Burghausen	DE	48.17	12.83	43.3
+gem:jonzac	Jonzac	FR	45.45	-0.43	18.0
+gem:hasselt	Hasselt	BE	50.93	5.34	243.0
+gem:castiglion-fiorentino	Castiglion Fiorentino	IT	43.34	11.92	38.1
+gem:les-sables-d-olonne	Les Sables-d'Olonne	FR	46.50	-1.78	92.8
+gem:ria-sirach	Ria-Sirach	FR	42.62	2.40	6.9
+gem:luttringen	Lüttringen	DE	51.48	7.95	8.2
+gem:cullera	Cullera	ES	39.17	-0.25	34.3
+gem:forlev	Forlev	DK	55.37	11.26	8.2
+gem:vaxjo	Växjö	SE	56.88	14.81	110.4
+gem:ponferrada	Ponferrada	ES	42.55	-6.60	66.2
+gem:villeloin-coulange	Villeloin-Coulangé	FR	47.14	1.22	6.4
+gem:savennieres	Savennières	FR	47.38	-0.66	9.0
+gem:moulins-le-carbonnel	Moulins-le-Carbonnel	FR	48.37	-0.02	7.7
+gem:ermelo	Ermelo	NL	52.30	5.62	20.9
+gem:jerica	Jérica	ES	39.92	-0.57	12.0
+gem:limerick	Limerick	IE	52.66	-8.62	863.7
+gem:armacao-de-pera	Armação de Pêra	PT	37.10	-8.36	38.1
+gem:campo-ligure	Campo Ligure	IT	44.54	8.70	11.4
+gem:milano-marittima	Milano Marittima	IT	44.27	12.35	7.2
+gem:taranto	Taranto	IT	40.46	17.25	378.6
+gem:guardiagrele	Guardiagrele	IT	42.19	14.22	32.0
+gem:civitella-del-tronto	Civitella del Tronto	IT	42.77	13.68	18.0
+gem:mailly-maillet	Mailly-Maillet	FR	50.08	2.60	7.2
+gem:nykoping	Nyköping	SE	58.75	17.01	50.3
+gem:bard	Bard	IT	45.61	7.74	595.5
+gem:prudhomat	Prudhomat	FR	44.90	1.83	7.8
+gem:bran	Bran	RO	45.52	25.35	261.1
+gem:combles	Combles	FR	50.01	2.87	8.2
+gem:limin-mesoyaias	Limín Mesoyaías	GR	37.89	24.00	5.7
+gem:ostseebad-binz	Ostseebad Binz	DE	54.40	13.61	9.1
+gem:jena	Jena	DE	50.93	11.59	307.9
+gem:tirrenia	Tirrenia	IT	43.63	10.29	35.6
+gem:jaca	Jaca	ES	42.57	-0.55	82.5
+gem:kemmel	Kemmel	BE	50.78	2.83	14.6
+gem:baarn	Baarn	NL	52.21	5.29	34.2
+gem:chatillon-sur-chalaronne	Châtillon-sur-Chalaronne	FR	46.12	4.96	10.0
+gem:arta	Árta	GR	39.16	20.99	75.2
+gem:varese	Varese	IT	45.82	8.83	318.9
+gem:nieuw-bergen	Nieuw-Bergen	NL	51.60	6.05	8.2
+gem:freiberg	Freiberg	DE	50.91	13.34	85.9
+gem:lido-di-castel-fusano	Lido di Castel Fusano	IT	41.72	12.32	288.7
+gem:bad-neuenahr-ahrweiler	Bad Neuenahr-Ahrweiler	DE	50.54	7.11	30.2
+gem:wilhelmshaven	Wilhelmshaven	DE	53.55	8.10	169.0
+gem:fougeres	Fougères	FR	48.35	-1.20	66.7
+gem:hameenlinna	Hämeenlinna	FI	61.00	24.46	99.8
+gem:santa-pola	Santa Pola	ES	38.19	-0.57	70.7
+gem:wei-enburg-in-bayern	Weißenburg in Bayern	DE	49.03	10.97	29.7
+gem:sodertalje	Södertälje	SE	59.20	17.63	127.7
+gem:le-bar-sur-loup	Le Bar-sur-Loup	FR	43.70	6.98	17.1
+gem:huskvarna	Huskvarna	SE	57.79	14.30	48.8
+gem:sant-agata	Sant'Agata	IT	44.02	11.33	112.1
+gem:sumeg	Sümeg	HU	46.98	17.28	12.0
+gem:bonnieux	Bonnieux	FR	43.82	5.31	36.3
+gem:vila-do-conde	Vila do Conde	PT	41.35	-8.75	90.0
+gem:palena	Palena	IT	41.98	14.14	14.5
+gem:tonnerre	Tonnerre	FR	47.86	3.97	25.8
+gem:ribadavia	Ribadavia	ES	42.29	-8.14	14.3
+gem:todi	Todi	IT	42.78	12.41	80.9
+gem:nodebo	Nødebo	DK	55.98	12.35	9.0
+gem:hameln	Hameln	DE	52.10	9.36	183.5
+gem:varberg	Varberg	SE	57.11	12.25	65.0
+gem:marienheide	Marienheide	DE	51.08	7.53	9.4
+gem:gunzenhausen	Gunzenhausen	DE	49.12	10.76	28.2
+gem:baden	Baden	CH	47.47	8.31	201.5
+gem:termoli	Termoli	IT	42.00	14.99	87.3
+gem:recanati	Recanati	IT	43.40	13.55	42.7
+gem:terezin	Terezín	CZ	50.51	14.15	160.3
+gem:neukirchen	Neukirchen	DE	50.78	12.87	15.1
+gem:mytikas	Mýtikas	GR	39.00	20.71	1320.6
+gem:chiusi	Chiusi	IT	43.01	11.95	55.5
+gem:vitre	Vitré	FR	48.12	-1.21	34.9
+gem:l-ametlla-de-mar	l'Ametlla de Mar	ES	40.90	0.80	19.6
+gem:arnhem	Arnhem	NL	51.98	5.91	352.8
+gem:nieuwpoort	Nieuwpoort	BE	51.13	2.75	40.5
+gem:ramatuelle	Ramatuelle	FR	43.22	6.61	62.0
+gem:cerveteri	Cerveteri	IT	41.99	12.09	65.0
+gem:ornans	Ornans	FR	47.11	6.14	22.5
+gem:baiona	Baiona	ES	42.12	-8.85	40.1
+gem:dokkum	Dokkum	NL	53.32	6.00	42.9
+gem:karlstad	Karlstad	SE	59.38	13.50	132.8
+gem:deruta	Deruta	IT	42.98	12.42	24.0
+gem:hagen	Hagen	DE	51.36	7.47	129.4
+gem:portimao	Portimão	PT	37.14	-8.54	140.3
+gem:bad-kreuznach	Bad Kreuznach	DE	49.84	7.87	105.8
+gem:guadalajara	Guadalajara	ES	40.63	-3.16	1595.7
+gem:sluis	Sluis	NL	51.31	3.39	47.3
+gem:vielha	Vielha	ES	42.70	0.80	28.1
+gem:go-weinstein	Gößweinstein	DE	49.77	11.34	10.5
+gem:alessandria	Alessandria	IT	44.91	8.61	174.8
+gem:ossana	Ossana	IT	46.31	10.74	13.7
+gem:opole	Opole	PL	50.67	17.93	250.9
+gem:lucignano	Lucignano	IT	43.27	11.75	20.8
+gem:alfeld	Alfeld	DE	51.98	9.82	22.4
+gem:castelsantangelo-sul-nera	Castelsantangelo sul Nera	IT	42.89	13.15	7.8
+gem:busteni	Buşteni	RO	45.40	25.53	32.0
+gem:sainte-maxime	Sainte-Maxime	FR	43.31	6.64	47.3
+gem:vorden	Vorden	NL	52.10	6.31	14.7
+gem:sitten	Sitten	CH	46.23	7.36	196.7
+gem:castelo-branco	Castelo Branco	PT	39.82	-7.49	64.6
+gem:la-spezia	La Spezia	IT	44.10	9.82	263.8
+gem:monts-sur-guesnes	Monts-sur-Guesnes	FR	46.92	0.21	13.4
+gem:imola	Imola	IT	44.36	11.71	162.0
+gem:montoire-sur-le-loir	Montoire-sur-le-Loir	FR	47.75	0.87	15.7
+gem:limin-khersonisou	Limín Khersonísou	GR	35.32	25.39	19.5
+gem:santa-margherita-ligure	Santa Margherita Ligure	IT	44.33	9.21	105.0
+gem:mseno	Mšeno	CZ	50.44	14.63	9.3
+gem:barruera	Barruera	ES	42.50	0.80	14.2
+gem:venlo	Venlo	NL	51.37	6.17	125.2
+gem:o-grove	O Grove	ES	42.49	-8.87	14.8
+gem:camigliatello-silano	Camigliatello Silano	IT	39.34	16.44	10.8
+gem:mechernich	Mechernich	DE	50.59	6.65	13.4
+gem:frankfurt-oder	Frankfurt (Oder)	DE	52.35	14.55	1740.7
+gem:protaras	Protaras	CY	35.01	34.06	82.8
+gem:hoxter	Höxter	DE	51.78	9.38	32.3
+gem:marina-di-massa	Marina di Massa	IT	44.00	10.11	107.3
+gem:saint-die-des-vosges	Saint-Dié-des-Vosges	FR	48.28	6.95	44.1
+gem:aalen	Aalen	DE	48.84	10.09	83.6
+gem:kasperske-hory	Kašperské Hory	CZ	49.14	13.56	12.1
+gem:seligenstadt	Seligenstadt	DE	50.04	8.97	30.4
+gem:oberhausen	Oberhausen	DE	51.48	6.86	106.0
+gem:kulmbach	Kulmbach	DE	50.10	11.45	66.2
+gem:monte-sant-angelo	Monte Sant'Angelo	IT	41.71	15.96	61.1
+gem:ares-del-maestre	Ares del Maestre	ES	40.46	-0.13	10.8
+gem:bruniquel	Bruniquel	FR	44.05	1.66	27.7
+gem:hanau-am-main	Hanau am Main	DE	50.13	8.91	218.8
+gem:gorinchem	Gorinchem	NL	51.84	4.97	83.6
+gem:capoliveri	Capoliveri	IT	42.75	10.38	14.5
+gem:torrox	Torrox	ES	36.76	-3.95	49.4
+gem:hellendoorn	Hellendoorn	NL	52.39	6.45	13.4
+gem:aubusson	Aubusson	FR	45.95	2.17	27.9
+gem:rakvere	Rakvere	EE	59.35	26.36	51.4
+gem:ferrol	Ferrol	ES	43.48	-8.23	79.1
+gem:villalago	Villalago	IT	41.94	13.84	12.5
+gem:sanlucar-de-barrameda	Sanlúcar de Barrameda	ES	36.78	-6.35	100.1
+gem:wisla	Wisła	PL	49.66	18.86	43.0
+gem:vaasa	Vaasa	FI	63.10	21.62	190.5
+gem:castellammare-di-stabia	Castellammare di Stabia	IT	40.70	14.49	283.9
+gem:jarvso	Järvsö	SE	61.72	16.17	18.4
+gem:horsens	Horsens	DK	55.86	9.85	102.5
+gem:jonkoping	Jönköping	SE	57.78	14.16	202.2
+gem:collbato	Collbató	ES	41.57	1.83	24.3
+gem:santarem	Santarém	PT	39.23	-8.69	109.3
+gem:medina-de-rioseco	Medina de Ríoseco	ES	41.88	-5.04	22.6
+gem:slagelse	Slagelse	DK	55.40	11.35	59.3
+gem:givet	Givet	FR	50.14	4.83	36.9
+gem:maikammer	Maikammer	DE	49.31	8.13	10.1
+gem:san-fernando	San Fernando	ES	36.48	-6.20	19.7
+gem:chinchon	Chinchón	ES	40.14	-3.42	31.5
+gem:terespol	Terespol	PL	52.08	23.62	30.4
+gem:wismar	Wismar	DE	53.89	11.46	145.2
+gem:saint-nazaire	Saint-Nazaire	FR	47.28	-2.22	172.4
+gem:cassino	Cassino	IT	41.49	13.83	132.6
+gem:hilversum	Hilversum	NL	52.22	5.18	164.9
+gem:castelli	Castelli	IT	42.48	13.71	30.5
+gem:ejby	Ejby	DK	55.49	12.08	6.8
+gem:chur	Chur	CH	46.85	9.53	241.0
+gem:san-miniato	San Miniato	IT	43.68	10.85	50.6
+gem:lahti	Lahti	FI	60.98	25.66	156.3
+gem:potenza	Potenza	IT	40.64	15.81	159.4
+gem:gie-en	Gießen	DE	50.59	8.68	101.6
+gem:montesarchio	Montesarchio	IT	41.06	14.64	26.5
+gem:pacentro	Pacentro	IT	42.05	13.99	116.6
+gem:cala-millor	Cala Millor	ES	39.60	3.39	75.7
+gem:barga	Barga	IT	44.07	10.48	103.9
+gem:castiglione-del-lago	Castiglione del Lago	IT	43.12	12.04	61.3
+gem:zabrze	Zabrze	PL	50.32	18.79	135.6
+gem:plauen	Plauen	DE	50.50	12.14	80.3
+gem:kuopio	Kuopio	FI	62.89	27.68	196.2
+gem:noirmoutier-en-l-ile	Noirmoutier-en-l'Île	FR	47.00	-2.24	21.1
+gem:castellabate	Castellabate	IT	40.28	14.96	33.7
+gem:appelscha	Appelscha	NL	52.96	6.35	9.6
+gem:sundsvall	Sundsvall	SE	62.39	17.31	128.4
+gem:laon	Laon	FR	49.56	3.63	169.5
+gem:sorano	Sorano	IT	42.68	11.72	30.7
+gem:chalkida	Chalkída	GR	38.46	23.60	193.9
+gem:tudela	Tudela	ES	42.06	-1.60	30.4
+gem:moss	Moss	NO	59.43	10.66	623.6
+gem:orleans	Orléans	FR	47.90	1.90	467.4
+gem:valjevo	Valjevo	RS	44.28	19.90	83.5
+gem:sandefjord	Sandefjord	NO	59.13	10.22	76.3
+gem:iserlohn	Iserlohn	DE	51.38	7.70	82.5
+gem:kalisz	Kalisz	PL	51.76	18.09	120.6
+gem:colares	Colares	PT	38.80	-9.45	33.1
+gem:konigswinter	Königswinter	DE	50.68	7.19	40.7
+gem:cambrils	Cambrils	ES	41.07	1.06	68.3
+gem:ballenstedt	Ballenstedt	DE	51.72	11.23	28.4
+gem:montalcino	Montalcino	IT	43.05	11.49	112.6
+gem:conil-de-la-frontera	Conil de la Frontera	ES	36.28	-6.09	23.6
+gem:freising	Freising	DE	48.40	11.75	90.6
+gem:poros	Póros	GR	37.50	23.45	97.6
+gem:citta-di-castello	Città di Castello	IT	43.47	12.24	140.9
+gem:apricale	Apricale	IT	43.88	7.66	23.0
+gem:lapithos	Lápithos	CY	35.34	33.17	20.6
+gem:loudun	Loudun	FR	47.01	0.08	44.6
+gem:hamm	Hamm	DE	51.68	7.82	99.5
+gem:canillo	Canillo	AD	42.57	1.60	37.4
+gem:celle	Celle	DE	52.62	10.08	163.7
+gem:castello-del-matese	Castello del Matese	IT	41.37	14.38	18.7
+gem:kaposvar	Kaposvár	HU	46.37	17.80	48.9
+gem:sedan	Sedan	FR	49.70	4.94	106.0
+gem:villafames	Villafamés	ES	40.12	-0.05	68.6
+gem:atienza	Atienza	ES	41.20	-2.87	12.0
+gem:fussen	Füssen	DE	47.57	10.70	124.9
+gem:anzio	Anzio	IT	41.45	12.62	157.7
+gem:ponte-di-legno	Ponte di Legno	IT	46.26	10.51	19.2
+gem:varazze	Varazze	IT	44.36	8.60	31.2
+gem:palmanova	Palmanova	IT	45.91	13.31	313.7
+gem:kloetinge	Kloetinge	NL	51.50	3.92	8.3
+gem:eslov	Eslöv	SE	55.84	13.30	40.9
+gem:monflanquin	Monflanquin	FR	44.53	0.77	25.0
+gem:saint-quentin	Saint-Quentin	FR	49.85	3.29	128.8
+gem:petrovac-na-moru	Petrovac na Moru	ME	42.21	18.94	48.9
+gem:aalsmeerderbrug	Aalsmeerderbrug	NL	52.27	4.75	7.1
+gem:casole-d-elsa	Casole d'Elsa	IT	43.34	11.05	17.9
+gem:aguilas	Águilas	ES	37.41	-1.58	36.3
+gem:medina-del-campo	Medina del Campo	ES	41.31	-4.91	53.1
+gem:airolo	Airolo	CH	46.53	8.61	31.6
+gem:hunnerberg	Hunnerberg	NL	51.84	5.88	54.2
+gem:taramundi	Taramundi	ES	43.36	-7.11	21.6
+gem:vlissingen	Vlissingen	NL	51.44	3.57	132.8
+gem:njegusi	Njeguši	ME	42.43	18.81	35.5
+gem:loos-en-gohelle	Loos-en-Gohelle	FR	50.46	2.79	31.4
+gem:remscheid	Remscheid	DE	51.18	7.19	52.0
+gem:bad-lauterberg-im-harz	Bad Lauterberg im Harz	DE	51.63	10.47	17.6
+gem:boras	Borås	SE	57.72	12.94	106.6
+gem:manciano	Manciano	IT	42.59	11.52	31.7
+gem:le-poet-laval	Le Poët-Laval	FR	44.54	5.01	9.5
+gem:bar-le-duc	Bar-le-Duc	FR	48.77	5.16	62.9
+gem:litochoro	Litóchoro	GR	40.10	22.50	55.4
+gem:palamos	Palamós	ES	41.85	3.13	54.9
+gem:rovigo	Rovigo	IT	45.07	11.79	52.6
+gem:follonica	Follonica	IT	42.93	10.76	35.3
+gem:jawor	Jawor	PL	51.05	16.19	33.5
+gem:oosterhout	Oosterhout	NL	51.65	4.86	29.4
+gem:saint-raphael	Saint-Raphaël	FR	43.42	6.77	73.8
+gem:les-eyzies-de-tayac-sireuil	Les Eyzies-de-Tayac-Sireuil	FR	44.94	1.01	25.9
+gem:toras	Torás	ES	39.92	-0.68	5.4
+gem:hechingen	Hechingen	DE	48.35	8.96	68.2
+gem:pirot-centralni-trg	Pirot Centralni Trg	RS	43.16	22.59	7.6
+gem:cesena	Cesena	IT	44.14	12.24	163.5
+gem:bauge-en-anjou	Baugé-en-Anjou	FR	47.54	-0.11	8.6
+gem:bukkszentkereszt	Bükkszentkereszt	HU	48.07	20.63	6.9
+gem:jelgava	Jelgava	LV	56.65	23.71	131.7
+gem:castroreale	Castroreale	IT	38.10	15.21	11.7
+gem:cazalla-de-la-sierra	Cazalla de la Sierra	ES	37.93	-5.75	12.1
+gem:bad-muskau	Bad Muskau	DE	51.55	14.71	31.0
+gem:naousa	Náousa	GR	37.12	25.24	44.3
+gem:montargis	Montargis	FR	48.00	2.73	52.7
+gem:sassello	Sassello	IT	44.48	8.49	15.6
+gem:noordwijk-binnen	Noordwijk-Binnen	NL	52.23	4.44	70.1
+gem:belves	Belvès	FR	44.78	1.01	13.6
+gem:huelva	Huelva	ES	37.27	-6.94	184.1
+gem:buer	Buer	DE	51.58	7.05	61.2
+gem:luz-saint-sauveur	Luz-Saint-Sauveur	FR	42.87	-0.00	18.4
+gem:giulianova	Giulianova	IT	42.75	13.97	49.8
+gem:aarau	Aarau	CH	47.39	8.04	138.1
+gem:starigrad	Starigrad	HR	44.30	15.44	15.0
+gem:ravensburg	Ravensburg	DE	47.78	9.61	143.9
+gem:pettorano-sul-gizio	Pettorano sul Gizio	IT	41.97	13.96	15.6
+gem:holte	Holte	DK	55.82	12.47	21.9
+gem:la-chaux-de-fonds	La Chaux-de-Fonds	CH	47.10	6.83	124.5
+gem:constantina	Constantina	ES	37.87	-5.62	62.8
+gem:lukov	Lukov	CZ	49.29	17.73	13.5
+gem:diepenheim	Diepenheim	NL	52.20	6.56	10.1
+gem:bibione	Bibione	IT	45.64	13.04	169.1
+gem:mala-skala	Malá Skála	CZ	50.65	15.20	9.1
+gem:cuxhaven	Cuxhaven	DE	53.87	8.70	119.8
+gem:neptun	Neptun	RO	43.87	28.60	30.8
+gem:algeciras	Algeciras	ES	36.13	-5.45	290.2
+gem:fazana	Fažana	HR	44.93	13.80	23.6
+gem:louveciennes	Louveciennes	FR	48.86	2.11	39.8
+gem:leer	Leer	DE	53.23	7.46	52.3
+gem:halmstad	Halmstad	SE	56.67	12.86	117.6
+gem:la-ciotat	La Ciotat	FR	43.17	5.60	62.4
+gem:avoise	Avoise	FR	47.87	-0.21	5.5
+gem:rastatt	Rastatt	DE	48.86	8.21	65.2
+gem:dortmund	Dortmund	DE	51.51	7.47	625.2
+gem:semmering	Semmering	AT	47.63	15.83	38.8
+gem:riedenburg	Riedenburg	DE	48.96	11.69	12.2
+gem:laval	Laval	FR	48.07	-0.77	121.8
+gem:greetsiel	Greetsiel	DE	53.50	7.09	13.5
+gem:ciudad-rodrigo	Ciudad Rodrigo	ES	40.60	-6.53	44.9
+gem:altamura	Altamura	IT	40.83	16.55	83.1
+gem:paralimni	Paralímni	CY	35.04	33.98	67.9
+gem:koln	Köln	DE	50.93	6.95	2079.7
+gem:garderen	Garderen	NL	52.23	5.71	12.3
+gem:durres	Durrës	AL	41.32	19.45	9873.4
+gem:emden	Emden	DE	53.37	7.21	137.2
+gem:manresa	Manresa	ES	41.73	1.82	91.3
+gem:komarno	Komárno	SK	47.76	18.12	74.0
+gem:pori	Pori	FI	61.48	21.79	144.5
+gem:yevre-la-ville	Yèvre-la-Ville	FR	48.14	2.33	6.7
+gem:fiumefreddo-bruzio	Fiumefreddo Bruzio	IT	39.24	16.07	13.6
+gem:trollhattan	Trollhättan	SE	58.28	12.29	106.0
+gem:altotting	Altötting	DE	48.23	12.68	47.1
+gem:pola-de-somiedo	Pola de Somiedo	ES	43.09	-6.26	26.7
+gem:oropesa-del-mar	Oropesa del Mar	ES	40.09	0.14	17.7
+gem:miltenberg	Miltenberg	DE	49.70	9.27	53.0
+gem:norcia	Norcia	IT	42.79	13.10	72.4
+gem:skara	Skara	SE	58.39	13.44	60.5
+gem:turenne	Turenne	FR	45.05	1.58	225.3
+gem:soultzeren	Soultzeren	FR	48.06	7.10	9.1
+gem:labastide-murat	Labastide-Murat	FR	44.65	1.57	13.6
+gem:donaueschingen	Donaueschingen	DE	47.96	8.50	125.8
+gem:quercianella	Quercianella	IT	43.46	10.37	13.0
+gem:casale-monferrato	Casale Monferrato	IT	45.13	8.45	103.7
+gem:tatranska-lomnica	Tatranská Lomnica	SK	49.17	20.28	19.9
+gem:worlitz	Wörlitz	DE	51.84	12.42	13.6
+gem:oberems	Oberems	DE	50.24	8.40	7.3
+gem:sansepolcro	Sansepolcro	IT	43.57	12.14	51.5
+gem:altenburg	Altenburg	DE	50.99	12.44	59.1
+gem:gressoney-saint-jean	Gressoney-Saint-Jean	IT	45.77	7.83	23.5
+gem:morlaix	Morlaix	FR	48.58	-3.83	55.2
+gem:calais	Calais	FR	50.95	1.86	476.0
+gem:riihimaki	Riihimäki	FI	60.74	24.78	39.8
+gem:paralia	Paralía	GR	40.27	22.60	7.8
+gem:luxeuil-les-bains	Luxeuil-les-Bains	FR	47.82	6.37	20.9
+gem:calatafimi	Calatafimi	IT	37.91	12.86	15.7
+gem:bolsward	Bolsward	NL	53.07	5.53	17.2
+gem:pforzheim	Pforzheim	DE	48.88	8.70	141.4
+gem:malborghetto	Malborghetto	IT	46.51	13.44	12.1
+gem:auray	Auray	FR	47.67	-2.98	34.7
+gem:fiumaretta-di-ameglia	Fiumaretta di Ameglia	IT	44.05	9.99	27.2
+gem:gulpen	Gulpen	NL	50.82	5.89	16.2
+gem:selestat	Sélestat	FR	48.26	7.45	55.7
+gem:chalon-sur-saone	Chalon-sur-Saône	FR	46.78	4.85	111.5
+gem:bar-sur-seine	Bar-sur-Seine	FR	48.11	4.38	13.4
+gem:wolfertschwenden	Wolfertschwenden	DE	47.89	10.27	6.5
+gem:arad	Arad	RO	46.18	21.32	189.3
+gem:jindrichuv-hradec	Jindřichův Hradec	CZ	49.14	15.00	30.8
+gem:ligatne	Līgatne	LV	57.23	25.04	13.0
+gem:tavarnelle-val-di-pesa	Tavarnelle Val di Pesa	IT	43.56	11.17	14.8
+gem:ossuccio	Ossuccio	IT	45.97	9.18	30.1
+gem:kassiopi	Kassiopi	GR	39.79	19.92	65.7
+gem:ruzova	Růžová	CZ	50.84	14.29	7.9
+gem:amerongen	Amerongen	NL	52.00	5.46	18.7
+gem:alarcon	Alarcón	ES	39.55	-2.08	15.8
+gem:ravda	Ravda	BG	42.64	27.68	16.5
+gem:salins-les-bains	Salins-les-Bains	FR	46.95	5.88	23.7
+gem:hel	Hel	PL	54.60	18.80	72.9
+gem:lelystad	Lelystad	NL	52.51	5.47	112.4
+gem:middelkerke	Middelkerke	BE	51.19	2.82	32.2
+gem:zdar	Žďár	CZ	50.54	15.08	318.5
+gem:vlasim	Vlašim	CZ	49.71	14.90	16.2
+gem:auxerre	Auxerre	FR	47.80	3.57	184.7
+gem:kristianstad	Kristianstad	SE	56.03	14.15	97.4
+gem:torre-del-mar	Torre del Mar	ES	36.74	-4.09	45.0
+gem:herne	Herne	DE	51.54	7.23	43.1
+gem:eichstatt	Eichstätt	DE	48.89	11.20	56.5
+gem:garrucha	Garrucha	ES	37.18	-1.82	20.0
+gem:zwaagdijk-west	Zwaagdijk-West	NL	52.67	5.05	5.3
+gem:bad-langensalza	Bad Langensalza	DE	51.11	10.65	24.1
+gem:oulmes	Oulmes	FR	46.40	-0.67	5.7
+gem:vresina	Vřesina	CZ	49.82	18.13	11.8
+gem:zafra	Zafra	ES	38.43	-6.42	27.2
+gem:konstantinovy-lazne	Konstantinovy Lázně	CZ	49.88	12.98	7.3
+gem:guilherand-granges	Guilherand-Granges	FR	44.93	4.87	18.1
+gem:schmallenberg	Schmallenberg	DE	51.15	8.29	21.0
+gem:dannewerk	Dannewerk	DE	54.49	9.51	10.4
+gem:schonau-am-konigssee	Schönau am Königssee	DE	47.60	12.99	38.0
+gem:helmond	Helmond	NL	51.48	5.66	61.5
+gem:vilamoura	Vilamoura	PT	37.09	-8.12	68.6
+gem:galati	Galaţi	RO	45.44	28.05	222.1
+gem:esbjerg	Esbjerg	DK	55.47	8.45	148.1
+gem:chios	Chios	GR	38.37	26.14	364.3
+gem:calella	Calella	ES	41.61	2.65	82.3
+gem:san-enrique-de-guadiaro	San Enrique de Guadiaro	ES	36.30	-5.29	9.2
+gem:miskolc	Miskolc	HU	48.10	20.78	168.1
+gem:arenas-de-san-pedro	Arenas de San Pedro	ES	40.21	-5.09	12.1
+gem:theoule-sur-mer	Théoule-sur-Mer	FR	43.51	6.94	30.1
+gem:crest	Crest	FR	44.73	5.02	126.2
+gem:sare	Sare	FR	43.31	-1.58	18.0
+gem:leba	Łeba	PL	54.76	17.56	29.4
+gem:schwelm	Schwelm	DE	51.29	7.29	17.7
+gem:narbonne	Narbonne	FR	43.18	3.00	262.5
+gem:joigny	Joigny	FR	47.98	3.40	22.4
+gem:hamar	Hamar	NO	60.79	11.07	140.8
+gem:domme	Domme	FR	44.80	1.21	49.7
+gem:santa-uxia-de-ribeira	Santa Uxía de Ribeira	ES	42.55	-8.99	14.3
+gem:markov-grad	Markov Grad	MK	41.36	21.53	9.7
+gem:obernai	Obernai	FR	48.46	7.48	56.1
+gem:bad-reichenhall	Bad Reichenhall	DE	47.73	12.88	67.0
+gem:de-koog	De Koog	NL	53.10	4.76	11.2
+gem:simrishamn	Simrishamn	SE	55.56	14.35	59.3
+gem:dingli	Dingli	MT	35.86	14.38	26.1
+gem:barth	Barth	DE	54.36	12.72	19.4
+gem:dormans	Dormans	FR	49.07	3.64	11.5
+gem:oisterwijk	Oisterwijk	NL	51.58	5.19	23.2
+gem:uddevalla	Uddevalla	SE	58.35	11.94	64.6
+gem:balatonlelle	Balatonlelle	HU	46.78	17.69	10.3
+gem:canet-d-en-berenguer	Canet d'En Berenguer	ES	39.68	-0.22	8.5
+gem:asenovgrad	Asenovgrad	BG	42.02	24.87	35.7
+gem:dubravice	Dubravice	HR	43.85	15.94	8.5
+gem:eskilstuna	Eskilstuna	SE	59.37	16.51	88.8
+gem:haigerloch	Haigerloch	DE	48.37	8.80	37.3
+gem:castrogeriz	Castrogeriz	ES	42.29	-4.14	16.7
+gem:radom	Radom	PL	51.40	21.15	172.6
+gem:pernes-les-fontaines	Pernes-les-Fontaines	FR	44.00	5.06	15.1
+gem:buitrago-del-lozoya	Buitrago del Lozoya	ES	40.99	-3.63	14.8
+gem:pec-pod-snezkou	Pec pod Sněžkou	CZ	50.69	15.73	18.3
+gem:kastanies	Kastaniés	GR	41.65	26.48	14.6
+gem:alise-sainte-reine	Alise-Sainte-Reine	FR	47.54	4.49	61.1
+gem:schwabisch-gmund	Schwäbisch Gmünd	DE	48.80	9.80	64.2
+gem:braine	Braine	FR	49.34	3.53	19.8
+gem:cherbourg	Cherbourg	FR	49.64	-1.62	189.6
+gem:timmendorfer-strand	Timmendorfer Strand	DE	54.00	10.78	27.2
+gem:badenweiler	Badenweiler	DE	47.80	7.67	35.6
+gem:heerlen	Heerlen	NL	50.88	5.98	81.9
+gem:compiegne	Compiègne	FR	49.42	2.83	170.8
+gem:winschoten	Winschoten	NL	53.14	7.03	20.9
+gem:thale	Thale	DE	51.75	11.04	38.0
+gem:bechyne	Bechyně	CZ	49.30	14.47	13.9
+gem:auch	Auch	FR	43.65	0.59	78.3
+gem:murzasichle	Murzasichle	PL	49.30	20.04	13.3
+gem:schweinfurt	Schweinfurt	DE	50.05	10.22	115.5
+gem:archidona	Archidona	ES	37.10	-4.39	24.8
+gem:san-giljan	San Ġiljan	MT	35.92	14.49	96.5
+gem:sainte-mere-eglise	Sainte-Mère-Église	FR	49.41	-1.32	229.0
+gem:saint-fargeau	Saint-Fargeau	FR	47.64	3.07	12.8
+gem:siegen	Siegen	DE	50.87	8.02	141.8
+gem:blankenburg	Blankenburg	DE	51.79	10.96	32.5
+gem:oberwesel	Oberwesel	DE	50.11	7.73	25.0
+gem:halberstadt	Halberstadt	DE	51.90	11.06	93.4
+gem:puebla-de-sanabria	Puebla de Sanabria	ES	42.05	-6.63	29.0
+gem:kreuzau	Kreuzau	DE	50.75	6.49	9.3
+gem:veroia	Véroia	GR	40.52	22.20	121.1
+gem:soesterberg	Soesterberg	NL	52.12	5.29	25.3
+gem:bendorf	Bendorf	DE	50.42	7.58	13.6
+gem:bad-salzuflen	Bad Salzuflen	DE	52.09	8.74	29.9
+gem:alcoceber	Alcocéber	ES	40.25	0.28	32.8
+gem:de-reit	De Reit	NL	51.56	5.05	19102.3
+gem:didymoteicho	Didymóteicho	GR	41.35	26.49	81.6
+gem:ruinen	Ruinen	NL	52.76	6.35	7.7
+gem:jerez-de-los-caballeros	Jerez de los Caballeros	ES	38.32	-6.77	32.0
+gem:begunje-na-gorenjskem	Begunje na Gorenjskem	SI	46.38	14.22	14.0
+gem:rogoznica	Rogoznica	HR	43.53	15.97	15.9
+gem:hulst	Hulst	NL	51.28	4.05	36.4
+gem:moraira	Moraira	ES	38.69	0.13	62.4
+gem:nideggen	Nideggen	DE	50.69	6.48	14.7
+gem:kongsberg	Kongsberg	NO	59.67	9.65	85.0
+gem:johvi	Jõhvi	EE	59.36	27.42	32.3
+gem:loenen	Loenen	NL	52.12	6.02	7.3
+gem:hoenderloo	Hoenderloo	NL	52.12	5.88	12.1
+gem:norrtalje	Norrtälje	SE	59.76	18.70	26.3
+gem:torre-de-la-horadada	Torre de la Horadada	ES	37.87	-0.76	26.3
+gem:coulon	Coulon	FR	46.32	-0.58	30.1
+gem:almagro	Almagro	ES	38.89	-3.71	130.1
+gem:vouliagmeni	Vouliagméni	GR	37.81	23.78	54.7
+gem:minden	Minden	DE	52.29	8.91	108.9
+gem:calarasi	Călăraşi	RO	44.21	27.31	37.5
+gem:vimoutiers	Vimoutiers	FR	48.93	0.20	11.3
+gem:ile-aux-moines	Île-aux-Moines	FR	47.60	-2.84	17.4
+gem:mataro	Mataró	ES	41.54	2.44	309.2
+gem:lassay-les-chateaux	Lassay-les-Châteaux	FR	48.44	-0.50	13.1
+gem:herning	Herning	DK	56.14	8.98	181.1
+gem:janov-nad-nisou	Janov nad Nisou	CZ	50.77	15.17	6.0
+gem:mavrovi-anovi	Mavrovi Anovi	MK	41.70	20.76	8.6
+gem:avallon	Avallon	FR	47.49	3.91	102.5
+gem:ansouis	Ansouis	FR	43.74	5.46	15.5
+gem:eenrum	Eenrum	NL	53.36	6.46	6.9
+gem:saint-nectaire	Saint-Nectaire	FR	45.59	2.99	57.8
+gem:avernes	Avernes	FR	49.09	1.87	13.7
+gem:pisek	Písek	CZ	49.31	14.15	35.3
+gem:abrantes	Abrantes	PT	39.47	-8.20	22.9
+gem:castellar-de-la-frontera	Castellar de la Frontera	ES	36.32	-5.45	17.8
+gem:campulung	Câmpulung	RO	45.27	25.05	53.8
+gem:haderslev	Haderslev	DK	55.25	9.49	52.9
+gem:oosterend	Oosterend	NL	53.09	4.88	8.7
+gem:navarrenx	Navarrenx	FR	43.32	-0.76	25.9
+gem:el-port-de-la-selva	el Port de la Selva	ES	42.34	3.20	17.7
+gem:breda	Breda	NL	51.59	4.78	364.5
+gem:aguilar-de-campoo	Aguilar de Campoo	ES	42.79	-4.26	20.9
+gem:caldas-da-rainha	Caldas da Rainha	PT	39.40	-9.14	92.8
+gem:saint-bonnet-de-rochefort	Saint-Bonnet-de-Rochefort	FR	46.15	3.14	4.1
+gem:s-arenal	s'Arenal	ES	39.50	2.75	5.8
+gem:hervas	Hervás	ES	40.27	-5.87	26.2
+gem:vila-nova-de-cerveira	Vila Nova de Cerveira	PT	41.94	-8.74	16.8
+gem:orihuela	Orihuela	ES	38.08	-0.94	74.6
+gem:osuna	Osuna	ES	37.24	-5.10	33.5
+gem:melle	Melle	FR	46.22	-0.14	22.9
+gem:belleme	Bellême	FR	48.37	0.57	27.0
+gem:belfort	Belfort	FR	47.64	6.85	152.6
+gem:rewal	Rewal	PL	54.08	15.01	12.7
+gem:bergues	Bergues	FR	50.97	2.43	33.6
+gem:gamzigrad	Gamzigrad	RS	43.91	22.18	49.0
+gem:ager	Àger	ES	42.00	0.77	11.4
+gem:alle	Alle	BE	49.84	4.97	10.9
+gem:coca	Coca	ES	41.22	-4.52	1305.6
+gem:sankt-polten	Sankt Pölten	AT	48.21	15.64	46.6
+gem:kraslava	Krāslava	LV	55.90	27.17	18.1
+gem:arandelovac	Aranđelovac	RS	44.31	20.56	33.7
+gem:thann	Thann	FR	47.81	7.10	22.1
+gem:covarrubias	Covarrubias	ES	42.06	-3.52	15.7
+gem:olloniego	Olloniego	ES	43.30	-5.82	6.5
+gem:mijas	Mijas	ES	36.60	-4.64	149.1
+gem:ibeas-de-juarros	Ibeas de Juarros	ES	42.33	-3.54	8.1
+gem:krivoklat	Křivoklát	CZ	50.04	13.87	10.7
+gem:santa-ponsa	Santa Ponsa	ES	39.51	2.48	31.4
+gem:choirokoitia	Choirokoitía	CY	34.80	33.34	12.4
+gem:archangelos	Archángelos	GR	36.21	28.11	14.2
+gem:grajal-de-campos	Grajal de Campos	ES	42.32	-5.02	7.1
+gem:fredericia	Fredericia	DK	55.57	9.75	116.1
+gem:covilha	Covilhã	PT	40.28	-7.51	49.4
+gem:achterberg	Achterberg	NL	51.97	5.59	6.2
+gem:luneville	Lunéville	FR	48.59	6.49	46.2
+gem:brioude	Brioude	FR	45.29	3.38	25.1
+gem:ustka	Ustka	PL	54.58	16.86	28.3
+gem:maasdam	Maasdam	NL	51.79	4.56	14.8
+gem:le-locle	Le Locle	CH	47.06	6.75	65.4
+gem:kungsbacka	Kungsbacka	SE	57.49	12.08	31.2
+gem:hruba-skala	Hrubá Skála	CZ	50.55	15.21	15.9
+gem:garmen	Garmen	BG	41.60	23.82	7.7
+gem:hooghalen	Hooghalen	NL	52.92	6.54	8.6
+gem:laredo	Laredo	ES	43.41	-3.42	42.8
+gem:laxenburg	Laxenburg	AT	48.07	16.36	35.2
+gem:rokytnice-v-orlickych-horach	Rokytnice v Orlických Horách	CZ	50.16	16.47	17.7
+gem:jelenia-gora	Jelenia Góra	PL	50.90	15.73	103.3
+gem:roquetas-de-mar	Roquetas de Mar	ES	36.76	-2.61	139.8
+gem:tarcal	Tarcal	HU	48.13	21.35	10.7
+gem:strumica	Strumica	MK	41.44	22.64	101.9
+gem:poza-de-la-sal	Poza de la Sal	ES	42.67	-3.50	9.6
+gem:zuidhoven	Zuidhoven	NL	51.80	4.67	173.6
+gem:wladyslawowo	Władysławowo	PL	54.79	18.40	29.7
+gem:neoi-poroi	Néoi Póroi	GR	39.98	22.65	27.7
+gem:bueu	Bueu	ES	42.32	-8.78	8.3
+gem:loon-op-zand	Loon op Zand	NL	51.63	5.08	12.5
+gem:alingsas	Alingsås	SE	57.93	12.53	26.7
+gem:uruena	Urueña	ES	41.73	-5.20	10.9
+gem:castro-caldelas	Castro Caldelas	ES	42.37	-7.43	9.3
+gem:pszczyna	Pszczyna	PL	49.98	18.95	33.4
+gem:alcazar-de-san-juan	Alcázar de San Juan	ES	39.39	-3.21	21.4
+gem:nachod	Náchod	CZ	50.42	16.16	33.3
+gem:korenov	Kořenov	CZ	50.76	15.37	8.3
+gem:vila-real	Vila Real	PT	41.30	-7.74	56.0
+gem:frederikshavn	Frederikshavn	DK	57.44	10.54	84.1
+gem:bejar	Béjar	ES	40.39	-5.76	25.7
+gem:shipka	Shipka	BG	42.71	25.34	17.1
+gem:hassleholm	Hässleholm	SE	56.16	13.77	23.5
+gem:larisa	Lárisa	GR	39.63	22.42	274.5
+gem:hollum	Hollum	NL	53.44	5.64	10.9
+gem:smederevo	Smederevo	RS	44.66	20.93	112.8
+gem:lorca	Lorca	ES	37.67	-1.70	64.0
+gem:lovas	Lovas	HU	46.99	17.96	7.1
+gem:serres	Sérres	GR	41.08	23.55	167.0
+gem:hellevoetsluis	Hellevoetsluis	NL	51.83	4.13	36.7
+gem:velhartice	Velhartice	CZ	49.27	13.39	7.6
+gem:malinska	Malinska	HR	45.12	14.53	33.3
+gem:tobed	Tobed	ES	41.34	-1.40	6.9
+gem:sliven	Sliven	BG	42.69	26.33	64.6
+gem:nietap	Nietap	NL	53.16	6.40	6.7
+gem:assen	Assen	NL	53.00	6.56	99.0
+gem:almere-stad	Almere Stad	NL	52.37	5.21	9.2
+gem:malmkoping	Malmköping	SE	59.13	16.73	13.0
+gem:brihuega	Brihuega	ES	40.76	-2.87	15.0
+gem:cieszyn	Cieszyn	PL	49.75	18.63	85.8
+gem:san-millan-de-la-cogolla	San Millán de la Cogolla	ES	42.33	-2.86	18.6
+gem:culla	Culla	ES	40.34	-0.17	10.2
+gem:lovech	Lovech	BG	43.13	24.72	49.8
+gem:grolloo	Grolloo	NL	52.94	6.67	9.6
+gem:sandnes	Sandnes	NO	58.85	5.74	77.8
+gem:pazin	Pazin	HR	45.24	13.94	52.5
+gem:gouwsluis	Gouwsluis	NL	52.12	4.67	6.2
+gem:pleven	Pleven	BG	43.42	24.62	91.2
+gem:wijk-bij-duurstede	Wijk bij Duurstede	NL	51.97	5.34	27.7
+gem:lidkoping	Lidköping	SE	58.51	13.16	27.2
+gem:nyborg	Nyborg	DK	55.31	10.79	33.1
+gem:corofin	Corofin	IE	52.95	-9.06	19.1
+gem:sanok	Sanok	PL	49.56	22.21	65.0
+gem:hohenems	Hohenems	AT	47.36	9.69	53.3
+gem:noia	Noia	ES	42.79	-8.89	20.4
+gem:cinfaes	Cinfães	PT	41.07	-8.09	11.0
+gem:sint-truiden	Sint-Truiden	BE	50.82	5.19	77.8
+gem:tonsberg	Tønsberg	NO	59.27	10.41	166.9
+gem:place	Мирковци	MK	42.09	21.41	6.0
+gem:tripoli	Trípoli	GR	37.51	22.38	164.9
+gem:baska	Baška	HR	44.97	14.75	18.5
+gem:burriana	Burriana	ES	39.89	-0.08	17.4
+gem:bergun	Bergün	CH	46.63	9.75	18.8
+gem:andermatt	Andermatt	CH	46.64	8.59	81.2
+gem:zlin	Zlín	CZ	49.23	17.67	143.8
+gem:burgh	Burgh	NL	51.69	3.73	115.1
+gem:liptovsky-mikulas	Liptovský Mikuláš	SK	49.08	19.62	53.6
+gem:bergen-op-zoom	Bergen op Zoom	NL	51.49	4.29	107.2
+gem:skovde	Skövde	SE	58.39	13.85	81.5
+gem:hajduszoboszlo	Hajdúszoboszló	HU	47.45	21.40	71.0
+gem:tvrdosin	Tvrdošín	SK	49.34	19.56	13.8
+gem:lipnice-nad-sazavou	Lipnice nad Sázavou	CZ	49.61	15.41	11.2
+gem:luanco	Luanco	ES	43.62	-5.79	78.5
+gem:moigrad-porolissum	Moigrad-Porolissum	RO	47.20	23.14	8.6
+gem:roma	Roma	SE	57.50	18.46	10.1
+gem:ouddorp	Ouddorp	NL	51.81	3.93	18.2
+gem:libesice	Liběšice	CZ	50.29	13.62	9.5
+gem:spisska-stara-ves	Spišská Stará Ves	SK	49.38	20.36	17.3
+gem:lindos	Líndos	GR	36.09	28.09	151.8
+gem:snezne	Sněžné	CZ	49.65	16.12	14.2
+gem:tolmin	Tolmin	SI	46.18	13.73	37.5
+gem:kranevo	Kranevo	BG	43.34	28.06	13.4
+gem:hradec-kralove	Hradec Králové	CZ	50.21	15.83	168.1
+gem:pathmos	Pathmos	NL	52.21	6.88	214.5
+gem:lanaye	Lanaye	BE	50.78	5.70	20.5
+gem:joensuu	Joensuu	FI	62.60	29.76	139.2
+gem:mikkeli	Mikkeli	FI	61.69	27.27	121.0
+gem:kampinos	Kampinos	PL	52.27	20.46	8.1
+gem:lejre	Lejre	DK	55.60	11.97	14.2
+gem:saldus	Saldus	LV	56.66	22.49	24.3
+gem:vevey	Vevey	CH	46.46	6.84	161.8
+gem:batenburg	Batenburg	NL	51.82	5.63	10.1
+gem:figueira-da-foz	Figueira da Foz	PT	40.15	-8.86	88.1
+gem:lemmer	Lemmer	NL	52.85	5.71	33.9
+gem:borgholm	Borgholm	SE	56.88	16.66	20.4
+gem:gasawa	Gąsawa	PL	52.77	17.76	7.4
+gem:gyula	Gyula	HU	46.65	21.28	60.6
+gem:szczawno-zdroj	Szczawno-Zdrój	PL	50.80	16.26	14.4
+gem:almelo	Almelo	NL	52.36	6.66	65.0
+gem:boijl	Boijl	NL	52.91	6.20	6.1
+gem:horstermeer	Horstermeer	NL	52.25	5.08	5.4
+gem:krynica-zdroj	Krynica-Zdrój	PL	49.42	20.96	45.4
+gem:konopiste	Konopiště	CZ	49.78	14.66	10.3
+gem:sonntag	Sonntag	AT	47.24	9.90	7.5
+gem:novalja	Novalja	HR	44.56	14.89	33.1
+gem:usti-nad-labem	Ústí nad Labem	CZ	50.66	14.03	113.1
+gem:vindeln	Vindeln	SE	64.20	19.72	8.6
+gem:ljungby	Ljungby	SE	56.83	13.94	27.7
+gem:golem	Golem	AL	41.25	19.53	1645.8
+gem:arinsal	Arinsal	AD	42.57	1.48	19.2
+gem:male-brezno	Malé Březno	CZ	50.67	14.17	151.7
+gem:pardubice	Pardubice	CZ	50.04	15.78	111.3
+gem:chernomorets	Chernomorets	BG	42.44	27.64	14.3
+gem:hokksund	Hokksund	NO	59.77	9.91	20.5
+gem:borlange	Borlänge	SE	60.49	15.44	60.5
+gem:rb-k	Ørbæk	DK	55.26	10.67	6.5
+gem:nunspeet	Nunspeet	NL	52.38	5.79	68.9
+gem:ede	Ede	NL	52.03	5.66	53.3
+gem:hudiksvall	Hudiksvall	SE	61.73	17.11	56.5
+gem:zalaegerszeg	Zalaegerszeg	HU	46.84	16.84	68.0
+gem:tomelilla	Tomelilla	SE	55.54	13.95	12.7
+gem:eisenstadt	Eisenstadt	AT	47.85	16.52	112.2
+gem:levoca	Levoča	SK	49.02	20.59	38.0
+gem:garsnas	Gärsnäs	SE	55.55	14.18	5.1
+gem:sever-do-vouga	Sever do Vouga	PT	40.73	-8.37	9.3
+gem:spilion	Spílion	GR	35.22	24.53	24.5
+gem:trelleborg	Trelleborg	SE	55.38	13.16	67.7
+gem:fossbergom	Fossbergom	NO	61.84	8.57	13.8
+gem:pazardzhik	Pazardzhik	BG	42.20	24.33	90.8
+gem:agios-nikolaos	Ágios Nikólaos	GR	35.19	25.72	17.0
+gem:harlosa	Harlösa	SE	55.72	13.53	5.9
+gem:glinado	Glinádo	GR	37.07	25.40	7.3
+gem:vastervik	Västervik	SE	57.76	16.64	37.6
+gem:podgorzyn	Podgórzyn	PL	50.83	15.68	13.2
+gem:launsdorf	Launsdorf	AT	46.77	14.45	9.5
+gem:darp	Darp	NL	52.77	6.20	6.8
+gem:appingedam	Appingedam	NL	53.32	6.86	15.0
+gem:zanka	Zánka	HU	46.87	17.68	10.3
+gem:jastarnia	Jastarnia	PL	54.70	18.68	16.6
+gem:de-cocksdorp	De Cocksdorp	NL	53.16	4.87	12.2
+gem:drachten	Drachten	NL	53.11	6.10	29.2
+gem:varybobi	Varybóbi	GR	38.13	23.79	19.7
+gem:karlshamn	Karlshamn	SE	56.17	14.86	31.1
+gem:gniezno	Gniezno	PL	52.53	17.58	138.3
+gem:winsum	Winsum	NL	53.15	5.63	11.3
+gem:raksta	Raksta	SE	59.22	18.30	6.9
+gem:koge	Køge	DK	55.46	12.18	51.9
+gem:kraliky	Králíky	CZ	50.08	16.76	10.8
+gem:tata	Tata	HU	47.65	18.32	36.0
+gem:warten	Warten	NL	53.15	5.90	9.0
+gem:sid	Šid	RS	45.13	19.23	27.7
+gem:palaia-epidavros	Palaiá Epídavros	GR	37.64	23.16	146.5
+gem:alexandroupoli	Alexandroupoli	GR	40.85	25.88	168.7
+gem:salamina	Salamína	GR	37.96	23.50	138.1
+gem:egmond-aan-zee	Egmond aan Zee	NL	52.62	4.63	67.0
+gem:quin	Quin	IE	52.82	-8.87	17.1
+gem:desinic	Desinić	HR	46.15	15.67	9.1
+gem:delden	Delden	NL	52.26	6.71	12.9
+gem:wedde	Wedde	NL	53.07	7.08	7.6
+gem:roermond	Roermond	NL	51.19	5.99	108.7
+gem:hornu	Hornu	BE	50.43	3.83	13.4
+gem:alatskivi	Alatskivi	EE	58.60	27.13	15.7
+gem:laax	Laax	CH	46.80	9.26	32.6
+gem:motala	Motala	SE	58.54	15.04	46.0
+gem:zutphen	Zutphen	NL	52.14	6.20	65.2
+gem:callantsoog	Callantsoog	NL	52.84	4.70	12.9
+gem:chudenice	Chudenice	CZ	49.47	13.17	7.8
+gem:vouzela	Vouzela	PT	40.72	-8.11	13.5
+gem:tatabanya	Tatabánya	HU	47.59	18.38	51.0
+gem:drobak	Drøbak	NO	59.66	10.63	35.6
+gem:baja	Baja	HU	46.18	18.95	39.2
+gem:krk	Krk	HR	45.03	14.58	139.6
+gem:angelholm	Ängelholm	SE	56.24	12.86	65.8
+gem:egkomi	Égkomi	CY	35.16	33.88	988.6
+gem:landskrona	Landskrona	SE	55.87	12.83	58.9
+gem:lappi	Lappi	FI	61.10	21.83	12.2
+gem:carlow	Carlow	IE	52.84	-6.93	111.5
+gem:srednja-vas-v-bohinju	Srednja Vas v Bohinju	SI	46.30	13.92	11.0
+gem:gars-am-kamp	Gars am Kamp	AT	48.60	15.66	25.9
+gem:diever	Diever	NL	52.85	6.32	16.4
+gem:montalegre	Montalegre	PT	41.82	-7.79	22.9
+gem:boden	Boden	SE	65.83	21.69	62.7
+gem:ronse	Ronse	BE	50.75	3.60	34.5
+gem:neuchatel	Neuchâtel	CH	46.99	6.93	226.9
+gem:mirandela	Mirandela	PT	41.49	-7.19	26.9
+gem:skj-rhalden	Skjærhalden	NO	59.03	11.04	11.9
+gem:holb-k	Holbæk	DK	55.72	11.71	30.9
+gem:loppersum	Loppersum	NL	53.33	6.75	8.0
+gem:ustron	Ustroń	PL	49.72	18.80	18.5
+gem:zuzemberk	Žužemberk	SI	45.83	14.93	13.5
+gem:drammen	Drammen	NO	59.74	10.20	193.6
+gem:rupite	Rupite	BG	41.44	23.24	27.2
+gem:willemstad	Willemstad	NL	51.69	4.44	640.1
+gem:vila-franca-de-xira	Vila Franca de Xira	PT	38.96	-8.99	45.1
+gem:revfulop	Révfülöp	HU	46.83	17.62	8.7
+gem:polhov-gradec	Polhov Gradec	SI	46.07	14.32	9.8
+gem:kragujevac	Kragujevac	RS	44.02	20.92	171.9
+gem:kongsvinger	Kongsvinger	NO	60.19	12.00	17.4
+gem:gytheio	Gýtheio	GR	36.76	22.56	63.5
+gem:tulln	Tulln	AT	48.33	16.06	36.7
+gem:zamardi	Zamárdi	HU	46.88	17.95	10.9
+gem:nykobing-sj-lland	Nykøbing Sjælland	DK	55.92	11.67	12.5
+gem:aleksinac	Aleksinac	RS	43.54	21.71	31.8
+gem:rauna	Rauna	LV	57.33	25.61	8.0
+gem:eisden	Eisden	BE	50.98	5.71	94.2
+gem:balatonalmadi	Balatonalmádi	HU	47.04	18.02	13.0
+gem:baia-mare	Baia Mare	RO	47.66	23.57	106.6
+gem:somoskoujfalu	Somoskőújfalu	HU	48.16	19.82	23.4
+gem:arkhaia-korinthos	Arkhaía Kórinthos	GR	37.91	22.88	9.3
+gem:zalakaros	Zalakaros	HU	46.57	17.12	46.2
+gem:smolyan	Smolyan	BG	41.57	24.71	44.3
+gem:rostanga	Röstånga	SE	56.00	13.28	6.8
+gem:groede	Groede	NL	51.38	3.51	13.3
+gem:lozenets	Lozenets	BG	42.21	27.81	9.9
+gem:trnava	Trnava	SK	48.38	17.59	113.5
+gem:trebnje	Trebnje	SI	45.90	15.02	14.8
+gem:botosani	Botoşani	RO	47.75	26.67	65.4
+gem:megchelen	Megchelen	NL	51.84	6.39	14.4
+gem:satov	Šatov	CZ	48.79	16.01	7.0
+gem:ornskoldsvik	Örnsköldsvik	SE	63.29	18.72	100.2
+gem:liptovsky-hradok	Liptovský Hrádok	SK	49.04	19.72	11.5
+gem:ronne	Rønne	DK	55.10	14.71	63.6
+gem:liapades	Liapádes	GR	39.67	19.74	16.0
+gem:hinterbruhl	Hinterbrühl	AT	48.09	16.25	15.1
+gem:vrboska	Vrboska	HR	43.18	16.67	18.0
+gem:pegeia	Pégeia	CY	34.88	32.38	82.7
+gem:nauders	Nauders	AT	46.89	10.50	16.5
+gem:harnosand	Härnösand	SE	62.63	17.94	40.6
+gem:tranebjerg	Tranebjerg	DK	55.83	10.60	8.6
+gem:dzhebel	Dzhebel	BG	41.50	25.30	8.4
+gem:silistra	Silistra	BG	44.12	27.26	87.9
+gem:warffum	Warffum	NL	53.39	6.56	9.4
+gem:sligo	Sligo	IE	54.27	-8.47	336.7
+gem:huttenberg	Hüttenberg	AT	46.94	14.55	9.5
+gem:mesolongi	Mesolóngi	GR	38.37	21.43	108.9
+gem:skien	Skien	NO	59.21	9.61	65.8
+gem:ruurlo	Ruurlo	NL	52.09	6.45	10.7
+gem:hukvaldy	Hukvaldy	CZ	49.62	18.22	16.1
+gem:vranje	Vranje	RS	42.55	21.90	100.8
+gem:bauska	Bauska	LV	56.41	24.19	38.4
+gem:vransko	Vransko	SI	46.24	14.95	7.7
+gem:fagersta	Fagersta	SE	60.00	15.79	34.6
+gem:hunnebostrand	Hunnebostrand	SE	58.44	11.30	8.8
+gem:ehenbichl	Ehenbichl	AT	47.47	10.70	8.5
+gem:rijssen	Rijssen	NL	52.31	6.52	17.2
+gem:trutnov	Trutnov	CZ	50.56	15.91	33.3
+gem:kandava	Kandava	LV	57.04	22.77	20.5
+gem:alteveer	Alteveer	NL	52.67	6.49	4.7
+gem:balassagyarmat	Balassagyarmat	HU	48.07	19.30	19.3
+gem:frymburk	Frymburk	CZ	48.66	14.17	9.5
+gem:stavern	Stavern	NO	59.00	10.03	17.8
+gem:teigebyen	Teigebyen	NO	60.22	11.02	4.7
+gem:genarp	Genarp	SE	55.60	13.40	6.6
+gem:jagodina	Jagodina	RS	43.98	21.26	53.7
+gem:spital-am-pyhrn	Spital am Pyhrn	AT	47.66	14.34	10.4
+gem:vila-real-de-santo-antonio	Vila Real de Santo António	PT	37.20	-7.42	40.7
+gem:haaksbergen	Haaksbergen	NL	52.16	6.74	25.5
+gem:aluksne	Alūksne	LV	57.42	27.05	27.9
+gem:buzau	Buzău	RO	45.15	26.83	56.6
+gem:oirschot	Oirschot	NL	51.51	5.31	19.2
+gem:fonyod	Fonyód	HU	46.74	17.56	12.9
+gem:kumanovo	Kumanovo	MK	42.13	21.72	140.4
+gem:stykkisholmur	Stykkishólmur	IS	65.08	-22.73	43.2
+gem:dadia	Dadía	GR	41.13	26.22	8.5
+gem:pliska	Pliska	BG	43.37	27.12	70.1
+gem:torres-vedras	Torres Vedras	PT	39.09	-9.26	104.1
+gem:salasu-de-sus	Sălaşu de Sus	RO	45.52	22.95	7.6
+gem:rakovica	Rakovica	HR	44.99	15.65	11.6
+gem:targoviste	Târgovişte	RO	44.93	25.46	264.5
+gem:nowa-slupia	Nowa Słupia	PL	50.86	21.09	9.1
+gem:portel	Portel	PT	38.31	-7.70	10.6
+gem:dobrna	Dobrna	SI	46.34	15.23	16.5
+gem:christoupoli	Christoúpoli	GR	37.98	23.92	251.6
+gem:sonderborg	Sønderborg	DK	54.91	9.79	78.5
+gem:hojer	Højer	DK	54.96	8.70	10.3
+gem:tulcea	Tulcea	RO	45.18	28.81	73.8
+gem:hollviken	Höllviken	SE	55.41	12.96	11.9
+gem:sloup-v-cechach	Sloup v Čechách	CZ	50.74	14.59	11.2
+gem:manger	Manger	NO	60.64	5.04	81.6
+gem:cambron-saint-vincent	Cambron-Saint-Vincent	BE	50.58	3.92	9.4
+gem:faliraki	Faliraki	GR	36.34	28.20	67.9
+gem:byrum	Byrum	DK	57.26	11.00	10.4
+gem:svilajnac	Svilajnac	RS	44.23	21.20	18.8
+gem:valtice	Valtice	CZ	48.74	16.75	32.2
+gem:valmiera	Valmiera	LV	57.54	25.43	76.1
+gem:idanha-a-nova	Idanha-a-Nova	PT	39.92	-7.24	19.7
+gem:heiligenblut	Heiligenblut	AT	47.04	12.84	23.7
+gem:hyllestad	Hyllestad	NO	61.17	5.30	7.6
+gem:brienzwiler	Brienzwiler	CH	46.75	8.10	10.7
+gem:kalyves	Kalýves	GR	35.45	24.18	18.5
+gem:polanczyk	Polańczyk	PL	49.37	22.42	8.3
+gem:nakskov	Nakskov	DK	54.83	11.14	23.6
+gem:dobra	Dobra	PL	51.87	19.56	4.9
+gem:arraiolos	Arraiolos	PT	38.72	-7.98	14.6
+gem:poysdorf	Poysdorf	AT	48.67	16.63	8.8
+gem:rimburg	Rimburg	NL	50.92	6.08	7.2
+gem:rosegg	Rosegg	AT	46.59	14.02	9.6
+gem:tidan	Tidan	SE	58.57	14.00	4.6
+gem:hoogmade	Hoogmade	NL	52.17	4.58	7.9
+gem:novigrad	Novigrad	HR	45.31	13.56	42.8
+gem:heijen	Heijen	NL	51.67	5.98	10.6
+gem:aalst	Aalst	BE	50.94	4.04	92.9
+gem:haskovo	Haskovo	BG	41.93	25.56	72.9
+gem:viborg	Viborg	DK	56.45	9.40	88.3
+gem:sobotka	Sobotka	CZ	50.47	15.18	19.9
+gem:mladenovac	Mladenovac	RS	44.44	20.70	26.8
+gem:odder	Odder	DK	55.97	10.15	23.7
+gem:midsland	Midsland	NL	53.38	5.29	8.5
+gem:decin	Děčín	CZ	50.78	14.21	62.4
+gem:tempio-pausania	Tempio Pausania	IT	40.90	9.10	26.9
+gem:giglio	Giglio	IT	42.35	10.90	216.5
+gem:posada	Posada	IT	40.63	9.72	16.2
+gem:toul	Toul	FR	48.68	5.89	56.7
+gem:argentan	Argentan	FR	48.74	-0.02	46.0
+gem:limoux	Limoux	FR	43.06	2.22	44.4
+gem:roscoff	Roscoff	FR	48.73	-3.99	88.3
+gem:sterzing	Sterzing	IT	46.90	11.43	59.3
+gem:atzara	Atzara	IT	39.99	9.08	9.4
+gem:seborga	Seborga	IT	43.83	7.69	70.5
+gem:poppi	Poppi	IT	43.74	11.76	35.7
+gem:candelo	Candelo	IT	45.55	8.11	14.7
+gem:trevi	Trevi	IT	42.88	12.75	1368.0
+gem:monte-argentario	Monte Argentario	IT	42.44	11.12	59.9
+gem:sadali	Sadali	IT	39.81	9.27	51.3
+gem:chateaudun	Châteaudun	FR	48.07	1.34	29.0
+gem:montreuil-sur-mer	Montreuil-sur-Mer	FR	50.46	1.76	75.3
+gem:militello-in-val-di-catania	Militello in Val di Catania	IT	37.27	14.79	20.8
+gem:watford	Watford	GB	51.66	-0.40	529.1
+gem:nyons	Nyons	FR	44.36	5.14	22.7
+gem:pontarlier	Pontarlier	FR	46.91	6.35	41.5
+gem:agira	Agira	IT	37.65	14.52	24.1
+gem:sperlinga	Sperlinga	IT	37.77	14.35	19.8
+gem:varallo-sesia	Varallo Sesia	IT	45.81	8.26	10.1
+gem:pontivy	Pontivy	FR	48.07	-2.96	23.0
+gem:san-benedetto-po	San Benedetto Po	IT	45.03	10.92	10.9
+gem:greccio	Greccio	IT	42.45	12.75	41.6
+gem:vietri-sul-mare	Vietri sul Mare	IT	40.67	14.73	60.9
+gem:san-casciano-dei-bagni	San Casciano dei Bagni	IT	42.87	11.88	19.7
+gem:nusco	Nusco	IT	40.89	15.08	31.1
+gem:eu	Eu	FR	50.05	1.42	6707.5
+gem:nogent-le-rotrou	Nogent-le-Rotrou	FR	48.32	0.82	18.7
+gem:usseaux	Usseaux	IT	45.05	7.03	28.3
+gem:ostana	Ostana	IT	44.69	7.19	11.7
+gem:etroubles	Étroubles	IT	45.82	7.23	13.5
+gem:suvereto	Suvereto	IT	43.08	10.68	14.0
+gem:capalbio	Capalbio	IT	42.45	11.42	28.5
+gem:kastelruth	Kastelruth	IT	46.57	11.56	41.7
+gem:klausen	Klausen	IT	46.64	11.57	22.3
+gem:gradisca-d-isonzo	Gradisca d'Isonzo	IT	45.88	13.50	28.5
+gem:troina	Troina	IT	37.78	14.60	28.4
+gem:bernay	Bernay	FR	49.09	0.60	18.8
+gem:stockport	Stockport	GB	53.41	-2.15	505.7
+gem:issoire	Issoire	FR	45.54	3.25	18.7
+gem:villefranche-de-rouergue	Villefranche-de-Rouergue	FR	44.35	2.03	27.1
+gem:trevoux	Trévoux	FR	45.94	4.78	11.9
+gem:cella-monte	Cella Monte	IT	45.08	8.39	8.3
+gem:volpedo	Volpedo	IT	44.89	8.98	8.1
+gem:garessio	Garessio	IT	44.20	8.02	14.5
+gem:bevagna	Bevagna	IT	42.93	12.61	28.0
+gem:corciano	Corciano	IT	43.13	12.29	23.3
+gem:montone	Montone	IT	43.36	12.33	20.3
+gem:soncino	Soncino	IT	45.40	9.87	15.1
+gem:bienno	Bienno	IT	45.94	10.29	11.7
+gem:ronciglione	Ronciglione	IT	42.29	12.21	29.6
+gem:santa-fiora	Santa Fiora	IT	42.83	11.59	16.7
+gem:montaione	Montaione	IT	43.55	10.91	24.4
+gem:cetona	Cetona	IT	42.97	11.90	23.1
+gem:cervignano-del-friuli	Cervignano del Friuli	IT	45.82	13.34	15.5
+gem:zungoli	Zungoli	IT	41.13	15.20	11.1
+gem:commercy	Commercy	FR	48.76	5.59	28.9
+gem:saint-renan	Saint-Renan	FR	48.43	-4.62	13.2
+gem:ingria	Ingria	IT	45.47	7.57	229.5
+gem:bettona	Bettona	IT	43.01	12.48	13.8
+gem:nocera-umbra	Nocera Umbra	IT	43.11	12.79	28.5
+gem:atina	Atina	IT	41.62	13.80	19.9
+gem:pico	Pico	IT	41.45	13.56	9.5
+gem:corinaldo	Corinaldo	IT	43.65	13.05	19.3
+gem:vitorchiano	Vitorchiano	IT	42.47	12.17	21.5
+gem:castiglione-di-garfagnana	Castiglione di Garfagnana	IT	44.15	10.41	13.5
+gem:stilo	Stilo	IT	38.48	16.47	22.7
+gem:saint-jean-de-maurienne	Saint-Jean-de-Maurienne	FR	45.28	6.34	35.4
+gem:gravelines	Gravelines	FR	50.99	2.13	82.9
+gem:rocroi	Rocroi	FR	49.93	4.52	34.3
+gem:acquasparta	Acquasparta	IT	42.69	12.55	14.0
+gem:garbagna	Garbagna	IT	44.78	9.00	7.4
+gem:mombaldone	Mombaldone	IT	44.57	8.34	9.5
+gem:pontechianale	Pontechianale	IT	44.62	7.03	13.2
+gem:passignano-sul-trasimeno	Passignano sul Trasimeno	IT	43.18	12.14	22.4
+gem:torgiano	Torgiano	IT	43.03	12.43	11.7
+gem:morimondo	Morimondo	IT	45.35	8.95	10.1
+gem:monzambano	Monzambano	IT	45.38	10.70	12.6
+gem:castelnuovo-di-porto	Castelnuovo di Porto	IT	42.13	12.50	9.9
+gem:novara-di-sicilia	Novara di Sicilia	IT	38.02	15.13	15.8
+gem:gangi	Gangi	IT	37.80	14.20	29.2
+gem:tagliacozzo	Tagliacozzo	IT	42.07	13.25	22.4
+gem:dozza	Dozza	IT	44.36	11.63	22.1
+gem:citta-sant-angelo	Città Sant'Angelo	IT	42.52	14.05	49.3
+gem:bagnara-di-romagna	Bagnara di Romagna	IT	44.38	11.83	9.5
+gem:sesto-al-reghena	Sesto al Reghena	IT	45.85	12.82	8.8
+gem:savignano-irpino	Savignano Irpino	IT	41.23	15.18	10.0
+gem:hunspach	Hunspach	FR	48.95	7.94	13.9
+gem:saint-claude	Saint-Claude	FR	46.39	5.86	30.4
+gem:ambert	Ambert	FR	45.55	3.74	16.6
+gem:sainte-menehould	Sainte-Menehould	FR	49.09	4.90	21.3
+gem:monteleone-d-orvieto	Monteleone d'Orvieto	IT	42.92	12.05	12.0
+gem:san-gemini	San Gemini	IT	42.61	12.55	15.3
+gem:castagnole-delle-lanze	Castagnole delle Lanze	IT	44.75	8.15	8.9
+gem:neive	Neive	IT	44.72	8.12	17.6
+gem:massa-martana	Massa Martana	IT	42.78	12.52	13.8
+gem:panicale	Panicale	IT	43.03	12.10	64.5
+gem:sellano	Sellano	IT	42.89	12.93	14.7
+gem:vallo-di-nera	Vallo di Nera	IT	42.77	12.86	9.6
+gem:vogogna	Vogogna	IT	46.01	8.29	14.6
+gem:fontainemore	Fontainemore	IT	45.65	7.87	20.1
+gem:sappada	Sappada	IT	46.57	12.68	34.6
+gem:varzi	Varzi	IT	44.82	9.20	18.2
+gem:golferenzo	Golferenzo	IT	44.96	9.31	7.6
+gem:pomponesco	Pomponesco	IT	44.93	10.60	7.8
+gem:montechiarugolo	Montechiarugolo	IT	44.69	10.42	14.1
+gem:casale-marittimo	Casale Marittimo	IT	43.30	10.62	10.5
+gem:sassoferrato	Sassoferrato	IT	43.43	12.86	18.8
+gem:percile	Percile	IT	42.09	12.91	10.4
+gem:neumarkt	Neumarkt	IT	46.32	11.27	20.9
+gem:castiglione-di-sicilia	Castiglione di Sicilia	IT	37.88	15.12	22.8
+gem:varese-ligure	Varese Ligure	IT	44.38	9.60	12.0
+gem:rocca-san-giovanni	Rocca San Giovanni	IT	42.25	14.47	11.2
+gem:campli	Campli	IT	42.73	13.69	10.4
+gem:vico-del-gargano	Vico del Gargano	IT	41.85	15.96	41.3
+gem:ortignano-raggiolo	Ortignano Raggiolo	IT	43.68	11.75	8.6
+gem:cordovado	Cordovado	IT	45.85	12.88	9.9
+gem:polcenigo	Polcenigo	IT	46.03	12.50	12.4
+gem:fagagna	Fagagna	IT	46.12	13.08	18.6
+gem:civita	Civita	IT	39.83	16.32	18.1
+gem:offida	Offida	IT	42.94	13.69	13.9
+gem:calascibetta	Calascibetta	IT	37.58	14.27	20.8
+gem:campodimele	Campodimele	IT	41.38	13.53	18.5
+gem:barfleur	Barfleur	FR	49.67	-1.26	47.4
+gem:la-fleche	La Flèche	FR	47.70	-0.08	33.9
+gem:treguier	Tréguier	FR	48.78	-3.23	23.0
+gem:allerona	Allerona	IT	42.81	11.97	13.7
+gem:lugnano-in-teverina	Lugnano in Teverina	IT	42.57	12.33	11.4
+gem:montecchio	Montecchio	IT	42.66	12.29	14.3
+gem:cocconato	Cocconato	IT	45.09	8.04	11.0
+gem:rosazza	Rosazza	IT	45.68	7.98	10.2
+gem:guarene	Guarene	IT	44.74	8.03	12.3
+gem:monte-castello-di-vibio	Monte Castello di Vibio	IT	42.84	12.35	16.9
+gem:paciano	Paciano	IT	43.02	12.07	15.4
+gem:preci	Preci	IT	42.88	13.04	10.3
+gem:fortunago	Fortunago	IT	44.92	9.18	7.9
+gem:portobuffole	Portobuffolé	IT	45.85	12.54	10.4
+gem:montescudaio	Montescudaio	IT	43.33	10.63	10.5
+gem:boville-ernica	Boville Ernica	IT	41.64	13.47	11.2
+gem:acquapendente	Acquapendente	IT	42.74	11.87	54.8
+gem:bassano-in-teverina	Bassano in Teverina	IT	42.47	12.31	10.8
+gem:celle-ligure	Celle Ligure	IT	44.34	8.55	18.8
+gem:frosolone	Frosolone	IT	41.60	14.45	14.8
+gem:sutera	Sutera	IT	37.52	13.74	14.5
+gem:salemi	Salemi	IT	37.82	12.80	45.3
+gem:ferla	Ferla	IT	37.12	14.95	18.8
+gem:casoli	Casoli	IT	42.12	14.29	18.1
+gem:framura	Framura	IT	44.21	9.55	13.7
+gem:montecassiano	Montecassiano	IT	43.36	13.44	10.4
+gem:crecchio	Crecchio	IT	42.30	14.33	11.5
+gem:abbateggio	Abbateggio	IT	42.23	14.02	15.1
+gem:acerenza	Acerenza	IT	40.80	15.95	18.9
+gem:morano-calabro	Morano Calabro	IT	39.85	16.13	20.8
+gem:santa-severina	Santa Severina	IT	39.15	16.92	26.3
+gem:cherasco	Cherasco	IT	44.65	7.87	17.7
+gem:mittelbergheim	Mittelbergheim	FR	48.40	7.44	19.5
+gem:beuvron-en-auge	Beuvron-en-Auge	FR	49.19	-0.05	24.0
+gem:la-chatre	La Châtre	FR	46.58	1.99	16.7
+gem:paimpol	Paimpol	FR	48.78	-3.05	24.9
+gem:le-faou	Le Faou	FR	48.29	-4.18	9.9
+gem:citerna	Citerna	IT	43.50	12.12	17.8
+gem:monteleone-di-spoleto	Monteleone di Spoleto	IT	42.65	12.95	11.6
+gem:monterosso-almo	Monterosso Almo	IT	37.07	14.73	9.6
+gem:cassinetta-di-lugagnano	Cassinetta di Lugagnano	IT	45.42	8.91	11.1
+gem:anversa-degli-abruzzi	Anversa degli Abruzzi	IT	41.99	13.80	12.3
+gem:valeggio-sul-mincio	Valeggio sul Mincio	IT	45.35	10.73	23.6
+gem:bugnara	Bugnara	IT	42.02	13.86	14.1
+gem:visso	Visso	IT	42.93	13.09	11.8
+gem:gromo	Gromo	IT	45.96	9.93	21.1
+gem:verucchio	Verucchio	IT	43.98	12.42	15.7
+gem:castro-dei-volsci	Castro dei Volsci	IT	41.52	13.40	14.5
+gem:mondavio	Mondavio	IT	43.67	12.97	20.1
+gem:mondolfo	Mondolfo	IT	43.75	13.10	19.0
+gem:castel-di-tora	Castel di Tora	IT	42.21	12.96	10.6
+gem:magliano-sabina	Magliano Sabina	IT	42.37	12.48	11.3
+gem:oratino	Oratino	IT	41.58	14.58	10.0
+gem:geraci-siculo	Geraci Siculo	IT	37.87	14.15	12.9
+gem:buccheri	Buccheri	IT	37.13	14.85	22.1
+gem:petralia-soprana	Petralia Soprana	IT	37.80	14.10	14.4
+gem:montalbano-elicona	Montalbano Elicona	IT	38.02	15.01	17.4
+gem:cervo	Cervo	IT	43.93	8.11	27.7
+gem:montelupone	Montelupone	IT	43.34	13.57	9.1
+gem:caramanico-terme	Caramanico Terme	IT	42.15	14.02	18.1
+gem:cisternino	Cisternino	IT	40.75	17.42	31.0
+gem:venzone	Venzone	IT	46.33	13.14	23.4
+gem:rocca-imperiale	Rocca Imperiale	IT	40.11	16.59	16.8
+gem:gesualdo	Gesualdo	IT	41.01	15.07	14.5
+gem:summonte	Summonte	IT	40.95	14.75	17.7
+gem:monteprandone	Monteprandone	IT	42.92	13.84	9.1
+gem:esanatoglia	Esanatoglia	IT	43.25	12.95	9.7
+gem:charroux	Charroux	FR	46.19	3.16	12.5
+gem:saint-jean-d-angely	Saint-Jean-d'Angély	FR	45.94	-0.52	25.6
+gem:louhans-chateaurenaud	Louhans-Châteaurenaud	FR	46.63	5.22	8.3
+gem:pont-croix	Pont-Croix	FR	48.04	-4.49	10.9
+gem:zavattarello	Zavattarello	IT	44.87	9.27	10.6
+gem:rocca-pietore	Rocca Pietore	IT	46.43	11.98	12.9
+gem:sant-ambrogio-di-valpolicella	Sant'Ambrogio di Valpolicella	IT	45.52	10.84	10.5
+gem:fiumalbo	Fiumalbo	IT	44.18	10.65	12.7
+gem:camerata-cornello	Camerata Cornello	IT	45.90	9.65	9.8
+gem:compiano	Compiano	IT	44.50	9.66	12.6
+gem:gualtieri	Gualtieri	IT	44.90	10.63	12.8
+gem:morro-d-alba	Morro d'Alba	IT	43.60	13.21	9.8
+gem:collalto-sabino	Collalto Sabino	IT	42.14	13.05	9.5
+gem:orvinio	Orvinio	IT	42.13	12.93	9.6
+gem:zuccarello	Zuccarello	IT	44.11	8.12	11.5
+gem:millesimo	Millesimo	IT	44.36	8.21	17.2
+gem:sepino	Sepino	IT	41.40	14.62	18.1
+gem:pieve-tesino	Pieve Tesino	IT	46.07	11.61	14.2
+gem:oriolo	Oriolo	IT	40.05	16.45	21.5
+gem:opi	Opi	IT	41.78	13.83	12.8
+gem:cipressa	Cipressa	IT	43.85	7.93	31.6
+gem:diano-castello	Diano Castello	IT	43.92	8.07	10.1
+gem:brugnato	Brugnato	IT	44.24	9.73	19.7
+gem:montecosaro	Montecosaro	IT	43.32	13.64	9.9
+gem:san-ginesio	San Ginesio	IT	43.11	13.32	13.4
+gem:pretoro	Pretoro	IT	42.22	14.14	14.4
+gem:specchia	Specchia	IT	39.94	18.30	17.1
+gem:badolato	Badolato	IT	38.57	16.53	16.1
+gem:aieta	Aieta	IT	39.93	15.82	10.7
+gem:altomonte	Altomonte	IT	39.70	16.13	103.8
+gem:monteverde	Monteverde	IT	41.00	15.54	88.0
+gem:scapoli	Scapoli	IT	41.62	14.05	9.5
+gem:coaraze	Coaraze	FR	43.86	7.29	20.3
+gem:ainhoa	Ainhoa	FR	43.31	-1.50	20.7
+gem:arlempdes	Arlempdes	FR	44.87	3.92	9.3
+gem:cambo-les-bains	Cambo-les-Bains	FR	43.36	-1.40	24.2
+gem:l-argentiere-la-bessee	L'Argentière-la-Bessée	FR	44.79	6.56	9.0
+gem:combourg	Combourg	FR	48.41	-1.75	24.5
+gem:cison-di-valmarino	Cison di Valmarino	IT	45.97	12.14	15.7
+gem:pandino	Pandino	IT	45.40	9.55	11.9
+gem:follina	Follina	IT	45.95	12.12	12.3
+gem:treia	Treia	IT	43.31	13.31	25.4
+gem:montefiore-conca	Montefiore Conca	IT	43.88	12.62	11.9
+gem:san-giovanni-in-marignano	San Giovanni in Marignano	IT	43.94	12.71	12.8
+gem:offagna	Offagna	IT	43.53	13.44	17.2
+gem:monte-grimano	Monte Grimano	IT	43.87	12.47	6.0
+gem:borgo-valsugana	Borgo Valsugana	IT	46.05	11.45	19.5
+gem:castelvecchio-di-rocca-barbena	Castelvecchio di Rocca Barbena	IT	44.13	8.12	11.0
+gem:fornelli	Fornelli	IT	41.61	14.14	37.1
+gem:pescocostanzo	Pescocostanzo	IT	41.89	14.07	16.0
+gem:alberona	Alberona	IT	41.43	15.12	15.3
+gem:roseto-valfortore	Roseto Valfortore	IT	41.38	15.10	21.0
+gem:frisanco	Frisanco	IT	46.22	12.73	18.0
+gem:travesio	Travesio	IT	46.20	12.87	8.9
+gem:trivignano-udinese	Trivignano Udinese	IT	45.95	13.33	6.7
+gem:moresco	Moresco	IT	43.09	13.73	8.6
+gem:balazuc	Balazuc	FR	44.51	4.37	17.9
+gem:aigueze	Aiguèze	FR	44.30	4.56	10.7
+gem:saint-veran	Saint-Véran	FR	44.70	6.87	30.7
+gem:gourdon	Gourdon	FR	44.74	1.38	29.3
+gem:quintin	Quintin	FR	48.40	-2.91	11.5
+gem:navelli	Navelli	IT	42.24	13.73	11.3
+gem:macerata-feltria	Macerata Feltria	IT	43.80	12.44	7.6
+gem:bleggio-superiore	Bleggio Superiore	IT	46.02	10.82	9.8
+gem:bondone	Bondone	IT	45.81	10.55	19.8
+gem:vigo-di-fassa	Vigo di Fassa	IT	46.42	11.67	14.7
+gem:san-marco-d-alunzio	San Marco d'Alunzio	IT	38.07	14.70	58.1
+gem:pietramontecorvino	Pietramontecorvino	IT	41.55	15.13	17.3
+gem:bovino	Bovino	IT	41.25	15.35	30.8
+gem:irsina	Irsina	IT	40.75	16.23	15.4
+gem:montefiore-dell-aso	Montefiore dell'Aso	IT	43.05	13.75	11.2
+gem:servigliano	Servigliano	IT	43.08	13.49	8.8
+gem:chateauneuf	Châteauneuf	FR	47.22	4.64	295.0
+gem:moncontour	Moncontour	FR	48.36	-2.63	10.8
+gem:neris-les-bains	Néris-les-Bains	FR	46.29	2.66	10.4
+gem:saint-amand-les-eaux	Saint-Amand-les-Eaux	FR	50.45	3.43	31.5
+gem:mazamet	Mazamet	FR	43.49	2.37	33.6
+gem:scandolara-ravara	Scandolara Ravara	IT	45.05	10.31	6.0
+gem:vernasca	Vernasca	IT	44.80	9.83	11.7
+gem:mercatello-sul-metauro	Mercatello sul Metauro	IT	43.65	12.34	11.6
+gem:maruggio	Maruggio	IT	40.32	17.57	11.9
+gem:miglionico	Miglionico	IT	40.57	16.50	10.8
+gem:caccuri	Caccuri	IT	39.23	16.78	14.5
+gem:lyons-la-foret	Lyons-la-Forêt	FR	49.40	1.48	23.4
+gem:ars-en-re	Ars-en-Ré	FR	46.21	-1.52	14.1
+gem:belcastel	Belcastel	FR	44.39	2.34	22.1
+gem:estaing	Estaing	FR	44.56	2.67	59.3
+gem:curemonte	Curemonte	FR	45.00	1.74	20.9
+gem:blesle	Blesle	FR	45.32	3.17	17.7
+gem:lapalisse	Lapalisse	FR	46.25	3.64	12.1
+gem:vals-les-bains	Vals-les-Bains	FR	44.67	4.37	9.7
+gem:sancerre	Sancerre	FR	47.33	2.84	68.3
+gem:guerlesquin	Guerlesquin	FR	48.52	-3.59	6.5
+gem:guardia-perticara	Guardia Perticara	IT	40.37	16.10	7.0
+gem:viggianello	Viggianello	IT	39.97	16.08	8.7
+gem:buonvicino	Buonvicino	IT	39.68	15.88	16.7
+gem:parfondeval	Parfondeval	FR	49.74	4.16	7.5
+gem:eus	Eus	FR	42.64	2.46	23.6
+gem:la-grave	La Grave	FR	45.05	6.31	33.0
+gem:rodemack	Rodemack	FR	49.47	6.24	14.1
+gem:flavigny-sur-ozerain	Flavigny-sur-Ozerain	FR	47.51	4.53	38.7
+gem:beaugency	Beaugency	FR	47.78	1.63	32.1
+gem:luserna	Luserna	IT	45.92	11.32	16.6
+gem:frontino	Frontino	IT	43.76	12.38	6.8
+gem:bury	Bury	GB	53.59	-2.30	239.6
+gem:wokingham	Wokingham	GB	51.41	-0.84	139.1
+gem:pradelles	Pradelles	FR	44.77	3.88	8.0
+gem:la-couvertoirade	La Couvertoirade	FR	43.91	3.32	17.3
+gem:villefranche-de-conflent	Villefranche-de-Conflent	FR	42.59	2.37	25.2
+gem:apremont-sur-allier	Apremont-sur-Allier	FR	46.91	3.05	10.4
+gem:revel	Revel	FR	43.46	2.00	32.0
+gem:malestroit	Malestroit	FR	47.81	-2.38	14.4
+gem:pontrieux	Pontrieux	FR	48.70	-3.16	8.3
+gem:becherel	Bécherel	FR	48.30	-1.95	9.7
+gem:essoyes	Essoyes	FR	48.06	4.53	9.2
+gem:sammichele-di-bari	Sammichele di Bari	IT	40.88	16.95	9.1
+gem:dartford	Dartford	GB	51.44	0.22	255.9
+gem:aubeterre-sur-dronne	Aubeterre-sur-Dronne	FR	45.27	0.17	22.4
+gem:saint-robert	Saint-Robert	FR	45.26	1.29	348.1
+gem:la-garde-adhemar	La Garde-Adhémar	FR	44.39	4.75	11.4
+gem:vogue	Vogüé	FR	44.55	4.41	13.7
+gem:brousse-le-chateau	Brousse-le-Château	FR	44.00	2.63	8.2
+gem:uzerche	Uzerche	FR	45.42	1.56	18.8
+gem:chateau-gontier	Château-Gontier	FR	47.83	-0.70	19.2
+gem:plombieres-les-bains	Plombières-les-Bains	FR	47.97	6.46	16.7
+gem:allegre	Allègre	FR	45.20	3.71	7.3
+gem:saint-aubin-du-cormier	Saint-Aubin-du-Cormier	FR	48.26	-1.40	9.3
+gem:bazouges-la-perouse	Bazouges-la-Pérouse	FR	48.43	-1.57	7.8
+gem:besse-et-saint-anastaise	Besse-et-Saint-Anastaise	FR	45.51	2.93	12.2
+gem:boston	Boston	GB	52.97	-0.02	4063.6
+gem:grantham	Grantham	GB	52.92	-0.64	310.0
+gem:lavaudieu	Lavaudieu	FR	45.26	3.45	16.9
+gem:saint-jean-de-cole	Saint-Jean-de-Côle	FR	45.42	0.84	11.1
+gem:saint-come-d-olt	Saint-Côme-d'Olt	FR	44.52	2.81	9.8
+gem:bonneval-sur-arc	Bonneval-sur-Arc	FR	45.37	7.05	19.8
+gem:castelnau-de-montmiral	Castelnau-de-Montmiral	FR	43.97	1.82	11.7
+gem:saint-benoit-du-sault	Saint-Benoît-du-Sault	FR	46.44	1.39	12.7
+gem:la-roque-sur-ceze	La Roque-sur-Cèze	FR	44.19	4.52	9.9
+gem:montreal	Montréal	FR	43.95	0.20	3241.8
+gem:la-bastide-clairence	La Bastide-Clairence	FR	43.43	-1.26	11.5
+gem:la-roche-sur-foron	La Roche-sur-Foron	FR	46.07	6.31	18.4
+gem:celles-sur-belle	Celles-sur-Belle	FR	46.26	-0.21	6.7
+gem:mussy-sur-seine	Mussy-sur-Seine	FR	47.98	4.50	6.2
+gem:guemene-sur-scorff	Guémené-sur-Scorff	FR	48.07	-3.20	9.4
+gem:la-roche-bernard	La Roche-Bernard	FR	47.52	-2.30	13.9
+gem:montsalvy	Montsalvy	FR	44.71	2.50	14.3
+gem:airvault	Airvault	FR	46.83	-0.14	18.5
+gem:ervy-le-chatel	Ervy-le-Châtel	FR	48.04	3.91	6.9
+gem:le-monastier-sur-gazeille	Le Monastier-sur-Gazeille	FR	44.94	4.00	8.0
+gem:mirmande	Mirmande	FR	44.70	4.84	19.8
+gem:olargues	Olargues	FR	43.56	2.91	23.1
+gem:capdenac	Capdenac	FR	44.58	2.07	19.8
+gem:camon	Camon	FR	43.02	1.97	10.8
+gem:saint-quirin	Saint-Quirin	FR	48.61	7.06	10.2
+gem:segur-le-chateau	Ségur-le-Château	FR	45.43	1.30	12.7
+gem:saint-suliac	Saint-Suliac	FR	48.57	-1.97	15.8
+gem:usson	Usson	FR	45.53	3.34	24.7
+gem:montclus	Montclus	FR	44.26	4.42	8.4
+gem:saint-leon-sur-vezere	Saint-Léon-sur-Vézère	FR	45.01	1.09	13.5
+gem:autoire	Autoire	FR	44.85	1.82	20.6
+gem:saint-galmier	Saint-Galmier	FR	45.59	4.32	10.3
+gem:charlieu	Charlieu	FR	46.16	4.17	11.4
+gem:meymac	Meymac	FR	45.54	2.15	10.3
+gem:valencay	Valençay	FR	47.16	1.57	15.9
+gem:chatelaudren	Châtelaudren	FR	48.54	-2.97	6.9
+gem:joinville	Joinville	FR	48.44	5.14	145.9
+gem:laroquebrou	Laroquebrou	FR	44.97	2.19	6.3
+gem:chilhac	Chilhac	FR	45.16	3.44	13.8
+gem:salies-de-bearn	Salies-de-Béarn	FR	43.47	-0.93	16.4
+gem:pleaux	Pleaux	FR	45.13	2.23	6.1
+gem:montreal-fr	Montréal	FR	47.54	4.04	3241.3
+gem:horsham	Horsham	GB	51.06	-0.33	260.7
+gem:montbrun-les-bains	Montbrun-les-Bains	FR	44.18	5.44	11.5
+gem:le-bec-hellouin	Le Bec-Hellouin	FR	49.23	0.72	16.4
+gem:larressingle	Larressingle	FR	43.94	0.31	12.9
+gem:mosset	Mosset	FR	42.67	2.35	17.2
+gem:castelnou	Castelnou	FR	42.62	2.70	8.5
+gem:lussan	Lussan	FR	44.15	4.37	11.1
+gem:tournemire	Tournemire	FR	45.05	2.48	22.6
+gem:limeuil	Limeuil	FR	44.89	0.89	24.0
+gem:l-isle-adam	L'Isle-Adam	FR	49.11	2.22	20.0
+gem:saint-leonard-de-noblat	Saint-Léonard-de-Noblat	FR	45.84	1.49	21.6
+gem:cremieu	Crémieu	FR	45.72	5.25	12.6
+gem:excideuil	Excideuil	FR	45.34	1.05	9.3
+gem:benevent-l-abbaye	Bénévent-l'Abbaye	FR	46.12	1.63	6.9
+gem:marcoles	Marcolès	FR	44.78	2.35	6.4
+gem:apremont	Apremont	FR	46.75	-1.74	8.3
+gem:piriac-sur-mer	Piriac-sur-Mer	FR	47.38	-2.55	11.5
+gem:gravesend	Gravesend	GB	51.44	0.37	209.8
+gem:sevenoaks	Sevenoaks	GB	51.28	0.19	196.8
+gem:sauveterre-de-rouergue	Sauveterre-de-Rouergue	FR	44.22	2.32	8.8
+gem:talmont-sur-gironde	Talmont-sur-Gironde	FR	45.54	-0.91	15.8
+gem:bargeme	Bargème	FR	43.73	6.57	10.2
+gem:gerberoy	Gerberoy	FR	49.53	1.85	26.9
+gem:monesties	Monestiés	FR	44.07	2.10	8.0
+gem:puycelsi	Puycelsi	FR	43.99	1.71	16.7
+gem:mortemart	Mortemart	FR	46.04	0.96	18.9
+gem:fources	Fourcès	FR	43.99	0.23	10.0
+gem:sarrant	Sarrant	FR	43.77	0.93	16.5
+gem:lautrec	Lautrec	FR	43.71	2.14	15.7
+gem:montpeyroux	Montpeyroux	FR	45.62	3.20	8.4
+gem:domfront	Domfront	FR	48.59	-0.64	11.8
+gem:montreuil-bellay	Montreuil-Bellay	FR	47.13	-0.15	13.0
+gem:verneuil-sur-avre	Verneuil-sur-Avre	FR	48.74	0.93	16.6
+gem:mehun-sur-yevre	Mehun-sur-Yèvre	FR	47.15	2.22	13.2
+gem:aubigne-sur-layon	Aubigné-sur-Layon	FR	47.21	-0.46	5.7
+gem:chateauvillain	Châteauvillain	FR	48.03	4.91	8.9
+gem:bourg-charente	Bourg-Charente	FR	45.67	-0.22	5.6
+gem:verteuil-sur-charente	Verteuil-sur-Charente	FR	45.98	0.23	13.2
+gem:sezanne	Sézanne	FR	48.72	3.72	14.7
+gem:vic-sur-seille	Vic-sur-Seille	FR	48.78	6.53	10.6
+gem:raulhac	Raulhac	FR	44.90	2.66	6.3
+gem:la-roche-derrien	La Roche-Derrien	FR	48.75	-3.26	10.3
+gem:chateldon	Châteldon	FR	45.98	3.52	13.9
+gem:saint-savinien	Saint-Savinien	FR	45.88	-0.68	8.2
+gem:menet	Menet	FR	45.30	2.58	8.1
+gem:mauleon	Mauléon	FR	46.92	-0.75	17.4
+gem:crissay-sur-manse	Crissay-sur-Manse	FR	47.15	0.49	7.5
+gem:lavardens	Lavardens	FR	43.76	0.51	15.6
+gem:semur-en-brionnais	Semur-en-Brionnais	FR	46.26	4.09	11.5
+gem:sainte-croix-en-jarez	Sainte-Croix-en-Jarez	FR	45.48	4.65	9.3
+gem:rieux-volvestre	Rieux-Volvestre	FR	43.26	1.20	8.4
+gem:tusson	Tusson	FR	45.93	0.07	7.4
+gem:saint-urcize	Saint-Urcize	FR	44.70	3.00	6.2
+gem:epernon	Épernon	FR	48.61	1.67	11.5
+gem:nogent-le-roi	Nogent-le-Roi	FR	48.65	1.53	10.0
+gem:noisiel	Noisiel	FR	48.85	2.63	12.5
+gem:malmesbury	Malmesbury	GB	51.58	-2.10	124.2
+gem:seguret	Séguret	FR	44.21	5.02	14.6
+gem:lauzerte	Lauzerte	FR	44.26	1.14	22.3
+gem:mornac-sur-seudre	Mornac-sur-Seudre	FR	45.71	-1.03	9.1
+gem:angles-sur-l-anglin	Angles-sur-l'Anglin	FR	46.70	0.88	13.4
+gem:grimaud	Grimaud	FR	43.27	6.52	34.1
+gem:ollioules	Ollioules	FR	43.14	5.85	16.1
+gem:saint-yrieix-la-perche	Saint-Yrieix-la-Perche	FR	45.51	1.20	14.3
+gem:artonne	Artonne	FR	46.00	3.14	6.4
+gem:nanteuil-en-vallee	Nanteuil-en-Vallée	FR	46.00	0.32	9.6
+gem:pouzauges	Pouzauges	FR	46.78	-0.84	10.8
+gem:jugon-les-lacs	Jugon-les-Lacs	FR	48.41	-2.32	8.6
+gem:sauxillanges	Sauxillanges	FR	45.55	3.37	5.6
+gem:kettering	Kettering	GB	52.40	-0.73	306.9
+gem:seillans	Seillans	FR	43.64	6.64	29.9
+gem:vouvant	Vouvant	FR	46.57	-0.77	20.2
+gem:carennac	Carennac	FR	44.92	1.73	24.4
+gem:saint-amand-de-coly	Saint-Amand-de-Coly	FR	45.06	1.25	11.4
+gem:la-mothe-saint-heray	La Mothe-Saint-Héray	FR	46.35	-0.11	22.1
+gem:saint-sauvant	Saint-Sauvant	FR	45.74	-0.50	6.4
+gem:la-sauvetat	La Sauvetat	FR	45.64	3.17	7.0
+gem:saint-denis-d-anjou	Saint-Denis-d'Anjou	FR	47.79	-0.44	5.8
+gem:cormicy	Cormicy	FR	49.37	3.90	7.9
+gem:rochecorbon	Rochecorbon	FR	47.41	0.76	10.5
+gem:luynes	Luynes	FR	47.38	0.55	18.8
+gem:charroux-fr	Charroux	FR	46.14	0.40	9.2
+gem:vignory	Vignory	FR	48.28	5.10	6.2
+gem:mouchamps	Mouchamps	FR	46.78	-1.06	8.0
+gem:villebois-lavalette	Villebois-Lavalette	FR	45.48	0.28	9.2
+gem:le-broc	Le Broc	FR	45.50	3.24	8.4
+gem:altrincham	Altrincham	GB	53.38	-2.36	179.3
+gem:tourtour	Tourtour	FR	43.59	6.30	20.2
+gem:saint-symphorien-sur-coise	Saint-Symphorien-sur-Coise	FR	45.63	4.46	7.2
+gem:chanaz	Chanaz	FR	45.81	5.79	11.5
+gem:saint-calais	Saint-Calais	FR	47.92	0.74	8.9
+gem:saint-aulaye	Saint-Aulaye	FR	45.20	0.13	6.3
+gem:saulges	Saulges	FR	47.98	-0.41	6.1
+gem:parne-sur-roc	Parné-sur-Roc	FR	48.01	-0.67	5.6
+gem:brulon	Brûlon	FR	47.97	-0.23	6.7
+gem:foussais-payre	Foussais-Payré	FR	46.53	-0.68	5.8
+gem:saint-loup-lamaire	Saint-Loup-Lamairé	FR	46.79	-0.17	7.3
+gem:chailland	Chailland	FR	48.22	-0.87	9.4
+gem:thetford	Thetford	GB	52.41	0.74	177.3
+gem:newmarket	Newmarket	GB	52.25	0.41	118.6
+gem:oingt	Oingt	FR	45.95	4.58	21.2
+gem:la-perriere	La Perrière	FR	48.39	0.44	15.9
+gem:le-coudray-macouard	Le Coudray-Macouard	FR	47.19	-0.12	6.5
+gem:sille-le-guillaume	Sillé-le-Guillaume	FR	48.18	-0.13	9.3
+gem:luche-pringe	Luché-Pringé	FR	47.70	0.08	5.5
+gem:le-puy-notre-dame	Le Puy-Notre-Dame	FR	47.13	-0.23	7.2
+gem:ecouche	Écouché	FR	48.72	-0.12	12.5
+gem:saint-pierre-sur-erve	Saint-Pierre-sur-Erve	FR	48.01	-0.39	6.1
+gem:mallievre	Mallièvre	FR	46.91	-0.86	5.7
+gem:sandwich	Sandwich	GB	51.27	1.34	882.9
+gem:epping	Epping	GB	51.70	0.11	102.0
+gem:amersham	Amersham	GB	51.67	-0.63	210.3
+gem:northallerton	Northallerton	GB	54.34	-1.43	156.4
+gem:faymoreau	Faymoreau	FR	46.55	-0.63	6.4
+gem:riverie	Riverie	FR	45.60	4.59	8.1
+gem:saint-florent-le-vieil	Saint-Florent-le-Vieil	FR	47.36	-1.02	8.9
+gem:braintree	Braintree	GB	51.88	0.55	230.3
+gem:wallingford	Wallingford	GB	51.60	-1.13	458.3
+gem:wetherby	Wetherby	GB	53.93	-1.38	87.8
+gem:chenehutte-treves-cunault	Chênehutte-Trèves-Cunault	FR	47.31	-0.15	6.5
+gem:le-sap	Le Sap	FR	48.89	0.34	5.0
+gem:montmirail	Montmirail	FR	48.10	0.79	33.6
+gem:fareham	Fareham	GB	50.85	-1.18	86.4
+gem:launceston	Launceston	GB	50.63	-4.35	80.8
+gem:farnham	Farnham	GB	51.21	-0.80	182.9
+gem:sandbach	Sandbach	GB	53.15	-2.37	66.8
+gem:tonbridge	Tonbridge	GB	51.20	0.28	117.8
+gem:beaconsfield	Beaconsfield	GB	51.60	-0.63	228.6
+gem:blaison-gohier	Blaison-Gohier	FR	47.40	-0.37	10.1
+gem:dewsbury	Dewsbury	GB	53.68	-1.63	167.9
+gem:reigate	Reigate	GB	51.24	-0.21	125.5
+gem:hungerford	Hungerford	GB	51.41	-1.51	129.2
+gem:tiverton	Tiverton	GB	50.90	-3.49	5057.6
+gem:oiron	Oiron	FR	46.95	-0.08	7.5
+gem:nonette	Nonette	FR	45.48	3.28	6.8
+gem:montsaugeon	Montsaugeon	FR	47.67	5.31	8.3
+gem:helston	Helston	GB	50.10	-5.27	72.2
+gem:leominster	Leominster	GB	52.23	-2.73	183.4
+gem:sudbury	Sudbury	GB	52.04	0.73	103.5
+gem:newport	Newport	GB	52.77	-2.38	432.5
+gem:chipping-norton	Chipping Norton	GB	51.94	-1.55	351.9
+gem:daventry	Daventry	GB	52.26	-1.16	115.8
+gem:saint-antoine-l-abbaye	Saint-Antoine-l'Abbaye	FR	45.17	5.22	25.8
+gem:bourmont	Bourmont	FR	48.19	5.59	6.0
+gem:alcester	Alcester	GB	52.22	-1.87	73.7
+gem:wisbech	Wisbech	GB	52.66	0.16	164.3
+gem:wareham	Wareham	GB	50.69	-2.11	92.8
+gem:ampthill	Ampthill	GB	52.03	-0.49	54.9
+gem:petersfield	Petersfield	GB	51.00	-0.93	104.6
+gem:worksop	Worksop	GB	53.31	-1.12	160.8
+gem:wantage	Wantage	GB	51.59	-1.43	109.0
+gem:hythe	Hythe	GB	51.07	1.08	5057.4
+gem:witney	Witney	GB	51.78	-1.49	118.7
+gem:billericay	Billericay	GB	51.63	0.42	161.8
+gem:le-thoureil	Le Thoureil	FR	47.37	-0.27	6.2
+gem:bicester	Bicester	GB	51.90	-1.15	157.7
+gem:penistone	Penistone	GB	53.52	-1.63	101.8
+gem:liskeard	Liskeard	GB	50.45	-4.47	80.2
+gem:staines-upon-thames	Staines-upon-Thames	GB	51.43	-0.51	193.7
+gem:chertsey	Chertsey	GB	51.39	-0.51	170.3
+gem:somerton	Somerton	GB	51.05	-2.74	301.5
+gem:chester-le-street	Chester-le-Street	GB	54.86	-1.57	153.5
+gem:framlingham	Framlingham	GB	52.22	1.34	155.5
+gem:sheringham	Sheringham	GB	52.93	1.22	63.4
+gem:wadebridge	Wadebridge	GB	50.52	-4.88	65.5
+gem:coggeshall	Coggeshall	GB	51.87	0.69	46.3
+gem:st-neots	St Neots	GB	52.23	-0.27	116.7
+gem:sleaford	Sleaford	GB	53.00	-0.41	108.6
+gem:dereham	Dereham	GB	52.68	0.94	88.0
+gem:barking	Barking	GB	51.54	0.08	170.9
+gem:wincanton	Wincanton	GB	51.04	-2.40	58.7
+gem:stow-on-the-wold	Stow-on-the-Wold	GB	51.93	-1.72	154.5
+gem:spalding	Spalding	GB	52.79	-0.15	100.1
+gem:ashburton	Ashburton	GB	50.52	-3.75	61.0
+gem:east-grinstead	East Grinstead	GB	51.13	-0.01	142.0
+gem:wymondham	Wymondham	GB	52.57	1.12	75.5
+gem:vallefoglia	Vallefoglia	IT	43.83	12.80	12.1
+gem:chard	Chard	GB	50.87	-2.96	487.2
+gem:haverhill	Haverhill	GB	52.08	0.44	62.2
+gem:ashby-de-la-zouch	Ashby-de-la-Zouch	GB	52.75	-1.48	229.3
+gem:bourne	Bourne	GB	52.77	-0.38	63.1
+gem:north-walsham	North Walsham	GB	52.82	1.39	53.3
+gem:shepton-mallet	Shepton Mallet	GB	51.19	-2.55	91.2
+gem:ashton-under-lyne	Ashton-under-Lyne	GB	53.49	-2.10	206.0
+gem:chipping-sodbury	Chipping Sodbury	GB	51.54	-2.39	56.2
+gem:highworth	Highworth	GB	51.63	-1.71	27.1
+gem:atherstone	Atherstone	GB	52.58	-1.55	95.1
+gem:todmorden	Todmorden	GB	53.71	-2.10	142.6
+gem:sandy	Sandy	GB	52.13	-0.30	39.7
+gem:stourport-on-severn	Stourport-on-Severn	GB	52.34	-2.28	52.7
+gem:haslemere	Haslemere	GB	51.09	-0.71	105.4
+gem:olney	Olney	GB	52.15	-0.70	74.8
+gem:bridport	Bridport	GB	50.73	-2.77	116.4
+gem:chesham	Chesham	GB	51.71	-0.61	133.8
+gem:whitchurch	Whitchurch	GB	52.97	-2.68	102.5
+gem:tadcaster	Tadcaster	GB	53.89	-1.26	78.8
+gem:hailsham	Hailsham	GB	50.86	0.26	62.5
+gem:callington	Callington	GB	50.50	-4.32	25.3
+gem:ormskirk	Ormskirk	GB	53.57	-2.89	153.7
+gem:darwen	Darwen	GB	53.70	-2.46	95.4
+gem:crewkerne	Crewkerne	GB	50.88	-2.79	58.2
+gem:royal-wootton-bassett	Royal Wootton Bassett	GB	51.53	-1.90	82.9
+gem:keynsham	Keynsham	GB	51.41	-2.50	69.2
+gem:romford	Romford	GB	51.58	0.18	341.0
+gem:stowmarket	Stowmarket	GB	52.19	1.00	57.9
+gem:southam	Southam	GB	52.25	-1.39	45.8
+gem:uppingham	Uppingham	GB	52.59	-0.72	42.7
+gem:market-harborough	Market Harborough	GB	52.48	-0.92	139.5
+gem:forges-les-eaux	Forges-les-Eaux	FR	49.61	1.54	11.2
+gem:pont-audemer	Pont-Audemer	FR	49.36	0.52	25.7
+gem:mouzon	Mouzon	FR	49.61	5.08	7.2
+gem:new-romney	New Romney	GB	50.98	0.94	40.4
+gem:fakenham	Fakenham	GB	52.84	0.85	66.5
+gem:buckfastleigh	Buckfastleigh	GB	50.48	-3.78	39.7
+gem:bungay	Bungay	GB	52.45	1.45	67.7
+gem:pocklington	Pocklington	GB	53.93	-0.78	58.0
+gem:knighton	Knighton	GB	52.34	-3.05	301.5
+gem:lambourn	Lambourn	GB	51.51	-1.53	39.4
+gem:malton	Malton	GB	54.14	-0.79	103.7
+gem:wimborne-minster	Wimborne Minster	GB	50.80	-1.98	104.6
+gem:morley	Morley	GB	53.75	-1.60	19104.4
+gem:thornbury	Thornbury	GB	51.61	-2.52	62.1
+gem:ilminster	Ilminster	GB	50.93	-2.91	38.3
+gem:north-petherton	North Petherton	GB	51.09	-3.01	22.3
+gem:swaffham	Swaffham	GB	52.65	0.68	65.9
+gem:louth	Louth	GB	53.37	-0.01	106.1
+gem:leatherhead	Leatherhead	GB	51.30	-0.33	115.2
+gem:needham-market	Needham Market	GB	52.15	1.06	32.5
+gem:saxmundham	Saxmundham	GB	52.22	1.49	46.2
+gem:bishop-s-castle	Bishop's Castle	GB	52.49	-3.00	68.1
+gem:pershore	Pershore	GB	52.11	-2.08	70.2
+gem:wotton-under-edge	Wotton-under-Edge	GB	51.64	-2.35	65.0
+gem:aylsham	Aylsham	GB	52.79	1.26	63.8
+gem:chipping-ongar	Chipping Ongar	GB	51.70	0.24	28.4
+gem:uttoxeter	Uttoxeter	GB	52.90	-1.86	142.1
+gem:rayleigh	Rayleigh	GB	51.59	0.60	526.8
+gem:shefford	Shefford	GB	52.04	-0.33	24.7
+gem:halesworth	Halesworth	GB	52.34	1.51	38.2
+gem:frodsham	Frodsham	GB	53.30	-2.73	88.4
+gem:wendover	Wendover	GB	51.77	-0.74	53.8
+gem:chatteris	Chatteris	GB	52.46	0.06	41.9
+gem:neston	Neston	GB	53.29	-3.06	34.7
+gem:ellesmere	Ellesmere	GB	52.91	-2.89	41.6
+gem:queenborough	Queenborough	GB	51.42	0.74	26.8
+gem:steyning	Steyning	GB	50.89	-0.33	84.7
+gem:tenterden	Tenterden	GB	51.07	0.69	63.4
+gem:beccles	Beccles	GB	52.45	1.57	69.6
+gem:bedworth	Bedworth	GB	52.48	-1.48	46.4
+gem:populonia	Populonia	IT	42.99	10.49	32.2
+gem:mildenhall	Mildenhall	GB	52.34	0.51	202.7
+gem:cranbrook	Cranbrook	GB	51.10	0.54	58.2
+gem:coleshill	Coleshill	GB	52.50	-1.71	18.3
+gem:great-torrington	Great Torrington	GB	50.95	-4.14	35.7
+gem:faringdon	Faringdon	GB	51.66	-1.59	49.2
+gem:holt	Holt	GB	52.90	1.09	19105.3
+gem:west-malling	West Malling	GB	51.29	0.42	34.7
+gem:howden	Howden	GB	53.74	-0.86	52.3
+gem:hucknall	Hucknall	GB	53.03	-1.20	43.0
+gem:ossett	Ossett	GB	53.68	-1.58	43.4
+gem:alston	Alston	GB	54.81	-2.44	72.6
+gem:newent	Newent	GB	51.93	-2.40	31.3
+gem:beeston	Beeston	GB	52.93	-1.22	61.5
+gem:gradella	Gradella	IT	45.42	9.53	6.7
+gem:broughton-in-furness	Broughton in Furness	GB	54.28	-3.21	20.0
+gem:pudsey	Pudsey	GB	53.80	-1.66	62.2
+gem:wellington	Wellington	GB	52.70	-2.52	1424.9
+gem:attleborough	Attleborough	GB	52.52	1.02	34.9
+gem:raunds	Raunds	GB	52.34	-0.55	25.9
+gem:moretonhampstead	Moretonhampstead	GB	50.66	-3.77	29.7
+gem:holsworthy	Holsworthy	GB	50.82	-4.35	32.9
+gem:spilsby	Spilsby	GB	53.17	0.09	34.3
+gem:horncastle	Horncastle	GB	53.21	-0.11	46.4
+gem:market-weighton	Market Weighton	GB	53.86	-0.66	35.7
+gem:lutterworth	Lutterworth	GB	52.46	-1.20	107.0
+gem:rothwell	Rothwell	GB	52.42	-0.80	5056.1
+gem:guisborough	Guisborough	GB	54.53	-1.06	91.5
+gem:market-rasen	Market Rasen	GB	53.39	-0.34	60.1
+gem:castelfranco-piandisco	Castelfranco Piandiscò	IT	43.62	11.55	8.2
+gem:valvasone-arzene	Valvasone Arzene	IT	46.00	12.85	9.8
+gem:market-deeping	Market Deeping	GB	52.68	-0.32	43.0
+gem:brigg	Brigg	GB	53.55	-0.48	48.0
+gem:enfield	Enfield	GB	51.65	-0.08	1407.1
+gem:garstang	Garstang	GB	53.90	-2.77	55.0
+gem:struer	Struer	DK	56.49	8.59	9.7
+gem:tenbury-wells	Tenbury Wells	GB	52.31	-2.59	53.0
+gem:higham-ferrers	Higham Ferrers	GB	52.31	-0.58	25.3
+gem:cleobury-mortimer	Cleobury Mortimer	GB	52.38	-2.48	43.8
+gem:san-lorenzo-dorsino	San Lorenzo Dorsino	IT	46.08	10.91	10.8
+gem:heathfield	Heathfield	GB	50.97	0.26	448.7
+gem:castle-cary	Castle Cary	GB	51.09	-2.51	58.0
+gem:new-milton	New Milton	GB	50.76	-1.67	48.1
+gem:holbeach	Holbeach	GB	52.80	0.02	34.2
+gem:seirijai	Seirijai	LT	54.23	23.81	9.5
+gem:yarm	Yarm	GB	54.51	-1.35	83.6
+gem:wadhurst	Wadhurst	GB	51.06	0.34	42.2
+gem:shifnal	Shifnal	GB	52.66	-2.37	45.7
+gem:llanfyllin	Llanfyllin	GB	52.77	-3.27	29.6
+gem:middleham	Middleham	GB	54.29	-1.81	38.8
+gem:ditchling	Ditchling	GB	50.92	-0.11	38.3
+gem:bedale	Bedale	GB	54.29	-1.59	59.5
+gem:san-giovanni-di-fassa	San Giovanni di Fassa	IT	46.43	11.69	12.7
+gem:leyburn	Leyburn	GB	54.31	-1.83	61.0
+gem:rothwell-gb	Rothwell	GB	53.76	-1.47	5056.9
+gem:wigton	Wigton	GB	54.82	-3.16	59.2
+gem:stanhope	Stanhope	GB	54.75	-2.01	35.7
+gem:hatherleigh	Hatherleigh	GB	50.82	-4.07	16.5
+gem:highbridge	Highbridge	GB	51.22	-2.97	407.3
+gem:bromyard	Bromyard	GB	52.19	-2.51	35.9
+gem:retford	Retford	GB	53.32	-0.94	101.8
+gem:bingham	Bingham	GB	52.95	-0.95	257.2
+gem:acle	Acle	GB	52.64	1.55	22.4
+gem:wiveliscombe	Wiveliscombe	GB	51.04	-3.31	28.6
+gem:bruton	Bruton	GB	51.11	-2.45	114.9
+gem:reepham	Reepham	GB	52.76	1.11	20.3
+gem:stalham	Stalham	GB	52.77	1.51	17.3
+gem:long-sutton	Long Sutton	GB	52.79	0.12	19.8
+gem:kirkbymoorside	Kirkbymoorside	GB	54.27	-0.93	55.3
+gem:murat	Murat	FR	45.11	2.87	802.2
+gem:fresnay-sur-sarthe	Fresnay-sur-Sarthe	FR	48.28	0.02	9.4
+gem:sowerby-bridge	Sowerby Bridge	GB	53.70	-1.91	45.9
+gem:masham	Masham	GB	54.22	-1.65	49.1
+gem:whittlesey	Whittlesey	GB	52.56	-0.13	49.3
+gem:milnthorpe	Milnthorpe	GB	54.23	-2.77	28.8
+gem:wrotham	Wrotham	GB	51.31	0.31	31.4
+gem:stokesley	Stokesley	GB	54.47	-1.19	38.9
+gem:robertsbridge	Robertsbridge	GB	50.99	0.47	43.0
+gem:stratton	Stratton	GB	50.83	-4.51	14.1
+gem:dawley	Dawley	GB	52.66	-2.47	17.7
+gem:allendale-town	Allendale Town	GB	54.90	-2.26	23.6
+gem:wye	Wye	GB	51.18	0.94	199.5
+gem:lenham	Lenham	GB	51.24	0.72	20.4
+gem:bulwell	Bulwell	GB	53.00	-1.20	23.1
+gem:storrington	Storrington	GB	50.92	-0.45	32.3
+gem:worth	Worth	GB	51.26	1.35	8.8
+gem:poffabro	Poffabro	IT	46.22	12.71	18.6
+gem:san-donato-in-poggio	San Donato in Poggio	IT	43.54	11.24	23.0
+gem:santa-cruz-de-tenerife	Santa Cruz de Tenerife	ES	28.47	-16.25	416.1
+gem:dunkirk	Dunkirk	FR	51.04	2.38	596.2
+gem:portsmouth	Portsmouth	GB	50.81	-1.09	842.2
+gem:corinth	Corinth	GR	37.94	22.93	589.4
+gem:reutlingen	Reutlingen	DE	48.48	9.22	99.3
+gem:terrassa	Terrassa	ES	41.56	2.01	341.6
+gem:llanfairpwllgwyngyll	Llanfairpwllgwyngyll	GB	53.22	-4.20	1052.6
+gem:bradford	Bradford	GB	53.79	-1.75	745.4
+gem:recklinghausen	Recklinghausen	DE	51.62	7.20	74.6
+gem:verbania	Verbania	IT	45.92	8.55	105.0
+gem:lens	Lens	FR	50.43	2.83	289.5
+gem:kopavogur	Kópavogur	IS	64.11	-21.90	137.4
+gem:hafnarfjorður	Hafnarfjörður	IS	64.07	-21.94	126.8
+gem:brixen	Brixen	IT	46.72	11.66	147.0
+gem:verdun	Verdun	FR	49.16	5.38	317.8
+gem:fiumicino	Fiumicino	IT	41.77	12.23	107.9
+gem:saint-germain-en-laye	Saint-Germain-en-Laye	FR	48.90	2.09	217.0
+gem:ventimiglia	Ventimiglia	IT	43.79	7.61	152.7
+gem:frascati	Frascati	IT	41.82	12.68	130.6
+gem:αργος	Άργος	GR	37.63	22.73	520.8
+gem:quartu-sant-elena	Quartu Sant'Elena	IT	39.24	9.18	20.4
+gem:kranj	Kranj	SI	46.24	14.36	129.0
+gem:agde	Agde	FR	43.31	3.48	77.9
+gem:katerini	Katerini	GR	40.27	22.51	137.3
+gem:manfredonia	Manfredonia	IT	41.63	15.92	39.7
+gem:san-benedetto-del-tronto	San Benedetto del Tronto	IT	42.94	13.88	89.0
+gem:ponte-buggianese	Ponte Buggianese	IT	43.84	10.75	6.9
+gem:grottaferrata	Grottaferrata	IT	41.80	12.67	41.2
+gem:aubagne	Aubagne	FR	43.29	5.57	66.5
+gem:formia	Formia	IT	41.26	13.61	75.8
+gem:chiavari	Chiavari	IT	44.32	9.32	86.2
+gem:loreto	Loreto	IT	43.44	13.61	65.5
+gem:monfalcone	Monfalcone	IT	45.80	13.53	166.8
+gem:libourne	Libourne	FR	44.92	-0.24	55.5
+gem:ruda-slaska	Ruda Śląska	PL	50.27	18.87	34.9
+gem:albenga	Albenga	IT	44.05	8.21	34.7
+gem:haarlemmermeer	Haarlemmermeer	NL	52.30	4.67	89.2
+gem:benalmadena	Benalmádena	ES	36.60	-4.55	148.8
+gem:san-sebastian-de-los-reyes	San Sebastián de los Reyes	ES	40.55	-3.63	35.0
+gem:jouy-en-josas	Jouy-en-Josas	FR	48.77	2.17	28.3
+gem:pietrasanta	Pietrasanta	IT	43.95	10.22	133.6
+gem:carpentras	Carpentras	FR	44.05	5.05	64.4
+gem:l-abergement-clemenciat	L'Abergement-Clémenciat	FR	46.15	4.92	7.3
+gem:sagunto	Sagunto	ES	39.68	-0.28	114.0
+gem:molsheim	Molsheim	FR	48.54	7.49	103.2
+gem:fasano	Fasano	IT	40.83	17.37	52.9
+gem:hengelo	Hengelo	NL	52.27	6.79	72.1
+gem:sarzana	Sarzana	IT	44.11	9.96	63.1
+gem:frontignan	Frontignan	FR	43.45	3.76	24.6
+gem:oliena	Oliena	IT	40.27	9.40	40.1
+gem:orbetello	Orbetello	IT	42.44	11.21	46.9
+gem:lievin	Liévin	FR	50.42	2.78	26.1
+gem:limone-sul-garda	Limone sul Garda	IT	45.82	10.78	57.0
+gem:nettuno	Nettuno	IT	41.47	12.67	82.5
+gem:magomadas	Magomadas	IT	40.27	8.52	13.2
+gem:sagama	Sagama	IT	40.26	8.58	11.5
+gem:genzano-di-roma	Genzano di Roma	IT	41.70	12.69	21.9
+gem:riva-del-garda	Riva del Garda	IT	45.88	10.85	78.5
+gem:purmerend	Purmerend	NL	52.51	4.96	51.0
+gem:avigliana	Avigliana	IT	45.08	7.40	19.3
+gem:suni	Suni	IT	40.28	8.55	40.3
+gem:pescia	Pescia	IT	43.90	10.69	43.0
+gem:flussio	Flussio	IT	40.27	8.54	5.5
+gem:tergu	Tergu	IT	40.86	8.71	14.2
+gem:colle-di-val-d-elsa	Colle di Val d'Elsa	IT	43.42	11.13	44.6
+gem:agropoli	Agropoli	IT	40.35	15.00	45.7
+gem:tinnura	Tinnura	IT	40.27	8.55	5.8
+gem:tresnuraghes	Tresnuraghes	IT	40.25	8.52	5.4
+gem:locri	Locri	IT	38.23	16.27	54.5
+gem:mino-de-medinaceli	Miño de Medinaceli	ES	41.19	-2.52	12.1
+gem:nuragus	Nuragus	IT	39.78	9.04	6.7
+gem:elefsina	Elefsina	GR	38.04	23.55	102.2
+gem:rocca-di-papa	Rocca di Papa	IT	41.76	12.71	30.3
+gem:chianciano-terme	Chianciano Terme	IT	43.07	11.83	24.5
+gem:setzu	Setzu	IT	39.72	8.94	11.2
+gem:turri	Turri	IT	39.70	8.92	15.7
+gem:beligneux	Béligneux	FR	45.85	5.13	5.2
+gem:villanovafranca	Villanovafranca	IT	39.64	9.00	5.7
+gem:ussaramanna	Ussaramanna	IT	39.69	8.91	5.0
+gem:eraclea	Eraclea	IT	45.58	12.68	79.1
+gem:grado	Grado	IT	45.68	13.40	59.5
+gem:montresta	Montresta	IT	40.37	8.50	5.8
+gem:roseto-degli-abruzzi	Roseto degli Abruzzi	IT	42.68	14.02	24.7
+gem:fondi	Fondi	IT	41.35	13.42	40.5
+gem:porto-empedocle	Porto Empedocle	IT	37.29	13.53	38.5
+gem:ladispoli	Ladispoli	IT	41.95	12.07	29.2
+gem:katwijk	Katwijk	NL	52.20	4.42	54.0
+gem:velez-malaga	Vélez-Málaga	ES	36.78	-4.10	48.8
+gem:chiclana-de-la-frontera	Chiclana de la Frontera	ES	36.42	-6.15	41.1
+gem:certaldo	Certaldo	IT	43.55	11.04	88.7
+gem:omegna	Omegna	IT	45.88	8.41	20.5
+gem:hoogeveen	Hoogeveen	NL	52.72	6.47	33.0
+gem:genuri	Genuri	IT	39.74	8.92	9.6
+gem:fosdinovo	Fosdinovo	IT	44.13	10.02	18.0
+gem:pauli-arbarei	Pauli Arbarei	IT	39.66	8.92	4.2
+gem:montevarchi	Montevarchi	IT	43.52	11.57	63.5
+gem:la-chapelle-du-chatelard	La Chapelle-du-Châtelard	FR	46.07	5.03	4.1
+gem:arromanches-les-bains	Arromanches-les-Bains	FR	49.34	-0.62	52.3
+gem:poissy	Poissy	FR	48.93	2.04	112.2
+gem:settimo-vittone	Settimo Vittone	IT	45.55	7.83	7.7
+gem:delfzijl	Delfzijl	NL	53.33	6.92	29.4
+gem:nemi	Nemi	IT	41.72	12.72	33.7
+gem:san-giuliano-terme	San Giuliano Terme	IT	43.76	10.44	15.0
+gem:monte-san-savino	Monte San Savino	IT	43.33	11.73	17.2
+gem:martina-franca	Martina Franca	IT	40.70	17.33	85.7
+gem:wageningen	Wageningen	NL	51.96	5.66	93.1
+gem:fucecchio	Fucecchio	IT	43.73	10.80	17.7
+gem:meppel	Meppel	NL	52.70	6.19	38.9
+gem:marostica	Marostica	IT	45.75	11.66	43.0
+gem:borgo-san-lorenzo	Borgo San Lorenzo	IT	43.96	11.39	31.4
+gem:san-vincenzo	San Vincenzo	IT	43.10	10.54	19.4
+gem:gardone-riviera	Gardone Riviera	IT	45.62	10.56	33.2
+gem:castel-del-monte-it	Castel del Monte	IT	42.37	13.73	132.7
+gem:mezzano	Mezzano	IT	46.15	11.81	19.1
+gem:crespi-d-adda	Crespi d'Adda	IT	45.60	9.54	28.8
+gem:kuhmo	Kuhmo	FI	64.13	29.52	23.4
+gem:la-flotte	La Flotte	FR	46.19	-1.33	15.8
+gem:saint-savin	Saint-Savin	FR	46.57	0.86	7.4
+gem:lliria	Llíria	ES	39.63	-0.60	22.2
+gem:winslow	Winslow	GB	51.94	-0.89	33.1
+gem:borgo-valbelluna	Borgo Valbelluna	IT	46.06	12.08	10.6
+gem:klirou	Klirou	CY	35.02	33.18	8.8

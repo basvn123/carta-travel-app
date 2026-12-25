@@ -295,15 +295,25 @@ const PRACTICAL = ['vignette', 'vignet', 'toll', 'tolls', 'peaje', 'peajes', 'pe
 const QUESTION = new Set(['is', 'are', 'does', 'do', 'can', 'will', 'was', 'ist', 'sind', 'hat', 'gibt', 'lohnt', 'kan', 'heeft', 'zijn', 'est', 'es', 'e', 'son', 'tiene', 'hay', 'ha', 'vale', 'merece', 'vaut']);
 
 // ---- Names --------------------------------------------------------------------
-// Places the catalogue holds that are ordinary words in one of the six
-// languages. Lower case in the middle of a sentence they are the word:
-// "somewhere nice", "für eine Woche", "the best bar", "temporada alta".
-const COMMON = new Set(('nice split bath cork reading battle sandwich orange wells lens are ask bar place hot list lies loop lost moss ripple rum ruse sandy thorn tours worth anger barking best bury core '
-  + 'dale deal derby each eyes hook leek leer mode odder ogre over plunge puke tab sort manger marin marken melk regen essen baden berg bergen fur oder die halle vis loket minden campo barco cara caro '
-  + 'alta baja flores frontera guarda fermo posada pergola corte quart roja fondi nes muro muros paredes allegre costa pico seda scala mora modica borgo borre sindi sella ede oss pau als van sale luz vik '
-  + 'mar man paul kali lion lune mars stage buck cross crest ager arca arco banda bande boda boden bondo bosa bourg bovec bran camino campi castelli chard chora comino cuba cury dover downe eus fano farso foia '
-  + 'genes golem holt jena kind kiel lune marsa mello melle messel mori nadur nette omis opi orange perla piana pino pinos polje posta potes potoc raba rose salt sami sande scale sete siano soria stans star store '
-  + 'alle auch aucun baia coca fry grazie grado hot knock namen noto permet settle stampa toro warten werfen rilievo buren svit tata tui tuin una vera vic villa vir vulcan zone agde solo ruinen redondo sterzing reis casa valle vals rest ham hall gap mol mons tisno').split(' '));
+// Places the catalogue holds that are ordinary words, by the language they are a word in. There a name in
+// lower case in the middle of a sentence is the word: "somewhere nice", "für eine Woche", "the best bar",
+// "temporada alta". In any other language it is a name like all the others: "Fano con i bambini", "Kiel".
+// `any` are words that are part of names and brands everywhere ("Casa Blanca", "Villa Aurora").
+const WORD_IN = Object.entries({
+  any: 'spa sandwich bar rum tours derby pergola costa scala borgo als van mar paul kali lion mars arca bande camino chora cuba golem marsa mello mori sami sande star hall ham rose salt solo casa villa vera tata tui coca mode zone paredes pico vis',
+  en: 'nice split bath cork reading battle orange wells lens are ask place hot list lies loop lost moss ripple ruse sandy thorn worth anger barking best bury core dale deal each eyes hook leek leer odder ogre over plunge puke tab sort manger '
+    + 'fur die quart sale man stage buck cross crest dover downe bran chard kind genes holt scale store fry knock settle vulcan rest gap',
+  nl: 'essen skien lens lies loop best deal leek leer over tab marken melk regen baden berg bergen die loket minden borre man stage kind alle namen warten buren tuin reis vals rest mol grazie',
+  de: 'mitte fussen orange lies lost deal leer tab marken regen essen baden berg bergen fur oder die halle quart man boda boden holt kind nette rose alle auch namen warten werfen ruinen reis rest hot',
+  fr: 'assise orange place ruse ogre sort manger marin halle nes quart lune stage bourg chard nette omis potes aucun permet',
+  es: 'dale leer lagos tarifa tomar aguilas campo barco cara caro alta baja flores frontera guarda posada corte roja muro muros seda mora pau luz stage arco banda boda comino genes perla pino pinos posta potes grado toro una redondo valle vals',
+  it: 'alle sella celle noia campo cara caro alta guarda fermo corte fondi muro allegre seda mora modica sale stage arco banda campi castelli dover perla piana pino posta scale sete siano baia grazie grado noto stampa toro rilievo una valle opi',
+}).reduce((m, [lang, list]) => { for (const w of list.split(' ')) m.set(w, [...(m.get(w) || []), lang]); return m; }, new Map());
+/** The languages a question is written in: the app's, and another one it holds a small word of ("wandelen in de bergen" in an English app). */
+const tonguesOf = (toks, lang) => new Set(['any', lang, ...LANGS.filter((l) => l !== lang && toks.some((w) => SMALL[l].has(w) && !SMALL[lang]?.has(w) && !WORD_IN.has(w)))]);
+const worded = (w, tongues) => !!WORD_IN.get(w)?.some((l) => tongues.has(l));
+/** Whether a name is an ordinary word for whoever wrote this. English is read everywhere: "nice beaches" in a Dutch app. */
+const ordinary = (w, tongues) => worded(w, tongues) || !!WORD_IN.get(w)?.includes('en');
 // What stands before a place in the six languages. "A" is a place word in
 // Italian and Spanish and an article in English, so English leaves it out.
 const BEFORE_PLACE = new Set(('to in at near around from visit visiting via through versus vs or about naar bij rond rondom vanuit nach bei aus um ab von da ad di per vers depuis desde hacia '
@@ -554,6 +564,7 @@ export function buildAskVocab(ctx) {
 }
 
 // Small words of the six languages, for the places that are also words.
+const SMALL = Object.fromEntries(LANGS.map((l) => [l, new Set(STOP[l].split(' '))]));
 const STOP_ALL = new Set(LANGS.flatMap((l) => STOP[l].split(' ')).filter((w) => !['place', 'nice'].includes(w)));
 // Before the place a way goes to, and before the one it starts from ("de" and "von" are also "of").
 const TOWARD = new Set(['to', 'naar', 'nach', 'a', 'ad', 'au', 'vers', 'hasta', 'hacia', 'en', 'in', 'per', 'zu', 'zum', 'into', 'verso', 'till', 'tot', 'bis']);
@@ -645,7 +656,7 @@ function weekSpan(toks, text) {
 const NAME_WORDS = 5;
 /** Every place named in the question, longest name first, never a word the
  *  reader's language uses for something else unless it is the only reading. */
-function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = () => true) {
+function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = () => true, tongues = ANY) {
   const out = [];
   for (let i = 0; i < toks.length; i++) {
     if (used[i]) continue;
@@ -657,9 +668,16 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
       const places = list.filter((e) => e.kind === 'place');
       if (!places.length) break;
       const other = list.some((e) => e.kind !== 'place');
+      // A word for something else is the place by its capital only where that is the whole name: "Lagos", not the Alcázar of Segovia.
+      // Malta is the country, Monaco the one place of it.
       // "Crete" is the island, not the airport town that is found under its name.
       if (list.some((e) => e.kind === 'area')) break;
-      if (n === 1 && COMMON.has(key) ? !isName(i) || (other && !preferPlace && !MEANT.has(isName(i))) : n === 1 && (stop.has(key) || (other && !preferPlace && isName(i) !== BESIDE))) break;
+      // "Bergen" is mountains in Dutch and German, and only the town in English.
+      const owned = places.some((e) => (e.own ? e.own.has(key) : words(String(e.label).replace(/\s*\(.*$/, '')).join(' ') === key));
+      const foreign = n === 1 && WORD_IN.has(key) && !ordinary(key, tongues);
+      if (n === 1 && ordinary(key, tongues) ? !isName(i) || (other && !preferPlace && !MEANT.has(isName(i))) : n === 1 && !foreign && (stop.has(key) || (other && !preferPlace && isName(i) !== BESIDE && !(isName(i) === SURE && (places.some((e) => e.only) || !list.some((e) => e.kind === 'country')) && owned)))) break;
+      // "In campo" is in the field: a second name of a place that is a word is that place only with its capital.
+      if (n === 1 && !owned && worded(key, tongues) && !MEANT.has(isName(i))) break;
       const best = [...places].sort((a, b) => (b.weight || 0) - (a.weight || 0))[0];
       out.push({ i, n, id: best.value, entry: best });
       i += n - 1;
@@ -669,19 +687,24 @@ function placeMentions(toks, used, vocab, stop, preferPlace = false, isName = ()
   return out;
 }
 
+const ANY = new Set(['any', 'en']);
+/** What follows a place that opens the question. */
+const FOLLOWS = new Set('with without for in met zonder voor mit ohne im avec sans pour con sin para senza per'.split(' '));
 /** A name by its capital in the middle of a sentence: "in Bergen" is no mountain. */
 const SURE = 'sure';
 /** A name by the place it is held against: "Lagos o Tavira" is no lake. */
 const BESIDE = 'beside';
 const MEANT = new Set([SURE, BESIDE]);
 /**
- * Whether a word that is also a place (COMMON) is meant as the place: it is the
+ * Whether a word that is also a place (WORD_IN) is meant as the place: it is the
  * whole question, or it has a place's capital, or it stands where a place
  * stands: after "to" or "in", or beside an "or" with another place.
  */
-function nameTest(toks, caps, vocab, lang) {
+function nameTest(toks, typed, vocab, lang, tongues) {
+  // A line that is all capitals ("Nice Beaches With Kids") tells nothing by them.
+  const caps = typed?.length > 3 && typed.every(Boolean) ? null : typed;
   const isPlace = (w) => vocab.byKey.get(w)?.some((e) => e.kind === 'place');
-  const only = (w) => (vocab.byKey.get(w)?.every((e) => e.kind === 'place') && !COMMON.has(w) ? BESIDE : true);
+  const only = (w) => (vocab.byKey.get(w)?.every((e) => e.kind === 'place') && !ordinary(w, tongues) ? BESIDE : true);
   const anyCaps = !!caps?.some((c, i) => c && i > 0);
   const near = new Set(L.near.map((x) => x.split(' ').pop()));
   // What can follow a place in lower case: nothing, a month, a figure, a small word. "In nice weather" is no place.
@@ -692,11 +715,19 @@ function nameTest(toks, caps, vocab, lang) {
     const w = toks[i];
     if (toks.length === 1) return true;
     const [prev, next] = [toks[i - 1], toks[i + 1]];
-    if (i === 0 && w !== 'fur' && w !== 'oder' && (timed(1) || (['in', 'im', 'en', 'a', 'for', 'voor', 'pour', 'para', 'per'].includes(next) && timed(2)))) return true;
-    if (i > 0 && caps?.[i] && lang !== 'de') return SURE;
+    const here = worded(w, tongues);
+    const starts = i === 0 && caps?.[0];
+    if (starts && !here && FOLLOWS.has(next)) return SURE;
+    // "cork à vélo", "derby met 100 euro": an English word before a small word of the language that is asked in.
+    if (i === 0 && !here && WORD_IN.has(w) && SMALL[lang]?.has(next) && !SMALL.en.has(next)) return SURE;
+    if (i === 0 && !['fur', 'oder', 'regen'].includes(w) && (timed(1) || (['in', 'im', 'en', 'a', 'for', 'voor', 'pour', 'para', 'per', ...(here && lang === 'de' ? [] : ['with', 'met', 'mit', 'avec', 'con'])].includes(next) && timed(2)))) return starts && lang !== 'de' ? SURE : true;
+    // "Leek with kids", "Worth for a weekend": a word with something said of it, and in German only one that is no German word.
+    if (starts && FOLLOWS.has(next) && lang !== 'de') return SURE;
+    if (starts && lang !== 'de' && !here) return next && !STOP_ALL.has(next) && WORD_IN.get(w)?.includes('en') ? false : SURE;
+    if (i > 0 && caps?.[i] && !(lang === 'de' && here)) return SURE;
     if (CONNECT.has(next) && isPlace(toks[i + 2]) && w !== 'oder') return only(toks[i + 2]);
     if (CONNECT.has(prev) && isPlace(toks[i - 2]) && w !== 'oder') return only(toks[i - 2]);
-    const placed = BEFORE_PLACE.has(prev) || near.has(prev) || (prev === 'a' && lang !== 'en') || (prev === 'en' && lang !== 'nl');
+    const placed = BEFORE_PLACE.has(prev) || (near.has(prev) && !(prev === 'a' && lang === 'en')) || (prev === 'a' && lang !== 'en') || (prev === 'en' && lang !== 'nl');
     if (!placed || w === 'fur' || w === 'oder' || (w === 'regen' && prev !== 'in' && prev !== 'nach')) return false;
     // German writes every noun with a capital, so there the small word before it has to carry it.
     if (caps?.[i]) return true;
@@ -801,6 +832,22 @@ export function parseIntent(text, ctx) {
     && toks.slice(said2[0].i + 1, said2[1].i).some((w) => CHOICE.has(w)) ? said2.map((x) => x.m) : null;
   if (pair) { cues.when = true; said2.forEach((x) => { used[x.i] = true; }); monthRange = pair; }
 
+  // "Ponte di Legno", "Cinque Terre", "Tre Cime": a name of more words is one name, and none of its words is a bridge day or a figure.
+  // "Worth with kids": so is a place that opens the question with something said of it.
+  const tongues = tonguesOf(toks, lang);
+  const isName = nameTest(toks, caps, vocab, lang, tongues);
+  const held = [];
+  for (let i = 0; i < toks.length; i++) {
+    for (let n = Math.min(NAME_WORDS, toks.length - i); n >= (WORD_IN.has(toks[i]) && isName(i) === SURE ? 1 : 2); n--) {
+      const run = toks.slice(i, i + n);
+      if (used.slice(i, i + n).some(Boolean) || run.some((w) => /^\d/.test(w)) || (n > 1 && run.every((w) => STOP_ALL.has(w)))) continue;
+      if (!vocab.byKey.get(run.join(' '))?.some((e) => e.kind === 'place' || e.kind === 'area')) continue;
+      for (let j = i; j < i + n; j++) { used[j] = true; held.push(j); }
+      i += n - 1;
+      break;
+    }
+  }
+
   // Pass 1: the question words and the trip around the place.
   for (let i = 0; i < toks.length; i++) {
     if (used[i]) continue;
@@ -902,7 +949,7 @@ export function parseIntent(text, ctx) {
   if (asks.first === 'cost' && !budget.days) cues.plan = false;
 
   // Pass 2: where from ("from Biarritz"), then the places asked about.
-  const isName = nameTest(toks, caps, vocab, lang);
+  for (const i of held) used[i] = false;
   let around = null;
   let homeward = false;
   for (let i = 0; i < toks.length; i++) {
@@ -918,7 +965,7 @@ export function parseIntent(text, ctx) {
   // After "when", "what is" or "plan" a name is read as the place first
   // ("when to go to Bergen" is the city, not the Dutch for mountains).
   const asked = asks.list.length > 0 || asks.compare || asks.car;
-  let mentions = placeMentions(toks, used, vocab, stop, cues.when || cues.about || cues.plan || asked, isName);
+  let mentions = placeMentions(toks, used, vocab, stop, cues.when || cues.about || cues.plan || asked, isName, tongues);
   const verb = asks.compare;
   homeward = homeward && mentions.length >= 2;
   const way = !verb && !homeward && mentions.length >= 2 ? wayOf(toks, mentions, asks.first === 'go' || !!budget.mode) : null;
@@ -988,8 +1035,11 @@ export function parseIntent(text, ctx) {
     if (n) take(used, i, n);
   }
   // A word that is only a word here ("nice", "für", "best") is no place below either.
-  const blocked = new Set(toks.filter((w, i) => !used[i] && COMMON.has(w) && !isName(i)));
+  const blocked = new Set(toks.filter((w, i) => !used[i] && ordinary(w, tongues) && !isName(i)));
   const read = maskedVocab(vocab, blocked);
+  // Only a word of another language: "split the cost" is no question about Split, "motel one reading parkplatz" may be one about Reading.
+  const strange = [...blocked].filter((w) => w.length > 2 && !STOP_ALL.has(w) && !FILLER.has(w) && !worded(w, tongues));
+  const word = strange.length === 1 ? strange[0] : null;
 
   const rest = toks.filter((_, i) => !used[i]).join(' ');
   // A whole question, never a word still being typed: the trailing space
@@ -1104,6 +1154,9 @@ export function parseIntent(text, ctx) {
     // "Somewhere nice": a wish with nothing to filter on.
     vague: asks.vague,
     unknown,
+    // The names it was read with, and the one word that is also a place and was read as the word ("motel one reading parkplatz").
+    named: mentions.map((m) => toks.slice(m.i, m.i + m.n).join(' ')),
+    ...(word ? { word } : {}),
     fragment: parsed.fragment,
     ...(land ? { ground: { cc: land.cc || null, name: saidAs(text, land) || land.name, ids: land.ids, ...(land.said < TOLD ? { told: land.said } : {}) } } : {}),
     text: String(text || '').slice(0, 200),

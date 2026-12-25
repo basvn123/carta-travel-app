@@ -413,6 +413,8 @@ export function askScope(text, raw, { ref = null, towns = null, rows = null, are
   for (const c of names) {
     if (c.sure) {
       const key = foldName(c.name);
+      // "Le Cap d'Agde" is a town of France, whatever Le Cap is.
+      if (raw?.named?.some((x) => x !== key && ` ${x} `.includes(` ${key} `))) continue;
       const near = NEAR_OUTSIDE.find(([list]) => list.includes(key));
       return { kind: 'outside', place: c.name, nearest: near ? nearestCovered(near[1], rows) : [] };
     }

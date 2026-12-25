@@ -111,6 +111,17 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Constant: `ASKED`, `INSIDE`, `LEAD` in `continent-app/src/lib/ask/unread.js`; `GOES_ON`, `OF_A_NAME`, `MORE_OF` in `continent-app/src/lib/ask/read.js`
 - Test: `continent-app/tests/askUnread.test.mjs`
 
+### ASK-050 A name of our own catalogue (E1, E7)
+- Decides: whether a name is one of our places, and which.
+- Rule: a name that stands in the catalogue as typed (capitals, accents and hyphens aside), also as the app shows it in the reader's language, is that place. It wins over any place that only carries it as a second name (Tulcea is the town, not the Danube Delta), except when the other is more than 100 times better known (Roma in Sweden, and Rome). There is no list of exceptions per name.
+- Rule: a name of two words and more is one name: "Ponte di Legno" holds no long weekend, "Cinque Terre" no five.
+- Rule: a name that is also an ordinary word is the word, in lower case, for whoever writes that language, and for everybody when it is an English word ("nice beach"). In another language it is a name like all others. With its capital inside the sentence, or first with something said of it ("Leek with kids"), it is the place; German gives every noun a capital, so there a German word needs "in" or "nach" before it. A second name that is a word needs its capital too.
+- Rule: the chat asks back ("Did you mean Reading?") when nothing else was read and the word is a word of another language, or when a strange first word stands before the place ("Oktoberfest Munich dates"). It never says it does not have a place it has.
+- Rule: two places of one name: the exact spelling decides (Višegrad, Visegrád, Frankfurt (Oder)), else the better known one. When they lie in two countries, the answer says which it read.
+- Constant: `FAMOUS` in `continent-app/src/lib/ask/names.js`; `WORD_IN`, `FOLLOWS` in `continent-app/src/lib/ask/intent.js`
+- Check: `node scripts/eval/catalogue-names.mjs` in `continent-app/` asks 46,152 questions, every place by its name in six languages, plain and as people type (10 to 25 minutes).
+- Test: `continent-app/tests/askCatalogueNames.test.mjs` (a fixed sample and the ordinary words of `evals/names/ordinary-words.json`)
+
 ### ASK-008 Which sources are searched per question type
 - Decides: whether passages about sights, trails and highlights can back an answer.
 - Rule: find, near, budget: dest + highlight; plan: dest + highlight + trail; about: highlight + sight + trail; when: highlight; compare: highlight + sight. Up to 12 place ids and the country go along as filters; up to 5 unknown words go to the lexicon.

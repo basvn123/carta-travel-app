@@ -18,7 +18,8 @@
  *     outside   the place outside Europe it names
  *     place     the one place it is about, an id
  *     about     true when the page or the last answer gave the place
- *     readAs    [{ said, id, city }] (id null for a country) names that were misspelt and how they were read, else absent
+ *     readAs    [{ said, id, city }] (id null for a country) names that were misspelt and how they were read, else absent;
+ *               `land` is true for a name places in two countries have: the chat adds the country
  *     sights    [{ said, id }] sights the question names and the covered place each lies at, when that is what placed it
  *     unread    [name] names in the question nothing could read: the chat says so, else absent
  *     lost      true when nothing is left to answer without them: no place is shown
@@ -38,10 +39,11 @@ import { parseIntent } from './intent.js';
 import { afterNod, asksOn, bindFollowUp, staysNear } from './followup.js';
 import { placeCandidate } from './outside.js';
 import { askScope, mentionedBy, needsGazetteer, plain } from './scope.js';
-import { inEnglish, plus, withNames } from './names.js';
+import { inEnglish, isShared, plus, spelt, withNames } from './names.js';
 import { nearNames, nearPlace } from './nearName.js';
 import { breaksOff, mayLookUp, talkOf } from './talk.js';
 import { isOn } from '../flags.js';
+import { cityLabel } from '../placeName.js';
 import { isSight, sightsIn } from './sights.js';
 import { ASKED, bareName, doubted, inLonger, nearWhat, orWhat, pairIn, unreadNames, wholeName } from './unread.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
@@ -88,11 +90,17 @@ function scoped(intent, on, { vocab, lang, now }) {
 const NAMES = 3;
 
 export function readQuestion(turn, ctx) {
-  const vocab = withNames(ctx.vocab, ctx.rows);
+  const all = withNames(ctx.vocab, ctx.rows, ctx.lang);
+  const vocab = spelt(all, turn.q);
   const q = doubted(inEnglish(turn.q, vocab));
   const asked = q === turn.q ? turn : { ...turn, q };
   const r = readWith(asked, { ...ctx, vocab }, NAMES);
-  return withUnread(asked, { ...ctx, vocab }, bySight(asked, { ...ctx, vocab }, r) || r);
+  const out = withUnread(asked, { ...ctx, vocab }, bySight(asked, { ...ctx, vocab }, r) || r);
+  // "3 days in Faro": two countries have one, the better known is read, and the chat says which.
+  const both = out.readAs || out.scope || vocab !== all ? null : (out.intent?.named || []).find((k) => isShared(all, k));
+  const id = both && vocab.byKey.get(both).find((e) => e.kind === 'place')?.value;
+  const p = id && idsOf(out).includes(id) && out.shape !== 'about' ? ctx.rows?.find((x) => x.id === id) : null;
+  return p ? { ...out, readAs: [{ said: [...turn.q.matchAll(/[\p{L}\p{M}'’-]+/gu)].find((m) => plain(m[0]).trim() === both)?.[0] || cityLabel(p.city), id, city: p.city, land: true }] } : out;
 }
 
 /** What a question still asks for: a place, or something to look for. */
@@ -131,6 +139,8 @@ function withUnread(turn, ctx, r) {
   const rest = names.reduceRight((q, x) => `${q.slice(0, x.at)} ${q.slice(x.end)}`, turn.q);
   const without = readWith({ ...bare, q: rest }, ctx, NAMES);
   const said = names.map((x) => x.said);
+  // "Elfstedentocht Dokkum route": the first word of a sentence has its capital anyway, so the place beside it may well be meant. The chat asks.
+  const meant = (p, x) => ({ ...r, ...mean(turn.q, x.said, p) });
   const lost = (p = null, key = '') => ({
     ...r, ...(p ? { ask: { said: names.find((x) => x.said.includes(key))?.said || key, id: p.id } } : {}), kind: null, shape: null, place: null, about: false, unread: said, lost: true,
     intent: { type: 'find', facets: {}, monthRange: null, budget: {}, places: [], compare: [], unknown: said, fragment: '', text: r.intent.text },
@@ -145,9 +155,11 @@ function withUnread(turn, ctx, r) {
     const x = key ? names.find((n) => n.said !== key && n.said.includes(key)) : null;
     // "Irving Berlin", "Oxford Street", "Battle of the Bulge": the place is only a word of the name. It is no answer; the chat
     // offers to read it so. German writes "Unterkunft Berlin" the same way: there it counts inside the sentence or in a choice.
-    const inside = !!x && (x.said.startsWith(`${key} `) || inLonger(turn.q, key, unknown, { lang, tied: x.tied })) && (lang !== 'de' || x.at > 0 || x.tied);
+    // So does Dutch with a word made of two ("Elfstedentocht Dokkum"), which is longer than a name.
+    const oneWord = lang === 'de' || (lang === 'nl' && /^\p{L}{10,}\s/u.test(turn.q));
+    const inside = !!x && (x.said.startsWith(`${key} `) || inLonger(turn.q, key, unknown, { lang, tied: x.tied })) && (!oneWord || x.at > 0 || x.tied);
     if (inside && turn.on) return { ...r, unread: said };
-    if (inside) return placed(without) && !without.scope && !without.lookUp ? { ...without, q: r.q, heard: r.heard, unread: said, intent: { ...without.intent, text: r.intent.text } } : lost(p, key);
+    if (inside) return placed(without) && !without.scope && !without.lookUp ? { ...without, q: r.q, heard: r.heard, unread: said, intent: { ...without.intent, text: r.intent.text } } : x.at === 0 && !x.said.startsWith(`${key} `) ? meant(p, x) : lost(p, key);
     // "Kings of Leon", "Tower of Gilgamesh": what is of a place mostly lies there, so it may stand, with the note.
     return x && !['de', 'nl'].includes(lang) ? { ...r, unread: said } : r;
   }
@@ -201,6 +213,9 @@ function onlyOne(turn, ctx, r) {
   const one = readWith({ ...bare, q: turn.q.replace(pair.said, () => pair.sides[town[0] ? 0 : 1]) }, ctx, NAMES);
   return { ...(one.scope || one.lookUp ? r : { ...one, q: r.q, heard: r.heard, intent: { ...one.intent, text: r.intent.text } }), unread: [pair.said] };
 }
+
+/** The question back: "Did you mean Reading?". `ask` is the question with the place in it. */
+const mean = (q, said, p) => ({ kind: null, shape: 'mean', place: null, about: false, lookUp: null, outside: null, scope: { kind: 'mean', said, id: p.id, place: cityLabel(p.city), ask: q.replace(said, () => cityLabel(p.city)) } });
 
 /** Every run of words in a name, the longest first. */
 function partsOf(name) {
@@ -302,7 +317,10 @@ function readWith(turn, ctx, more) {
     const it = exactly(parseIntent(said, { vocab, lang, now }));
     own = it;
     alone = i === 0 || !rest || !!placeOf(it) || it.compare?.length > 1;
-    const k = (keep) => readKind(said, { lang, facets: it.facets, monthRange: it.monthRange, today: now, keep });
+    // "Lagos con niños" is about the town, and about no lake: a name of one word that was read as the place is no wish as well.
+    const names = new Set((it.named || []).filter((x) => !x.includes(' ')));
+    const wish = names.size ? said.replace(/[\p{L}\p{M}]+/gu, (x) => (names.has(plain(x).trim()) ? ' ' : x)) : said;
+    const k = (keep) => readKind(wish, { lang, facets: it.facets, monthRange: it.monthRange, today: now, keep });
     if (alone) {
       intent = it;
       kind = FIXED.has(shapeOf(heard, it)) ? null : k(null);
@@ -332,6 +350,9 @@ function readWith(turn, ctx, more) {
   if (talk) return declined({ kind: 'talk', talk });
   const lookUp = gaz === undefined ? needsGazetteer(q, own, words.ref, words) : null;
   const scope = lookUp ? null : askScope(q, own, { ...words, towns: gaz?.towns || null, areas: gaz?.areas || null });
+  // Never "Viantra does not have Golem" of a town it has: read as a word, and meant as the place.
+  const ours = scope?.kind === 'lacking' ? rows?.find((p) => p.id === vocab.byKey?.get(plain(scope.place).trim())?.find((e) => e.kind === 'place')?.value) : null;
+  if (ours) return declined(mean(q, scope.place, ours).scope);
   // "Salzbrug": nothing knows it, and it is one slip from a place. Read as that place, and the chat says so.
   const slip = more && !lookUp ? misspelt(q, own, scope, { vocab, rows, lang }) : null;
   // "Trentino" for Trentino-Alto Adige is no slip: the answer shows the whole name itself.
@@ -393,6 +414,10 @@ function readWith(turn, ctx, more) {
   if (kind && !kind.near && placeOf(intent)) kind = { ...kind, near: placeOf(intent) };
   const place = placeOf(intent);
   const shape = kind ? 'kind' : shapeOf(heard, intent);
+  // "motel one reading parkplatz": nothing was read, and one word of it is a word elsewhere and a place. The chat asks whether that was meant.
+  const also = !shape && !lookUp && !chat.follows && own?.word ? rows?.find((p) => p.id === vocab.byKey?.get(own.word)?.find((e) => e.kind === 'place')?.value) : null;
+  const typed = also && [...q.matchAll(/[\p{L}\p{M}]+/gu)].find((m) => plain(m[0]).trim() === own.word)?.[0];
+  if (typed) return { ...declined({ kind: 'mean' }), ...mean(q, typed, also) };
   // Nothing was read, and nothing in the line is about travelling. With ask-talk a line that stops halfway
   // is asked for the rest; without it a joke or a sum is off topic. Any other line gets "no answer to that yet".
   if (!shape && !lookUp && !chat.follows && !mayLookUp(q)) {

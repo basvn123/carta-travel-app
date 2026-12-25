@@ -4,10 +4,14 @@
  * all. The names themselves are data (src/data/ask-names.js, made from
  * GeoNames by scripts/build_ask_names.py), loaded with the chat only.
  *
- *   withNames(vocab, rows) the vocabulary of buildAskVocab, with every name of
+ *   withNames(vocab, rows, lang)
+ *                          the vocabulary of buildAskVocab, with every name of
  *                          that file in it, once: "Digione" is Dijon, "Schottland"
  *                          is the part of Great Britain it is. The same object
  *                          comes back, so the second reading (fields.js) has them too
+ *   spelt(vocab, q)        the vocabulary for one question that writes a name exactly as the catalogue does where another
+ *                          place has the plainer spelling: "Višegrad" beside "Visegrád", "Frankfurt (Oder)"
+ *   isShared(vocab, key)   a name places in two countries have
  *   groundOf(code)         a region: { code, cc, name, ids } with its covered places
  *   regionNamed(name)      the region that opens with this name ("Mecklenburg"), or null
  *   plus(vocab, name, e)   the vocabulary for one question, with one name more
@@ -25,6 +29,8 @@
  * Pure: no React, no fetch.
  */
 import { kmBetween, words } from '../guidedSearch.js';
+import { cityLabel } from '../placeName.js';
+import { townNameIn } from '../townNames.js';
 import { AREAS, ELSEWHERE, LAKES, LANDS, PLACES, REGIONS, TOWNS, WORDS } from '../../data/ask-names.js';
 
 const set = (s) => new Set(s.split(' '));
@@ -70,9 +76,67 @@ const MORE = ['pl', 'pt', 'sv'];
 const PL_MONTHS = ['styczniu stycznia', 'lutym lutego', 'marcu marca', 'kwietniu kwietnia', 'maju maja', 'czerwcu czerwca', 'lipcu lipca', 'sierpniu sierpnia', 'wrzesniu wrzesnia', 'pazdzierniku pazdziernika', 'listopadzie listopada', 'grudniu grudnia'];
 
 const done = new WeakSet();
+/** By vocabulary: `twins`, the names only their exact spelling tells apart, as [name in lower case, folded, entry], and `shared`, the names of two countries. */
+const exact = new WeakMap();
+/** The names a place goes by itself. `short`: without what stands in brackets ("Visegrád (Danube Bend)"). `part`: "Vík" of "Vík & South Coast". */
+const ownNames = (city) => {
+  const short = String(city).replace(/\s*\(.*$/, '');
+  const out = [{ name: city }, { name: cityLabel(city) }, { name: short, short: true }, { name: short.split(/\s+&\s+/)[0], short: true, part: true }];
+  return out.filter((x, i) => out.findIndex((y) => y.name === x.name) === i);
+};
+// So many times better known than the village of the same name, and it is the one that is meant: Rome, not Roma in Sweden.
+const FAMOUS = 100;
+// As the words of a question are read: "Frankfurt (Oder)" is two words, and "&" is read as "and".
+const keyOf = (name) => words(String(name).replace(/&/g, ' and ').replace(/[()'’-]/g, ' ')).join(' ');
+/**
+ * A place's own name is that place, before any other that only carries it as a second name: Tulcea is the town,
+ * not the Danube Delta. The name the app shows in this language is its own as well: "Nauplia" on the Italian card of Nafplio.
+ * Between two that both are called so the better known one is read, as everywhere.
+ */
+function ownFirst(vocab, rows, lang) {
+  const { byKey } = vocab;
+  const entry = new Map((vocab.places || []).map((e) => [e.value, e]));
+  const w = (e) => e.weight || 0;
+  const own = new Map();
+  for (const p of rows) {
+    const e = entry.get(p.id);
+    // With its brackets only as it is written (`exact`): "Frankfurt oder Berlin" is no Frankfurt (Oder).
+    if (e) for (const x of [...ownNames(p.city), ...[townNameIn(p.id, lang)].filter(Boolean).map((name) => ({ name }))]) { const k = /\(/.test(x.name) ? '' : keyOf(x.name); if (k) (e.own ||= new Set()).add(k); if (k) own.set(k, [...(own.get(k) || []), { e, ...x }]); }
+  }
+  const of = {};
+  for (const p of rows) (of[p.iso2] ||= []).push(p.id);
+  for (const [id] of Object.values(of).filter((l) => l.length === 1)) if (entry.has(id)) entry.get(id).only = true;
+  const twins = [];
+  const shared = new Set();
+  for (const [k, all] of own) {
+    // A first part counts only where no place is called that by itself.
+    const mine = all.some((x) => !x.part) ? all.filter((x) => !x.part) : all;
+    const list = byKey.get(k) || [];
+    const most = Math.max(...mine.map((x) => w(x.e)));
+    const rest = list.filter((e) => e.kind !== 'place' || mine.some((x) => x.e === e) || w(e) > FAMOUS * most);
+    // A shortened name never takes a word that is an area or a country, or another place's.
+    if (mine.every((x) => x.short) && list.some((e) => SPOT.has(e.kind) && !mine.some((x) => x.e === e))) continue;
+    for (const { e } of mine) if (!rest.includes(e)) rest.push(e);
+    const places = rest.filter((e) => e.kind === 'place').sort((a, b) => w(b) - w(a));
+    byKey.set(k, [...rest.filter((e) => e.kind !== 'place'), ...places]);
+    if (new Set(mine.filter((x) => rest.includes(x.e) && w(x.e) * FAMOUS > most).map((x) => x.e.sub)).size > 1) shared.add(k);
+    const best = places[0];
+    for (const x of mine) if (x.e !== best && x.name.toLowerCase() !== k && !mine.some((y) => y.e === best && y.name.toLowerCase() === x.name.toLowerCase())) twins.push([x.name.toLowerCase(), k, x.e]);
+  }
+  for (const p of rows) if (/\(/.test(p.city) && entry.has(p.id)) twins.push([p.city.toLowerCase(), keyOf(p.city), entry.get(p.id)]);
+  exact.set(vocab, { twins, shared });
+}
+/** Whether places in two countries are called this by themselves: then the answer says which one it is about. */
+export const isShared = (vocab, key) => !!exact.get(vocab)?.shared.has(key);
+export function spelt(vocab, q) {
+  const s = String(q || '').normalize('NFC').toLowerCase();
+  const hits = (exact.get(vocab)?.twins || []).filter(([name]) => s.includes(name) && !/[\p{L}\p{N}]/u.test((s[s.indexOf(name) - 1] || '') + (s[s.indexOf(name) + name.length] || '')));
+  return hits.reduce((v, [, k, e]) => ({ ...v, byKey: new Map(v.byKey).set(k, [e]) }), vocab);
+}
+
 const SPOT = new Set(['place', 'area', 'country']);
 
-export function withNames(vocab, rows = null) {
+export function withNames(vocab, rows = null, lang = 'en') {
   if (!vocab?.byKey || done.has(vocab)) return vocab;
   done.add(vocab);
   const { byKey, entries } = vocab;
@@ -115,6 +179,7 @@ export function withNames(vocab, rows = null) {
     for (const n of r.names) add(e, n);
   }
   for (const [name, id] of rowsOf(LAKES)) add(place.get(id), name);
+  if (rows?.length) ownFirst(vocab, rows, lang);
   return vocab;
 }
 
@@ -163,13 +228,32 @@ function uninflected(vocab, w) {
   return best;
 }
 
+/** Where the names of two words and more stand in a text, written with a capital: [[from, to]]. */
+function longNames(s, vocab) {
+  const w = [...s.matchAll(/[\p{L}\p{M}\p{N}'’]+/gu)];
+  const out = [];
+  for (let i = 0; i < w.length; i++) {
+    for (let n = Math.min(5, w.length - i); n >= 2; n--) {
+      const [a, b] = [w[i].index, w[i + n - 1].index + w[i + n - 1][0].length];
+      if (!/^\p{Lu}/u.test(w[i][0]) || !/^\p{Lu}/u.test(w[i + n - 1][0]) || !vocab.byKey.get(words(s.slice(a, b)).join(' '))?.some((e) => e.kind === 'place')) continue;
+      out.push([a, b]);
+      i += n - 1;
+      break;
+    }
+  }
+  return out;
+}
+
 /** A question in Polish, Portuguese or Swedish with its small words in English; any other as it is. */
 export function inEnglish(text, vocab) {
   const s = String(text || '');
-  const l = otherLang(words(s));
+  // "Praia da Falesia" is a name, and tells nothing of the language around it.
+  const names = longNames(s, vocab);
+  const l = otherLang(words(names.reduce((x, [a, b]) => x.slice(0, a) + ' '.repeat(b - a) + x.slice(b), s)));
   if (!l) return s;
   const isName = (k) => vocab.byKey.get(k)?.some((e) => SPOT.has(e.kind) || e.kind === 'month');
   return s.replace(/[\p{L}][\p{L}\p{M}]*/gu, (w, at) => {
+    if (names.some(([a, b]) => at >= a && at < b)) return w;
     const k = words(w).join(' ');
     const up = /^\p{Lu}/u.test(w) && at > 0;
     const en = up ? undefined : ENGLISH[l][k];

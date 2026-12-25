@@ -494,7 +494,7 @@ function scopeView(scope, ctx, w) {
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
   const { t, lang, byId } = ctx;
-  const slips = (made.read.readAs || []).map((x) => t('askv.readAs', { said: x.said, place: byId.get(x.id) ? nameOf(byId.get(x.id), lang) : x.city }));
+  const slips = (made.read.readAs || []).map((x) => t('askv.readAs', { said: x.said, place: `${byId.get(x.id) ? nameOf(byId.get(x.id), lang) : x.city}${x.land ? `, ${countryName(byId.get(x.id)?.iso2, '', lang)}` : ''}` }));
   // Not when the name says it itself ("Colosseum of Rome").
   const sights = (made.read.sights || []).filter((x) => byId.get(x.id)).map((x) => ({ sight: x.said, place: nameOf(byId.get(x.id), lang) }))
     .filter((x) => !plain(x.sight).includes(plain(x.place).trim())).map((x) => t('askv.sightAt', x));

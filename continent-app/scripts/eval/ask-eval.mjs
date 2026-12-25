@@ -56,6 +56,7 @@ import { buildPack } from '../../src/lib/ask/context.js';
 import { makeRetriever } from '../../src/lib/ask/retrieve.js';
 import { outsidePlace } from '../../src/lib/ask/outside.js';
 import { makeLabels } from '../../src/lib/guidedSearch.js';
+import { loadTownNames } from '../../src/lib/townNames.js';
 import { priceDays, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { ASK_BM25_OPTIONS, bm25Doc } from '../../functions/_lib/askTerms.js';
 import { SPARSE_PER_SOURCE, loadSparse, sparseSearch } from '../../functions/_lib/askSparse.js';
@@ -99,7 +100,7 @@ export function loadCatalogue() {
   return { rows, dests: destinations, guided, index, lexicon, countries };
 }
 
-async function catalogs() {
+export async function catalogs() {
   const out = {};
   for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) out[lang] = (await import(`../../src/i18n/${lang}.js`))[lang];
   return out;
@@ -118,6 +119,8 @@ export async function offlineKit({ link = false } = {}) {
   const linkFn = linker ? (m) => linkPlace(linker, m, { whole: true }) : undefined;
   const cats = await catalogs();
   const tFor = (lang) => (k, v) => String(cats[lang][k] ?? cats.en[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? String(v[x]) : m));
+  // The app has a language's town names before its first screen.
+  await Promise.all(Object.keys(cats).map(loadTownNames));
   const vocabs = {};
   for (const lang of Object.keys(cats)) vocabs[lang] = buildAskVocab({ ...cat, t: tFor(lang), lang });
   return { cat, cats, tFor, vocabs, linkFn };
