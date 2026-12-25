@@ -11,8 +11,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EVALS } from '../scripts/eval/run.mjs';
 import { validateResult } from '../scripts/eval/lib/results.mjs';
-import { readRegistry, judgeScoreProblem } from '../../scripts/prompts/registry.mjs';
-import { attackOf, parsePytest, parseTap, score } from '../scripts/eval/adapters/injection.mjs';
+import { evalCode, readRegistry, judgeScoreProblem } from '../../scripts/prompts/registry.mjs';
+import { attackOf, noPytestHere, parsePytest, parseTap, score, withoutPytest } from '../scripts/eval/adapters/injection.mjs';
 import * as booking from '../scripts/eval/adapters/parse-booking.mjs';
 import * as city from '../scripts/eval/adapters/suggest-city.mjs';
 
@@ -68,6 +68,36 @@ test('injection: TAP and pytest outcomes map to attacks; a failed or missing att
   const s = score(set, tap, py);
   assert.equal(s.blocked, 2);
   assert.deepEqual(s.failures.map((f) => f.key).sort(), ['city-02', 'guard-test', 'pd-09']);
+});
+
+const NO_PYTEST_SET = { version: 1, attacks: [{ id: 'ask-01', surface: 'ask' }, { id: 'ask-02', surface: 'ask' }, { id: 'pipe-01', surface: 'pipeline' }] };
+
+test('injection: no pytest is a skip on a machine that is not CI, and an error in CI', () => {
+  const missing = { status: 1, stdout: '', stderr: '/srv/venv/bin/python: No module named pytest\n' };
+  assert.equal(noPytestHere(missing, {}), true);
+  assert.equal(noPytestHere(missing, { CI: 'true' }), false, 'a broken setup in CI must not hide behind a skip');
+  assert.equal(noPytestHere({ status: 1, stdout: "E   ModuleNotFoundError: No module named 'yaml'\n", stderr: '' }, {}), false, 'another missing module is a real error');
+  assert.equal(noPytestHere({ status: 0, stdout: '', stderr: '' }, {}), false);
+});
+
+test('injection: a skip is not measured and not a pass', () => {
+  const r = withoutPytest(NO_PYTEST_SET, { 'attack ask-01 (question, override)': 'pass', 'attack ask-02 (question, reveal)': 'pass' });
+  assert.deepEqual(validateResult(r), []);
+  assert.equal(r.status, 'skipped');
+  assert.equal(r.headline.value, null);
+});
+
+test('injection: without pytest a failed or missing attack still fails, and the pipeline one is not counted', () => {
+  const r = withoutPytest(NO_PYTEST_SET, { 'attack ask-01 (question, override)': 'fail' });
+  assert.deepEqual(validateResult(r), []);
+  assert.equal(r.status, 'fail');
+  assert.equal(r.gate.failures.length, 2);
+});
+
+test('a prompt bump does not go through on an eval that was skipped', () => {
+  assert.equal(evalCode(0, { status: 'pass' }), 0);
+  assert.equal(evalCode(1, { status: 'fail' }), 1);
+  assert.notEqual(evalCode(0, { status: 'skipped' }), 0);
 });
 
 /* ---- parse-booking ---- */
