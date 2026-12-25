@@ -3,6 +3,7 @@
 Run: python -m unittest tests.test_monitor_check -v   (from the repo root)
 """
 import json
+import re
 import sys
 import threading
 import unittest
@@ -233,6 +234,26 @@ class Fares(unittest.TestCase):
         check.notify(payload, f"{url}/hook")
         self.assertIn("normal page on 0 of its last 60", json.dumps(stub.posted))
         stub.stop()
+
+    def test_the_whole_monitor_asks_for_the_report(self):
+        """Through run(), or the check can be unplugged with every other test still green."""
+        stub = Stub()
+        self.addCleanup(stub.stop)
+        healthy(stub)
+        cfg = {**cfg_for(stub), "fares": {"enabled": True, "url": f"{stub.url}/health.json", "max_age_hours": 12}}
+        env = {"CARTA_SUPABASE_URL": stub.url, "CARTA_SUPABASE_SERVICE_KEY": "k"}
+        now = datetime.now(timezone.utc).isoformat()
+        for alarm, failing in (([], set()), (["worker is refused by Google"], {"fares"})):
+            stub.routes["/health.json"] = (200, json.dumps(self.doc(at=now, alarm=alarm)).encode())
+            self.assertEqual({n for n, ok, _ in check.run(cfg, env) if ok is False}, failing)
+
+    def test_it_reads_the_file_the_worker_writes(self):
+        root = Path(__file__).resolve().parents[1]
+        src = (root / "continent-app/workers/flight-sweep/src/index.mjs").read_text(encoding="utf-8")
+        prefix = re.search(r"const FILE_PREFIX = '([^']+)'", src).group(1)
+        name = re.search(r"HEALTH_KEY = `\$\{FILE_PREFIX\}([^`]+)`", src).group(1)
+        targets = json.loads((root / "scripts/monitor/targets.json").read_text(encoding="utf-8"))
+        self.assertTrue(targets["fares"]["url"].endswith(f"/{prefix}{name}"))
 
     def test_off_by_default_is_a_skip(self):
         self.assertIsNone(check.check_fares({"enabled": False})[0][1])

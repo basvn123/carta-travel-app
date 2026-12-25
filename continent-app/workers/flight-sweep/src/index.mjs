@@ -147,7 +147,8 @@ export async function sweepMinute(env, now = Date.now()) {
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
   jobs.forEach((j, k) => {
     const r = results[k];
-    if (!r || !r.ok) { if (r && !r.blocked) counts.failed++; return; }
+    // A page that was not normal is a refusal here too, said or not.
+    if (!r || !r.ok) { if (r && !r.blocked) counts[r.normal === false ? 'blocked' : 'failed']++; return; }
     const best = r.flights[0];
     const direct = r.flights.some((f) => f.stops === 0);
     if (best) counts.ok++; else counts.empty++;

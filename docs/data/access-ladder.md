@@ -39,7 +39,7 @@ Terms checked: **2026-11-07**, official texts for Booking.com, Hostelworld and G
 ## The steps
 
 1. P1: measure Aviasales coverage on the 10,094 routes; switch fares route by route where covered.
-2. When a licensed source covers a route (Aviasales, P1), switch it; Google Flights stays, flagged as a known risk, until then (owner tick T1052-a, 2026-11-12). `LADDER_STOP_GOOGLE_FLIGHTS=1` stays the one-line stop: set it on the sweep Worker (`npx wrangler secret put LADDER_STOP_GOOGLE_FLIGHTS` in `continent-app/workers/flight-sweep`, value 1) and in the box env for the late sweep (`infra/hetzner/cax11` env, then restart `carta-late-sweep.service`); both read the same flag (T1213-d).
+2. When a licensed source covers a route (Aviasales, P1), switch it; Google Flights stays, flagged as a known risk, until then (owner tick T1052-a, 2026-11-12). `LADDER_STOP_GOOGLE_FLIGHTS=1` stays the one-line stop: set it on the sweep Worker (`npx wrangler secret put LADDER_STOP_GOOGLE_FLIGHTS` in `continent-app/workers/flight-sweep`, value 1) and in the box env for the late sweep (`infra/hetzner/cax11` env, then `sudo systemctl try-restart carta-late-sweep.service` (off since 2026-12-25; `restart` would start it)); both read the same flag (T1213-d).
 3. Before the Booking.com affiliate application (P4): review decision I-g; set `LADDER_STOP_BOOKING_SCRAPE=1` if moving to option C. Reviewed 2026-11-12 (owner, T1213-h): option A stays, keep scraping Booking.com and Hostelworld, flagged as a known risk.
 4. About 50,000 monthly users: apply for the Flight Search API.
 5. Steady Booking and Hostelworld clicks: apply or approach with the numbers.

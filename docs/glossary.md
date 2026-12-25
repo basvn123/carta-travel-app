@@ -22,7 +22,7 @@ Carta words, one line each, with the place in the code or docs that grounds it. 
 | Registry | `src/ingestion/core/registry.py`: what runs (cadence, task, failure mode) and what each source is licensed for. | `docs/tos/data_licenses.md` header |
 | Quarantine | `tests/quarantine.txt`: Python test IDs CI skips; the list may only shrink. | `tests/quarantine.txt` |
 | Golden set | A fixed set of places checked by the `golden-set.yml` workflow; contents not verified here. | `.github/workflows/golden-set.yml` |
-| Sweep | The scheduled harvest of flight fares into R2 (Worker `flight-sweep`), plus the late sweep for weeks 27 to 45. | `app/workers/`, handbook "Flight sweep" |
+| Sweep | The scheduled harvest of flight fares into R2 (Worker `flight-sweep`), plus the box's late sweep for weeks 27 to 45 (off since 2026-12-25). | `app/workers/`, handbook "Flight sweep" |
 | Prerender | About 32,000 static HTML pages for search engines, kept in the private R2 bucket `carta-prerender` and served by one Pages Function. | `app/functions/[[path]].js`, `app/wrangler.toml` |
 | Trailslab, BRouter | The routing and repair tools for trails. | `tools/trailslab/`, `tools/brouter/` |
 | Build box | The Hetzner server that runs the weekly pipeline. | `infra/hetzner/` |

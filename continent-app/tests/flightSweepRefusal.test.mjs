@@ -55,6 +55,8 @@ test("20 pages without data stop the sweep for an hour, a second time for a day,
   assert.deepEqual([one.reason, one.until - one.since], ["no-normal-pages", 3600000]);
   await publish(e, one.since + 60000);
   assert.deepEqual(files[HEALTH_KEY].alarm, [], "an hour is no alarm yet");
+  assert.deepEqual(files[HEALTH_KEY].sources.worker.hours, { [new Date(TEN).toISOString().slice(0, 13)]: { asked: 20, ok: 0, empty: 0, failed: 0, refused: 20, normal: 0 } });
+  assert.deepEqual({ ...db.prepare("SELECT SUM(jobs) AS jobs, SUM(failed) AS failed, SUM(blocked) AS blocked FROM runs").get() }, { jobs: 20, failed: 0, blocked: 20 }, "what /status adds up as lastHour");
 
   const second = await runOn(e, one.until + 60000);
   assert.equal(second.asked, 20);
@@ -134,6 +136,25 @@ test("a stop that cannot be one is not stored, and a broken health file never ho
   assert.ok(files["data/flights/_index.json"]);
   assert.equal(stateOf(db).published_at, String(TEN));
   assert.equal(stateOf(db).publish_queue, "");
+});
+
+test("through publish: the Worker's silence stays an alarm, the box's ends, and a stop of 8 hours is one", async () => {
+  const { db, DB } = d1();
+  const { files, DATA } = r2();
+  const put = db.prepare("INSERT OR REPLACE INTO state (k, v) VALUES (?, ?)");
+  const ago = (h) => new Date(TEN - h * 3600000).toISOString().slice(0, 13);
+  for (const who of ["worker", "box"]) put.run(`hours:${who}`, JSON.stringify({ [ago(120)]: [100, 95, 0, 0, 5, 95] }));
+  await publish({ DB, DATA }, TEN);
+  assert.equal(files[HEALTH_KEY].alarm.length, 1);
+  assert.match(files[HEALTH_KEY].alarm[0], /^worker has asked nothing since/);
+  assert.deepEqual(Object.keys(files[HEALTH_KEY].sources), ["worker"]);
+
+  put.run("hours:worker", JSON.stringify({ [ago(1)]: [100, 95, 0, 0, 5, 95] }));
+  for (const [h, said] of [[7, 0], [8, 1]]) {
+    put.run("pause:worker", JSON.stringify({ since: TEN - 3600000, until: TEN + (h - 1) * 3600000, reason: "http429" }));
+    await publish({ DB, DATA }, TEN);
+    assert.equal(files[HEALTH_KEY].alarm.length, said, `${h} hours`);
+  }
 });
 
 test("switched off on purpose is no alarm", async () => {

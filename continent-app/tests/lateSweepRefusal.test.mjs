@@ -62,24 +62,25 @@ async function sweep({ paused = null, plan = "0" }, look) {
       CARTA_LATE_STATE: files.state, CARTA_LATE_PAUSE: files.pause, LADDER_STOP_GOOGLE_FLIGHTS: "" },
     stdio: "ignore",
   });
+  const ended = () => child.exitCode !== null || child.signalCode !== null;
   const posts = () => readFileSync(files.log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l).post);
   const until = async (what, fn) => {
     for (let i = 0; i < 600; i += 1) {
       const got = fn();
       if (got) return got;
+      if (ended()) throw new Error(`the sweep ended by itself (${child.exitCode ?? child.signalCode}) before: ${what}`);
       await new Promise((ok) => setTimeout(ok, 200));
     }
     throw new Error(`never: ${what}`);
   };
-  /** The pause, once the file and the Worker both have it. */
-  const stopped = () => until("a pause", () => {
-    const p = read(files.pause);
-    return p && p.until > Date.now() && posts().some((x) => x.pause?.until === p.until) ? p : null;
-  });
+  const pauses = () => posts().filter((x) => x.pause).map((x) => x.pause);
+  /** The pause, once the Worker has it. The file is written before that: reading it any sooner can meet its rename, which Windows then refuses. */
+  const stopped = () => until("a pause", () => (pauses().length ? read(files.pause) : null));
   try {
-    return await look({ posts, until, stopped, pause: () => read(files.pause), setPause: (p) => writeFileSync(files.pause, JSON.stringify(p)) });
+    return await look({ posts, pauses, until, stopped, setPause: (p) => writeFileSync(files.pause, JSON.stringify(p)) });
   } finally {
-    const gone = new Promise((ok) => child.once("exit", ok));
+    // A child that already stopped sends no second "exit".
+    const gone = ended() ? null : new Promise((ok) => child.once("exit", ok));
     child.kill();
     await gone;
     rmSync(dir, { recursive: true, force: true });
@@ -120,8 +121,8 @@ test("after a stop the box is judged afresh: one odd page does not stop it again
     assert.deepEqual([p.reason, sum(box.posts(), "asked")], ["few-normal-pages", 60]);
     const over = { ...p, until: Date.now() - 1000 };
     box.setPause(over);
-    await box.until("ten more searches", () => sum(box.posts(), "asked") >= 70 || box.pause()?.until > Date.now());
-    assert.equal(box.pause().until, over.until, "no second stop");
+    await box.until("ten more searches", () => sum(box.posts(), "asked") >= 70 || box.pauses().length > 1);
+    assert.equal(box.pauses().length, 1, "no second stop");
     assert.equal(sum(box.posts(), "refused"), 55, "the odd page did come");
   })
 ));

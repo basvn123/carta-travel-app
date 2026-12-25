@@ -10,7 +10,7 @@ Status: the Hetzner boxes run in production (owner decision, 2026-11-05, T1086; 
 |---|---|---|
 | CAX11 (arm64, 2 vCPU, 4 GB; or CX23 x86 with `CARTA_SERVER_TYPE=cx23` when ARM is out of stock) | Always on: scheduler, network bound harvesting, weekly pipeline, publishing to R2 | `infra/hetzner/cax11/` (`provision.sh`, `cloud-init.yaml`, `run_pipeline.sh`, `weekly.sh`, `verify.sh`, `verify_tasks.sh`, `weekly_tasks.txt`) |
 | CAX41 | Exists only for the hours a heavy build needs it (Valhalla tiles, Planetiler, CLIP sweep, image transcoding) | `infra/hetzner/cax41/`, jobs in `infra/hetzner/jobs/` |
-| systemd units | Weekly (Monday 09:00), monthly (first Saturday 03:00) and quarterly (third Saturday of Jan, Apr, Jul, Oct 03:00) timers, Europe/Brussels; Sunday reboot check; late flight sweep | `infra/hetzner/cron/` (installed by `install.sh`; the tier table is `schedule.py`) |
+| systemd units | Weekly (Monday 09:00), monthly (first Saturday 03:00) and quarterly (third Saturday of Jan, Apr, Jul, Oct 03:00) timers, Europe/Brussels; Sunday reboot check; late flight sweep (off since 2026-12-25) | `infra/hetzner/cron/` (installed by `install.sh`; the tier table is `schedule.py`) |
 
 ## Bring up (from the laptop, once)
 

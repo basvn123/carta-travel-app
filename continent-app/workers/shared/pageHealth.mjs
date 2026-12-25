@@ -79,12 +79,17 @@ const minute = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
  * @param {string} name
  * @param {{hours?:object, pause?:{since:number, until:number, reason:string}|null, off?:boolean, mayEnd?:boolean}} s
  *   mayEnd: a source that can be switched off for good, so its silence is said for a day and then no more
- * @returns {{day:object, share:number|null, paused:object|null, alarm:string[]}}
+ * @returns {{day:object, hours:object, share:number|null, paused:object|null, alarm:string[]}} hours: the same counts, one line an hour
  */
 export function sourceReport(name, { hours, pause = null, off = false, mayEnd = false } = {}, now) {
   const all = Object.entries(hours || {}).sort(([a], [b]) => (a < b ? 1 : -1));
   const day = noCounts();
-  for (const [h, v] of all) if (now - hourMs(h) < DAY) COUNTS.forEach((k, i) => { day[k] += v[i]; });
+  const perHour = {};
+  for (const [h, v] of all) {
+    if (now - hourMs(h) >= DAY) continue;
+    perHour[h] = Object.fromEntries(COUNTS.map((k, i) => [k, v[i]]));
+    COUNTS.forEach((k, i) => { day[k] += v[i]; });
+  }
   const paused = pause && pause.until > now
     ? { since: new Date(pause.since).toISOString(), until: new Date(pause.until).toISOString(), reason: pause.reason } : null;
   const alarm = [];
@@ -94,13 +99,14 @@ export function sourceReport(name, { hours, pause = null, off = false, mayEnd = 
     }
     const last = all.slice(0, RULE.hours).filter(([h]) => now - hourMs(h) < 2 * DAY);
     const [asked, good] = [0, 5].map((i) => last.reduce((n, [, v]) => n + v[i], 0));
-    // Three hours with one timeout each are no refusal.
-    if (last.length === RULE.hours && asked >= RULE.run && last.every(([, v]) => v[5] < RULE.share * v[0])) {
+    // Three hours with one timeout each are no refusal; one 429 each are: it ends the hour's searches.
+    const enough = asked >= RULE.run || last.every(([, v]) => v[4] > 0);
+    if (last.length === RULE.hours && enough && last.every(([, v]) => v[5] < RULE.share * v[0])) {
       alarm.push(`${name} got a normal page on ${good} of its last ${asked} searches, over ${RULE.hours} hours`);
     }
     // A stop is no silence, so the day starts when the stop ends.
     const silent = all.length && !paused ? now - Math.max(hourMs(all[0][0]), pause?.until || 0) : 0;
     if (silent > DAY && !(mayEnd && silent > 2 * DAY)) alarm.push(`${name} has asked nothing since ${all[0][0].replace('T', ' ')}:00 UTC`);
   }
-  return { day, share: day.asked ? Math.round((100 * day.normal) / day.asked) / 100 : null, paused, alarm };
+  return { day, hours: perHour, share: day.asked ? Math.round((100 * day.normal) / day.asked) / 100 : null, paused, alarm };
 }

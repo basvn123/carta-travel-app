@@ -136,8 +136,9 @@ test("an answer is counted once, and a page that is not normal is refused and no
   for (const bad of [null, {}, { ...c, ok: -1 }, { ...c, ok: "1" }, { ...c, asked: 5000 }]) assert.equal(cleanCounts(bad), null);
 });
 
-const hour = (asked, normal) => ({ ...noCounts(), asked, ok: normal, normal, refused: asked - normal });
-const hoursOf = (list) => list.reduce((h, [ago, asked, normal]) => addHour(h, hour(asked, normal), NOW - ago * HOUR), {});
+/** An hour whose bad answers were refusals, or `failed`: answers that never came. */
+const hour = (asked, normal, bad = "refused") => ({ ...noCounts(), asked, ok: normal, normal, [bad]: asked - normal });
+const hoursOf = (list, bad) => list.reduce((h, [ago, asked, normal]) => addHour(h, hour(asked, normal, bad), NOW - ago * HOUR), {});
 
 test("the hours add up, keep two days, and an hour without a question leaves no line", () => {
   let h = addHour({}, hour(10, 9), NOW);
@@ -168,10 +169,25 @@ test("the alarm: a long stop, a source that fell silent, and nothing for one hou
 });
 
 test("the alarm: three hours with one timeout each say nothing, 20 searches do", () => {
-  const alarm = (list) => sourceReport("worker", { hours: hoursOf(list) }, NOW).alarm.length;
+  const alarm = (list) => sourceReport("worker", { hours: hoursOf(list, "failed") }, NOW).alarm.length;
   assert.equal(alarm([[2, 1, 0], [1, 1, 0], [0, 1, 0]]), 0);
   assert.equal(alarm([[2, 7, 0], [1, 7, 0], [0, 5, 0]]), 0);
   assert.equal(alarm([[2, 7, 0], [1, 7, 0], [0, 6, 0]]), 1);
+});
+
+test("the alarm: one 429 an hour is red after three hours, for it ends the hour's searches", () => {
+  const alarm = (list) => sourceReport("worker", { hours: hoursOf(list) }, NOW).alarm;
+  assert.deepEqual(alarm([[1, 1, 0], [0, 1, 0]]), []);
+  assert.deepEqual(alarm([[4, 1, 0], [2, 1, 0], [0, 1, 0]]), ["worker got a normal page on 0 of its last 3 searches, over 3 hours"]);
+});
+
+test("the report gives every hour of the last day by name", () => {
+  const r = sourceReport("worker", { hours: hoursOf([[30, 9, 9], [1, 100, 95], [0, 20, 0]]) }, NOW);
+  assert.deepEqual(r.hours, {
+    "2026-12-25T11": { asked: 100, ok: 95, empty: 0, failed: 0, refused: 5, normal: 95 },
+    "2026-12-25T12": { asked: 20, ok: 0, empty: 0, failed: 0, refused: 20, normal: 0 },
+  });
+  assert.equal(r.day.asked, 120);
 });
 
 test("the alarm: a stop is no silence, and a source switched off for good is silent for one day", () => {
