@@ -67,6 +67,17 @@ export function DayGmaps({ parts, dayNumber = null }) {
   );
 }
 
+/** A file's button. While the file is made the kit's ring takes the icon's place and the words
+ *  stay (the kit's own `loading` hides them): you still read what is being made. */
+function FileButton({ Icon, onClick, busy = false, children }) {
+  return (
+    <Button variant="secondary" onClick={busy ? undefined : onClick} aria-busy={busy || undefined}
+      iconStart={busy ? <span className="dayx-ring"><span className="btn-spinner" /></span> : <Icon size={20} />}>
+      {children}
+    </Button>
+  );
+}
+
 /**
  * Take the day with you (T433), the trip planner's export row: the PDF and a
  * share link first (Google Maps moved up to DayGmaps, T487), the calendar and My Maps under
@@ -80,9 +91,7 @@ export function DayExports({ onPdf, onShareLink, onShareText, onIcs, onKml, note
     <section className="itin-export dayx" aria-labelledby="dayx-h">
       <h2 className="itin-h" id="dayx-h">{t('export.exportAndShare')}</h2>
       <div className="itin-export-grid">
-        <Button variant="secondary" iconStart={<DownloadIcon size={20} />} onClick={onPdf} loading={busy?.pdf}>
-          {t('export.downloadPdf')}
-        </Button>
+        <FileButton Icon={DownloadIcon} onClick={onPdf} busy={busy?.pdf}>{t('export.downloadPdf')}</FileButton>
         <Button variant="secondary" iconStart={<LinkIcon size={20} />} onClick={onShareLink}>
           {t('dayws.shareLink')}
         </Button>
@@ -99,7 +108,7 @@ export function DayExports({ onPdf, onShareLink, onShareText, onIcs, onKml, note
       </Button>
       {more && (
         <div className="itin-export-grid">
-          <Button variant="secondary" iconStart={<CalendarIcon size={20} />} onClick={onIcs} loading={busy?.ics}>{t('export.calendar')}</Button>
+          <FileButton Icon={CalendarIcon} onClick={onIcs} busy={busy?.ics}>{t('export.calendar')}</FileButton>
           <Button variant="secondary" iconStart={<RouteIcon size={20} />} onClick={onKml}>{t('export.myMaps')}</Button>
           <Button variant="secondary" iconStart={<ShareIcon size={20} />} onClick={onShareText}>{t('dayws.shareText')}</Button>
         </div>
