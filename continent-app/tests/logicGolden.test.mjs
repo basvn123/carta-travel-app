@@ -57,6 +57,12 @@ test("G1: the ranking order case fails on file order and passes on fame order", 
   assert.equal(scoreCase("rank", c, () => c.order).pass, true);
 });
 
+test("G1: E6's new path keeps every current ranking case and settles ties by fame", () => {
+  const got = runGolden({ which: "new", sets: ["rank"] });
+  assert.deepEqual(got.filter((r) => r.expect === "current" && !r.pass).map((r) => r.id), []);
+  for (const id of ["tie-9.6-by-fame", "tie-9.6-reversed-input"]) assert.ok(got.find((r) => r.id === id).pass, id);
+});
+
 test("G1: slices count current and target cases apart", () => {
   const t = sliceTable(runGolden({}));
   const ski = t.find((s) => s.dim === "persona" && s.value === "ski");
@@ -69,13 +75,15 @@ test("G7: the shadow diff of the no-op engine shows no change, and a real engine
   assert.equal(rows.length, 12);
   assert.ok(rows.every((r) => r.same));
   assert.match(toMarkdown("noop", rows), /0 of 12 personas see a different answer/);
-  assert.throws(() => shadowDiff("E6"), /no new path yet/);
-  // A planted new path that reverses the order shows up as changed.
   const { ENGINE_PATHS } = await import("../scripts/eval/lib/logic-engines.mjs");
+  const real = ENGINE_PATHS.E6.new;
+  // A planted new path that reverses the order shows up as changed.
   ENGINE_PATHS.E6.new = (pool, taste, month) => ENGINE_PATHS.E6.old(pool, taste, month).reverse();
   try {
     assert.ok(shadowDiff("E6").every((r) => !r.same));
-  } finally {
     ENGINE_PATHS.E6.new = null;
+    assert.throws(() => shadowDiff("E6"), /no new path yet/);
+  } finally {
+    ENGINE_PATHS.E6.new = real;
   }
 });

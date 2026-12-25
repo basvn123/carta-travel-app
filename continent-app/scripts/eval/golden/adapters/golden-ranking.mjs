@@ -24,6 +24,7 @@ import { agreement, ownerRowsFrom } from '../lib/agreement.mjs';
 import { buildGoldenResult } from '../lib/golden-results.mjs';
 import { goldenDir, loadSurface, surfaceFields, validateSet } from '../lib/rows.mjs';
 import { flatten } from '../../lib/results.mjs';
+import { withFlags } from '../../../../src/lib/flags.js';
 import { fit, sortForYou } from '../../../../src/lib/match.js';
 import { readWire } from '../prices/app-values.mjs';
 
@@ -121,18 +122,24 @@ export function personasOf(rows) {
 /**
  * Everything the run needs, from the rows and the destinations: per persona the order, the
  * scores and the calibration points. `destinations` is the wire's destinations object.
+ * `e6` runs one path of the ranking engine ('old' or 'new'); without it config/flags.json
+ * decides. It picks the order that is scored, never how it is scored.
  */
-export function scoreAll(rows, destinations) {
+export function scoreAll(rows, destinations, { e6 = null } = {}) {
+  return e6 ? withFlags({ E6: e6 }, () => scoreRows(rows, destinations)) : scoreRows(rows, destinations);
+}
+
+function scoreRows(rows, destinations) {
   const list = explorable(destinations);
   const personas = personasOf(rows);
   return personas.map((p) => {
     const ranked = sortForYou(list, p.taste, p.month).map((d) => d.id);
     const s = scorePersona(ranked, p.grades);
     const info = (id) => { const d = destinations[id]; return { city: d?.city ?? id, country: d?.country ?? null, cls: d?.place?.class ?? null }; };
-    const top = s.top.map((t, i) => ({ rank: i + 1, ...t, ...info(t.id), pct: fit(p.taste, destinations[t.id]?.taste, p.month)?.pct ?? null }));
+    const top = s.top.map((t, i) => ({ rank: i + 1, ...t, ...info(t.id), pct: fit(p.taste, destinations[t.id]?.taste, p.month, { place: destinations[t.id] })?.pct ?? null }));
     const points = p.rows.map((r) => {
       const d = destinations[r.input.place_id];
-      const f = d ? fit(p.taste, d.taste, p.month) : null;
+      const f = d ? fit(p.taste, d.taste, p.month, { place: d }) : null;
       return { id: r.input.place_id, city: r.input.city, grade: r.expect.grade, from: r.slice.from, low: r.confidence === 'low', pct: f?.pct ?? null, split: p.split };
     });
     // Graded places the app ranks high that the grades call good, and are not in its top k: what the order misses.
@@ -210,7 +217,7 @@ export function classTable(results) {
 /* ---- the run ---- */
 
 /**
- * opts: { dir, destinations, wire }. A test passes `destinations` (a stub); otherwise the wire is
+ * opts: { dir, destinations, wire, e6 }; CARTA_E6 (old or new) picks the engine path of one run. A test passes `destinations` (a stub); otherwise the wire is
  * read from CARTA_PUBLIC (read only).
  */
 export async function run(opts = {}) {
@@ -220,7 +227,7 @@ export async function run(opts = {}) {
   if (check.errors.length) throw new Error(`the ranking set is not valid: ${check.errors.slice(0, 3).join('; ')}`);
   const w = opts.destinations ? { destinations: opts.destinations, wire: opts.wire ?? null } : readWire();
   const rows = [...s.set.rows, ...s.heldout.rows];
-  const results = scoreAll(rows, w.destinations);
+  const results = scoreAll(rows, w.destinations, { e6: opts.e6 ?? process.env.CARTA_E6 ?? null });
   const dev = results.filter((r) => r.persona.split === 'dev');
   const held = results.filter((r) => r.persona.split === 'heldout');
   const asScored = (list) => list.filter((r) => r.ndcg != null).map((r) => ({ row: { id: `persona-${r.persona.id}`, split: r.persona.split, slice: { persona: r.persona.id, kind: r.persona.kind } }, score: r.ndcg }));

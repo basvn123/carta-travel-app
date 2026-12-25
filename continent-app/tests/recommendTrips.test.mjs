@@ -90,7 +90,11 @@ test("dates: the setup's, else the config's nights from the first Saturday of th
   assert.equal(d.out, "2027-05-01");
   assert.equal(new Date(`${d.out}T00:00:00Z`).getUTCDay(), 6);
   assert.equal(startIn(11, "2026-10-28"), "2026-11-07");
-  assert.equal(startIn(10, "2026-10-28"), "2027-10-02", "a month already under way is next year's");
+  // H-1: a month already under way is this year's while it still holds a Saturday to leave on.
+  assert.equal(startIn(10, "2026-10-28"), "2026-10-31");
+  assert.equal(startIn(10, "2026-10-05"), "2026-10-10", "October picked on 5 October is not a year away");
+  assert.equal(startIn(10, "2026-10-31"), "2027-10-02", "no Saturday left in it: next year's");
+  assert.equal(startIn(1, "2026-12-30"), "2027-01-02");
 });
 
 test("the best month follows the weather answer", { skip }, () => {
@@ -193,5 +197,8 @@ test("setupMonth takes the next month to come", () => {
   assert.equal(setupMonth(when([11, 1]), "2026-10-29"), 11);
   assert.equal(setupMonth(when([3, 9]), "2026-10-29"), 3);
   assert.equal(setupMonth(when([10, 11]), "2026-10-29"), 10);
+  // V-3: November has no Saturday left on the 29th, so the trip is December's, not next year's November.
+  assert.equal(setupMonth(when([11, 12]), "2026-11-29"), 12);
+  assert.equal(setupMonth(when([11, 12]), "2026-11-17"), 11);
   assert.equal(setupMonth({ when: { mode: "exact", start: "2027-07-03" } }, "2026-10-29"), 7);
 });

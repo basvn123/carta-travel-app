@@ -136,8 +136,8 @@ export function atDates(req, start, end) {
   const r = req || DEFAULT_PRICE_REQUEST;
   if (!start || !end || !(end > start)) return r;
   const m = Number(String(start).slice(5, 7));
-  const e = Number(String(end).slice(5, 7));
-  const months = e && e !== m ? [m, e] : [m];
+  // F-15: every month the stay touches, as the settings line reads the same dates.
+  const { months } = resolveWhen({ departDate: start, returnDate: end, ownDates: true });
   return {
     ...r,
     when: { kind: 'exact', month: m, months, start, end, ym: String(start).slice(0, 7) },
