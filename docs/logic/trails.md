@@ -230,10 +230,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### TRAIL-030 Title ladder, network prefixes and transliteration
 - Decides: the name a traveller reads on a walk.
-- Rule: the relation's name (`name:en`, a Latin `name`, the local language, `int_name`, any Latin `name:*`), then the Wikidata label when that name is only a code, then from and to, then the best landmark, then shape and place; a code moves to the ref chip, beside another ref when both fit in 24 characters. A name that ends on a stage number takes its own from and to ("Roslagsleden, etapp 6: Wira Bruk - Penningby"). E-path phrases in 13 languages fold to the code ("E7"), "Sentier de Grande Randonnee 10" to "GR 10". Cyrillic or Greek is transliterated only when no Latin name exists, by the country's national system.
-- Constant: `title_ladder` in `pipeline/trails/names.py:2060`; `strip_network` at `:867`; `LOCAL_LANGS` at `:677`
+- Rule: the relation's name (`name:en`, a Latin `name`, the local language, `int_name`, any Latin `name:*`), then the Wikidata label when that name is only a code, then from and to, then the best landmark, then shape and place; a code moves to the ref chip, beside another ref when both fit in 24 characters (behind a dash only when the row's own ref is that code; behind a space it stays). A long route's stage number reads as a stage ("Senda Pirenaica - E16" with the ref GR 11 is "Senda Pirenaica, stage 16"). A name that ends on a stage number takes its own from and to ("Roslagsleden, etapp 6: Wira Bruk - Penningby") when they fit in 72 characters, except a stage in brackets and the 44 stages of the Alpine Passes Trail. E-path phrases in 13 languages fold to the code ("E7"), "Sentier de Grande Randonnee 10" to "GR 10". Cyrillic or Greek is transliterated only when no Latin name exists, by the country's national system.
+- Constant: `title_ladder` in `pipeline/trails/names.py:2126`; `strip_network` at `:867`; `LOCAL_LANGS` at `:677`
 - Test: `tests/test_trail_titles.py` :: "test_wikidata_label_names_a_row_whose_own_name_is_only_a_code"
 - Test: `tests/test_trail_titles.py` :: "test_name_en_beats_a_cyrillic_name"
+- Test: `tests/test_trail_difficulty_names.py` :: "test_a_stage_in_the_operators_shorthand_is_said_as_a_stage"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_network_prefixes_fold_to_the_code"
 - Test: `tests/test_trail_difficulty_names.py` :: "test_cyrillic_and_greek_are_transliterated_per_country"
 

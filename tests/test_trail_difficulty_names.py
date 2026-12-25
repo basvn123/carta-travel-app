@@ -805,8 +805,8 @@ def test_a_prefix_never_ends_at_an_in_word_hyphen_and_a_cut_is_at_a_boundary():
 # -- D7 (data4): the golden set ------------------------------------------------
 # 120 real rows: 60 the old code shipped cut, coded or under another name, and
 # 60 it had right. "want" is typed from the row's own tags. The rules were made
-# on the dev half; the held-out half was only run at the end. judge_1 holds the 21
-# rows the first judge (2026-12) found worse, coded or cut, each with its cause.
+# on the dev half; the held-out half was only run at the end. judge_1 and judge_2
+# hold the rows the judges (2026-12) found worse, coded or cut, each with its cause.
 GOLDEN = json.loads((ROOT / "tests" / "fixtures" / "trail_name_golden.json").read_text(encoding="utf-8"))["rows"]
 
 
@@ -831,10 +831,10 @@ def golden_names(rows):
 GOLDEN_MISSES = {62602: "E7: Murtenica – Sjenica", 67962: "E7: Sjenica – Gradac"}
 
 
-@pytest.mark.parametrize("half", ["dev", "held_out", "judge_1"])
+@pytest.mark.parametrize("half", ["dev", "held_out", "judge_1", "judge_2"])
 def test_the_golden_rows_ship_the_name_their_tags_say(half):
     rows = [r for r in GOLDEN if r["half"] == half]
-    assert len(rows) == {"dev": 60, "held_out": 60, "judge_1": 21}[half]
+    assert len(rows) == {"dev": 60, "held_out": 60, "judge_1": 21, "judge_2": 22}[half]
     got = golden_names(rows)
     wrong = {r["id"]: (got[r["id"]], r["want"]) for r in rows if got[r["id"]] != r["want"]}
     assert {i: g for i, (g, _want) in wrong.items()} == {r["id"]: GOLDEN_MISSES[r["id"]] for r in rows if r["id"] in GOLDEN_MISSES}
@@ -969,3 +969,78 @@ def test_same_name_walks_take_the_distance_before_a_code_and_no_place_twice():
             {"id": 2, "country": "GR", "name": "Agapi-Skalados", "distance_m": 9400}]
     names.dedupe_names(rows, {1: "M4 Agapi-Skalados", 2: "M4A Agapi-Skalados"}, facts={1: {"from": "Agapi", "to": "Agapi"}})
     assert [r["name"] for r in rows] == ["Agapi-Skalados, 11 km", "Agapi-Skalados, 9.4 km"]
+
+
+# -- D7 (data4): what judge 2 found -------------------------------------------
+
+def _name_and_chip(tags, cc):
+    return shipped_tags(tags, cc), names.title_ladder(tags, country=cc)["ref"]
+
+
+def test_a_stage_in_the_operators_shorthand_is_said_as_a_stage():
+    """"Senda Pirenaica - E16" is etapa 16 of the GR 11, not the European path E16."""
+    import treks
+    ends = {"from": "Refugi Baiau", "to": "Tavascan"}
+    got = shipped_tags({"name": "Senda Pirenaica - E16", "ref": "GR 11", **ends}, "ES")
+    assert got == "Senda Pirenaica, stage 16: Refugi Baiau - Tavascan"
+    assert treks.parse_stage_name(got) == ("Senda Pirenaica", 16, "")
+    # It is not said twice, and the zero of "04" is no new word for the chip.
+    assert names.source_label({"name": "Senda Pirenaica - E16"}, None, got) is None
+    assert names.source_label({"name": "La travers\u00e9e des Pyr\u00e9n\u00e9es - sec.8"}, None, "La travers\u00e9e des Pyr\u00e9n\u00e9es, section 8") is None
+    assert names.title_ladder({"name": "Camino Franc\u00e9s - 04", **ends}, country="ES")["ref"] is None
+    assert names.route_facts({"from": "Maarheeze", "to": "2Km Weert"}, "NL") == ["Maarheeze - Weert"]
+    # Two places that do not fit beside the name are left out whole.
+    tags = {"name": "Senda Pirenaica - E03", "ref": "GR 11", "from": "Sant Quirze de Colera de Dalt", "to": "Mare de D\u00e9u de Requesens"}
+    assert shipped_tags(tags, "ES") == "Senda Pirenaica, stage 3"
+
+
+def test_a_number_that_can_be_a_path_or_a_board_number_is_no_stage():
+    ends = {"from": "Bregenz", "to": "Oberstdorf"}
+    for tags in ({"name": "Alpenquerung E5", "ref": "E5"},               # its own ref: the European path
+                 {"name": "Alpenquerung E5"},                            # no ref that says another code
+                 {"name": "Europ\u00e4ischer Fernwanderweg - E5", "ref": "X1"},
+                 {"name": "Zubringer zum E11", "ref": "ZE11"},
+                 {"name": "Nederlands Kustpad deel 1 - Hoofdroute - E9", "ref": "LAW 5-1"},
+                 {"name": "Oberstaufen - 7", "ref": "7"},                # the number on the board
+                 {"name": "Waldrunde 7", "ref": "WR"}):
+        assert "stage" not in shipped_tags({**tags, **ends}, "DE"), tags
+    # Without from and to an E number stays what it is, and so does a number without a route code.
+    assert shipped_tags({"name": "Senda Pirenaica - E16", "ref": "GR 11"}, "ES") == "Senda Pirenaica - E16"
+    assert shipped_tags({"name": "La travers\u00e9e des Pyr\u00e9n\u00e9es - sec.8"}, "FR") == "La travers\u00e9e des Pyr\u00e9n\u00e9es - sec.8"
+    for ref in (None, "CP1"):
+        assert shipped_tags({"name": "Canal du Puy - 1", "ref": ref}, "FR") == "Canal du Puy - 1"
+
+
+def test_a_code_behind_a_dash_or_in_a_bracket_rides_the_chip():
+    assert _name_and_chip({"name": "Zwergen - Z2", "ref": "Z2"}, "DE") == ("Zwergen", "Z2")
+    assert _name_and_chip({"name": "B\u00fchlertann - RW 7", "ref": "RW7"}, "DE") == ("B\u00fchlertann", "RW7")
+    assert _name_and_chip({"name": "B\u00f6hne 1 (B\u00f61)", "ref": "B\u00f61"}, "DE") == ("B\u00f6hne 1", "B\u00f61")
+    assert _name_and_chip({"name": "Sentier de la C\u00f4te Bleue - GR51", "ref": "GR51"}, "FR") == ("Sentier de la C\u00f4te Bleue", "GR51")
+    assert _name_and_chip({"name": "Sentiero Italia - Molise Q00", "ref": "SI"}, "IT") == ("Sentiero Italia - Molise", "SI, Q00")
+    # What stands behind the dash is part of the name: the path it goes to, a word and a number, a word with one glued on.
+    # Without a ref that says so, a code behind a dash stays too: a dash mostly joins two places.
+    for src, cc in (("Liaison GR34 - GR38", "FR"), ("B\u00fchlertann - RW 7", "DE"), ("Steinbergrundweg - Nr. 18", "DE"), ("Genie\u00dferpfad - 3-Schluchten-Tour", "DE"),
+                    ("Oude Kalevallei Wandelroute - Lus 1", "BE"), ("Sofia - Mladost3", "BG"), ("Eijsden-Margraten E7", "NL")):
+        assert shipped_tags({"name": src}, cc) == src
+
+
+def test_a_hungarian_waymark_in_front_goes_to_the_chip():
+    for src, want, chip in (("ZT, Di\u00f3sjen\u0151i erd\u00e9szeti tan\u00f6sv\u00e9ny", "Di\u00f3sjen\u0151i erd\u00e9szeti tan\u00f6sv\u00e9ny", "ZT"),
+                            ("T, Denev\u00e9r tan\u00f6sv\u00e9ny", "Denev\u00e9r tan\u00f6sv\u00e9ny", "T"),
+                            ("KT, \u00c1mos-hegyi pihen\u0151erd\u0151", "\u00c1mos-hegyi pihen\u0151erd\u0151", "KT"),
+                            ("Z P\u00f3zva - Zalaegerszeg", "P\u00f3zva - Zalaegerszeg", "Z")):
+        assert _name_and_chip({"name": src}, "HU") == (want, chip)
+        assert names.export_ref({"name": src}, None, "HU") == chip       # an export before trails_attributes shows it too
+    # IVV is a walking body, and elsewhere a single letter is a word.
+    assert shipped_tags({"name": "IVV, Tatai k\u00f6rt\u00fara"}, "HU") == "IVV, Tatai k\u00f6rt\u00fara"
+    assert shipped_tags({"name": "Z Michniowa na Kamie\u0144"}, "PL") == "Z Michniowa na Kamie\u0144"
+    assert shipped_tags({"name": "A Coventry Way", "ref": "ACW"}, "GB") == "A Coventry Way"
+    assert _name_and_chip({"name": "A Lauf- und Nordicwalkingstrecke", "ref": "A"}, "AT") == ("Lauf- und Nordicwalkingstrecke", "A")
+
+
+def test_the_chip_does_not_say_one_code_in_two_scripts():
+    # The ref of 67998 holds a Cyrillic letter: "S\u0422326".
+    tags = {"name": "ST326 Novi Sad - Sremski Karlovci", "ref": "S\u0422326"}
+    assert _name_and_chip(tags, "RS") == ("Novi Sad - Sremski Karlovci", "S\u0422326")
+    assert names._join_ref("\u0421\u0422326", "ST326") == "\u0421\u0422326"
+    assert names._join_ref("LAW 2", "TVP 09") == "LAW 2, TVP 09"
