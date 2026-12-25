@@ -188,7 +188,8 @@ async function main() {
     const failed = results.filter((r) => r.gated && r.status === 'fail');
     if (errored.length) { console.log(`eval runner: ERROR in ${errored.map((r) => r.eval).join(', ')}`); process.exit(2); }
     if (failed.length) { console.log(`eval runner: FAIL in ${failed.map((r) => r.eval).join(', ')}`); process.exit(1); }
-    console.log('eval runner: pass');
+    const skipped = results.filter((r) => r.status === 'skipped').map((r) => r.eval);
+    console.log(`eval runner: pass${skipped.length ? `, not measured here: ${skipped.join(', ')}` : ''}`);
   }
 }
 
