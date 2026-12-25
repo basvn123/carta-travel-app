@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../workers/flight-sweep/src/index.mjs";
-import { CFG, askLater, draw, holds, kindOf, mayAsk, mergeQueue, passengersAt, questions, settle, spend, takeJobs } from "../workers/flight-sweep/src/queue.mjs";
+import { CFG, askLater, draw, holds, kindOf, mayAsk, leadWeights, mergeQueue, passengersAt, picksOf, questions, settle, spend, takeJobs } from "../workers/flight-sweep/src/queue.mjs";
 import { addCheck, addDrift, healthReport, interval } from "../workers/flight-sweep/src/accuracy.mjs";
 import { stillShown, valueMinute, writeHealth, HEALTH_KEY } from "../workers/flight-sweep/src/value.mjs";
 import { afterAnswer, gapFor, isStopped } from "../workers/shared/stopRule.mjs";
@@ -82,14 +82,17 @@ test("busy routes weigh more and passengers fall with the rank", () => {
   assert.equal(passengersAt(null), CFG.demand.unranked_passengers);
 });
 
-test("the list: no fare first on the busy route, a young fare is left alone, an old one comes back", () => {
-  const at = (l, ageDays, price = 90) => ({ dest: "BCN", date: iso(NOON + l * DAY), price, flight_no: "SN1", checked: (NOON - ageDays * DAY) / 1000 });
-  const rows = [at(40, 1), at(41, 5), at(42, 20)];
-  const q = questions("BRU", [["BCN", 4095, 5], ["NCL", 4095, 0.5]], rows, { now: NOON, held: 1e9, max: 5000 });
+test("the list: the busy route first, a young fare is left alone, an older one is worth more", () => {
+  const at = (l, ageDays) => ({ dest: "BCN", date: iso(NOON + l * DAY), price: 90, flight_no: "SN1", checked: (NOON - ageDays * DAY) / 1000 });
+  // Every day from 31 to 60 was asked yesterday, but for one of 5 days ago and one that is past its limit.
+  const rows = [];
+  for (let l = 31; l <= 60; l++) rows.push(at(l, l === 41 ? 5 : l === 48 ? 20 : 1));
+  const cfg = { ...CFG, per_route: 314 };
+  const q = questions("BRU", [["BCN", 4095, 5], ["NCL", 4095, 0.5]], rows, { now: NOON, held: 1e9, max: 5000, cfg });
   const val = Object.fromEntries(q);
   assert.equal(val[`BRUBCN${iso(NOON + 40 * DAY)}`], undefined); // younger than again_days
-  const [mid, old] = [41, 42].map((l) => val[`BRUBCN${iso(NOON + l * DAY)}`]);
-  assert.ok(old > mid && mid > 0);
+  const [mid, old] = [41, 48].map((l) => val[`BRUBCN${iso(NOON + l * DAY)}`]); // the same weekday
+  assert.ok(old > mid && mid > 0, `${old} ${mid}`);
   assert.equal(q[0][0].slice(0, 6), "BRUBCN");
   // A month the route does not fly is not asked.
   assert.equal(questions("BRU", [["BCN", 0, 5]], [], { now: NOON }).length, 0);
@@ -101,6 +104,51 @@ test("a weekday that never has a flight is asked after the others", () => {
   const val = Object.fromEntries(questions("BRU", [["BCN", 4095, 1]], rows, { now: NOON, held: 1e9, nones: 1e9 }));
   const of = (dow) => Object.entries(val).filter(([k]) => { const d = new Date(k.slice(6)); return d.getUTCDay() === dow && k.slice(6) >= iso(NOON + 32 * DAY) && k.slice(6) <= iso(NOON + 60 * DAY); }).map(([, v]) => v / CFG.demand.weekday[dow]);
   assert.ok(Math.max(...of(2)) < 0.6 * Math.min(...of(3)));
+});
+
+test("a question counts the days around it: the next pick stands where nothing is near", () => {
+  const n = 41;
+  const all = (v) => new Float64Array(n).fill(v);
+  const near = Array.from({ length: n }, () => [1, 0.5, 0.5, 0.5, 0.5]);
+  const fresh = { wants: all(1), right: all(0), dist: new Uint8Array(n).fill(99), may: all(1), near };
+  const picks = picksOf(fresh, 4).map(([l]) => l).sort((a, b) => a - b);
+  for (let i = 1; i < picks.length; i++) assert.ok(picks[i] - picks[i - 1] >= 9, picks.join());
+  // Worth: the day itself and half of each of the eight around it. A held fair one takes its own days off.
+  assert.equal(picksOf({ wants: all(1), right: all(0), dist: new Uint8Array(n).fill(99), may: all(1), near }, 1)[0][1], 5);
+  // Days not to be asked are served by a neighbour, never picked.
+  const may = all(0); may[20] = 1;
+  assert.deepEqual(picksOf({ wants: all(1), right: all(0), dist: new Uint8Array(n).fill(99), may, near }, 9).map(([l]) => l), [20]);
+});
+
+test("the neighbour days in the config are the app's, and every day ahead has a share", () => {
+  const spread = JSON.parse(read("../config/pricing.json")).rules["flights.nearest_day_spread"].value;
+  for (const k of CFG.kinds.list) {
+    assert.equal(k.near.length, spread + 1, k.id);
+    assert.equal(k.near[0], 1);
+    for (let i = 1; i < k.near.length; i++) assert.ok(k.near[i] <= k.near[i - 1], k.id);
+  }
+  const w = leadWeights();
+  assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.ok(Math.min(...w.slice(1)) >= CFG.demand.every_day / 314 - 1e-12);
+});
+
+test("every route and month gets a fare, also the smallest beside the busiest", () => {
+  // The busiest route there is beside 24 of the smallest, 40 days, the plan's 1.9 searches a route and day.
+  const [most, least] = [0, null].map((rank) => ((1 - CFG.demand.everyone) * passengersAt(rank)) / CFG.demand.mean_passengers + CFG.demand.everyone);
+  const w = Array.from({ length: 25 }, (_, i) => [`A${String(i).padStart(2, "0")}`, 4095, i ? least : most]);
+  const rows = new Map();
+  let now = NOON;
+  for (let t = 0; t < 40; t++, now += DAY) {
+    for (const [k, r] of rows) if (r.date <= iso(now)) rows.delete(k);
+    for (const [key] of questions("BRU", w, [...rows.values()], { now, held: 1e9, nones: 1e9 }).slice(0, 47)) {
+      rows.set(key, { dest: key.slice(3, 6), date: key.slice(6), price: 90, flight_no: "SN1", checked: now / 1000 });
+    }
+  }
+  const shown = [...rows.values()].filter((r) => stillShown(r, now));
+  for (const [d] of w) {
+    const months = new Set(shown.filter((r) => r.dest === d).map((r) => r.date.slice(0, 7)));
+    assert.ok(months.size >= 10, `${d} ${[...months].sort().join()}`);
+  }
 });
 
 test("one airport's questions replace its old ones and past days fall out", () => {
@@ -264,8 +312,9 @@ test("the alarm: bad fares and a stopped source, silent when all is well", () =>
 test("a fare past its kind's limit is not published", () => {
   const row = (l, age) => ({ date: iso(NOON + l * DAY), price: 80, checked: (NOON - age * DAY) / 1000 });
   assert.equal(stillShown(row(5, 2), NOON), true);
-  assert.equal(stillShown(row(5, 4), NOON), false);
+  assert.equal(stillShown(row(5, 6), NOON), false);
   assert.equal(stillShown(row(200, 20), NOON), true);
+  assert.equal(stillShown(row(200, 33), NOON), false);
   assert.equal(stillShown({ ...row(20, 1), price: null, flight_no: null }, NOON), false);
 });
 

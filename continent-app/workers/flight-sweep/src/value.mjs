@@ -164,13 +164,13 @@ export async function boxAnswers(env, body, now) {
 
 /** data/flights/_health.json, written with every finished publish. */
 export async function writeHealth(env, now) {
-  const [checks, drift, counts, sw, sb, sl, tw, tb] = await readState(env, ['checks', 'drift', 'counts', 'spent:worker', 'spent:box', 'spent:live', 'stop:worker', 'stop:box']);
+  const [checks, drift, counts, sw, sb, tw, tb] = await readState(env, ['checks', 'drift', 'counts', 'spent:worker', 'spent:box', 'stop:worker', 'stop:box']);
   const day = isoDay(now);
   const of = (s, k) => (s?.day === day ? s[k] || 0 : 0);
   const [fares, noFlight] = Object.values(counts || {}).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]);
   const report = healthReport(checks, {
     now, drift, held: { fares, noFlight }, stops: { worker: tw, box: tb },
-    spent: { day, worker: of(sw, 'worker'), box: of(sb, 'box'), live: of(sl, 'live') },
+    spent: { day, worker: of(sw, 'worker'), box: of(sb, 'box') },
   });
   await env.DATA.put(HEALTH_KEY, JSON.stringify(report), { httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=900' } });
   return report;

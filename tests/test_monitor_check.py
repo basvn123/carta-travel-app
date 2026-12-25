@@ -195,5 +195,38 @@ class BackupFreshnessTests(unittest.TestCase):
         self.assertFalse(ok)
 
 
+
+class Fares(unittest.TestCase):
+    """D10: the sweep's own accuracy report turns the monitor red."""
+    NOW = datetime(2027, 1, 12, 12, 0, tzinfo=timezone.utc)
+    CFG = {"max_age_hours": 12}
+
+    def doc(self, at="2027-01-12T09:00:00.000Z", alarm=(), n=700):
+        return {"v": 1, "at": at, "alarm": list(alarm), "fares": {"n": n, "right": 0.66, "low": 0.624, "high": 0.694}}
+
+    def ask(self, doc):
+        [(_, ok, detail)] = check.evaluate_fares(doc, self.CFG, self.NOW)
+        return ok, detail
+
+    def test_a_good_report_says_the_number_and_its_interval(self):
+        ok, detail = self.ask(self.doc())
+        self.assertTrue(ok)
+        self.assertIn("66% of 700", detail)
+        self.assertIn("62 to 69", detail)
+        self.assertTrue(self.ask(self.doc(n=0))[0])
+
+    def test_its_alarm_an_old_report_and_junk_fail(self):
+        ok, detail = self.ask(self.doc(alarm=["box is stopped by Google until 2027-01-13T09:00Z (http429)"]))
+        self.assertFalse(ok)
+        self.assertIn("http429", detail)
+        self.assertIn("27 hours", self.ask(self.doc(at="2027-01-11T09:00:00Z"))[1])
+        for junk in (None, {}, {"at": "today", "alarm": []}):
+            self.assertFalse(self.ask(junk)[0])
+
+    def test_off_by_default_is_a_skip(self):
+        self.assertIsNone(check.check_fares({"enabled": False})[0][1])
+        self.assertIsNone(check.check_fares(None)[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()

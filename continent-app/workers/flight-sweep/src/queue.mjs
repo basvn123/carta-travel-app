@@ -6,7 +6,8 @@
  * A question is one route on one day. It is worth
  *
  *   how many travellers ask it          passengers, days ahead, weekday
- *   x the chance the held fare is off   its age against how fast that kind moves
+ *   x what it makes better              the chance that what the app shows is off by now, on
+ *                                       that day and on the days around it (picksOf)
  *   x the chance there is a fare        how often this route had one on that weekday
  *
  * Each minute one airport's questions are weighed again (every airport comes
@@ -14,8 +15,8 @@
  * and the box take from the top of it, each up to its own daily number. All
  * weights, ages and caps: config/fare-sweep.json.
  *
- * The same page carries two more things at no extra request: a random sample
- * of held fares asked again gives the accuracy number, see accuracy.mjs.
+ * A random sample of held fares asked again gives the accuracy number, see
+ * accuracy.mjs.
  *
  * Pure: no clock, no network, no database.
  */
@@ -58,11 +59,12 @@ export function routeWeight(data, rankAt, o, d, cfg = CFG) {
   return ((1 - everyone) * pax) / mean + everyone;
 }
 
-/** The weight of each day ahead, as one array. */
+/** The weight of each day ahead, as one array: who asks it, with a part every day gets alike. */
 export function leadWeights(cfg = CFG) {
   const last = cfg.kinds.list[cfg.kinds.list.length - 1].to;
   const w = new Float64Array(last + 1);
-  for (const [a, b, share] of cfg.demand.lead) for (let l = a; l <= Math.min(b, last); l++) w[l] = share / (b - a + 1);
+  const { lead, every_day: alike } = cfg.demand;
+  for (const [a, b, share] of lead) for (let l = a; l <= Math.min(b, last); l++) w[l] = ((1 - alike) * share) / (b - a + 1) + alike / last;
   return w;
 }
 
@@ -73,6 +75,79 @@ export function draw(text) {
   h = Math.imul(h ^ (h >>> 15), 2246822507);
   h = Math.imul(h ^ (h >>> 13), 3266489909);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** The days ahead that are asked, with what every route needs to know of them. One table a day, since a big
+ *  airport weighs 149 routes on 314 days each minute. */
+let table = { today: null, cfg: null, days: [] };
+function daysAhead(today, cfg) {
+  if (table.today === today && table.cfg === cfg) return table.days;
+  const lead = leadWeights(cfg);
+  const days = [null];
+  for (let l = 1; l < lead.length; l++) {
+    const at = new Date((today + l) * DAY);
+    days.push({ kind: kindOf(l, cfg), date: isoDay(at), bit: 1 << at.getUTCMonth(), wd: at.getUTCDay(), lead: lead[l] });
+  }
+  table = { today, cfg, days };
+  return days;
+}
+
+/** How often this route had a fare, per weekday, from the answers held; a little hopeful at the start. */
+function flownDays(have, days) {
+  const seen = Array.from({ length: 7 }, () => [2, 2.5]);
+  for (const [l, r] of have) {
+    if (!isKnown(r) || !days[l]) continue;
+    const w = seen[days[l].wd];
+    w[1] += 1;
+    if (r.price != null) w[0] += 1;
+  }
+  return seen.map(([fares, answers]) => fares / answers);
+}
+const isKnown = (r) => !!r && (r.price != null || r.flight_no === NONE_FLIGHT);
+
+/**
+ * One route's questions, best first, as [day ahead, value].
+ *
+ * The app shows a wanted day the fare of the nearest held day, at most
+ * `near.length - 1` days off. So a question is worth what it adds on the days
+ * around it too: `near[k]` is the share of fares k days off that are within
+ * 10% of the day's own. After each pick the days it serves count as served,
+ * so the next pick stands where nothing is near.
+ *
+ * wants[l]  what a right fare on day l is worth
+ * right[l]  the chance that what the app shows there now is right
+ * dist[l]   how many days off that fare is (FAR: nothing shown)
+ * may[l]    the chance of a fare when day l is asked; 0: not to be asked now
+ */
+const FAR = 99;
+export function picksOf({ wants, right, dist, may, near }, most) {
+  const last = wants.length - 1;
+  const reach = near[last].length - 1;
+  const gain = new Float64Array(last + 1);
+  const value = (x) => {
+    if (!may[x]) return 0;
+    let sum = 0;
+    for (let y = Math.max(1, x - reach); y <= Math.min(last, x + reach); y++) {
+      const k = Math.abs(x - y);
+      if (wants[y] && k <= dist[y]) sum += wants[y] * (near[y][k] - right[y]);
+    }
+    return sum * may[x];
+  };
+  for (let x = 1; x <= last; x++) gain[x] = value(x);
+  const out = [];
+  while (out.length < most) {
+    let best = 0;
+    for (let x = 1; x <= last; x++) if (gain[x] > gain[best]) best = x;
+    if (!best) break;
+    out.push([best, gain[best]]);
+    may[best] = 0;
+    for (let y = Math.max(1, best - reach); y <= Math.min(last, best + reach); y++) {
+      const k = Math.abs(best - y);
+      if (wants[y] && k <= dist[y]) { dist[y] = k; right[y] = near[y][k]; }
+    }
+    for (let z = Math.max(1, best - 2 * reach); z <= Math.min(last, best + 2 * reach); z++) gain[z] = value(z);
+  }
+  return out;
 }
 
 export const SAMPLE_VALUE = 1e6; // the day's sample goes before everything else
@@ -93,47 +168,50 @@ export function questions(origin, routes, rows, { now, tried = {}, held = 0, non
   const minute = Math.floor(now / 60000);
   const today = Math.floor(now / DAY);
   const iso = isoDay(now);
-  const lead = leadWeights(cfg);
+  const days = daysAhead(today, cfg);
+  const near = days.map((day) => day?.kind?.near || [1]);
   const { sample } = cfg.budget;
   const byRoute = new Map(routes.map(([d]) => [d, new Map()]));
   for (const r of rows) byRoute.get(r.dest)?.set(dayNo(r.date) - today, r);
   const out = [];
   for (const [d, mask, weight] of routes) {
     const have = byRoute.get(d);
-    // How often this route had a fare, per weekday: a day it never flies is asked last.
-    const seen = Array.from({ length: 7 }, () => [2, 2.5]);
-    for (const [l, r] of have) {
-      const known = r.price != null || r.flight_no === NONE_FLIGHT;
-      if (!known) continue;
-      const w = seen[(today + l + 4) % 7];
-      w[1] += 1;
-      if (r.price != null) w[0] += 1;
-    }
-    for (let l = 1; l < lead.length; l++) {
-      const kind = kindOf(l, cfg);
-      if (!kind || !lead[l]) continue;
-      const ms = (today + l) * DAY;
-      if (!(mask & (1 << new Date(ms).getUTCMonth()))) continue;
-      const date = isoDay(ms);
+    const flown = flownDays(have, days);
+    const n = days.length;
+    const wants = new Float64Array(n);
+    const right = new Float64Array(n);
+    const may = new Float64Array(n);
+    const dist = new Uint8Array(n).fill(FAR);
+    const fresh = new Float64Array(n); // how sure the fare of the day itself still is; 0: none to show
+    for (let l = 1; l < n; l++) {
+      const { kind, date, bit, wd, lead } = days[l];
+      if (!kind || !lead || !(mask & bit)) continue;
+      wants[l] = weight * lead * cfg.demand.weekday[wd];
       const key = origin + d + date;
-      const wait = tried[key];
-      if (wait && wait[0] > minute) continue;
       const r = have.get(l);
-      const known = r && (r.price != null || r.flight_no === NONE_FLIGHT);
-      const age = known ? (now / 1000 - r.checked) / 86400 : Infinity;
-      if (known && age <= kind.show_days && age * 24 >= 1) {
+      const age = isKnown(r) ? (now / 1000 - r.checked) / 86400 : Infinity;
+      if (age <= kind.show_days) {
+        if (r.price != null) fresh[l] = holds(kind, age);
+        else [dist[l], right[l]] = [0, holds(kind, age)]; // a proven "no flight" is an answer too
+      }
+      if (tried[key]?.[0] > minute) continue;
+      if (age <= kind.show_days && age * 24 >= 1) {
         const rate = r.price != null ? sample.per_day / Math.max(held, sample.per_day) : sample.none_per_day / Math.max(nones, sample.none_per_day);
         if (isoDay(r.checked * 1000) !== iso && draw(key + iso) < rate) {
           out.push([key, SAMPLE_VALUE, [r.price ?? null, Math.floor(r.checked / 60)]]);
           continue;
         }
       }
-      if (known && age < kind.again_days) continue;
-      const wd = (today + l + 4) % 7; // 1970-01-01 was a Thursday
-      const right = age > kind.show_days ? 0 : holds(kind, age);
-      const value = weight * lead[l] * cfg.demand.weekday[wd] * (1 - right) * (seen[wd][0] / seen[wd][1]);
-      if (value > 0) out.push([key, value]);
+      if (age >= kind.again_days) may[l] = flown[wd];
     }
+    for (let l = 1; l < n; l++) {
+      if (!wants[l] || dist[l] === 0) continue;
+      for (let k = 0; k < near[l].length && dist[l] === FAR; k++) {
+        const best = Math.max(fresh[l - k] || 0, fresh[l + k] || 0);
+        if (best) { dist[l] = k; right[l] = best * near[l][k]; }
+      }
+    }
+    for (const [l, value] of picksOf({ wants, right, dist, may, near }, cfg.per_route)) out.push([origin + d + days[l].date, value]);
   }
   out.sort((a, b) => b[1] - a[1]);
   return out.slice(0, max);

@@ -88,7 +88,7 @@ export function healthReport(log, { now, spent = null, stops = {}, held = null, 
   return {
     v: 1, at: new Date(now).toISOString(), days: cfg.accuracy.window_days, right: 'within 10% of the price asked again, random sample of shown fares',
     fares: total, kinds: Object.fromEntries(cfg.kinds.list.filter((k) => fares[k.id]).map((k) => [k.id, line(fares[k.id])])),
-    noFlight: line(none), held, drift, asked: spent, cap: Object.fromEntries(['worker', 'box', 'live'].map((s) => [s, cfg.budget[s].per_day])),
+    noFlight: line(none), held, drift, asked: spent, cap: Object.fromEntries(['worker', 'box'].map((s) => [s, cfg.budget[s].per_day])),
     stops: Object.fromEntries(Object.entries(stops).map(([w, s]) => [w, { until: (s?.until || 0) > now ? new Date(s.until).toISOString() : null, slower: s?.slow || 1, reason: s?.reason || null }])),
     alarm,
   };
