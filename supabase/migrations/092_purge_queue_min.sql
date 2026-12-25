@@ -1,6 +1,6 @@
 -- 092_purge_queue_min.sql
 --
--- *** WRITTEN, NOT APPLIED. THE OWNER APPLIES IT (docs/owner/supabase-migrations.md). ***
+-- *** APPLIED ON THE LIVE PROJECT 2026-12-25 (docs/owner/supabase-migrations.md). ***
 -- A deleted account leaves no trace in the upload queue when there is nothing
 -- to remove (ROADMAP C9; found by test_privacy_gdpr.mjs).
 --

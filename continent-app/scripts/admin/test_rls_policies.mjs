@@ -1103,9 +1103,12 @@ function runTests(bin) {
     check('every function a policy calls is executable by the roles the policy applies to (beyond the known entries)',
       fresh.length === 0, fresh.join('; '));
     // The control: with the grant back, the policies of the circles are named,
-    // for the visitor and for nobody else.
+    // for the visitor and for nobody else. Compared with the list from before
+    // the grant, so another fault is reported above and does not fail this too.
+    const named = (u) => `${u.policy} ${u.fn} ${u.role}`;
+    const alreadyThere = new Set(uncallable.map(named));
     psql(bin, TEST_DB, ['-c', 'grant select on public.circles to anon']);
-    const opened = findUncallable(grantsOn()).filter((u) => !isKnown(u));
+    const opened = findUncallable(grantsOn()).filter((u) => !alreadyThere.has(named(u)));
     psql(bin, TEST_DB, ['-c', 'revoke select on public.circles from anon']);
     check('a grant to anon on a table whose policy calls a closed function is caught',
       opened.length === 1 && opened[0].policy === 'circles.circles_select' && opened[0].role === 'anon', JSON.stringify(opened));
@@ -1318,14 +1321,50 @@ function runTests(bin) {
     }
     const seat = countAs('third', 'group_trip_seats', `group_id = '${GROUP}'`);
     check('a joined co-member reads the seats of the group trip (083)', seat.ok && seat.out === '1', describe(seat));
+    // Invited to the group trip too, only now: the checks above count two members.
+    const groupInvite = runAs('victim', `insert into public.group_trip_members (group_id, user_id, invited_by, status) values ('${GROUP}', '${INVITED}', '${VICTIM}', 'invited')`);
+    const groupSeen = countAs('invited', 'group_trips', `id = '${GROUP}'`);
+    check('the owner invites the same friend to the group trip, who sees which trip it is (055)',
+      groupInvite.ok && groupSeen.ok && groupSeen.out === '1', `${describe(groupInvite)} / ${describe(groupSeen)}`);
+    const invitedSeat = countAs('invited', 'group_trip_seats', `group_id = '${GROUP}'`);
+    check('who is only invited reads 0 of group_trip_seats', invitedSeat.ok && invitedSeat.out === '0', describe(invitedSeat));
+
+    // The forge of the fixtures is refused for two reasons at once: the writer
+    // is no member, and the name is not theirs. Here each reason stands alone,
+    // so a policy that lost one of the two is caught. First the membership: an
+    // outsider and somebody who is only invited, each in their own name.
     for (const [table, sql] of [
       ['circle_messages', `insert into public.circle_messages (circle_id, body) values ('${CIRCLE}', 'hello')`],
       ['circle_proposals', `insert into public.circle_proposals (circle_id, destination_id) values ('${CIRCLE}', 'd:lisbon')`],
       ['circle_votes', `insert into public.circle_votes (circle_id, proposal_id, value) values ('${CIRCLE}', '${PROPOSAL}', 1)`],
       ['circle_seats', `insert into public.circle_seats (circle_id, name) values ('${CIRCLE}', 'Tom')`],
+      ['circle_notes', `insert into public.circle_notes (circle_id, step, body) values ('${CIRCLE}', 'when', 'hello')`],
+      ['circle_availability', `insert into public.circle_availability (circle_id, start_date, end_date) values ('${CIRCLE}', '2027-06-01', '2027-06-02')`],
+      ['circle_style_ok', `insert into public.circle_style_ok (circle_id, style_rev) values ('${CIRCLE}', 1)`],
+      ['circle_reactions', `insert into public.circle_reactions (message_id) values ('${MESSAGE}')`],
+      ['circle_budgets', `insert into public.circle_budgets (circle_id, max_trip) values ('${CIRCLE}', 500)`],
+      ['group_trip_seats', `insert into public.group_trip_seats (group_id, name) values ('${GROUP}', 'Tom')`],
     ]) {
+      const outsider = runAs('plain', sql);
+      check(`an outsider writes nothing in ${table}, also not in their own name`, denied(outsider), describe(outsider));
       const r = runAs('invited', sql);
       check(`who is only invited writes nothing in ${table}`, denied(r), describe(r));
+    }
+    // Then the name: a joined member, who may write here, in the owner's name.
+    for (const [table, sql] of [
+      ['circle_messages', `insert into public.circle_messages (circle_id, author, body) values ('${CIRCLE}', '${VICTIM}', 'forged')`],
+      ['circle_notes', `insert into public.circle_notes (circle_id, step, author, body) values ('${CIRCLE}', 'when', '${VICTIM}', 'forged')`],
+      ['circle_votes', `insert into public.circle_votes (circle_id, proposal_id, user_id, value) values ('${CIRCLE}', '${PROPOSAL}', '${VICTIM}', -1)`],
+      ['circle_availability', `insert into public.circle_availability (circle_id, user_id, start_date, end_date) values ('${CIRCLE}', '${VICTIM}', '2027-06-01', '2027-06-02')`],
+      ['circle_style_ok', `insert into public.circle_style_ok (circle_id, user_id, style_rev) values ('${CIRCLE}', '${VICTIM}', 9)`],
+      ['circle_budgets', `insert into public.circle_budgets (circle_id, user_id, max_trip) values ('${CIRCLE}', '${VICTIM}', 99999)`],
+      ['circle_reactions', `insert into public.circle_reactions (message_id, user_id) values ('${MESSAGE}', '${VICTIM}')`],
+      ['circle_proposals', `insert into public.circle_proposals (circle_id, destination_id, created_by) values ('${CIRCLE}', 'd:forged', '${VICTIM}')`],
+      ['circle_seats', `insert into public.circle_seats (circle_id, name, created_by) values ('${CIRCLE}', 'forged', '${VICTIM}')`],
+      ['group_trip_seats', `insert into public.group_trip_seats (group_id, name, created_by) values ('${GROUP}', 'forged', '${VICTIM}')`],
+    ]) {
+      const r = runAs('third', sql);
+      check(`a joined member writes nothing in ${table} in the owner's name`, denied(r), describe(r));
     }
     for (const [what, sql] of [
       ['rename the circle', `update public.circles set name = 'tampered' where id = '${CIRCLE}'`],
@@ -1334,6 +1373,15 @@ function runTests(bin) {
       ['take away the owner\'s note', `delete from public.circle_notes where circle_id = '${CIRCLE}' and author = '${VICTIM}'`],
       ['put the owner out', `delete from public.circle_members where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
       ['take away the seat the owner added', `delete from public.circle_seats where circle_id = '${CIRCLE}' and created_by = '${VICTIM}'`],
+      ['take away the seat the owner added to the group trip', `delete from public.group_trip_seats where group_id = '${GROUP}' and created_by = '${VICTIM}'`],
+      ['take away the owner\'s dates', `delete from public.circle_availability where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s yes to the travel style', `delete from public.circle_style_ok where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s heart', `delete from public.circle_reactions where message_id = '${MESSAGE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s limit', `delete from public.circle_budgets where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s vote', `delete from public.circle_votes where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      // After the vote: a place that goes takes its votes with it.
+      ['take away the place the owner proposed', `delete from public.circle_proposals where id = '${PROPOSAL}'`],
+      ['change the owner\'s airport', `update public.circle_members set home_airport = 'BRU' where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
     ]) {
       const r = affectedAs('third', sql);
       check(`a joined member cannot ${what}`, nothing(r), describe(r));

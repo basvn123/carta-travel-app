@@ -31,13 +31,48 @@ test("a function that is one of two takes the arguments of its own side", () => 
   assert.deepEqual(rpcs.map((r) => [r.fn, r.args]), [["join_g", ["g"]], ["join_c", ["c"]]]);
 });
 
-test("a row is the one in scope, with both its shapes, and grows only between its line and the call", () => {
+test("a row is the one in scope, with both its shapes, and grows wherever it is in scope, also below the call", () => {
   const code = `
     function a(token) { const row = { title: 1 }; if (token) row.invite_token = token; return supabase.from('trips').insert(row); }
     function b(o) { const row = o.when ? { start_date: 1 } : { place: 2 }; return supabase.from('options').insert(row); }
     function c() { return supabase.from('late').insert(LATE); }
-    const LATE = { name: 1 };`.replace(/^ {4}/gm, "");
-  assert.deepEqual(tables(code), ["trips:invite_token,title", "options:start_date,place", "late:name"]);
+    const LATE = { name: 1 };
+    function d() { const row = { low: 1 }; const go = () => supabase.from('below').insert(row); row.wrong = 1; { const row = {}; row.other = 1; } return go(); }`.replace(/^ {4}/gm, "");
+  assert.deepEqual(tables(code), ["trips:invite_token,title", "options:start_date,place", "late:name", "below:wrong,low"]);
+});
+
+test("a parameter or a loop variable hides a const of the same name", () => {
+  assert.deepEqual(tables("const t = 'a_one'; async function f(t) { await supabase.from(t).delete(); }\nf('a_two');"), ["a_two:"]);
+  assert.deepEqual(tables("const t = 'a_one'; async function f(t) { const go = () => supabase.from(t).delete(); await go(); }\nf('a_two');"), ["a_two:"]);
+  for (const code of [
+    "const t = 'a_one'; ['a_two'].forEach((t) => supabase.from(t).delete());",
+    "const t = 'a_one'; ['a_two'].forEach(t => supabase.from(t).delete());",
+    "const t = 'a_one'; for (const t of list) { supabase.from(t).delete(); }",
+  ]) assert.equal(read(code).dynamic.length, 1, code);
+  // Only inside it: a function that is already closed hides nothing.
+  assert.deepEqual(tables("const t = 'a_one'; const ids = list.map((t) => t.id); supabase.from(t).delete();"), ["a_one:"]);
+});
+
+test("a wrapper with a call that cannot be read here is a problem", () => {
+  const rm = "function rm(t) { return supabase.from(t).delete(); }";
+  for (const code of [
+    `export ${rm}\nrm('a_one');`,
+    `${rm}\nrm('a_one');\nexport { rm };`,
+    `${rm}\nrm('a_one'); ['a_two'].forEach(rm);`,
+    `${rm}\nrm('a_one'); const undo = rm;`,
+    "function rm(t = 'a_two') { return supabase.from(t).delete(); }\nrm('a_one');",
+    "export function run(fn) { return supabase.rpc(fn, {}); }\nrun('a');",
+  ]) assert.equal(read(code).dynamic.length, 1, code);
+  // The same word as a key, or as a name in another function, hands nothing on.
+  assert.deepEqual(tables(`function g() { ${rm}\nrm('a_one'); return { rm: 1 }; }\nfunction h(rm) { return go(rm); }`), ["a_one:"]);
+});
+
+test("arguments chosen on another condition than the function are a problem", () => {
+  assert.equal(read("function f(k, j) { const fn = k ? 'a' : 'b'; const args = j ? { a: 1 } : { b: 1 }; return supabase.rpc(fn, args); }").dynamic.length, 1);
+});
+
+test("a bracket in a regex closes nothing", () => {
+  assert.deepEqual(tables("function f() { const row = { a: 1 }; const c = s.replace(/}/g, ''); return supabase.from('a_one').insert(row); }"), ["a_one:a"]);
 });
 
 const catalogue = { functions: {}, relations: { members: { columns: new Set(["id", "who"]), colpriv: {}, priv: { authenticated: { select: true, insert: true, update: false, delete: true }, anon: {} } } } };

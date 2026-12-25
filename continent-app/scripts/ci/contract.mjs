@@ -699,16 +699,20 @@ export function checkSchemaTable(markdown, schema = WIRE_SCHEMA) {
 // followed. A name that can be one of a few literals (a choice `a ? x : y`,
 // `for (const t of ['x', 'y'])`, a row of a const table taken apart with
 // `const [t] = TABLE[kind]`) is checked for every one of them. A const is the
-// one in scope at the call, not the first of that name in the file. What
-// it cannot see (a row object built elsewhere, a spread) is counted as
-// unresolved and printed, not guessed. A .from() or .rpc() on the Supabase
-// client whose name is not a literal and not a followed wrapper is a problem
-// in itself, so a dynamic call cannot slip past by being dynamic.
+// one in scope at the call, not the first of that name in the file, and a
+// parameter or a loop variable of the same name hides it. What it cannot see
+// (a row object built elsewhere, a spread) is counted as unresolved and
+// printed, not guessed. A .from() or .rpc() on the Supabase client whose name
+// is not a literal and not a followed wrapper is a problem in itself, so a
+// dynamic call cannot slip past by being dynamic. A wrapper is followed only
+// when every call of it can be read here: one that is exported, handed on by
+// name or has a default for the table name is a problem too.
 
 /**
  * Blank out comments, keeping strings, template literals and regex literals,
  * so that a call written in a comment is never read as a call. Newlines are
- * kept, so offsets still map to the right line.
+ * kept, so offsets still map to the right line. Brackets and quotes inside a
+ * regex are blanked too: the reader counts them, and there they close nothing.
  */
 export function stripComments(src) {
   const s = String(src);
@@ -754,7 +758,10 @@ export function stripComments(src) {
         else if (s[j] === '/' && !inClass) break;
         j += 1;
       }
-      out += s.slice(i, j + 1);
+      // `</b>` and `<Row a={b} />` are the end of a JSX tag, and a slash that
+      // is not closed on its line is text: no regex, so left as it is.
+      const text = s.slice(i, j + 1);
+      out += prevSig === '<' || n === '>' || s[j] !== '/' ? text : text.replace(/[()[\]{}'"`]/g, ' ');
       i = j + 1;
       prevSig = '/';
       prevWord = '';
@@ -874,13 +881,60 @@ function inScope(code, from, to) {
   return true;
 }
 
+/** Index just past the expression that starts at `from`. */
+function exprEnd(code, from) {
+  let end = from;
+  while (end < code.length && !';,)]}'.includes(code[end])) {
+    if ('\'"`'.includes(code[end])) end = skipString(code, end);
+    else if ('([{'.includes(code[end])) end = matchClose(code, end) + 1;
+    else end += 1;
+  }
+  return end;
+}
+
+/**
+ * Where the innermost function or loop starts that brings in `name` itself and
+ * is still open at `at`, or -1. Inside it the name is that parameter or loop
+ * variable, whatever a const of the same name above it holds.
+ */
+function takenAt(code, name, at) {
+  const word = new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`);
+  const list = '\\(((?:[^()]|\\([^()]*\\))*)\\)';
+  const opens = new RegExp(`\\bfor\\s*(?:await\\s*)?${list}\\s*\\{?|${list}\\s*(?::[^=;{}()]*)?(?:=>|\\{)|(?<![\\w$.])([A-Za-z_$][\\w$]*)\\s*=>`, 'g');
+  let taken = -1;
+  for (const m of code.slice(0, at).matchAll(opens)) {
+    const names = m[1] !== undefined ? m[1].split(/\s(?:of|in)\s|[;=]/)[0] : (m[2] ?? m[3]).replace(/=[^,{}]*/g, '');
+    if (!word.test(names) || (m[2] !== undefined && /\b(?:if|while|switch)\s*$/.test(code.slice(0, m.index)))) continue;
+    let body = m.index + m[0].length;
+    if (m[0].endsWith('{')) body -= 1;
+    else while (/\s/.test(code[body])) body += 1;
+    if (at < (code[body] === '{' ? matchClose(code, body) : exprEnd(code, body))) taken = m.index;
+  }
+  return taken;
+}
+
+/** Whether a use at `at`, above a declaration at `decl`, sits in the block that holds the declaration. */
+function declaredAround(code, decl, at) {
+  let depth = 0;
+  let low = 0;
+  for (let j = at; j < decl; j += 1) {
+    const c = code[j];
+    if (c === '\'' || c === '"' || c === '`') { j = skipString(code, j) - 1; continue; }
+    if (c === '{') depth += 1;
+    else if (c === '}') { depth -= 1; low = Math.min(low, depth); }
+  }
+  return depth === low;
+}
+
 /** Where the value of `const name = ` starts, for a use at `at`: the nearest one in scope, or one at the top of the file further down. */
 function constAt(code, name, at) {
   const decl = `const\\s+${name.replace(/\$/g, '\\$')}\\s*=\\s*`;
   const ends = (re) => [...code.matchAll(re)].map((m) => m.index + m[0].length);
   const all = ends(new RegExp(`\\b${decl}`, 'g'));
   if (at === Infinity) return all.length ? all[0] : -1;
-  const near = all.filter((j) => j <= at && inScope(code, j, at)).pop();
+  const taken = takenAt(code, name, at);
+  const near = all.filter((j) => j <= at && j > taken && inScope(code, j, at)).pop();
+  if (taken >= 0) return near ?? -1;
   return near ?? ends(new RegExp(`^(?:export\\s+)?${decl}`, 'gm')).find((j) => j > at) ?? -1;
 }
 
@@ -922,7 +976,9 @@ function literalsOf(code, expr, at) {
   }
   if (!/^[A-Za-z_$][\w$]*$/.test(e)) return null;
   const id = e.replace(/\$/g, '\\$');
-  const last = (re) => [...code.slice(0, at).matchAll(re)].filter((m) => inScope(code, m.index + m[0].length, at)).pop();
+  const taken = takenAt(code, e, at);
+  const reaches = (m) => m.index + m[0].length > taken && inScope(code, m.index + m[0].length, at);
+  const last = (re) => [...code.slice(0, at).matchAll(re)].filter(reaches).pop();
   // for (const table of ['a', 'b']) { ... }
   const loop = last(new RegExp(`\\bfor\\s*\\(\\s*const\\s+${id}\\s+of\\s*(?=\\[)`, 'g'));
   if (loop) {
@@ -931,7 +987,7 @@ function literalsOf(code, expr, at) {
   }
   // const [table, col] = TABLE[kind], with TABLE an object of arrays
   const apart = [...code.slice(0, at).matchAll(/\bconst\s*\[([^\]]*)\]\s*=\s*([A-Za-z_$][\w$]*)\s*\[/g)]
-    .filter((m) => m[1].split(',').map((x) => x.trim()).includes(e) && inScope(code, m.index + m[0].length, at)).pop();
+    .filter((m) => m[1].split(',').map((x) => x.trim()).includes(e) && reaches(m)).pop();
   if (apart) {
     const pos = apart[1].split(',').map((x) => x.trim()).indexOf(e);
     const table = resolveConst(code, apart[2], apart.index);
@@ -944,32 +1000,39 @@ function literalsOf(code, expr, at) {
   if (known) return [{ expr: known, when: '' }];
   const j = constAt(code, e, at);
   if (j < 0) return null;
-  let end = j;
-  while (end < code.length && code[end] !== ';') {
-    if ('\'"`'.includes(code[end])) end = skipString(code, end);
-    else if ('([{'.includes(code[end])) end = matchClose(code, end) + 1;
-    else end += 1;
-  }
-  const value = code.slice(j, end).trim();
+  const value = code.slice(j, exprEnd(code, j)).trim();
   return value === e ? null : literalsOf(code, value, j);
 }
 const allLiteral = (list) => (list.length && list.every((x) => stringValue(x) && !stringValue(x).template) ? list.map((expr) => ({ expr, when: '' })) : null);
 
-/** The function a parameter belongs to: { name, pos, params, declAt }, or null. */
+/** The named function `ident` is a parameter of at `at`: { name, pos, params, hasDefault, from, to }, or null. */
 function parameterOf(code, ident, at) {
-  const decls = [...code.slice(0, at).matchAll(/(?:function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>)/g)];
-  const decl = decls.pop();
+  if (!/^[A-Za-z_$][\w$]*$/.test(ident)) return null;
+  const taken = takenAt(code, ident, at);
+  const decl = [...code.slice(0, at).matchAll(/(?:function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>)/g)]
+    .find((d) => taken >= d.index && taken < d.index + d[0].length);
   if (!decl) return null;
-  const params = (decl[2] ?? decl[4]).split(',').map((x) => x.trim().split('=')[0].trim());
+  const list = splitTop(decl[2] ?? decl[4]);
+  const params = list.map((x) => x.split('=')[0].trim());
   const pos = params.indexOf(ident);
-  return pos < 0 ? null : { name: decl[1] || decl[3], pos, params, declAt: decl.index };
+  if (pos < 0) return null;
+  return { name: decl[1] || decl[3], pos, params, hasDefault: list[pos].includes('='), from: decl.index, to: decl.index + decl[0].length };
 }
 
 /** The arguments of every call of a function in the same file. */
-function callsOf(code, { name, declAt }) {
+function callsOf(code, { name, from, to }) {
   const re = new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*\\(`, 'g');
-  return [...code.matchAll(re)].filter((w) => w.index < declAt || w.index > declAt + 40 + name.length)
+  return [...code.matchAll(re)].filter((w) => w.index < from || w.index >= to)
     .map((w) => ({ index: w.index, args: splitTop(code.slice(w.index + w[0].length, matchClose(code, w.index + w[0].length - 1))) }));
+}
+
+/** Whether a function can be called from where callsOf does not look: exported, or handed on by name. */
+function escapes(code, { name, from, to }) {
+  if (/\bexport\s+(?:default\s+)?(?:async\s+)?$/.test(code.slice(0, from))) return true;
+  const id = name.replace(/\$/g, '\\$');
+  // A key of the same name (`{ count: 1 }`) hands nothing on.
+  const named = new RegExp(`(?<![\\w$.'"\`-])(?!(?<=[{,]\\s*)${id}\\s*:)${id}(?![\\w$]|\\s*\\()`, 'g');
+  return [...code.matchAll(named)].some((w) => (w.index < from ? declaredAround(code, from, w.index) : w.index >= to && inScope(code, from, w.index)));
 }
 
 /**
@@ -1101,10 +1164,14 @@ export function extractSupabaseCalls(source, file) {
     else {
       const can = literalsOf(code, e, idx);
       if (can) objs = can.map((x) => x.expr);
-      // `const row = { a }; row.b = ...;` is how a patch object grows here.
+      // `const row = { a }; row.b = ...;` is how a patch object grows here. Below the call
+      // counts too: in a loop or a callback that line can run before the call does.
       if (can && /^[A-Za-z_$][\w$]*$/.test(e)) {
         const grow = new RegExp(`\\b${e.replace(/\$/g, '\\$')}\\.([A-Za-z_]\\w*)\\s*=(?!=)`, 'g');
-        for (const g of code.slice(constAt(code, e, idx), idx).matchAll(grow)) keys.add(g[1]);
+        const from = constAt(code, e, idx);
+        for (const g of code.slice(Math.max(from, 0)).matchAll(grow)) {
+          if (from >= 0 && constAt(code, e, from + g.index) === from) keys.add(g[1]);
+        }
       }
     }
     for (const o of objs) {
@@ -1125,7 +1192,7 @@ export function extractSupabaseCalls(source, file) {
     const known = plain(literalsOf(code, expr, idx));
     if (known) return known;
     const param = parameterOf(code, String(expr).trim(), idx);
-    if (!param) return null;
+    if (!param || param.hasDefault || escapes(code, param)) return null;
     const passed = callsOf(code, param).map((c) => plain(literalsOf(code, c.args[param.pos], c.index)));
     return passed.length && passed.every(Boolean) ? [...new Set(passed.flat())] : null;
   };
@@ -1231,21 +1298,27 @@ export function extractSupabaseCalls(source, file) {
       const given = args[1] === undefined ? null : literalsOf(code, args[1], m.index);
       for (const f of fns) {
         const own = given && (given.length === 1 ? given[0] : given.find((g) => g.when === f.when));
-        pushRpc(f.expr, own ? own.expr : args[1], m.index);
+        if (args[1] !== undefined && !own) {
+          out.dynamic.push(`${at(m.index)} .rpc(${args.join(', ').slice(0, 40)}): the arguments cannot be paired with the name`);
+          break;
+        }
+        pushRpc(f.expr, own?.expr, m.index);
       }
       continue;
     }
     // Not a literal: is it a parameter of the function it sits in?
     const param = parameterOf(code, String(args[0] || '').trim(), m.index);
     if (param) {
-      wrappers.set(param.name, { fnPos: param.pos, argPos: param.params.indexOf(String(args[1] || '').trim()), declAt: param.declAt });
+      wrappers.set(param.name, { param, argPos: param.params.indexOf(String(args[1] || '').trim()) });
     } else {
       out.dynamic.push(`${at(m.index)} .rpc(${args.join(', ').slice(0, 40)}) has no literal function name`);
     }
   }
-  for (const [name, { fnPos, argPos, declAt }] of wrappers) {
+  for (const [name, { param, argPos }] of wrappers) {
+    const fnPos = param.pos;
     let found = 0;
-    for (const { index, args } of callsOf(code, { name, declAt })) {
+    if (param.hasDefault || escapes(code, param)) out.dynamic.push(`${file}: ${name}() forwards to .rpc() and not every call of it can be read here`);
+    for (const { index, args } of callsOf(code, param)) {
       if (pushRpc(args[fnPos], argPos >= 0 ? args[argPos] : undefined, index)) found += 1;
       else out.dynamic.push(`${at(index)} ${name}(${String(args[fnPos] || '').slice(0, 30)}) forwards a non-literal function name to .rpc()`);
     }

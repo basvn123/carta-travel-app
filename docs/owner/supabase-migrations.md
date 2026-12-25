@@ -162,10 +162,10 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked -f supabase/migrations/095_repair_reverted_functions.sql
      ```
      Applying it twice is safe. It runs in one transaction and tries the export once before it is done: on an error nothing has changed.
-   - Check. The query above now answers `false` and `1`. Then compare every function with this repo, in Git Bash (PowerShell writes the file in a form the script does not read). It names nothing and ends with "0 not as in"; 079, 093 and 094 are left out because they are not live:
+   - Check. The query above now answers `false` and `1`. Then compare every function with this repo, in Git Bash (PowerShell writes the file in a form the script does not read). It names nothing and ends with "0 not as in". 079, 093 and 094 were left out because they were not live at that moment; since 094 is live, use `--without=079,093`:
      ```
      supabase db query --linked -o json "$(python -I scripts/quality/live_functions.py --sql)" > live.json
-     python -I scripts/quality/live_functions.py live.json --without=079,093,094
+     python -I scripts/quality/live_functions.py live.json --without=079,093
      rm live.json
      ```
      When it does name a function, change nothing: give the list to a session. The repair is finished only at "0 not as in".

@@ -218,6 +218,6 @@
   "carta-py-eval-exec": "scripts/prompts/capture_golden.py evaluates a retry expression it reads from the repo own source to capture golden prompts; a dev tool on trusted input, never run on user data.",
   "carta-py-sql-fstring": "Noise. Local DuckDB/SQLite pipeline code on the build box; interpolated parts are constants, column names from our own schema or table names from sqlite_master, never user input. T1119-a asks for a parameterised rewrite where cheap.",
   "carta-py-weak-hash": "Noise. md5/sha1 used for cache keys, photo dedupe and content ids, not for security.",
-  "carta-sql-grant-anon-all": "Ten lines in the *_test.sql files of supabase/diagnostics (read 2026-12-25, one by one: all `alter default privileges`). A test on a bare throwaway PostgreSQL first gives anon what Supabase gives it by default; without that line the test would find every table closed and prove nothing. None of them is a migration. The folder is NOT left out of the scan: a grant anywhere else in it, or in a migration, still fails."
+  "carta-sql-grant-anon-all": "Ten lines in the *_test.sql files of supabase/diagnostics (read 2026-12-25, one by one: all `alter default privileges`). A test on a bare throwaway PostgreSQL first gives anon what Supabase gives it by default; without that line the test would find every table closed and prove nothing. None of them is a migration. The folder is NOT left out of the scan: anywhere else in it, or in a migration, a grant whose list starts with anon or public still fails. The rule does not see `to authenticated, anon`."
  }
 }
