@@ -52,7 +52,8 @@
 --   groupTrips.settlements    gets paid_by_me and paid_to_me.
 --   dayPlans, accountThings   in a saved trip a linked friend becomes
 --                             {"linkedMember": true}. Their share of a cost,
---                             their payments to each other and their notes go.
+--                             their payments to each other, their notes and
+--                             the photos they added go.
 --   everywhere                the id of another account that is still found
 --                             becomes "another-member".
 -- What stays on purpose: the handle of a friend and of a co-planner in friends
@@ -92,8 +93,10 @@ revoke all on function public.export_user_data_v4() from public, anon, authentic
 
 -- ------------------------------------------------------------------- helpers
 -- Saved trips are what a phone wrote, in any shape an old app version had. So
--- each helper looks at the type before it reads, and odd data comes out as it
--- went in: a download must never fail on it.
+-- each helper looks at the type before it reads: a download must never fail on
+-- odd data. A field that should hold people, costs, notes or photos and is no
+-- list is left out, because nobody can tell who is in it. Ids are compared in
+-- lower case, as Supabase writes them.
 
 -- The caller's part of a cost. Without shares (a row of 058) it is the equal
 -- split of the app (together/settle.js splitCents): the odd cents go one each
@@ -125,7 +128,7 @@ set search_path = ''
 as $fn$
   select case when jsonb_typeof(p_people) is distinct from 'array' then p_people else (
     select coalesce(jsonb_agg(
-             case when jsonb_typeof(x.v) = 'object' and coalesce(x.v ->> 'userId', '') not in ('', p_uid::text)
+             case when jsonb_typeof(x.v) = 'object' and lower(coalesce(x.v ->> 'userId', '')) not in ('', p_uid::text)
                   then '{"linkedMember": true}'::jsonb else x.v end order by x.n), '[]'::jsonb)
       from jsonb_array_elements(case when jsonb_typeof(p_people) = 'array' then p_people else '[]'::jsonb end) with ordinality as x(v, n))
   end;
@@ -141,7 +144,7 @@ set search_path = ''
 as $fn$
 declare
   v_me     text[] := array['me', p_uid::text];
-  v_by     text   := coalesce(p_cost ->> 'by', '');
+  v_by     text   := lower(coalesce(p_cost ->> 'by', ''));
   v_split  jsonb;
   v_mine   text;
   v_people integer;
@@ -168,13 +171,13 @@ begin
   end if;
 
   v_mine := case when v_split is null then p_cost ->> 'mineCents'
-                 else coalesce(v_split ->> 'me', v_split ->> p_uid::text, '0') end;
+                 else coalesce(v_split ->> 'me', v_split ->> p_uid::text, v_split ->> upper(p_uid::text), '0') end;
   if v_mine ~ '^[0-9]{1,12}(\.[0-9]{1,9})?$' then
     v_out := v_out || jsonb_build_object('myShareCents', round(v_mine::numeric));
   end if;
   -- An old row never said who paid (its paidBy is 0 for "not said"): no guess.
   if coalesce(p_cost ->> 'payer', '') <> '' then
-    v_out := v_out || jsonb_build_object('paidByMe', (p_cost ->> 'payer') = any (v_me));
+    v_out := v_out || jsonb_build_object('paidByMe', lower(p_cost ->> 'payer') = any (v_me));
   end if;
   if v_split is not null then
     select count(*) into v_people from jsonb_each_text(v_split) as f(name, val) where f.val ~ '[1-9]';
@@ -200,24 +203,49 @@ declare
   v_out  jsonb  := p_extras;
   v_part jsonb;
   v_list jsonb;
+  v_name text;
 begin
   if jsonb_typeof(p_extras) is distinct from 'object' then
     return p_extras;
   end if;
 
-  if p_extras ? 'people' then
+  foreach v_name in array array['people', 'expenses', 'noteRows'] loop
+    if jsonb_typeof(p_extras -> v_name) not in ('array', 'null') then
+      v_out := v_out - v_name;
+    end if;
+  end loop;
+  foreach v_name in array array['memory', 'kas'] loop
+    if jsonb_typeof(p_extras -> v_name) not in ('object', 'null') then
+      v_out := v_out - v_name;
+    end if;
+  end loop;
+
+  if jsonb_typeof(p_extras -> 'people') = 'array' then
     v_out := v_out || jsonb_build_object('people', public.privacy_trip_people(p_extras -> 'people', p_uid));
   end if;
 
   -- Who came on a trip that is over: `companions` is the old name of `crew`.
   v_part := p_extras -> 'memory';
   if jsonb_typeof(v_part) = 'object' then
-    if v_part ? 'crew' then
-      v_part := v_part || jsonb_build_object('crew', public.privacy_trip_people(v_part -> 'crew', p_uid));
+    foreach v_name in array array['crew', 'companions'] loop
+      if jsonb_typeof(v_part -> v_name) = 'array' then
+        v_part := v_part || jsonb_build_object(v_name, public.privacy_trip_people(v_part -> v_name, p_uid));
+      end if;
+    end loop;
+    -- A photo says who added it, as a note does (planner/trip/TripPhotos.jsx).
+    -- Without a name on it, it is the caller's own.
+    if jsonb_typeof(v_part -> 'photos') = 'array' then
+      select coalesce(jsonb_agg(x.v order by x.n), '[]'::jsonb)
+        into v_list
+        from jsonb_array_elements(v_part -> 'photos') with ordinality as x(v, n)
+       where jsonb_typeof(x.v) is distinct from 'object' or lower(coalesce(x.v ->> 'by', '')) = any (v_me || ''::text);
+      v_part := v_part || jsonb_build_object('photos', v_list);
     end if;
-    if v_part ? 'companions' then
-      v_part := v_part || jsonb_build_object('companions', public.privacy_trip_people(v_part -> 'companions', p_uid));
-    end if;
+    foreach v_name in array array['crew', 'companions', 'photos'] loop
+      if jsonb_typeof(v_part -> v_name) not in ('array', 'null') then
+        v_part := v_part - v_name;
+      end if;
+    end loop;
     v_out := v_out || jsonb_build_object('memory', v_part);
   end if;
 
@@ -235,11 +263,11 @@ begin
     if jsonb_typeof(p_extras #> '{kas,settled}') = 'array' then
       select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
                'id', x.v -> 'id', 'cents', x.v -> 'cents', 'at', x.v -> 'at',
-               'paidByMe', coalesce((x.v ->> 'from') = any (v_me), false),
-               'paidToMe', coalesce((x.v ->> 'to') = any (v_me), false))) order by x.n), '[]'::jsonb)
+               'paidByMe', coalesce(lower(x.v ->> 'from') = any (v_me), false),
+               'paidToMe', coalesce(lower(x.v ->> 'to') = any (v_me), false))) order by x.n), '[]'::jsonb)
         into v_list
         from jsonb_array_elements(p_extras #> '{kas,settled}') with ordinality as x(v, n)
-       where jsonb_typeof(x.v) = 'object' and ((x.v ->> 'from') = any (v_me) or (x.v ->> 'to') = any (v_me));
+       where jsonb_typeof(x.v) = 'object' and (lower(x.v ->> 'from') = any (v_me) or lower(x.v ->> 'to') = any (v_me));
       v_part := v_part || jsonb_build_object('settled', v_list);
     end if;
     select coalesce(jsonb_agg(f.val order by f.val), '[]'::jsonb)
@@ -260,7 +288,7 @@ begin
     select coalesce(jsonb_agg(x.v order by x.n), '[]'::jsonb)
       into v_list
       from jsonb_array_elements(p_extras -> 'noteRows') with ordinality as x(v, n)
-     where jsonb_typeof(x.v) is distinct from 'object' or coalesce(x.v ->> 'by', '') = '' or (x.v ->> 'by') = any (v_me);
+     where jsonb_typeof(x.v) is distinct from 'object' or lower(coalesce(x.v ->> 'by', '')) = any (v_me || ''::text);
     v_out := v_out || jsonb_build_object('noteRows', v_list);
   end if;
 
@@ -279,7 +307,9 @@ as $fn$
 declare
   v_path text[] := array['body', 'keys', 'carta.tripextras.tripdraft'];
 begin
-  if (p_thing ->> 'kind') is distinct from 'trip' or p_thing #> v_path is null then
+  -- JSON null as well: read as text it is SQL NULL, and jsonb_set would then
+  -- make the whole trip NULL.
+  if (p_thing ->> 'kind') is distinct from 'trip' or coalesce(p_thing #> v_path, 'null'::jsonb) = 'null'::jsonb then
     return p_thing;
   end if;
   if jsonb_typeof(p_thing #> v_path) = 'object' then
@@ -294,7 +324,9 @@ end;
 $fn$;
 
 -- The net under all of it: the id of any other account that exists, wherever it
--- still stands in the answer, also in a place a later app version adds.
+-- still stands in the answer, also in a place a later app version adds. The text
+-- is cut at every id once and joined again: one replace per id would read the
+-- whole file hundreds of times for somebody with many of them.
 create or replace function public.privacy_drop_ids(p_answer jsonb, p_uid uuid)
 returns jsonb
 language plpgsql
@@ -303,17 +335,14 @@ set search_path = ''
 as $fn$
 declare
   v_text text := p_answer::text;
-  v_id   text;
+  v_id   text := '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}';
 begin
-  for v_id in
-    select f.id
-      from (select distinct m.hit[1] as id
-              from regexp_matches(v_text, '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}', 'g') as m(hit)) f
-      join auth.users u on u.id = f.id::uuid
-     where u.id is distinct from p_uid
-  loop
-    v_text := replace(v_text, v_id, 'another-member');
-  end loop;
+  -- Piece n is followed by id n; the last piece has none.
+  select string_agg(p.piece || coalesce(case when u.id is null or u.id = p_uid then f.id else 'another-member' end, ''), '' order by p.n)
+    into v_text
+    from regexp_split_to_table(v_text, v_id) with ordinality as p(piece, n)
+    left join (select m.hit[1] as id, m.n from regexp_matches(v_text, v_id, 'g') with ordinality as m(hit, n)) f on f.n = p.n
+    left join auth.users u on u.id = f.id::uuid;
   return v_text::jsonb;
 end;
 $fn$;

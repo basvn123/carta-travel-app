@@ -4,8 +4,8 @@
 -- Paste in the Supabase SQL editor. Pasting twice is safe.
 --
 -- *** THIS BRINGS OTHER MEMBERS' ACCOUNT IDS AND AMOUNTS BACK INTO THE DOWNLOAD ***
--- (groupTrips.expenses), and the ids, names, amounts and notes of friends in
--- saved trips. The owner had them taken out on 2026-12-25. So undo 094 only when
+-- (groupTrips.expenses), and the ids, names, amounts, notes and photos of friends
+-- in saved trips. The owner had them taken out on 2026-12-25. So undo 094 only when
 -- "Download my data" is broken, and apply a repaired 094 soon after.
 --
 -- Puts export_user_data() of 069 (schema 4) back, word for word: 094 kept that

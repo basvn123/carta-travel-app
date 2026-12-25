@@ -670,8 +670,11 @@ function threePeople({ file, sql, as, read, later }) {
   const extras = {
     bookings: {}, notes: 'my own words',
     people: [{ name: 'Ben-name', userId: BEN }, { name: 'Cleo-name', userId: CLEO }, { name: 'Tom', userId: null }],
-    memory: { crew: [{ name: 'Ben-name', userId: BEN }], companions: ['Tom'] },
+    memory: { crew: [{ name: 'Ben-name', userId: BEN }], companions: ['Tom'], cover: 'ph1', photos: [
+      { id: 'ph1', src: 'data:anna-photo', caption: 'my harbour', day: 1, by: ANNA }, { id: 'ph2', src: 'data:ben-photo', caption: 'ben-caption', name: 'Ben-name', day: 1, by: BEN },
+      { id: 'ph3', src: 'data:old-photo', caption: 'before accounts' }] },
     expenses: [
+      { id: 'm:3', v: 2, mirror: true, desc: 'typed by me', amount: 55, ...day, cents: 5500, src: 'hand', payer: ANNA.toUpperCase(), split: { [ANNA.toUpperCase()]: 5500 }, mineCents: 5500, priv: false, by: ANNA.toUpperCase(), paidBy: 0, sharers: null },
       { id: 'g1', v: 2, desc: 'Groceries', amount: 36, ...day, cents: 3600, src: 'hand', payer: 'p0', split: { me: 1230, p0: 1180, p1: 1190 }, mineCents: 1230, priv: false, paidBy: 0, sharers: null },
       { id: 'm:1', v: 2, mirror: true, desc: 'ben-mirror-words', about: 'stay:ben-hotel', amount: 25.5, ...day, cents: 2550, src: 'hand', payer: 'me', split: { me: 640, [BEN]: 950, [CLEO]: 960 }, mineCents: 640, priv: false, by: BEN, paidBy: 0, sharers: null },
       { id: 'm:2', v: 2, mirror: true, desc: 'whose-words', amount: 7, ...day, cents: 700, src: 'hand', payer: 'me', split: { me: 700 }, mineCents: 700, priv: false, by: null, paidBy: 0, sharers: null },
@@ -685,8 +688,10 @@ function threePeople({ file, sql, as, read, later }) {
   const wanted = {
     bookings: {}, notes: 'my own words',
     people: [linked, linked, { name: 'Tom', userId: null }],
-    memory: { crew: [linked], companions: ['Tom'] },
+    memory: { crew: [linked], companions: ['Tom'], cover: 'ph1', photos: [
+      { id: 'ph1', src: 'data:anna-photo', caption: 'my harbour', day: 1, by: ANNA }, { id: 'ph3', src: 'data:old-photo', caption: 'before accounts' }] },
     expenses: [
+      { id: 'm:3', v: 2, mirror: true, desc: 'typed by me', amount: 55, ...day, cents: 5500, src: 'hand', priv: false, mineCents: 5500, myShareCents: 5500, paidByMe: true, sharedByPeople: 1 },
       { id: 'g1', v: 2, desc: 'Groceries', amount: 36, ...day, cents: 3600, src: 'hand', priv: false, mineCents: 1230, myShareCents: 1230, paidByMe: false, sharedByPeople: 3 },
       { id: 'm:1', v: 2, mirror: true, amount: 25.5, ...day, cents: 2550, src: 'hand', priv: false, mineCents: 640, myShareCents: 640, paidByMe: true, sharedByPeople: 3, addedByAnotherMember: true },
       { id: 'm:2', v: 2, mirror: true, amount: 7, ...day, cents: 700, src: 'hand', priv: false, mineCents: 700, myShareCents: 700, paidByMe: true, sharedByPeople: 1 },
@@ -696,18 +701,27 @@ function threePeople({ file, sql, as, read, later }) {
       remindersSentAt: [1766000000003], moved: { backend: 'group', id: group, at: 1766000000004, done: true, ids: ['g1'] } },
     noteRows: [{ id: 'n1', day: 1, text: 'bring boots', by: ANNA, name: 'Anna-name' }],
   };
+  // Ids where only the net (privacy_drop_ids) looks: as a value, in upper case, and as a field name.
+  const prefs = { pace: 'slow', askedBy: ANNA, seenBy: BEN.toUpperCase(), order: { [CLEO]: 1 } };
+  // What a phone never writes, but must not cost the traveller a trip or give away a friend.
+  const wrongTypes = { bookings: {}, people: { a: { name: 'Ben-name' } }, expenses: { a: { desc: 'ben-mirror-words', split: { p0: 1180 } } }, kas: [{ cents: 290 }],
+    noteRows: { a: { text: 'ben-note-words' } }, memory: { how: 'train', crew: 'Ben-name', companions: { a: 'Ben-name' }, photos: { a: { caption: 'ben-caption' } } } };
+  const nulls = { people: null, expenses: null, kas: null, noteRows: null, memory: null };
+  const emptyEntry = { name: 'Empty', keys: { [EXTRAS_KEY]: null, 'carta.tripDraft.v1': '{"stops":[2]}' } };
   const asText = (v) => `$body$${JSON.stringify(v)}$body$::jsonb`;
   sql(`insert into public.user_settings (user_id) values ('${ANNA}') on conflict do nothing;
-    insert into public.day_plans (user_id, plan_id, payload) values ('${ANNA}', 'p-anna', ${asText({ plan: { days: 2 }, assignments: {}, prefs: { pace: 'slow' }, extras })}),
+    insert into public.day_plans (user_id, plan_id, payload) values ('${ANNA}', 'p-anna', ${asText({ plan: { days: 2 }, assignments: {}, prefs, extras })}),
+      ('${ANNA}', 'p-types', ${asText({ extras: wrongTypes })}), ('${ANNA}', 'p-nulls', ${asText({ extras: nulls })}),
       ('${ANNA}', 'p-odd', ${asText({ extras: { people: 'odd', expenses: [null, 7, { split: 'odd', payer: {} }], kas: { settled: {}, nudged: [], moved: 1 }, noteRows: {}, memory: [] } })});
     insert into public.account_things (user_id, kind, item_id, body) values ('${ANNA}', 'trip', 't-anna', ${asText({ name: 'Moved', keys: { [EXTRAS_KEY]: JSON.stringify(extras), 'carta.tripDraft.v1': '{"stops":[]}' } })}),
+      ('${ANNA}', 'trip', 't-empty', ${asText(emptyEntry)}),
       ('${ANNA}', 'trip', 't-broken', ${asText({ name: 'Broken', keys: { [EXTRAS_KEY]: `{"people": [{"userId": "${BEN}", "name": "Ben-name"`, 'carta.tripDraft.v1': '{"stops":[1]}' } })})`);
 
   // total, own share, paid by me, typed by me, text
   const story = {
     Anna: { uid: ANNA, costs: { 1: [9000, 4110, true, true, 'Ferry'], 2: [5000, 1930, false, true, 'Museum'], 3: [6100, 1120, true, false], 5: [4440, 1240, false, true, 'Taxi'], 6: [1000, 334, true, true, 'Coffee'] },
       paid: 16100, share: 8734, pays: { 1550: 'to me', 860: 'by me' }, numbers: [2870, 2020, 3070, 2290, 2690, 7030, 1010, 2030, 3990, 1710, 1490, 333, 1001, 501, 500, 777, 1180, 1190, 950, 960, 290],
-      words: ['ben-secret-words', 'ben-mirror-words', 'ben-hotel', 'whose-words', 'ben-note-words', 'Petrol', 'Snacks'] },
+      words: ['ben-secret-words', 'ben-mirror-words', 'ben-hotel', 'whose-words', 'ben-note-words', 'ben-caption', 'data:ben-photo', 'Petrol', 'Snacks'] },
     Ben: { uid: BEN, costs: { 2: [5000, 3070, true, false], 3: [6100, 2290, false, true, 'ben-secret-words'], 7: [1001, 501, true, true, 'Snacks'] },
       paid: 6001, share: 5861, pays: { 1550: 'by me', 777: 'by me' }, numbers: [9000, 4110, 2870, 2020, 1930, 1120, 2690, 7030, 1010, 3990, 4440, 1240, 1710, 1490, 1000, 334, 333, 500, 860],
       words: ['Ferry', 'Museum', 'Taxi', 'Coffee', 'Petrol', 'bring boots'] },
@@ -717,11 +731,12 @@ function threePeople({ file, sql, as, read, later }) {
   };
   const handles = Object.fromEntries(sql(`select user_id || ' ' || coalesce(handle, '') from public.profiles where user_id in ('${ANNA}', '${BEN}', '${CLEO}')`).split('\n').map((x) => x.split(' ')));
   const found = (answer, who) => {
-    const text = JSON.stringify(answer);
+    // Without case, so an id in upper case counts too.
+    const text = JSON.stringify(answer).toLowerCase();
     const nums = numbersIn(answer);
     const people = Object.entries(story).filter(([name]) => name !== who)
       .flatMap(([name, x]) => [x.uid, `${name.toLowerCase()}.c9@`, `${name}-name`, handles[x.uid]].filter(Boolean));
-    return [...people, ...story[who].words].filter((w) => text.includes(w)).concat(story[who].numbers.filter((x) => nums.has(x)).map(String));
+    return [...people, ...story[who].words].filter((w) => text.includes(w.toLowerCase())).concat(story[who].numbers.filter((x) => nums.has(x)).map(String));
   };
   const inTrip = (rows) => (rows || []).filter((x) => x.group_id === group);
 
@@ -748,11 +763,19 @@ function threePeople({ file, sql, as, read, later }) {
   const inThing = things(files.Anna)['t-anna'];
   const moved = JSON.parse(inThing?.keys?.[EXTRAS_KEY] || 'null');
   check('Anna: the saved trip in dayPlans holds her part and nothing of her friends', isDeepStrictEqual(inDays?.extras, wanted), JSON.stringify(inDays?.extras));
-  check('Anna: the plan and the preferences beside it are as they were', isDeepStrictEqual([inDays?.plan, inDays?.assignments, inDays?.prefs], [{ days: 2 }, {}, { pace: 'slow' }]));
+  check('Anna: her own photo and an old one without a name stay, the one Ben added goes', isDeepStrictEqual(inDays?.extras?.memory?.photos?.map((p) => p.id), ['ph1', 'ph3']), JSON.stringify(inDays?.extras?.memory));
+  check('Anna: the plan beside it is as it was', isDeepStrictEqual([inDays?.plan, inDays?.assignments], [{ days: 2 }, {}]));
+  check('the net: an id of another in any other place becomes another-member, her own stays', isDeepStrictEqual(inDays?.prefs,
+    { pace: 'slow', askedBy: ANNA, seenBy: 'another-member', order: { 'another-member': 1 } }), JSON.stringify(inDays?.prefs));
   check('Anna: the same trip in accountThings gives the very same', isDeepStrictEqual(moved, wanted) && inThing.keys['carta.tripDraft.v1'] === '{"stops":[]}', JSON.stringify(moved));
   const broken = things(files.Anna)['t-broken'];
   check('Anna: of the trip with broken JSON only that entry is missing', isDeepStrictEqual(broken, { name: 'Broken', keys: { 'carta.tripDraft.v1': '{"stops":[1]}' } }), JSON.stringify(broken));
-  check('Anna: a trip with odd shapes does not stop the download', 'p-odd' in plans(files.Anna), JSON.stringify(plans(files.Anna)['p-odd']));
+  check('Anna: a trip whose extras entry is null comes out as it went in, and no list holds a null', isDeepStrictEqual(things(files.Anna)['t-empty'], emptyEntry)
+    && [...files.Anna.accountThings, ...files.Anna.dayPlans].every(Boolean) && files.Anna.accountThings.length === 3, JSON.stringify(files.Anna.accountThings).slice(-300));
+  const odd = plans(files.Anna);
+  check('Anna: a trip with odd shapes does not stop the download', isDeepStrictEqual(odd['p-odd'], { extras: { expenses: [null, 7, { paidByMe: false }], kas: { remindersSentAt: [] } } })
+    && isDeepStrictEqual(odd['p-nulls'], { extras: nulls }), JSON.stringify([odd['p-odd'], odd['p-nulls']]));
+  check('Anna: what should be a list and is not stays out', isDeepStrictEqual(odd['p-types'], { extras: { bookings: {}, memory: { how: 'train' } } }), JSON.stringify(odd['p-types']));
 
   // The control: the function of today must fail the very same search.
   const before = JSON.parse(run(DB_LIVE, ['-At', '-c', claims(ANNA), '-c', 'select public.export_user_data_v4()::text']).out);
@@ -760,8 +783,10 @@ function threePeople({ file, sql, as, read, later }) {
   check('control: the same search on the function of today finds the others', before.schema === 4 && [BEN, CLEO, 'Ben-name', 'ben-secret-words', 'ben-note-words', '2870', '1180'].every((w) => today.includes(w)), today.join(', '));
   console.log(`        today's function gives away ${today.length}: ${today.join(', ')}`);
 
-  // Several MB: a cover photo as text, and 400 ids of nobody for the net to look at.
-  sql(`insert into public.day_plans (user_id, plan_id, payload) select '${ANNA}', 'p-big', jsonb_build_object('extras', jsonb_build_object(
+  // Several MB: a cover photo as text, 400 ids of nobody and 400 of real accounts for the net to look at.
+  sql(`insert into auth.users (id, email) select md5('crowd' || i)::uuid, 'crowd' || i || '@example.test' from generate_series(1, 400) i`);
+  sql(`insert into public.day_plans (user_id, plan_id, payload) select '${ANNA}', 'p-big', jsonb_build_object(
+    'prefs', (select jsonb_agg(md5('crowd' || i)::uuid) from generate_series(1, 400) i), 'extras', jsonb_build_object(
     'memory', jsonb_build_object('cover', 'data:image/jpeg;base64,' || (select string_agg(md5(i::text), '') from generate_series(1, 190000) i)),
     'noteRows', (select jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'text', 'mine', 'by', '${ANNA}')) from generate_series(1, 400))))`);
   const timed = (fn, call) => {
@@ -773,7 +798,12 @@ function threePeople({ file, sql, as, read, later }) {
   const now = timed('export_user_data', (s) => as(ANNA, s));
   check('a download with a trip of several MB comes within 8 seconds', now.chars > 6e6 && now.ms < 8000, `${now.err} ${now.ms} ms`);
   console.log(`        ${(now.chars / 1e6).toFixed(1)} million characters: ${now.ms} ms, and ${old.ms} ms for the function of today (starting psql included)`);
+  // Counted in the database: the file is too big to read back through psql here.
+  const crowd = as(ANNA, `select count(*) filter (where x.id = 'another-member') || ' of ' || count(*) from jsonb_array_elements(public.export_user_data() -> 'dayPlans') d,
+    jsonb_array_elements_text(d -> 'payload' -> 'prefs') as x(id) where d ->> 'planId' = 'p-big'`);
+  check('and all 400 ids of others in it are gone', crowd.out === '400 of 400', crowd.out || firstError(crowd.err));
   sql(`delete from public.day_plans where plan_id = 'p-big'`);
+  sql(`delete from auth.users where email like 'crowd%@example.test'`);
 
   // What is not live yet comes later, and must change nothing here.
   for (const f of later) { const r = file(f); check(`${f.slice(0, 3)} applies on top of 094`, r.ok, firstError(r.err)); }

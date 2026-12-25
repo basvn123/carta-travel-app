@@ -150,7 +150,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
    - Good to know: when somebody leaves a circle, their messages and photos stay in it. That was so before 093 and does not change. They go with the account or the circle.
    - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, stopped and deleted afterwards: `T093 all passed`, and part 6 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55493 -U postgres -d postgres -f supabase/diagnostics/093_circle_photos_test.sql`.
 8. **Migration 094, the circles in "Download my data" (ROADMAP C9 and K1; written 2026-12-25, NOT applied).** Today the file holds nothing of the circles. 094 adds the traveller's own rows and nothing of the other members. It works at once, on its own: no app version, no function and no 079, 088, 089, 092 or 093 needed. It does need 080 to 087, which are live.
-   - It also takes out what the file gives away today (your yes of 2026-12-25): the account ids and amounts of other members in shared costs, and friends' ids, names, amounts and notes in saved trips. The traveller's own share, the total and what they paid stay. The handle of a friend or co-planner stays in the lists `friends` and `coplanners`.
+   - It also takes out what the file gives away today (your yes of 2026-12-25): the account ids and amounts of other members in shared costs, and friends' ids, names, amounts and notes in saved trips, with the photos they added. The traveller's own share, the total and what they paid stay. The handle of a friend or co-planner stays in the lists `friends` and `coplanners`.
    - Look first. It answers `true` and `false`: the export of today (schema 4), and no 094 yet:
      ```
      supabase db query --linked "select position('''schema'', 4' in pg_get_functiondef('public.export_user_data()'::regprocedure)) > 0 as schema_4, to_regprocedure('public.export_user_data_v4()') is not null as has_094"
@@ -171,7 +171,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      Not one-way: it puts the function of today back word for word, and no row changes.
    - Good to know: applying 069 again later puts the old export back, with those ids. Apply 094 again after it. To undo both, undo 094 first and 069 after it. In the other order the export also keeps working, at schema 3.
-   - Not in the file, also after 094: price alerts and their consent (073). That is open in ROADMAP C9.
+   - Not in the file, also after 094: price alerts and their consent (073), and the traveller's share of a cost they neither typed nor paid. That is open in ROADMAP C9.
    - Tested on 2026-12-25 on a throwaway local cluster, not on Supabase itself, with parts 7 to 9 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`: two travellers in each other's circles; 094 on exactly the migrations that are live; and three people in one trip, one of whom left, with nothing of the other two in anybody's file. Today's function fails that last search.
 9. **Count the photos left behind so far (after step 7; reads only).** This lists nothing and deletes nothing:
    ```
