@@ -47,7 +47,7 @@ const ANY = join(REPO, 'evals', 'any-question');
 const SETS = { dev: join(REPO, 'evals', 'golden', 'ask', 'set.json'), blind: join(ANY, 'blind-2026-12.json'), 'dev-b': join(ANY, 'dev-2026-12b.json'), 'blind-b': join(ANY, 'blind-2026-12b.json'), 'blind-c': join(ANY, 'blind-2026-12c.json') };
 /** Which set a letter in a batch's name stands for. */
 const TAGS = { d: 'dev', b: 'blind', e: 'dev-b', f: 'blind-b', g: 'blind-c' };
-const OPEN = [SETS.dev, SETS['dev-b']]; // everything else is held out: counts alone
+const OPEN = [SETS.dev, SETS['dev-b'], SETS['blind-b'], SETS['blind-c']]; // blind-b and blind-c were scored and then opened (2026-12-25); everything else is held out: counts alone
 const BATCH = 20; // questions in one message of the browser test (make-browser-batches.mjs SIZE)
 const MODEL = 'gemini-3.5-flash-lite';
 const NOW = '2026-11-22'; // the day the dev set is asked on

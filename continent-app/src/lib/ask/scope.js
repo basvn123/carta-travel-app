@@ -260,7 +260,7 @@ const TOWN_POP = 10000;
 // A lower-case word is a place only when it is a real city (a tiny "Barca" is the Italian word for boat).
 const LOWERCASE_TOWN_POP = 20000;
 // "Ribera del Duero": the capitalised word after a connector belongs to the name.
-const CONNECTOR = '(?:de|del|della|dei|delle|degli|di|von|sur|aux|des|du)(?: (?:la|el|los|las|le|les|il|lo))?'; // not "en" or "am": "Quimper en Bretagne" is the town in a region
+const CONNECTOR = '(?:de|del|della|dei|delle|degli|di|von|sur|aux|des|du|aan den|aan de|an der|ob der|upon)(?: (?:la|el|los|las|le|les|il|lo))?'; // not "en" or "am": "Quimper en Bretagne" is the town in a region
 
 /** The longer name the text holds ("Ribera" -> "Ribera del Duero"), or `name`. */
 function phraseOf(text, name) {
@@ -389,7 +389,7 @@ export function borrowedRegion(text, raw, rows) {
 
 // Languages and nationalities: capitalised in English and after "into", but never a place.
 // "Land" opens the office's name of a German region.
-const NOT_PLACES = new Set(('land japanese chinese english french german spanish italian dutch korean arabic russian portuguese turkish greek polish swedish danish norwegian finnish hindi '
+const NOT_PLACES = new Set(('monday tuesday wednesday thursday friday saturday sunday land japanese chinese english french german spanish italian dutch korean arabic russian portuguese turkish greek polish swedish danish norwegian finnish hindi '
   + 'japans chinees engels frans duits spaans italiaans nederlands koreaans arabisch russisch portugees turks grieks pools japanisch chinesisch englisch franzosisch deutsch spanisch italienisch '
   + 'niederlandisch japonais chinois anglais francais allemand espagnol italien neerlandais japones chino ingles frances aleman espanol italiano holandes giapponese cinese inglese francese tedesco spagnolo olandese').split(' '));
 

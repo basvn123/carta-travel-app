@@ -43,7 +43,7 @@ const set = (s) => new Set(s.split(' '));
 // Right before a place, six languages.
 const LEAD = set('in into around near via visit visiting naar bij rond rondom vanuit nach richtung vers desde hacia versus vs bezoeken besuchen visiter visitar visitare');
 // These stand before a place too, and before everything else: the word after them must be long to be a slip and no word of its own.
-const LOOSE = set('to from aus um bei au depuis en a da di per tra fra or of oder ou o than dan als que and y e et und');
+const LOOSE = set('on op auf sur su sull sulla dell to from aus um bei au depuis en a da di per tra fra or of oder ou o than dan als que and y e et und');
 const LONG = 7;
 const ARTICLE = set('the de het la le el il');
 

@@ -513,7 +513,12 @@ function viewOf(made, ctx) {
   if (read.scope?.talk) return talkView(read.scope.talk, { q: turn.q || read.q, at: turn.at, before: turn.before }, ctx);
   if (read.scope) return scopeView(read.scope, ctx, w);
   if (item) return itemView(item, ctx, w);
-  if (read.lost) return none();
+  if (read.lost) {
+    // "Irving Berlin": the question read with Berlin is one tap away.
+    const p = read.ask && ctx.byId.get(read.ask.id);
+    const v = none();
+    return p ? { ...v, follow: [String(turn.q || read.q).replace(read.ask.said, () => nameOf(p, ctx.lang)), ...v.follow.slice(0, 1)] } : v;
+  }
   if (read.kind) return kindView(made, ctx, w);
   if (read.shape === 'style') return { type: 'style', say: t('askv.h.style'), follow: [] };
   const on = turn.on;

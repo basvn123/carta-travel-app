@@ -29,21 +29,23 @@ const set = (s) => new Set(s.split(' '));
 const INSIDE = set('the de het der den la le les del della di da do dos du des van von ten ter y e af av');
 /** "Tour del Mont Blanc" is Tour du Mont Blanc: the small words of a name are no slip. */
 export const bareName = (s) => words(s).filter((w) => !INSIDE.has(w)).join(' ');
-const LEAD = 'near|nearby|around|beside|close to|next to|in|at|to|from|bij|vlakbij|dichtbij|rond|rondom|naast|naar|vanuit|buurt van|omgeving van|omtrek van|bei|beim|um|rund um|nahe|neben|nach|von|zum|zur|im|'
+const LEAD = 'distance of|distance from|steps from|afstand van|entfernt von|pas de|pasos de|passi da|near|nearby|around|beside|close to|next to|in|at|to|from|bij|vlakbij|dichtbij|rond|rondom|naast|naar|vanuit|buurt van|omgeving van|omtrek van|bei|beim|um|rund um|nahe|neben|nach|von|zum|zur|im|'
   + 'autour d[eu]|autour des|près d[eu]|près des|à côté d[eu]|proche d[eu]|vers|dans|à|au|aux|cerca del?|alrededor del?|al lado del?|junto al?|hacia|en|a|al|vicino a|vicino all[ao]?|vicino al|intorno a|intorno al|intorno all[ao]?|accanto a|accanto al|nei dintorni di|dintorni di|verso|nel|nella';
 const THE = "(?:(?:the|de|het|der|die|das|dem|den|la|le|les|el|los|las|il|lo|gli|i) |l['’]|d['’]|all['’]|dell['’])?";
 const AFTER_LEAD = new RegExp(`(?:^|[^\\p{L}])(?:${LEAD})\\s+${THE}$`, 'iu');
-const OR = new RegExp(`(?:^|[^\\p{L}])(?:or|of|oder|ou|o|vs|versus)\\s+${THE}$`, 'iu');
-const OR_NEXT = /^\s*(?:or|of|oder|ou|o|vs|versus)\s+\p{Lu}/iu;
+// "Of" is "or" in Dutch alone.
+const orOf = (lang) => `(?:or|oder|ou|o|vs|versus${lang === 'nl' ? '|of' : ''})`;
+const behindOr = (s, lang) => new RegExp(`(?:^|[^\\p{L}])${orOf(lang)}\\s+${THE}$`, 'iu').test(s);
+const beforeOr = (s, lang) => new RegExp(`^\\s*${orOf(lang)}\\s+\\p{Lu}`, 'iu').test(s);
 const DE_BARE = /(?:^|[^\p{L}])(?:bei|nach|von|um|in|für)\s+$/iu;
 
 /** Words a question is asked with, never what it was missed on: German writes "Tage" and "Reise" like a name. */
-export const ASKED = set('europe europa europas european want would like love adore stay sleep sleeping close days nights day night need trip travel holiday where spend looking '
-  + 'twijfelen twijfel tussen raad raadt aan kiezen willen wil graag slapen overnachten vlakbij dagen nachten nodig heb hebben gek reis vakantie waar buurt zoeken zoek hoeveel gek '
-  + 'wollen mochten mochte ubernachten schlafen nahe tage tagen nachte nachten brauche brauchen reise urlaub liebe viele wohin suche suchen '
-  + 'voulons voudrais aimerais aimons dormir sejour jours nuits besoin voyage vacances adore aime cherche combien '
-  + 'queremos quiero quisiera estoy entre harias haria aconsejas recomiendas dormir alojarnos dias noches necesito viaje vacaciones encanta busco cuantos adonde '
-  + 'vogliamo voglio vorrei dormire soggiornare giorni notti servono viaggio vacanza adoro cerco quanti');
+export const ASKED = set('monday tuesday wednesday thursday friday saturday sunday exactly whereabouts europe europa europas european want would like without rushing love adore stay sleep sleeping close days nights day night need trip travel holiday where spend looking '
+  + 'precies vertellen beetje vlak zonder twijfelen twijfel tussen raad raadt aan kiezen willen wil graag slapen overnachten vlakbij dagen nachten nodig heb hebben gek reis vakantie waar buurt zoeken zoek hoeveel gek '
+  + 'genau eigentlich wo ohne wollen mochten mochte ubernachten schlafen nahe tage tagen nachte nachten brauche brauchen reise urlaub liebe viele wohin suche suchen '
+  + 'exactement juste ou sans voulons voudrais aimerais aimons dormir sejour jours nuits besoin voyage vacances adore aime cherche combien '
+  + 'exactamente oye donde sin queremos quiero quisiera estoy entre harias haria aconsejas recomiendas dormir alojarnos dias noches necesito viaje vacaciones encanta busco cuantos adonde '
+  + 'preciso scusa dove senza vogliamo voglio vorrei dormire soggiornare giorni notti servono viaggio vacanza adoro cerco quanti');
 
 const fold = (s) => words(s).join(' ');
 const JOINED = /^(?:l|d|dell|all|nell|sull|dall|un|qu)['’](?=\p{L})/iu;
@@ -71,7 +73,7 @@ export function doubted(text) {
 }
 
 /** Every run of capitalised words, with the small words inside it. */
-function runsOf(s, list, missed, lang) {
+function runsOf(s, list, missed, lang, isPlace = () => false) {
   const runs = [];
   // In Dutch "of" is "or".
   const small = (x) => x.small || (lang !== 'nl' && x.w === 'of');
@@ -83,22 +85,22 @@ function runsOf(s, list, missed, lang) {
       if (list[j].up) last = j;
       else if (!small(list[j])) break;
     }
-    // "Visit Gilgamesh": the word that opens the question has its capital from that.
-    const from = list[i].opens && last > i && !missed(list[i]) ? list.findIndex((x, k) => k > i && x.up) : i;
+    // "Visit Gilgamesh": the word that opens the question has its capital from that. "Florence Nightingale" opens with a place.
+    const from = list[i].opens && last > i && !missed(list[i]) && !isPlace(list[i].f) ? list.findIndex((x, k) => k > i && x.up) : i;
     runs.push({ from, last });
     i = last;
   }
   return runs;
 }
 
-export function unreadNames(text, unknown, { lang = 'en' } = {}) {
+export function unreadNames(text, unknown, { lang = 'en', isPlace } = {}) {
   const s = String(text || '').slice(0, 200);
   const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
   if (!left.size) return [];
   const list = tokensOf(s);
   const missed = (x) => !ASKED.has(x.f) && !/^\d+$/.test(x.f) && x.f.split(' ').some((f) => f.length > 2 && left.has(f));
   const out = [];
-  for (const { from, last } of runsOf(s, list, missed, lang)) {
+  for (const { from, last } of runsOf(s, list, missed, lang, isPlace)) {
     let run = list.slice(from, last + 1);
     // "Nähe von Gilgamesch": the word of asking is no part of the name.
     while (run.length > 1 && (ASKED.has(run[0].f) || run[0].small)) run = run.slice(1);
@@ -108,11 +110,11 @@ export function unreadNames(text, unknown, { lang = 'en' } = {}) {
     const strange = run.filter((x) => x.up && missed(x));
     if (!strange.length) continue;
     // One word that opens a longer question ("Fietsen bij ...") says nothing.
-    if (from === last && list[from].opens && list.length > 2 && !OR_NEXT.test(s.slice(run[0].end))) continue;
+    if (from === last && list[from].opens && list.length > 2 && !beforeOr(s.slice(run[0].end), lang)) continue;
     const before = s.slice(0, run[0].at);
     const caps = run.filter((x) => x.up).length;
     const end = run.at(-1).end;
-    const or = OR.test(before) || OR_NEXT.test(s.slice(end));
+    const or = behindOr(before, lang) || beforeOr(s.slice(end), lang);
     out.push({
       said: s.slice(run[0].at, end), at: run[0].at, end,
       sure: lang !== 'de' || caps > 1 || DE_BARE.test(before) || or,
@@ -141,7 +143,42 @@ export function wholeName(text, part, { lang = 'en' } = {}) {
   return null;
 }
 
-const NEAR = new RegExp(`(?:^|[^\\p{L}])(?:near|close to|next to|around|bij|vlakbij|dichtbij|rond|(?:buurt|omgeving) van|bei|nahe|(?:nähe|umgebung) von|rund um|près d[eu]s?|proche d[eu]s?|autour d[eu]s?|cerca del?|alrededor del?|vicino (?:al|allo|alla|a)|intorno (?:al|allo|alla|a)|(?:dintorni|zona) d(?:i|el|ella|ello))\\s+${THE}`, 'iu');
+const NEAR = new RegExp(`(?:^|[^\\p{L}])(?:near|close to|next to|around|bij|vlakbij|dichtbij|rond|(?:buurt|omgeving) van|bei|nahe|(?:nähe|umgebung) von|rund um|près d[eu]s?|proche d[eu]s?|autour d[eu]s?|à côté d[eu]s?|cerca del?|alrededor del?|vicino (?:al|allo|alla|a)|intorno (?:al|allo|alla|a)|(?:dintorni|zona) d(?:i|el|ella|ello))\\s+${THE}`, 'iu');
+/** The half of "A or B" beside a name that holds words nothing read, or null. */
+export function orWhat(text, unknown, { lang = 'en' } = {}) {
+  const s = String(text || '').slice(0, 200);
+  const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
+  const odd = (x) => x.f.length > 2 && !ASKED.has(x.f) && x.f.split(' ').some((f) => left.has(f));
+  for (const m of s.matchAll(new RegExp(`\\s${orOf(lang)}\\s`, 'giu'))) {
+    const before = tokensOf(s.slice(0, m.index).split(/[,.;:!?¿¡]/).at(-1)).slice(-4);
+    const from = m.index + m[0].length;
+    const after = tokensOf(s.slice(from).split(/[,.;:!?¿¡]/)[0]).slice(0, 4);
+    const i = before.findIndex(odd);
+    if (i >= 0 && after[0]?.up && !odd(after[0])) return before.slice(i).map((x) => x.w).join(' ');
+    if (before.at(-1)?.up && !odd(before.at(-1)) && after[0] && odd(after[0])) { let j = 0; while (j + 1 < after.length && odd(after[j + 1])) j++; return after.slice(0, j + 1).map((x) => x.w).join(' '); }
+  }
+  return null;
+}
+/** The missed words the question hangs on, in its own order: those written with a capital, those behind "near" or "for", else the longest run of them. */
+export function missedWords(text, unknown) {
+  // A name kept whole (withUnread) is the answer itself.
+  const whole = (unknown || []).find((w) => /\s/.test(w));
+  if (whole) return [whole];
+  const as = new Map((unknown || []).map((w) => [fold(w), w]));
+  const left = new Set([...as.keys()].filter((w) => w.length > 2 && !ASKED.has(w)));
+  const capital = new Set(tokensOf(String(text || '')).filter((x) => x.up && !x.opens).flatMap((x) => x.f.split(' ')));
+  const runs = [];
+  let run = null;
+  let lead = '';
+  for (const w of words(text)) {
+    if (left.has(w)) { if (!run) runs.push(run = { list: [], at: AT.has(lead), led: FOR.has(lead) }); run.list.push(as.get(w)); if (capital.has(w)) run.up = true; }
+    else if (!(run && INSIDE.has(w))) { run = null; lead = w; }
+  }
+  return (runs.find((x) => x.up) || runs.find((x) => x.at) || runs.find((x) => x.led) || runs.sort((a, b) => b.list.length - a.list.length)[0])?.list || [];
+}
+const AT = set('near from to in at around bij van naar rond nahe bei von nach cerca vicino');
+const FOR = set('for is voor fur ist pour est para es per di e waar de du a en da');
+
 export function nearWhat(text, unknown) {
   const s = String(text || '').slice(0, 200);
   const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
@@ -151,7 +188,7 @@ export function nearWhat(text, unknown) {
   const list = tokensOf(s.slice(from).split(/[,.;:!?¿¡]/)[0]);
   const odd = (x) => x.f.length > 3 && !ASKED.has(x.f) && left.has(x.f);
   let last = -1;
-  for (let i = 0; i < Math.min(list.length, 6); i++) { if (odd(list[i])) last = i; else if (!list[i].small && list[i].f.length > 3) break; }
+  for (let i = 0; i < Math.min(list.length, 6); i++) { if (odd(list[i])) last = i; else if ((last >= 0 || i > 1) && !list[i].small && list[i].f.length > 3) break; }
   return last < 0 ? null : s.slice(from, from + list[last].end);
 }
 
@@ -160,18 +197,18 @@ export function pairIn(text, { lang = 'en' } = {}) {
   const { runs } = cased(s, lang);
   for (let i = 1; i < runs.length; i++) {
     const mid = s.slice(runs[i - 1].end, runs[i].at);
-    if (new RegExp(`^\\s+(?:or|of|oder|ou|o|vs|versus)\\s+${THE}$`, 'iu').test(mid)) return { said: s.slice(runs[i - 1].at, runs[i].end), sides: [s.slice(runs[i - 1].at, runs[i - 1].end), s.slice(runs[i].at, runs[i].end)] };
+    if (new RegExp(`^\\s+${orOf(lang)}\\s+${THE}$`, 'iu').test(mid)) return { said: s.slice(runs[i - 1].at, runs[i].end), sides: [s.slice(runs[i - 1].at, runs[i - 1].end), s.slice(runs[i].at, runs[i].end)] };
   }
   return null;
 }
 
 /** Whether a name that was read stands beside a strange one, with no small word between ("Carnegie Hall", never "Dom van Frankfurt"). */
-export function inLonger(text, said, unknown, { lang = 'en' } = {}) {
+export function inLonger(text, said, unknown, { lang = 'en', tied = false } = {}) {
   const s = String(text || '').slice(0, 200);
   const key = fold(said);
   const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
   const list = tokensOf(s);
-  const strange = (x) => !!x && x.up && !x.small && x.f.length > 2 && x.f.split(' ').some((f) => left.has(f)) && !(x.opens && list.length > 2 && lang === 'de');
+  const strange = (x) => !!x && x.up && !x.small && x.f.length > 2 && x.f.split(' ').some((f) => left.has(f)) && !(x.opens && list.length > 2 && lang === 'de' && !tied);
   // "Paul" in "Jean-Paul".
   if (list.some((x) => x.f !== key && x.up && ` ${x.f} `.includes(` ${key} `) && x.f.split(' ').some((f) => left.has(f)))) return true;
   for (let i = 0; i < list.length; i++) {

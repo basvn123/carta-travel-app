@@ -7,7 +7,7 @@ import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
 import { readTurn } from '../scripts/eval/adapters/any-question.mjs';
 import { answerView, kindLands } from '../src/browse/ask/answerView.js';
 import { unknownNote } from '../src/lib/ask/compose.js';
-import { doubted, inLonger, nearWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
+import { doubted, inLonger, missedWords, nearWhat, orWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
 import { makeLabels } from '../src/lib/guidedSearch.js';
 import { catalogueRows } from '../src/lib/catalogueRows.js';
 
@@ -108,6 +108,26 @@ test('a part of a name is not the name: the whole one is said, without the place
   assert.notEqual(read('en', 'Jean-Paul II with the kids').place, 'gem:st-michaels-mount');
   assert.equal(read('en', 'two nights in Aix-en-Provence').place, 'gem:aix');
   assert.equal(read('es', 'dos noches en Zahara de la Sierra').place, 'gem:zahara-de-la-sierra');
+});
+
+test('a place that is only a word of a strange name is no answer, and reading it so is one tap away', { skip }, () => {
+  for (const [lang, q, said, place] of [['en', 'How many days for Irving Berlin', 'Irving Berlin', 'Berlin'], ['nl', 'is een midweek Union Berlin genoeg', 'Union Berlin', 'Berlijn'], ['en', 'Battle of Hastings in May', 'Battle of Hastings', null], ['de', 'Neustadt an der Weinstraße im Mai', 'Neustadt an der Weinstraße', null]]) {
+    const r = read(lang, q);
+    assert.deepEqual([r.lost, r.unread, r.place], [true, [said], null], q);
+    if (place) assert.ok(view(lang, r).follow[0].includes(r.ask.id === 'BER' ? 'Berl' : place), q);
+  }
+  // The other half of the question is still answered.
+  const two = read('en', 'Florence Nightingale or Copenhagen for a long weekend');
+  assert.deepEqual([two.place, two.unread], ['CPH', ['Florence Nightingale']]);
+  assert.deepEqual(read('en', 'tickets for the Alhambra of Granada').unread, undefined);
+  assert.equal(read('de', 'Frankfurt am Main im Mai').place, 'FRA');
+});
+
+test('the note names what the question hangs on', () => {
+  assert.equal(orWhat('tarte tatin or Valencia', ['tarte', 'tatin']), 'tarte tatin');
+  assert.equal(orWhat('Rome or Valencia', []), null);
+  assert.deepEqual(missedWords('we rijden met de camper naar rock werchter, waar stoppen we onderweg', ['camper', 'rock', 'werchter', 'onderweg']), ['rock', 'werchter']);
+  assert.deepEqual(missedWords('que hay en Karytaina, me salió en un documental', ['Karytaina', 'salio', 'documental', 'otro']), ['Karytaina']);
 });
 
 test('two names side by side: both are compared, or the one left out is said', { skip }, () => {

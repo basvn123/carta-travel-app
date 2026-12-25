@@ -17,7 +17,7 @@
 import { formatMoney, formatEst } from '../money.js';
 import { budgetReceipt } from '../budgetSearch.js';
 import { stripDashes } from '../format.js';
-import { ASKED } from './unread.js';
+import { ASKED, missedWords } from './unread.js';
 
 const clean = (s) => stripDashes(String(s ?? ''));
 const number = (n, lang) => Number(n).toLocaleString(lang);
@@ -223,7 +223,9 @@ export const unreadNote = (read, t) => (read.unread?.length ? clean(t('gs.cant',
 
 /** "Viantra can't search for X yet", for the words nothing could place. */
 export function unknownNote(intent, t) {
-  // "How many days for gilgamesh": the word that was missed is the last one.
-  const words = (intent.unknown || []).filter((w) => w.length > 2 && !ASKED.has(w));
+  const missed = (intent.unknown || []).filter((w) => w.length > 2 && !ASKED.has(w));
+  // Three words are said as they are; of a longer list only the ones the question hangs on.
+  const near = missed.length > 3 ? missedWords(intent.text, missed) : [];
+  const words = near.length ? near : missed;
   return words.length ? clean(t('gs.cant', { word: words.slice(0, 3).join(' ') })) : null;
 }
