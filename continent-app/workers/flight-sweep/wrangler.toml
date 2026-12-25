@@ -12,6 +12,13 @@ compatibility_date = "2026-09-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+# D10 (2026-12-24): "value" asks the most useful question first, with the caps of
+# config/fare-sweep.json (12,000 searches a day here, 8,000 on the box). "minutes"
+# is the plan that runs today. The box follows by itself (GET /next). Turning it
+# on is the owner's step: docs/owner/flight-sweep.md.
+[vars]
+SWEEP_PLAN = "minutes"
+
 [triggers]
 # Every minute: that minute's share of searches. Every 10 minutes: publish the
 # next batch of changed airports to R2 (T739: one run may make 1,000 calls).

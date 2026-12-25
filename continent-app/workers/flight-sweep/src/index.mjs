@@ -17,9 +17,13 @@
  * failed check: it stores nothing, so a fare already held stays.
  * GET /status shows the last hour's counts. POST /ingest (T798) takes the
  * late tier's fares from the Hetzner box (ingest.mjs; secret INGEST_TOKEN).
- * T915: /ingest also takes found routes from the box's gap search, and two
+ * T915: /ingest also takes found routes from the box's gap search, and three
  * reads for the box behind the same token: GET /extra (found and dormant
- * routes) and GET /have?from&to (routes with a fare between two dates).
+ * routes), GET /next (value.mjs) and GET /have?from&to (routes with a fare between two dates).
+ *
+ * SWEEP_PLAN=value (wrangler.toml, D10, 2026-12-24; not set yet) swaps the
+ * fixed turns for the most useful question first, with a daily cap, the box on
+ * the same list (GET /next) and a daily accuracy number (value.mjs).
  *
  * Needs Workers Paid: a search costs 10 to 25 ms of CPU and the free plan
  * allows 10 ms per invocation.
@@ -32,7 +36,9 @@ import {
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
+import { isStopped } from '../../shared/stopRule.mjs';
 import { Q } from './queries.mjs';
+import { boxAnswers, nextForBox, planIsValue, readState, stillShown, valueMinute, writeHealth } from './value.mjs';
 
 const ROUTES_KEY = 'data/flights/_routes.json';
 const FILE_PREFIX = 'data/flights/';
@@ -50,6 +56,12 @@ const LOGOS_PER_PUBLISH = 25;
 const AIRLINE_KEY = /^[A-Z0-9]{2}$/;
 const FOUND_SQL = 'SELECT origin, dest FROM found ORDER BY first_seen, origin, dest';
 const DAY_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+const FARE_SQL = `INSERT INTO fares (origin, dest, date, price, airline, flight_no, dep, arr, stops, checked)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
+         flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
+         stops = excluded.stops, checked = excluded.checked`;
 
 let routesCache = null; // { at, data }, kept while the isolate lives
 
@@ -79,10 +91,33 @@ async function pool(items, size, fn, stop) {
   return out;
 }
 
-export async function sweepMinute(env, now = Date.now()) {
+/** What one good answer of the value plan writes: the fare or the found route, a woken route, the airline's name. */
+function answerWrites(env, j, r, checked) {
+  const direct = r.flights.some((f) => f.stops === 0);
+  const wake = env.DB.prepare('DELETE FROM misses WHERE origin = ? AND dest = ?').bind(j.o, j.d);
+  if (j.tier === 'find') {
+    return direct ? [env.DB.prepare('INSERT OR IGNORE INTO found (origin, dest, first_seen) VALUES (?, ?, ?)')
+      .bind(j.o, j.d, checked), wake] : [];
+  }
+  const best = r.flights[0];
+  const names = new Map(r.flights.filter((f) => AIRLINE_KEY.test(f.airline) && f.airlineName).map((f) => [f.airline, f.airlineName]));
+  return [
+    env.DB.prepare(FARE_SQL).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null,
+      best ? best.flightNo ?? null : NONE_FLIGHT, best?.dep ?? null, best?.arr ?? null, best?.stops ?? null, checked),
+    ...(direct ? [wake] : []),
+    ...[...names].map(([code, name]) => env.DB.prepare(`INSERT INTO airlines (code, name) VALUES (?, ?)
+      ON CONFLICT(code) DO UPDATE SET name = excluded.name WHERE name <> excluded.name`).bind(code, name)),
+  ];
+}
+
+export async function sweepMinute(env, now = Date.now(), timing = {}) {
   if (ladderOn(env, 'stopGoogleFlights')) return { stopped: true }; // T1213: data access ladder, off by default
   const pausedUntil = Number(await state(env, 'pause_until')) || 0;
-  if (pausedUntil > now) return { paused: true };
+  if (!planIsValue(env)) {
+    // Also when the value plan ran until a moment ago and Google had refused it.
+    const [refused] = await readState(env, ['stop:worker']);
+    if (pausedUntil > now || isStopped(refused, now)) return { paused: true };
+  }
 
   const data = await loadRoutes(env);
   // T915: in a fixed order, so the box (GET /extra) builds the same route list.
@@ -90,6 +125,7 @@ export async function sweepMinute(env, now = Date.now()) {
   const dormant = new Set((await env.DB.prepare(Q.dormantKeys)
     .bind(DORMANT_AFTER).all()).results.map((r) => r.k));
   const list = flattenRoutes(data.routes, found);
+  if (planIsValue(env)) return valueMinute(env, now, { data, list, dormant }, (j, r, at) => answerWrites(env, j, r, at), timing);
   // D10: every day of the next 90 for the busiest routes (_routes.json rank).
   const dense = denseRoutes(list, data.rank, dormant);
   const jobsOf = (m) => jobsForMinute(list, data.airports, m * 60000, dormant, dense);
@@ -143,13 +179,7 @@ export async function sweepMinute(env, now = Date.now()) {
       }
       return;
     }
-    writes.push(env.DB.prepare(
-      `INSERT INTO fares (origin, dest, date, price, airline, flight_no, dep, arr, stops, checked)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
-         flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
-         stops = excluded.stops, checked = excluded.checked`,
-    ).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null, best ? best.flightNo ?? null : NONE_FLIGHT,
+    writes.push(env.DB.prepare(FARE_SQL).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null, best ? best.flightNo ?? null : NONE_FLIGHT,
       best?.dep ?? null, best?.arr ?? null, best?.stops ?? null, checked));
     // One check per route per minute, however many of its days ran. A near
     // check can wake a route, never put it to sleep (countsAsMiss).
@@ -203,8 +233,10 @@ export async function publish(env, now = Date.now()) {
   const airports = routes ? (await routes.json()).airports || null : null;
   const gate = { rejected: 0, moved: 0 };
   for (const origin of changed) {
-    const out = (await env.DB.prepare(Q.faresFrom).bind(origin, today).all()).results;
-    const back = (await env.DB.prepare(Q.faresTo).bind(origin, today).all()).results;
+    let out = (await env.DB.prepare(Q.faresFrom).bind(origin, today).all()).results;
+    let back = (await env.DB.prepare(Q.faresTo).bind(origin, today).all()).results;
+    // The value plan's own age limits (config/fare-sweep.json show_days), shorter than the app's.
+    if (planIsValue(env)) [out, back] = [out, back].map((rows) => rows.filter((r) => stillShown(r, now)));
     const file = buildFile(origin, out, checkedIso, back, airports, gate);
     const prev = await env.DATA.get(`${FILE_PREFIX}${origin}.json`);
     const moves = prev ? routeMoves(await prev.json(), file) : [];
@@ -232,6 +264,7 @@ export async function publish(env, now = Date.now()) {
   await env.DATA.put(`${FILE_PREFIX}_index.json`, JSON.stringify(buildIndex(counts, airlines, checkedIso)), {
     httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=900' },
   });
+  if (planIsValue(env)) await writeHealth(env, now);
   await setState(env, 'published_at', started).run();
   await setState(env, 'publish_queue', '').run();
   return { files: changed.length, queued: 0, rejected: gate.rejected, moved: gate.moved };
@@ -266,7 +299,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/ingest' && request.method === 'POST') return ingest(request, env);
-    if (url.pathname === '/extra' || url.pathname === '/have') return boxRead(request, url, env);
+    if (['/extra', '/have', '/next'].includes(url.pathname)) return boxRead(request, url, env);
     if (url.pathname !== '/status') return new Response(null, { status: 404 });
     const since = Math.floor(Date.now() / 60000) - 60;
     const hour = await env.DB.prepare(
@@ -303,8 +336,9 @@ async function ingest(request, env) {
   }
   let cleaned;
   let found;
+  let body;
   try {
-    const body = await request.json();
+    body = await request.json();
     cleaned = ingestRows(body);
     found = ingestFound(body);
   } catch (e) {
@@ -313,13 +347,7 @@ async function ingest(request, env) {
   const checked = Math.floor(Date.now() / 1000);
   const writes = [];
   for (const r of cleaned.rows) {
-    writes.push(env.DB.prepare(
-      `INSERT INTO fares (origin, dest, date, price, airline, flight_no, dep, arr, stops, checked)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
-         flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
-         stops = excluded.stops, checked = excluded.checked`,
-    ).bind(r.o, r.d, r.date, r.price, r.airline, r.flightNo, r.dep, r.arr, r.stops, checked));
+    writes.push(env.DB.prepare(FARE_SQL).bind(r.o, r.d, r.date, r.price, r.airline, r.flightNo, r.dep, r.arr, r.stops, checked));
     if (r.airline && r.airlineName) {
       writes.push(env.DB.prepare(`INSERT INTO airlines (code, name) VALUES (?, ?)
         ON CONFLICT(code) DO UPDATE SET name = excluded.name`).bind(r.airline, r.airlineName));
@@ -331,6 +359,7 @@ async function ingest(request, env) {
       .bind(o, d, checked));
     writes.push(env.DB.prepare('DELETE FROM misses WHERE origin = ? AND dest = ?').bind(o, d));
   }
+  if (planIsValue(env)) writes.push(...await boxAnswers(env, body, Date.now()));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
   return Response.json({ stored: cleaned.rows.length, dropped: cleaned.dropped, found: found.length });
 }
@@ -345,6 +374,11 @@ async function boxRead(request, url, env) {
     return new Response(null, { status: 401 });
   }
   const json = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });
+  // D10: the box's next questions off the same list, or { plan: 'minutes' }: it keeps its own cycle.
+  if (url.pathname === '/next') {
+    if (ladderOn(env, 'stopGoogleFlights')) return json({ plan: 'value', jobs: [], stopped: true });
+    return json(await nextForBox(env, Number(url.searchParams.get('n')) || 20, Date.now()));
+  }
   if (url.pathname === '/extra') {
     const found = (await env.DB.prepare(FOUND_SQL).all()).results.map((r) => [r.origin, r.dest]);
     const dormant = (await env.DB.prepare(Q.dormantPairs)

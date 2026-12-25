@@ -23,6 +23,11 @@
  * spacing, each route every 3 days. The late tier always comes first, and a
  * refusal pauses both as before. Place kept in the state file as `box`.
  *
+ * D10 (2026-12-24): while the Worker runs the value plan (SWEEP_PLAN=value) the
+ * box takes its questions from the Worker's list (GET /next) instead, one at a
+ * time at the same 4 to 9 s, up to its own daily number, and stops by the
+ * shared rule (shared/stopRule.mjs): a day, then more. Nothing to set here.
+ *
  * Runs as carta-late-sweep.service (infra/hetzner/cron). Environment:
  *   CARTA_SWEEP_INGEST_TOKEN   the Worker's INGEST_TOKEN secret (required)
  *   CARTA_SWEEP_INGEST_URL     default the workers.dev /ingest
@@ -56,12 +61,15 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { homedir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { searchDay } from '../shared/flightSearch.mjs';
 import {
   boxJobsForMinute, boxRoutes, farJobsInWindow, flattenRoutes, lateFillOrder, lateJobsForMinute, lateJobsForRoute, nextPause,
   slotsAt, FAR_CYCLE, LATE_CYCLE, NEAR_CYCLE, SLOTS_PER_DAY,
 } from '../flight-sweep/src/plan.mjs';
 import { airportCountries, gapPairs, AIRPORTS_CSV } from './gaps.mjs';
+import { askAll, googleFlights } from '../shared/fareSource.mjs';
+import { isStopped } from '../shared/stopRule.mjs';
 import { ladderOn } from '../shared/ladder.mjs';
 
 const ROUTES_URL = process.env.CARTA_ROUTES_URL
@@ -98,6 +106,8 @@ const ROUTES_TTL_MS = 6 * 3600000;
 const SEND_EVERY = 40; // rows per POST, well under ingest.mjs MAX_ROWS
 const RETRY_MS = 5 * 60000;
 const DAY = 86400000;
+const PLAN_TTL_MS = 10 * 60000; // how long "the Worker keeps its minute plan" is believed
+const NEXT_JOBS = 20; // about two minutes of questions
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
@@ -146,12 +156,13 @@ async function routeData() {
 }
 const routeList = async () => (await routeData()).list;
 
-async function send(rows, found = []) {
-  for (let i = 0; i < Math.max(rows.length, found.length); i += SEND_EVERY) {
+/** `extra` (the value plan's answers) goes with the first post, which is then sent even without rows. */
+async function send(rows, found = [], extra = null) {
+  for (let i = 0; i < Math.max(rows.length, found.length, extra ? 1 : 0); i += SEND_EVERY) {
     const res = await fetch(INGEST_URL, {
       method: 'POST',
       headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ rows: rows.slice(i, i + SEND_EVERY), found: found.slice(i, i + SEND_EVERY) }),
+      body: JSON.stringify({ rows: rows.slice(i, i + SEND_EVERY), found: found.slice(i, i + SEND_EVERY), ...(i ? null : extra) }),
     });
     if (!res.ok) throw new Error(`ingest ${res.status} ${await res.text()}`);
   }
@@ -190,6 +201,47 @@ async function runJobs(jobs, gap) {
   return { blocked, stopped, counts, direct };
 }
 
+let minutesUntil = 0;
+/**
+ * One round of the value plan: true when it worked or waited, false when the
+ * Worker keeps the minute plan (or is too old to know /next).
+ */
+export async function valueRound(s) {
+  if (Date.now() < minutesUntil) return false;
+  let next;
+  try { next = await workerGet(`/next?n=${isStopped(s.stop, Date.now()) ? 0 : NEXT_JOBS}`); } catch (e) {
+    if (!/: 404$/.test(e.message)) { log(`value: ${e.message}; again in 5 minutes`); await sleep(RETRY_MS); return true; }
+    next = { plan: 'minutes' };
+  }
+  if (next.plan !== 'value') { minutesUntil = Date.now() + PLAN_TTL_MS; return false; }
+  // The minutes of the old cycles are not missed while this plan runs: going back starts at now.
+  s.minute = Math.floor(Date.now() / 60000);
+  s.box = s.minute;
+  if (!next.jobs.length) { writeState(s); await sleep(PLAN_TTL_MS); return true; }
+  const rows = [];
+  const answered = [];
+  const out = await askAll(next.jobs, {
+    source: googleFlights(searchDay), stop: s.stop, rule: next.stop, gap: next.gap,
+    onAnswer(j, r) {
+      if (!r.ok) return;
+      const f = r.flights[0];
+      rows.push({ o: j.o, d: j.d, date: j.date, price: f ? f.price : null, none: !f, airline: f?.airline,
+        airlineName: f?.airlineName, flightNo: f?.flightNo, dep: f?.dep, arr: f?.arr, stops: f?.stops });
+      answered.push({ key: j.o + j.d + j.date, ...(j.sample ? { sample: j.sample, price: f ? f.price : null, past: r.past } : {}) });
+    },
+  });
+  s.stop = out.stop;
+  writeState(s);
+  log(`value: ${JSON.stringify(out.counts)}`);
+  if (isStopped(s.stop, Date.now())) {
+    // The fills share this address, so they stop too.
+    writeState({ until: s.stop.until, level: 0, by: 'value', reason: s.stop.reason }, PAUSE_FILE);
+    log(`value: Google refused (${s.stop.reason}), stopped until ${new Date(s.stop.until).toISOString()}`);
+  }
+  try { await send(rows, [], { answered, stop: s.stop, counts: out.counts }); } catch (e) { log(`value: answers not sent (${e.message}), asked again another day`); }
+  return true;
+}
+
 async function main() {
   if (process.argv.includes('--dry')) {
     const list = await routeList();
@@ -219,6 +271,7 @@ async function main() {
   for (;;) {
     const now = Date.now();
     if (pausedUntil() > now) { await sleep(Math.min(pausedUntil() - now, 600000)); continue; }
+    if (await valueRound(s)) continue;
     const nowMin = Math.floor(now / 60000);
     // First start, or off for more than a cycle: begin at now, nothing to catch up.
     if (!Number.isInteger(s.minute) || nowMin - s.minute > LATE_CYCLE) s.minute = nowMin - 1;
@@ -416,4 +469,4 @@ async function lateFill(slow) {
   });
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e); process.exit(1); });

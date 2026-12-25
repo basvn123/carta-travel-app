@@ -5,6 +5,7 @@ import test, { before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { searchDay, blockReason, googleLink, provenNone } from "../workers/shared/flightSearch.mjs";
+import { googleFlights } from "../workers/shared/fareSource.mjs";
 
 const page = readFileSync(new URL("./fixtures/gflights-BRU-BCN-2026-11-18.txt", import.meta.url), "utf8");
 // fli refuses a past travel date, and the saved page is of 2026-11-18: the
@@ -80,6 +81,10 @@ test("a list Google has not finished says so (l9)", async () => {
   // Looking for a new route stores no price: a direct flight on such a list is one, and the pair is not asked again for months.
   assert.ok((await searchDay({ ...q, directOnly: true, fetchImpl: serve(half) })).flights.length > 0);
   for (const [file, ask] of [["flight-sweep/src/index.mjs", "whole: j.tier !== 'find'"], ["late-sweep/run.mjs", "whole: !j.direct"]]) assert.ok(readFileSync(new URL(`../workers/${file}`, import.meta.url), "utf8").includes(ask), file);
+  const asked = []; // the value plan asks through the shared source
+  const source = googleFlights(async (o) => { asked.push([o.directOnly, o.whole]); });
+  for (const job of [{ tier: "find" }, { direct: true }, { tier: "near" }, { tier: "value" }]) await source.ask({ o: "JTR", d: "HEL", date: "2027-06-18", ...job });
+  assert.deepEqual(asked, [[true, false], [true, false], [false, true], [false, true]]);
   assert.equal((await searchDay({ ...q, whole: true, fetchImpl: serve(page) })).ok, true);
 });
 

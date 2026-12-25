@@ -13,6 +13,10 @@ It checks, in order:
      section reports "skip", never "ok".
   4. The nightly database backup (T1211): status/backup.json no older than
      max_age_hours (36). Off until "backup.enabled" is true in targets.json.
+  5. The flight prices (D10): data/flights/_health.json, written by the sweep
+     Worker with each finished publish. Red when it carries an alarm (too many
+     sampled fares off, false "no flight" days, a source stopped by Google) or
+     is older than max_age_hours. Off until "fares.enabled" is true.
 
 Alert delivery: every failing check becomes one line in a payload
 {"text": ..., "failures": [...]}. If ALERT_WEBHOOK_URL is set the payload is POSTed
@@ -199,6 +203,41 @@ def check_backup(cfg):
     return evaluate_backup(doc, cfg)
 
 
+def evaluate_fares(doc, cfg, now=None):
+    """The report of workers/flight-sweep/src/accuracy.mjs. Its own `alarm` list
+    decides; here is only added that a report which stopped coming is one too."""
+    now = now or datetime.now(timezone.utc)
+    max_h = float(cfg.get("max_age_hours", 12))
+    if not isinstance(doc, dict) or not isinstance(doc.get("alarm"), list) or not doc.get("at"):
+        return [("fares", False, "flight price report not understood")]
+    try:
+        age = (now - _parse_ts(str(doc["at"]))).total_seconds() / 3600
+    except ValueError:
+        return [("fares", False, f"flight price report time {doc['at']!r} not understood")]
+    if age > max_h:
+        return [("fares", False, f"flight price report is {age:.0f} hours old (limit {max_h:.0f})")]
+    if doc["alarm"]:
+        return [("fares", False, "; ".join(str(a) for a in doc["alarm"]))]
+    f = doc.get("fares") or {}
+    if not f.get("n"):
+        return [("fares", True, "no fare sampled yet")]
+    return [("fares", True, f"{100 * f['right']:.0f}% of {f['n']} sampled fares within 10% "
+                            f"(95% interval {100 * f['low']:.0f} to {100 * f['high']:.0f})")]
+
+
+def check_fares(cfg):
+    if not cfg or not cfg.get("enabled"):
+        return [("fares", None, "skipped: flight price check not enabled in targets.json")]
+    status, body, err = fetch(cfg["url"])
+    if err or status != 200:
+        return [("fares", False, f"{cfg['url']} not readable ({err or status})")]
+    try:
+        doc = json.loads(body.decode("utf-8-sig"))
+    except Exception:
+        doc = None
+    return evaluate_fares(doc, cfg)
+
+
 def build_payload(results):
     failures = [{"check": n, "detail": d} for n, ok, d in results if ok is False]
     if failures:
@@ -223,7 +262,7 @@ def notify(payload, url):
 
 def run(cfg, env):
     return (check_http(cfg["http"], env) + check_wire(cfg["wire_layers"]) + check_pipeline(cfg["pipeline"], env)
-            + check_backup(cfg.get("backup")))
+            + check_backup(cfg.get("backup")) + check_fares(cfg.get("fares")))
 
 
 def main(argv=None):
