@@ -13,8 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { validateWire, schemaKeySet } from '../src/lib/wireSchema.js';
 import {
   WIRE_SCHEMA, WIRE_SCHEMA_PATH, EXPECTED_SCHEMA_VERSION, validateAppData, assertWire,
-  WireContractError, checkWireSchema, checkSchemaTable, renderWireTable,
+  WireContractError, checkWireSchema, checkSchemaTable, renderWireTable, mergeBackProblems,
 } from '../scripts/ci/contract.mjs';
+import { splitCatalogue, mergeCatalogue } from '../src/lib/bootIndex.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..', '..');
@@ -106,6 +107,37 @@ test('docs/SCHEMA.md carries the table the schema renders', () => {
   // A key dropped from the table (or added to the schema alone) is drift.
   const drifted = md.replace(/^\| `gateway_of` .*\n/m, '');
   assert.ok(checkSchemaTable(drifted).some((p) => p.includes('"gateway_of"')));
+});
+
+// D15: the split gives every row back but the retired pages, and nothing else may go.
+const ALIASES = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'config', 'place-aliases.json'), 'utf8')).aliases;
+const place = (id) => [id, { id, city: id, lat: 44, lon: 9, iso2: 'IT' }];
+const rowsOf = (ids) => Object.fromEntries(ids.map(place));
+function thereAndBack(ids, lose = []) {
+  const { boot, chunks } = splitCatalogue({ meta: {}, destinations: rowsOf(ids) });
+  for (const rows of Object.values(chunks)) for (const id of lose) delete rows[id];
+  return mergeBackProblems(ids, Object.keys(mergeCatalogue(boot, chunks).core.destinations), ALIASES);
+}
+
+test('the merge back leaves out exactly the retired pages', () => {
+  const both = ALIASES.flatMap((a) => [a.from, a.to]);
+  assert.ok(ALIASES.length >= 9);
+  assert.deepEqual(thereAndBack(['ROM', 'gem:siena', ...both]), []);
+  // The new files, without the retired rows, and a retired page whose kept one is absent.
+  assert.deepEqual(thereAndBack(['ROM', ...ALIASES.map((a) => a.to)]), []);
+  assert.deepEqual(thereAndBack(['ROM', 'gem:brugnato-it']), []);
+});
+
+test('the merge back still fails on any other lost row', () => {
+  const both = ALIASES.flatMap((a) => [a.from, a.to]);
+  assert.deepEqual(thereAndBack(['ROM', 'gem:siena', ...both], ['gem:siena']), ['1 destinations lost: gem:siena']);
+  // The kept page of a pair is a row like any other.
+  assert.deepEqual(thereAndBack(['ROM', ...both], ['gem:brugnato']), ['1 destinations lost: gem:brugnato']);
+  assert.deepEqual(thereAndBack(['ROM', 'gem:brugnato-it'], ['gem:brugnato-it']), ['1 destinations lost: gem:brugnato-it']);
+  // A retired page that comes back does not make up for a lost one.
+  const swap = mergeBackProblems(['ROM', 'gem:brugnato', 'gem:brugnato-it'], ['gem:brugnato', 'gem:brugnato-it'], ALIASES);
+  assert.deepEqual(swap, ['1 destinations lost: ROM', '1 retired pages came back: gem:brugnato-it']);
+  assert.deepEqual(mergeBackProblems(['ROM'], ['ROM', 'XXX'], ALIASES), ['1 destinations that were never sent: XXX']);
 });
 
 test('the shipped wire satisfies the schema in full', { skip: !fs.existsSync(WIRE) && 'no public/app_data.json' }, () => {
