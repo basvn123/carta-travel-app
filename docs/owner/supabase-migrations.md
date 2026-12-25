@@ -149,8 +149,31 @@ The sweep could not apply migrations or write secrets: the session's permission 
      Not one-way: the files that wait are kept in the private schema `archive`, and applying 093 again puts them back. Without 093 the photos stay for good again. To roll back 087, undo 093 first.
    - Good to know: when somebody leaves a circle, their messages and photos stay in it. That was so before 093 and does not change. They go with the account or the circle.
    - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, stopped and deleted afterwards: `T093 all passed`, and part 6 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55493 -U postgres -d postgres -f supabase/diagnostics/093_circle_photos_test.sql`.
-8. **Migration 094, the circles in "Download my data" (ROADMAP C9 and K1; written 2026-12-25, NOT applied).** Today the file holds nothing of the circles. 094 adds the traveller's own rows and nothing of the other members. It works at once, on its own: no app version, no function and no 079, 088, 089, 092 or 093 needed. It does need 080 to 087, which are live.
-   - It also takes out what the file gives away today (your yes of 2026-12-25): the account ids and amounts of other members in shared costs, and friends' ids, names, amounts and notes in saved trips, with the photos they added. The traveller's own share, the total and what they paid stay. The handle of a friend or co-planner stays in the lists `friends` and `coplanners`.
+8. **First 095, then 094: "Download my data" works again, and holds the circles (ROADMAP C4, C9 and K1; written 2026-12-25, both NOT applied).**
+   Found on 2026-12-25: **the download fails today for every signed-in traveller** (error 42703, `content_overrides.note` is gone). Two old files, 024 and 034, were pasted again after newer ones, so four functions run an old body. 094 could not go on top; its own check stopped it and nothing changed.
+
+   **Never paste an old migration again without the later ones that change the same functions.** `python -I scripts/quality/live_functions.py` tells which functions are not the newest; its first lines say how to run it. It only reads.
+
+   **8a. 095, the repair.** It gives `export_user_data_v3`, `admin_set_config` and `admin_set_feedback_status` the body of 051 again, word for word, and takes away the old `admin_set_override` with four arguments. No row changes, no app version is needed.
+   - Look first. It answers `true` and `2`: the export reads the column that is gone, and there are two overrides:
+     ```
+     supabase db query --linked "select position('o.note' in pg_get_functiondef('public.export_user_data_v3()'::regprocedure)) > 0 as broken, (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'admin_set_override') as overrides"
+     ```
+   - Apply:
+     ```
+     supabase db query --linked -f supabase/migrations/095_repair_reverted_functions.sql
+     ```
+     Applying it twice is safe. It runs in one transaction and tries the export once before it is done: on an error nothing has changed.
+   - Check. The query above now answers `false` and `1`. Then compare every function with this repo; it names nothing and ends with "0 not as in" (leave out the numbers that are not applied):
+     ```
+     supabase db query --linked "$(python -I scripts/quality/live_functions.py --sql)" > live.json
+     python -I scripts/quality/live_functions.py live.json --without=079,093,094
+     ```
+   - Undo: there is nothing to put back. `095_repair_reverted_functions_down.sql` changes nothing and says why: the old bodies are of no use to anybody.
+   - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1, not on Supabase itself, on a database with the same fault: `continent-app/scripts/admin/test_reverted_functions.mjs`.
+
+   **8b. 094, the circles in the file.** Only after 8a. It adds the traveller's own rows and nothing of the other members. It needs no app version, no function and no 079, 088, 089, 092 or 093. It does need 080 to 087, which are live.
+   - It also takes out what the file would give away with 095 alone (your yes of 2026-12-25), so apply 094 right after 095: the account ids and amounts of other members in shared costs, and friends' ids, names, amounts and notes in saved trips, with the photos they added. The traveller's own share, the total and what they paid stay. The handle of a friend or co-planner stays in the lists `friends` and `coplanners`.
    - Look first. It answers `true` and `false`: the export of today (schema 4), and no 094 yet:
      ```
      supabase db query --linked "select position('''schema'', 4' in pg_get_functiondef('public.export_user_data()'::regprocedure)) > 0 as schema_4, to_regprocedure('public.export_user_data_v4()') is not null as has_094"
@@ -169,7 +192,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      supabase db query --linked -f supabase/migrations/094_export_circles_down.sql
      ```
-     Not one-way: it puts the function of today back word for word, and no row changes.
+     Not one-way: it puts the function of before 094 back word for word, and no row changes.
    - Good to know: applying 069 again later puts the old export back, with those ids. Apply 094 again after it. To undo both, undo 094 first and 069 after it. In the other order the export also keeps working, at schema 3.
    - Not in the file, also after 094: price alerts and their consent (073), and the traveller's share of a cost they neither typed nor paid. That is open in ROADMAP C9.
    - Tested on 2026-12-25 on a throwaway local cluster, not on Supabase itself, with parts 7 to 9 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`: two travellers in each other's circles; 094 on exactly the migrations that are live; and three people in one trip, one of whom left, with nothing of the other two in anybody's file. Today's function fails that last search.
