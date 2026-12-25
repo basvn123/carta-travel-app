@@ -41,18 +41,24 @@
  *      full: supabase/diagnostics/093_circle_photos_test.sql.
  *   7. CIRCLES IN THE EXPORT (094). Two travellers with a row in every circle
  *      table: each file holds their own rows, and nothing of the other. Every
- *      key of schema 4 is unchanged. It works without 079. 094's down file
- *      puts the function of 069 back word for word, and undoing 069 before
- *      094 leaves an export that works.
- *   8. 094 WITHOUT 093. The owner may apply 094 alone, so a second database
- *      gets the whole stack except 093: 094 up, down and up again.
+ *      key of schema 4 is unchanged, but for the three of part 9. It works
+ *      without 079. 094's down file puts the function of 069 back word for
+ *      word, and undoing 069 before 094 leaves an export that works.
+ *   8. 094 ON THE LIVE ORDER. The owner may apply 094 alone, so a second
+ *      database gets what is live and nothing of NOT_LIVE: 094 up, down and up
+ *      again. Before 080 to 087 it stops and changes nothing.
+ *   9. THREE PEOPLE IN ONE TRIP, in that same database. Each file holds the own
+ *      share, the totals and what they paid, and no id, name, amount or text of
+ *      the other two, in shared costs and in saved trips; the function of today
+ *      fails the same search. Then the later migrations come, and 094 again.
  *
  * It creates and drops the databases carta_t1118_test and
- * carta_t1118_no093_test, one after the other, and never touches
+ * carta_t1118_live_test, one after the other, and never touches
  * the live project. With no server reachable it SKIPS loudly and exits 0
  * (run_harnesses.mjs counts that as a failure).
  */
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, join } from 'node:path';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -63,7 +69,10 @@ const repoRoot = process.env.CARTA_REPO_ROOT || resolve(here, '../../..');
 const migrations = resolve(repoRoot, 'supabase/migrations');
 const article30 = resolve(repoRoot, 'docs/legal/ARTICLE30.md');
 const DB = 'carta_t1118_test';
-const DB_NO_093 = 'carta_t1118_no093_test';
+const DB_LIVE = 'carta_t1118_live_test';
+// What the live project has not got (2026-12-25): 094 must be complete without them.
+const NOT_LIVE = ['079', '088', '089', '092', '093'];
+const HELPERS_094 = `'privacy_own_share', 'privacy_trip_people', 'privacy_trip_cost', 'privacy_trip_extras', 'privacy_account_thing', 'privacy_drop_ids'`;
 const PG = { host: process.env.PGHOST || '127.0.0.1', port: process.env.PGPORT || '5432', user: process.env.PGUSER || 'postgres' };
 const PSQL = process.env.PSQL || 'psql';
 
@@ -518,16 +527,21 @@ function exportCircles() {
     const inTheirs = JSON.stringify(read(o));
     check(`${t}: control, the search finds the other's words in the other's own file`, foreign.slice(0, 1).concat([`text-of-${x.t}`, `circle-of-${x.t}`, `${x.n}7${x.n}7`, `203${x.n}-05`]).every((w) => inTheirs.includes(w)));
 
+    // Shared costs and saved trips differ on purpose: part 9 says how.
     const v4 = read(u, 'export_user_data_v4');
-    const same = Object.keys(v4).filter((k) => !['schema', 'exportedAt'].includes(k)).filter((k) => JSON.stringify(v4[k]) !== JSON.stringify(mine[k]));
-    check(`${t}: every key of schema 4 is there, unchanged`, v4.schema === 4 && Object.keys(v4).length >= 30 && same.length === 0, v4._err || same.join(' '));
-    // Not a check: 094 leaves schema 4's keys alone, and this one was wrong before it.
-    if (JSON.stringify(mine.groupTrips?.expenses).includes(o)) console.log(`  note  ${t}: groupTrips.expenses.shares (077) holds the other's id, as it did in schema 4`);
+    const changed = ['schema', 'exportedAt', 'groupTrips', 'dayPlans', 'accountThings'];
+    const same = Object.keys(v4).filter((k) => !changed.includes(k)).filter((k) => JSON.stringify(v4[k]) !== JSON.stringify(mine[k]));
+    check(`${t}: every other key of schema 4 is there, unchanged`, v4.schema === 4 && Object.keys(v4).length >= 30 && same.length === 0 && Object.keys(v4).every((k) => k in mine), v4._err || same.join(' '));
+    check(`${t}: the other's id is nowhere in the whole file`, !JSON.stringify(mine).includes(o));
   }
 
   const noCall = asUser(CASS, 'select public.export_user_data_v4()');
   const anon = asAnon('select public.export_user_data()');
   check('a traveller cannot call the schema 4 body, a visitor cannot call the export', !noCall.ok && /permission denied/.test(noCall.err) && !anon.ok && /permission denied/.test(anon.err));
+  const open = theirs(`select coalesce(string_agg(p.proname || ' for ' || r.rolname, ', '), '') from pg_proc p, pg_roles r
+    where p.pronamespace = 'public'::regnamespace and p.proname in (${HELPERS_094}) and r.rolname in ('anon', 'authenticated', 'service_role') and has_function_privilege(r.oid, p.oid, 'execute')`);
+  const there = theirs(`select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in (${HELPERS_094})`);
+  check('nobody can call the six helpers of 094', there === '6' && open === '', `${there} there, open: ${open}`);
 
   // Somebody who left the circle still wrote what they wrote.
   must(DB, ['-c', `delete from public.circle_members where circle_id = '${K[CASS].circle}' and user_id = '${DIRK}'`]);
@@ -544,7 +558,8 @@ function exportCircles() {
   const down = sqlFile('094_export_circles_down.sql');
   const down2 = sqlFile('094_export_circles_down.sql');
   check('094 down, twice: the function of 069 is back word for word, with its grants', down.ok && down2.ok && def() === of069 && read(CASS).schema === 4
-    && theirs(`select count(*) from pg_proc where proname = 'export_user_data_v4'`) === '0', firstError(down.err || down2.err));
+    && theirs(`select count(*) from pg_proc where proname in ('export_user_data_v4', ${HELPERS_094})`) === '0', firstError(down.err || down2.err));
+  check('and the down file says out loud what comes back', /WARNING:.*account ids and amounts of other members/.test(down.err), down.err.slice(0, 200));
   const again = sqlFile('094_export_circles.sql');
   check('and 094 applies again', again.ok && read(CASS).schema === 5, firstError(again.err));
 
@@ -558,41 +573,232 @@ function exportCircles() {
   }
 }
 
-// Its own database: 093's down file is not the same as 093 never having been there.
-function exportWithout093() {
-  console.log('\n  8. 094 on a database without 093:');
-  const file = (f) => run(DB_NO_093, ['-f', resolve(migrations, f)]);
-  const read = () => {
-    const r = run(DB_NO_093, ['-At', '-c', 'set role authenticated', '-c', claims(CASS), '-c', 'select public.export_user_data()::text']);
+// Its own database: a down file is not the same as a migration that never was there.
+function exportOnLiveOrder() {
+  console.log(`\n  8. 094 on what is live (without ${NOT_LIVE.join(', ')}):`);
+  const file = (f) => run(DB_LIVE, ['-f', resolve(migrations, f)]);
+  const sql = (s) => must(DB_LIVE, ['-At', '-c', s]).out;
+  const as = (uid, s) => run(DB_LIVE, ['-At', '-c', 'set role authenticated', '-c', claims(uid), '-c', s]);
+  const read = (uid = CASS) => {
+    const r = as(uid, 'select public.export_user_data()::text');
     try { return JSON.parse(r.out); } catch { return { _err: r.err }; }
   };
   const work = mkdtempSync(join(tmpdir(), 'carta-t1118-'));
   try {
-    run('postgres', ['-c', `drop database if exists ${DB_NO_093} with (force)`]);
-    must('postgres', ['-c', `create database ${DB_NO_093}`]);
+    run('postgres', ['-c', `drop database if exists ${DB_LIVE} with (force)`]);
+    must('postgres', ['-c', `create database ${DB_LIVE}`]);
     writeFileSync(join(work, 'stubs.sql'), stubs(), 'utf8');
-    must(DB_NO_093, ['-f', join(work, 'stubs.sql')]);
-    must(DB_NO_093, ['-f', resolve(migrations, '../schema.sql')]);
-    for (const f of readdirSync(migrations).filter((x) => /^\d{3}_.*\.sql$/.test(x) && !/_down\.sql$/.test(x) && !/^09[34]_/.test(x)).sort()) {
+    must(DB_LIVE, ['-f', join(work, 'stubs.sql')]);
+    must(DB_LIVE, ['-f', resolve(migrations, '../schema.sql')]);
+    const all = readdirSync(migrations).filter((x) => /^\d{3}_.*\.sql$/.test(x) && !/_down\.sql$/.test(x)).sort();
+    must(DB_LIVE, ['-c', `insert into auth.users (id, email) values ('${CASS}', 'cass.live@example.test')`]);
+    for (const f of all.filter((x) => !NOT_LIVE.includes(x.slice(0, 3)) && !x.startsWith('094_'))) {
       const r = file(f);
       if (!r.ok) throw new Error(`${f}: ${firstError(r.err)}`);
+      if (f.startsWith('078_')) {
+        const early = file('094_export_circles.sql');
+        const e = read();
+        check('right after 078, before 080 to 087, 094 stops and changes nothing', !early.ok && e.schema === 4
+          && sql(`select count(*) from pg_proc where proname in ('export_user_data_v4', ${HELPERS_094})`) === '0', early.ok ? 'it applied' : e._err);
+        console.log(`        it says: ${firstError(early.err)}`);
+      }
     }
     const circle = '0c0c0c0c-0000-4000-8000-0000000000e1';
-    must(DB_NO_093, ['-c', `insert into auth.users (id, email) values ('${CASS}', 'cass.no093@example.test');
-      insert into public.circles (id, owner_id, name) values ('${circle}', '${CASS}', 'Without 093');
+    must(DB_LIVE, ['-c', `insert into public.circles (id, owner_id, name) values ('${circle}', '${CASS}', 'As live');
       insert into public.circle_messages (circle_id, author, kind, photo_path) values ('${circle}', '${CASS}', 'photo', '${circle}/0e0e0e0e-0000-4000-8000-000000000001.jpg')`]);
-    check('093 is not there', must(DB_NO_093, ['-At', '-c', `select to_regclass('public.circle_photo_purge_queue') is null`]).out === 't');
-    for (const [what, f, schema] of [['up', '094_export_circles.sql', 5], ['down', '094_export_circles_down.sql', 4], ['up again', '094_export_circles.sql', 5]]) {
+    check('079, 088, 089, 092 and 093 are not there', sql(`select to_regclass('public.cost_ledgers') is null and to_regclass('public.circle_photo_purge_queue') is null
+      and to_regprocedure('public.ai_consume_v2(uuid,text,integer,integer,boolean)') is null
+      and not exists (select 1 from information_schema.columns where table_name = 'user_settings' and column_name = 'key_times')`) === 't');
+    for (const [what, f, schema] of [['up', '094_export_circles.sql', 5], ['up twice', '094_export_circles.sql', 5], ['down', '094_export_circles_down.sql', 4],
+      ['down twice', '094_export_circles_down.sql', 4], ['up again', '094_export_circles.sql', 5]]) {
       const r = file(f);
       const e = read();
       const held = schema === 5 ? e.circles?.owned?.length === 1 && e.circles.messages?.some((m) => m.photoPath?.startsWith(circle)) : !('circles' in e);
       check(`094 ${what}: the export answers schema ${schema}${schema === 5 ? ' with the circle and its photo' : ' without circles'}`,
         r.ok && e.schema === schema && held, r.ok ? e._err : firstError(r.err));
     }
+    threePeople({ file, sql, as, read, later: all.filter((x) => NOT_LIVE.includes(x.slice(0, 3))) });
   } finally {
-    run('postgres', ['-c', `drop database if exists ${DB_NO_093} with (force)`]);
+    run('postgres', ['-c', `drop database if exists ${DB_LIVE} with (force)`]);
     try { rmSync(work, { recursive: true, force: true }); } catch { /* leave it */ }
   }
+}
+
+// In this order as text, because the odd cents of an equal split depend on it.
+const ANNA = '0a0a0a0a-0000-4000-8000-0000000000a1';
+const BEN = '0b0b0b0b-0000-4000-8000-0000000000b1';
+const CLEO = '0c1e0c1e-0000-4000-8000-0000000000c1';
+const EXTRAS_KEY = 'carta.tripextras.tripdraft';
+
+/** Every number in a value, also in text that holds JSON. Whole numbers: 500 is inside 5000. */
+function numbersIn(v, out = new Set()) {
+  if (typeof v === 'number') out.add(v);
+  else if (typeof v === 'string' && /^\s*[{[]/.test(v)) { try { numbersIn(JSON.parse(v), out); } catch { /* not JSON */ } }
+  else if (v && typeof v === 'object') Object.values(v).forEach((x) => numbersIn(x, out));
+  return out;
+}
+
+function threePeople({ file, sql, as, read, later }) {
+  console.log('\n  9. Three people in one trip, one of them not in every cost, one who left:');
+  const group = '0d0d0d0d-0000-4000-8000-0000000000f1';
+  const cost = (n) => `0e0e0e0e-0000-4000-8000-0000000009${String(n).padStart(2, '0')}`;
+  const done = (r) => { if (!r.ok) throw new Error(firstError(r.err)); };
+  sql(`insert into auth.users (id, email) values ('${ANNA}', 'anna.c9@example.test'), ('${BEN}', 'ben.c9@example.test'), ('${CLEO}', 'cleo.c9@example.test')`);
+  sql(`update public.profiles set display_name = case user_id when '${ANNA}' then 'Anna-name' when '${BEN}' then 'Ben-name' else 'Cleo-name' end where user_id in ('${ANNA}', '${BEN}', '${CLEO}')`);
+  sql(`insert into public.group_trips (id, owner_id, title) values ('${group}', '${ANNA}', 'Three')`);
+  sql(`insert into public.group_trip_members (group_id, user_id, status, invited_by) values ('${group}', '${ANNA}', 'joined', null), ('${group}', '${BEN}', 'joined', '${ANNA}'), ('${group}', '${CLEO}', 'joined', '${ANNA}') on conflict do nothing`);
+
+  // As the app writes them: each by the one who typed it, under the row rules.
+  const row = (n, by, paid, total, text, split) => {
+    const among = Object.keys(split);
+    const shares = Object.values(split).every((x) => x == null) ? 'null' : `'${JSON.stringify(split)}'`;
+    return `insert into public.group_trip_expenses (id, group_id, created_by, paid_by, amount_cents, description, split_among, shares, client_id)
+      values ('${cost(n)}', '${group}', '${by}', '${paid}', ${total}, '${text}', array['${among.join("','")}']::uuid[], ${shares}, 'client-of-${text}')`;
+  };
+  const pay = (by, from, to, cents) => `insert into public.group_trip_settlements (group_id, created_by, from_user, to_user, amount_cents) values ('${group}', '${by}', '${from}', '${to}', ${cents})`;
+  done(as(ANNA, [row(1, ANNA, ANNA, 9000, 'Ferry', { [ANNA]: 4110, [BEN]: 2870, [CLEO]: 2020 }), row(2, ANNA, BEN, 5000, 'Museum', { [ANNA]: 1930, [BEN]: 3070 }),
+    row(5, ANNA, CLEO, 4440, 'Taxi', { [ANNA]: 1240, [BEN]: 1710, [CLEO]: 1490 }), row(6, ANNA, ANNA, 1000, 'Coffee', { [CLEO]: null, [BEN]: null, [ANNA]: null }),
+    pay(ANNA, ANNA, CLEO, 860)].join(';')));
+  done(as(BEN, [row(3, BEN, ANNA, 6100, 'ben-secret-words', { [ANNA]: 1120, [BEN]: 2290, [CLEO]: 2690 }), row(7, BEN, BEN, 1001, 'Snacks', { [CLEO]: null, [BEN]: null }),
+    pay(BEN, BEN, ANNA, 1550), pay(BEN, BEN, CLEO, 777)].join(';')));
+  done(as(CLEO, row(4, CLEO, CLEO, 7030, 'Petrol', { [ANNA]: 1010, [BEN]: 2030, [CLEO]: 3990 })));
+  done(as(CLEO, `delete from public.group_trip_members where group_id = '${group}' and user_id = '${CLEO}'`));
+  check('Cleo left the trip, and all seven costs are still there', sql(`select (select count(*) from public.group_trip_members where group_id = '${group}') || ' ' || (select count(*) from public.group_trip_expenses where group_id = '${group}')`) === '2 7');
+
+  // Anna's saved trip, once in day_plans and once moved to the account (065).
+  const day = { currency: 'EUR', rate: 1, date: '2026-08-01', cat: 'food' };
+  const extras = {
+    bookings: {}, notes: 'my own words',
+    people: [{ name: 'Ben-name', userId: BEN }, { name: 'Cleo-name', userId: CLEO }, { name: 'Tom', userId: null }],
+    memory: { crew: [{ name: 'Ben-name', userId: BEN }], companions: ['Tom'] },
+    expenses: [
+      { id: 'g1', v: 2, desc: 'Groceries', amount: 36, ...day, cents: 3600, src: 'hand', payer: 'p0', split: { me: 1230, p0: 1180, p1: 1190 }, mineCents: 1230, priv: false, paidBy: 0, sharers: null },
+      { id: 'm:1', v: 2, mirror: true, desc: 'ben-mirror-words', about: 'stay:ben-hotel', amount: 25.5, ...day, cents: 2550, src: 'hand', payer: 'me', split: { me: 640, [BEN]: 950, [CLEO]: 960 }, mineCents: 640, priv: false, by: BEN, paidBy: 0, sharers: null },
+      { id: 'm:2', v: 2, mirror: true, desc: 'whose-words', amount: 7, ...day, cents: 700, src: 'hand', payer: 'me', split: { me: 700 }, mineCents: 700, priv: false, by: null, paidBy: 0, sharers: null },
+      { id: 'o1', desc: 'Old lunch', amount: 31.5, currency: 'EUR', date: '2026-08-02', cat: 'food', paidBy: 0, sharers: null }],
+    kas: {
+      settled: [{ id: 's1', from: 'p0', to: 'me', cents: 410, at: 1766000000001 }, { id: 's2', from: 'p0', to: 'p1', cents: 290, at: 1766000000002 }],
+      nudged: { p0: 1766000000003 }, remind: {}, moved: { backend: 'group', id: group, at: 1766000000004, done: true, ids: ['g1'], map: { p0: BEN, p1: CLEO } } },
+    noteRows: [{ id: 'n1', day: 1, text: 'bring boots', by: ANNA, name: 'Anna-name' }, { id: 'n2', day: 1, text: 'ben-note-words', by: BEN, name: 'Ben-name' }],
+  };
+  const linked = { linkedMember: true };
+  const wanted = {
+    bookings: {}, notes: 'my own words',
+    people: [linked, linked, { name: 'Tom', userId: null }],
+    memory: { crew: [linked], companions: ['Tom'] },
+    expenses: [
+      { id: 'g1', v: 2, desc: 'Groceries', amount: 36, ...day, cents: 3600, src: 'hand', priv: false, mineCents: 1230, myShareCents: 1230, paidByMe: false, sharedByPeople: 3 },
+      { id: 'm:1', v: 2, mirror: true, amount: 25.5, ...day, cents: 2550, src: 'hand', priv: false, mineCents: 640, myShareCents: 640, paidByMe: true, sharedByPeople: 3, addedByAnotherMember: true },
+      { id: 'm:2', v: 2, mirror: true, amount: 7, ...day, cents: 700, src: 'hand', priv: false, mineCents: 700, myShareCents: 700, paidByMe: true, sharedByPeople: 1 },
+      { id: 'o1', desc: 'Old lunch', amount: 31.5, currency: 'EUR', date: '2026-08-02', cat: 'food' }],
+    kas: {
+      settled: [{ id: 's1', cents: 410, at: 1766000000001, paidByMe: false, paidToMe: true }],
+      remindersSentAt: [1766000000003], moved: { backend: 'group', id: group, at: 1766000000004, done: true, ids: ['g1'] } },
+    noteRows: [{ id: 'n1', day: 1, text: 'bring boots', by: ANNA, name: 'Anna-name' }],
+  };
+  const asText = (v) => `$body$${JSON.stringify(v)}$body$::jsonb`;
+  sql(`insert into public.user_settings (user_id) values ('${ANNA}') on conflict do nothing;
+    insert into public.day_plans (user_id, plan_id, payload) values ('${ANNA}', 'p-anna', ${asText({ plan: { days: 2 }, assignments: {}, prefs: { pace: 'slow' }, extras })}),
+      ('${ANNA}', 'p-odd', ${asText({ extras: { people: 'odd', expenses: [null, 7, { split: 'odd', payer: {} }], kas: { settled: {}, nudged: [], moved: 1 }, noteRows: {}, memory: [] } })});
+    insert into public.account_things (user_id, kind, item_id, body) values ('${ANNA}', 'trip', 't-anna', ${asText({ name: 'Moved', keys: { [EXTRAS_KEY]: JSON.stringify(extras), 'carta.tripDraft.v1': '{"stops":[]}' } })}),
+      ('${ANNA}', 'trip', 't-broken', ${asText({ name: 'Broken', keys: { [EXTRAS_KEY]: `{"people": [{"userId": "${BEN}", "name": "Ben-name"`, 'carta.tripDraft.v1': '{"stops":[1]}' } })})`);
+
+  // total, own share, paid by me, typed by me, text
+  const story = {
+    Anna: { uid: ANNA, costs: { 1: [9000, 4110, true, true, 'Ferry'], 2: [5000, 1930, false, true, 'Museum'], 3: [6100, 1120, true, false], 5: [4440, 1240, false, true, 'Taxi'], 6: [1000, 334, true, true, 'Coffee'] },
+      paid: 16100, share: 8734, pays: { 1550: 'to me', 860: 'by me' }, numbers: [2870, 2020, 3070, 2290, 2690, 7030, 1010, 2030, 3990, 1710, 1490, 333, 1001, 501, 500, 777, 1180, 1190, 950, 960, 290],
+      words: ['ben-secret-words', 'ben-mirror-words', 'ben-hotel', 'whose-words', 'ben-note-words', 'Petrol', 'Snacks'] },
+    Ben: { uid: BEN, costs: { 2: [5000, 3070, true, false], 3: [6100, 2290, false, true, 'ben-secret-words'], 7: [1001, 501, true, true, 'Snacks'] },
+      paid: 6001, share: 5861, pays: { 1550: 'by me', 777: 'by me' }, numbers: [9000, 4110, 2870, 2020, 1930, 1120, 2690, 7030, 1010, 3990, 4440, 1240, 1710, 1490, 1000, 334, 333, 500, 860],
+      words: ['Ferry', 'Museum', 'Taxi', 'Coffee', 'Petrol', 'bring boots'] },
+    Cleo: { uid: CLEO, costs: { 4: [7030, 3990, true, true, 'Petrol'], 5: [4440, 1490, true, false] },
+      paid: 11470, share: 5480, pays: { 860: 'to me', 777: 'to me' }, numbers: [9000, 4110, 2870, 2020, 5000, 1930, 3070, 6100, 1120, 2290, 2690, 1010, 2030, 1240, 1710, 1000, 334, 333, 1001, 501, 500, 1550],
+      words: ['Ferry', 'Museum', 'Taxi', 'Coffee', 'Snacks', 'ben-secret-words', 'bring boots'] },
+  };
+  const handles = Object.fromEntries(sql(`select user_id || ' ' || coalesce(handle, '') from public.profiles where user_id in ('${ANNA}', '${BEN}', '${CLEO}')`).split('\n').map((x) => x.split(' ')));
+  const found = (answer, who) => {
+    const text = JSON.stringify(answer);
+    const nums = numbersIn(answer);
+    const people = Object.entries(story).filter(([name]) => name !== who)
+      .flatMap(([name, x]) => [x.uid, `${name.toLowerCase()}.c9@`, `${name}-name`, handles[x.uid]].filter(Boolean));
+    return [...people, ...story[who].words].filter((w) => text.includes(w)).concat(story[who].numbers.filter((x) => nums.has(x)).map(String));
+  };
+  const inTrip = (rows) => (rows || []).filter((x) => x.group_id === group);
+
+  const files = {};
+  for (const [who, x] of Object.entries(story)) {
+    const mine = read(x.uid);
+    files[who] = mine;
+    const costs = Object.fromEntries(inTrip(mine.groupTrips?.expenses).map((e) => [Number(e.id.slice(-2)), [e.amount_cents, e.my_share_cents, e.paid_by_me, e.added_by_me,
+      ...['description', 'client_id', 'about'].some((k) => k in e) ? [e.description] : []]]));
+    check(`${who}: total, own share, who paid and typed, for each cost`, isDeepStrictEqual(costs, Object.fromEntries(Object.entries(x.costs))), mine._err || JSON.stringify(costs));
+    const list = Object.values(costs);
+    const sums = [list.filter((e) => e[2]).reduce((a, e) => a + e[0], 0), list.reduce((a, e) => a + e[1], 0)];
+    check(`${who}: paid ${x.paid} in all, own shares ${x.share}`, sums[0] === x.paid && sums[1] === x.share, sums.join(' '));
+    const pays = Object.fromEntries(inTrip(mine.groupTrips?.settlements).map((s) => [s.amount_cents, s.paid_by_me && !s.paid_to_me ? 'by me' : !s.paid_by_me && s.paid_to_me ? 'to me' : '?']));
+    check(`${who}: the payments, and which way they went`, isDeepStrictEqual(pays, Object.fromEntries(Object.entries(x.pays))), JSON.stringify(pays));
+    const leaks = found(mine, who);
+    check(`${who}: no id, address, name, handle, amount or text of the other two`, leaks.length === 0 && !mine._err, leaks.join(', '));
+    console.log(`        ${who}'s costs: ${JSON.stringify(costs)}, payments: ${JSON.stringify(pays)}`);
+  }
+
+  const plans = (e) => Object.fromEntries((e.dayPlans || []).map((d) => [d.planId, d.payload]));
+  const things = (e) => Object.fromEntries((e.accountThings || []).map((d) => [d.item_id, d.body]));
+  const inDays = plans(files.Anna)['p-anna'];
+  const inThing = things(files.Anna)['t-anna'];
+  const moved = JSON.parse(inThing?.keys?.[EXTRAS_KEY] || 'null');
+  check('Anna: the saved trip in dayPlans holds her part and nothing of her friends', isDeepStrictEqual(inDays?.extras, wanted), JSON.stringify(inDays?.extras));
+  check('Anna: the plan and the preferences beside it are as they were', isDeepStrictEqual([inDays?.plan, inDays?.assignments, inDays?.prefs], [{ days: 2 }, {}, { pace: 'slow' }]));
+  check('Anna: the same trip in accountThings gives the very same', isDeepStrictEqual(moved, wanted) && inThing.keys['carta.tripDraft.v1'] === '{"stops":[]}', JSON.stringify(moved));
+  const broken = things(files.Anna)['t-broken'];
+  check('Anna: of the trip with broken JSON only that entry is missing', isDeepStrictEqual(broken, { name: 'Broken', keys: { 'carta.tripDraft.v1': '{"stops":[1]}' } }), JSON.stringify(broken));
+  check('Anna: a trip with odd shapes does not stop the download', 'p-odd' in plans(files.Anna), JSON.stringify(plans(files.Anna)['p-odd']));
+
+  // The control: the function of today must fail the very same search.
+  const before = JSON.parse(run(DB_LIVE, ['-At', '-c', claims(ANNA), '-c', 'select public.export_user_data_v4()::text']).out);
+  const today = found(before, 'Anna');
+  check('control: the same search on the function of today finds the others', before.schema === 4 && [BEN, CLEO, 'Ben-name', 'ben-secret-words', 'ben-note-words', '2870', '1180'].every((w) => today.includes(w)), today.join(', '));
+  console.log(`        today's function gives away ${today.length}: ${today.join(', ')}`);
+
+  // Several MB: a cover photo as text, and 400 ids of nobody for the net to look at.
+  sql(`insert into public.day_plans (user_id, plan_id, payload) select '${ANNA}', 'p-big', jsonb_build_object('extras', jsonb_build_object(
+    'memory', jsonb_build_object('cover', 'data:image/jpeg;base64,' || (select string_agg(md5(i::text), '') from generate_series(1, 190000) i)),
+    'noteRows', (select jsonb_agg(jsonb_build_object('id', gen_random_uuid(), 'text', 'mine', 'by', '${ANNA}')) from generate_series(1, 400))))`);
+  const timed = (fn, call) => {
+    const t0 = Date.now();
+    const r = call(`select length(public.${fn}()::text)`);
+    return { ms: Date.now() - t0, chars: Number(r.out), err: r.err };
+  };
+  const old = timed('export_user_data_v4', (s) => run(DB_LIVE, ['-At', '-c', claims(ANNA), '-c', s]));
+  const now = timed('export_user_data', (s) => as(ANNA, s));
+  check('a download with a trip of several MB comes within 8 seconds', now.chars > 6e6 && now.ms < 8000, `${now.err} ${now.ms} ms`);
+  console.log(`        ${(now.chars / 1e6).toFixed(1)} million characters: ${now.ms} ms, and ${old.ms} ms for the function of today (starting psql included)`);
+  sql(`delete from public.day_plans where plan_id = 'p-big'`);
+
+  // What is not live yet comes later, and must change nothing here.
+  for (const f of later) { const r = file(f); check(`${f.slice(0, 3)} applies on top of 094`, r.ok, firstError(r.err)); }
+  const again = file('094_export_circles.sql');
+  check('and 094 applies once more on all of it', again.ok, firstError(again.err));
+  const strip = (e) => JSON.stringify([inTrip(e.groupTrips?.expenses).map(({ about, ...rest }) => rest), e.groupTrips?.settlements, e.dayPlans, e.accountThings, e.circles]);
+  const after = Object.fromEntries(Object.entries(story).map(([who, x]) => [who, read(x.uid)]));
+  check('all three files say the same, and still nothing of the others', Object.keys(story).every((who) => strip(after[who]) === strip(files[who]) && found(after[who], who).length === 0),
+    Object.keys(story).map((who) => found(after[who], who).join(', ')).join(' | '));
+
+  // Costs by link (079), and the plan line of a cost, which came with it.
+  sql(`update public.group_trip_expenses set about = 'stay:anna-hotel' where id = '${cost(1)}'; update public.group_trip_expenses set about = 'stay:ben-hotel' where id = '${cost(3)}';
+    insert into public.cost_ledgers (id, owner_id, client_ref, title) values ('${cost(70)}', '${ANNA}', 'r9', 'Anna ledger');
+    insert into public.cost_ledger_people (id, ledger_id, name, user_id) values ('${cost(71)}', '${cost(70)}', 'Me', '${ANNA}'), ('${cost(72)}', '${cost(70)}', 'Ben-name', '${BEN}');
+    insert into public.cost_ledger_links (ledger_id, token_hash, created_by, revoked_at, uses) values ('${cost(70)}', repeat('9', 64), '${ANNA}', now(), 4711)`);
+  const link = Object.fromEntries(Object.entries(story).map(([who, x]) => [who, read(x.uid)]));
+  const mine = link.Anna.linkCosts?.links || [];
+  check('Anna: the link she made and shut, without its hash or its use', mine.length === 1 && isDeepStrictEqual(Object.keys(mine[0]).sort(), ['createdAt', 'expiresAt', 'ledgerId', 'revokedAt'])
+    && mine[0].ledgerId === cost(70) && Boolean(mine[0].revokedAt) && !JSON.stringify(link.Anna).includes('9'.repeat(64)) && !numbersIn(link.Anna).has(4711), JSON.stringify(mine));
+  check('Ben and Cleo have no link in theirs', link.Ben.linkCosts?.links?.length === 0 && link.Cleo.linkCosts?.links?.length === 0);
+  check('the plan line of a cost only on the one she typed', link.Anna.groupTrips.expenses.find((e) => e.id === cost(1))?.about === 'stay:anna-hotel' && found(link.Anna, 'Anna').length === 0, found(link.Anna, 'Anna').join(', '));
+
+  const down = file('094_export_circles_down.sql');
+  const back = found(read(ANNA), 'Anna');
+  check('after the down file the ids and amounts are back, as it warns', down.ok && /WARNING/.test(down.err) && back.includes(BEN) && back.includes('2870'), firstError(down.err));
 }
 
 console.log('Privacy and GDPR: catalogue, export, delete, retention (T1118)');
@@ -603,7 +809,7 @@ if (!probe.ok) {
   console.log(`  Reason: ${probe.err.trim().split('\n')[0]}`);
   process.exit(0);
 }
-try { runTests(); exportWithout093(); } catch (err) { failures += 1; console.error(`FAIL  the run aborted: ${err.message}`); }
+try { runTests(); exportOnLiveOrder(); } catch (err) { failures += 1; console.error(`FAIL  the run aborted: ${err.message}`); }
 console.log(`\n${checks} assertions, ${checks - failures} passing, ${failures} failing.`);
 if (failures || checks === 0) process.exit(1);
 console.log('All privacy tests passed.');

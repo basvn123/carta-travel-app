@@ -3,9 +3,14 @@
 -- *** DOWN MIGRATION FOR 094, APPLIED BY THE OWNER ONLY TO ROLL IT BACK. ***
 -- Paste in the Supabase SQL editor. Pasting twice is safe.
 --
+-- *** THIS BRINGS OTHER MEMBERS' ACCOUNT IDS AND AMOUNTS BACK INTO THE DOWNLOAD ***
+-- (groupTrips.expenses), and the ids, names, amounts and notes of friends in
+-- saved trips. The owner had them taken out on 2026-12-25. So undo 094 only when
+-- "Download my data" is broken, and apply a repaired 094 soon after.
+--
 -- Puts export_user_data() of 069 (schema 4) back, word for word: 094 kept that
 -- very function under the name export_user_data_v4, and this gives it its own
--- name and its grants again.
+-- name and its grants again. The helpers of 094 go.
 --
 -- UNDO 094 BEFORE 069. The function kept here needs export_user_data_v3 of 069.
 -- If 069 was undone first, its down file already put schema 3 in place: this
@@ -29,8 +34,17 @@ begin
     drop function if exists public.export_user_data();
     alter function public.export_user_data_v4() rename to export_user_data;
     raise notice 'export schema 4 of 069 is back';
+    raise warning 'the download holds the account ids and amounts of other members again: apply a repaired 094 soon';
   end if;
 end $$;
+
+-- Outside the block above, so they also go when 069 was undone first.
+drop function if exists public.privacy_drop_ids(jsonb, uuid);
+drop function if exists public.privacy_account_thing(jsonb, uuid);
+drop function if exists public.privacy_trip_extras(jsonb, uuid);
+drop function if exists public.privacy_trip_cost(jsonb, uuid);
+drop function if exists public.privacy_trip_people(jsonb, uuid);
+drop function if exists public.privacy_own_share(jsonb, uuid[], integer, uuid);
 
 revoke all on function public.export_user_data() from public, anon;
 grant execute on function public.export_user_data() to authenticated, service_role;

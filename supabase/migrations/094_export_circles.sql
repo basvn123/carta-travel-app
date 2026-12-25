@@ -5,8 +5,9 @@
 --
 -- export_user_data() has been at schema 4 since 069. The circles came later
 -- (078 to 087), so the file says nothing of them. This is schema 5: every key
--- of schema 4 as it was, and three new ones. It does not make the file
--- complete: price_alerts and price_alert_consent (073) are still not in it.
+-- of schema 4, three new ones, and nothing left of who the other members are.
+-- It does not make the file complete: price_alerts and price_alert_consent
+-- (073) are still not in it.
 --
 --   circles
 --     owned         the circles the caller owns, with what the owner sets
@@ -42,17 +43,36 @@
 -- The invite link of a circle is left out too: it is a working key, and the
 -- file may lie in a downloads folder.
 --
+-- WHAT LEAVES THE KEYS OF SCHEMA 4 (the owner's yes, 2026-12-25). They held the
+-- account ids and amounts of other members, and friends inside saved trips:
+--   groupTrips.expenses       shares (077, a list of account ids with amounts)
+--                             becomes my_share_cents. The total stays, with
+--                             paid_by_me and added_by_me. The text of a cost
+--                             somebody else typed goes.
+--   groupTrips.settlements    gets paid_by_me and paid_to_me.
+--   dayPlans, accountThings   in a saved trip a linked friend becomes
+--                             {"linkedMember": true}. Their share of a cost,
+--                             their payments to each other and their notes go.
+--   everywhere                the id of another account that is still found
+--                             becomes "another-member".
+-- What stays on purpose: the handle of a friend and of a co-planner in friends
+-- and coplanners (no id, and the list says nothing without it), and a name or
+-- text the caller typed. A cost for two people still shows what the other owes:
+-- the total less the own share.
+--
 -- HOW. As 069 did with schema 3: the function of today is kept under the name
--- export_user_data_v4, which no client may call, and the new one adds to its
+-- export_user_data_v4, which no client may call, and the new one works on its
 -- answer. No parameter: auth.uid() only. A table that is not there gives [].
 --
--- UNDOING. Undo 094 before 069. PASTING 069 AGAIN after this file puts schema 4 back: paste 094 again.
+-- UNDOING. Undo 094 before 069. PASTING 069 AGAIN after this file puts schema 4
+-- back, and with it the ids and amounts of other members: paste 094 again.
 --
--- ORDER. Needs 069 (live). Independent of 079, 088, 089, 092 and 093. The app
--- needs no change: it takes schema 4 and up as it comes.
+-- ORDER. Needs 069 and, where 078 is there, 080 to 087 (all live). Independent
+-- of 079, 088, 089, 092 and 093. The app needs no change: it takes schema 4 and
+-- up as it comes.
 -- Pasting twice is safe. Look for "circle export self-check passed".
 -- Never `db push` against the live project.
--- Test: continent-app/scripts/admin/test_privacy_gdpr.mjs, part 7.
+-- Test: continent-app/scripts/admin/test_privacy_gdpr.mjs, parts 7 to 9.
 -- Down: 094_export_circles_down.sql.
 
 begin;
@@ -69,6 +89,241 @@ begin
 end $$;
 
 revoke all on function public.export_user_data_v4() from public, anon, authenticated;
+
+-- ------------------------------------------------------------------- helpers
+-- Saved trips are what a phone wrote, in any shape an old app version had. So
+-- each helper looks at the type before it reads, and odd data comes out as it
+-- went in: a download must never fail on it.
+
+-- The caller's part of a cost. Without shares (a row of 058) it is the equal
+-- split of the app (together/settle.js splitCents): the odd cents go one each
+-- to the first ids, sorted as text.
+create or replace function public.privacy_own_share(p_shares jsonb, p_among uuid[], p_cents integer, p_uid uuid)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $fn$
+  select case
+    when jsonb_typeof(p_shares) = 'object' then
+      case when (p_shares ->> p_uid::text) ~ '^[0-9]{1,12}(\.0+)?$' then (p_shares ->> p_uid::text)::numeric::bigint else 0 end
+    else coalesce((
+      select p_cents / s.n + case when s.place <= p_cents % s.n then 1 else 0 end
+        from (select d.id, row_number() over (order by d.id::text collate "C") as place, count(*) over () as n
+                from (select distinct u.id from unnest(p_among) as u(id) where u.id is not null) d) s
+       where s.id = p_uid), 0)
+  end;
+$fn$;
+
+-- A friend linked to an account becomes a mark in the same place. A name the
+-- caller typed without a link is the caller's own text.
+create or replace function public.privacy_trip_people(p_people jsonb, p_uid uuid)
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $fn$
+  select case when jsonb_typeof(p_people) is distinct from 'array' then p_people else (
+    select coalesce(jsonb_agg(
+             case when jsonb_typeof(x.v) = 'object' and coalesce(x.v ->> 'userId', '') not in ('', p_uid::text)
+                  then '{"linkedMember": true}'::jsonb else x.v end order by x.n), '[]'::jsonb)
+      from jsonb_array_elements(case when jsonb_typeof(p_people) = 'array' then p_people else '[]'::jsonb end) with ordinality as x(v, n))
+  end;
+$fn$;
+
+-- One cost of a saved trip (lib/spend/model.js and lib/costs/ledger.js). People
+-- in it are 'me', a place in the crew ('p0') or an account id.
+create or replace function public.privacy_trip_cost(p_cost jsonb, p_uid uuid)
+returns jsonb
+language plpgsql
+immutable
+set search_path = ''
+as $fn$
+declare
+  v_me     text[] := array['me', p_uid::text];
+  v_by     text   := coalesce(p_cost ->> 'by', '');
+  v_split  jsonb;
+  v_mine   text;
+  v_people integer;
+  v_out    jsonb;
+begin
+  if jsonb_typeof(p_cost) is distinct from 'object' then
+    return p_cost;
+  end if;
+  v_split := case when jsonb_typeof(p_cost -> 'split') = 'object' and p_cost -> 'split' <> '{}'::jsonb then p_cost -> 'split'
+                  when jsonb_typeof(p_cost -> 'shares') = 'object' and p_cost -> 'shares' <> '{}'::jsonb then p_cost -> 'shares' end;
+
+  if v_by <> '' and not (v_by = any (v_me)) then
+    -- Somebody else's row: only what is named here, so no text of theirs slips in.
+    select coalesce(jsonb_object_agg(f.name, f.val), '{}'::jsonb) into v_out
+      from jsonb_each(p_cost) as f(name, val)
+     where f.name in ('id', 'v', 'amount', 'currency', 'rate', 'cents', 'date', 'cat', 'src', 'priv', 'photoId', 'mirror', 'mineCents');
+    v_out := v_out || jsonb_build_object('addedByAnotherMember', true);
+  else
+    v_out := p_cost - array['split', 'shares', 'payer', 'paidBy', 'sharers', 'by'];
+    -- A copy of a shared row that does not say who typed it: it may be another's text.
+    if v_by = '' and p_cost -> 'mirror' = 'true'::jsonb then
+      v_out := v_out - array['desc', 'about'];
+    end if;
+  end if;
+
+  v_mine := case when v_split is null then p_cost ->> 'mineCents'
+                 else coalesce(v_split ->> 'me', v_split ->> p_uid::text, '0') end;
+  if v_mine ~ '^[0-9]{1,12}(\.[0-9]{1,9})?$' then
+    v_out := v_out || jsonb_build_object('myShareCents', round(v_mine::numeric));
+  end if;
+  -- An old row never said who paid (its paidBy is 0 for "not said"): no guess.
+  if coalesce(p_cost ->> 'payer', '') <> '' then
+    v_out := v_out || jsonb_build_object('paidByMe', (p_cost ->> 'payer') = any (v_me));
+  end if;
+  if v_split is not null then
+    select count(*) into v_people from jsonb_each_text(v_split) as f(name, val) where f.val ~ '[1-9]';
+  elsif jsonb_typeof(p_cost -> 'sharers') = 'array' then
+    v_people := nullif(jsonb_array_length(p_cost -> 'sharers'), 0);
+  end if;
+  if v_people is not null then
+    v_out := v_out || jsonb_build_object('sharedByPeople', v_people);
+  end if;
+  return v_out;
+end;
+$fn$;
+
+-- The extras of a saved trip (planner/dayPlanStore.js).
+create or replace function public.privacy_trip_extras(p_extras jsonb, p_uid uuid)
+returns jsonb
+language plpgsql
+immutable
+set search_path = ''
+as $fn$
+declare
+  v_me   text[] := array['me', p_uid::text];
+  v_out  jsonb  := p_extras;
+  v_part jsonb;
+  v_list jsonb;
+begin
+  if jsonb_typeof(p_extras) is distinct from 'object' then
+    return p_extras;
+  end if;
+
+  if p_extras ? 'people' then
+    v_out := v_out || jsonb_build_object('people', public.privacy_trip_people(p_extras -> 'people', p_uid));
+  end if;
+
+  -- Who came on a trip that is over: `companions` is the old name of `crew`.
+  v_part := p_extras -> 'memory';
+  if jsonb_typeof(v_part) = 'object' then
+    if v_part ? 'crew' then
+      v_part := v_part || jsonb_build_object('crew', public.privacy_trip_people(v_part -> 'crew', p_uid));
+    end if;
+    if v_part ? 'companions' then
+      v_part := v_part || jsonb_build_object('companions', public.privacy_trip_people(v_part -> 'companions', p_uid));
+    end if;
+    v_out := v_out || jsonb_build_object('memory', v_part);
+  end if;
+
+  if jsonb_typeof(p_extras -> 'expenses') = 'array' then
+    select coalesce(jsonb_agg(public.privacy_trip_cost(x.v, p_uid) order by x.n), '[]'::jsonb)
+      into v_list from jsonb_array_elements(p_extras -> 'expenses') with ordinality as x(v, n);
+    v_out := v_out || jsonb_build_object('expenses', v_list);
+  end if;
+
+  -- The purse on the phone: only the caller's own payments, and when they sent a
+  -- reminder but not to whom.
+  v_part := p_extras -> 'kas';
+  if jsonb_typeof(v_part) = 'object' then
+    v_part := v_part - array['settled', 'nudged', 'remind', 'moved'];
+    if jsonb_typeof(p_extras #> '{kas,settled}') = 'array' then
+      select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+               'id', x.v -> 'id', 'cents', x.v -> 'cents', 'at', x.v -> 'at',
+               'paidByMe', coalesce((x.v ->> 'from') = any (v_me), false),
+               'paidToMe', coalesce((x.v ->> 'to') = any (v_me), false))) order by x.n), '[]'::jsonb)
+        into v_list
+        from jsonb_array_elements(p_extras #> '{kas,settled}') with ordinality as x(v, n)
+       where jsonb_typeof(x.v) = 'object' and ((x.v ->> 'from') = any (v_me) or (x.v ->> 'to') = any (v_me));
+      v_part := v_part || jsonb_build_object('settled', v_list);
+    end if;
+    select coalesce(jsonb_agg(f.val order by f.val), '[]'::jsonb)
+      into v_list
+      from (select e.val from jsonb_each(case when jsonb_typeof(p_extras #> '{kas,nudged}') = 'object' then p_extras #> '{kas,nudged}' else '{}'::jsonb end) as e(name, val)
+            union all
+            select e.val from jsonb_each(case when jsonb_typeof(p_extras #> '{kas,remind}') = 'object' then p_extras #> '{kas,remind}' else '{}'::jsonb end) as e(name, val)) f
+     where jsonb_typeof(f.val) = 'number';
+    v_part := v_part || jsonb_build_object('remindersSentAt', v_list);
+    if jsonb_typeof(p_extras #> '{kas,moved}') = 'object' then
+      v_part := v_part || jsonb_build_object('moved', (p_extras #> '{kas,moved}') - 'map');
+    end if;
+    v_out := v_out || jsonb_build_object('kas', v_part);
+  end if;
+
+  -- A note without a writer is the caller's own: the app reads it as "you".
+  if jsonb_typeof(p_extras -> 'noteRows') = 'array' then
+    select coalesce(jsonb_agg(x.v order by x.n), '[]'::jsonb)
+      into v_list
+      from jsonb_array_elements(p_extras -> 'noteRows') with ordinality as x(v, n)
+     where jsonb_typeof(x.v) is distinct from 'object' or coalesce(x.v ->> 'by', '') = '' or (x.v ->> 'by') = any (v_me);
+    v_out := v_out || jsonb_build_object('noteRows', v_list);
+  end if;
+
+  return v_out;
+end;
+$fn$;
+
+-- A trip that moved to the account (065) carries the same extras as text that
+-- holds JSON. Text that cannot be read is left out: nobody can tell who is in it.
+create or replace function public.privacy_account_thing(p_thing jsonb, p_uid uuid)
+returns jsonb
+language plpgsql
+immutable
+set search_path = ''
+as $fn$
+declare
+  v_path text[] := array['body', 'keys', 'carta.tripextras.tripdraft'];
+begin
+  if (p_thing ->> 'kind') is distinct from 'trip' or p_thing #> v_path is null then
+    return p_thing;
+  end if;
+  if jsonb_typeof(p_thing #> v_path) = 'object' then
+    return jsonb_set(p_thing, v_path, public.privacy_trip_extras(p_thing #> v_path, p_uid));
+  end if;
+  begin
+    return jsonb_set(p_thing, v_path, to_jsonb(public.privacy_trip_extras((p_thing #>> v_path)::jsonb, p_uid)::text));
+  exception when others then
+    return p_thing #- v_path;
+  end;
+end;
+$fn$;
+
+-- The net under all of it: the id of any other account that exists, wherever it
+-- still stands in the answer, also in a place a later app version adds.
+create or replace function public.privacy_drop_ids(p_answer jsonb, p_uid uuid)
+returns jsonb
+language plpgsql
+stable
+set search_path = ''
+as $fn$
+declare
+  v_text text := p_answer::text;
+  v_id   text;
+begin
+  for v_id in
+    select f.id
+      from (select distinct m.hit[1] as id
+              from regexp_matches(v_text, '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}', 'g') as m(hit)) f
+      join auth.users u on u.id = f.id::uuid
+     where u.id is distinct from p_uid
+  loop
+    v_text := replace(v_text, v_id, 'another-member');
+  end loop;
+  return v_text::jsonb;
+end;
+$fn$;
+
+revoke all on function public.privacy_own_share(jsonb, uuid[], integer, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.privacy_trip_people(jsonb, uuid)   from public, anon, authenticated, service_role;
+revoke all on function public.privacy_trip_cost(jsonb, uuid)     from public, anon, authenticated, service_role;
+revoke all on function public.privacy_trip_extras(jsonb, uuid)   from public, anon, authenticated, service_role;
+revoke all on function public.privacy_account_thing(jsonb, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.privacy_drop_ids(jsonb, uuid)      from public, anon, authenticated, service_role;
 
 create or replace function public.export_user_data()
 returns jsonb
@@ -102,6 +357,41 @@ begin
 
   -- plpgsql plans a statement when it first runs, so a branch that is not
   -- taken may name a table that is not there.
+
+  -- Friends inside saved trips, and the others in shared costs: see the header.
+  select coalesce(jsonb_agg(case when jsonb_typeof(x.v #> '{payload,extras}') = 'object'
+                                 then jsonb_set(x.v, '{payload,extras}', public.privacy_trip_extras(x.v #> '{payload,extras}', v_uid))
+                                 else x.v end order by x.n), '[]'::jsonb)
+    into rows_1 from jsonb_array_elements(coalesce(v_base -> 'dayPlans', '[]'::jsonb)) with ordinality as x(v, n);
+  select coalesce(jsonb_agg(public.privacy_account_thing(x.v, v_uid) order by x.n), '[]'::jsonb)
+    into rows_2 from jsonb_array_elements(coalesce(v_base -> 'accountThings', '[]'::jsonb)) with ordinality as x(v, n);
+  v_base := v_base || jsonb_build_object('dayPlans', rows_1, 'accountThings', rows_2);
+
+  if to_regclass('public.group_trip_expenses') is not null then
+    -- From the row as JSON, because the columns of 077 and `about` (079) may not
+    -- be there. Built by name, so a column a later migration adds stays out.
+    select coalesce(jsonb_agg(
+             jsonb_build_object(
+               'id', t.j -> 'id', 'group_id', t.j -> 'group_id', 'amount_cents', t.j -> 'amount_cents',
+               'currency', t.j -> 'currency', 'amount_orig', t.j -> 'amount_orig', 'rate', t.j -> 'rate',
+               'category', t.j -> 'category', 'spent_on', t.j -> 'spent_on',
+               'created_at', t.j -> 'created_at', 'updated_at', t.j -> 'updated_at',
+               'added_by_me', t.created_by = v_uid, 'paid_by_me', t.paid_by = v_uid,
+               'my_share_cents', public.privacy_own_share(t.j -> 'shares', t.split_among, t.amount_cents, v_uid))
+             || case when t.created_by = v_uid
+                     then jsonb_build_object('description', t.j -> 'description', 'about', t.j -> 'about', 'client_id', t.j -> 'client_id')
+                     else '{}'::jsonb end
+             order by t.created_at, t.id), '[]'::jsonb)
+      into rows_1
+      from (select e.id, e.created_by, e.paid_by, e.split_among, e.amount_cents, e.created_at, to_jsonb(e) as j
+              from public.group_trip_expenses e where e.created_by = v_uid or e.paid_by = v_uid) t;
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'id', s.id, 'group_id', s.group_id, 'amount_cents', s.amount_cents, 'created_at', s.created_at,
+             'paid_by_me', s.from_user = v_uid, 'paid_to_me', s.to_user = v_uid) order by s.created_at, s.id), '[]'::jsonb)
+      into rows_2 from public.group_trip_settlements s where s.from_user = v_uid or s.to_user = v_uid;
+    v_base := v_base || jsonb_build_object('groupTrips',
+      coalesce(v_base -> 'groupTrips', '{}'::jsonb) || jsonb_build_object('expenses', rows_1, 'settlements', rows_2));
+  end if;
 
   -- 078, with the columns of 080, 081, 085 and 086.
   if to_regclass('public.circles') is not null then
@@ -220,7 +510,7 @@ begin
              'currency', e.currency, 'amountOrig', e.amount_orig, 'rate', e.rate, 'category', e.category,
              'spentOn', e.spent_on, 'createdAt', e.created_at, 'updatedAt', e.updated_at,
              'paidByMe', e.paid_by = v_uid, 'sharedWithMe', v_uid = any (e.split_among),
-             'myShareCents', e.shares -> v_uid::text)) order by e.created_at, e.id), '[]'::jsonb)
+             'myShareCents', public.privacy_own_share(e.shares, e.split_among, e.amount_cents, v_uid))) order by e.created_at, e.id), '[]'::jsonb)
       into rows_1
       from public.group_trip_expenses e join public.group_trips g on g.id = e.group_id and g.is_purse
      where e.created_by = v_uid;
@@ -264,7 +554,8 @@ begin
     l := l || jsonb_build_object('links', rows_1);
   end if;
 
-  return v_base || jsonb_build_object('schema', 5, 'circles', c, 'groupSeats', g_seats, 'linkCosts', l);
+  return public.privacy_drop_ids(
+    v_base || jsonb_build_object('schema', 5, 'circles', c, 'groupSeats', g_seats, 'linkCosts', l), v_uid);
 end;
 $fn$;
 
@@ -277,13 +568,20 @@ grant execute on function public.export_user_data() to authenticated, service_ro
 do $$
 declare
   v jsonb;
+  f text;
 begin
-  if has_function_privilege('authenticated', 'public.export_user_data_v4()', 'execute')
-     or has_function_privilege('anon', 'public.export_user_data_v4()', 'execute')
-     or has_function_privilege('anon', 'public.export_user_data()', 'execute')
+  if has_function_privilege('anon', 'public.export_user_data()', 'execute')
      or not has_function_privilege('authenticated', 'public.export_user_data()', 'execute') then
     raise exception 'circle export self-check: a grant is wrong';
   end if;
+  -- The older bodies still give the ids of others, and the helpers trust their input.
+  foreach f in array array['export_user_data_v3()', 'export_user_data_v4()', 'privacy_own_share(jsonb,uuid[],integer,uuid)',
+    'privacy_trip_people(jsonb,uuid)', 'privacy_trip_cost(jsonb,uuid)', 'privacy_trip_extras(jsonb,uuid)',
+    'privacy_account_thing(jsonb,uuid)', 'privacy_drop_ids(jsonb,uuid)'] loop
+    if has_function_privilege('authenticated', 'public.' || f, 'execute') or has_function_privilege('anon', 'public.' || f, 'execute') then
+      raise exception 'circle export self-check: a client can call %', f;
+    end if;
+  end loop;
   if not exists (select 1 from pg_proc p where p.oid = 'public.export_user_data()'::regprocedure and p.prosecdef
                   and exists (select 1 from unnest(coalesce(p.proconfig, '{}')) s where s like 'search_path=%')) then
     raise exception 'circle export self-check: export_user_data does not pin its search_path';
