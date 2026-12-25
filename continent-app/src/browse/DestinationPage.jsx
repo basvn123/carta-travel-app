@@ -592,8 +592,7 @@ export function DestinationPage({
   // A town with no home and no hotel price shows its private room, by name (D10).
   const shown = shownCost(costRow);
   const dayEur = shown?.dayEur;
-  // "Not yet" stands alone: "Not yet a day" says nothing.
-  const unitOf = (unit) => (!Number.isFinite(dayEur) ? '' : shown?.standIn ? t('price.basisRoom', { basis: unit }) : unit);
+  const unitOf = (unit) => (shown?.standIn ? t('price.basisRoom', { basis: unit }) : unit);
   const price = {
     value: Number.isFinite(dayEur) ? <Money value={view.day(dayEur)} /> : t('money.onRequest'),
     label: t('destx.dayCosts'),
