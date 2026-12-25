@@ -53,7 +53,7 @@ from common import (  # noqa: E402
 OUT = os.path.join(DCACHE, "landmarks.json")
 WDQS = "https://query.wikidata.org/sparql"
 UA = {"User-Agent": "CartaDossier/1.0 (https://carta-europetravel.com; "
-                    "bas.vannieuwenhuyse123@gmail.com)",
+                    "Viantra)",
       "Accept": "application/sparql-results+json"}
 PACE_S = 1.2
 

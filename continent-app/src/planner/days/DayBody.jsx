@@ -21,7 +21,7 @@ export function DayBody({
   addBody, addCityId, addStandaloneCity, adding, aiPlan, allCityOptions, assignedItems,
   assignments, canMoveRow, cityAddOpen, dayBands, dayIdx, dayMonth, dayMoreItems,
   dayNumber, daySaveState, dayStepFree, dayTicketRows, dayTickets, dayTitle, dayTripFrom,
-  dayTripView, days, detail, downloadIcsFile, downloadKmlFile, downloadPdf, dwellOf,
+  dayTripView, days, detail, downloadIcsFile, downloadKmlFile, downloadPdf, dwellOf, fileBusy,
   flaggedLegs, flashRow, focusRow, gmapsParts, goToPlanDay, kitTools, moveAssigned,
   offPath, openAdd, optimizeNow, patchStandalone, pinnedWalksBlock, plan, planDays,
   removeStopWithUndo, routeState, rowRefs, saveToSavedTrips, scheduleShown, searchStay,
@@ -253,6 +253,7 @@ export function DayBody({
               onShareText={shareDay}
               onIcs={downloadIcsFile}
               onKml={downloadKmlFile}
+              busy={fileBusy}
               note={shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : ''}
             />}
           </div>}
