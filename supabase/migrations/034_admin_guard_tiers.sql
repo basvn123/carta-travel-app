@@ -64,7 +64,9 @@
 -- paste this file there by hand and look for the notice "admin guard tiers
 -- self-check passed". Re-running 033 after this file silently puts the two
 -- 033 functions back on the read tier (033's own self-check asserts 'read'),
--- so if 033 is ever pasted again, paste 034 again after it.
+-- so if 033 is ever pasted again, paste 034 again after it. TODAY THAT IS NOT
+-- ENOUGH: 043, 045, 047 and 051 change the same functions again. Paste neither
+-- file on its own; scripts/quality/live_functions.py says what is not the newest.
 --
 -- TO UNDO. Paste the admin_set_config and admin_set_override definitions from
 -- 033_admin_audit_rollback.sql and the admin_set_feedback_status definition
