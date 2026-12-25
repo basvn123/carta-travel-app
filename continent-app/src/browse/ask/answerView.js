@@ -26,7 +26,7 @@ import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js'
 import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
-import { planLead, scopeLine } from '../../lib/ask/compose.js';
+import { planLead, scopeLine, unknownNote, unreadNote } from '../../lib/ask/compose.js';
 import { plain } from '../../lib/ask/scope.js';
 import { mayLookUp } from '../../lib/ask/talk.js';
 import { talkView } from './talkView.js';
@@ -482,8 +482,11 @@ export function answerView(made, ctx) {
   // Not when the name says it itself ("Colosseum of Rome").
   const sights = (made.read.sights || []).filter((x) => byId.get(x.id)).map((x) => ({ sight: x.said, place: nameOf(byId.get(x.id), lang) }))
     .filter((x) => !plain(x.sight).includes(plain(x.place).trim())).map((x) => t('askv.sightAt', x));
-  const first = [...slips, ...sights];
-  return first.length ? { ...view, notes: [...first, ...(view.notes || [])] } : view;
+  // A name nothing could read is said under every answer, in place of the other words that were missed.
+  const cant = made.item ? null : unreadNote(made.read, t);
+  const rest = (view.notes || []).filter((n) => !cant || n !== unknownNote(made.read.intent, t));
+  const first = [...slips, ...sights, ...(cant ? [cant] : [])];
+  return first.length ? { ...view, notes: [...first, ...rest] } : view;
 }
 
 function viewOf(made, ctx) {
@@ -494,6 +497,7 @@ function viewOf(made, ctx) {
   if (read.scope?.talk) return talkView(read.scope.talk, { q: turn.q || read.q, at: turn.at, before: turn.before }, ctx);
   if (read.scope) return scopeView(read.scope, ctx, w);
   if (item) return itemView(item, ctx, w);
+  if (read.lost) return none();
   if (read.kind) return kindView(made, ctx, w);
   if (read.shape === 'style') return { type: 'style', say: t('askv.h.style'), follow: [] };
   const on = turn.on;

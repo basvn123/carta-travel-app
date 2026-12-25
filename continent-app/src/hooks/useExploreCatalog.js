@@ -1,35 +1,19 @@
 import { useMemo } from 'react';
 import { matchesAnyKind } from '../lib/trip_kinds.js';
-import { byRating, isFullRatingRange, isGateway } from '../lib/rating.js';
+import { byRating, isFullRatingRange } from '../lib/rating.js';
 import { sortForYou } from '../lib/match.js';
 import { isEmptyTaste } from '../lib/taste.js';
 import { isBigPlace } from '../lib/placeSize.js';
 import { priceDays, DEFAULT_PRICE_REQUEST } from '../lib/price/index.js';
 import { duplicateHeroes } from '../lib/heroImage.js';
+import { catalogueRows, dedupeGateways } from '../lib/catalogueRows.js';
 
 // Accent- and case-insensitive text key, so "malaga" matches "Málaga".
 function normalize(s) {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-// City name without the airport parenthetical: "Rome (Fiumicino)" -> "Rome".
-function baseCity(name) {
-  return (name || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-}
-
-/** Multi-airport cities (Rome, Paris, London) are one card. Since T755 the
- *  pipeline decides which row is the city: the other airports carry
- *  `gateway_of` (the city row's id) and no rating, so they drop out here and
- *  the city row is relabelled to the plain city ("Rome (Fiumicino)" ->
- *  "Rome"). Flight search keeps its own cheapest-gateway choice. */
-export function dedupeGateways(rows) {
-  const out = [];
-  for (const p of rows) {
-    if (isGateway(p)) continue;
-    out.push(p.tier === 'airport' ? { ...p, city: baseCity(p.city) } : p);
-  }
-  return out;
-}
+export { dedupeGateways };
 
 /**
  * The Explore page's catalogue: every destination projected once (no pricing,
@@ -78,46 +62,7 @@ export function useExploreCatalog({
   // G12, D10 (lane 1, explore-top-2 profile): the price-free part of each
   // row is built once per catalogue; a re-price only attaches the new cost
   // row, which cost a full rebuild of about 3,000 rows before.
-  const bases = useMemo(() => {
-    if (!data) return [];
-    const rows = [];
-    for (const [destId, d] of Object.entries(data.destinations)) {
-      if (d.lat == null || d.lon == null) continue;
-      rows.push({
-        id: destId,
-        tier: d.tier,
-        gateway_of: d.gateway_of || null,
-        city: d.city,
-        country: d.country,
-        iso2: d.iso2,
-        lat: d.lat,
-        lon: d.lon,
-        categories: d.categories || [],
-        beauty: d.beauty || null,
-        rating: d.rating || null,
-        place: d.place || null,
-        bathing_water: d.bathing_water || null,
-        crowding: d.crowding || null,
-        local_transport: d.local_transport || null,
-        country_rank: d.country_rank ?? null,
-        country_n: d.country_n ?? null,
-        country_badge: d.country_badge ?? null,
-        image: dupHeroes.has(destId) ? null : (d.image?.url || null),
-        // H12 (T1105): the whole record, so the card can ask for our own copy.
-        photo: dupHeroes.has(destId) ? null : (d.image || null),
-        climate: d.climate || null,
-        // T765: the place taste profile the "For you" sort and the match read.
-        taste: d.taste || null,
-        cost: null,
-        // The card's one line is composed from these, not shipped ready-made:
-        // most of the catalogue's blurbs are category counts (placeStory.js).
-        // Both are passed by reference, so the grid copies no strings.
-        blurb: d.blurb || null,
-        activities: d.activities || null,
-      });
-    }
-    return dedupeGateways(rows);
-  }, [data, dupHeroes]);
+  const bases = useMemo(() => (data ? catalogueRows(data.destinations, dupHeroes) : []), [data, dupHeroes]);
   const all = useMemo(() => bases.map((b) => ({ ...b, cost: indices.get(b.id) || {} })), [bases, indices]);
 
   const availableCountries = useMemo(() => {

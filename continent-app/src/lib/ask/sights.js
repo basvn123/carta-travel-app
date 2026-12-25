@@ -3,8 +3,8 @@
  * Granada. The names are data (src/data/ask-sights.js, Wikidata, made by
  * scripts/build_ask_names.py), each with the covered place nearest to it.
  *
- *   sightsIn(text) -> [{ said, id }]  the sights the question names, in its own words, longest name first
- *                     read, at most three; `id` is a catalogue place
+ *   sightsIn(text) -> [{ said, id, plain }]  the sights the question names, in its own words, longest name first
+ *                     read, at most three; `id` is a catalogue place, `plain` a name of ordinary words
  *   isSight(name)  -> true for a name on that list: never a misspelt town and never a region
  *
  * read.js asks it only for a question that names no place itself. A name in
@@ -51,7 +51,7 @@ export function sightsIn(text) {
       const up = list.slice(i, i + n).some((x) => x.up);
       const alone = list.length - n <= 1;
       if (up || alone || (!hit.plain && (n > 1 || fold(said).length >= LONG))) {
-        if (!out.some((x) => x.said === said)) out.push({ said, id: hit.id });
+        if (!out.some((x) => x.said === said)) out.push({ said, id: hit.id, plain: hit.plain });
         i += n - 1;
         break;
       }

@@ -105,7 +105,7 @@ export function useAnswer(turn, vocab, ctx) {
   const read = useReading(turn, ruled, { vocab, lang, rows: ctx.rows, onKeep: ctx.onView }) || null;
   const kinds = useKindRows(read, byId);
   const item = kinds.named || null;
-  const town = !!read && !read.scope && !read.kind && !item && read.shape !== 'style' && kinds.ready;
+  const town = !!read && !read.scope && !read.lost && !read.kind && !item && read.shape !== 'style' && kinds.ready;
 
   // The town search: undefined while it runs, null when there is none.
   const [found, setFound] = React.useState(undefined);

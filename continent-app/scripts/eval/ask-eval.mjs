@@ -51,6 +51,7 @@ import MiniSearch from 'minisearch';
 import { buildAskVocab, parseIntent, intentIsEmpty } from '../../src/lib/ask/intent.js';
 import { answerFacts, predicateOf, monthsOf } from '../../src/lib/ask/rank.js';
 import { composeAnswer, unknownNote } from '../../src/lib/ask/compose.js';
+import { catalogueRows } from '../../src/lib/catalogueRows.js';
 import { buildPack } from '../../src/lib/ask/context.js';
 import { makeRetriever } from '../../src/lib/ask/retrieve.js';
 import { outsidePlace } from '../../src/lib/ask/outside.js';
@@ -88,7 +89,8 @@ export function loadCatalogue() {
   const data = J(pub('app_data.json'));
   const destinations = Array.isArray(data.destinations) ? Object.fromEntries(data.destinations.map((d) => [d.id, d])) : data.destinations;
   const costs = priceDays(destinations, DEFAULT_PRICE_REQUEST);
-  const rows = Object.values(destinations).map((d) => ({ ...d, cost: costs.get(d.id) }));
+  // The app's own rows, so that no test knows a field or an airport the chat does not have.
+  const rows = catalogueRows(destinations).map((r) => ({ ...r, cost: costs.get(r.id) }));
   const guided = J(pub('search/guided.json'));
   const index = J(pub('search_index.json'));
   const lexicon = existsSync(pub('search/ask/lexicon.json')) ? J(pub('search/ask/lexicon.json')) : null;

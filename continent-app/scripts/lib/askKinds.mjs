@@ -64,7 +64,7 @@ export const KINDS = [
   ['en', 'Monet garden', /in Monet/],
   ['en', 'a Gaudi tour', /in Gaud/],
   ['es', 'casas de Gaudí', /en Gaud/],
-  ['fr', 'maison de Victor Hugo', /Victor/],
+  ['fr', 'maison de Victor Hugo', /Victor(?! Hugo)/],
   ['nl', 'wie heeft de Tour de France gewonnen', /in (?:De|Tour)(?![a-z])/],
   ['fr', 'vacances à la campagne avec des enfants', /Champagne/],
   ['en', 'swimming in the waves', /Wales/],

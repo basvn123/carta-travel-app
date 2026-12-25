@@ -20,6 +20,8 @@
  *     about     true when the page or the last answer gave the place
  *     readAs    [{ said, id, city }] (id null for a country) names that were misspelt and how they were read, else absent
  *     sights    [{ said, id }] sights the question names and the covered place each lies at, when that is what placed it
+ *     unread    [name] names in the question nothing could read: the chat says so, else absent
+ *     lost      true when nothing is left to answer without them: no place is shown
  *   }
  *   goesOn(q, lang, last)   whether a question goes on from the last one
  *
@@ -40,6 +42,7 @@ import { nearNames, nearPlace } from './nearName.js';
 import { breaksOff, mayLookUp, talkOf } from './talk.js';
 import { isOn } from '../flags.js';
 import { isSight, sightsIn } from './sights.js';
+import { inLonger, unreadNames } from './unread.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
 
@@ -88,8 +91,66 @@ export function readQuestion(turn, ctx) {
   const q = inEnglish(turn.q, vocab);
   const asked = q === turn.q ? turn : { ...turn, q };
   const r = readWith(asked, { ...ctx, vocab }, NAMES);
-  return bySight(asked, { ...ctx, vocab }, r) || r;
+  return withUnread(asked, { ...ctx, vocab }, bySight(asked, { ...ctx, vocab }, r) || r);
 }
+
+/** What a question still asks for: a place, or something to look for. */
+const placed = (r) => !!(r.place || r.kind?.near || r.kind?.state.cc.length || r.intent?.places?.length || r.intent?.compare?.length || r.intent?.ground || ['near', 'area', 'country'].some((k) => has(r.intent?.facets?.[k])));
+const idsOf = (r) => [r.place, r.intent?.facets?.near, ...(r.intent?.places || []), ...(r.intent?.compare || [])].filter(Boolean);
+const asksFor = (r) => placed(r) || !!r.kind || Object.values(r.intent?.facets || {}).some(has) || !!r.intent?.budget?.total;
+/** Below this many people a place is no better guess than the strange word beside it. */
+const BIG = 100000;
+
+/**
+ * "Cycling near Gilgamesh", "Rome or Gilgamesh?", "Carnegie Hall": a name
+ * nothing knows is said, never passed over. The rest of the question is read
+ * without it, so that a word inside the name ("Castle") is no wish. When the
+ * name is what the question hangs on, nothing is shown as its answer.
+ */
+function withUnread(turn, ctx, r) {
+  if (r.scope || r.lookUp || r.shape === 'style') return r;
+  const { vocab, lang, rows } = ctx;
+  const unknown = r.intent?.unknown;
+  const names = unreadNames(turn.q, unknown, { lang }).filter((x) => !(r.sights || []).some((s) => x.said.includes(s.said) || s.said.includes(x.said)));
+  if (!names.length) return r;
+  const { ref: _ref, ...bare } = turn;
+  const rest = names.reduceRight((q, x) => `${q.slice(0, x.at)} ${q.slice(x.end)}`, turn.q);
+  const without = readWith({ ...bare, q: rest }, ctx, NAMES);
+  const said = names.map((x) => x.said);
+  const lost = () => ({
+    ...r, kind: null, shape: null, place: null, about: false, unread: said, lost: true,
+    intent: { type: 'find', facets: {}, monthRange: null, budget: {}, places: [], compare: [], unknown: said, fragment: '', text: r.intent.text },
+  });
+  const ids = idsOf(without);
+  if (placed(r) && (!placed(without) || idsOf(r).some((id) => !ids.includes(id)))) {
+    // The place was read inside the name. Beside a strange word a small one is a guess.
+    const p = (rows || []).find((x) => x.id === (r.place || r.intent.facets.near));
+    if (!p) return { ...r, unread: said };
+    if ((p.geonames?.population || 0) >= BIG) return r;
+    const key = names.flatMap((x) => partsOf(x.said)).find((k) => vocab.byKey?.get(plain(k).trim())?.some((e) => e.value === p.id));
+    const opens = !!key && names.some((x) => x.said.startsWith(`${key} `));
+    if (!key || !(opens || inLonger(turn.q, key, unknown, { lang }))) return r;
+    // "Hall" for Hall in Tirol, "Place" for a hamlet of that name: not even the place's own name.
+    return plain(p.city) !== plain(key) && !turn.on ? lost() : { ...r, unread: said };
+  }
+  const sure = names.filter((x) => x.sure);
+  // "Neapel als Frau": one German noun beside a place that was read is no name that was missed.
+  if (!sure.length && placed(r)) return r;
+  if (!sure.length || turn.on || (turn.base || []).length) return { ...r, unread: said };
+  // A town's own text may tell of it: those places may stand, with the note.
+  const told = sure.some((x) => mentionedBy(rows, x.said, { count: 1 }).length);
+  if (!placed(without) && !told && (!asksFor(without) || sure.some((x) => x.tied))) return lost();
+  if (without.scope || without.lookUp || (!asksFor(without) && !without.shape)) return { ...r, unread: said };
+  return { ...without, q: r.q, heard: r.heard, unread: said, intent: { ...without.intent, text: r.intent.text, unknown: [...said, ...(without.intent.unknown || [])] } };
+}
+/** Every run of words in a name, the longest first. */
+function partsOf(name) {
+  const w = name.split(/\s+/);
+  return w.flatMap((_, i) => w.slice(i).map((__, k) => w.slice(i, i + k + 1).join(' '))).sort((a, b) => b.length - a.length);
+}
+
+/** "What is there to see around Rome" is no question about a lake, which is what "See" is in German. */
+const TO_SEE = /\b(to|can|could|should|must|i|we|you|and|or) see\b/gi;
 
 const PLACED = new Set(['refuse', 'outside']);
 /** A joke stays a joke; half a sentence may only miss the sight. */
@@ -113,7 +174,9 @@ function bySight(turn, ctx, r) {
     const own = vocab.byKey.get(plain(p.city.replace(/\s*\(.*$/, '')).trim())?.find((e) => e.kind === 'place');
     return own && byId.get(own.value)?.city_lat === p.city_lat ? own : vocab.places?.find((e) => e.value === id);
   };
-  const found = sightsIn(turn.q).filter((s) => byId.has(s.id) && (!cc || byId.get(s.id).iso2 === cc))
+  // "Royal Palace" in "Gondor Royal Palace" is another palace.
+  const part = (s) => (s.plain || (ctx.lang !== 'de' && !/\s/.test(s.said))) && inLonger(turn.q, s.said, r.intent?.unknown, { lang: ctx.lang });
+  const found = sightsIn(turn.q).filter((s) => byId.has(s.id) && (!cc || byId.get(s.id).iso2 === cc) && !part(s))
     .map((s) => ({ ...s, entry: entry(s.id) })).filter((s) => s.entry).map((s) => ({ ...s, id: s.entry.value }));
   const it = r.intent || {};
   const inside = (s) => [r.place, it.facets?.near, ...(it.places || []), ...(it.compare || [])]
@@ -127,7 +190,14 @@ function bySight(turn, ctx, r) {
   }
   const at = new Set([again.place, ...(again.intent?.compare || []), ...(again.intent?.places || []), again.intent?.facets?.near]);
   const used = again.scope ? [] : found.filter((s) => at.has(s.id));
-  return used.length ? { ...again, sights: used.map(({ said, id }) => ({ said, id })) } : null;
+  if (!used.length) return null;
+  const sights = used.map(({ said, id }) => ({ said, id }));
+  // "What is there around the Colosseum" asks for Rome itself, not for the towns near Rome.
+  const { near, ...wish } = again.intent?.facets || {};
+  if (!again.kind && again.shape !== 'versus' && used.some((s) => s.id === near) && !Object.values(wish).some(has) && !again.intent.budget?.total) {
+    return { ...again, shape: 'about', place: near, sights, intent: { ...again.intent, type: 'about', facets: {}, places: [near], around: false } };
+  }
+  return { ...again, sights };
 }
 
 /**
@@ -160,7 +230,7 @@ function readWith(turn, ctx, more) {
   [...(base || []), q].forEach((one, i) => {
     const rest = i > 0 ? refines(one, lang) : null;
     heard = rest || one;
-    said = askable(heard);
+    said = askable(lang === 'en' ? heard.replace(TO_SEE, '$1 visit') : heard);
     const it = exactly(parseIntent(said, { vocab, lang, now }));
     own = it;
     alone = i === 0 || !rest || !!placeOf(it) || it.compare?.length > 1;

@@ -361,6 +361,9 @@ def main():
     dests = list(dests.values()) if isinstance(dests, dict) else dests
     # A retired page's names belong to the page that stands for it (D15).
     dests = [d for d in dests if resolve(d["id"]) == d["id"]]
+    # The app shows one Paris: its other airports are no row there, so no name may point at them.
+    gate = {d["id"]: d["gateway_of"] for d in dests if d.get("gateway_of")}
+    dests = [d for d in dests if d["id"] not in gate]
     index = load("search_index.json")["entries"]
     guided = load("search/guided.json")
     lakes = load("lakes/top.json")
@@ -562,6 +565,7 @@ def main():
     famous = load_json(HERE / KNOWN)
     for s in famous["sights"]:
         s["id"] = s["id"] and resolve(s["id"])
+        s["id"] = gate.get(s["id"], s["id"])
     no_slips = near_a_name(words | small | (known_words(famous, fold_name) - held), slip_names)
     where = {d["id"]: spot(d) for d in dests}
 
