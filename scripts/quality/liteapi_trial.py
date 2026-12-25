@@ -35,14 +35,14 @@ from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "pipeline" / "stays"))
-from bed_rules import MIN_PROPS  # noqa: E402
-from common import load_destinations  # noqa: E402
-
 from pipeline.refresh.accuracy import wilson  # noqa: E402
 from pipeline.refresh.engine import summarise  # noqa: E402
-from pipeline.refresh.sources import BLOCKED, FAILED, ODD  # noqa: E402
+from pipeline.refresh.sources import BLOCKED, FAILED, ODD, stays_modules  # noqa: E402
 from pipeline.refresh.sources import liteapi as L  # noqa: E402
+
+with stays_modules():
+    from bed_rules import MIN_PROPS
+    from common import load_destinations
 
 CONFIG = ROOT / "continent-app" / "config" / "refresh.json"
 SCORER = ROOT / "scripts" / "quality" / "liteapi_score.mjs"

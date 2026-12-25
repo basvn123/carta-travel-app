@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from pipeline.refresh import accuracy  # noqa: E402
 from pipeline.refresh.engine import DAY_S, Engine, asked_date, day_of  # noqa: E402
-from pipeline.refresh.sources import open_source, question_from  # noqa: E402
+from pipeline.refresh.sources import open_source, question_from, stays_modules  # noqa: E402
 from pipeline.refresh.state import State  # noqa: E402
 
 CONFIG = ROOT / "continent-app" / "config" / "refresh.json"
@@ -49,8 +49,8 @@ def read_json(path):
 def stays(name):
     """A module of pipeline/stays, which is written to be imported by its folder.
     Only when needed: it is not part of the engine."""
-    sys.path.insert(0, str(ROOT / "pipeline" / "stays"))
-    return __import__(name)
+    with stays_modules():
+        return __import__(name)
 
 
 def state_path(given, environ=os.environ):
