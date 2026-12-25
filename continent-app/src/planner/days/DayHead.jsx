@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton, Segmented } from '../../components/ui/index.js';
+import { tapShareRow } from './tapShareRow.js';
 import { ChevronDownIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { MoreMenu } from '../trip/MoreMenu.jsx';
@@ -105,15 +106,18 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
  *  the file is there. */
 function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
   const { t } = useI18n();
+  return (
+    <SheetShell title={t('dayws.shareAria')} onClose={onClose} anchorRef={anchorRef} width={420} className="tff-card-sheet trip-more-sheet dayh-share-sheet" labelId="dayh-share-title">
+      <DayShareRows share={share} dayNumber={dayNumber} onClose={onClose} />
+    </SheetShell>
+  );
+}
+
+export function DayShareRows({ share, dayNumber, onClose }) {
+  const { t } = useI18n();
   // Closed by hand and opened again in the meantime: the old tap must not close the new sheet.
   const open = useRef(true);
   useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
-  const run = async (r) => {
-    if (r.busy) return;
-    const done = r.onClick();
-    if (r.file) await done;
-    if (!r.keep && open.current) onClose();
-  };
   const gm = share.gmaps || [];
   const rows = [
     { key: 'link', label: t('dayws.shareLink'), sub: share.note || '', Icon: HouseIcon.sharePlane, onClick: share.onLink, keep: true },
@@ -128,26 +132,24 @@ function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
     share.onKeep && { key: 'keep', label: t('tp.sh.keepDay'), Icon: HouseIcon.bookmark, onClick: share.onKeep },
   ].filter(Boolean);
   return (
-    <SheetShell title={t('dayws.shareAria')} onClose={onClose} anchorRef={anchorRef} width={420} className="tff-card-sheet trip-more-sheet dayh-share-sheet" labelId="dayh-share-title">
-      <ul className="tff-menu-rows trip-more-menu">
-        {rows.map((r) => (
-          <li key={r.key}>
-            {r.href ? (
-              <Button variant="quiet" href={r.href} external className="tff-card-item trip-more-item is-out dayh-share-gmaps"
-                iconAfter={<HouseIcon.outLink size={16} className="trip-more-out" aria-hidden="true" />}>
-                <span className="tff-menu-disc" aria-hidden="true"><r.Icon size={20} /></span>
-                <span className="tff-menu-t">{r.label}</span>
-              </Button>
-            ) : (
-              <Button variant="quiet" className={`tff-card-item trip-more-item dayh-share-${r.key}`} haptic="tick"
-                aria-busy={r.busy || undefined} onClick={() => run(r)}>
-                <span className="tff-menu-disc" aria-hidden="true">{r.busy ? <span className="btn-spinner" /> : <r.Icon size={20} />}</span>
-                <span className="tff-menu-t">{r.label}{r.sub && <small role="status">{r.sub}</small>}</span>
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </SheetShell>
+    <ul className="tff-menu-rows trip-more-menu">
+      {rows.map((r) => (
+        <li key={r.key}>
+          {r.href ? (
+            <Button variant="quiet" href={r.href} external className="tff-card-item trip-more-item is-out dayh-share-gmaps"
+              iconAfter={<HouseIcon.outLink size={16} className="trip-more-out" aria-hidden="true" />}>
+              <span className="tff-menu-disc" aria-hidden="true"><r.Icon size={20} /></span>
+              <span className="tff-menu-t">{r.label}</span>
+            </Button>
+          ) : (
+            <Button variant="quiet" className={`tff-card-item trip-more-item dayh-share-${r.key}`} haptic={r.busy ? null : 'tick'}
+              aria-busy={r.busy || undefined} onClick={() => tapShareRow(r, () => open.current, onClose)}>
+              <span className="tff-menu-disc" aria-hidden="true">{r.busy ? <span className="btn-spinner" /> : <r.Icon size={20} />}</span>
+              <span className="tff-menu-t">{r.label}{r.sub && <small role="status">{r.sub}</small>}</span>
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
