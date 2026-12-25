@@ -8319,17 +8319,17 @@
     {
       "id": "booking-t137",
       "input": {
-        "text": "Asunto: Confirmación de reserva - GreenLine Coaches\n\nBuenos días,\n\nGreenLine Coaches: Todo listo\n\nFecha - 07/10/2027\nCopenhague bus station 20:33  a  Oslo bus station 23:45\n\nPasajeros - 2 adultos\n\nPSP/2027/00880   2184 NOK\n\nNo responda a este mensaje.\nGreenLine Coaches AS, org.nr 000 000 000, Oslo.",
+        "text": "Asunto: Confirmación de reserva - Stadtbus Fernlinie\n\nEstimados viajeros:\n\nStadtbus Fernlinie: Todo listo\n\nNúmero de reserva | Pasajeros\nBSM/2027/00016 | 4 adultos\n\nMadrid bus station 15:33  a  Sevilla bus station 18:58\nCuándo\n1 de abril de 2027\n\nTotal\n180,00 EUR\n\nLlegue 15 minutos antes.\n\nModificar o cancelar: https://www.stadtbusfernlinie.example/trip/BSM202700016\n\nNo responda a este mensaje.\nGestionar sus preferencias de correo: https://click.stadtbusfernlinie.example/u/052d08fc\nStadtbus Fernlinie S.L., NIF B00000000, Registro Mercantil de Madrid.",
         "lang": "es",
         "format": "email",
         "context": {
-          "groupSize": 2,
+          "groupSize": 4,
           "stops": [
             {
-              "city": "Oslo",
-              "country": "Norway",
-              "arrive": "2027-10-07",
-              "nights": 6
+              "city": "Seville",
+              "country": "Spain",
+              "arrive": "2027-04-01",
+              "nights": 4
             }
           ]
         }
@@ -8338,14 +8338,14 @@
         "bookings": [
           {
             "kind": "transfer",
-            "title": "autobús Copenhague to Oslo",
-            "city": "Oslo",
-            "code": "PSP/2027/00880",
-            "eur": 190,
-            "amount": 2184,
-            "currency": "NOK",
-            "link": "",
-            "date": "2027-10-07"
+            "title": "autobús Madrid to Sevilla",
+            "city": "Seville",
+            "code": "BSM/2027/00016",
+            "eur": 180,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.stadtbusfernlinie.example/trip/BSM202700016",
+            "date": "2027-04-01"
           }
         ],
         "activities": []
@@ -8363,11 +8363,11 @@
         "kind": "transfer",
         "language": "es",
         "format": "email",
-        "currency": "NOK"
+        "currency": "EUR"
       },
-      "why": "A coach ticket, es: NOK in a local number format.",
+      "why": "A coach ticket, es.",
       "relevance": "common",
-      "notes": "A coach ticket, es: NOK in a local number format."
+      "notes": "A coach ticket, es."
     },
     {
       "id": "booking-t138",

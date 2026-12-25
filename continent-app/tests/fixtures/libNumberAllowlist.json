@@ -1,18 +1,6 @@
 {
  "_about": "RC16 guard (tests/priceConfig.test.mjs): top-level numeric constants in src/lib/ that are NOT price rules, each file with why. A new numeric constant in lib/ fails the guard until it moves to config/pricing.json (or config/*.json) or is added here with a reason. A name under ruleNumbers behaves like a rule number and says which engine wave moves it to config. The price modules are not listed: they are held to the stricter list in the test.",
  "files": {
-  "ai/dayCommands.js": {
-   "why": "Reading a day command (A11): words in the longest place name (9), letters from which a word may be one letter off (6), places sharing a word before it stops telling them apart (4), words in one command (40), and the version of the request body. Reading limits, not a euro amount",
-   "names": [
-    "LONGEST_NAME",
-    "FUZZY_FROM",
-    "COMMON_FROM",
-    "MAX_WORDS",
-    "DAY_BODY_V",
-    "NAME_LIMIT",
-    "MAX_WORK"
-   ]
-  },
   "ask/tripNotes.js": {
    "why": "Ask about your trip (A10): the version of the request body and the longest note in characters; not a euro amount",
    "names": [

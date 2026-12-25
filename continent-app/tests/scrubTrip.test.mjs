@@ -1,4 +1,4 @@
-// A10, A11 (ROADMAP C8): the scrubber for text about a traveller's own trip.
+// A10 (ROADMAP C8): the scrubber for text about a traveller's own trip.
 // Run: node --test tests/scrubTrip.test.mjs (continent-app/)
 import test from 'node:test';
 import assert from 'node:assert/strict';

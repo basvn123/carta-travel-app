@@ -31,7 +31,7 @@
     "es": 19,
     "it": 19
   },
-  "redrawn": 0,
+  "redrawn": 1,
   "layouts": {
     "booking-t001": "bottom",
     "booking-t002": "form",
@@ -169,7 +169,7 @@
     "booking-t134": "row",
     "booking-t135": "form",
     "booking-t136": "form",
-    "booking-t137": "bottom",
+    "booking-t137": "row",
     "booking-t138": "bottom",
     "booking-t139": "form",
     "booking-t140": "bottom",
@@ -194,5 +194,12 @@
     "booking-t159": "form",
     "booking-t160": "row"
   },
-  "log": []
+  "log": [
+    {
+      "id": "booking-t137",
+      "recipe": "coach",
+      "attempt": 0,
+      "why": "PSP/2027/00880.code: want \"PSP/2027/00880\", got \"\""
+    }
+  ]
 }

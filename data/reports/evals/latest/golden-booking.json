@@ -3,8 +3,8 @@
  "eval": "golden-booking",
  "title": "Booking documents: field precision, recall and F1 of parse-booking",
  "kind": "extraction",
- "at": "2026-12-24T00:33:10.239Z",
- "git": "635dad10e1",
+ "at": "2026-12-25T01:46:35.606Z",
+ "git": "886f946a43",
  "status": "skipped",
  "gated": false,
  "headline": {
@@ -41,7 +41,7 @@
  "inputs": {
   "surface": "booking",
   "set_version": 2,
-  "set_sha256": "7a3531232bfc60150388e0fec1c802bc6671ecc560740e6c96553c994a31d0c7"
+  "set_sha256": "21eeb3efe33f435c03321818db19b3e38410fb9e51f19278a969d3bc723d1282"
  },
  "notes": [
   "no recorded answers yet: owner step in docs/owner/golden-labels.md",
@@ -52,8 +52,8 @@
   "format": "viantra-golden/1",
   "surface": "booking",
   "set_version": 2,
-  "set_sha256": "7a3531232bfc60150388e0fec1c802bc6671ecc560740e6c96553c994a31d0c7",
-  "date": "2026-12-24",
+  "set_sha256": "21eeb3efe33f435c03321818db19b3e38410fb9e51f19278a969d3bc723d1282",
+  "date": "2026-12-25",
   "score": {
    "key": "micro_f1",
    "value": null,
@@ -146,10 +146,10 @@
      "GBP": 4,
      "CHF": 12,
      "SEK": 5,
-     "NOK": 7,
+     "NOK": 6,
      "DKK": 8,
      "PLN": 4,
-     "EUR": 137,
+     "EUR": 138,
      "HUF": 4,
      "CZK": 5,
      "none": 14

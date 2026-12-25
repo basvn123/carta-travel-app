@@ -10,7 +10,7 @@ import { judgeQuestion, runTripSet, townNamesOf, tripInput } from '../scripts/ev
 
 const { trips } = JSON.parse(readFileSync(new URL('../../evals/trip/fixtures.json', import.meta.url), 'utf8'));
 const own = JSON.parse(readFileSync(new URL('./fixtures/trip-question-wordings.json', import.meta.url), 'utf8')).rows;
-const classes = JSON.parse(readFileSync(new URL('./fixtures/dayTripClasses.json', import.meta.url), 'utf8')).questions;
+const classes = JSON.parse(readFileSync(new URL('./fixtures/tripClasses.json', import.meta.url), 'utf8')).questions;
 const townNames = await townNamesOf(['OPO', 'LIS', 'SVQ', 'VIE', 'SZG', 'FLR']);
 const input = (id) => tripInput(trips[id], townNames);
 const notesOf = Object.fromEntries(Object.keys(trips).map((id) => [id, tripNotes(input(id))]));

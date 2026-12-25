@@ -10,7 +10,7 @@
  * traveller typed (`knownNames`).
  *
  * It is the second belt. The first is that a trip note is built from an
- * allow-list (src/lib/ask/tripNotes.js) and an op from refs (dayCommands.js).
+ * allow-list (src/lib/ask/tripNotes.js).
  *
  * What stays on purpose: a day and month without a year ("12 March"), prices,
  * heights, distances, clock times, road, train and flight numbers.

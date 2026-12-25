@@ -1,4 +1,4 @@
-// A10, A11 (ROADMAP E1): awkward sentences never edit a day, never get a trip note they did not ask for, and never leave a code or address in.
+// A10 (ROADMAP E1): awkward sentences never get a trip note they did not ask for, and never leave a code or address in.
 // Run: node --test tests/tripAwkward.test.mjs (continent-app/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,14 +9,14 @@ const set = JSON.parse(readFileSync(new URL('./fixtures/trip-awkward.json', impo
 const LANGS = ['de', 'en', 'es', 'fr', 'it', 'nl'];
 
 test('the set is large enough, in six languages, and no text is in it twice', () => {
-  for (const [name, at] of [['commands', 3], ['questions', 2], ['scrub', 1]]) {
+  for (const [name, at] of [['questions', 2], ['scrub', 1]]) {
     assert.ok(set[name].length >= 60, name);
     assert.deepEqual([...new Set(set[name].map((r) => r[0]))].sort(), LANGS, name);
     assert.equal(new Set(set[name].map((r) => r.slice(0, at + 1).join('|'))).size, set[name].length, name);
   }
   // The half is a property of the text, so nobody can move a row to the easy side.
   assert.equal(halfOf('Move the castle to the next day'), halfOf('Move the castle to the next day'));
-  assert.deepEqual([...new Set(set.commands.map((r) => halfOf(r[3])))].sort(), ['apart', 'build']);
+  assert.deepEqual([...new Set(set.questions.map((r) => halfOf(r[2])))].sort(), ['apart', 'build']);
 });
 
 test('every row of both halves is right, the plain ones too', async () => {

@@ -26,15 +26,6 @@ export const MAX_FILE_B64 = 5_600_000;
 export const MAX_TOTAL_B64 = 8_400_000;
 const B64_RE = /^[A-Za-z0-9+/=\-_]+$/;
 
-/**
- * A pasted mail or a text file, tidied. A dash becomes a hyphen first: cleanText
- * writes a comma for one that stands between words, and "12. to 14. Mai 2027"
- * with a dash would lose its first day.
- */
-export function cleanSource(s, max = 20000) {
-  return cleanText(typeof s === 'string' ? s.replace(/[–—]/g, '-') : '', max);
-}
-
 /** Whitelist + clamp the uploaded files; null when the batch is unusable. */
 export function sanitizeFiles(raw) {
   if (!Array.isArray(raw)) return [];
@@ -267,7 +258,7 @@ export function safeFetchUrl(v) {
  * real HTML parser is a dependency this function does not need.
  */
 export function htmlToText(html, max = 20000) {
-  return String(html || '').replace(/[–—]|&[nm]dash;/g, '-')
+  return String(html || '')
     .replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(br|\/p|\/div|\/li|\/tr|\/h[1-6]|\/section|\/article)\b[^>]*>/gi, '\n')
