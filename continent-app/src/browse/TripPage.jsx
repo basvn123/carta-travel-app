@@ -40,7 +40,7 @@ import { destAnchor } from '../lib/origins.js';
 import { FlightRow, AirlineMark } from '../components/flights/Flights.jsx';
 import { homeFlightSetup, openJawNear, backDate, withEnds } from './cartaFlight.js';
 import { useDayView } from '../hooks/useDayView.js';
-import { quoteStay, seatsOf } from '../lib/price/index.js';
+import { tripStays } from './stopBeds.js';
 
 /**
  * One published trip as a page of its own.
@@ -288,25 +288,6 @@ function stopRating(stop, destinations) {
   return stop?.rating != null ? { score: stop.rating } : null;
 }
 
-function tripStays(detail, destinations, req) {
-  const stops = detail?.stops || [];
-  if (!stops.length || !destinations) return null;
-  let beds = 0;
-  let days = 0;
-  let est = false;
-  for (const s of stops) {
-    if (!(s.nights > 0)) continue;
-    const d = destinations[s.dest];
-    const q = d ? quoteStay(d, s.nights, null, req, destinations) : null;
-    if (!q?.day || q.day.dayEur == null) return null;
-    beds += q.accomTotal;
-    days += q.groundTotal;
-    est = est || q.day.lines.some((l) => l.status === 'included' && l.quality !== 'measured' && l.quality !== 'live');
-  }
-  if (!(beds > 0)) return null;
-  return { beds: Math.round(beds * 100) / 100, days: Math.round(days * 100) / 100, seats: seatsOf(req), est };
-}
-
 /**
  * The trip's own receipt, from the wire's cost block and its legs (the beds
  * and days from the engine since T702, `stays`).
@@ -341,7 +322,8 @@ function tripReceipt(detail, t, flight = null, stays = null) {
     });
   }
   if (stays) {
-    lines.push({ k: 'stay', label: t('trip.costStay', { n: detail.nights }), eur: stays.beds, est: stays.est });
+    if (stays.beds > 0) lines.push({ k: 'stay', label: t('trip.costStay', { n: stays.nights }), eur: stays.beds, est: stays.est });
+    if (stays.noBed.length) lines.push({ k: 'no-bed', label: t('plan.lineBedsMissing', { city: stays.noBed.join(', ') }), eur: null });
     if (stays.days > 0) lines.push({ k: 'food', label: t('receipt.ground'), eur: stays.days, est: stays.est });
   } else if (Number.isFinite(cost.stay_eur)) {
     lines.push({
@@ -375,17 +357,19 @@ function tripReceipt(detail, t, flight = null, stays = null) {
   }
   // Flights alone are no receipt: the trip's own cost block prices it.
   if (lines.length === (flight ? 2 : 0)) return null;
-  const total = lines.reduce((sum, l) => sum + l.eur, 0);
+  const total = lines.reduce((sum, l) => sum + (l.eur || 0), 0);
+  const partial = lines.some((l) => l.eur == null);
   const days = Number(detail.days) || 0;
   // "A day" stays the days there: the flight there and home is in the total,
   // not in the figure a day (the same basis as every card and pin).
-  const onTheGround = lines.reduce((sum, l) => (l.k.startsWith('flight-') ? sum : sum + l.eur), 0);
+  const onTheGround = lines.reduce((sum, l) => (l.k.startsWith('flight-') ? sum : sum + (l.eur || 0)), 0);
   return {
     lines,
     group,
     est: lines.some((l) => l.est),
     total,
-    perDay: days > 0 ? onTheGround / days : null,
+    partial,
+    perDay: days > 0 && !partial ? onTheGround / days : null,
     days,
   };
 }
@@ -635,6 +619,7 @@ export function TripPage({
   // two different figures for the same day. Until the detail lands, the card's
   // own rounded figure stands in, marked as an estimate the same way.
   const receipt = detail ? tripReceipt(detail, t, flight, stays) : null;
+  const totalName = receipt ? [t('itin.costTotal', { n: receipt.group }), receipt.partial ? t('tf.pc.soFar') : ''].filter(Boolean).join(', ') : '';
   let perDayText = null;
   if (receipt && Number.isFinite(receipt.perDay)) {
     perDayText = costFig(receipt.perDay, receipt.est, t);
@@ -724,7 +709,7 @@ export function TripPage({
                 stays in the facts, so the page says each figure once. */}
             {receipt && Number.isFinite(receipt.total) ? (
               <Plate variant="total" className="itin-post-plate"
-                name={t('itin.costTotal', { n: receipt.group })}
+                name={totalName}
                 fig={costFig(receipt.total, receipt.est, t)} />
             ) : perDayText && (
               <p className="itin-post-fig"><b>{perDayText}</b><span>{t('trip.factPerDay')}</span></p>
@@ -988,11 +973,11 @@ export function TripPage({
                           {line.airline && <><AirlineMark code={line.airline} size="sm" />{' '}</>}
                           {line.label}
                         </span>
-                        <b className="mono">{costFig(line.eur, line.est, t)}</b>
+                        <b className="mono">{line.eur == null ? t('price.notMeasured') : costFig(line.eur, line.est, t)}</b>
                       </li>
                     ))}
                     <li className="itin-cost-sum">
-                      <span>{t('itin.costTotal', { n: receipt.group })}</span>
+                      <span>{totalName}</span>
                       <b className="mono">{costFig(receipt.total, receipt.est, t)}</b>
                     </li>
                     {Number.isFinite(receipt.perDay) && (

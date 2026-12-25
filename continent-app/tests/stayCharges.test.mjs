@@ -9,6 +9,10 @@ import { quoteTrip } from "../src/lib/price/trip.js";
 import { bedTierOf, bedTotalOf } from "../src/lib/price/stay.js";
 import { tripPriceView, tripHasDay } from "../src/planner/trip/tripPrice.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
+import { tripStays } from "../src/browse/stopBeds.js";
+import { tripFigure } from "../src/lib/myTrips.js";
+import { receiptModel, receiptExpected } from "../src/lib/share/receipt.js";
+import { DEFAULT_PRICE_REQUEST } from "../src/lib/price/request.js";
 import { tripLines } from "../src/lib/tripTotal.js";
 import { costTiles } from "../src/lib/price/tiles.js";
 import { computeCosts } from "../src/lib/costIndex.js";
@@ -136,6 +140,10 @@ test("a scrape that listed another town's beds is not used: London's hotels were
   assert.equal(bedPrice({ dest: lhr, tier: "home", adults: 2, nights: 1, month: 7, fees: FEES }).rate, 200);
   seed(fileOf("GB", { LHR: { ...RECORD, captured: before, beds: { hotel3: 140, bnb_home: { 2: 190 } } } }));
   assert.equal(annualRate(lhr, "hotel3"), 140, "a list read after the search was mended counts");
+  // The same wrong list baked into the catalogue is no better, with or without its record.
+  const baked = { ...lhr, accommodation: { ...SCRAPED_BLOCK, captured: "2026-11-03", beds: { hotel3: 82, bnb_home: { 2: 125 } } } };
+  for (const files of [{}, { LHR: { ...RECORD, beds: { hotel3: 82 } } }]) { seed(fileOf("GB", files)); assert.deepEqual(tiersAt(baked), []); }
+  assert.equal(annualRate({ ...baked, accommodation: { ...baked.accommodation, captured: before } }, "hotel3"), 82);
   setStayRecords({});
 });
 
@@ -176,6 +184,28 @@ test("a trip page never prints a missing bed as zero, nor spreads the other beds
   assert.equal(budgetCheck(part, { kind: "total", eur: 10 }, { party: 2, nights: 6 }).over, true);
   // The row names the bed it prices.
   assert.deepEqual([bedTierOf(quote("h").stayCosts[0], "home"), bedTierOf(part.stayCosts[1], "home")], ["hotel3", "home"]);
+  setStayRecords({});
+});
+
+test("a ready-made trip, My trips and the shared receipt name a missing bed and print no price for it", () => {
+  seed(fileOf("FR", { other: RECORD, y: RECORD }));
+  const costs = { price_source: "x", level: "city", meal_mid_eur: 20, meal_cheap_eur: 12, fastfood_eur: 9, drink_out_eur: 5, coffee_eur: 3, grocery_day_eur: 9, club_entry_eur: 10, cocktail_eur: 9 };
+  const at = (id, i) => ({ ...place(OLD_BLOCK), id, city: id.toUpperCase(), country: "France", lat: 45 + i, lon: 5 + i, costs });
+  const destinations = { x: at("x", 0), y: at("y", 1) };
+  const detail = (...ids) => ({ stops: ids.map((dest) => ({ dest, city: dest.toUpperCase(), nights: 2 })), cost: { stay_eur: 326 } });
+  const part = tripStays(detail("x", "y"), destinations, DEFAULT_PRICE_REQUEST);
+  assert.deepEqual([part.noBed, part.nights], [["X"], 2]);
+  assert.equal(part.beds, tripStays(detail("y"), destinations, DEFAULT_PRICE_REQUEST).beds);
+  assert.deepEqual([tripStays(detail("x"), destinations, DEFAULT_PRICE_REQUEST).beds], [0], "the file's 326 euro does not come back");
+  assert.equal(tripStays(detail("x", "elsewhere"), destinations, DEFAULT_PRICE_REQUEST), null, "only a stop we do not have leaves it to the file");
+  const plan = (...ids) => ({ id: "p", start_date: "2027-05-11", end_date: "2027-05-17", destination_ids: ids, choices: { groupSize: 2 },
+    stops: ids.map((destination_id, i) => ({ destination_id, city: destination_id, arrive_date: `2027-05-${11 + 3 * i}`, depart_date: `2027-05-${14 + 3 * i}`, nights: 3 })) });
+  const opts = { data: { destinations }, stayTier: "home" };
+  const half = tripFigure(plan("x", "y"), opts);
+  assert.deepEqual([half.noBed, half.beds, half.perPersonDay], [true, null, null]);
+  assert.ok(tripFigure(plan("y"), opts).perPersonDay > 0);
+  assert.equal(receiptModel(plan("x", "y"), opts).perPersonDay, null);
+  assert.equal("perPersonDay" in receiptExpected(plan("x", "y"), opts), false);
   setStayRecords({});
 });
 

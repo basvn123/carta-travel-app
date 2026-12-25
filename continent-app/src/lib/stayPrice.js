@@ -106,6 +106,8 @@ export function bedBlock(dest) {
   const a = dest?.accommodation || null;
   if (!a?.beds) return a;
   const rec = recordOf(dest.id);
+  // The same wrong list baked into the catalogue is as wrong as its record.
+  if (!rec && WRONG.has(dest.id) && !isOldBlock(a) && a.captured < WRONG_BEFORE) return { ...a, beds: null };
   const hotel = countryHotel(dest.iso2);
   const hit = joined.get(a);
   if (hit && hit.rec === rec && hit.hotel === hotel) return hit.block;

@@ -1704,9 +1704,9 @@ function TravelApp() {
   // given once here, so the destination page and the trip page price the
   // same trip from the same inputs without a prop chain through each tab.
   const firstRun = useMemo(() => ({
-    data, choices, setChoices, setOrigin, indices: exploreIndices, priceRequest: pricedRequest,
+    data, choices, setChoices, setOrigin, indices: exploreIndices, bedMethod, priceRequest: pricedRequest,
     departDate, returnDate, setDepartDate, setReturnDate, defaultDates, dateBounds,
-  }), [data, choices, setOrigin, exploreIndices, pricedRequest, departDate, returnDate, defaultDates, dateBounds]);
+  }), [data, choices, setOrigin, exploreIndices, bedMethod, pricedRequest, departDate, returnDate, defaultDates, dateBounds]);
 
   // The settings line's values (T381, components/SettingsLine.jsx): every
   // global input a price depends on, given once so any surface can show or

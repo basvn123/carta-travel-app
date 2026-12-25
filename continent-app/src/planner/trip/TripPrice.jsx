@@ -6,6 +6,7 @@ import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
 import { formatMoney } from '../../lib/money.js';
+import { cityLabel } from '../../lib/placeName.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { countWord } from '../finder/finderText.js';
 import { BookedSplit } from './CostCard.jsx';
@@ -89,7 +90,7 @@ export function TripPrice({
       sub = day
         ? ({ stay: t('tf.pc.aNight'), food: t('tf.pc.aDay'), travel: drive ? '' : t('tf.pc.thereBack'), around: t('tf.pc.aroundOnce') }[key] || '')
         : key === 'travel' ? (drive ? '' : t('tf.pc.thereBack'))
-          : key === 'stay' ? (v.noBed?.length ? t('plan.lineBedsMissing', { city: v.noBed.join(', ') }) : t('tf.keep.nights', { n: nights }))
+          : key === 'stay' ? (v.noBed?.length ? t('plan.lineBedsMissing', { city: v.noBed.map((c) => cityLabel(c)).join(', ') }) : t('tf.keep.nights', { n: nights }))
             : key === 'food' ? t('tf.pc.days', { n: nights }) : '';
       if (marks.includes(key)) sub = [sub, t('tp.booked.paidMark')].filter(Boolean).join(', ');
     }

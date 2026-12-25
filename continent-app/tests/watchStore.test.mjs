@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   appendPoint, deltaSinceStart, lowest, latest, watch, unwatch, recordPrice, setWatchAlert,
-  listWatched, readWatchState, seedWatch, mergeWatch, syncWatch, resetWatchSyncForTests, watchId, MAX_POINTS, followOrder,
+  samePts, listWatched, readWatchState, seedWatch, mergeWatch, syncWatch, resetWatchSyncForTests, watchId, MAX_POINTS, followOrder,
 } from '../src/lib/watchStore.js';
 
 test('the carousel leads with a line and the biggest move; one-point prices last', () => {
@@ -26,6 +26,22 @@ const mem = () => {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
 };
 const base = { id: 'stay:zauner', kind: 'stay', ref: 'zauner', label: 'Gasthof Zauner', pts: [], alert: false };
+
+test('our own correction of a bed price is no move: only points priced the same way compare (D10)', () => {
+  let it = { ...base, pts: [{ at: '2026-12-01T08:00:00Z', eur: 120 }, { at: '2026-12-02T08:00:00Z', eur: 118 }] };
+  assert.equal(deltaSinceStart(it), -2);
+  it = appendPoint(it, { at: '2026-12-26T08:00:00Z', eur: 84, method: 2 });
+  assert.equal(deltaSinceStart(it), 0);
+  assert.deepEqual(lowest(it), { at: '2026-12-26T08:00:00Z', eur: 84, method: 2 });
+  assert.equal(samePts(it).length, 1);
+  it = appendPoint(it, { at: '2026-12-27T08:00:00Z', eur: 88, method: 2 });
+  assert.equal(deltaSinceStart(it), 4);
+  // The same figure priced another way on the same day is a new start.
+  assert.equal(appendPoint(it, { at: '2026-12-27T09:00:00Z', eur: 88, method: 3 }).pts.length, 5);
+  // A figure from before the bed files are in is stored nowhere.
+  assert.equal(appendPoint(it, { at: '2026-12-28T08:00:00Z', eur: null, method: null }), it);
+  assert.deepEqual(followOrder([{ ...it, id: 'new', pts: it.pts.slice(0, 3) }, { ...it, id: 'line' }]).map((x) => x.id), ['line', 'new']);
+});
 
 test('a point is added on a new price or a new day, never twice the same', () => {
   let it = appendPoint(base, { at: '2026-10-01T08:00:00Z', eur: 146 });

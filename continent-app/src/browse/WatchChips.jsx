@@ -17,17 +17,21 @@ const ICON = { day: SunIcon, stay: BedIcon, flight: PlaneIcon };
  *
  *   items     [{ kind, ref, label, eur, unitNote, source }], eur a whole euro figure
  *   placeKey  'dest:LIS'
+ *   bedMethod how the beds in the figures were priced (price/stayMethod.js), null
+ *             before the bed files are in: a bed or day figure is not stored then
  *   saved, onSave  the page's save mark
  */
-export function WatchChips({ items, placeKey, saved = false, onSave = null }) {
+export function WatchChips({ items, placeKey, bedMethod = null, saved = false, onSave = null }) {
   const { t } = useI18n();
   const [, bump] = useState(0);
   useEffect(() => subscribeWatch(() => bump((n) => n + 1)), []);
   const priced = items.filter((it) => it.ref && Number.isFinite(it.eur) && it.eur > 0);
-  const key = priced.map((it) => `${it.kind}:${it.ref}:${Math.round(it.eur)}`).join('|');
+  const pointOf = (it) => (it.kind === 'flight' ? { eur: Math.round(it.eur) }
+    : { eur: bedMethod == null ? null : Math.round(it.eur), method: bedMethod });
+  const key = priced.map((it) => `${it.kind}:${it.ref}:${Math.round(it.eur)}`).join('|') + `|${bedMethod}`;
   useEffect(() => {
     const at = new Date().toISOString();
-    priced.forEach((it) => recordPrice(watchId(it.kind, it.ref), { at, eur: Math.round(it.eur) }));
+    priced.forEach((it) => recordPrice(watchId(it.kind, it.ref), { at, ...pointOf(it) }));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by the figures
   if (!priced.length) return null;
   return (
@@ -42,7 +46,7 @@ export function WatchChips({ items, placeKey, saved = false, onSave = null }) {
             aria-label={`${words}, ${it.label}`}
             onClick={() => {
               if (on) { unwatch(id); return; }
-              watch({ ...it, eur: Math.round(it.eur), placeKey });
+              watch({ ...it, ...pointOf(it), placeKey });
               if (!saved) onSave?.();
             }}>
             {words}

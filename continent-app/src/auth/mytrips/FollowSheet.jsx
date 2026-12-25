@@ -7,7 +7,7 @@ import { ArrowDownIcon, ArrowUpIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { activeLocale } from '../../lib/localeState.js';
 import { hapticDrag } from '../../lib/haptics.js';
-import { unwatch, setWatchAlert, deltaSinceStart, latest } from '../../lib/watchStore.js';
+import { unwatch, setWatchAlert, deltaSinceStart, latest, samePts } from '../../lib/watchStore.js';
 import { alertsOn, listAlerts, saveAlert, deleteAlert, placeSpec, ALERTS_MOCK } from '../../lib/priceAlerts.js';
 import { followTitle, followUnit, FollowMark } from './FollowCarousel.jsx';
 import { graphGeometry, lowMark, followInsight } from './followGraph.js';
@@ -140,7 +140,7 @@ function FollowGraph({ pts, unit, t }) {
 export function FollowSheet({ item, img = null, placeName = '', dest = null, example = false, onOpenPlace, onSignIn = null, onStopped = null, onClose }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
-  const pts = item.pts || [];
+  const pts = samePts(item);
   const last = latest(item);
   const delta = deltaSinceStart(item) || 0;
   const one = pts.length < 2;

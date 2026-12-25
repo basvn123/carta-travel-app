@@ -328,6 +328,7 @@ export function DestPriceCard({
           {/* G12 (decision 6): Volgen on the day figure, the stay and the swept fare. */}
           <WatchChips
             placeKey={`dest:${dest.id}`}
+            bedMethod={ctx.bedMethod ?? null}
             saved={saved}
             onSave={onSave}
             items={[
