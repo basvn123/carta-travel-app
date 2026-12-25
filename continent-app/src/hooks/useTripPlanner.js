@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { tripDaysBetween, DEFAULT_LIFESTYLE, haversineKm } from '../lib/runtime_pricing.js';
 import { suggestNextStops } from '../lib/trip_planner_pricing.js';
 import { quoteTrip, normalizeTransferMode, tripStopDetails, MAX_PARTY, PLANNER_BAG } from '../lib/tripTotal.js';
@@ -9,6 +9,7 @@ import { styleOverrideOf } from '../lib/groupTripStyle.js';
 import { addDays } from '../lib/dates.js';
 import { isOn } from '../lib/flags.js';
 import { rule } from '../lib/price/config.js';
+import { moveOwnStays } from '../lib/plan/ownStays.js';
 import { stopParts } from '../lib/plan/stopParts.js';
 import { useLiveFlights } from '../lib/flights/useLiveFlights.js';
 import { useStaysVersion } from '../lib/staysData.js';
@@ -232,18 +233,32 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setOwnLegs((prev) => shiftLegKeys(prev, index));
   }, []);
 
+  // Any change of which town comes when. Each visit keeps the bed price typed for it (lib/plan/ownStays.js); a visit is
+  // known by its stop object, which a move leaves as it is. The ref holds the latest route for a second change in one go.
+  const routeRef = useRef(stops);
+  useEffect(() => { routeRef.current = stops; }, [stops]);
+  const changeRoute = useCallback((change) => {
+    const before = routeRef.current;
+    const after = change(before);
+    if (after === before) return;
+    routeRef.current = after;
+    setStops(change);
+    setOwnStays((own) => moveOwnStays(own, before.map((s) => s.destinationId),
+      after.map((s) => ({ id: s.destinationId, from: before.indexOf(s) }))));
+  }, []);
+
   const setStopActivities = useCallback((index, activities) => {
     setStops((prev) => prev.map((s, i) => (i === index ? { ...s, activities } : s)));
   }, []);
 
   const removeStop = useCallback((index) => {
-    setStops((prev) => prev.filter((_, i) => i !== index));
+    changeRoute((prev) => prev.filter((_, i) => i !== index));
     // Leg i joins stop i to stop i+1, so dropping a stop retires both legs
     // that touched it and pulls every later leg back one place. Left alone,
     // the choices slid onto the wrong pair of cities, and a self-booked hop
     // took its fare with it.
     dropLegAt(index);
-  }, [dropLegAt]);
+  }, [changeRoute, dropLegAt]);
 
   const setStopNights = useCallback((index, nights) => {
     setStops((prev) => prev.map((s, i) => (
@@ -255,7 +270,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // answers cannot follow the move; they are dropped rather than reattached
   // to journeys nobody chose them for (same reasoning as optimizeRoute).
   const moveStop = useCallback((index, dir) => {
-    setStops((prev) => {
+    changeRoute((prev) => {
       const j = index + dir;
       if (j < 0 || j >= prev.length) return prev;
       const next = [...prev];
@@ -264,7 +279,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     });
     setLegModes({});
     setOwnLegs({});
-  }, []);
+  }, [changeRoute]);
 
   // A stop's own stay type (T842, owner D2): a STAY_TIERS id, or null for
   // the trip's own (the Lifestyle's).
@@ -290,7 +305,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // route stay; its activities and day trips go with the old town, and the
   // hops on either side are new journeys, so their answers are dropped.
   const swapStop = useCallback((index, destinationId) => {
-    setStops((prev) => prev.map((s, i) => (i === index ? { ...s, destinationId, activities: [], dayTrips: [] } : s)));
+    changeRoute((prev) => prev.map((s, i) => (i === index ? { ...s, destinationId, activities: [], dayTrips: [] } : s)));
     const drop = (m) => {
       const n = { ...m };
       delete n[index - 1];
@@ -299,11 +314,11 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     };
     setLegModes(drop);
     setOwnLegs(drop);
-  }, []);
+  }, [changeRoute]);
 
   // Move the stop at `from` to sit at position `to` (drag-and-drop reorder).
   const reorderStop = useCallback((from, to) => {
-    setStops((prev) => {
+    changeRoute((prev) => {
       if (from === to || from < 0 || to < 0 || from >= prev.length || to >= prev.length) return prev;
       const next = [...prev];
       const [moved] = next.splice(from, 1);
@@ -312,12 +327,12 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     });
     setLegModes({});
     setOwnLegs({});
-  }, []);
+  }, [changeRoute]);
 
   // Reorder the stops into an efficient nearest-neighbour route from the first
   // stop (the "let Viantra plan this" payoff). Keeps stop 1 as the entry point.
   const optimizeRoute = useCallback(() => {
-    setStops((prev) => {
+    changeRoute((prev) => {
       if (prev.length < 3) return prev;
       const nodes = prev.map((s) => ({ s, dest: destinations[s.destinationId] }));
       if (nodes.some((n) => !n.dest || n.dest.lat == null)) return prev;
@@ -340,7 +355,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // A new order invalidates per-leg mode overrides (leg N is a new pair).
     setLegModes({});
     setOwnLegs({});
-  }, [destinations]);
+  }, [changeRoute, destinations]);
 
   // Wipe the whole draft so the traveller can start over from scratch.
   const clearPlan = useCallback(() => {
@@ -544,11 +559,17 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // Apply the cheaper stop order suggested by reorderSavings.
   const applyCheaperOrder = useCallback(() => {
     if (!cheaperOrder) return;
-    const byId = new Map(stops.map((s) => [s.destinationId, s]));
-    setStops(cheaperOrder.ordered_ids.map((id) => byId.get(id)).filter(Boolean));
+    // A town visited twice is two stops: each is used once.
+    changeRoute((prev) => {
+      const left = [...prev];
+      return cheaperOrder.ordered_ids.flatMap((id) => {
+        const i = left.findIndex((s) => s.destinationId === id);
+        return i < 0 ? [] : left.splice(i, 1);
+      });
+    });
     setLegModes({});
     setOwnLegs({});
-  }, [cheaperOrder, stops]);
+  }, [changeRoute, cheaperOrder]);
 
   // Continuous day-by-day itinerary: one entry per day on the ground, tagged
   // with the city you're staying in and that day's share of its chosen

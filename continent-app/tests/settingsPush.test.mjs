@@ -176,6 +176,82 @@ test("R2: a change from before the phone's own loses, is not called in sync, and
   assert.equal(w.settings.sortKey, "beauty");
 });
 
+test("R7: an offline change keeps its own age beside a later one in the same key", async () => {
+  const T = (x) => mergeTaste(null, x);
+  const styles = (...names) => normalizeStyles({ list: names.map((name, i) => ({ id: `s${i}`, name })), active: "s0" });
+  const base = { ...OLD.choices, taste: T({ quiet: "quiet" }), travel_styles: styles("Slow") };
+  for (const [what, offline, phone] of [
+    ["the party", { group_size: 3 }, { group_size: 4 }],
+    ["a taste answer", { taste: T({ quiet: "lively" }) }, { taste: T({ quiet: "mixed" }) }],
+    ["a travel style", { travel_styles: styles("Fast") }, { travel_styles: styles("Easy") }],
+  ]) {
+    const account = { ...OLD, choices: base };
+    const w = world(account);
+    const laptop = w.device();
+    w.down = true;
+    await assert.rejects(laptop.push("u", { ...account, choices: { ...base, ...offline } }));
+    w.now += HOUR;
+    w.phone("choices", { ...base, ...phone });
+    w.now += HOUR;
+    w.down = false;
+    await laptop.push("u", { ...account, choices: { ...base, ...offline, trip_days: 5 } });
+    assert.ok(same(w.settings.choices, { ...base, ...phone, trip_days: 5 }), `${what}: ${JSON.stringify(w.settings.choices)}`);
+  }
+});
+
+test("R7: several failed pushes each keep their time, and what was taken back in between is no change", async () => {
+  const w = world(OLD);
+  const laptop = w.device();
+  const push = (choices, more = {}) => laptop.push("u", { ...OLD, ...more, choices: { ...OLD.choices, ...choices } });
+  w.down = true;
+  await assert.rejects(push({ group_size: 3 }));
+  w.now += HOUR;
+  await assert.rejects(push({ group_size: 3, stay_tier: "hotel4" }, { favorites: ["dest:a", "dest:x"] }));
+  w.now += HOUR;
+  w.phone("choices", { ...OLD.choices, group_size: 4, stay_tier: "dorm", origin: "AMS" });
+  w.now += HOUR;
+  await assert.rejects(push({ group_size: 3, stay_tier: "hotel4", trip_days: 5 }));
+  w.now += HOUR;
+  w.down = false;
+  // The party is back at 2 by now: taken back, so the phone's 4 stays; the bed is older than the phone's; the days are the newest.
+  await push({ stay_tier: "hotel4", trip_days: 5 });
+  assert.deepEqual(w.settings.choices, { group_size: 4, stay_tier: "dorm", origin: "AMS", trip_days: 5 });
+  assert.deepEqual(w.settings.favorites, ["dest:a"], "starred and taken off again without a line");
+  assert.equal(await push({ stay_tier: "hotel4", trip_days: 5 }), 0, "nothing is left waiting");
+});
+
+test("R7: a value changed twice without a line counts with its last time", async () => {
+  const w = world(OLD);
+  const laptop = w.device();
+  w.down = true;
+  await assert.rejects(laptop.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 3 } }));
+  w.now += HOUR;
+  w.phone("choices", { ...OLD.choices, group_size: 4 });
+  w.now += HOUR;
+  await assert.rejects(laptop.push("u", { ...OLD, choices: { ...OLD.choices, group_size: 5 } }));
+  w.down = false;
+  await laptop.push("u", { ...OLD, sortKey: "name", choices: { ...OLD.choices, group_size: 5 } });
+  assert.equal(w.settings.choices.group_size, 5);
+  assert.equal(w.settings.sortKey, "name");
+});
+
+test("R7: what waits belongs to one sign-in, and a very long wait keeps every change", async () => {
+  const w = world(OLD);
+  const p = w.device();
+  w.down = true;
+  for (let i = 1; i <= 30; i += 1) await assert.rejects(p.push("u", { ...OLD, choices: { ...OLD.choices, [`k${i % 25}`]: i } }));
+  w.down = false;
+  const last = { ...OLD, choices: { ...OLD.choices, k5: 30 } };
+  await p.push("u", last);
+  assert.deepEqual(w.settings.choices, last.choices);
+  w.down = true;
+  await assert.rejects(p.push("u", { ...last, sortKey: "name" }));
+  w.down = false;
+  p.start(last);
+  await p.push("v", { ...last, lang: "fr" });
+  assert.equal(w.settings.sortKey, "beauty");
+});
+
 test("a failed call keeps its change and its age, and one taken back is not sent", async () => {
   const w = world({ sortKey: "beauty", gemOnly: false });
   const p = w.device();

@@ -9,17 +9,22 @@
  * On a project without 089 the merged keys are written into the account's own blob. There is no age there, so the same
  * part changed on both sides goes to whoever sends last.
  *
+ * A push that failed is kept as it was, with its time, and goes first the next time. The age is one per key, so sent
+ * together with a later change of the dates, a party picked on a train two hours ago passed for the newest one.
+ *
  * Pure but for what it is given:
  *   merge(changes, userId)  -> { settings, key_times } as they now stand; an empty list only reads
  *   read(userId)            -> the account's settings, or null
  *   save(userId, settings)
  *   clock()                 this device's own time, in ms
  */
-import { isByPart, mergeSetting, same, textOf } from './settingsMerge.js';
+import { isByPart, mergeSetting, same, textOf, withoutTakenBack } from './settingsMerge.js';
 
 const NO_FUNCTION = ['PGRST202', '42883'];
 // Another device can write between the read and the merge; then the key is merged again with what it left.
 const ROUNDS = 3;
+// A long day offline: past this many the oldest is left to the next one, which holds its changes with a later time.
+const KEPT_MAX = 20;
 
 export function settingsPush({ merge, read, save, clock = Date.now }) {
   let base = {}; // key -> the value both sides had
@@ -27,6 +32,7 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
   let merges = true;
   let visit = 0; // a push that belongs to an earlier sign-in must not touch this one's base
   let queue = Promise.resolve();
+  let kept = []; // the pushes that failed on this visit, oldest first: { settings, made }
 
   const changed = (settings) => Object.entries(settings).filter(([k, v]) => v !== undefined && !same(v, base[k]));
 
@@ -58,13 +64,23 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
     })), userId);
   }
 
-  async function run(mine, userId, settings, at) {
-    let todo = mine === visit ? changed(settings) : [];
+  /** One push, after the ones that failed before it. */
+  async function run(mine, userId, push) {
+    if (mine !== visit) return 0;
+    kept = [...kept, push].slice(-KEPT_MAX);
+    let done = 0;
+    while (kept.length && mine === visit) {
+      const [first] = kept;
+      const settings = first === push ? push.settings : withoutTakenBack(first.settings, push.settings, base);
+      done += await send(mine, userId, settings, first.made);
+      if (mine === visit) kept = kept.slice(1);
+    }
+    return done;
+  }
+
+  async function send(mine, userId, settings, made) {
+    let todo = changed(settings);
     if (!todo.length) return 0;
-    const made = new Map(todo.map(([k, v]) => {
-      const waits = since.get(k);
-      return [k, waits?.json === textOf(v) ? waits.at : at];
-    }));
     const older = new Set(); // keys where the account's own change of the same part is the newer one
     let done = 0;
     let there = await account(userId);
@@ -104,6 +120,7 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
       visit += 1;
       base = { ...settings };
       since = new Map();
+      kept = [];
     },
     /**
      * Send what changed since; answers how many keys are in sync now. A failed call keeps its changes, and their age,
@@ -115,7 +132,8 @@ export function settingsPush({ merge, read, save, clock = Date.now }) {
       for (const k of [...since.keys()]) if (!now.has(k)) since.delete(k);
       for (const [k, v] of now) if (since.get(k)?.json !== textOf(v)) since.set(k, { at, json: textOf(v) });
       const mine = visit;
-      const next = queue.catch(() => {}).then(() => run(mine, userId, settings, at));
+      const made = new Map(Object.keys(settings).map((k) => [k, since.get(k)?.at ?? at]));
+      const next = queue.catch(() => {}).then(() => run(mine, userId, { settings, made }));
       queue = next;
       return next;
     },

@@ -11,3 +11,15 @@ export function ownStayKeys(ids) {
     return n > 1 ? `${id}#${n}` : String(id);
   });
 }
+
+/**
+ * The same prices after the route changed. `before` are the towns' ids as they were, `after` is the new route as
+ * [{ id, from }], `from` the visit's old place, or -1 for a new one. A price stays with its visit; the key is a rank, so
+ * taking off the first visit used to hand its price to the second. A visit that is gone takes its price along.
+ */
+export function moveOwnStays(ownStays, before, after) {
+  if (!Object.keys(ownStays || {}).length) return ownStays;
+  const old = ownStayKeys(before);
+  const keys = ownStayKeys(after.map((s) => s.id));
+  return Object.fromEntries(after.map((s, i) => [keys[i], ownStays[old[s.from]]]).filter(([, eur]) => eur != null));
+}
