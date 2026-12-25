@@ -8,9 +8,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { sweptShift, sweptFixedDates } from "../src/lib/flights/flights.js";
-import { exactDayLive, exactDayNote, exactDayQueries } from "../src/lib/flights/exactDay.js";
+import { exactDayLive, exactDayNote, exactDayQueries, flightOpen } from "../src/lib/flights/exactDay.js";
 import { flightOffDays } from "../src/lib/recommend/adapters/flight.js";
 import { findTrips } from "../src/lib/recommend/rank.js";
+import { repriceTrip } from "../src/lib/recommend/trips.js";
 import { normalizeSettings } from "../src/planner/flow/tripSettings.js";
 import { quoteTrip, wizardPlannerState } from "../src/lib/tripTotal.js";
 import { selectionOfPlan } from "../src/lib/plan/doors.js";
@@ -66,6 +67,7 @@ test("the found trip asks the two exact days only for a swept Google fare, and s
   assert.equal(exactDayQueries(trip("yours")), null);
   const answer = { checked: "2026-11-26T12:00:00Z", flights: [] };
   assert.deepEqual(exactDayLive(queries, [answer, null]), [["BRU-BCN-2026-12-10", answer]]);
+  assert.deepEqual(exactDayLive(queries, [{ ...answer, partial: true }, null]), [], "an unfinished list sets no price");
   const facts = trip("swept").slots[0].pick.facts;
   const money = (d) => (d > 0 ? `+€${d}` : `-€${-d}`);
   assert.equal(exactDayNote({ facts, statuses: ["loading", "ready"], diff: null, money }).key, "tf.tp.flightEstimate");
@@ -76,6 +78,22 @@ test("the found trip asks the two exact days only for a swept Google fare, and s
   const moved = exactDayNote({ facts, statuses: [], diff: { lines: [{ id: "flight", diff: 12 }] }, money });
   assert.deepEqual([moved.key, moved.vars.diff], ["tf.tp.flightLive", "+€12"]);
   assert.equal(exactDayNote({ facts, statuses: [], diff: { lines: [] }, money }).key, "tf.tp.flightLiveSame");
+});
+
+test("a trip that flies without a held fare asks its exact days too, one on the ground or booked does not (l9)", () => {
+  const queries = [{ o: "BRU", d: "NCL", date: "2027-04-17" }, { o: "NCL", d: "BRU", date: "2027-04-24" }];
+  const trip = (o = {}) => {
+    const t = { slots: [], gateway: { iata: "NCL" }, transport: null, ...o };
+    Object.defineProperty(t, "quote", { value: { cartaFlight: { queries } }, enumerable: false });
+    return t;
+  };
+  assert.deepEqual(exactDayQueries(trip()), queries);
+  assert.deepEqual(exactDayQueries(trip({ slots: [{ id: "flight", eurGroup: 0 }] })), queries);
+  assert.equal(exactDayQueries(trip({ gateway: null })), null);
+  assert.equal(exactDayQueries(trip({ gateway: { iata: "NCL", booked: true } })), null);
+  assert.equal(exactDayQueries(trip({ transport: "train" })), null);
+  assert.equal(flightOpen(trip({ slots: [{ id: "flight", eurGroup: 210 }] })), false);
+  assert.equal(exactDayNote({ facts: null, statuses: ["loading", "loading"], diff: null, money: String }), null, "no new line while it looks");
 });
 
 // The finder on the real catalogue and the fixture sweep.
@@ -143,4 +161,25 @@ test("the trip page: the exact day's live flight replaces a held nearby-day fare
   assert.equal(exact.cartaFlight.out.date, q.date, "the exact day");
   assert.equal(exact.cartaFlight.out.price, 77);
   assert.equal(exact.cartaFlight.out.source, "live");
+  // A list Google had not finished: 838 for a seat of 167. The trip keeps its price.
+  const half = new Map([[`${q.o}-${q.d}-${q.date}`, { ...[...live.values()][0], partial: true, flights: [{ price: 838, airline: "LH", dep: "10:00", arr: "18:00", stops: 1 }] }]]);
+  const kept = quoteTrip({ ...state, liveFlights: half }, { data: appData, countryInsights });
+  assert.equal(kept.cartaFlight.out.price, held.cartaFlight.out.price);
+  assert.equal(kept.perPerson, held.perPerson);
+});
+
+test("an open slot fills by itself when both ways have a flight, and stays open when one way has none (l9)", { skip }, () => {
+  const s = settings({ mode: "exact", start: "2026-11-14", end: "2026-11-21", nights: 7 });
+  // A copy of the catalogue: the finder remembers its trips per data object.
+  const t = findTrips({ data: { ...data }, countryInsights, settings: s, origin: BRU, flights: { ...flights, to: {}, back: {} }, today: "2026-10-28" }).find((x) => exactDayQueries(x));
+  assert.ok(t && flightOpen(t), "a flying trip without a fare");
+  const q = exactDayQueries(t);
+  const day = (price) => ({ checked: "2026-10-28T12:00:00Z", flights: price ? [{ price, airline: "KL", dep: "09:00", arr: "13:00", stops: 1 }] : [] });
+  const full = repriceTrip(t, exactDayLive(q, [day(139), day(150)]));
+  assert.equal(flightOpen(full), false);
+  const f = full.slots.find((x) => x.id === "flight");
+  assert.equal(f.pick.facts.source, "live");
+  assert.deepEqual([f.pick.facts.out.price, f.pick.facts.back.price], [139, 150]);
+  assert.ok(full.total.group > t.total.group || full.total.eur > t.total.eur, "the total takes the flight in");
+  assert.equal(flightOpen(repriceTrip(t, exactDayLive(q, [day(139), day(0)]))), true);
 });

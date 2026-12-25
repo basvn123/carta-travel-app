@@ -55,7 +55,7 @@ const t0 = Date.now();
 await Promise.all(Array.from({ length: parallel }, async () => {
   while (i < jobs.length && blocked < 3) {
     const j = jobs[i++];
-    const r = await searchDay({ from: j.o, to: j.d, date: j.date });
+    const r = await searchDay({ from: j.o, to: j.d, date: j.date, whole: true });
     if (!r.ok) { if (r.blocked) blocked++; else failed++; continue; }
     ok++;
     const b = r.flights[0];

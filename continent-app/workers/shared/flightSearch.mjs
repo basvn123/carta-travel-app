@@ -8,9 +8,39 @@
  * embedded in it. One call is one page load.
  *
  * searchDay() never throws. It answers
- *   { ok: true,  flights: [...], link }       a normal page (flights may be [])
+ *   { ok: true,  flights: [...], link }       flights found
+ *   { ok: true,  flights: [], none, link }    no flight that day, and Google
+ *                                             itself says so (provenNone)
  *   { ok: false, blocked: true,  reason }     Google refused us: back off
- *   { ok: false, blocked: false, reason }     anything else (timeout, parse)
+ *   { ok: false, blocked: false, reason }     anything else (timeout, parse,
+ *                                             'connections-unread', or an
+ *                                             empty page without proof)
+ *
+ * An empty page is not an empty day (l9, 2026-12-24). The page we load holds
+ * what Google had ready at once: the direct flights, and connections only
+ * when it had them ready. The rest comes in a second call that only its own
+ * page can sign, and we do not imitate that (I16: no challenge solving). So
+ * Brussels to Newcastle on 2027-04-17 is empty here while the site shows 12.
+ * A day is a "none" only when both hold:
+ *   1. Google's block with other days or airports is there, and
+ *   2. its filters name no airport to change at. Berlin to Verona on
+ *      2027-06-12 had the block and 24 flights, by way of Munich or Frankfurt.
+ * Against 28 days read in a browser: 6 called none, all 6 right; the block
+ * alone called 14 none, 5 of them wrong. Anything else is not checked.
+ *
+ * `partial` on an answer with flights: Google marked its own list as not
+ * finished. Santorini to Helsinki read 838 euro that way and 167 when whole,
+ * so such a list never sets a price: every search that stores a fare asks with
+ * `whole` and gets a failed check ('unfinished'), the app prices from it nowhere (exactDay.js,
+ * pickLeg in src/lib/flights/flights.js).
+ *
+ * `selfTransfer`: the cheapest fare on separate tickets, when that is below
+ * every normal one. The traveller carries the risk of a missed change there,
+ * so it is never in `flights`; only this mark is passed on.
+ *
+ * Tried and not used: the address of Google's own Cheapest tab (tfu). It gave
+ * lower fares on routes a browser had just opened, and the same fare on 58 of
+ * 59 fresh ones.
  *
  * A flight is { price, airline, airlineName, flightNo, dep, arr, stops, min,
  * via } with dep/arr as the airport's local 'HH:MM' and price in EUR for one
@@ -40,6 +70,45 @@ export function blockReason(status, url, body) {
   return null;
 }
 
+const DS1 = /AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:([\s\S]*?),\s*sideChannel:/;
+/** The page's own flight data, or null when it cannot be read. */
+function pageData(body) {
+  const m = DS1.exec(body || '');
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch { return null; }
+}
+/** The airports to change at that the page's filters name. */
+const changeAirports = (data) => (Array.isArray(data?.[7]?.[2]?.[0]) ? data[7][2][0] : []).map((a) => a?.[0]).filter((a) => IATA.test(a));
+/** Google's own mark: 0 the list is finished, 1 only the first part is in. */
+const unfinished = (data) => data?.[20] === 1;
+/** The rows Google marks as separate tickets, as rowKey strings. */
+const rowKey = (price, dep, arr, stops) => `${price}|${dep}|${arr}|${stops}`;
+const clock = (t) => `${String(t?.[0] || 0).padStart(2, '0')}:${String(t?.[1] || 0).padStart(2, '0')}`;
+const selfTransfers = (data) => new Set([2, 3]
+  .flatMap((i) => (Array.isArray(data?.[i]?.[0]) ? data[i][0] : []))
+  .filter((r) => r?.[0]?.[26]?.[0] === 1)
+  .map((r) => rowKey(Math.round(r[1]?.[0]?.[1]), clock(r[0][5]), clock(r[0][8]), (r[0][2]?.length || 1) - 1)));
+const eur = (p) => (Number.isFinite(p?.[0]?.[1]) ? Math.round(p[0][1]) : null);
+
+/**
+ * What Google offers instead on a day it has no flight for, or null when the
+ * page does not say there is none:
+ *   { days: [{ date, price }], airports: [{ iata, side: 'from' | 'to', price }] }
+ * It sits in inner[6][0][4]: other days in [0], airports nearby in [1]
+ * (second value 1: another airport to leave from, 0: to land at).
+ */
+export function provenNone(body) {
+  const data = pageData(body);
+  const offer = data?.[6]?.[0]?.[4];
+  // An unfinished page proves nothing, and without the filters nobody knows whether there is an airport to change at.
+  if (!Array.isArray(offer) || unfinished(data) || !Array.isArray(data[7]) || changeAirports(data).length) return null;
+  const days = (Array.isArray(offer[0]) ? offer[0] : [])
+    .filter((d) => DATE.test(d?.[0])).map((d) => ({ date: d[0], price: eur(d[2]) }));
+  const airports = (Array.isArray(offer[1]) ? offer[1] : [])
+    .filter((a) => IATA.test(a?.[0])).map((a) => ({ iata: a[0], side: a[1] === 1 ? 'from' : 'to', price: eur(a[2]) }));
+  return days.length || airports.length ? { days, airports } : null;
+}
+
 /** fli's FlightResult to Viantra's compact flight. */
 export function toFlight(f) {
   const legs = f.legs || [];
@@ -62,20 +131,22 @@ export function toFlight(f) {
 
 /**
  * @param {{from: string, to: string, date: string, fetchImpl?: typeof fetch,
- *          directOnly?: boolean, timeoutMs?: number, max?: number}} q
+ *          directOnly?: boolean, whole?: boolean, timeoutMs?: number, max?: number}} q
  */
-export async function searchDay({ from, to, date, fetchImpl, directOnly = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
+export async function searchDay({ from, to, date, fetchImpl, directOnly = false, whole = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
   if (!IATA.test(from) || !IATA.test(to) || !DATE.test(date) || from === to) {
     return { ok: false, blocked: false, reason: 'bad-query' };
   }
   if (!Airport[from] || !Airport[to]) return { ok: false, blocked: false, reason: 'unknown-airport' };
   const doFetch = fetchImpl || ((u, i) => fetch(u, i));
   let refused = null;
+  let page = '';
   // Workers throw "Illegal invocation" when fetch is called unbound, so fli
   // always gets a wrapper; the wrapper also reads every answer for refusals.
   const watched = async (u, init) => {
     const res = await doFetch(u, init);
     const body = await res.text();
+    page = body;
     refused = refused || blockReason(res.status, res.url || String(u), body);
     return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
   };
@@ -95,9 +166,24 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     const search = new SearchFlights(client);
     const rows = (await search.search(filters, LOCALE)) || [];
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
-    const flights = rows.map(toFlight).filter(Boolean)
-      .sort((a, b) => a.price - b.price).slice(0, max);
-    return { ok: true, flights, link: googleLink(from, to, date) };
+    const data = pageData(page);
+    const own = selfTransfers(data);
+    const all = rows.map(toFlight).filter(Boolean).sort((a, b) => a.price - b.price);
+    const normal = all.filter((f) => !own.has(rowKey(f.price, f.dep, f.arr, f.stops)));
+    const flights = normal.slice(0, max);
+    const selfTransfer = normal.length < all.length && (!normal.length || all[0].price < normal[0].price) ? { selfTransfer: all[0].price } : {};
+    const link = googleLink(from, to, date);
+    if (flights.length && unfinished(data)) {
+      return whole ? { ok: false, blocked: false, reason: 'unfinished' } : { ok: true, flights, link, partial: true, ...selfTransfer };
+    }
+    if (flights.length) return { ok: true, flights, link, ...selfTransfer };
+    if (all.length) return { ok: false, blocked: false, reason: 'self-transfer-only', ...selfTransfer };
+    const none = provenNone(page);
+    if (none) return { ok: true, flights, none, link };
+    // A direct-only search is empty whenever every flight has a stop, so its
+    // empty page is an answer ("no direct flight") but never a "no flight".
+    if (directOnly) return { ok: true, flights, none: null, link };
+    return { ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : unfinished(data) ? 'unfinished' : 'empty-unproven' };
   } catch (e) {
     if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
     return { ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };

@@ -7,6 +7,7 @@ import {
   sweptDay, sweptNear, sweptCheapest, pickLeg, legCost, fitsHours, cheapestReturn, roundTripNear, MAX_AGE_MS,
 } from "../src/lib/flights/flights.js";
 import { bagFee, bagTier } from "../src/lib/flights/bagFees.js";
+import { withFlags } from "../src/lib/flags.js";
 import { existsSync, readFileSync } from "node:fs";
 import { quoteTrip, tripLines } from "../src/lib/tripTotal.js";
 import { withOriginRoutes, destAnchor } from "../src/lib/origins.js";
@@ -30,13 +31,16 @@ const file = {
     },
   },
   back: { BCN: { "2026-11-25": [70, "VY", "19:10", "21:15", 0, fresh] } },
+  none: { to: { BCN: { "2026-11-21": [fresh, "f"], "2026-11-23": [farStale, "f"] } }, back: {} },
 };
 
-test("a swept day is a leg, a searched day with no flight is null, an unsearched one undefined", () => {
+test("a swept day is a leg, a proven day without a flight is null, anything else undefined (l9)", () => {
   assert.deepEqual(sweptDay(file, "out", "BCN", "2026-11-18", NOW), {
     date: "2026-11-18", price: 87, airline: "VY", dep: "21:55", arr: "23:59", stops: 0, checked: fresh * 60000, source: "swept",
   });
-  assert.equal(sweptDay(file, "out", "BCN", "2026-11-20", NOW), null);
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-21", NOW), null, "Google said none");
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-23", NOW), undefined, "said so too long ago");
+  assert.equal(sweptDay(file, "out", "BCN", "2026-11-20", NOW), undefined, "a null from before the proof is not checked");
   assert.equal(sweptDay(file, "out", "BCN", "2026-11-19", NOW), undefined);
   assert.equal(sweptDay(file, "back", "BCN", "2026-11-25", NOW).price, 70);
 });
@@ -69,6 +73,22 @@ test("a fare at day 300, from the late tier's last weeks, is kept and found near
   assert.equal(sweptNear(file, "out", "BCN", "2027-08-19", { now: NOW }).date, day300, "two days off");
   const old = { v: 1, from: "BRU", to: { BCN: { [day300]: [88, "VY", "07:00", "09:00", 0, age(33)] } }, back: {} };
   assert.equal(sweptDay(old, "out", "BCN", day300, NOW), undefined, "day 300, over 32 days");
+});
+
+test("D10: a fare or an empty day from a far tier goes by the near limit once its day is close, with E4 old and new", () => {
+  const age = (d) => Math.floor((NOW - d * 86400000) / 60000);
+  const near = "2026-10-28";
+  const f = { v: 2, from: "BRU",
+    to: { BCN: { [near]: [30, "VY", "07:00", "09:00", 0, age(12), "f"], "2027-01-09": [50, "VY", "07:00", "09:00", 0, age(20), "l"] } }, back: {},
+    none: { to: { LIS: { [near]: [age(12), "f"], "2026-12-01": [age(12), "f"] } }, back: {} } };
+  for (const mode of ["old", "new"]) {
+    withFlags({ E4: mode }, () => {
+      assert.equal(sweptDay(f, "out", "BCN", near, NOW), undefined, `${mode}: a week off, checked 12 days ago`);
+      assert.equal(sweptDay(f, "out", "LIS", near, NOW), undefined, `${mode}: an old empty day is not checked`);
+      assert.equal(sweptDay(f, "out", "LIS", "2026-12-01", NOW), null, `${mode}: further off it still stands`);
+    });
+  }
+  assert.equal(withFlags({ E4: "new" }, () => sweptDay(f, "out", "BCN", "2027-01-09", NOW)).price, 50, "new: the late tier's own limit, 80 days off");
 });
 
 test("the cheapest return in a month", () => {
@@ -219,4 +239,12 @@ test("rankFlights: price keeps the cheapest, comfort takes the direct flight at 
   const live = { checked: new Date().toISOString(), flights: day };
   assert.equal(pickLeg({ file: null, live, dir: "out", airport: "PSA", date: "2027-05-03" }).airline, "A");
   assert.equal(pickLeg({ file: null, live, dir: "out", airport: "PSA", date: "2027-05-03", rank: "comfort" }).airline, "B");
+});
+
+test("an unfinished live list prices nothing: the swept fare stays, or the day is unknown (l9)", () => {
+  const live = { checked: "2026-10-21T21:00:00Z", partial: true, flights: [{ price: 838, airline: "LH", dep: "10:00", arr: "12:00", stops: 1 }] };
+  const leg = pickLeg({ file, live, dir: "out", airport: "BCN", date: "2026-11-18", now: NOW });
+  assert.equal(leg.source, "swept");
+  assert.notEqual(leg.price, 838);
+  assert.equal(pickLeg({ file: null, live, dir: "out", airport: "BCN", date: "2026-11-18", now: NOW }), undefined);
 });
