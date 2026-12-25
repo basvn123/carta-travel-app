@@ -25,8 +25,8 @@ a start cut inside a word or down to two words or fewer, must be 0.
 dedupe_trim, trailing words dropped at a word boundary with three words and 16
 characters kept, is capped at MAX_TRIM with the reason beside it.
 
-Accepts (exit 0, prints ACCEPT) when unclean <= MAX_UNCLEAN (1,312, the
-research's after-value on the 2026-11-17 wire), no end loss other than
+Accepts (exit 0, prints ACCEPT) when unclean_left <= MAX_UNCLEAN (see there),
+no end loss other than
 those over the cap (still printed: end_losses_over_cap), head_cut == 0 (the
 start A of a two-part name whose end alone is over the cap stays whole) and
 new dup groups == 0; otherwise exit 1 and FAIL. Run it before the trails rebuild
@@ -50,7 +50,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "continent-app" / "public"
-MAX_UNCLEAN = 1312
+# Names with a problem that a long name or a stage of a named walk does not
+# explain (unclean_left). Measured 2026-12-25: 994 of the 17,404 walks on the
+# 2026-11-17 wire, which still holds the old names, and 580 of the 18,580 walks
+# in the lab with the names the next export writes. The limit is the first.
+MAX_UNCLEAN = 994
 # Rows the dedupe may trim at a word boundary (three or more words and 16
 # characters kept) so a suffix fits a 42 character title: "Alta Via
 # dell'Anfiteatro Morenico di Ivrea" (42) becomes "Alta Via dell'Anfiteatro,
@@ -230,14 +234,14 @@ def _unbalanced(t: str) -> bool:
             or (t.count("„") + t.count("“") + t.count("”")) % 2 == 1)
 
 
-_UNIT = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*(km|h|mi|m)", re.I)
+_UNIT = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*(km|h|mi|m)\b", re.I)
 
 
 def unit_dropped(n0: str, n1: str, cc: str | None = None) -> bool:
     """A number that had its unit in the wire's readable name and has none now."""
     for num, unit in _UNIT.findall(names.readable(n0, cc)):
         pos = re.search(r"(?<![\w.])" + re.escape(num) + r"(?![\w]|\.\d)", n1)
-        if pos and not re.search(r"(?<![\w.])" + re.escape(num) + r"\s*" + unit + r"", n1, re.I):
+        if pos and not re.search(r"(?<![\w.])" + re.escape(num) + r"\s*" + unit + r"\b", n1, re.I):
             return True
     return False
 
@@ -349,6 +353,18 @@ def end_too_long(n0: str, cc: str | None = None) -> bool:
     return len(end) > names.TITLE_MAX or len(start) + 3 + len(end) > names.TITLE_MAX
 
 
+def unclean_left(name: str) -> list[str]:
+    """name_problems without the two that are allowed since the names are built
+    from the tags: too_long (a name with no boundary ships whole) and the stage
+    word of a name that also says which walk or places ("Marskramerpad, stage 6:
+    Holten - Lettele"). A stage word with nothing beside it stays a problem."""
+    left = [p for p in names.name_problems(name) if p != "too_long"]
+    rest = names._STAGE_RE.sub(" ", name or "")
+    if "stage_word" in left and names._WORD_RE.search(rest) and not names._only_generic(rest):
+        left.remove("stage_word")
+    return left
+
+
 def load_rows(public: Path) -> list[dict]:
     rows = []
     for f in sorted((public / "trails").glob("[A-Z][A-Z].json")):
@@ -371,7 +387,7 @@ def replay(rows: list[dict]) -> dict:
     hikes = [r for r in rows if r.get("category") == "hike" and r.get("_counted")]
     before, after = collections.Counter(), collections.Counter()
     b_groups, a_groups = collections.defaultdict(list), collections.defaultdict(list)
-    res = {"walks": len(hikes), "changed": 0, "unclean_before": 0, "unclean_after": 0,
+    res = {"walks": len(hikes), "changed": 0, "unclean_before": 0, "unclean_after": 0, "unclean_left": 0, "kept_stage": 0,
            "end_segment_losses": 0, "end_losses_over_cap": 0, "head_cut": 0, "id_suffix": 0,
            "mid_word_loss": 0, "start_tail_cut": 0, "dangling_end": 0, "stray_bracket": 0, "unit_dropped": 0, "emptied": 0, "generic_only": 0, "worse_than_wire": 0, "kept_long": 0, "place_lost": 0, "fragment_start": 0, "plain_space_cut": 0, "dedupe_cut": 0, "dedupe_trim": 0, "dedupe_replaced": 0, "end_losses_unexplained": 0}
     residual, end_ex, head_ex, mid_ex = collections.defaultdict(list), [], [], []
@@ -387,6 +403,9 @@ def replay(rows: list[dict]) -> dict:
                 residual[k].append([r["id"], r.get("country"), n0, n1])
         res["unclean_before"] += bool(p0)
         res["unclean_after"] += bool(p1)
+        left = unclean_left(n1)
+        res["unclean_left"] += bool(left)
+        res["kept_stage"] += "stage_word" in p1 and "stage_word" not in left
         res["changed"] += n1 != n0
         res["id_suffix"] += bool(re.search(r", (?:no\. |#)\d+$", n1))
         kind = dedupe_kind(pre[r["id"]], n1, names.readable(n0, r.get("country")))
@@ -445,9 +464,7 @@ def replay(rows: list[dict]) -> dict:
     # acceptance asks for zero of the others, and for head_cut == 0: the start
     # of a name is never cut (judge fix 1; the over-cap deviation is recorded
     # in the wave 1 report and printed with every run).
-    # D7 (wave 4): a name over 42 characters is allowed (kept_long), so it is not "unclean" here.
-    res["unclean_after_kept_long_apart"] = res["unclean_after"] - res["after"].get("too_long", 0)
-    res["accept"] = (res["unclean_after_kept_long_apart"] <= MAX_UNCLEAN
+    res["accept"] = (res["unclean_left"] <= MAX_UNCLEAN
                      and res["end_losses_unexplained"] == 0
                      and res["dedupe_cut"] == 0 and res["dedupe_trim"] <= MAX_TRIM
                      and res["head_cut"] == 0 and res["mid_word_loss"] == 0 and res["start_tail_cut"] == 0

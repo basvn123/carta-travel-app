@@ -1044,3 +1044,61 @@ def test_the_chip_does_not_say_one_code_in_two_scripts():
     assert _name_and_chip(tags, "RS") == ("Novi Sad - Sremski Karlovci", "S\u0422326")
     assert names._join_ref("\u0421\u0422326", "ST326") == "\u0421\u0422326"
     assert names._join_ref("LAW 2", "TVP 09") == "LAW 2, TVP 09"
+
+
+# -- the replay (scripts/quality/trail_names_replay.py) ------------------------
+
+def _replay_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("trail_names_replay", ROOT / "scripts" / "quality" / "trail_names_replay.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _replay_rows(*wanted):
+    return [{"id": i, "country": cc, "category": "hike", "name": n, "distance_m": 9000 + i, "ascent_m": 100, "_counted": True}
+            for i, (cc, n) in enumerate(wanted, 1)]
+
+
+NEW_NAMES = (("NL", "Marskramerpad, stage 6: Holten - Lettele"),
+             ("NL", "Nederlands Kustpad deel 3, sectie 03: Makkum - Harlingen"),
+             ("AT", "BergeSeen Trail 15: Gosau-Hintertal - Hallstatt"),
+             ("DE", "Moselsteig Etappe 12: Traben-Trarbach - Reil"),
+             ("GB", "West Highland Way"))
+
+
+def test_the_replay_takes_the_stage_names_the_export_writes():
+    rp = _replay_module()
+    res = rp.replay(_replay_rows(*NEW_NAMES))
+    assert res["unclean_after"] == 3 and res["kept_stage"] == 3
+    assert (res["unclean_left"], res["changed"], res["accept"]) == (0, 0, True)
+
+
+def test_the_replay_still_counts_a_name_that_is_only_a_stage_or_a_code():
+    rp = _replay_module()
+    for name in ("Etappe 5", "Stage 12", "Wanderweg Etappe 3", "LK 08", "Wanderweg 543", ""):
+        assert rp.unclean_left(name), name
+    # A stage word does not hide another problem of the same name.
+    assert rp.unclean_left("E4 alpin, Etappe 3: Rax - Mattersburg") == ["network_code_in_name", "code_fragment"]
+
+
+def test_the_replay_fails_on_a_planted_bad_name(monkeypatch):
+    rp = _replay_module()
+    rows = _replay_rows(*NEW_NAMES, ("AT", "Rundweg Almsee 12 km"))
+    plain = rp.run_one
+    assert rp.replay([dict(r) for r in rows])["accept"]
+    cut = {"Marskramerpad, stage 6: Holten - Lettele": ("Marskramerpad, stage 6: Holten - Let", "end_losses_unexplained"),
+           "West Highland Way": ("West Highland", "worse_than_wire"),
+           "Rundweg Almsee 12 km": ("Rundweg Almsee 12", "unit_dropped")}
+    for name, (bad, counter) in cut.items():
+        monkeypatch.setattr(rp, "run_one", lambda n0, cc, name=name, bad=bad: bad if n0 == name else plain(n0, cc))
+        res = rp.replay([dict(r) for r in rows])
+        assert res[counter] >= 1 and not res["accept"], (bad, res)
+
+
+def test_the_replay_fails_when_more_names_are_unclean_than_measured(monkeypatch):
+    rp = _replay_module()
+    monkeypatch.setattr(rp, "MAX_UNCLEAN", 0)
+    assert rp.replay(_replay_rows(*NEW_NAMES))["accept"]
+    assert not rp.replay(_replay_rows(*NEW_NAMES, ("DE", "Wanderweg 543")))["accept"]
