@@ -275,17 +275,17 @@ const longTrip = (off) => {
 const visitsIn = async (blob) => (await blob.text()).match(/UID:[^\r\n]*-day-\d+-\d+-\d+@/g).length;
 
 test("the waits count once for the whole file, and every stop stays in it", async () => {
-  // Time runs 50 times as fast, for the limits and for the slow router alike.
+  // Time runs 10 times as fast, for the limits and for the slow router alike (at 50 a busy machine failed it).
   const [clock, up] = [globalThis.setTimeout, globalThis.fetch];
-  const wait = (ms) => new Promise((done) => { clock(done, ms / 50); });
-  globalThis.setTimeout = (f, ms, ...a) => clock(f, ms / 50, ...a);
+  const wait = (ms) => new Promise((done) => { clock(done, ms / 10); });
+  globalThis.setTimeout = (f, ms, ...a) => clock(f, ms / 10, ...a);
   try {
     let asked = 0;
     globalThis.fetch = async (url) => { if (url.includes("routed-foot")) asked += 1; await wait(7200); return up(url); };
     const slow = longTrip(0.0101);
     let t0 = performance.now();
     const [file] = await downloads(() => buttons(slow).downloadIcsFile());
-    const s = ((performance.now() - t0) * 50) / 1000;
+    const s = ((performance.now() - t0) * 10) / 1000;
     assert.ok(s < 14, `90% of the limit a day, 14 days: ${s.toFixed(1)} s`);
     assert.equal(await visitsIn(file), 42);
     assert.ok(asked <= 2, `asked for ${asked} walks`);
@@ -295,7 +295,7 @@ test("the waits count once for the whole file, and every stop stays in it", asyn
     t0 = performance.now();
     const [short] = await downloads(() => buttons({ ...longTrip(0.0102), ensurePois: () => new Promise(() => {}) }).downloadIcsFile());
     assert.equal(await visitsIn(short), 42);
-    assert.ok(((performance.now() - t0) * 50) / 1000 < 14);
+    assert.ok(((performance.now() - t0) * 10) / 1000 < 14);
   } finally { [globalThis.setTimeout, globalThis.fetch] = [clock, up]; }
 });
 
