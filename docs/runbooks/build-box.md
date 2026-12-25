@@ -67,6 +67,17 @@ Restore the lab from R2 into an empty lab: `cd tools/trailslab && docker compose
 
 What still needs the laptop, and why: the trails lab and its curator review UI until the owner enables the box lab (T1182, below); the Booking half of the scrape until a home host exists (Booking turns away datacenter addresses); the owner's own gpg key, which never leaves the owner.
 
+## Before a run that could replace the walks (D7, D24)
+
+After a change to the trail tasks or a rebuilt lab, ask the gate first. It reads the lab and the live files and changes no walk:
+
+`cd ~/carta && ~/venv/bin/python pipeline/trails/export_wire.py --dry-run --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO`
+
+- `REFUSED trail gate rows_lost: ...` and exit 7: the lab holds another set than the live walks. The refusal is noted (the only file this dry run writes). While the note stands `attach.py` and `nature_tiers.py` keep the live walks too.
+- `dry run: nothing promoted, nothing written` and exit 0: a real export would go through. A note that stood stays until that real export.
+
+What the gate holds and how a change that is meant gets through: `docs/HANDBOOK.md`, "The gate in front of the export".
+
 ## The trails lab on the box (T1182, ROADMAP D24)
 
 The lab and its review app on the CAX11, filled from the R2 dump. Code: `tools/trailslab/box/` (`lab.sh`, `docker-compose.box.yml`, `lab.env.example`, two review units, `README.md`).

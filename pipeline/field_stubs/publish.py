@@ -50,6 +50,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import gate  # noqa: E402
+sys.path.insert(0, str(ROOT / "pipeline" / "trails"))
+import export_gate  # noqa: E402
 
 SNAP_ROOT = ROOT / "logs" / "publish_prev"
 # The layers whose rows carry `v5` (pipeline/nature_tiers.py writes it).
@@ -112,6 +114,12 @@ def restore(rels, snap):
     print(f"[publish] previous wire restored: {put} file(s) put back, {gone} new file(s) removed")
 
 
+def old_walks_back(cmds):
+    """A trail export went through and its files are gone again: the lab is ahead."""
+    if any("trails/export_wire.py" in " ".join(c) for c in cmds):
+        export_gate.stand("the publish gate put the old walks back", export_gate.REPORT)
+
+
 def split_cmds(argv):
     cmds, cur = [], []
     for a in argv:
@@ -164,6 +172,7 @@ def main(argv=None):
         if rc != 0:
             print(f"[publish] command failed (exit {rc}); keeping the previous wire")
             restore(rels, snap)
+            old_walks_back(cmds)
             # A writer's own gate said no: run_pipeline.py must see that it is a refusal, not a crash.
             return rc if rc == RC_REFUSED else 1
 
@@ -181,6 +190,7 @@ def main(argv=None):
         print(f"[publish] gate FAILED for {', '.join(failed)}: keeping the previous wire "
               f"(the FAIL lines above say why)")
         restore(rels, snap)
+        old_walks_back(cmds)
         return 1
     shutil.rmtree(snap, ignore_errors=True)
     print(f"[publish] gate passed for {', '.join(a.layer)}: the new files stand")

@@ -27,10 +27,12 @@ A large change that is meant is let through by an entry in REASONS
 `max` is a number of walks, so the entry covers the change somebody looked at
 and not the next one; after `until` it no longer counts.
 
-While a refusal stands the lab holds another set than the live files. What else
-reads the lab must then stay with the live files as well (standing_refusal):
-attach.py keeps its walks, nature_tiers.py leaves the trails as they are. The next export that covers every
-live country and is not refused ends that.
+The same report says that the lab is ahead of the live files (standing_refusal):
+after a refusal, from the moment rate.py or an export starts until that export
+has written its files, and when the publish gate puts the old walks back. What
+else reads the lab then stays with the live files as well: attach.py keeps its
+walks, nature_tiers.py leaves the trails as they are. Only an export that wrote
+every live country ends it (went_through).
 
 A refusal is exit code RC_REFUSED. run_pipeline.py does not try it again, ships
 the rest with the old trail files, and ends the run as 6 (red for the heartbeat
@@ -125,29 +127,37 @@ def _keep(doc, report):
     try:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"  the full list: {report}")
+        print(f"  noted in {report}")
     except OSError as exc:      # the refusal stands without its report
         print(f"  (the report could not be written: {exc})")
 
 
-def standing_refusal(report=REPORT):
-    """The line of the last export's refusal, or None when it went through."""
+def standing_refusal(report=None):
+    """Why the lab is ahead of the live walks, or None when they are the same."""
+    report = Path(report or REPORT)
     try:
-        return json.loads(Path(report).read_text(encoding="utf-8"))["line"]
+        return json.loads(report.read_text(encoding="utf-8"))["line"]
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return f"trail gate: {report} cannot be read ({type(exc).__name__})"
 
 
-def went_through(live, countries, report=REPORT):
-    """An export wrote its files: end a standing refusal, unless it left out a
-    country that is live (its rows are still the ones the lab moved away from)."""
-    if report is not None and {old["cc"] for old in live.values()} <= set(countries):
+def stand(why, report):
+    """The lab moves away from the live files now. A refusal that stands already
+    keeps its own line: it names the walks."""
+    if report is not None and standing_refusal(report) is None:
+        _keep({"date": date.today().isoformat(), "line": f"trail gate: {why}"}, report)
+
+
+def went_through(live, written, report):
+    """An export wrote the files of `written`: the lab and the live files are the
+    same again, unless a live country was left out. `live` is every live walk."""
+    if report is not None and {old["cc"] for old in live.values()} <= set(written):
         Path(report).unlink(missing_ok=True)
 
 
-def refuse_plain(why, report=REPORT):
+def refuse_plain(why, report):
     """A refusal with no list of walks behind it."""
     line = f"trail gate {why}"
     print(f"REFUSED {line}; nothing was written or deleted")
@@ -155,7 +165,7 @@ def refuse_plain(why, report=REPORT):
     return RC_REFUSED
 
 
-def refuse(line, live, lost, n_new, report=REPORT):
+def refuse(line, live, lost, n_new, report):
     """Say it in the log, keep who would leave, return the exit code."""
     best = sorted(lost, key=lambda k: -(live[k]["rating"] or 0))
     doc = {"date": date.today().isoformat(), "line": line, "live": len(live), "new": n_new,

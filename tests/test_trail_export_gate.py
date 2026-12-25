@@ -246,6 +246,106 @@ def test_a_trial_in_another_folder_says_nothing_about_the_live_files(exporter, m
     assert not report.exists()
 
 
+# --- the exporter to its end: what it writes, deletes and leaves standing -------
+
+@pytest.fixture
+def whole(monkeypatch, tmp_path):
+    """The exporter with a lab of plain rows. run(rows, countries) with rows {id: country}."""
+    pytest.importorskip("psycopg")
+    import export_wire as ew
+    out, report, lab = tmp_path / "trails", tmp_path / "gate.json", {}
+    monkeypatch.setattr(ew.export_gate, "REPORT", report)
+    monkeypatch.setattr(ew, "OUT_DIR", out)
+    monkeypatch.setattr(ew, "connect", lambda: Conn())
+    monkeypatch.setattr(ew.route_schema, "ensure_schema", lambda *a, **k: None)
+    monkeypatch.setattr(ew, "Hierarchy", lambda *a: type("Tree", (), {"resolve_parent": None}))
+    monkeypatch.setattr(ew.route_schema, "summary_from_row", lambda *a: None)
+    monkeypatch.setattr(ew.route_schema, "wire_keys", lambda s: {})
+    monkeypatch.setattr(ew, "fetch_stops", lambda *a: {})
+    monkeypatch.setattr(ew, "fetch_images", lambda *a: {})
+    monkeypatch.setattr(ew, "published_ids", lambda *a: set(lab))
+    monkeypatch.setattr(ew, "fetch_trips", lambda conn, statuses, ccs, tol: [
+        {"id": i, "wire_geom": '{"type": "LineString", "coordinates": [[4, 50], [4.1, 50.1]]}', "quality": 1,
+         "status": "published", "country": cc, "description": None, "title": f"Walk {i}", "category": "hike", "n_full": 2, "n_wire": 2}
+        for i, cc in lab.items() if not ccs or cc in ccs])
+    monkeypatch.setattr(ew, "wire_item", lambda t, n, h: {
+        "id": t["id"], "t": "r", "category": "hike", "name": t["title"], "country": t["country"], "rating": 6.5,
+        "attribution_text": "OSM", "distance_m": 5000, "f": {}})
+    monkeypatch.setattr(ew, "detail_item", lambda t, *a: {"id": t["id"]})
+    monkeypatch.setattr(ew.nature_tiers, "read_raw", lambda *a: ({}, {}))
+    monkeypatch.setattr(ew.nature_tiers, "stamp_rows", lambda kind, items, read: [i.update(v5={**V5, "score": 5.0}) for i in items] and len(items))
+    monkeypatch.setattr(ew, "facet_counts", lambda rows: {})
+    monkeypatch.setattr(ew.treks, "build", lambda *a, **k: ([], {}, {"treks": 0, "stages_in_treks": 0, "refused": {}}))
+    monkeypatch.setattr(ew.treks, "apply", lambda *a: None)
+    monkeypatch.setattr(ew.treks, "REPORT", tmp_path / "treks.json")
+    monkeypatch.setattr(ew.way_back, "apply", lambda *a: {"rows": 0, "treks": 0, "pt_unknown": 0})
+
+    def run(rows, countries, *args):
+        lab.clear()
+        lab.update(rows)
+        monkeypatch.setattr(sys, "argv", ["export_wire.py", "--out", str(out), "--countries", countries, *args])
+        return ew.main()
+    first = {**{i: "BE" for i in range(100)}, **{i: "NL" for i in range(100, 200)}}
+    assert run(first, "BE,NL") == 0 and not report.exists()
+    return ew, out, report, run, first
+
+
+def details(out):
+    return {int(p.stem) for p in (out / "trip").glob("*.json")}
+
+
+def test_a_whole_export_writes_prunes_and_leaves_nothing_standing(whole):
+    _, out, report, run, first = whole
+    assert details(out) == set(first)
+    report.write_text('{"line": "trail gate rows_lost: an older refusal"}', encoding="utf-8")
+    assert run({i: cc for i, cc in first.items() if i > 1}, "BE,NL") == 0
+    assert details(out) == set(first) - {0, 1} and not report.exists()
+
+
+def test_an_export_of_one_country_leaves_the_others_whole(whole):
+    """Half of the Dutch walks are gone from the lab; NL.json still lists them."""
+    _, out, report, run, first = whole
+    nl = (out / "NL.json").read_bytes()
+    eg.stand("the lab is ahead", report)
+    assert run({i: cc for i, cc in first.items() if i < 150}, "BE") == 0
+    assert details(out) == set(first) and (out / "NL.json").read_bytes() == nl
+    assert "the lab is ahead" in eg.standing_refusal(report)
+
+
+def test_a_country_that_was_not_written_keeps_its_walks_and_the_mark(whole, monkeypatch):
+    ew, out, report, run, first = whole
+    monkeypatch.setattr(ew, "validate_listed", lambda rows: ["a listed row with a rating"])
+    assert run({i: cc for i, cc in first.items() if i > 1}, "BE,NL") == 0
+    assert details(out) == set(first) and "not finished" in eg.standing_refusal(report)
+
+
+def test_an_exporter_that_dies_leaves_the_mark(whole, monkeypatch):
+    ew, out, report, run, first = whole
+
+    def dies(*a):
+        raise MemoryError
+    monkeypatch.setattr(ew, "fetch_images", dies)
+    with pytest.raises(MemoryError):
+        run(first, "BE,NL")
+    assert "not finished" in eg.standing_refusal(report)
+    report.unlink()
+    assert run(first, "BE,NL", "--dry-run") == 0 and not report.exists(), "a dry run that finds nothing leaves no mark"
+
+
+def test_the_publish_gate_that_puts_the_old_walks_back_says_so(tmp_path, monkeypatch):
+    pub = load("publish_walks", ROOT / "pipeline/field_stubs/publish.py")
+    report = tmp_path / "gate.json"
+    monkeypatch.setattr(pub, "ROOT", tmp_path)
+    monkeypatch.setattr(pub, "SNAP_ROOT", tmp_path / "snap")
+    monkeypatch.setattr(pub.export_gate, "REPORT", report)
+    monkeypatch.setattr(pub.subprocess, "run", lambda c, cwd=None: type("Done", (), {"returncode": 0}))
+    monkeypatch.setattr(pub.gate, "run", lambda *a, **k: 1)
+    assert pub.main(["--layer", "trails", "--", "py", "pipeline/outdoor/derive_outdoor_pages.py"]) == 1
+    assert not report.exists(), "a step that exports no walks says nothing about the lab"
+    assert pub.main(["--layer", "trails", "--", "py", "pipeline/trails/export_wire.py"]) == 1
+    assert "put the old walks back" in eg.standing_refusal(report)
+
+
 # --- what else reads the lab in the same run -----------------------------------
 
 def test_a_refusal_stands_until_an_export_of_every_live_country(tmp_path):
@@ -258,12 +358,16 @@ def test_a_refusal_stands_until_an_export_of_every_live_country(tmp_path):
     assert eg.standing_refusal(report) is None
     report.write_text("{", encoding="utf-8")
     assert eg.standing_refusal(report), "a report nobody can read is no go"
+    report.unlink()
+    eg.refuse_plain("rows_lost: these walks", report)
+    eg.stand("the last trail export has not finished", report)
+    assert "these walks" in eg.standing_refusal(report), "the line that names the walks stays"
 
 
 def test_the_weekly_rating_leaves_the_walks_alone_while_a_refusal_stands(tiers, tmp_path, monkeypatch, capsys):
     nt, asked = tiers
     monkeypatch.setattr(nt, "KINDS", ("trails",))
-    monkeypatch.setattr(eg.standing_refusal, "__defaults__", (tmp_path / "gate.json",))
+    monkeypatch.setattr(eg, "REPORT", tmp_path / "gate.json")
     eg.refuse_plain("v5: no lab", tmp_path / "gate.json")
     monkeypatch.setattr(nt, "write_kind", lambda *a: pytest.fail("the live walks were written"))
     assert nt.apply() == {} and asked == []

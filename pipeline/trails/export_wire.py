@@ -1485,11 +1485,16 @@ def main():
     try:
         # A trial into another folder says nothing about the files that are live.
         report = export_gate.REPORT if out_dir.resolve() == OUT_DIR.resolve() else None
-        live = export_gate.read_live(out_dir, set(countries))
+        live_all = export_gate.read_live(out_dir)
+        live = {k: old for k, old in live_all.items() if not countries or old["cc"] in countries}
         reasons = export_gate.load_reasons()
     except (export_gate.LiveUnreadable, OSError, ValueError, KeyError, TypeError) as exc:
         return export_gate.refuse_plain(exc, report)
 
+    # Until this run has written its files the lab may be ahead of them, also
+    # when it dies on the way.
+    if not args.dry_run:
+        export_gate.stand("the last trail export has not finished", report)
     conn = connect()
     with conn.cursor() as cur:      # labs created before the review app exists
         cur.execute(REVIEWS_DDL.read_text(encoding="utf-8"))
@@ -1666,7 +1671,7 @@ def main():
           + ", ".join(f"{k} {v}" for k, v in trek_report["refused"].items()))
 
     total_bytes, index_countries, credits = 0, [], set()
-    listed_total = 0
+    listed_total, written = 0, set()
     for country in wanted:
         rows = by_country.get(country, [])
         items = items_of[country]
@@ -1686,6 +1691,7 @@ def main():
         payload = country_file(country, rated, listed, generated_at,
                                args.tolerance, treks_by_cc.get(country))
         size = write_json(out_dir / f"{country}.json", payload)
+        written.add(country)
         total_bytes += size
         credits.update(payload["attribution"])
         index_countries.append({"country": country, "n_trips": len(rated),
@@ -1716,7 +1722,9 @@ def main():
     # A held-back trip is published but deliberately absent from the wire, so
     # its detail file goes too: nothing is served that no country file lists.
     held_back = {t["id"] for t in no_summary} if args.require_summary else set()
-    dropped = prune_details(detail_dir, live_ids - held_back)
+    # A country whose file this run did not write still lists its old walks.
+    old_files = {int(k) for k, old in live_all.items() if old["cc"] not in written}
+    dropped = prune_details(detail_dir, (live_ids - held_back) | old_files)
 
     # The quota model ships with the data (invariant 2), the same block the
     # beach, lake and mountain indexes carry; trails was the one quota-bearing
@@ -1765,7 +1773,7 @@ def main():
     # the country files just written, so it can never disagree with them.
     import export_top
     export_top.build(out_dir)
-    export_gate.went_through(live, wanted, report)
+    export_gate.went_through(live_all, written, report)
     return 0
 
 
