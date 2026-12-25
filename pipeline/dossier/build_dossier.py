@@ -607,6 +607,18 @@ def compose_gallery(dest, highlights, nearby, tasl, refusals, target=8,
 # ---------------------------------------------------------------- S3 intro
 
 TEMPLATE_BLURB_RE = re.compile(r"known for its|worth a look for", re.I)
+PART_NAMES = {"highlights": "depth", "acclaim": "recognition"}
+
+
+def part_names(components):
+    """The score's parts under their v5 names. A part already there wins, as in sync-data.mjs."""
+    out = {k: v for k, v in components.items() if k not in PART_NAMES}
+    for old, new in PART_NAMES.items():
+        if old in components and new not in out:
+            out[new] = components[old]
+    return out
+
+
 PAREN_TAIL_RE = re.compile(r"\s*\([^)]*\)\s*$")
 SENT_RE = re.compile(r"(?<=[.!?])\s+")
 
@@ -1841,6 +1853,10 @@ def build_one(dest, ctx, refusal_log):
         verdict = {k: r[k] for k in
                    ("score", "tier", "label", "hidden_gem", "confidence",
                     "inputs_present", "components") if r.get(k) is not None}
+        # The rating writer puts its own names on the served copy; the wire and
+        # these pages say depth and recognition (T763, sync-data.mjs renames too).
+        if verdict.get("components"):
+            verdict["components"] = part_names(verdict["components"])
         for k in ("country_rank", "country_n", "country_top_pct",
                   "country_tied", "country_badge",
                   "country_percentile", "class_percentile"):

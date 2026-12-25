@@ -34,6 +34,10 @@ Layers:
                airports[], car rule, monthly crowds and climate writers)
 
 Layer rules on top of the two above (T640 wiring, from T642's fixes):
+    dossier       a drop whose cause is checked passes and is printed with its
+                  count and reason (dossier_drops.py: nature rows that left
+                  their own file, a template line, a badge past its rank, a
+                  short named list). Any other drop fails as before.
     LAYER_RANGES  ranges that only make sense in one layer (transfer minutes,
                   a crowd share), so a key name that means something else in
                   another layer is not judged by them.
@@ -64,6 +68,9 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dossier_drops  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -300,10 +307,22 @@ def coverage(rows, ids):
     return counts
 
 
-def judge(prev_rows, new_rows, allow_row_loss=False, label="", layer=None):
-    """Return (fail_lines, info_lines) for one file or one whole layer."""
+def judge(prev_rows, new_rows, allow_row_loss=False, label="", layer=None, why=None, meant=None):
+    """Return (fail_lines, info_lines) for one file or one whole layer.
+    `why(row, key)` gives the checked reason of a drop or None (the dossier
+    layer, dossier_drops.py); a drop with a reason goes to `meant`, a dict of
+    reason to labels, and not to the fail lines."""
     fails, info = [], []
-    lost = sorted(set(prev_rows) - set(new_rows))
+
+    def is_meant(rows, key=None):
+        reasons = [why(r, key) for r in rows] if why else []
+        if not reasons or not all(reasons):
+            return False
+        for r, reason in zip(rows, reasons):
+            meant.setdefault(reason, []).append(f"{label}{r}{'.' + key if key else ''}")
+        return True
+
+    lost = [r for r in sorted(set(prev_rows) - set(new_rows)) if not is_meant([r])]
     if lost:
         line = f"{label}rows lost: {len(lost)} (first {lost[:5]})"
         (info if allow_row_loss else fails).append(line)
@@ -311,6 +330,9 @@ def judge(prev_rows, new_rows, allow_row_loss=False, label="", layer=None):
     cp, cn = coverage(prev_rows, both), coverage(new_rows, both)
     for k in sorted(cp):
         if cn.get(k, 0) < cp[k]:
+            gone = [r for r in both if k in flat_keys(prev_rows[r]) and k not in flat_keys(new_rows[r])]
+            if is_meant(gone, k):
+                continue
             fails.append(f"{label}coverage fell: {k} {cp[k]} -> {cn.get(k, 0)}")
     for k in sorted(cp):
         n_lost = sum(1 for r in both if k in flat_keys(prev_rows[r]) and k not in flat_keys(new_rows[r]))
@@ -339,6 +361,7 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
     lost_total = 0
     base = Path(base) if base else ROOT
     all_fail, all_info = [], []
+    reasons, meant = (dossier_drops.Reasons(base) if layer == "dossier" else None), {}
     if kind == "dict":
         files = [rel]
     else:
@@ -367,8 +390,12 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
                 all_fail.append(f"{f}: {n_bad} value(s) out of range, e.g. " + "; ".join(bad[:5]))
             continue
         lost_total += len(set(prev_rows) - set(new_rows))
+        why = None
+        if reasons:
+            def why(r, k, place=Path(f).stem, old=prev_rows, new=new_rows):
+                return reasons.why(place, old, new, r, k)
         fl, inf = judge(prev_rows, new_rows, allow_row_loss or bounded,
-                        label=f"{f}: ", layer=layer)
+                        label=f"{f}: ", layer=layer, why=why, meant=meant)
         all_fail += fl
         all_info += inf
     print(f"[gate:{layer}] {len(files)} file(s), rows {tot_prev} -> {tot_new}, "
@@ -381,6 +408,9 @@ def run(layer, ref, countries, allow_row_loss, verbose, base=None, prev_dir=None
             all_fail.append(line)
         else:
             print(f"[gate:{layer}] {line}")
+    for reason, where in sorted(meant.items(), key=lambda kv: -len(kv[1])):
+        print(f"[gate:{layer}] meant, {len(where)} time(s): {reason} "
+              f"(e.g. {', '.join(w.rsplit('/', 1)[-1] for w in where[:3])})")
     if verbose:
         for line in all_info:
             print("  info:", line)
