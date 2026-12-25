@@ -6,6 +6,7 @@ import {
 } from '../lib/appData.js';
 import { initForLoad } from '../lib/urlState.js';
 import { withOriginRoutes, defaultOrigin, originHome } from '../lib/origins.js';
+import { withCatalogueMonths } from '../lib/monthCatalogue.js';
 import { loadFlightFile, loadAirlines } from '../lib/flights/flightData.js';
 import { homeAirports } from '../lib/airportReach.js';
 import { addDays, todayISO } from '../lib/dates.js';
@@ -138,11 +139,15 @@ export function useAppData(init, setChoices, departDate, setDepartDate, returnDa
   // The effective origin: the user's choice once known, else the data's default.
   const effectiveOrigin = origin || (raw ? defaultOrigin(raw) : null);
 
+  // E5: every place's best and good months from the one month score, before
+  // the routes copy the records, so every screen reads the same lists.
+  const dated = useMemo(() => withCatalogueMonths(raw), [raw]);
+
   // Every destination's air routes rebuilt for the chosen origin. Re-derives
   // (and so reprices the whole app) whenever the origin changes.
-  const routed = useMemo(() => (raw && effectiveOrigin
-    ? withOriginRoutes(raw, effectiveOrigin)
-    : null), [raw, effectiveOrigin]);
+  const routed = useMemo(() => (dated && effectiveOrigin
+    ? withOriginRoutes(dated, effectiveOrigin)
+    : null), [dated, effectiveOrigin]);
 
   // The home airport's flight prices (T517): the sweep's file, both
   // directions, plus the airline names and logos. `data.flights` is null

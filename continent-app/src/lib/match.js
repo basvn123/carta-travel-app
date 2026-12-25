@@ -15,9 +15,16 @@
  *
  * The match reorders and explains; it never changes the place's own score,
  * and an empty taste returns null so every screen behaves as before.
+ *
+ * With engine E6 on (config/flags.json) the fit, the order and the percent
+ * come from lib/placeFit.js, which reads the whole place and not only its
+ * profile: pass it as `opts.place`. Without it, or with E6 off, the formula
+ * above answers.
  */
 import RATING from '../../config/rating.json' with { type: 'json' };
 import { normalizeTaste, hasMatchSignal } from './taste.js';
+import { isOn } from './flags.js';
+import { barValue, chanceOf, orderOf, wishFit } from './placeFit.js';
 
 export const MATCH = Object.freeze({ ...RATING.match });
 
@@ -43,6 +50,12 @@ function crowdIn(profile, month) {
   return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
 }
 
+/** True when the traveller avoids heat and the month's mean high is over heat_max_c. */
+function tooHot(profile, m, opts) {
+  const tmax = opts.tmax ?? (m >= 1 && m <= 12 ? profile.tmax_by_month?.[m - 1] : null);
+  return !!opts.avoidHeat && tmax != null && Number(tmax) > MATCH.heat_max_c;
+}
+
 /**
  * The fit of one place: { F, pct, bars[], conflicts[], top } or null when the
  * taste is empty or the place has no profile.
@@ -55,15 +68,20 @@ function crowdIn(profile, month) {
  * "avoid heat" answer) adds the heat conflict when the month's mean high is
  * over heat_max_c; the high is `opts.tmax` or the profile's tmax_by_month
  * (T787). The taste itself has no heat answer, so Explore never adds it.
+ *
+ * `opts.place` (the whole place) lets E6 answer. `F` is then the chance that
+ * the traveller is glad they went, `pct` that chance in whole percents and
+ * `order` the figure the list is sorted by, so the three always agree.
  */
 export function fit(taste, profile, month = null, opts = {}) {
   if (!hasMatchSignal(taste) || !profile) return null;
   const t = normalizeTaste(taste);
+  const place = opts.place && isOn('E6') ? opts.place : null;
   const bars = [];
   let num = 0;
   let den = 0;
   for (const k of t.likes) {
-    const p = likeValue(profile, k);
+    const p = place ? barValue(place, k) : likeValue(profile, k);
     if (p == null) continue;
     bars.push({ key: k, kind: 'like', p, fact: likeFact(profile, k) });
     num += MATCH.like_weight * p;
@@ -96,16 +114,22 @@ export function fit(taste, profile, month = null, opts = {}) {
     if (crowd != null && crowd >= MATCH.busy_min_tier) conflicts.push({ key: 'busy', c: MATCH.conflicts.busy, month: m });
   }
   if (t.noCar && profile.car_need === true) conflicts.push({ key: 'car', c: MATCH.conflicts.car });
-  const tmax = opts.tmax ?? (m >= 1 && m <= 12 ? profile.tmax_by_month?.[m - 1] : null);
-  if (opts.avoidHeat && tmax != null && Number(tmax) > MATCH.heat_max_c) {
+  if (tooHot(profile, m, opts)) {
     conflicts.push({ key: 'heat', c: MATCH.conflicts.heat, month: m || null });
+  }
+
+  const top = bars.filter((b) => b.p >= 0.5).sort((a, b) => b.p - a.p);
+  if (place) {
+    const order = orderIn(t, place, month, opts);
+    if (order == null) return null;
+    const F = chanceOf(order);
+    return { F, pct: Math.round(F * 100), order, bars, conflicts, top };
   }
 
   // Nothing the place could be weighed on (a no-car answer alone is a
   // conflict, not a fit): no match, the screens keep their quality order.
   if (den === 0) return null;
   const F = clamp01((num / den) * conflicts.reduce((x, c) => x * c.c, 1));
-  const top = bars.filter((b) => b.p >= 0.5).sort((a, b) => b.p - a.p);
   return { F, pct: Math.round(F * 100), bars, conflicts, top };
 }
 
@@ -126,9 +150,11 @@ const weightOf = (b) => (b.kind === 'like' ? MATCH.like_weight : b.kind === 'siz
  *             `conflict` (each factor takes its part of what the ones
  *             before it left), so every conflict row carries its figure
  *   pct       f.pct: sum(rows.points) - conflict === pct, always
+ *
+ * Null for an E6 fit: its percent is a chance on a curve, not a sum of bars.
  */
 export function matchPoints(f) {
-  if (!f || !Array.isArray(f.bars) || !f.bars.length) return null;
+  if (!f || f.order != null || !Array.isArray(f.bars) || !f.bars.length) return null;
   const den = f.bars.reduce((s, b) => s + weightOf(b), 0);
   if (!(den > 0)) return null;
   const raw = f.bars.map((b) => (weightOf(b) * b.p) / den * 100);
@@ -187,13 +213,24 @@ export function qualityOf(place, month = null) {
   return ms != null && Number.isFinite(Number(ms)) ? Number(ms) : Number(r.score);
 }
 
+/** E6's order figure of a place, or null when it is unrated: the same for the list and for the percent. */
+function orderIn(t, place, month, opts) {
+  const q = qualityOf(place, month);
+  if (q == null) return null;
+  return orderOf(wishFit(t, place, month, { crowd: crowdIn(place.taste, month), heat: tooHot(place.taste, Number(month), opts) }), q);
+}
+
 /**
  * The "For you" order key: Q + lambda (F - 0.5). Null for an empty taste or
- * an unrated place, so the caller keeps its own order.
+ * an unrated place, so the caller keeps its own order. With E6 on it is the
+ * order figure of lib/placeFit.js on the same 0 to 10 scale, for the callers
+ * that mix it with a quality or add a shift (recommend/persona.js).
  */
 export function forYou(place, taste, month = null, opts = {}) {
   const q = qualityOf(place, month);
   if (q == null) return null;
+  // The order needs no bars and no reasons, and a phone sorts the whole catalogue.
+  if (isOn('E6')) return hasMatchSignal(taste) && place.taste ? 10 * orderIn(normalizeTaste(taste), place, month, opts) : null;
   const f = fit(taste, place?.taste, month, opts);
   if (!f) return null;
   return q + MATCH.lambda * (f.F - 0.5);
@@ -209,6 +246,8 @@ export function sortForYou(list, taste, month = null, opts = {}) {
     const s = forYou(p, taste, month, opts);
     return { p, i, s: s ?? -Infinity, q: qualityOf(p, month) ?? -Infinity };
   });
-  keyed.sort((a, b) => (b.s - a.s) || (b.q - a.q) || (a.i - b.i));
+  // E6: a tie goes to the better known place, not to the one the file lists first.
+  const fame = isOn('E6') ? (p) => Number(p?.rating?.fame) || 0 : () => 0;
+  keyed.sort((a, b) => (b.s - a.s) || (b.q - a.q) || (fame(b.p) - fame(a.p)) || (a.i - b.i));
   return keyed.map((k) => k.p);
 }

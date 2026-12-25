@@ -5,6 +5,8 @@
 // its own seasonality).
 
 import { busiestMonth } from './when.js';
+import { isOn } from './flags.js';
+import { SCALE } from './monthScore.js';
 
 export const CROWD_TIER_KEYS = ['crowd.quiet', 'crowd.moderate', 'crowd.busy', 'crowd.crowded'];
 
@@ -14,7 +16,10 @@ const validTier = (n) => Number.isInteger(n) && n >= 0 && n <= 3;
  * The crowd answer for the traveller's `when`:
  *   { kind: 'tier', tier, month }            one month's tier word
  *   { kind: 'pattern', quiet:[m], busy:[m] } any time, from the monthly series
- *   { kind: 'flat', tier }                   any time, the same all year
+ *   { kind: 'flat', tier }                   any time, the same all year; with
+ *                                            E5 also a year whose calmest month
+ *                                            is not quiet or whose busiest is
+ *                                            not busy (F-7), at its yearly level
  *   null                                     no data for the question: NotYet
  * A month asked for without a monthly series is null, never the annual tier
  * dressed as that month's.
@@ -28,6 +33,9 @@ export function crowdFor(crowding, when) {
     const lo = Math.min(...tiers);
     const hi = Math.max(...tiers);
     if (lo === hi) return { kind: 'flat', tier: lo };
+    // F-7: the line words the two ends "Quiet" and "busy". Brussels' calmest
+    // month is busy, so that sentence would be untrue there.
+    if (isOn('E5') && (lo > SCALE.quiet_tier || hi < SCALE.busy_tier) && validTier(crowding.tier)) return { kind: 'flat', tier: crowding.tier };
     const at = (v) => tiers.map((x, i) => (x === v ? i + 1 : 0)).filter(Boolean);
     return { kind: 'pattern', quiet: at(lo), busy: at(hi) };
   }

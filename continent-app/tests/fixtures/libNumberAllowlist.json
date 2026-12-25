@@ -26,12 +26,8 @@
   "ask/rank.js": {
    "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps); not a euro amount",
    "names": [
-    "WARM_C",
     "PICKS"
-   ],
-   "ruleNumbers": {
-    "WARM_C": "E5 one month: the warm-day cut-off in Ask; moves to config with E5 (ROADMAP G4)"
-   }
+   ]
   },
   "ask/scope.js": {
    "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Viantra lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Two records of one town stand at most 30 km apart. Counts, head counts and km, not a euro amount",
@@ -175,12 +171,8 @@
     "MAX_TRIP_TYPES",
     "SHORT_HOP_KM",
     "MAX_DRIVE_H",
-    "MIN_TAGGED",
-    "HOT_C"
-   ],
-   "ruleNumbers": {
-    "HOT_C": "E5 one month: the heat cut-off, the same idea as when.guide.hot_c; moves to config with E5 (ROADMAP G4)"
-   }
+    "MIN_TAGGED"
+   ]
   },
   "coverageCases.js": {
    "why": "geodesy or a distance cut for places and maps; not a euro amount",
@@ -1034,17 +1026,13 @@
    ]
   },
   "recommend/rows.js": {
-   "why": "how many rows and cards the result shows, 20 C as warm and crowd tier 1 as quiet; counts and cut-offs, not a euro amount",
+   "why": "how many rows and cards the result shows and crowd tier 1 as quiet; counts and cut-offs, not a euro amount",
    "names": [
     "MAX_ROWS",
     "QUIET_MAX",
     "ROW_CARDS",
-    "ROW_MIN_NEW",
-    "WARM_MIN"
-   ],
-   "ruleNumbers": {
-    "WARM_MIN": "E5 one month: the warm-day cut-off of the result rows; moves to config with E5 (ROADMAP G4)"
-   }
+    "ROW_MIN_NEW"
+   ]
   },
   "whereabouts.js": {
    "why": "how far away still reads as near the home area, 250 km; km, not a euro amount",

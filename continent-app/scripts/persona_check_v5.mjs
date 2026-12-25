@@ -21,7 +21,7 @@ const list = Object.entries(wire.destinations)
 
 export function topFor(persona, n = 10) {
   return sortForYou(list, persona.taste, persona.month).slice(0, n).map((p) => {
-    const f = fit(persona.taste, p.taste, persona.month);
+    const f = fit(persona.taste, p.taste, persona.month, { place: p });
     return {
       id: p.id, city: p.city, country: p.country, cls: p.place?.class ?? null,
       score: p.rating.score, pct: f?.pct ?? null,

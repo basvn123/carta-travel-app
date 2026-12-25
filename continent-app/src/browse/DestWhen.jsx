@@ -121,8 +121,8 @@ export function DestWhen({ p }) {
   const months = React.useMemo(() => monthsOf(destination.climate, destination.crowding),
     [destination.climate, destination.crowding]);
   const risk = React.useMemo(() => shownRisk(destination.climate), [destination.climate]);
-  const bestShown = React.useMemo(() => bestMonthsFor(destination.climate, !!heatGuard).best,
-    [destination.climate, heatGuard]);
+  const bestShown = React.useMemo(() => bestMonthsFor(destination.climate, !!heatGuard, destination).best,
+    [destination, heatGuard]);
   const verdict = React.useMemo(() => whenVerdict(months, bestShown),
     [months, bestShown]);
   const standing = React.useMemo(() => crowdStanding(destination.id, data?.destinations),

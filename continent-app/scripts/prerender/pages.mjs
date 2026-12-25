@@ -24,6 +24,8 @@ import { fmtHours } from '../../src/lib/format.js';
 import { foodBreakdown, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { cheapestStayMonths } from '../../src/lib/costIndex.js';
 import { seasonCurve } from '../../src/lib/stayPrice.js';
+import { bestMonthsFor } from '../../src/lib/heatRisk.js';
+import { isOn } from '../../src/lib/flags.js';
 import { ratingWords } from '../../src/lib/rating.js';
 import * as B from '../../src/lib/beachStory.js';
 import * as L from '../../src/lib/lakeStory.js';
@@ -463,7 +465,10 @@ export function destPage(dos, ctx) {
   const cost = ctx.costOf(dos.id);
   const measured = cost && cost.stayLevel === 'city';
   const v = dos.verdict || {};
-  const best = (dos.when?.best || []).map((m) => monthLang(ctx.lang || 'en', m)).filter(Boolean);
+  // E5: the months the app names, from the catalogue record (its shard leaves the id and position to the boot index).
+  const row = isOn('E5') ? ctx.destRow(dos.id) : null;
+  const best = bestMonthsFor({ best: dos.when?.best }, false, row?.climate ? { ...row, id: dos.id, lat: ctx.destLat?.(dos.id) ?? pl.lat } : null).best
+    .map((m) => monthLang(ctx.lang || 'en', m)).filter(Boolean);
   // T368 (owner call T362 on T205-g): on a page that is not English the
   // English-only Wikivoyage intro is displaced by sentences derived from the
   // structured fields (derived.mjs). ctx.lang is unset for the English build.
