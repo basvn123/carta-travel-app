@@ -320,6 +320,8 @@
 .trip-more-item.is-out .trip-more-out { margin-inline-start: auto; color: var(--text-2); }
 .trip-more-item.is-out, .trip-more-item.is-out:hover { text-decoration: none; }
 .trip-more-menu .dayt-menu-up .tff-menu-disc svg { transform: rotate(180deg); }
+/* While a file is made, the kit's ring turns in the row's disc, not over the row. */
+.dayh-share-sheet .tff-menu-disc { position: relative; }
 
 @media (prefers-reduced-motion: no-preference) {
   .day-ws .dayp .dayt.is-grid > li.dayt-stop { transition: background var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle); }
