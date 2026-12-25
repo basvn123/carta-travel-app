@@ -14,6 +14,11 @@
  *                        and run through logic.mjs scanUpload: a cleaned file
  *                        replaces the stored one, a refused one is removed;
  *                        upload_mark_scanned records the result.
+ *   4. the circle photos step 2 again for circle_photo_purge_queue (093) and
+ *                        the bucket circle-album, after asking the chat once
+ *                        more that no message uses the file (logic.mjs
+ *                        purgeCirclePhotos). Without 093 it does nothing. Last,
+ *                        so a slow bucket never holds up an upload's scan.
  *
  * Secrets: UPLOADS_SCAN_SECRET (a long random string, also the vault secret
  * uploads_scan_secret). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set by
@@ -22,7 +27,9 @@
  * called here, Claude or otherwise.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { BUCKET, PURGE_BATCH, SCAN_BATCH, scanUpload, secretOk, splitPurge } from './logic.mjs';
+import {
+  BUCKET, PURGE_BATCH, SCAN_BATCH, circlePhotoCalls, purgeCirclePhotos, scanUpload, secretOk, splitPurge,
+} from './logic.mjs';
 
 const env = (k: string) => Deno.env.get(k) || '';
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
@@ -105,5 +112,6 @@ Deno.serve(async (req) => {
   const { data: swept, error: sweepErr } = await db.rpc('uploads_sweep');
   const purged = await purge(db);
   const scanned = await scan(db);
-  return json(200, { swept: sweepErr ? { code: 'sweep' } : swept, ...purged, ...scanned });
+  const circlePhotos = await purgeCirclePhotos(circlePhotoCalls(db));
+  return json(200, { swept: sweepErr ? { code: 'sweep' } : swept, ...purged, circlePhotos, ...scanned });
 });
