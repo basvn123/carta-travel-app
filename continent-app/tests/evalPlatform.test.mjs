@@ -79,6 +79,15 @@ test('results: write, history and the dashboard page', () => {
     assert.match(md, /\| X \(`ask`\) \| pass \| yes \|/);
     assert.match(md, /60\.0%/);
     assert.doesNotMatch(md, /[–—]/);
+    assert.match(md, /Result: \*\*ok\*\*/);
+    // A skipped eval measured nothing, so its page may not call the gate ok.
+    const skip = { ...r, eval: 'ask', status: 'skipped', headline: { ...r.headline, value: null }, gate: { ...r.gate, ok: true, failures: [] } };
+    const only = join(dir, 'skipped');
+    writeResult(skip, only);
+    writeResult(skip, only);
+    const page = dashboard(only);
+    assert.match(page, /Result: \*\*not measured\*\*/);
+    assert.doesNotMatch(page, /Result: \*\*ok\*\*|Infinity/);
     assert.throws(() => writeResult({ ...r, kind: 'nope' }, dir), /not valid/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
