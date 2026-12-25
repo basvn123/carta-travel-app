@@ -35,10 +35,11 @@ All costs are per person, in EUR, and every one of them is an estimate. The
 wire labels them that way and so does the app.
 """
 
+import json
 import math
 import re
 
-from trip_sources import fold, haversine_km
+from trip_sources import ROOT, fold, haversine_km
 
 # ---------------------------------------------------------------------------
 # 1. GETTING THERE
@@ -153,6 +154,25 @@ MAINLAND_OVERRIDES = {
 }
 
 
+# The same file the app reads. The catalogue's road_connected flag is set on
+# the island airports only, so Taormina read as mainland without it.
+ISLANDS = json.loads((ROOT / "continent-app" / "config" / "islands.json")
+                     .read_text(encoding="utf-8"))
+BRIDGED = MAINLAND_OVERRIDES | set(ISLANDS["bridged"])
+
+
+def island_at(d):
+    """The island a stop stands on by its position, or None."""
+    lat, lon = d.get("lat"), d.get("lon")
+    if lat is None or lon is None:
+        return None
+    for b in ISLANDS["boxes"]:
+        s, n, w, e = b["box"]
+        if b["iso2"] == d.get("iso2") and s <= lat <= n and w <= lon <= e:
+            return b["id"]
+    return None
+
+
 def landmass_of(d):
     """Landmass id for a stop. Two stops join overland iff these are equal."""
     if not d:
@@ -178,9 +198,12 @@ def landmass_of(d):
         # every Faroese place as its own landmass left the whole country
         # without a single day trip.
         return "fo-main" if city not in FO_FERRY_ONLY else ("fo:" + city)
+    if city in BRIDGED:
+        return "continent"
+    island = island_at(d)
+    if island:
+        return island
     if (d.get("transit") or {}).get("road_connected") is False:
-        if city in MAINLAND_OVERRIDES:
-            return "continent"
         return ISLAND_GROUP.get(city) or ("island:" + city)
     return "continent"
 
