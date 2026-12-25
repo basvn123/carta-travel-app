@@ -10,7 +10,7 @@
  {
   "key": "AT:private",
   "old": 248,
-  "new": 76,
+  "new": 78,
   "reason": "Hostel rooms dearer than the town's own 4-star hotels went (Lech 455, St Anton 472 euro), and Soelden 396 for being over three times the country median; Vienna, Salzburg and Innsbruck stay",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
@@ -66,8 +66,16 @@
  {
   "key": "all:private:places",
   "old": 1529,
-  "new": 850,
-  "reason": "679 went: 392 had no real hostel row left (apartments and hotels from the hostel search), 158 cost more than the town's 4-star hotels, 93 were over three times the country median, 36 belong to the wrong lists of search_text.json",
+  "new": 868,
+  "reason": "669 went and 8 came, the ten cities among them: 392 had no real hostel row left (apartments and hotels from the hostel search), 155 cost more than the town's 4-star hotels, 94 were over three times the country median, 21 belong to a list of another town, 7 rest on a hostel price no bed can have",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-25"
+ },
+ {
+  "key": "SK:dorm:towns",
+  "old": 9,
+  "new": 5,
+  "reason": "Four towns with one hostel each: Liptovsky Mikulas and Hradok asked 186 euro a bed, Kezmarok and Banska Bystrica one or two euro more for a bed than for a private room",
   "who": "data4 session, for the owner to read",
   "date": "2026-12-25"
  }

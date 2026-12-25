@@ -385,6 +385,14 @@ def _records(dests, obs, proof):
     word = {i: p["word"] for i, p in proof.items()}
     obs = [{**o, "proven": o["src"] != "booking" or word.get(o["dest"]) == lp.RIGHT} for o in obs
            if o["src"] != "booking" or word.get(o["dest"]) != lp.WRONG]
+    asks = defaultdict(list)
+    for o in obs:
+        if o["src"] == pm.UNDATED:
+            asks[o["dest"], o["bed"], o["key"]].append(o["price"])
+    wild = pm.wild_hostels({k: median(ps) for k, ps in asks.items()}, {d["id"]: d.get("iso2") for d in dests})
+    if wild:
+        print(f"hostel prices no bed can have, left out: {len(wild)}")
+        obs = [o for o in obs if o["src"] != pm.UNDATED or (o["dest"], o["bed"], o["key"]) not in wild]
     obs = one_city(dests, obs)
     by_dest = defaultdict(lambda: defaultdict(list))
     dorm_keys = {o["key"] for o in obs if o["bed"] == "dorm"}

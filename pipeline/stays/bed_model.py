@@ -41,6 +41,11 @@ PAIR_TOWNS = 6
 FACTOR_FALLBACK = {"dorm": 1.47, "private": 1.8}
 FACTOR_RANGE = (1.0, 3.5)
 UNDATED = "hostelworld"
+# A hostel this many times above or below its town is a whole house, a closed hostel's placeholder
+# (873, 900, 1000 euro a bed) or a typing error, never a bed. The town speaks from TOWN_MIN hostels,
+# else the country does.
+WILD_X = 3.0
+TOWN_MIN = 5
 
 # How many properties count as few, per tier: with this many, what the country and the town's other
 # tiers say helped the held-out price as much as the town's own median did (large towns cut down to
@@ -142,6 +147,22 @@ def strangers(listed, where, names=None):
 
 def _words(key):
     return set(key.split("/")[-1].split("-"))
+
+
+def wild_hostels(prices, country_of):
+    """{(town, bed, hostel)} whose "from" price cannot be a bed there.
+
+    `prices`: {(town, bed, hostel): price}."""
+    town, land = {}, {}
+    for (d, bed, _), p in prices.items():
+        town.setdefault((d, bed), []).append(p)
+        land.setdefault((country_of.get(d), bed), []).append(p)
+    out = set()
+    for (d, bed, key), p in prices.items():
+        around = town[d, bed] if len(town[d, bed]) >= TOWN_MIN else land[country_of.get(d), bed]
+        if len(around) >= TOWN_MIN and not st.median(around) / WILD_X <= p <= st.median(around) * WILD_X:
+            out.add((d, bed, key))
+    return out
 
 
 def source_factors(levels):
