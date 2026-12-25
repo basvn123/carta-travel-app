@@ -1,7 +1,7 @@
 /**
  * The one line under "Day done": "Home about 17:40", or "Closed on Monday: Prado"
  * when a stop is shut that day (owner, 2026-12-24). Behind its own switch, 'day-home'
- * in config/flags.json, so it can go on without E8.
+ * in config/flags.json (on since 2026-12-25), so it runs without E8.
  *
  * Home is the end of the day on whichever clock runs plus the way back to the stay.
  * The old clock guesses every way back as a walk, also from 8 km out, so the way back
