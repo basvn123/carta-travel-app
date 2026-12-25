@@ -2,6 +2,7 @@ import React from 'react';
 import { PART_REACH, PART_WEIGHTS, classRank, countryStanding, ratingPart, ratingWhy } from '../lib/rating.js';
 import { ScoreChip } from '../components/RatingBadge.jsx';
 import { DialogSheet } from '../components/ui/index.js';
+import { partWidth } from '../lib/ratingStanding.js';
 import { useI18n } from '../i18n/index.jsx';
 
 /**
@@ -44,7 +45,7 @@ export function RatingSheet({ rating, destination, city, country, fmtScore, onCl
 
   const rank = classRank(rating);
   const cls = rank ? t(`rating.class.${rank.cls}`) : '';
-  const europe = !rank ? '' : rank.top ? t('rs.top', { pct: rank.top, cls }) : rank.pct > 0 ? t('rs.above', { pct: rank.pct, cls }) : '';
+  const europe = !rank ? '' : rank.top ? t('rs.top', { pct: rank.top, cls }) : rank.pct >= 1 ? t('rs.above', { pct: rank.pct, cls }) : '';
   // Owner 2026-11-03: the standing in words a traveller reads at once, the
   // country rank as a share of its places, never "#176 of 300".
   const stand = countryStanding(destination, rating);
@@ -82,7 +83,7 @@ export function RatingSheet({ rating, destination, city, country, fmtScore, onCl
                     <span className="rs-part-name">{t(`rs.part.${k}`, PART_REACH)}</span>
                     <span className="rs-part-val">{fmtScore(Math.round(v * 100) / 10)}</span>
                   </span>
-                  <span className="rs-track" aria-hidden="true"><span style={{ width: `${Math.max(2, v * 100)}%` }} /></span>
+                  <span className="rs-track" aria-hidden="true"><span style={{ width: `${partWidth(v)}%` }} /></span>
                 </li>
               ))}
             </ul>

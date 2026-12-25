@@ -86,6 +86,8 @@ export function planOf(trip) {
     // same airport (the trip page offers the others in one tap).
     anchorOrigin: st.anchorOrigin || slotOf(trip, 'flight')?.pick?.facts?.home || null,
     carHome: st.carHome || null,
+    // H-15: the flight the traveller typed or booked, else the planner puts Google's fare in its place.
+    ownFlight: st.ownFlight || null,
     transport: localOpt?.transport || st.transportPref || 'auto',
     stayTier: stay?.pick?.id || st.stayTier || null,
     lifestyle: foodOpt && PROFILES[foodOpt.lifestyle] ? PROFILES[foodOpt.lifestyle] : (st.lifestyle || null),

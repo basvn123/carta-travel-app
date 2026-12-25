@@ -69,7 +69,8 @@ test('a country page shows the own line, all lines on request, and every line wh
 
 test('it rides in user_settings, stays out of links and trips, and leaves with "Sign out and remove"', () => {
   const sync = src('src/hooks/useAccountSync.js');
-  assert.match(sync, /saveUserSettings\(user\.id, \{[\s\S]*?\bpassport,\s*\}\)/);
+  // J-10: the blob goes up through settingsPush, which sends the keys that changed here.
+  assert.match(sync, /settingsRef\.current = \{[\s\S]*?\bpassport,\s*\};/);
   assert.equal(sync.match(/mergePassportIntoDevice\(settings\??\.passport\)/g).length, 2, 'on a normal sign-in and on a shared link');
   assert.doesNotMatch(src('src/lib/urlState.js'), /passport/i);
   assert.equal(isDeviceThing(PASSPORT_KEY), true);
