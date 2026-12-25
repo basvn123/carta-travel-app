@@ -207,8 +207,10 @@ export function groupByBand(rowsWithKm) {
 }
 
 /**
- * Deep link: #region=COAST:ES-LUZ-CADIZ, read once at boot then stripped,
- * cached against StrictMode double mount, same shape as every other layer.
+ * Deep link: #region=COAST:ES-LUZ-CADIZ, read once at boot, cached against
+ * StrictMode double mount. The address keeps it while the page is open, like
+ * #country= and #dest= (persistState holds on to it), so a reload opens the
+ * same page; closeRegionAddress clears it.
  */
 let regionReadResult;
 
@@ -222,11 +224,18 @@ export function readRegionFromUrl() {
   const params = new URLSearchParams(hash.slice(1));
   const id = String(params.get('region') || '').slice(0, 64);
   if (!id || !/^[A-Za-z0-9:_-]{2,64}$/.test(id)) return (regionReadResult = null);
-  try {
-    window.history.replaceState(
-      null, '', window.location.pathname + window.location.search);
-  } catch { /* the region still opens; only the address bar stays busy */ }
   return (regionReadResult = { id });
+}
+
+/** The region page `was` closed. Its own history step is stepped back over; an
+ *  address that still names it (a link, or left for another surface) drops the
+ *  region and keeps the country page under it. */
+export function closeRegionAddress(was, handoff = false) {
+  const { history, location } = window;
+  if (!handoff && history.state?.cartaRegion === was) { history.back(); return; }
+  if (!regionFromHash(location.hash)) return;
+  const rest = location.hash.replace(/^#/, '').split('&').filter((p) => p && !p.startsWith('region=')).join('&');
+  history.replaceState(history.state, '', `${location.pathname}${location.search}${rest ? `#${rest}` : ''}`);
 }
 
 /** The region a hash names (#region=..., or #country=IT&region=... when it

@@ -91,7 +91,7 @@ import { readGuideIdFromUrl, stripGuideIdFromUrl } from './community/guides.js';
 import { readTrailFromUrl } from './lib/trails.js';
 import { readDestFromUrl, destFromHash } from './lib/dossier.js';
 import { readBeachFromUrl } from './lib/beaches.js';
-import { readRegionFromUrl, regionFromHash } from './lib/regions.js';
+import { closeRegionAddress, readRegionFromUrl, regionFromHash } from './lib/regions.js';
 import { readLakeFromUrl } from './lib/lakes.js';
 import { readMountainFromUrl } from './lib/mountains.js';
 import { readCycleFromUrl } from './lib/cycling.js';
@@ -1043,7 +1043,7 @@ function TravelApp() {
     regionHandoffRef.current = false;
     if (!was || now) return;
     try {
-      if (!handoff && window.history.state?.cartaRegion === was) window.history.back();
+      closeRegionAddress(was, handoff);
     } catch { /* sandboxed */ }
   }, [pendingRegion, regionHandoffRef]);
 

@@ -303,7 +303,8 @@ export function useAppOpeners({
   // a region page opened over a country page closes the region alone. Its
   // address keeps the country (#country=IT&region=...), so stepping back
   // lands on the country page, and its own close steps back over the entry.
-  const regionPushedRef = useRef(false);
+  // A reload keeps the step (its state), so Back still closes the page it reopened.
+  const regionPushedRef = useRef(typeof window !== 'undefined' && Boolean(window.history.state?.cartaRegion));
   const regionHandoffRef = useRef(false);
   const openRegionPage = useCallback((rid) => {
     const id = String(rid || '');

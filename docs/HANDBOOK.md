@@ -440,7 +440,7 @@ Discover is the part of Viantra where a traveller finds a place: the home page, 
 **What it does.** A region page covers one coastal stretch, mountain range or NUTS2 region. It shows photos, what kind of region it is, the day price of the nearest priced town, the best months and "Plan a trip here", then rails of beaches, trails, lakes, mountains and rides, the towns there, the weeks through it, unscored items and neighbouring regions.
 
 **How it works.**
-1. Reads `public/region/{ID}.json` as exported. The address is `#region=...`.
+1. Reads `public/region/{ID}.json` as exported. The address is `#region=...`. It stays there while the page is open, so a reload opens the same page (2026-12-25; before, it was taken off at the first load), and goes when the page closes (`closeRegionAddress` in `lib/regions.js`; over a country page `#country=` stays).
 2. Rails per layer in order: beach, trail, lake, mountain, cycling, up to 12 items each (`RAIL_MAX`). Editorial picks are pinned first; rated rows ranked by their score; listed rows carry a "Not scored yet" chip.
 3. Region centre: the mean of the items that carry coordinates (beaches, lakes, mountains; trails and cycle routes carry none).
 4. Towns here: catalogue towns of the same country within 25 km of any item (`TOWN_KM`), best rated first, up to 12. No item with coordinates means no towns.
