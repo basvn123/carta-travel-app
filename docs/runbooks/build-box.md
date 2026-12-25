@@ -45,7 +45,7 @@ sudo bash infra/hetzner/cron/install.sh                                     # in
 systemctl list-timers 'carta-*' --no-pager                                  # weekly, monthly, quarterly, reboot
 ```
 
-Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0; exit 6 until the measured beds are back: a known quality state in `scripts/quality/rules.yaml`, the data still went out). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
+Check after the first monthly run: `tail -n 5 ~/logs/weekly.log`, then `rclone cat r2:carta/status/last_run.json` (tier `monthly`, exit 0; exit 6 until the measured beds are back: a known quality state in `scripts/quality/rules.yaml`, the data still went out; also exit 6 when the trail export refused and kept the old walks: look for `REFUSED trail gate` in the log, `logs/trails_export_gate.json` names the walks). Pause everything: `sudo bash infra/hetzner/cron/install.sh --disable`. Run one tier now: `sudo systemctl start --no-block carta-monthly.service`.
 
 ## No laptop-only steps (T1161, ROADMAP H10)
 
@@ -91,7 +91,7 @@ Undo: `lab.sh push` first if reviews were made on the box, then `lab.sh down`, b
 
 Disk (root disk 38 GB; 2026-11-13 it filled and stopped the app build): the dumps go to `CARTA_DUMP_DIR=/mnt/trailslab/dumps` on the lab volume and are deleted locally once pushed; `weekly.sh` prunes `.git` past 2 GB; raw mirrors keep one dated folder per source (T992). A build needs about 2 GB for `dist/` and `dist-data/`. Check: `df -h / /mnt/trailslab`, `du -sh ~/archive-out ~/carta/data/raw ~/carta/.git`.
 
-Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, or a bad argument or `CARTA_MAX_CADENCE`), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
+Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, or a bad argument or `CARTA_MAX_CADENCE`), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 6 the run did its work and the data went out, but a known quality state is red or a writer refused and kept its old files, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
 
 ## Rerun by hand
 

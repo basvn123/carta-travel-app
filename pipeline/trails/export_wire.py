@@ -62,6 +62,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from db import connect  # noqa: E402  (also puts pipeline/ on sys.path)
 from validate import PILOT_COUNTRIES  # noqa: E402
+import export_gate  # noqa: E402  (D7: refuses before anything is written)
 import route_schema  # noqa: E402  (ROUTES.md R1: the route-layer keys)
 import names  # noqa: E402  (T1092: display names on the wire)
 import way_back  # noqa: E402  (T1185: the way back, D24)
@@ -1478,6 +1479,15 @@ def main():
     out_dir = Path(args.out)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+    # The gate in front of every write (export_gate.py): what is live now, read
+    # before the lab is asked anything.
+    try:
+        live = export_gate.read_live(out_dir, set(countries))
+        reasons = export_gate.load_reasons()
+    except (export_gate.LiveUnreadable, OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"REFUSED trail gate: {exc}; nothing was written or deleted")
+        return export_gate.RC_REFUSED
+
     conn = connect()
     with conn.cursor() as cur:      # labs created before the review app exists
         cur.execute(REVIEWS_DDL.read_text(encoding="utf-8"))
@@ -1524,6 +1534,12 @@ def main():
         print(f"  {len(no_summary)} trip(s) carry no lab description, {verb}. "
               f"That is expected: the page composes its copy from the "
               f"structured fields (lib/trailStory.js)")
+
+    refused, line, lost = export_gate.rows_lost(live, [t["id"] for t in trips], reasons)
+    if refused:
+        conn.close()
+        return export_gate.refuse(line, live, lost, len(trips))
+    print(f"  {line}")
 
     if args.dry_run:
         for t in trips:
@@ -1592,7 +1608,13 @@ def main():
     items_of = {country: [wire_item(t, len(stops.get(t["id"], [])), hier)
                           for t in by_country.get(country, [])]
                 for country in wanted}
-    bad = difficulty_mismatches([i for items in items_of.values() for i in items])
+    all_items = [i for items in items_of.values() for i in items]
+    kept_v5 = export_gate.carry_v5(live, all_items)
+    refused, line, lost = export_gate.v5_lost(live, all_items, reasons)
+    if refused:
+        return export_gate.refuse(line, live, lost, len(all_items))
+    print(f"  {line}; {kept_v5:,} row(s) keep the v5 they have until nature_tiers.py stamps it again")
+    bad = difficulty_mismatches(all_items)
     if bad:
         # Loud, not fatal: the row is still shippable, but the traveller reads
         # a grade the score did not use.

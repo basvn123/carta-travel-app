@@ -449,6 +449,9 @@ TASKS = [
              "AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,"
              "XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,"
              "CH,SM,FO"],
+            # The export writes the rows without a new `v5`; without this the
+            # new walks stand without their band until the weekly rating.
+            [PY, "pipeline/nature_tiers.py"],
         ],
         "note": ("last in the chain, because the rating reads every earlier "
                  "pass: scenic density, DEM relief, photograph count, "
