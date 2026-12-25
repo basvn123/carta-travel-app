@@ -21,15 +21,16 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "pipeline" / "stays"))
-from booking.page import (CARD, EMPTY_JS, card_price, close_overlays, decline_cookies,  # noqa: E402
-                          looks_blocked, read_cards)
-from booking.urls import search_url  # noqa: E402
-from common import journal, migrate_scrape, now_iso  # noqa: E402
-from scrape_booking import probe_dates, search_text, store, SEARCH_TEXT  # noqa: E402
-from common import read_json  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from pipeline.refresh.sources import (BLOCKED, FAILED, NONE, ODD, PRICES, Answer, Question,  # noqa: E402
+                                      stays_modules)
 
-from pipeline.refresh.sources import (BLOCKED, FAILED, NONE, ODD, PRICES, Answer, Question)  # noqa: E402
+with stays_modules():
+    from booking.page import (CARD, EMPTY_JS, card_price, close_overlays, decline_cookies,
+                              looks_blocked, read_cards)
+    from booking.urls import search_url
+    from common import journal, migrate_scrape, now_iso, read_json
+    from scrape_booking import SEARCH_TEXT, probe_dates, search_text, store
 
 CLASSES = {f"class{s}": s for s in (2, 3, 4, 5)}
 

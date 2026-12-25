@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "pipeline" / "stays"))
 
 from pipeline.refresh.sources import BLOCKED, NONE, ODD, PRICES  # noqa: E402
 from pipeline.refresh.sources import booking as B  # noqa: E402
@@ -113,3 +112,14 @@ def test_a_source_on_hold_asks_nothing(tmp_path, monkeypatch):
     gap.write_text(json.dumps([ASK.as_dict()]), encoding="utf-8")
     with pytest.raises(SystemExit, match="on hold"):
         run.main(["--source", "booking", "--gap", str(gap), "--state", str(tmp_path / "r.sqlite")])
+
+
+def test_another_common_loaded_first_does_not_answer_for_the_stays_one(monkeypatch):
+    import types
+
+    from pipeline.refresh.sources import stays_modules
+    other = types.ModuleType("common")
+    monkeypatch.setitem(sys.modules, "common", other)
+    with stays_modules():
+        from common import journal
+    assert callable(journal) and sys.modules["common"] is other

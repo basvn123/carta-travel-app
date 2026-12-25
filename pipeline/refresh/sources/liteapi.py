@@ -31,13 +31,15 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "pipeline" / "stays"))
-from booking.page import BED_WORDS  # noqa: E402
-from common import haversine_km  # noqa: E402
-from scrape_booking import probe_dates  # noqa: E402
-from take_gap import FAR_KM, NEAR_KM, too_far  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from pipeline.refresh.sources import (BLOCKED, FAILED, NONE, ODD, PRICES, Answer, Question,  # noqa: E402
+                                      stays_modules)
 
-from pipeline.refresh.sources import BLOCKED, FAILED, NONE, ODD, PRICES, Answer, Question  # noqa: E402
+with stays_modules():
+    from booking.page import BED_WORDS
+    from common import haversine_km
+    from scrape_booking import probe_dates
+    from take_gap import FAR_KM, NEAR_KM, too_far
 
 BASE = "https://api.liteapi.travel/v3.0"
 KEY_ENV = "LITEAPI_KEY"

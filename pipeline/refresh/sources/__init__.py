@@ -24,12 +24,30 @@ config is the whole refresh.json. Opening must not touch the network: --plan
 opens a source too.
 """
 
+import contextlib
 import importlib
 import json
+import sys
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 
 PRICES, NONE, ODD, BLOCKED, FAILED = "prices", "none", "odd", "blocked", "failed"
 STATUSES = (PRICES, NONE, ODD, BLOCKED, FAILED)
+STAYS = Path(__file__).resolve().parents[2] / "stays"
+
+
+@contextlib.contextmanager
+def stays_modules():
+    """Imports inside it find pipeline/stays, with its own `common`: the repo has four
+    modules of that name, and the first one loaded would answer for all of them."""
+    before = sys.modules.pop("common", None)
+    sys.path.insert(0, str(STAYS))
+    try:
+        yield
+    finally:
+        sys.modules.pop("common", None)
+        if before is not None:
+            sys.modules["common"] = before
 
 
 @dataclass(frozen=True)
