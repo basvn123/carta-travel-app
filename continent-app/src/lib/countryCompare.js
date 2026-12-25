@@ -13,13 +13,15 @@
  *   weather     the median daytime high and rain in the trip's month
  *               (dest.climate.m)
  *   crowds      the share of its places marked crowded (crowding.tier 3+)
- *   best        the months the country is best in (country insights)
+ *   best        the months the country is best in: with E5 the ones its page
+ *               names (countryMonths.js), else country insights
  *
  * A figure with too little behind it is null, never a guess. Plain JS, node
  * testable.
  */
 import { cheapestReturn, cheapestReturnAnyMonth } from './flights/flights.js';
 import { destAnchor } from './origins.js';
+import { countryBest } from './countryMonths.js';
 
 export const MAX_COMPARE = 3;
 
@@ -78,7 +80,8 @@ export function compareCountries({
         if (Number.isFinite(seat) && (!flight || seat < flight.perSeat)) flight = { perSeat: seat, airport: ap, out: r.out, back: r.back };
       }
     }
-    const best = Array.isArray(insights?.[country]?.best_months) ? insights[country].best_months : [];
+    const best = countryBest(ids.map((id) => destinations[id]))
+      ?? (Array.isArray(insights?.[country]?.best_months) ? insights[country].best_months : []);
     return {
       country,
       iso2: destinations[ids[0]]?.iso2 || '',

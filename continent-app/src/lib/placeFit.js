@@ -20,7 +20,8 @@
  *              they went". One curve, so the percent falls down the list
  *
  * It reads only fields the light catalogue carries too (lib/bootIndex.js
- * RANK_FIELDS), so the order does not jump when a country's file lands.
+ * RANK_FIELDS). That record holds rounded figures, so when a country's file
+ * lands a place can still move by at most 0.0075 on the 0 to 10 order key.
  */
 import RATING from '../../config/rating.json' with { type: 'json' };
 

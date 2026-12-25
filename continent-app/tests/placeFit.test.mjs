@@ -4,9 +4,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
 import { fit, forYou, matchPoints, qualityOf, sortForYou, MATCH } from "../src/lib/match.js";
 import { barValue, chanceOf, evidence, inSeason, orderOf } from "../src/lib/placeFit.js";
-import { isOn, withFlags } from "../src/lib/flags.js";
+import { withFlags } from "../src/lib/flags.js";
+import { exploreRow, useExploreCatalog } from "../src/hooks/useExploreCatalog.js";
+import { shownAvoidHeat } from "../src/lib/heatRisk.js";
 
 const NEW = (fn) => withFlags({ E6: "new" }, fn);
 const OLD = (fn) => withFlags({ E6: "old" }, fn);
@@ -151,9 +156,70 @@ test("no sum of points for a chance on a curve, and no match for an unrated plac
   });
 });
 
-test("before E6 is new, every reader of the percent passes the place", { skip: !isOn("E6") && "E6 is not new yet" }, () => {
+test("an Explore row gives the percent and the order of its full record, for a taste with every answer set", () => {
+  const record = (meal) => ({
+    ...place("x", { likes: { beach: 0.9, food: 0.6, cycling: 0, islands: 0.8 }, categories: ["beach", "party"], car_need: true, crowd_by_month: Array(12).fill(2) }),
+    tier: "gem", city: "X", country: "X", iso2: "XX", lat: 1, lon: 1, costs: { meal_mid_eur: meal },
+  });
+  const taste = { likes: ["beach", "food", "cycling", "islands", "hidden"], size: "village", quiet: "quiet", noCar: true, party: "family" };
+  const read = (p, lifestyle, avoidHeat) => {
+    const f = NEW(() => fit({ ...taste, lifestyle }, p.taste, 8, { place: p, avoidHeat }));
+    return [f.pct, f.order];
+  };
+  for (const meal of [15, 60]) {
+    for (const lifestyle of ["backpacker", "budget", "standard"]) for (const avoidHeat of [false, true]) {
+      assert.deepEqual(read(exploreRow("x", record(meal)), lifestyle, avoidHeat), read(record(meal), lifestyle, avoidHeat), `${lifestyle}, a meal of ${meal}`);
+    }
+  }
+  // The meal counts here, so a row that loses it cannot pass above.
+  assert.notDeepEqual(read(record(15), "backpacker", false), read(record(60), "backpacker", false));
+});
+
+// The card as the app draws it (vite, no browser).
+const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "silent", optimizeDeps: { noDiscovery: true } });
+test.after(() => vite.close());
+
+test("avoid heat counts the same on the card, in the For you order and in the Strong match filter, once E5 is new", async () => {
+  const mod = {};
+  for (const p of ["/src/lib/flags.js", "/src/i18n/index.jsx", "/src/lib/firstRunContext.js", "/src/components/SettingsLine.jsx", "/src/browse/WhyItMatches.jsx"]) Object.assign(mod, await vite.ssrLoadModule(p));
+  const E = React.createElement;
+  const taste = { likes: ["beach"] };
+  const settings = { avoid: ["heat"] };
+  // Alike but for the heat; the hot one is better known, so it leads until the heat counts.
+  const town = (id, tmax, fame) => ({ ...place(id, { likes: { beach: 0.9 }, categories: ["beach"], score: 9, fame, tmax_by_month: Array(12).fill(tmax) }), city: id, country: "X", iso2: "XX", lat: 1, lon: 1 });
+  const destinations = { hot: town("hot", 34, 900), mild: town("mild", 28, 100) };
+  const { hot } = destinations;
+  const card = (flags) => mod.withFlags(flags, () => {
+    const html = renderToStaticMarkup(E(mod.I18nProvider, null, E(mod.FirstRunContext.Provider, { value: { choices: { taste } } },
+      E(mod.SettingsContext.Provider, { value: settings }, E(mod.MatchLine, { place: exploreRow("hot", hot), month: 7 })))));
+    return Number(/data-match="(\d+)"/.exec(html)?.[1]);
+  });
+  const order = (flags) => withFlags(flags, () => {
+    let rows;
+    const Probe = () => {
+      rows = useExploreCatalog({ data: { destinations }, tripKinds: [], countryFilter: [], sortKey: "foryou", indices: new Map(), taste, month: 7, avoidHeat: shownAvoidHeat(settings) }).rows;
+      return null;
+    };
+    renderToStaticMarkup(E(Probe));
+    return rows.map((p) => p.id);
+  });
+  // What useExploreRows.js hands the Strong match filter.
+  const filter = (flags) => withFlags(flags, () => fit(taste, hot.taste, 7, { avoidHeat: shownAvoidHeat(settings), place: exploreRow("hot", hot) }).pct);
+  for (const E6 of ["old", "new"]) {
+    const [was, is] = [{ E5: "old", E6 }, { E5: "new", E6 }];
+    assert.equal(card(is), filter(is), `E6 ${E6}: the card and the filter`);
+    assert.ok(card(is) < card(was), `E6 ${E6}: the heat counts`);
+    assert.equal(card(was), withFlags(was, () => fit(taste, hot.taste, 7, { place: hot }).pct), `E6 ${E6}: E5 old leaves the card alone`);
+    assert.deepEqual(order(was), ["hot", "mild"], `E6 ${E6}`);
+    assert.deepEqual(order(is), ["mild", "hot"], `E6 ${E6}`);
+  }
+});
+
+test("every reader of the percent passes the place and the heat answer", () => {
   for (const f of ["browse/WhyItMatches.jsx", "browse/explore/useExploreRows.js", "lib/recommend/reasons.js", "lib/ask/rank.js"]) {
     const src = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
-    for (const line of src.split("\n").filter((l) => /(^|[^\w.])fit\(/.test(l) && !/^\s*(\*|\/\/)/.test(l))) assert.match(line, /place/, `${f}: ${line.trim()}`);
+    const calls = src.split("\n").filter((l) => /(^|[^\w.])fit\(/.test(l) && !/^\s*(\*|\/\/)/.test(l));
+    assert.ok(calls.length, f);
+    for (const line of calls) assert.match(line, /avoidHeat.*place/, `${f}: ${line.trim()}`);
   }
 });

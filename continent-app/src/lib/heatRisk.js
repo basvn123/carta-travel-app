@@ -28,6 +28,8 @@ export function riskMonths(climate) {
  */
 export const shownRisk = (climate) => riskMonths(isOn('E5') ? climate : null);
 export const shownGuard = (settings) => isOn('E5') && guardsHeat(settings || {});
+/** "Avoid heat" for the match (G-13): one rule for the card, the For you order, the Strong match filter and Ask. */
+export const shownAvoidHeat = (settings) => isOn('E5') && Array.isArray(settings?.avoid) && settings.avoid.includes('heat');
 
 /**
  * What the active travel style avoids (the Style Studio's "avoid" step), for

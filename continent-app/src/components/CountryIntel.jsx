@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ExternalIcon } from './Icons.jsx';
 import { flagUrl, isoToFlag } from '../lib/tripGuide.js';
 import { fmtMonths } from '../lib/dates.js';
@@ -9,6 +9,8 @@ import {
 } from './Icons.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { formatMoneyRange } from '../lib/money.js';
+import { useFirstRun } from '../lib/firstRunContext.js';
+import { withCountryMonths } from '../lib/countryMonths.js';
 
 const BUDGET_LABEL_KEYS = {
   low: 'intel.budgetLow',
@@ -63,6 +65,8 @@ export function CountryIntel({ rec, country, defaultOpen = false, compact = fals
   const { t } = useI18n();
   const [open, setOpen] = useState(defaultOpen);
   const [allSights, setAllSights] = useState(false);
+  const destinations = useFirstRun()?.data?.destinations;
+  const when = useMemo(() => withCountryMonths(rec, country, destinations), [rec, country, destinations]);
   if (!rec) return null;
 
   const sights = allSights ? rec.must_see : (rec.must_see || []).slice(0, 6);
@@ -85,7 +89,7 @@ export function CountryIntel({ rec, country, defaultOpen = false, compact = fals
           {rec.best_time_note && (
             <div className="cintel-row">
               <span className="cintel-label">{t('intel.bestTime')}</span>
-              <p><strong>{fmtMonths(rec.best_months)}.</strong> {cleanDash(rec.best_time_note)}</p>
+              <p><strong>{fmtMonths(when.best_months)}.</strong> {cleanDash(when.best_time_note)}</p>
             </div>
           )}
 
