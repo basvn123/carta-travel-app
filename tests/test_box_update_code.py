@@ -330,6 +330,38 @@ def test_a_step_that_fails_halfway_says_that_nothing_may_run(world, monkeypatch,
     assert world.update() == 0 and world.changes() == [], world.out
 
 
+def test_a_full_disk_while_files_are_written(world, monkeypatch, capsys):
+    """git itself fails after it wrote a part of the files; the next update ends it and loses nothing."""
+    write(world.box, {W + "data/dossier/x.json": "x box\n", W + "data/dossier/y.json": "y box\n"})
+    world.push({"pipeline/a.py": "a 2\n", "infra/i.sh": "i 2\n", W + "data/dossier/y.json": "y 2\n", W + "data/n.json": "n\n"})
+    real = uc.git
+
+    def full_disk(repo, *args, **kw):
+        if "restore" in args and args[0] != "--literal-pathspecs":
+            write(world.box, {"infra/i.sh": "i 2\n", "pipeline/a.py": ""})
+            raise uc.GitError("git restore ended as 128: No space left on device")
+        return real(repo, *args, **kw)
+    monkeypatch.setattr(uc, "git", full_disk)
+    monkeypatch.setattr(sys, "argv", ["update_code.py", "--repo", str(world.box)])
+    assert uc.main() == 3 and "No space left" in capsys.readouterr().out
+    assert world.head() == world.old and read(world.box, W + "data/dossier/x.json") == "x box\n"
+    monkeypatch.setattr(uc, "git", real)
+    assert world.update() == 0, world.out
+    assert read(world.box, "pipeline/a.py") == "a 2\n" and world.changes() == [f" M {W}data/dossier/x.json"]
+
+
+def test_a_second_update_waits_for_the_first(world):
+    fcntl = pytest.importorskip("fcntl")
+    new = world.push({"pipeline/a.py": "a 2\n"})
+    first = os.open(world.box / ".git", os.O_RDONLY)
+    fcntl.flock(first, fcntl.LOCK_EX)
+    second = subprocess.Popen([sys.executable, str(SCRIPT), "--repo", str(world.box)], stdout=subprocess.DEVNULL)
+    time.sleep(2)
+    assert second.poll() is None and world.head() == world.old and read(world.box, "pipeline/a.py") == "a 1\n"
+    os.close(first)
+    assert second.wait(60) == 0 and world.head() == new
+
+
 def test_only_a_lock_that_is_old_is_removed(world):
     locks = [world.box / ".git" / n for n in ("index.lock", "HEAD.lock", "refs/heads/main.lock")]
     for lock in locks:

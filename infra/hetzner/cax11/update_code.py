@@ -27,11 +27,17 @@ Usage: python3 update_code.py --repo ~/carta [--branch main]
 Standard library only: it runs on the system Python, before the venv exists.
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:             # Windows, where only the tests run
+    fcntl = None
 
 WIRE = "continent-app/public"
 TRYING = "refs/carta/updating"
@@ -88,6 +94,13 @@ def fetch(repo, branch):
     return new
 
 
+def one_at_a_time(repo):
+    """Wait until no other update works on this clone; the lock goes when this process ends."""
+    if fcntl:
+        home = os.open(Path(repo, git(repo, "rev-parse", "--git-dir").decode().strip()), os.O_RDONLY)
+        fcntl.flock(home, fcntl.LOCK_EX)
+
+
 def check_locks(repo):
     """A git that was killed leaves its lock, and every later update would fail on it."""
     home = Path(repo, git(repo, "rev-parse", "--git-dir").decode().strip())
@@ -137,6 +150,7 @@ def main():
     args = ap.parse_args()
     repo, old, tried = args.repo, "?", None
     try:
+        one_at_a_time(repo)
         old = commit(repo, "HEAD")
         tried = cut_off(repo)
         check_locks(repo)
