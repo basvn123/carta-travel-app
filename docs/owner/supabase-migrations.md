@@ -122,7 +122,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
    |---|---|---|
    | Nothing (today) | The file stays, and nothing lists it | No circles |
    | 093 alone | The file is listed for removal **and is still there** | No circles |
-   | 094 alone | As today | The circles are in it (schema 5), complete |
+   | 094 alone | As today | The circles are in it (schema 5) |
    | 093 and 094 | Listed, and still there | The circles are in it |
    | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | As above |
    | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | As above |
