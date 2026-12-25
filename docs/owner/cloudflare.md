@@ -37,7 +37,7 @@ Checked against the live account and rewritten by the owner sweep of 2026-11-12 
 
 ## 4. Flight sweep
 
-- **T1213-g, stop Google Flights before the first paid sale** (decided 2026-11-12: at the moment Stripe goes live, not before, because the fares have no replacement yet). In `continent-app/workers/flight-sweep`: `npx wrangler secret put LADDER_STOP_GOOGLE_FLIGHTS`, value `1`. On the box: add `LADDER_STOP_GOOGLE_FLIGHTS=1` to `~/.config/carta/env`, then `sudo systemctl restart carta-late-sweep.service` (the late sweep reads the same switch since T1213-d, once the box runs this code). Check: `node scripts/flight-sweep.mjs nights --since <today>` shows no new jobs after the switch.
+- **T1213-g, stop Google Flights before the first paid sale** (decided 2026-11-12: at the moment Stripe goes live, not before, because the fares have no replacement yet). In `continent-app/workers/flight-sweep`: `npx wrangler secret put LADDER_STOP_GOOGLE_FLIGHTS`, value `1`. On the box: add `LADDER_STOP_GOOGLE_FLIGHTS=1` to `~/.config/carta/env`, then `sudo systemctl try-restart carta-late-sweep.service` (off since 2026-12-25; `restart` would start it). The late sweep reads the same switch. Check: `node scripts/flight-sweep.mjs nights --since <today>` shows no new jobs after the switch.
 
 ## 5. Waiting on another step
 
