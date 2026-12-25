@@ -458,14 +458,15 @@ if [ $ARCHIVE -eq 0 ]; then
   exit $rc
 fi
 
-# D10: exit 6 is a run that did all its work, with a red engine whose only
-# failures are known states. The archive and the publish go on as after a good
+# D10: exit 6 is a run that did all its work, where all that is red is a known
+# quality state, or a writer that refused and left its old files whole (D7,
+# pipeline/trails/export_gate.py). The archive and the publish go on as after a good
 # run, and the publish guard below judges the wire by the same list. The run
 # still ends as 6, so the heartbeat and the admin panel stay red.
 KNOWN_QUALITY=0
 if [ $rc -eq 6 ]; then
   KNOWN_QUALITY=1; rc=0
-  say "the quality gate is red on known states only (rules.yaml known_states); archive and publish go on, the run still ends as 6"
+  say "all that is red is a known quality state (rules.yaml known_states) or a writer that kept its old files; archive and publish go on, the run still ends as 6"
 fi
 
 # --- weekly database dumps (T045, section "Database dump commands") --------------
@@ -700,7 +701,7 @@ if [ $ARCHIVE_FAILED -ne 0 ] || [ $PUBLISH_FAILED -ne 0 ] || [ $DEPLOY_FAILED -n
   exit 3
 fi
 if [ $KNOWN_QUALITY -eq 1 ]; then
-  say "done, with the quality gate red on known states (exit 6): see the owner step in scripts/quality/rules.yaml"
+  say "done, but red (exit 6): a known quality state (the owner step in scripts/quality/rules.yaml) or a writer that kept its old files (REFUSED in the log above)"
   exit 6
 fi
 say "done"

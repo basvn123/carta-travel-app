@@ -33,3 +33,7 @@ When the gate fails on your PR: fix the finding. If it is a real false positive,
 | carta-js-exec-shell | 1 | Noise: fixed `npx esbuild` build command |
 
 No finding was an exploitable issue. The report lists the open follow-ups.
+
+## Read on 2026-12-25 (12 findings, 0 high)
+
+The gate was red on `main`: `new Function` in two tests (`carta-js-eval`) and ten `alter default privileges ... to anon` lines in the database tests (`carta-sql-grant-anon-all`). None is an issue; the reasons are under `triage` in the baseline. Two entries of `CityPickerMap.jsx` that no longer occur went out.

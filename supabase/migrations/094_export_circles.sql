@@ -1,6 +1,6 @@
 -- 094_export_circles.sql
 --
--- *** WRITTEN, NOT APPLIED. THE OWNER APPLIES IT (docs/owner/supabase-migrations.md). ***
+-- *** APPLIED ON THE LIVE PROJECT 2026-12-25, after 095 (docs/owner/supabase-migrations.md). ***
 -- "Download my data" holds the circles (ROADMAP C9 and K1, GDPR Art. 15 and 20).
 --
 -- export_user_data() has been at schema 4 since 069. The circles came later

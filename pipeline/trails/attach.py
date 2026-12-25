@@ -63,6 +63,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from db import connect  # noqa: E402
+import export_gate  # noqa: E402  (D7: a refused export leaves the lab ahead of the live walks)
 from schema import ensure  # noqa: E402
 
 APP_DATA = ROOT / "continent-app" / "public" / "app_data.json"
@@ -220,6 +221,7 @@ COLS = ("activity", "id", "name", "country", "network", "distance_m",
 
 
 CYCLING_WIRE = ROOT / "continent-app" / "public" / "cycling"
+TRAILS_WIRE = ROOT / "continent-app" / "public" / "trails"
 NODE_NETWORKS = ROOT / "data" / "derived" / "node_networks.json"
 
 
@@ -267,6 +269,40 @@ def published_cycle_ids():
             if row.get("id") is not None:
                 ids.add(int(row["id"]))
     return ids
+
+
+def published_walk_ids(wire=None):
+    """The walks that actually ship, rated and listed, read off the wire like the
+    cycle routes above. `status = 'published'` in the lab is what the next export
+    will ship: a walk curate.py published since, or in a run whose export was
+    refused, has no page to open yet."""
+    ids = set()
+    for path in sorted(Path(wire or TRAILS_WIRE).glob("[A-Z][A-Z].json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        ids.update(int(row["id"]) for part in ("trips", "listed") for row in doc.get(part) or [])
+    return ids
+
+
+def still_live(walks, live):
+    """The walks of one place (rows with an id, or {id: km}) that still ship."""
+    if isinstance(walks, dict):
+        return {k: v for k, v in walks.items() if int(k) in live}
+    return [w for w in walks if int(w["id"]) in live]
+
+
+def kept_walks(old, new, live=None, key="hiking"):
+    """`new` with the walks of `old`, per place; its cycling and network stay.
+    `live`: the walks on the wire, None when a file of it cannot be read."""
+    if live is not None:
+        old = {did: {**block, key: still_live(block.get(key) or {}, live)} for did, block in old.items()}
+    out = {}
+    for did in sorted(set(old) | set(new)):
+        block = {k: v for k, v in (new.get(did) or {}).items() if k != key}
+        if (old.get(did) or {}).get(key):
+            block = {key: old[did][key], **block}
+        if block:
+            out[did] = block
+    return out
 
 
 def load_dests(ids):
@@ -433,6 +469,22 @@ def main():
     ids = {d.strip().upper() for d in args.dests.split(",") if d.strip()}
     dests = load_dests(ids)
     cycle_ids = sorted(published_cycle_ids())
+    # After a refused export the lab's lines and figures are of another set than
+    # the walk pages, so the walks of the last good run stay, the rest is new.
+    refusal = export_gate.standing_refusal()
+    try:
+        shipped = published_walk_ids()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if not refusal:
+            raise
+        shipped = None
+        print(f"  the live walks cannot be read ({type(exc).__name__}): the kept ones are not checked")
+    walk_ids = set() if refusal else shipped
+    old = [json.loads(p.read_text(encoding="utf-8")) if refusal and p.exists() else {} for p in (OUT, OUT_LINES)]
+    if refusal:
+        print(f"KEPT the walks of the last good run ({len(old[0]):,} places): {refusal}")
+    else:
+        print(f"{len(walk_ids):,} walks on the wire to attach")
     node_nets = load_node_networks()
     print(f"{len(dests):,} destinations to attach, against "
           f"{len(cycle_ids):,} rated cycle routes in the wire and "
@@ -452,7 +504,8 @@ def main():
                                    "max_m": MAX_KM * 1000.0,
                                    "deg_lon": d_lon, "deg_lat": d_lat,
                                    "cycle_ids": cycle_ids})
-            rows = [dict(zip(COLS, r)) for r in cur.fetchall()]
+            rows = [r for r in (dict(zip(COLS, r)) for r in cur.fetchall())
+                    if r["activity"] != "hiking" or int(r["id"]) in walk_ids]
         conn.commit()
         lines = line_km_of(rows)
         if lines:
@@ -486,8 +539,11 @@ def main():
         if i % 250 == 0:
             print(f"  {i}/{len(dests)} ({time.time() - t0:.0f}s)")
     conn.close()
+    if refusal:
+        out, line_out = kept_walks(old[0], out, shipped), kept_walks(old[1], line_out, shipped)
 
     report = {
+        **({"walks_kept_from_the_last_run": refusal} if refusal else {}),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "max_km": MAX_KM, "caps": CAP, "tier_cap": TIER_CAP,
         "destinations": len(dests),
