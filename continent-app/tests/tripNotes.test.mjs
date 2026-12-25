@@ -10,6 +10,7 @@ import { judgeQuestion, runTripSet, townNamesOf, tripInput } from '../scripts/ev
 
 const { trips } = JSON.parse(readFileSync(new URL('../../evals/trip/fixtures.json', import.meta.url), 'utf8'));
 const own = JSON.parse(readFileSync(new URL('./fixtures/trip-question-wordings.json', import.meta.url), 'utf8')).rows;
+const classes = JSON.parse(readFileSync(new URL('./fixtures/dayTripClasses.json', import.meta.url), 'utf8')).questions;
 const townNames = await townNamesOf(['OPO', 'LIS', 'SVQ', 'VIE', 'SZG', 'FLR']);
 const input = (id) => tripInput(trips[id], townNames);
 const notesOf = Object.fromEntries(Object.keys(trips).map((id) => [id, tripNotes(input(id))]));
@@ -154,6 +155,33 @@ test('a question that asks for more than a note holds gets no note (judgement 1,
   // The same places and towns in questions the notes do hold.
   for (const [q, note] of [['When do we visit the Albertina?', 'day'], ['How long is the train to Salzburg?', 'leg'], ['How many nights in Vienna?', 'overview'], ['How many children are coming?', 'party'], ['When is the trip over?', 'overview']]) {
     assert.equal(tripAnswer(q, 'en', notesOf.alps).note, note, q);
+  }
+});
+
+test('another way of travel, another trip, the town instead of the plan, the normal Ask (judgement 2, wave 4)', () => {
+  const said = (q, lang = 'en') => short(tripAnswer(q, lang, notesOf.alps));
+  for (const [q, lang] of [['How long is the bus to Salzburg?'], ['How long is the bus from Vienna to Salzburg?'], ['Wie lange fährt der Bus nach Salzburg?', 'de'], ['How long is the train to Florence?'],
+    ['How long is the drive to Salzburg?'], ['What did we do in Vienna on our last trip?'], ['What did we do on day 1 of our last trip?'], ['Where did we go on our first trip?'],
+    ['What is the busiest day in Vienna?'], ['Is Monday the busiest day in Vienna?'], ['Things to do in Vienna'], ['Who was Mozart?'], ['Which hotels in Vienna are near the opera?'],
+    ['What is the address of the Albertina?']]) assert.equal(said(q, lang), 'unknown other', q);
+  for (const [q, want] of [['What is our busiest day in Vienna?', 'day 2'], ['How long is the drive to Florence?', 'leg 1'], ['What is the last day of our trip?', 'day 7'],
+    ['What is the address of the hotel in Vienna?', 'unknown hotel_address'], ['Who is coming with us?', 'unknown names']]) assert.equal(said(q), want, q);
+});
+
+test('the classes: about half of each gets no note, the rest keeps its answer', () => {
+  const wrong = classes.map(([kind, lang, trip, q, want]) => [want, short(tripAnswer(q, lang, notesOf[trip])), `${kind}: ${lang} ${q}`])
+    .filter(([want, got]) => (want === '!' ? !got.startsWith('unknown') : got !== want));
+  assert.deepEqual(wrong, []);
+  assert.ok(classes.filter((r) => r[4] !== '!' && r[4] !== 'unknown other').length > classes.length * 0.4);
+});
+
+test('2,000 characters of the same words do not slow it down', () => {
+  tripAnswer('Which towns?', 'en', notesOf.alps);
+  for (const words of ['last trip ', 'the hotel ', 'our next ', 'viaje pasado ', 'voyage ', 'a trip ', 'wer alles ', 'sono ', 'day 2 ']) {
+    for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
+      const took = [0, 1, 2].map(() => { const t0 = performance.now(); tripAnswer(words.repeat(2000 / words.length), lang, notesOf.alps); return performance.now() - t0; });
+      assert.ok(Math.min(...took) < 40, `${lang} ${words}: ${took.map(Math.round)} ms`);
+    }
   }
 });
 

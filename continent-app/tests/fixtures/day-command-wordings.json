@@ -1,5 +1,5 @@
 {
-"_about": "Commands of our own for tests/dayCommands.test.mjs, written before they were run, on days and in wordings the golden set does not use. '!' is any refusal, '!code' that one, 'ref:Name' a place of the pool.",
+"_about": "Commands of our own for tests/dayCommands.test.mjs, written before they were run, on days and in wordings the golden set does not use. '!' is any refusal, '!code' that one, 'ref:Name' a place of the pool. Changed after a run: on 2026-12-24 six expected answers went from an edit to '!' (ask back), because after judgement 1 of wave 4 a question about the plan (can we, does it) is no order. They are: en 'Can we do Boboli first?' (was move s3 pos:1), nl 'Kan de brug eruit?' (remove s5), de 'Können wir das Kloster später machen?' (move s3 dir:1), fr 'On peut faire la cathédrale le soir ?' (move s2 band:evening), de 'Können wir die Uffizien am Nachmittag besuchen?' (move s3 band:afternoon), fr 'On visite l'Albertina le soir' (move s3 band:evening).",
 "rows": [
 [
 "en",

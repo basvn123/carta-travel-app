@@ -96,6 +96,15 @@ const SAME_WORD = new Map([
 ].flatMap((g) => g.split(' ').map((w) => [w, g.split(' ')])));
 
 const wordsOf = (s) => s.split(' ').filter(Boolean);
+// "Bar Santa Maria Novella" is not Santa Maria Novella: a name with one of these words is another sort of place than the name alone says.
+const OTHER_SORTS = [
+  'restaurant restaurants restaurante ristorante trattoria brasserie bistro osteria pizzeria taverna tavern taberna gasthaus gasthof wirtshaus beisl grill', 'cafe cafes caffe coffee koffie kaffee kaffeehaus koffiebar gelateria konditorei patisserie bakery', 'bar bars pub kneipe kroeg',
+  'hotel hotels hostel hostal pension guesthouse albergo auberge apartment apartments suites', 'shop shops store winkel laden geschaft magasin boutique tienda negozio', 'parking parkhaus parcheggio parkeergarage garage',
+  'treasure schatz schatzkammer schat tresor tesoro', 'memorial denkmal gedenkstatte', 'battle schlacht slag bataille batalla battaglia',
+].map((g) => new Set(wordsOf(g)));
+const otherSort = (w) => (w.endsWith('denkmal') ? 'memorial' : OTHER_SORTS.findIndex((g) => g.has(w)));
+/** Whether the name holds a sort of place that was not said. */
+const hidesSort = (run, words) => { const said = run.map(otherSort); return words.some((w) => { const k = otherSort(w); return k !== -1 && !said.includes(k); }); };
 const CONCEPT = new Map();
 const MAIN = new Map();
 for (const [kind, { main, also }] of Object.entries(KIND_WORDS)) {
@@ -173,7 +182,7 @@ const WORDS = {
     start: 'start the day with|begin the day with|start my day with|start our day with|start with|begin with|start off with|starting with|start at|begin at', end: 'end the day with|finish the day with|end the day at|finish our day with|end with|finish with|end at|finish at|ending with|close with|end on',
     ordLast: 'last|final', ordPenult: 'second to last|second last|penultimate|last but one|next to last', stop: 'stop|stops|place|one|sight|visit|activity|item|spot|position|number',
     morning: 'morning', afternoon: 'afternoon|after lunch', evening: 'evening|tonight|night|after dinner', bandPrep: 'in the|to the|into the|for the|during the|until the|till the|on the|at|this|the|for|in|to|by|of the',
-    filler: 'please|pls|can|could|would|will|you|we|i|id|d|ll|want to|want|like to|like|wanna|lets|let s|let us|me|now|then|just|rather|hey|hi|ok|okay|thanks|thank you|nice|beautiful|good|great|famous',
+    filler: 'please|pls|can|could|would|you|we|i|id|d|ll|want to|want|like to|like|wanna|lets|let s|let us|me|now|then|just|rather|hey|hi|ok|okay|thanks|thank you|nice|beautiful|good|great|famous',
     not: 'won t|can t|couldn t|shouldn t|wouldn t|isn t|aren t|doesn t|didn t|hasn t|haven t|cannot|don t|dont|do not|not|never|keep|keeping|leave~in|without|no|no more|won t|unless|if|undo',
     ask: 'should|why|when|what|how|is|are|was|did|does|where|who|which|have we|has|must|shall|am',
     vague: 'something|anything|somewhere|stuff|things|surprise|whatever|somethings|some other|something else|fun|it|them',
@@ -196,7 +205,7 @@ const WORDS = {
     start: 'begin de dag met|start de dag met|begin de dag in|begin de dag bij|begin met|start met|beginnen met|begin bij|starten met|begin in', end: 'eindig de dag met|sluit de dag af met|eindig de dag bij|eindig met|eindigen met|sluit~af met|sluit af met|eindig bij|eindig in|afsluiten met',
     ordLast: 'laatste|allerlaatste', ordPenult: 'voorlaatste|een na laatste|op een na laatste|op 1 na laatste', stop: 'stop|stops|plek|plaats|bezoek|halte|activiteit|bezienswaardigheid|ding|punt|tussenstop|onderdeel|nummer|nr|adres',
     morning: 's ochtends|s morgens|ochtend|voormiddag|in de morgen|naar de morgen|voor de middag', afternoon: 's middags|middag|namiddag|na de lunch|na de middag', evening: 's avonds|avond|vanavond|na het eten|na het avondeten', bandPrep: 'in de|naar de|op de|voor de|tijdens de|tot de|de|in|naar|voor|op',
-    filler: 'er|eens|even|maar|graag|alsjeblieft|alstublieft|aub|svp|kun|kan|kunt|zou|willen|wil|je|jij|u|we|wij|ik|mag|ook|nog|een beetje|dan|toch|liever|gaan|ga|nu|leuk|leuke|mooi|mooie|bekend|bekende|hoi|dank|dank je|bedankt|laten|laat',
+    filler: 'er|eens|even|maar|graag|alsjeblieft|alstublieft|aub|svp|kun|kan|kunt|kunnen|zou|willen|wil|je|jij|u|we|wij|ik|mag|ook|nog|een beetje|dan|toch|liever|gaan|ga|nu|leuk|leuke|mooi|mooie|bekend|bekende|hoi|dank|dank je|bedankt|laten|laat',
     not: 'niet|geen|nooit|behoud|behouden|hou|houd|houden|zonder|tenzij|als het|hoeft|ongedaan', ask: 'moet ik|moeten we|zal ik|zullen we|waarom|wanneer|hoe|is|zijn|was|heeft|hebben|waar|wie|welke|welk|hoeveel|staat|wat is|wat doen|wat kan',
     vague: 'iets|wat leuks|iets leuks|iets anders|leuks|ergens|anders|verras|dingen|spullen|dat ene|hem|deze eruit',
     all: 'alles|alle|allebei|beide|elke|iedere|leeg|leegmaken|eerste twee|eerste drie|laatste twee|laatste drie|de rest|overige',
@@ -305,50 +314,59 @@ const HOURS = {
  *   polite    a request in the form of a question; only these may carry a question mark
  *   asks      a question without its mark, or a statement about the plan ("on visite")
  *   askAny    question words anywhere in the sentence
+ *   would     asks for an opinion or gives one ("would you skip it?", "I would skip it"), unless a `wish` word is with it
+ *   open      words that may stand in front of a question ("ok, can we skip it")
  *   weak      verbs that ask as easily as they order: "can you visit the castle in the evening?"
  *   own       this very day, in the words a command may use
  *   day       every word for a day or a trip; outside `own` and "at the end of the day" it is another day
  *   at        before a bare number it is an hour, or a place in the order: nobody knows which
  *   noon      times said in words
  *   toward    before the place it is the way there, not the place: "skip to the opera", "via dell'opera"
+ *   from      before a part of the day it takes something out of it; where to is not said
  *   which     tells one place from another, so it may not be dropped: "the old bridge"
  */
 const GUARDS = {
   en: {
-    polite: '(?:can|could|will|would) you', asks: '(?:can|could|shall|should|will|would|may|must|does|did|has|had) \\S+|do (?:i|we|you|they)|(?:have|are|is) \\S+|(?:i|you|we|they|he|she) (?:can|could|should|go|do|visit|see|have|are|am)|\\S+ (?:i|we)', askAny: 'is|are|was|were|does|did|why|what|when|where|who|which|how|whether|or',
+    polite: '(?:can|could) you', asks: '(?:can|could|shall|should|will|would|may|must|does|did|has|had) \\S+|do (?:i|we|you|they)|(?:have|are|is) \\S+|(?:i|you|we|they|he|she) (?:can|could|should|go|do|visit|see|have|are|am|cut|put|set)|(?:you|they|he|she) (?:want|would|like)|\\S+ (?:i|we)', askAny: 'is|are|was|were|does|did|why|what|when|where|who|which|how|whether|or|(?:can|could|may|will) (?:i|we)',
+    would: 'would|d', wish: 'like|love|prefer|rather', open: 'hey|hi|hello|ok|okay|please|pls|now|then|and|so|well|just|thanks',
     weak: 'do|doing|visit|visiting|see|go to|have', own: '(?:in|on|to|from|of|for|off|into|out of) (?:the|this|my|our|today s) (?:day|plan|list|route|itinerary|schedule|day plan)|(?:the|this|my|our) (?:day|plan|list|route|itinerary|schedule)|(?:from |for )?today',
     day: 'days?|trips?|journeys?|holidays?|vacation|tour|weeks?|weekend|months?|night|nights', at: 'at|by|around|until|till|from|to|before|after|for', noon: 'noon|midday|midnight|half past|quarter (?:to|past)',
-    toward: 'to|at|into|in|on|onto|for|towards?|by|past|via|through|with', which: 'old|older|oldest|new|newer|newest|small|smaller|little|big|bigger|large|tall|upper|lower|other',
+    toward: 'to|at|into|in|on|onto|for|towards?|by|past|via|through|with', from: 'out of|from|off|of', which: 'old|older|oldest|new|newer|newest|small|smaller|little|big|bigger|large|tall|upper|lower|other',
   },
   nl: {
-    polite: '(?:kun|kan|zou|wil) (?:je|jij)|(?:kunt|zou|wilt) u', asks: '(?!laten )\\S+ (?:ik|we|wij|je|jij|u)|(?:kan|kunnen|mag|mogen|zal|zullen|moet|moeten|zou|zouden|gaat|staat|komt|wordt|heeft) \\S+|(?:ik|je|jij|u|we|wij|ze|zij|hij) (?:kan|kunt|kunnen|mag|mogen|zou|zouden|zie|zien|bezoek|bezoeken|doe|doen|heb|hebben)', askAny: 'is|zijn|was|waren|waarom|wanneer|hoe|waar|wie|welke|welk|hoeveel|of',
+    polite: '(?:kun|kan) (?:je|jij)|wil je|(?:kunt|wilt) u|zou (?:je|u)(?= .*\\b(?:willen|kunnen)\\b)|zou jij(?= .*\\bkunnen\\b)', asks: '(?!laten )\\S+ (?:ik|we|wij|je|jij|u)|(?:kan|kunnen|mag|mogen|zal|zullen|moet|moeten|zou|zouden|gaat|staat|komt|wordt|heeft) \\S+|(?:je|jij|u|ze|zij|hij|jullie) (?:zou|zouden|wil|wilt|willen)|(?:ik|je|jij|u|we|wij|ze|zij|hij) (?:kan|kunt|kunnen|mag|mogen|zie|zien|bezoek|bezoeken|doe|doen|heb|hebben)', askAny: 'is|zijn|was|waren|waarom|wanneer|hoe|waar|wie|welke|welk|hoeveel|of|(?:kunnen|mogen|zullen) (?:we|wij)|(?:kan|mag|zal) ik',
+    would: 'zou|zouden', wish: 'willen|kunnen|graag|liever', open: 'hoi|hey|he|hallo|ok|oke|graag|nu|dan|en|dus|nou|maar|alsjeblieft|aub|bedankt',
     weak: 'doe|doen|bezoek|bezoeken|ga naar|zien', own: '(?:in|op|aan|uit|van|voor|naar|bij) (?:de|het|deze|dit|mijn|ons|onze) (?:dag|plan|planning|programma|lijst|route|dagplan)|(?:de|deze|mijn|onze) dag|(?:het|de|mijn|ons) (?:plan|planning|programma|lijst|route|dagplan)|vandaag',
     day: 'dag|dagen|dagje|dagjes|\\p{L}+dag|\\p{L}+dagen|reis|reisje|trip|vakantie|week|weken|weekend|maand|nacht|nachten', at: 'om|rond|rondom|tegen|tot|vanaf|op|voor|na|naar', noon: 'middernacht|half|kwart',
-    toward: 'naar|bij|in|op|langs|richting|via|aan|om|voor|over|van', which: 'oude|oud|nieuwe|nieuw|kleine|klein|grote|groot|andere|ander',
+    toward: 'naar|bij|in|op|langs|richting|via|aan|om|voor|over|van', from: 'uit|van|vanuit', which: 'oude|oud|nieuwe|nieuw|kleine|klein|grote|groot|andere|ander',
   },
   de: {
-    polite: '(?:kannst|konntest|wurdest|willst) du|(?:konnen|konnten|wurden) sie', asks: '\\S+ (?:wir|ich|du|sie|ihr|man)|(?:kann|soll|sollte|darf|muss|konnte|wird|geht|hat) \\S+|(?:ich|du|wir|ihr|man|sie) (?:kann|kannst|konnen|konnte|konnten|darf|durfen|besuche|besuchen|mache|machen|sehe|sehen|habe|haben)', askAny: 'ist|sind|war|waren|warum|wann|wie|was|wo|wer|welche|welcher|welches|ob|oder',
+    polite: '(?:kannst|konntest) du|(?:konnen|konnten) sie', asks: '\\S+ (?:wir|ich|du|sie|ihr|man)|(?:kann|soll|sollte|darf|muss|konnte|wird|geht|hat) \\S+|(?:du|er|sie|ihr|man) (?:will|willst|wollen|wollt|mochte|mochten|mochtest)|(?:ich|du|wir|ihr|man|sie) (?:kann|kannst|konnen|konnte|konnten|darf|durfen|besuche|besuchen|mache|machen|sehe|sehen|habe|haben)', askAny: 'ist|sind|war|waren|warum|wann|wie|was|wo|wer|welche|welcher|welches|ob|oder|(?:konnen|konnten|durfen|sollen) wir|(?:kann|darf|soll|konnte) (?:ich|man)',
+    would: 'wurde|wurden|wurdest', wish: 'gern|gerne|lieber', open: 'hallo|hi|hey|ok|okay|bitte|jetzt|dann|und|also|danke|nun',
     weak: 'mach|mache|machen|besuch|besuche|besuchen|geh zu|geh zum|geh zur|geh in|gehe zu', own: '(?:am|vom|im|zum|ins|(?:in|an|auf|aus|von|zu|fur) (?:den|dem|der|die|das|diesen|diesem|dieser|diese|meinen|meinem|meiner|unseren|unserem)|des|dieses) (?:tag|tages|plan|tagesplan|tagesplans|programm|programms|liste|route)|(?:den|der|diesen|dieser|mein|meinen) tag|(?:dem|der|den) (?:plan|tagesplan|programm|liste|route)|heute',
     day: 'tag|tage|tagen|tages|\\p{L}+tag|\\p{L}+tage|\\p{L}+tages|reise|reisen|urlaub|urlaubs|ferien|woche|wochen|wochenende|monat|nacht|nachte', at: 'um|gegen|ab|bis|auf|nach|vor|zu|an', noon: 'mittags?|mitternacht|halb|viertel',
-    toward: 'zu|zum|zur|nach|in|ins|im|an|am|ans|auf|bei|beim|uber|fur|von|vom|durch|mit', which: 'alt|alte|alten|altes|alter|neu|neue|neuen|neues|neuer|klein|kleine|kleinen|kleines|kleiner|gross|grosse|grossen|grosses|grosser|andere|anderen|anderes',
+    toward: 'zu|zum|zur|nach|in|ins|im|an|am|ans|auf|bei|beim|uber|fur|von|vom|durch|mit', from: 'aus|von|vom', which: 'alt|alte|alten|altes|alter|neu|neue|neuen|neues|neuer|klein|kleine|kleinen|kleines|kleiner|gross|grosse|grossen|grosses|grosser|andere|anderen|anderes',
   },
   fr: {
-    polite: '(?:est ce que )?(?:tu|vous) (?:peux|pouvez|pourrais|pourriez)|(?:peux|pourrais|veux) tu|(?:pouvez|pourriez|voulez) vous', asks: '\\S+ (?:nous|vous|tu|on|t on|il|elle|je)|(?:on|nous|je|tu|vous) (?:a|ai|as|avons|avez|va|vais|vas|allons|allez|visite|visitons|fait|fais|faisons|prend|prends|prenons|passe|passons|commence|termine|finit|peux|peut|pouvons|pourrais|pourrait|pourrions)', askAny: 'est|sont|etait|pourquoi|quand|comment|ou|qui|quel|quelle|quels|quelles|combien|quoi',
+    polite: '(?:est ce que )?(?:tu|vous) (?:peux|pouvez|pourrais|pourriez)|(?:peux|pourrais) tu|(?:pouvez|pourriez) vous', asks: '(?:tu|vous|il|elle|ils|elles) (?:veux|veut|voulez|veulent|voudrais|voudrait|aimerais|aimerait)|\\S+ (?:nous|vous|tu|on|t on|il|elle|je)|(?:on|nous|je|tu|vous) (?:a|ai|as|avons|avez|va|vais|vas|allons|allez|visite|visitons|fait|fais|faisons|prend|prends|prenons|passe|passons|commence|termine|finit|peux|peut|pouvons|pourrais|pourrait|pourrions)', askAny: 'est|sont|etait|pourquoi|quand|comment|ou|qui|quel|quelle|quels|quelles|combien|quoi|(?:peut|pourrait) on|pouvons nous|puis je',
+    open: 'bonjour|salut|ok|alors|donc|et|maintenant|bon|merci|stp|svp',
     weak: 'fais|faire|visite|visiter|va a|va au|va voir|passe|passer|passez', own: '(?:(?:de|dans|a|sur|pour|en) (?:la|le|ma|mon|cette|ce|notre)|du|au|en) (?:jour|journee|programme|plan|liste|itineraire)|(?:la|ma|cette|notre) journee|ce jour|(?:en )?(?:debut|fin) de journee|de la journee|aujourd hui',
     day: 'jours?|journees?|voyages?|sejour|vacances|semaines?|week end|weekend|mois|lendemain|veille|nuits?', at: 'a|vers|pour|jusqu a|des|avant|apres|en', noon: 'midi|minuit|et demie?|et quart',
-    toward: 'a|au|aux|vers|dans|chez|sur|par|pour|en|jusqu|du|de|avec', which: 'petite?s?|grande?s?|vieux|vieille|vieil|ancien|ancienne|nouveau|nouvelle|nouvel|neuf|neuve|autre',
+    toward: 'a|au|aux|vers|dans|chez|sur|par|pour|en|jusqu|du|de|avec', from: '(?<!(?:fin|debut) )(?:de|du|d|des)', which: 'petite?s?|grande?s?|vieux|vieille|vieil|ancien|ancienne|nouveau|nouvelle|nouvel|neuf|neuve|autre',
   },
   es: {
     polite: '(?:(?:me|nos) )?(?:puedes|podrias|puede|podria)', asks: '(?:se puede|podemos|podriamos|puedo|podria yo|yo puedo|debo|debemos|hacemos|vamos(?! a (?!ir|ver|visitar|hacer)\\S+[aei]r )|visitamos|tenemos|tengo) ?\\S*', askAny: 'son|estan|hay|por que|cuando|donde|quien|cual|cuales|cuanto|cuantos|que|o|u',
+    open: 'hola|ok|vale|por favor|porfa|ahora|entonces|y|bueno|gracias',
     weak: 'haz|hacer|visita|visitar|ve a|ve al|ir a|ir al|pasa|pasar|pase', own: '(?:(?:de|a|en|para) (?:el|la|mi|este|esta|nuestro|nuestra)|del|al) (?:dia|jornada|plan|programa|lista|ruta|itinerario)|(?:el|mi|este|nuestro) dia|(?:la|esta|mi) jornada|hoy',
     day: 'dias?|jornadas?|viajes?|vacaciones|semanas?|fin de semana|mes|estancia|noches', at: '(?:a|sobre|hasta|desde|hacia|para|antes de|despues de) (?:la|las)|a', noon: 'medio ?dia|media ?noche|y media|y cuarto|menos cuarto',
-    toward: 'a|al|hacia|hasta|por|para|en|sobre|del', which: 'viej[oa]s?|antigu[oa]s?|nuev[oa]s?|pequen[oa]s?|grandes?|gran|otr[oa]s?',
+    toward: 'a|al|hacia|hasta|por|para|en|sobre|del', from: 'de(?= (?:la|esta))|del|desde', which: 'viej[oa]s?|antigu[oa]s?|nuev[oa]s?|pequen[oa]s?|grandes?|gran|otr[oa]s?',
   },
   it: {
     polite: '(?:(?:mi|ci) )?(?:puoi|potresti|puo|potrebbe)', asks: 'io posso|(?:si puo|possiamo|potremmo|posso|dobbiamo|facciamo|andiamo|visitiamo|abbiamo|ho|hai|ha) ?\\S*', askAny: 'sono|perche|quando|dove|chi|quale|quali|quanto|quanti|o|oppure|se',
+    open: 'ciao|ok|per favore|per piacere|adesso|allora|e|bene|grazie|dai',
     weak: 'fai|fare|visita|visitare|vai a|vai al|vai alla|passa|porta', own: '(?:del|della|al|alla|nel|nella|dal|dalla|(?:di|in|per|a|da) (?:il|la|questo|questa|mio|mia|nostro|nostra)|a questa) (?:giorno|giornata|piano|programma|lista|percorso|itinerario)|(?:il|questo) giorno|(?:la|questa|mia|nostra) giornata|a (?:inizio|fine) giornata|oggi',
     day: 'giorn[oi]|giornat[ae]|viaggi?o?|vacanz[ae]|settiman[ae]|weekend|fine settimana|mese|soggiorno|nott[ei]', at: 'alla|all|alle|a|per l|per le|verso l|verso le|dalle|fino alle|prima delle|dopo le|dopo l', noon: 'mezzogiorno|mezzanotte|e mezz[ao]|e un quarto',
-    toward: 'a|al|allo|alla|all|ai|verso|per|in|nel|nella|nell|su|sul|sulla|del|dello|della|dell|dal|dalla|dall', which: 'vecchi[oa]|antic[oa]|nuov[oa]|piccol[oa]|grande|gran|altr[oa]',
+    toward: 'a|al|allo|alla|all|ai|verso|per|in|nel|nella|nell|su|sul|sulla|del|dello|della|dell|dal|dalla|dall', from: 'del|della|dal|dalla|dallo|dall', which: 'vecchi[oa]|antic[oa]|nuov[oa]|piccol[oa]|grande|gran|altr[oa]',
   },
 };
 // More than one of a kind: "add some churches". How many is not said, so nothing is added.
@@ -362,6 +380,16 @@ const M = '@(\\d+)';
 const byLength = (list) => [...list].sort((x, y) => y.length - x.length);
 const anyOf = (list) => `(?:${byLength(list).join('|')})`;
 const none = /(?!)/gu;
+const MANY_STOPS = new Set(wordsOf('stops stopps stationen arrets etapes paradas tappe'));
+const FIGURE_ENDING = 'st|nd|rd|th|e|de|ste|er|re|ere|eme|ieme|a|o|te|ten|ter|tes';
+const A_FIGURE = /(?<![\p{L}\p{N}@])\d+(?![\p{L}\p{N}])/u;
+/** "2º", "2.ª", "2°" and the German "2. Stopp" with their ending in letters, before folding takes the sign off. */
+function spellFigures(text, lex) {
+  const s = String(text).replace(/(\d{1,2})(?:\. ?| )?([ºª°])/g, (_, n, sign) => `${n}${sign === 'ª' ? 'a' : 'o'}`);
+  if (lex.lang !== 'de') return s;
+  // "Streiche Stopp 2. Danke" ends a sentence there.
+  return s.replace(/(\d{1,2})\.(?=\s*\p{L})/gu, (m, n, i) => (lex.stopNumber.test(`${foldText(s.slice(Math.max(0, i - 30), i))} ${n}`) ? `${n} ` : `${n}te `));
+}
 
 /** One language's lists as patterns, plus the set of single words it knows. */
 function compile(lang) {
@@ -376,7 +404,10 @@ function compile(lang) {
   };
   const numbers = NUMBER_WORDS[lang].map((x) => `(?:${x})`);
   const stop = anyOf(lists.stop);
-  const digits = '(\\d{1,2}) ?(?:st|nd|rd|th|e|de|ste|er|ere|eme|a|o)?';
+  // "the last stops": more than one, and nobody says how many.
+  const oneStop = anyOf(lists.stop.filter((x) => !MANY_STOPS.has(x)));
+  // A bare figure is an amount: "skip 3 stops". Only with its ending is it a place in the order.
+  const digits = `(\\d{1,2})(?:${FIGURE_ENDING})`;
   const ordinal = `(?:${numbers.map((x) => `(${x})`).join('|')}|${digits}|(${anyOf(lists.ordPenult)})|(${anyOf(lists.ordLast)}))`;
   // "más tarde" is later, not the afternoon.
   const band = (k) => new RegExp(`${B}(?<!mas )(?:${anyOf(lists.bandPrep)} )?${anyOf(lists[k])}${E}`, 'gu');
@@ -415,8 +446,8 @@ function compile(lang) {
     asOrdinal: new RegExp(`${B}${anyOf(lists.asThe.filter((x) => !(lists.the.includes(x))))}(?: ${anyOf(lists.the)})? ${ordinal}(?: ${stop})?${E}`, 'u'),
     madeOrdinal: new RegExp(`${M} ${anyOf(lists.the)} ${ordinal} ${stop}${E}`, 'u'),
     start: verb(lists.start), end: verb(lists.end),
-    ordinalStop: new RegExp(`${B}${ordinal}(?: ${stop}${E}| (?=@))`, 'u'), ordinalBare: new RegExp(`${B}${ordinal}${E}`, 'u'),
-    stopNumber: new RegExp(`${B}${stop}(?: (?:number|nummer|nr|numero|no))? (?:(\\d{1,2})|${CARDINALS[lang].map((x) => `(${x})`).join('|')})${E}`, 'u'), stopWord: rx(lists.stop),
+    ordinalStop: new RegExp(`${B}${ordinal}(?: ${oneStop}${E}| (?=@))`, 'u'),
+    stopNumber: new RegExp(`${B}${oneStop}(?: (?:number|nummer|nr|numero|no))? (?:(\\d{1,2})|${CARDINALS[lang].map((x) => `(${x})`).join('|')})${E}`, 'u'), stopWord: rx(lists.stop),
     bands: [['morning', band('morning')], ['afternoon', band('afternoon')], ['evening', band('evening')]],
     filler: rx(lists.filler), and: rx(lists.and), not: verb(lists.not), ask: new RegExp(`^${anyOf(lists.ask)}${E}`, 'u'), vague: rx(lists.vague), all: rx(lists.all),
     plan: verb(lists.plan), otherDay: rx(lists.otherDay), clock: rx(lists.clock),
@@ -436,6 +467,8 @@ function guardsOf(lang, lists) {
     // "at one", "a la 1", "to 3"; with a word for a stop behind it the number is a place in the order.
     hour: new RegExp(`${B}(?:${g.at}) (?:${hour}|\\d{1,2})${E}(?! (?:@|${anyOf(lists.stop)}${E}|na laatste))`, 'gu'),
     verbs: [lists.start, lists.end, lists.put, lists.remove].flat().filter((x) => x.includes(' ') && !x.includes('~')),
+    would: g.would ? all(g.would) : none, wish: g.wish ? all(g.wish) : none, open: new RegExp(`^(?:(?:${g.open})${E} )+`, 'u'),
+    fromBand: new RegExp(`${B}(?:${g.from}) (?:${the} )?${anyOf([...lists.morning, ...lists.afternoon, ...lists.evening].map((x) => x.replace(/^(?:de )?la manana$/, '(?:la )?manana')))}${E}`, 'u'),
     toward: (n) => new RegExp(`${B}(?:${g.toward})(?: ${the})? @${n}${E}`, 'u'),
   };
 }
@@ -541,7 +574,7 @@ function namedRuns(tokens, names, lex) {
       // "de San Miniato": the saint belongs to the name, though he tells nothing.
       let front = from;
       while (SAINTS.has(tokens[front - 1]) && same.every((x) => x.place.words.includes(tokens[front - 1]))) front -= 1;
-      out.push({ from: front, to, size: to - from, ...top, places: same.map((x) => ({ side: x.place.side, p: x.place.p })) });
+      out.push({ from: front, to, size: to - from, ...top, places: same.map((x) => ({ side: x.place.side, p: x.place.p, hides: !top.full && hidesSort(run, x.place.words) })) });
     }
   }
   return out;
@@ -577,7 +610,7 @@ function mark(text, names, lex) {
   for (const run of runs.sort(betterRun)) {
     if (taken.length === 6) break;
     if (taken.some((x) => run.from < x.to && x.from < run.to)) continue;
-    taken.push({ ...run, mark: add({ type: 'name', full: run.full, stops: bySide(run.places, 's'), pool: bySide(run.places, 'p') }) });
+    taken.push({ ...run, mark: add({ type: 'name', full: run.full, hides: ['s', 'p'].filter((side) => run.places.some((x) => x.side === side && x.hides)), stops: bySide(run.places, 's'), pool: bySide(run.places, 'p') }) });
   }
   tokens = tokens.flatMap((t, i) => { const x = taken.find((r) => i >= r.from && i < r.to); return !x ? [t] : i === x.from ? [x.mark] : []; });
   let s = ` ${tokens.join(' ')} `;
@@ -606,6 +639,9 @@ function mark(text, names, lex) {
 }
 
 /* ---- the command ---- */
+
+// Articles for one of a kind; the longer ones of `a` ("another", "nog een", "un autre") mean one more or a different one.
+const ONE = new Set(wordsOf('a an one een n ein eine einen einem einer ne nen un une una uno algun alguna'));
 
 const refuse = (code, why) => ({ refuse: code, ...(why ? { why } : {}) });
 const tidy = (s) => s.replace(/\s+/g, ' ').trim();
@@ -654,19 +690,21 @@ function readIn(lang, text, day, names) {
   const lex = wordsFor(lang);
   const stops = day.stops || [];
   if (/\d{1,2}[:.]\d{2}\b/.test(text)) return refuse('not_possible', 'clock');
-  const marked = mark(text, names, lex);
+  const marked = mark(spellFigures(text, lex), names, lex);
   if (!marked) return refuse('unclear', 'too_much');
   let { s } = marked;
   const { marks } = marked;
 
   // A question asks, it never edits. Only a request in question form may go on, and only with a verb that can be nothing but an edit.
+  s = s.replace(lex.open, '');
   const polite = lex.polite.exec(s);
+  if (!polite && (lex.asks.test(s) || (has(s, lex.would) && !has(s, lex.wish)))) return refuse('unclear', 'question');
   if (!polite && /[?\u00BF\uFF1F\u061F]/.test(text)) return refuse('unclear', 'mark');
   if (polite) {
     s = tidy(s.slice(polite[0].length));
     const [rest] = take(s, lex.weak);
     if (rest !== s && ![lex.remove, lex.add, lex.move, lex.sooner, lex.postpone, lex.start, lex.end, lex.put].some((v) => hasVerb(rest, v)) && !has(rest, lex.swapVerb)) return refuse('unclear', 'question');
-  } else if (lex.asks.test(s)) return refuse('unclear', 'question');
+  }
   if (has(s, lex.askAny)) return refuse('unclear', 'question');
   if (saidAsDone(text, lex)) return refuse('unclear', 'done');
 
@@ -682,6 +720,8 @@ function readIn(lang, text, day, names) {
   if (has(s, lex.all) && !marks.some((m) => m.type === 'name')) return refuse(dayWords === 'plan' ? 'needs_plan' : 'not_possible', 'all');
 
   if (NEXT_BAND.test(s)) return refuse('not_possible', 'other_day');
+  // "Take the opera out of the evening": out of the day, or to another part of it?
+  if (lex.fromBand.test(s)) return refuse('unclear', 'out_of');
   // Bands go first: "l'après-midi" holds "après", "de la mañana" holds "mañana".
   const at = {};
   for (const [band, re] of lex.bands) {
@@ -719,16 +759,22 @@ function readIn(lang, text, day, names) {
       const k = marks[Number(next[1])];
       // "first Albertina": a place in the order, not the first of several Albertinas.
       if (k.type !== 'kind') break;
+      if (k.plural) return refuse('unclear', 'amount');
       s = tidy(`${s.slice(0, m.index)} ${intoMark(numbered(ordinalOf(m), k.stops))} ${rest.slice(next[0].length)}`);
     } else s = tidy(`${s.slice(0, m.index)} ${intoMark(numbered(ordinalOf(m), stops))} ${rest}`);
   }
+  // What is left of figures is no place in the order: "skip 3 stops", "two places" in figures, a price.
+  if (A_FIGURE.test(s)) return refuse('unclear', 'amount');
 
   const whole = s;
   // Articles: "a museum" asks for one, "the museum" means one.
-  s = s.replace(lex.a, (m, i, all) => { const n = Number(/@(\d+)/.exec(all.slice(i + m.length))[1]); marks[n].any = true; if (has(m.trim(), lex.moreSet)) marks[n].more = true; return ''; });
+  s = s.replace(lex.a, (m, i, all) => { const n = Number(/@(\d+)/.exec(all.slice(i + m.length))[1]); marks[n].any = true; if (has(m.trim(), lex.moreSet)) marks[n].more = true; if (!ONE.has(m.trim())) marks[n].other = true; return ''; });
   s = tidy(s.replace(lex.the, (m, i, all) => { const n = Number(/@(\d+)/.exec(all.slice(i + m.length))[1]); if (!marks[n].any) marks[n].the = true; return ''; }));
 
   const inDay = (m) => {
+    // "Remove another museum": another than which? The one in the day may be the one to keep.
+    if (m.other) return refuse('unclear', 'another');
+    if (m.hides?.includes('s')) return refuse('unknown_target', 'another_sort');
     if (m.stops.length > 1) return refuse('unclear', 'two_targets');
     return m.stops.length ? { target: m.stops[0].ref } : refuse('unknown_target');
   };
@@ -740,6 +786,7 @@ function readIn(lang, text, day, names) {
       if (m.stops.length) return refuse('not_possible', 'in_day');
       // "a restaurant" is not the one place with that word in its name.
       if (m.any && !m.full) return refuse('no_match');
+      if (m.hides?.includes('p')) return refuse('no_match', 'another_sort');
       return m.pool.length > 1 ? refuse('unclear', 'two_places') : { ref: m.pool[0].ref };
     }
     // "swap the tower for the bridge" with a bridge in the day: that one, or the other one in town? Ask.

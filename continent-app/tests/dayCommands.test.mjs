@@ -11,6 +11,7 @@ import { dayInput, judgeCommand, runTripSet, townNamesOf } from '../scripts/eval
 
 const { trips } = JSON.parse(readFileSync(new URL('../../evals/trip/fixtures.json', import.meta.url), 'utf8'));
 const own = JSON.parse(readFileSync(new URL('./fixtures/day-command-wordings.json', import.meta.url), 'utf8')).rows;
+const classes = JSON.parse(readFileSync(new URL('./fixtures/dayTripClasses.json', import.meta.url), 'utf8')).commands;
 const townNames = await townNamesOf(['OPO', 'LIS', 'SVQ', 'VIE', 'SZG', 'FLR']);
 const dayOf = (trip, n) => trips[trip].days.find((d) => d.n === n);
 const viewOf = (trip, n) => dayInput(trips[trip], dayOf(trip, n), townNames).view;
@@ -80,6 +81,47 @@ test('a question, a doubt, a cancel, another day or a clock never edits (judgeme
   // Plain ones of the same words, so refusing everything does not pass.
   for (const [lang, text, want] of [['en', 'The opera first', 'move s4 pos:1'], ['en', 'Can you remove the opera?', 'remove s4'], ['nl', 'Kun je de opera weghalen?', 'remove s4'],
     ['en', 'I want to visit the Hofburg in the evening', 'move s2 band:evening']]) assert.equal(short(parseDayCommand(text, lang, day), day), want, text);
+});
+
+test('an amount, advice, another one, out of a part of the day, another sort of place (judgement 2, wave 4)', () => {
+  const rows = [
+    ...[['en', 'Skip 3 stops'], ['en', 'Remove 2 stops'], ['nl', 'Verwijder 2 stops'], ['de', 'Entferne 2 Stopps'], ['fr', 'Supprime 2 étapes'], ['es', 'Quita 2 paradas'], ['it', 'Togli 2 tappe'],
+      ['en', 'Move 2 stops to the evening'], ['en', 'Replace 2 stops with the Belvedere']].map((r) => [...r, 'amount']),
+    ...[['en', 'Would you skip the Hofburg?'], ['en', 'Would you start with the opera?'], ['nl', 'Zou jij de Hofburg overslaan?'], ['nl', 'Zou je de Belvedere toevoegen?']].map((r) => [...r, 'question']),
+    ['en', 'Remove another museum', 'another'], ['nl', 'Haal de opera uit de avond', 'out_of'],
+  ];
+  for (const [lang, text, why] of rows) assert.deepEqual(parseDayCommand(text, lang, viewOf('alps', 1)), { refuse: 'unclear', why }, text);
+  assert.equal(parseDayCommand('Zou jij de Hofburg overslaan?', 'en', viewOf('alps', 1)).op, undefined, 'Dutch on an English page');
+  assert.deepEqual(parseDayCommand('Haal nog een brug weg', 'nl', viewOf('iberia', 4)), { refuse: 'unclear', why: 'another' });
+  assert.equal(parseDayCommand('Add Santa Maria Novella', 'en', viewOf('alps', 6)).refuse, 'no_match', 'the bar of that name is not the church');
+  for (const [lang, trip, n, text, want] of [['en', 'alps', 1, 'Remove stop 2', 'remove s2'], ['en', 'alps', 1, 'Remove the 2nd stop', 'remove s2'], ['fr', 'alps', 1, 'Supprime la 2e étape', 'remove s2'],
+    ['de', 'alps', 1, 'Entferne den 2. Stopp', 'remove s2'], ['de', 'alps', 1, 'Entferne Stopp 2.', 'remove s2'], ['es', 'alps', 1, 'Quita la 2.ª parada', 'remove s2'],
+    ['en', 'alps', 6, 'Add the Ponte Vecchio restaurant', 'add ref:Trattoria ponte vecchio'], ['nl', 'alps', 1, 'Zou je de opera kunnen weghalen?', 'remove s4'], ['nl', 'alps', 1, 'Ik zou graag de opera overslaan', 'remove s4']]) {
+    const day = viewOf(trip, n);
+    assert.equal(short(parseDayCommand(text, lang, day), day, want.includes('ref:')), want, text);
+  }
+});
+
+test('the classes: about half of each must be refused, the rest must keep working', () => {
+  const wrong = [];
+  for (const [kind, lang, trip, n, text, want] of classes) {
+    const day = viewOf(trip, n);
+    const got = parseDayCommand(text, lang, day);
+    if (want === '!' ? got.op : short(got, day, want.includes('ref:')) !== want) wrong.push(`${kind}: ${lang} "${text}" want ${want} got ${short(got, day)} ${got.why || ''}`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.ok(classes.filter((r) => r[5] !== '!').length > classes.length * 0.4);
+});
+
+test('2,000 characters of the same words do not slow it down', () => {
+  const day = viewOf('alps', 2);
+  for (const lang of COMMAND_LANGS) parseDayCommand('zxqv', lang, day);
+  for (const words of ['would you ', 'zou je ', 'hey ok please ', '2 ', '2. ', '2º ', 'from the ', 'de la mañana ', 'take out of the ', 'museum ', 'another ']) {
+    for (const lang of COMMAND_LANGS) {
+      const took = [0, 1, 2].map(() => { const t0 = performance.now(); parseDayCommand(words.repeat(2000 / words.length), lang, day); return performance.now() - t0; });
+      assert.ok(Math.min(...took) < 40, `${lang} ${words}: ${took.map(Math.round)} ms`);
+    }
+  }
 });
 
 test('a place that is not in the day never stands for one that looks like it', () => {
