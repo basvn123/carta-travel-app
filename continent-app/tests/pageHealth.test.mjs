@@ -4,9 +4,9 @@ import test, { after, before, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { searchDay } from "../workers/shared/flightSearch.mjs";
-import { nextPause } from "../workers/flight-sweep/src/plan.mjs";
+import { nextPause, pauseAfter } from "../workers/flight-sweep/src/plan.mjs";
 import {
-  RULE, addHour, cleanCounts, count, isQuiet, noCounts, refusing, seen, sourceReport,
+  RULE, addHour, cleanCounts, cleanPause, count, isQuiet, noCounts, refusing, seen, sourceReport,
 } from "../workers/shared/pageHealth.mjs";
 
 // fli refuses a past travel date, so the clock stands before the oldest saved page (flightSearch.test.mjs).
@@ -50,6 +50,15 @@ test("a page without the session id or without the data is not normal, and never
       assert.deepEqual([r.ok, r.blocked, r.normal], [false, false, false]);
     }
   }
+});
+
+test("Google's own proof of an empty day counts only on a page with a session id", async () => {
+  const q = { from: "CRA", to: "CRL", date: "2027-07-11", whole: true };
+  const page = saved("gflights-none-CRA-CRL-2027-07-11.txt");
+  const whole = await searchDay({ ...q, fetchImpl: serve(page) });
+  assert.ok(whole.ok && whole.none);
+  const bare = await searchDay({ ...q, fetchImpl: serve(alter(page, (d) => { d[0][4] = null; })) });
+  assert.deepEqual([bare.ok, bare.blocked, bare.normal, bare.reason], [false, false, false, "empty-unproven"]);
 });
 
 test("a page that gives a price counts as normal whatever is missing, so a source that works is never stopped", async () => {
@@ -97,6 +106,23 @@ test("a quiet refusal pauses an hour, then a day and more; a refusal that is sai
   assert.equal(nextPause(NOW, NOW - HOUR, 0).until - NOW, 2 * HOUR);
 });
 
+test("steps of an hour that doubled do not count as steps of days; once quiet it stays quiet for a day", () => {
+  const at = (why, last) => { const p = pauseAfter(why, NOW, last); return [(p.until - NOW) / HOUR, p.level, p.reason]; };
+  assert.deepEqual(at("no-normal-pages", null), [1, 0, "no-normal-pages"]);
+  assert.deepEqual(at("no-normal-pages", { until: NOW - 15 * HOUR, level: 3, reason: "http429" }), [24, 1, "no-normal-pages"]);
+  assert.deepEqual(at("no-normal-pages", { until: NOW - 2 * DAY, level: 3, reason: "http429" }), [1, 0, "no-normal-pages"]);
+  assert.deepEqual(at("http429", { until: NOW - 3 * HOUR, level: 1, reason: "few-normal-pages" }), [48, 2, "few-normal-pages"]);
+  assert.deepEqual(at("http429", { until: NOW - 2 * DAY, level: 1, reason: "few-normal-pages" }), [1, 0, "http429"]);
+  assert.deepEqual(at("http429", { until: NOW - HOUR, level: 1, reason: "http429" }), [4, 2, "http429"]);
+});
+
+test("a stop the box sends is believed only when it can be one", () => {
+  const p = { since: NOW, until: NOW + 7 * DAY, reason: "no-normal-pages" };
+  assert.deepEqual(cleanPause({ ...p, by: "x" }, NOW), p);
+  for (const bad of [null, {}, { ...p, until: 1e300 }, { ...p, since: -9e15 }, { ...p, since: 0.5 }, { ...p, until: NOW + 9 * DAY },
+    { ...p, since: NOW + 2 * DAY }, { ...p, until: NOW - 1 }, { ...p, reason: 5 }]) assert.equal(cleanPause(bad, NOW), null);
+});
+
 test("an answer is counted once, and a page that is not normal is refused and not failed", () => {
   const c = noCounts();
   count(c, { ok: true, flights: [{}], normal: true });
@@ -139,4 +165,22 @@ test("the alarm: a long stop, a source that fell silent, and nothing for one hou
   assert.deepEqual(sourceReport("worker", { hours: hoursOf([[30, 100, 95]]) }, NOW).alarm, ["worker has asked nothing since 2026-12-24 06:00 UTC"]);
   const none = sourceReport("box", {}, NOW);
   assert.deepEqual([none.alarm, none.share, none.day.asked], [[], null, 0]);
+});
+
+test("the alarm: three hours with one timeout each say nothing, 20 searches do", () => {
+  const alarm = (list) => sourceReport("worker", { hours: hoursOf(list) }, NOW).alarm.length;
+  assert.equal(alarm([[2, 1, 0], [1, 1, 0], [0, 1, 0]]), 0);
+  assert.equal(alarm([[2, 7, 0], [1, 7, 0], [0, 5, 0]]), 0);
+  assert.equal(alarm([[2, 7, 0], [1, 7, 0], [0, 6, 0]]), 1);
+});
+
+test("the alarm: a stop is no silence, and a source switched off for good is silent for one day", () => {
+  const hours = hoursOf([[40, 100, 95]]);
+  const alarm = (s) => sourceReport("box", { hours, ...s }, NOW).alarm.length;
+  assert.equal(alarm({}), 1);
+  assert.equal(alarm({ pause: { since: NOW - 40 * HOUR, until: NOW - HOUR, reason: "http429" } }), 0, "it stopped an hour ago");
+  const old = { "2026-12-20T10": [100, 95, 0, 0, 5, 95] };
+  assert.equal(sourceReport("worker", { hours: old }, NOW).alarm.length, 1, "the Worker's silence is said for as long as it lasts");
+  assert.equal(sourceReport("box", { hours: old, mayEnd: true }, NOW).alarm.length, 0);
+  assert.equal(alarm({ mayEnd: true }), 1);
 });

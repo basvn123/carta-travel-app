@@ -14,7 +14,7 @@ Terms checked: **2026-11-07**, official texts for Booking.com, Hostelworld and G
 
 ## What a Google Flights search sends (written down 2026-12-25)
 
-- Every search loads Google's public results page once, from the sweep Worker (Cloudflare), from the box while its late sweep ran, and from the live search when somebody opens a flight.
+- Every search loads Google's public results page once, and up to 3 times when the page comes back without its data (`PAGE_FETCH_ATTEMPTS`, `continent-app/workers/shared/fli/src/search/tfs.ts`), so the 20 odd searches that stop the sweep are about 60 page loads. It does so from the sweep Worker (Cloudflare), from the box while its late sweep ran, and from the live search when somebody opens a flight.
 - With it goes a ready-made `SOCS` cookie that says "consent accepted". It is a fixed value in the library we copied (fli-js 0.0.4, `continent-app/workers/shared/fli/src/search/client.ts`, `DEFAULT_SOCS_COOKIE`), in use since 2026-10-21 (T513). No person clicked accept. The library says why: without it an address in Europe gets Google's consent page, which holds no flights.
 - It holds nothing about a traveller, and it goes to Google's own addresses only.
 - Whether to keep it is an open choice of the owner. Until then nothing about it changes, and nobody tests without it. `FLI_SOCS_COOKIE` set to an empty text would send none.

@@ -39,7 +39,7 @@
 #     is on already. On again: sudo systemctl enable --now carta-late-sweep.service;
 #   carta-late-fill.service (T819) runs the box's one-time fills (T915 gap
 #     search, T917 January and February, T819 late tier); it exits when done
-#     and a later start only logs that; restarted like the sweep (T915);
+#     and a later start only logs that. Done, so restarted only when it runs;
 #   every unit is checked with systemd-analyze verify before it is enabled.
 # Carriage returns are stripped on the way in, in case the files were copied
 # from a Windows checkout.
@@ -115,9 +115,9 @@ run systemctl enable --now carta-weekly.timer carta-monthly.timer carta-quarterl
 # T798: restart, so a new run.mjs is picked up after a code move; never switched
 # on here, so an install does not bring back a sweep the owner switched off.
 run systemctl try-restart carta-late-sweep.service
-run systemctl enable carta-late-fill.service
-# T915: restart, so a running fill picks up new code; it resumes where it was.
-run systemctl restart carta-late-fill.service
+# T915: a running fill picks up new code and resumes where it was. Its fills are
+# done, so an install does not start it either: it would search Google again.
+run systemctl try-restart carta-late-fill.service
 [ $DRY -eq 1 ] || systemctl list-timers 'carta-*' --no-pager
 echo
 echo "Installed. Monday 09:00 runs the weekly tier, the first Saturday of the month 03:00 the monthly"

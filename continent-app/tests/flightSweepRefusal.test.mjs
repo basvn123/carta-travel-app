@@ -9,8 +9,9 @@ import worker, { HEALTH_KEY, publish, sweepMinute } from "../workers/flight-swee
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const real = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
 let body = "";
+let status = 200;
 before(() => {
-  globalThis.fetch = async () => Object.defineProperty(new Response(body), "url", { value: "https://www.google.com/travel/flights" });
+  globalThis.fetch = async () => Object.defineProperty(new Response(body, { status }), "url", { value: "https://www.google.com/travel/flights" });
   // Neither the polite gap after a search nor the wait before a second try is tested; 15 s is the search's own limit.
   globalThis.setTimeout = (fn, ms, ...a) => real.setTimeout(fn, ms < 15000 ? 0 : ms, ...a);
 });
@@ -88,4 +89,63 @@ test("the box's counts and its stop come in with /ingest, junk does not, and /st
   assert.equal(health.sources.box.share, 0.33);
   assert.match(health.alarm.join(), /^box is refused by Google/);
   assert.equal(stateOf(db)["pause_until"], undefined, "the box's stop is not the Worker's");
+});
+
+test("a refusal that is said, after a quiet stop, stays on the steps of days", async () => {
+  const { db, DB } = d1();
+  const e = { DB, DATA: r2().DATA };
+  body = ODD;
+  await runOn(e, TEN);
+  const one = JSON.parse(stateOf(db)["pause:worker"]);
+  status = 429;
+  try {
+    assert.equal((await runOn(e, one.until + 60000)).asked, 1, "the first 429 is enough");
+  } finally { status = 200; }
+  const two = JSON.parse(stateOf(db)["pause:worker"]);
+  assert.deepEqual([two.until - two.since, two.reason], [86400000, "no-normal-pages"]);
+});
+
+test("after three doublings of an hour the first quiet stop is a day, not a week", async () => {
+  const { db, DB } = d1();
+  const put = db.prepare("INSERT INTO state (k, v) VALUES (?, ?)");
+  const ended = TEN - 15 * 3600000;
+  put.run("pause_until", String(ended));
+  put.run("pause_level", "3");
+  put.run("pause:worker", JSON.stringify({ since: ended - 8 * 3600000, until: ended, reason: "http429" }));
+  body = ODD;
+  await runOn({ DB, DATA: r2().DATA }, TEN);
+  const p = JSON.parse(stateOf(db)["pause:worker"]);
+  assert.deepEqual([p.until - p.since, p.reason], [86400000, "no-normal-pages"]);
+});
+
+test("a stop that cannot be one is not stored, and a broken health file never holds up the fares", async () => {
+  const { db, DB } = d1();
+  const { files, DATA } = r2();
+  const e = { DB, DATA, INGEST_TOKEN: "t" };
+  const pause = { since: Date.now(), until: 1e300, reason: "no-normal-pages" };
+  const sent = await worker.fetch(new Request("https://x/ingest", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ rows: [], pause }) }), e);
+  assert.equal(sent.status, 200);
+  assert.equal(stateOf(db)["pause:box"], undefined);
+  assert.equal((await worker.fetch(new Request("https://x/status"), e)).status, 200);
+
+  db.prepare("INSERT INTO state (k, v) VALUES ('pause:box', ?)").run(JSON.stringify(pause));
+  assert.deepEqual(await publish(e, TEN), { files: 0, queued: 0, rejected: 0, moved: 0 });
+  assert.equal(files[HEALTH_KEY], undefined);
+  assert.ok(files["data/flights/_index.json"]);
+  assert.equal(stateOf(db).published_at, String(TEN));
+  assert.equal(stateOf(db).publish_queue, "");
+});
+
+test("switched off on purpose is no alarm", async () => {
+  const { db, DB } = d1();
+  const { files, DATA } = r2();
+  body = ODD;
+  const one = await runOn({ DB, DATA }, TEN);
+  assert.equal(one.asked, 20);
+  const later = TEN + 40 * 3600000;
+  await publish({ DB, DATA }, later);
+  assert.match(files[HEALTH_KEY].alarm.join(), /has asked nothing since/);
+  await publish({ DB, DATA, LADDER_STOP_GOOGLE_FLIGHTS: "1" }, later);
+  assert.deepEqual(files[HEALTH_KEY].alarm, []);
+  assert.ok(stateOf(db)["pause:worker"]);
 });

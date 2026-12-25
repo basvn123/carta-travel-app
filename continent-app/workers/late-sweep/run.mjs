@@ -10,7 +10,7 @@
  *
  * It walks the plan one minute at a time, a few seconds between searches, so
  * after the box was off it catches up at the same gentle pace. A refusal from
- * Google pauses it (nextPause, as the Worker: an hour, doubling while refusals
+ * Google pauses it (pauseAfter, as the Worker: an hour, doubling while refusals
  * keep coming back, at most a day) and that minute is tried again afterwards.
  * Its place is kept in a small state file, so a restart resumes.
  *
@@ -62,12 +62,12 @@ import { dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { searchDay } from '../shared/flightSearch.mjs';
 import {
-  boxJobsForMinute, boxRoutes, farJobsInWindow, flattenRoutes, lateFillOrder, lateJobsForMinute, lateJobsForRoute, nextPause,
+  boxJobsForMinute, boxRoutes, farJobsInWindow, flattenRoutes, lateFillOrder, lateJobsForMinute, lateJobsForRoute, pauseAfter,
   slotsAt, FAR_CYCLE, LATE_CYCLE, NEAR_CYCLE, SLOTS_PER_DAY,
 } from '../flight-sweep/src/plan.mjs';
 import { airportCountries, gapPairs, AIRPORTS_CSV } from './gaps.mjs';
 import { ladderOn } from '../shared/ladder.mjs';
-import { count, isQuiet, noCounts, refusing, seen } from '../shared/pageHealth.mjs';
+import { count, noCounts, refusing, seen } from '../shared/pageHealth.mjs';
 
 const ROUTES_URL = process.env.CARTA_ROUTES_URL
   || 'https://data.carta-europetravel.com/data/flights/_routes.json';
@@ -121,16 +121,12 @@ function writeState(s, path = STATE) {
 const pausedUntil = () => readState(PAUSE_FILE).until || 0;
 /** Google refused one of us: pause both, longer while refusals keep coming back. */
 async function pauseAfterRefusal(who, why) {
-  const last = readState(PAUSE_FILE);
   const now = Date.now();
-  // Once quiet, a refusal that comes back within a day stays on the longer steps.
-  const wasQuiet = isQuiet(last.reason) && now - last.until < DAY;
-  const p = nextPause(now, last.until || 0, last.level || 0, isQuiet(why) || wasQuiet);
-  const reason = wasQuiet ? last.reason : why;
-  writeState({ until: p.until, level: p.level, by: who, reason }, PAUSE_FILE);
+  const p = pauseAfter(why, now, readState(PAUSE_FILE));
+  writeState({ ...p, by: who }, PAUSE_FILE);
   pages = null; // after the pause it is judged afresh
   log(`${who}: Google refused (${why}), both pause ${Math.round((p.until - now) / 60000)} minutes`);
-  await report({ pause: { since: now, until: p.until, reason } });
+  await report({ pause: { since: now, until: p.until, reason: p.reason } });
 }
 let pages = null; // pageHealth.mjs seen(), of this process
 

@@ -192,7 +192,8 @@ async function search({ from, to, date, fetchImpl, directOnly = false, whole = f
     if (flights.length) return { page, ok: true, flights, link, ...selfTransfer };
     if (all.length) return { page, ok: false, blocked: false, reason: 'self-transfer-only', ...selfTransfer };
     const none = provenNone(page);
-    if (none) return { page, ok: true, flights, none, link };
+    // An odd page proves nothing, or it would write "no flight" over a fare we hold.
+    if (none && hasSession(data)) return { page, ok: true, flights, none, link };
     // A direct-only search is empty whenever every flight has a stop, so its
     // empty page is an answer ("no direct flight") but never a "no flight".
     // Only a normal page answers: an odd one says nothing about the route.

@@ -12,7 +12,7 @@
  * proven "no flight". No normal page is a refusal once it goes on:
  *   RULE.run in a row, or under RULE.share of the last RULE.last searches.
  * Then the source pauses like after a 429, and a second time for a day or more
- * (plan.mjs nextPause). An answer that never came (a timeout) counts in the
+ * (plan.mjs pauseAfter). An answer that never came (a timeout) counts in the
  * hours below and not in the rule: that is as often our own line.
  *
  * Pure; the state is plain JSON, kept by the caller.
@@ -54,6 +54,13 @@ export function cleanCounts(v, max = 1000) {
   return Object.fromEntries(COUNTS.map((k) => [k, v[k]]));
 }
 
+/** A stop sent by the box, or null when it cannot be one: it goes into dates, and the longest stop is 7 days. */
+export function cleanPause(p, now) {
+  if (!p || !Number.isSafeInteger(p.since) || !Number.isSafeInteger(p.until) || typeof p.reason !== 'string') return null;
+  if (p.since <= 0 || p.since > now + DAY || p.until < p.since || p.until > now + 8 * DAY) return null;
+  return { since: p.since, until: p.until, reason: p.reason.slice(0, 40) };
+}
+
 /** Per hour, the last two days: { 'YYYY-MM-DDTHH': [asked, ok, empty, failed, refused, normal] }. */
 export function addHour(hours, c, now) {
   if (!c.asked) return hours || {};
@@ -70,10 +77,11 @@ const minute = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
 /**
  * What one source did in the last 24 hours, and what is wrong with it.
  * @param {string} name
- * @param {{hours?:object, pause?:{since:number, until:number, reason:string}|null, off?:boolean}} s
+ * @param {{hours?:object, pause?:{since:number, until:number, reason:string}|null, off?:boolean, mayEnd?:boolean}} s
+ *   mayEnd: a source that can be switched off for good, so its silence is said for a day and then no more
  * @returns {{day:object, share:number|null, paused:object|null, alarm:string[]}}
  */
-export function sourceReport(name, { hours, pause = null, off = false } = {}, now) {
+export function sourceReport(name, { hours, pause = null, off = false, mayEnd = false } = {}, now) {
   const all = Object.entries(hours || {}).sort(([a], [b]) => (a < b ? 1 : -1));
   const day = noCounts();
   for (const [h, v] of all) if (now - hourMs(h) < DAY) COUNTS.forEach((k, i) => { day[k] += v[i]; });
@@ -85,11 +93,14 @@ export function sourceReport(name, { hours, pause = null, off = false } = {}, no
       alarm.push(`${name} is refused by Google (${pause.reason}) and stopped until ${minute(pause.until)} UTC`);
     }
     const last = all.slice(0, RULE.hours).filter(([h]) => now - hourMs(h) < 2 * DAY);
-    if (last.length === RULE.hours && last.every(([, v]) => v[5] < RULE.share * v[0])) {
-      const [asked, good] = [0, 5].map((i) => last.reduce((n, [, v]) => n + v[i], 0));
+    const [asked, good] = [0, 5].map((i) => last.reduce((n, [, v]) => n + v[i], 0));
+    // Three hours with one timeout each are no refusal.
+    if (last.length === RULE.hours && asked >= RULE.run && last.every(([, v]) => v[5] < RULE.share * v[0])) {
       alarm.push(`${name} got a normal page on ${good} of its last ${asked} searches, over ${RULE.hours} hours`);
     }
-    if (all.length && !paused && now - hourMs(all[0][0]) > DAY) alarm.push(`${name} has asked nothing since ${all[0][0].replace('T', ' ')}:00 UTC`);
+    // A stop is no silence, so the day starts when the stop ends.
+    const silent = all.length && !paused ? now - Math.max(hourMs(all[0][0]), pause?.until || 0) : 0;
+    if (silent > DAY && !(mayEnd && silent > 2 * DAY)) alarm.push(`${name} has asked nothing since ${all[0][0].replace('T', ' ')}:00 UTC`);
   }
   return { day, share: day.asked ? Math.round((100 * day.normal) / day.asked) / 100 : null, paused, alarm };
 }

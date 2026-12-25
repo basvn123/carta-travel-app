@@ -10,7 +10,7 @@
  * Inputs: data/flights/_routes.json on R2 (pipeline/flights/build_routes.py,
  * monthly, from Eurostat), plus routes the find tier discovered (table found).
  * Guard (T780): the first refusal from Google stops that minute and pauses
- * the sweep for an hour, longer when refusals keep coming back (nextPause).
+ * the sweep for an hour, longer when refusals keep coming back (pauseAfter).
  * l9 (2026-12-24): the minutes a pause skips, and the searches a run could
  * not reach, are owed and searched later in the room other minutes leave.
  * An empty page Google does not vouch for (flightSearch.mjs provenNone) is a
@@ -29,13 +29,13 @@
  */
 import { searchDay } from '../../shared/flightSearch.mjs';
 import {
-  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, nextPause, oweMinutes, owedJobs, settleOwed, slotsAt,
+  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, oweMinutes, owedJobs, pauseAfter, settleOwed, slotsAt,
   DORMANT_AFTER, FAR_WEEKS, MINUTE_CAP,
 } from './plan.mjs';
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
-import { addHour, cleanCounts, count, isQuiet, noCounts, refusing, seen, sourceReport } from '../../shared/pageHealth.mjs';
+import { addHour, cleanCounts, cleanPause, count, noCounts, refusing, seen, sourceReport } from '../../shared/pageHealth.mjs';
 import { Q } from './queries.mjs';
 
 const ROUTES_KEY = 'data/flights/_routes.json';
@@ -74,9 +74,9 @@ const setState = (env, k, v) =>
 
 const parsed = async (env, k) => JSON.parse((await state(env, k)) || 'null');
 
-/** What the Worker and the box got from Google, and what is wrong with it. The box is only there once it has reported. */
+/** What the Worker and the box got from Google, and what is wrong with it. The box is only there while it reports. */
 async function healthOf(env, now) {
-  const one = async (name, off) => sourceReport(name, { hours: await parsed(env, `hours:${name}`), pause: await parsed(env, `pause:${name}`), off }, now);
+  const one = async (name, off) => sourceReport(name, { hours: await parsed(env, `hours:${name}`), pause: await parsed(env, `pause:${name}`), off, mayEnd: name === 'box' }, now);
   const off = ladderOn(env, 'stopGoogleFlights');
   const sources = { worker: await one('worker', off), box: await one('box', off) };
   if (!sources.box.day.asked && !sources.box.paused && !sources.box.alarm.length) delete sources.box;
@@ -197,12 +197,10 @@ export async function sweepMinute(env, now = Date.now()) {
   const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : refusing(pages);
   if (reason) {
     const last = await parsed(env, 'pause:worker');
-    // Once quiet, a refusal that comes back within a day stays on the longer steps.
-    const quiet = isQuiet(reason) || (isQuiet(last?.reason) && now - last.until < 86400000);
-    const pause = nextPause(now, pausedUntil, Number(await state(env, 'pause_level')) || 0, quiet);
+    const pause = pauseAfter(reason, now, { until: pausedUntil, level: Number(await state(env, 'pause_level')) || 0, reason: last?.reason });
     writes.push(setState(env, 'pause_until', pause.until));
     writes.push(setState(env, 'pause_level', pause.level));
-    writes.push(setState(env, 'pause:worker', JSON.stringify({ since: now, until: pause.until, reason: isQuiet(last?.reason) && quiet ? last.reason : reason })));
+    writes.push(setState(env, 'pause:worker', JSON.stringify({ since: now, until: pause.until, reason: pause.reason })));
     pages = null; // after the pause it is judged afresh
     console.warn(`flight-sweep: refused (${reason}), pausing ${Math.round((pause.until - now) / 60000)} minutes`);
   }
@@ -259,11 +257,16 @@ export async function publish(env, now = Date.now()) {
   await env.DATA.put(`${FILE_PREFIX}_index.json`, JSON.stringify(buildIndex(counts, airlines, checkedIso)), {
     httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=900' },
   });
-  await env.DATA.put(HEALTH_KEY, JSON.stringify(await healthOf(env, now)), {
-    httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=900' },
-  });
   await setState(env, 'published_at', started).run();
   await setState(env, 'publish_queue', '').run();
+  // Last, and never in the way of the fares above.
+  try {
+    await env.DATA.put(HEALTH_KEY, JSON.stringify(await healthOf(env, now)), {
+      httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=900' },
+    });
+  } catch (e) {
+    console.error(`flight-sweep: ${HEALTH_KEY} not written (${e.message})`);
+  }
   return { files: changed.length, queued: 0, rejected: gate.rejected, moved: gate.moved };
 }
 
@@ -365,10 +368,8 @@ async function ingest(request, env) {
   }
   const got = cleanCounts(body.counts);
   if (got) writes.push(setState(env, 'hours:box', JSON.stringify(addHour(await parsed(env, 'hours:box'), got, Date.now()))));
-  const p = body.pause;
-  if (p && Number.isFinite(p.since) && Number.isFinite(p.until) && typeof p.reason === 'string') {
-    writes.push(setState(env, 'pause:box', JSON.stringify({ since: p.since, until: p.until, reason: p.reason.slice(0, 40) })));
-  }
+  const pause = cleanPause(body.pause, Date.now());
+  if (pause) writes.push(setState(env, 'pause:box', JSON.stringify(pause)));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
   return Response.json({ stored: cleaned.rows.length, dropped: cleaned.dropped, found: found.length });
 }

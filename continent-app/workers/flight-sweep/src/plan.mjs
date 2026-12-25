@@ -55,6 +55,7 @@
  * Worker plans 25,503 searches a day, was 25,738, and a day minute never
  * more than 41, was 40 (tests/flightSweep.test.mjs keeps both).
  */
+import { isQuiet } from '../../shared/pageHealth.mjs';
 
 // T780: as few searches as the app needs (owner, 2026-10-27: a price may be a
 // few days old). Each cycle stays under its flights.max_age_days in
@@ -468,4 +469,21 @@ export function nextPause(now, lastUntil = 0, lastLevel = 0, quiet = false) {
   const level = lastUntil && now - lastUntil < PAUSE_RESET_MS ? lastLevel + 1 : 0;
   const ms = Math.min(PAUSE_BASE_MS * 2 ** level, PAUSE_MAX_MS);
   return { until: now + ms, level };
+}
+
+/**
+ * The pause after a refusal, for the Worker and the box alike.
+ * Once quiet, a refusal of either kind that comes back within a day stays on
+ * the longer steps. The other way round the level starts again: the third
+ * doubling of an hour is not the third step of days.
+ * @param {string} why
+ * @param {number} now
+ * @param {{until?:number, level?:number, reason?:string}|null} last
+ * @returns {{until:number, level:number, reason:string}}
+ */
+export function pauseAfter(why, now, last) {
+  const { until = 0, level = 0, reason = '' } = last || {};
+  const wasQuiet = isQuiet(reason) && now - until < PAUSE_MAX_MS;
+  const quiet = isQuiet(why) || wasQuiet;
+  return { ...nextPause(now, until, quiet && !wasQuiet ? 0 : level, quiet), reason: wasQuiet ? reason : why };
 }
