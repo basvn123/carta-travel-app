@@ -69,7 +69,6 @@ Written 2026-11-04 (T1045) from the code, config and migrations on `main` at com
    - [Money formatting](#money-formatting)
    - [Food and drink prices (pipeline) and the Eat and drink section](#food-and-drink-prices-pipeline-and-the-eat-and-drink-section)
    - [Stays: the Booking and Hostelworld scrape](#stays-the-booking-and-hostelworld-scrape)
-   - [Rolling price refresh](#rolling-price-refresh)
    - [Live stays (Xotelo, tonight's hotel prices)](#live-stays-xotelo-tonights-hotel-prices)
    - [Flight sweep (the Worker)](#flight-sweep-the-worker)
    - [Flights and fares in the app (swept and live)](#flights-and-fares-in-the-app-swept-and-live)
@@ -1412,28 +1411,6 @@ Worked example: core 1,738, buffer 10% = 174, total 1,912. Budget 1,800: core fi
 **Scraper health (T1074).** `python scripts/stays_health.py` reads the `session:` lines of `logs/stays_<source>.log` and the scrape journal and writes `cache/stays/stays_health.json`: a yield alert when the latest run's prices per page fall below 70% of the median of the previous 7 runs (no verdict with fewer than 2 earlier runs), and a drift alert when a place's median price per bed kind moves more than 25% from the run before (at least 3 observations in each). Exit 0 clean, 1 alerts, 2 nothing readable. The Hostelworld "677 pages, 0 prices" sessions were villages with no Hostelworld list, not a parser fault; the session line now also counts `pages with no cards`. Booking has been paused since 30 October (blocked); it is left paused, with no evasion. Box steps: `docs/owner/scraper-health.md`.
 
 **Limits.** The box reaches the stays bucket since 2026-12-24 (T1021-a); its first build has not run yet. The licence ledger and attribution still credit Inside Airbnb, Xotelo and Eurostat for stays (T1021-e). The Hostelworld per person verdict rests on one signal (T643-a). 591 places carried a dorm rate over EUR 150 in an older wire (T692-b).
-
----
-
-### Rolling price refresh
-
-**What it does.** Asks a few prices every day, the most useful ones first, in place of two big rounds a year. It also measures each day how right the shown prices are. Not switched on: a schedule is the owner's to start, and the Booking and Hostelworld sources are written apart from this core.
-
-**How it works.**
-1. A question is one page load that can bring prices. Its worth is how many travellers are likely to ask it, times how old the price is, times how thin it is, per page. The highest goes first.
-2. A price has an age limit per kind. Nothing is asked twice within it, except the daily sample. The limit starts at a set value and moves to the measured one once 60 sampled pairs exist: the age at which the median change passes 10%.
-3. Each source has a fixed number of pages a day, 20% under its limit. The count is in the state file, so a restart or a second process cannot pass it.
-4. One request at a time, at the scraper's present pace or slower. Slower or odd pages double the pause. A 403, a 429 or a challenge page stops the source for a day, and longer when it comes back within 30 days. So do odd or slow pages at the longest pause. No proxies, no changed identity, no challenge solving (ROADMAP I16).
-5. An odd page (no prices, and the page does not say there are none) is never stored as a price or as none. After 3 more tries it waits for a person (`--again <id>`).
-6. Each day 10 questions per kind are drawn at random, asked again and compared with what the app shows. `accuracy.json` holds the share within 10%, its 95% interval, the change per age, the blocks and an alarm. A number without data is null, with the reason.
-
-**Commands.** `python pipeline/refresh/run.py --source booking --plan` counts pages, hours and days and asks nothing. Without `--plan` it asks. `--gap <file>` asks only the questions of a file, in that order.
-
-**Data behind it.** `refresh.sqlite` and `accuracy.json` beside the stays state (`cache/stays/`), or where `--state` or `REFRESH_STATE` says. Never in git.
-
-**Where it lives.** `pipeline/refresh/engine.py` (the rules and the loop), `pipeline/refresh/state.py`, `pipeline/refresh/accuracy.py`, `pipeline/refresh/run.py`, `pipeline/refresh/sources/__init__.py` (what a source must offer). Every number with its reason: `continent-app/config/refresh.json`. The same four rules in JavaScript, for the flight sweep: `continent-app/functions/_lib/refresh.js`. Both languages pass `tests/fixtures/refresh_vectors.json`.
-
-**Limits.** Most numbers in the config are starting values, not measured; each says so.
 
 ---
 

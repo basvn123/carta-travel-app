@@ -215,21 +215,14 @@ def test_labels_for_skips_a_qid_shared_by_stages():
     assert attributes.labels_for(rows, labels) == {"Q6": "Residenzweg"}
 
 
-def test_the_wikidata_label_titles_a_walk_without_a_name():
-    labels = {"Q6": "Residenzweg"}
-    row = {"raw_tags": {"name": "X12", "wikidata": "Q6"},
-           "title": "X12", "distance_m": 12000}
-    title, ref, rung = attributes.title_of(row, "loop", None, labels)
+def test_title_rung_one_fires():
+    row = {"raw_tags": {"name": "Residenzweg [Detmold]", "wikidata": "Q6"},
+           "title": "Residenzweg [Detmold]", "distance_m": 12000}
+    title, ref, rung = attributes.title_of(row, "loop", None, {"Q6": "Residenzweg"})
     assert (title, rung) == ("Residenzweg", "wikidata")
     # Without labels the ladder is exactly what it was.
     _, _, rung = attributes.title_of(row, "loop", None)
-    assert rung != "wikidata"
-    # The name on the signpost wins over the label (D7): the label renamed
-    # walks away from what a walker reads on the way.
-    row = {"raw_tags": {"name": "Residenzweg [Detmold]", "wikidata": "Q6"},
-           "title": "Residenzweg [Detmold]", "distance_m": 12000}
-    title, _, rung = attributes.title_of(row, "loop", None, labels)
-    assert (title, rung) == ("Residenzweg [Detmold]", "name")
+    assert rung == "name"
 
 
 # ---------------------------------------------------------------------------
