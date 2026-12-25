@@ -942,12 +942,13 @@ Destination lead images (Wikipedia)
 - Wire fields it owns (2): `destinations.*.image`, `meta.image_model`
 - Code: guard `guard_cache_covers('cache/wiki_images.json', 0.95)`
 - Note: NULL-RISK: patch nulls images for dests absent from the cache - guarded.
-- Reads and runs: `pipeline/harvest_images.py`
+- Reads and runs: `pipeline/harvest_images.py`, `pipeline/apply_image_dims.py`
 - Commands:
 
 ```
 python pipeline/harvest_images.py harvest
 python pipeline/harvest_images.py patch
+python pipeline/apply_image_dims.py --offline
 ```
 
 ### <a id="hero_audit"></a>`hero_audit`
@@ -959,13 +960,14 @@ Hero image audit: flag maps/emblems/thumbnails, swap in photographs
 - Wire fields it owns (1): `destinations.*.image`
 - Code: dry run `hero_audit_dry`
 - Note: every new destination arrives with whatever Wikipedia leads its article with, which for a small town is often a locator map or a coat of arms. Monthly because it only has work to do after a catalogue expansion. Writes the same cache/wiki_images.json as `images`, so it MUST run after it. Review data/reports/hero_images_contact_sheet.html before shipping: the swaps are automatic, the taste is not. Then, against a served build: node scripts/verify_hero_images.mjs - it samples the audited heroes and loads each one, which is how the spliced tracking-param thumb URLs were caught.
-- Reads and runs: `pipeline/audit/audit_hero_images.py`
+- Reads and runs: `pipeline/audit/audit_hero_images.py`, `pipeline/apply_image_dims.py`
 - Commands:
 
 ```
 python pipeline/audit/audit_hero_images.py check
 python pipeline/audit/audit_hero_images.py fix
 python pipeline/audit/audit_hero_images.py patch
+python pipeline/apply_image_dims.py --offline
 ```
 
 ### <a id="image_audit"></a>`image_audit`
