@@ -5,9 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
 import { readTurn } from '../scripts/eval/adapters/any-question.mjs';
-import { answerView } from '../src/browse/ask/answerView.js';
+import { answerView, kindLands } from '../src/browse/ask/answerView.js';
 import { unknownNote } from '../src/lib/ask/compose.js';
-import { inLonger, unreadNames } from '../src/lib/ask/unread.js';
+import { doubted, inLonger, nearWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
+import { makeLabels } from '../src/lib/guidedSearch.js';
 import { catalogueRows } from '../src/lib/catalogueRows.js';
 
 const skip = !catalogueAvailable() && 'no shipped catalogue (set CARTA_PUBLIC)';
@@ -15,7 +16,7 @@ const kit = skip ? null : await offlineKit();
 const byId = skip ? null : new Map(kit.cat.rows.map((p) => [p.id, p]));
 const at = Date.parse('2026-12-24T12:00:00Z');
 const read = (lang, q) => readTurn({ q, at }, { vocab: kit.vocabs[lang], lang, rows: kit.cat.rows });
-const view = (lang, r) => answerView({ read: r, turn: { q: r.q }, kindRows: r.kind ? [] : null, today: new Date(at) }, { t: kit.tFor(lang), lang, byId, rows: kit.cat.rows, guided: kit.cat.guided, trip: null, labels: {}, model: null });
+const view = (lang, r) => answerView({ read: r, turn: { q: r.q }, kindRows: r.kind ? [] : null, today: new Date(at) }, { t: kit.tFor(lang), lang, byId, rows: kit.cat.rows, guided: kit.cat.guided, trip: null, labels: makeLabels({ t: kit.tFor(lang), lang, guided: kit.cat.guided, countries: kit.cat.countries }), model: null });
 
 test('names are found in the words of the question, German nouns with care', () => {
   const said = (q, unknown, lang = 'en') => unreadNames(q, unknown, { lang }).map((x) => `${x.said}${x.sure ? '' : '?'}${x.tied ? '*' : ''}`);
@@ -79,4 +80,58 @@ test('the app and the tests read the same rows: one Paris, with its middle and i
     ORY: { city: 'Paris (Orly)', tier: 'airport', gateway_of: 'CDG', lat: 48.7, lon: 2.4 },
   });
   assert.deepEqual(rows.map((r) => [r.id, r.city, r.city_lat, r.geonames.population, r.guide.text]), [['CDG', 'Paris', 48.86, 2e6, 'x']]);
+});
+
+test('the longer name, the pair and the thing behind "near" are read from the question', () => {
+  assert.equal(wholeName('meine Tochter redet seit Jahren von Monte Rosa', 'Rosa', { lang: 'de' }), 'Monte Rosa');
+  assert.equal(wholeName('Krabben Husum im Mai', 'Husum', { lang: 'de' }), null);
+  assert.equal(wholeName('a friend loves Ring of Kerry', 'Ring'), 'Ring of Kerry');
+  assert.deepEqual(pairIn('Lisbon or Via Francigena, which one?').sides, ['Lisbon', 'Via Francigena']);
+  assert.equal(pairIn('Lisbon or somewhere warm'), null);
+  assert.equal(nearWhat('cycling near the persistence of memory', ['persistence', 'memory']), 'persistence of memory');
+  assert.equal(nearWhat('hikes near the sea', []), null);
+  // "Between" two places is a choice only when somebody doubts.
+  assert.match(doubted('Wij twijfelen tussen Barcelona en Rome, wat raad jij aan?'), /Barcelona of Rome/);
+  assert.equal(doubted('a village between Rome and Naples'), 'a village between Rome and Naples');
+});
+
+test('a part of a name is not the name: the whole one is said, without the places near the part', { skip }, () => {
+  for (const [lang, q, whole] of [['de', 'meine Tochter redet seit Jahren von Monte Rosa', 'Monte Rosa'], ['en', 'cycling near Ring of Kerry', 'Ring of Kerry'], ['de', 'Brmeen oder Hannover fürs Wochenende', 'Brmeen oder Hannover']]) {
+    const r = read(lang, q);
+    assert.deepEqual([r.scope?.kind, r.scope?.place, r.scope?.nearest], ['lacking', whole, []], q);
+  }
+  for (const [lang, q, said] of [['en', 'We have to go to Jack London', 'Jack London'], ['es', 'mi novia lleva meses hablando de Paris Hilton', 'Paris Hilton'], ['es', 'zahara de los atunes, dónde comer', 'zahara de los atunes']]) assert.deepEqual(read(lang, q).unread, [said], q);
+  assert.equal(read('es', 'zahara de los atunes, dónde comer').lost, true);
+  assert.equal(read('es', 'dos noches en Zahara de la Sierra').place, 'gem:zahara-de-la-sierra');
+});
+
+test('two names side by side: both are compared, or the one left out is said', { skip }, () => {
+  for (const [lang, q, two] of [['es', 'Estoy entre Ámsterdam y Lorca, ¿tú qué harías?', ['AMS', 'gem:lorca']], ['en', 'Lisbon or Picos de Europa, which one?', ['LIS', 'gem:picos-de-europa']], ['nl', 'Wij twijfelen tussen Barcelona en Rome', ['BCN', 'FCO']]]) {
+    const r = read(lang, q);
+    assert.deepEqual([r.shape, r.intent.compare], ['versus', two], q);
+  }
+  for (const [lang, q, id] of [['de', 'Kopenhagen oder Kungsleden, was passt besser?', 'CPH'], ['nl', 'Wij twijfelen tussen Barcelona en Veluwe', 'BCN'], ['it', 'Meglio Barcellona o GR20 per il ponte?', 'BCN']]) {
+    const r = read(lang, q);
+    assert.equal(r.place, id, q);
+    assert.equal(read('en', 'Lisbon in May or June').unread, undefined);
+    assert.match(view(lang, r).notes[0], /Kungsleden|Veluwe|GR20/, q);
+  }
+});
+
+test('an outdoor question about an area or a town never gets the best of Europe', { skip }, () => {
+  const ctx = { byId, rows: kit.cat.rows, guided: kit.cat.guided };
+  for (const [lang, q, lands] of [['nl', 'Welke stranden in Normandië zijn het mooist?', ['FR']], ['es', 'rutas en bici por la zona de Picos de Europa', ['ES']], ['it', 'Ferrara in bicicletta', ['IT']], ['de', 'mit dem Rad um den Bodensee', ['CH', 'DE']]]) {
+    const r = read(lang, q);
+    assert.deepEqual(kindLands(r, ctx), lands, q);
+    // Without one ride or beach there it says none, not "our best rated".
+    assert.equal(view(lang, r).type, 'none', q);
+  }
+});
+
+test('a village that shares its name with a far bigger town is not the answer', { skip }, () => {
+  assert.notEqual(read('nl', 'restaurant in Hoorn aan de haven').place, 'gem:terschelling');
+  assert.equal(read('en', 'three days in Pula').place, 'PUY');
+  assert.equal(read('de', 'Frankfurt an der Oder im Mai').place, 'gem:frankfurt-oder');
+  for (const q of ['how many days for Kew Gardens', 'Greenwich Park with kids', 'the Crystal Palace in May']) assert.equal(read('en', q).place, 'LHR', q);
+  assert.equal(read('en', 'two nights at Hampton Court Palace').place, 'gem:kingston-upon-thames');
 });

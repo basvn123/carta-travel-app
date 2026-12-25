@@ -115,11 +115,13 @@ export function nearPlace(name, { vocab, rows, sure = true }) {
     const had = best.get(x.city);
     if (slips <= most && (!had || slips < had.slips || (slips === had.slips && x.weight > had.weight))) best.set(x.city, { ...x, slips });
   }
+  // "Biena" is one slip from Bienne, and in Spanish from Viena: a slip in the first letter is not offered, and makes the chat ask.
+  const doubt = [...namesOf(vocab, rows)].some(([c, l]) => c !== key[0] && l.some((x) => x.weight >= WELL_KNOWN && x.key.slice(1) === key.slice(1)));
   const near = [...best.values()].sort((a, b) => a.slips - b.slips || b.weight - a.weight);
   const [first] = near;
   // Two places of one name (Frankfurt) are no doubt about the slip.
   const next = near.find((x) => x.key !== first.key);
   if (!first || (!sure && first.weight < WELL_KNOWN)) return null;
   if (next && next.slips === first.slips && first.weight - next.weight < AHEAD) return null;
-  return { entry: first.entry, id: first.id, city: first.city, certain: first.slips === 1 && next?.slips !== 1 && (key.length >= LONG || first.weight >= WELL_KNOWN) };
+  return { entry: first.entry, id: first.id, city: first.city, certain: !doubt && first.slips === 1 && next?.slips !== 1 && (key.length >= LONG || first.weight >= WELL_KNOWN) };
 }

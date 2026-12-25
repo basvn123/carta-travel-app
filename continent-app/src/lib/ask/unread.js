@@ -10,6 +10,11 @@
  *   inLonger(text, said, unknown, { lang }) -> true when `said` is only a part of such a name
  *       ("Hall" in "Carnegie Hall")
  *
+ *   wholeName(text, part, { lang }) -> the longer name `part` stands in ("Rosa" in "Monte Rosa"), or null
+ *   nearWhat(text, unknown) -> what the question wants something near and nothing read ("near the persistence of memory"), or null
+ *   pairIn(text, { lang }) -> { said, sides: [a, b] } the two names a question sets side by side, or null
+ *   doubted(text)          -> "torn between A and B" as "A or B": there the two are compared, not joined
+ *
  * German writes every noun with a capital, so there one word alone is a name
  * only behind a bare word for a place ("bei Gilgamesch"). A name typed in
  * lower case is not seen: compose.js then says the words that were missed.
@@ -22,6 +27,8 @@ const MOST = 2;
 const set = (s) => new Set(s.split(' '));
 // Small words inside a name: "Joan of Arc", "Ludwig van Beethoven", "Isla de la Fantasía".
 const INSIDE = set('the de het der den la le les del della di da do dos du des van von ten ter y e af av');
+/** "Tour del Mont Blanc" is Tour du Mont Blanc: the small words of a name are no slip. */
+export const bareName = (s) => words(s).filter((w) => !INSIDE.has(w)).join(' ');
 const LEAD = 'near|nearby|around|beside|close to|next to|in|at|to|from|bij|vlakbij|dichtbij|rond|rondom|naast|naar|vanuit|buurt van|omgeving van|omtrek van|bei|beim|um|rund um|nahe|neben|nach|von|zum|zur|im|'
   + 'autour d[eu]|autour des|près d[eu]|près des|à côté d[eu]|proche d[eu]|vers|dans|à|au|aux|cerca del?|alrededor del?|al lado del?|junto al?|hacia|en|a|al|vicino a|vicino all[ao]?|vicino al|intorno a|intorno al|intorno all[ao]?|accanto a|accanto al|nei dintorni di|dintorni di|verso|nel|nella';
 const THE = "(?:(?:the|de|het|der|die|das|dem|den|la|le|les|el|los|las|il|lo|gli|i) |l['’]|d['’]|all['’]|dell['’])?";
@@ -32,10 +39,10 @@ const DE_BARE = /(?:^|[^\p{L}])(?:bei|nach|von|um|in|für)\s+$/iu;
 
 /** Words a question is asked with, never what it was missed on: German writes "Tage" and "Reise" like a name. */
 export const ASKED = set('europe europa europas european want would like love adore stay sleep sleeping close days nights day night need trip travel holiday where spend looking '
-  + 'willen wil graag slapen overnachten vlakbij dagen nachten nodig heb hebben gek reis vakantie waar buurt zoeken zoek hoeveel gek '
+  + 'twijfelen twijfel tussen raad raadt aan kiezen willen wil graag slapen overnachten vlakbij dagen nachten nodig heb hebben gek reis vakantie waar buurt zoeken zoek hoeveel gek '
   + 'wollen mochten mochte ubernachten schlafen nahe tage tagen nachte nachten brauche brauchen reise urlaub liebe viele wohin suche suchen '
   + 'voulons voudrais aimerais aimons dormir sejour jours nuits besoin voyage vacances adore aime cherche combien '
-  + 'queremos quiero quisiera dormir alojarnos dias noches necesito viaje vacaciones encanta busco cuantos adonde '
+  + 'queremos quiero quisiera estoy entre harias haria aconsejas recomiendas dormir alojarnos dias noches necesito viaje vacaciones encanta busco cuantos adonde '
   + 'vogliamo voglio vorrei dormire soggiornare giorni notti servono viaggio vacanza adoro cerco quanti');
 
 const fold = (s) => words(s).join(' ');
@@ -47,6 +54,20 @@ function tokensOf(s) {
     const w = m[0].slice(cut);
     return { w, f: fold(w), at: m.index + cut, end: m.index + m[0].length, up: /^\p{Lu}/u.test(w), opens: !m.index || /[.!?…:]\s*["'“„«¿¡(]*$/u.test(s.slice(0, m.index)), small: INSIDE.has(w.toLowerCase()) };
   });
+}
+
+// Where the choice is between two names, six languages.
+const DOUBT = /\b(?:torn|undecided|hesitating|choosing|choose|decide|deciding|stuck)\s+between\s|\b(?:twijfel(?:en|t)?|kiezen)\s+(?:nog\s+)?tussen\s|\b(?:schwanken?|schwanke)\s+(?:noch\s+)?zwischen\s|\bh[ée]sit(?:e|es|ons|ez|ent|er)\s+(?:encore\s+)?entre\s|\b(?:estoy|estamos|dudo|dudamos|dudando)\s+(?:dudando\s+)?entre\s|\b(?:indecis[aoie]|incert[aoie])\s+(?:tra|fra)\s/iu;
+const AND = /\s(and|en|und|et|y|e|ed)\s/iu;
+const OR_OF = { and: 'or', en: 'of', und: 'oder', et: 'ou', y: 'o', e: 'o', ed: 'o' };
+
+export function doubted(text) {
+  const s = String(text || '');
+  const m = DOUBT.exec(s);
+  if (!m) return s;
+  const from = m.index + m[0].length;
+  const and = AND.exec(s.slice(from));
+  return and ? `${s.slice(0, from + and.index)} ${OR_OF[and[1].toLowerCase()]} ${s.slice(from + and.index + and[0].length)}`.replace(m[0], ' ').trim() : s;
 }
 
 /** Every run of capitalised words, with the small words inside it. */
@@ -96,6 +117,48 @@ export function unreadNames(text, unknown, { lang = 'en' } = {}) {
     });
   }
   return out.slice(0, MOST);
+}
+
+const cased = (s, lang) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, () => false, lang).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
+
+export function wholeName(text, part, { lang = 'en' } = {}) {
+  const s = String(text || '').slice(0, 200);
+  const key = ` ${fold(part)} `;
+  const { runs } = cased(s, lang);
+  for (const { from, last, at: start, end } of runs) {
+    // "redet seit Jahren von Monte Rosa": the noun before "von" is no part of the name.
+    const at = start + (lang === 'de' ? /^.*\svon\s+(?=\p{Lu})/u.exec(s.slice(start, end))?.[0].length || 0 : 0);
+    const said = s.slice(at, end);
+    if (last === from || !/\s/.test(said) || !` ${fold(said)} `.includes(key) || fold(said) === key.trim()) continue;
+    // "Urlaub Husum": there a noun beside a name is no part of it, but behind "bei" the two are one.
+    if (lang === 'de' && !DE_BARE.test(s.slice(0, at))) continue;
+    return said;
+  }
+  return null;
+}
+
+const NEAR = new RegExp(`(?:^|[^\\p{L}])(?:near|close to|next to|around|bij|vlakbij|dichtbij|rond|(?:buurt|omgeving) van|bei|nahe|(?:nähe|umgebung) von|rund um|près d[eu]s?|proche d[eu]s?|autour d[eu]s?|cerca del?|alrededor del?|vicino (?:al|allo|alla|a)|intorno (?:al|allo|alla|a)|(?:dintorni|zona) d(?:i|el|ella|ello))\\s+${THE}`, 'iu');
+export function nearWhat(text, unknown) {
+  const s = String(text || '').slice(0, 200);
+  const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
+  const m = NEAR.exec(s);
+  if (!m) return null;
+  const from = m.index + m[0].length;
+  const list = tokensOf(s.slice(from).split(/[,.;:!?¿¡]/)[0]);
+  const odd = (x) => x.f.length > 3 && !ASKED.has(x.f) && left.has(x.f);
+  let last = -1;
+  for (let i = 0; i < Math.min(list.length, 6); i++) { if (odd(list[i])) last = i; else if (!list[i].small && list[i].f.length > 3) break; }
+  return last < 0 ? null : s.slice(from, from + list[last].end);
+}
+
+export function pairIn(text, { lang = 'en' } = {}) {
+  const s = String(text || '').slice(0, 200);
+  const { runs } = cased(s, lang);
+  for (let i = 1; i < runs.length; i++) {
+    const mid = s.slice(runs[i - 1].end, runs[i].at);
+    if (new RegExp(`^\\s+(?:or|of|oder|ou|o|vs|versus)\\s+${THE}$`, 'iu').test(mid)) return { said: s.slice(runs[i - 1].at, runs[i].end), sides: [s.slice(runs[i - 1].at, runs[i - 1].end), s.slice(runs[i].at, runs[i].end)] };
+  }
+  return null;
 }
 
 /** Whether a name that was read stands beside a strange one, with no small word between ("Carnegie Hall", never "Dom van Frankfurt"). */

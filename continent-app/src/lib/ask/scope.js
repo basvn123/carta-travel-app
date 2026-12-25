@@ -185,16 +185,26 @@ const NEAR_OUTSIDE = [
 // The words of a catalogue row that can name a nearby place: its blurb, guide and transport notes.
 const TEXT_KEYS = ['blurb', 'guide', 'local_transport', 'activities', 'transfer', 'nature'];
 const textCache = new WeakMap();
+function wordsOf(p) {
+  const parts = [];
+  const walk = (v, depth) => {
+    if (typeof v === 'string') parts.push(v);
+    else if (depth < 3 && v && typeof v === 'object') for (const x of Object.values(v)) walk(x, depth + 1);
+  };
+  for (const k of TEXT_KEYS) walk(p[k], 0);
+  return parts.join(' ');
+}
+/** A town's text writes `name` as a name: "the crater lake" is no Crater Lake. */
+function writtenAsName(p, name) {
+  const bare = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
+  const text = bare(wordsOf(p)); const low = text.toLowerCase(); const key = bare(String(name)).toLowerCase().trim();
+  for (let i = low.indexOf(key); i >= 0; i = low.indexOf(key, i + 1)) if (/^\p{Lu}/u.test(text.slice(i)) && /^\p{Lu}/u.test(text.slice(i + key.lastIndexOf(' ') + 1))) return true;
+  return false;
+}
 function textOf(p) {
   let t = textCache.get(p);
   if (t == null) {
-    const parts = [];
-    const walk = (v, depth) => {
-      if (typeof v === 'string') parts.push(v);
-      else if (depth < 3 && v && typeof v === 'object') for (const x of Object.values(v)) walk(x, depth + 1);
-    };
-    for (const k of TEXT_KEYS) walk(p[k], 0);
-    t = ` ${foldName(parts.join(' ')).replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+    t = ` ${foldName(wordsOf(p)).replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
     textCache.set(p, t);
   }
   return t;
@@ -487,11 +497,13 @@ export function groundNamed(rows, name, { areas = null, towns = null, cc = null,
   if (!said || isSight(name)) return null;
   const hits = mentionHits(rows, name, { stem: true }).filter(({ p }) => !cc || p.iso2 === cc);
   if (hits.length < (key.includes(' ') ? 1 : REGION_MENTIONS)) return null;
+  if (hits.length < REGION_MENTIONS && !hits.some(({ p }) => writtenAsName(p, name))) return null;
   const by = new Map();
   for (const { p } of hits) by.set(p.iso2, (by.get(p.iso2) || 0) + 1);
   const [land, n] = [...by].sort((a, b) => b[1] - a[1])[0];
   // Named in three neighbours at most it lies over their borders; in more it is a word, not a region.
   const one = n / hits.length >= MOSTLY;
-  if (!one && by.size > 3) return null;
+  // "Francis" stands in four texts of three countries, and is a first name: a region is told of more than once on both sides.
+  if (!one && (by.size > 3 || [...by.values()].filter((k) => k > 1).length < 2)) return null;
   return { cc: one ? land : null, home: land, name, ids: hits.filter(({ p }) => !one || p.iso2 === land).map(({ p }) => p.id), said: hits.length };
 }

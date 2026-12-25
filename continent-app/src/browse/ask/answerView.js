@@ -115,6 +115,21 @@ function priceOf(place, ctx, over = null) {
   return { eur: f.eur, span: f.span, basis: ctx.t(...f.basis) };
 }
 
+/** The area an outdoor question names ("stranden in Normandië"), as the places in it: the pane cannot set one. */
+const areaIds = (area, { rows, guided }) => (rows || []).filter((p) => matchGuided(p, { area }, { guided, nearRow: null }));
+/** More countries than this and the area is read from Europe's best (the Alps). */
+const FILES = 2;
+/** The countries whose own lists an outdoor answer is read from; none is Europe's best. */
+export function kindLands(read, { byId, rows, guided }) {
+  const { state, near } = read.kind;
+  if (state.cc[0]) return [state.cc[0]];
+  if (near) return byId.get(near) ? [byId.get(near).iso2] : [];
+  const { ground, facets } = read.intent || {};
+  const spots = ground ? ground.ids.map((id) => byId.get(id)).filter(Boolean) : facets?.area ? areaIds(facets.area, { rows, guided }) : [];
+  const cc = [...new Set(spots.map((p) => p.iso2))];
+  return cc.length > FILES ? [] : cc.sort();
+}
+
 function kindView({ read, kindRows }, ctx, w) {
   const { t, lang, byId } = ctx;
   const { kind, state: asked, near } = read.kind;
@@ -128,11 +143,12 @@ function kindView({ read, kindRows }, ctx, w) {
   let { ground } = read.intent || {};
   // The same for an area ("playas en Cerdeña"): the pane cannot set it, and Europe's best beaches are no answer.
   const area = !ground && !at ? read.intent?.facets?.area : null;
-  if (area) ground = { cc: null, name: w.areaName(area), ids: (ctx.rows || []).filter((p) => matchGuided(p, { area }, { guided: ctx.guided, nearRow: null })).map((p) => p.id) };
+  if (area) ground = { cc: null, name: w.areaName(area), ids: areaIds(area, ctx).map((p) => p.id) };
   if (ground && !at) {
     const spots = ground.ids.map((id) => byId.get(id)).filter(Boolean);
     const mine = rows.filter((r) => { const vm = outdoorVm(kind, r, { t, lang }); return vm.lat != null && spots.some((p) => kmBetween(p, vm) <= GROUND_KM); });
-    if (mine.length) rows = mine; else ground = null;
+    // An area with none has none; Europe's best would be another answer.
+    if (mine.length || !asked.cc.length) rows = mine; else ground = null;
   } else ground = null;
   const fc = {};
   let state = asked;

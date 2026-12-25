@@ -47,7 +47,7 @@ import { shardsFor, prepareTowns, prepareAreas } from '../../../src/lib/search/g
 import { foldName } from '../../../src/lib/searchIndex.js';
 import { makeLabels } from '../../../src/lib/guidedSearch.js';
 import { asksClimb, findNamed } from '../../../src/lib/ask/kinds.js';
-import { answerView, townPlan } from '../../../src/browse/ask/answerView.js';
+import { answerView, kindLands, townPlan } from '../../../src/browse/ask/answerView.js';
 import { judge, lostAt, slices, splitOf, unhedged, countsOf, worstSlice, counterfactual, metricsOf, tally, fmtShare, gateOf, splitLine, unhedgedLines, NI_DELTA, STAGES } from '../any-question-lib.mjs';
 import { plantAll, summarisePlants } from '../planted/plant.mjs';
 import { makeResult, REPO } from '../lib/results.mjs';
@@ -125,7 +125,7 @@ function kindRowsFor(kind, cc = '') {
   return own?.length ? own : top().filter((r) => String(r.cc || r.country || '').toUpperCase() === cc);
 }
 
-const HERE = { offlineKit, readQuestion, answerFacts, composeAnswer, unknownNote, makeLabels, asksClimb, findNamed, answerView, townPlan };
+const HERE = { offlineKit, readQuestion, answerFacts, composeAnswer, unknownNote, makeLabels, asksClimb, findNamed, answerView, townPlan, kindLands };
 
 /** The same functions from another checkout, to score an unchanged tree with this scorer. Read only. */
 async function engineOf(root) {
@@ -137,7 +137,7 @@ async function engineOf(root) {
     ...await from('src/lib/ask/compose.js', ['composeAnswer', 'unknownNote']),
     ...await from('src/lib/guidedSearch.js', ['makeLabels']),
     ...await from('src/lib/ask/kinds.js', ['asksClimb', 'findNamed']),
-    ...await from('src/browse/ask/answerView.js', ['answerView', 'townPlan']),
+    ...await from('src/browse/ask/answerView.js', ['answerView', 'townPlan', 'kindLands']),
   };
 }
 
@@ -189,7 +189,9 @@ export async function observeScreen(c, { read = null, env = null } = {}) {
   const climb = !r.scope && !r.kind && code.asksClimb(r.q);
   const kind = r.kind?.kind || (climb ? 'mountains' : '');
   const near = r.kind?.near ? byId.get(r.kind.near) : null;
-  const kindRows = kind ? kindRowsFor(kind, r.kind?.state.cc[0] || near?.iso2 || '') : null;
+  // A checkout from before kindLands reads one country's file.
+  const lands = r.kind && code.kindLands ? code.kindLands(r, { byId, rows, guided }) : [r.kind?.state.cc[0] || near?.iso2 || ''];
+  const kindRows = kind ? [...new Map((lands.length > 1 ? [...lands, ''] : lands.length ? lands : ['']).flatMap((cc) => kindRowsFor(kind, cc)).map((x) => [x.id ?? x, x])).values()] : null;
   const item = climb ? code.findNamed(r.q, [{ kind: 'mountains', rows: kindRowsFor('mountains') }]) : null;
 
   const cant = r.scope ? null : code.unknownNote(r.intent, t);

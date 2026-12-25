@@ -42,7 +42,7 @@ import { nearNames, nearPlace } from './nearName.js';
 import { breaksOff, mayLookUp, talkOf } from './talk.js';
 import { isOn } from '../flags.js';
 import { isSight, sightsIn } from './sights.js';
-import { inLonger, unreadNames } from './unread.js';
+import { ASKED, bareName, doubted, inLonger, nearWhat, pairIn, unreadNames, wholeName } from './unread.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
 
@@ -88,7 +88,7 @@ const NAMES = 3;
 
 export function readQuestion(turn, ctx) {
   const vocab = withNames(ctx.vocab, ctx.rows);
-  const q = inEnglish(turn.q, vocab);
+  const q = doubted(inEnglish(turn.q, vocab));
   const asked = q === turn.q ? turn : { ...turn, q };
   const r = readWith(asked, { ...ctx, vocab }, NAMES);
   return withUnread(asked, { ...ctx, vocab }, bySight(asked, { ...ctx, vocab }, r) || r);
@@ -98,6 +98,8 @@ export function readQuestion(turn, ctx) {
 const placed = (r) => !!(r.place || r.kind?.near || r.kind?.state.cc.length || r.intent?.places?.length || r.intent?.compare?.length || r.intent?.ground || ['near', 'area', 'country'].some((k) => has(r.intent?.facets?.[k])));
 const idsOf = (r) => [r.place, r.intent?.facets?.near, ...(r.intent?.places || []), ...(r.intent?.compare || [])].filter(Boolean);
 const asksFor = (r) => placed(r) || !!r.kind || Object.values(r.intent?.facets || {}).some(has) || !!r.intent?.budget?.total;
+/** A name in the texts of this many places is a region they lie in (scope.js REGION_MENTIONS). */
+const TOLD = 3;
 /** Below this many people a place is no better guess than the strange word beside it. */
 const BIG = 100000;
 
@@ -108,11 +110,24 @@ const BIG = 100000;
  * name is what the question hangs on, nothing is shown as its answer.
  */
 function withUnread(turn, ctx, r) {
+  // "Viantra does not have Rosa yet" is no answer to Monte Rosa, nor are the places near a Rosa.
+  const whole = r.scope?.kind === 'lacking' ? wholeName(turn.q, r.scope.place, { lang: ctx.lang }) : null;
+  if (whole) return { ...r, scope: { ...r.scope, place: whole, nearest: [] } };
+  // "Brmeen or Hanover?": Viantra has neither, and says both.
+  const pair = r.scope?.kind === 'lacking' ? pairIn(turn.q, { lang: ctx.lang }) : null;
+  if (pair && pair.sides.every((s) => !ctx.vocab.byKey?.has(plain(s).trim()))) return { ...r, scope: { ...r.scope, place: pair.said, nearest: [] } };
   if (r.scope || r.lookUp || r.shape === 'style') return r;
   const { vocab, lang, rows } = ctx;
   const unknown = r.intent?.unknown;
+  // One or two towns tell of it ("Francis Xavier" is a church in one): they may stand, and the chat says it is no place it knows.
+  const { ground } = r.intent || {};
+  if (ground?.said < TOLD) return { ...r, unread: [ground.name] };
   const names = unreadNames(turn.q, unknown, { lang }).filter((x) => !(r.sights || []).some((s) => x.said.includes(s.said) || s.said.includes(x.said)));
-  if (!names.length) return r;
+  if (!names.length) {
+    // "Cycling near the persistence of memory": Europe's best rides are not near it.
+    const spot = r.kind && !placed(r) && !turn.on ? nearWhat(turn.q, unknown) : null;
+    return longerThan(turn, ctx, r) || onlyOne(turn, ctx, r) || (spot ? { ...r, unread: [spot] } : r);
+  }
   const { ref: _ref, ...bare } = turn;
   const rest = names.reduceRight((q, x) => `${q.slice(0, x.at)} ${q.slice(x.end)}`, turn.q);
   const without = readWith({ ...bare, q: rest }, ctx, NAMES);
@@ -126,8 +141,9 @@ function withUnread(turn, ctx, r) {
     // The place was read inside the name. Beside a strange word a small one is a guess.
     const p = (rows || []).find((x) => x.id === (r.place || r.intent.facets.near));
     if (!p) return { ...r, unread: said };
-    if ((p.geonames?.population || 0) >= BIG) return r;
     const key = names.flatMap((x) => partsOf(x.said)).find((k) => vocab.byKey?.get(plain(k).trim())?.some((e) => e.value === p.id));
+    // "Jack London", "Paris Hilton": London may stand, and the chat says what it could not read.
+    if ((p.geonames?.population || 0) >= BIG) return key && lang !== 'de' && !turn.on && inLonger(turn.q, key, unknown, { lang }) ? { ...r, unread: said } : r;
     const opens = !!key && names.some((x) => x.said.startsWith(`${key} `));
     if (!key || !(opens || inLonger(turn.q, key, unknown, { lang }))) return r;
     // "Hall" for Hall in Tirol, "Place" for a hamlet of that name: not even the place's own name.
@@ -143,6 +159,41 @@ function withUnread(turn, ctx, r) {
   if (without.scope || without.lookUp || (!asksFor(without) && !without.shape)) return { ...r, unread: said };
   return { ...without, q: r.q, heard: r.heard, unread: said, intent: { ...without.intent, text: r.intent.text, unknown: [...said, ...(without.intent.unknown || [])] } };
 }
+
+/** "Zahara de los Atunes" is not Zahara de la Sierra: a short name for a place goes on with a word nothing knows. */
+const GOES_ON = /^\s+(?:de|del|di|della|d['’]|sur|an der|am|aan|upon)\s+(?:(?:los|las|la|le|el|den|de)\s+)?([\p{L}\p{M}'’-]{4,})/iu;
+function longerThan(turn, { vocab, rows }, r) {
+  const p = r.place && !turn.on ? (rows || []).find((x) => x.id === r.place) : null;
+  if (!p) return null;
+  const list = [...turn.q.matchAll(/[\p{L}\p{M}'’-]{4,}/gu)];
+  const at = list.find((m) => plain(m[0]) !== plain(p.city) && vocab.byKey?.get(plain(m[0]).trim())?.some((e) => e.value === p.id));
+  const on = at ? GOES_ON.exec(turn.q.slice(at.index + at[0].length)) : null;
+  const next = on ? plain(on[1]).trim() : '';
+  if (!on || ASKED.has(next) || !(r.intent?.unknown || []).some((w) => plain(w).trim() === next) || plain(p.city).includes(` ${next} `)) return null;
+  const said = `${at[0]}${on[0]}`;
+  return { ...r, kind: null, shape: null, place: null, about: false, unread: [said], lost: true, intent: { type: 'find', facets: {}, monthRange: null, budget: {}, places: [], compare: [], unknown: [said], fragment: '', text: r.intent.text } };
+}
+
+/** "Copenhagen or Kungsleden?": only a town can be set beside a town. The one that was left out is said, as the pair it was asked as. */
+function onlyOne(turn, ctx, r) {
+  const { vocab, lang } = ctx;
+  if (!placed(r) || r.sights || (r.intent.compare || []).length > 1 || (r.intent.places || []).length > 1 || r.shape === 'versus') return null;
+  const pair = pairIn(turn.q, { lang });
+  if (!pair) return null;
+  const spots = pair.sides.map((s) => (vocab.byKey?.get(plain(s).trim()) || []).filter((e) => ['place', 'country', 'area'].includes(e.kind)));
+  const town = spots.map((l) => l.some((e) => e.kind === 'place'));
+  // "Lisbon or Picos de Europa": the peaks are a word of the name, and both are places.
+  const ids = spots.map((l) => l.find((e) => e.kind === 'place')?.value);
+  if (r.kind && town[0] && town[1] && ids[0] !== ids[1]) {
+    return { ...r, kind: null, shape: 'versus', place: null, intent: { ...r.intent, type: 'compare', facets: {}, places: [], compare: ids } };
+  }
+  if (town[0] === town[1]) return null;
+  // Read with the town alone, so that no word of the other name is a wish ("Lisbon or Picos de Europa" is about no peaks).
+  const { ref: _ref, ...bare } = turn;
+  const one = readWith({ ...bare, q: turn.q.replace(pair.said, () => pair.sides[town[0] ? 0 : 1]) }, ctx, NAMES);
+  return { ...(one.scope || one.lookUp ? r : { ...one, q: r.q, heard: r.heard, intent: { ...one.intent, text: r.intent.text } }), unread: [pair.said] };
+}
+
 /** Every run of words in a name, the longest first. */
 function partsOf(name) {
   const w = name.split(/\s+/);
@@ -180,7 +231,9 @@ function bySight(turn, ctx, r) {
     .map((s) => ({ ...s, entry: entry(s.id) })).filter((s) => s.entry).map((s) => ({ ...s, id: s.entry.value }));
   const it = r.intent || {};
   const inside = (s) => [r.place, it.facets?.near, ...(it.places || []), ...(it.compare || [])]
-    .some((id) => id && id !== s.id && byId.has(id) && plain(s.said).includes(plain(byId.get(id).city)));
+    .some((id) => id && id !== s.id && byId.has(id) && (plain(s.said).includes(plain(byId.get(id).city))
+      // Greenwich is a part of Bromley to the catalogue; Greenwich Park is a sight of London.
+      || partsOf(s.said).some((k) => k !== s.said && vocab.byKey.get(plain(k).trim())?.some((e) => e.value === id))));
   if (!found.length || (sure && !found.some(inside))) return null;
   const named = found.reduce((v, s) => plus(v, s.said, s.entry), vocab);
   let again = readWith(turn, { ...ctx, vocab: named }, NAMES);
@@ -208,9 +261,12 @@ function bySight(turn, ctx, r) {
 function misspelt(q, own, scope, { vocab, rows, lang }) {
   const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
   if (scope && scope.kind !== 'answer' && !lost) return null;
-  for (const { name, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
-    const hit = nearPlace(name, { vocab, rows, sure });
-    if (hit && !isSight(name) && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit };
+  for (const { name: word, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
+    // "Gran Cannaria" is one name; "Palio" of "Palio di Siena" is none.
+    const whole = wholeName(q, word, { lang });
+    const name = whole || word;
+    const hit = nearPlace(name, { vocab, rows, sure: sure || !!whole });
+    if (hit && !isSight(name) && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit, certain: hit.certain || (!!whole && hit.entry.keys.some((k) => bareName(k) === bareName(name))) };
   }
   return null;
 }
@@ -321,6 +377,8 @@ function readWith(turn, ctx, more) {
     // "Villages in the Sächsische Schweiz" are looked for around the place that stands for it.
     if (!about && scope?.region && scope.is && !intent.facets.near) intent = { ...intent, type: 'near', facets: { ...intent.facets, near: scope.is.id }, around: true };
   }
+  // "Ferrara in bicicletta": the rides around Ferrara, not Europe's best.
+  if (kind && !kind.near && placeOf(intent)) kind = { ...kind, near: placeOf(intent) };
   const place = placeOf(intent);
   const shape = kind ? 'kind' : shapeOf(heard, intent);
   // Nothing was read, and nothing in the line is about travelling. With ask-talk a line that stops halfway

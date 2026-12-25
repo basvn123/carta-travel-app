@@ -25,7 +25,7 @@
  * Pure: no React, no fetch.
  */
 import { kmBetween, words } from '../guidedSearch.js';
-import { AREAS, LAKES, LANDS, PLACES, REGIONS, TOWNS, WORDS } from '../../data/ask-names.js';
+import { AREAS, ELSEWHERE, LAKES, LANDS, PLACES, REGIONS, TOWNS, WORDS } from '../../data/ask-names.js';
 
 const set = (s) => new Set(s.split(' '));
 const rowsOf = (s) => s.split('\n').map((l) => l.split('|'));
@@ -76,6 +76,11 @@ export function withNames(vocab, rows = null) {
   if (!vocab?.byKey || done.has(vocab)) return vocab;
   done.add(vocab);
   const { byKey, entries } = vocab;
+  // "Hoorn" is a village on Terschelling, and a town of 68,000 elsewhere.
+  for (const [k, ids] of rowsOf(ELSEWHERE)) {
+    const left = (byKey.get(k) || []).filter((e) => !ids.split(',').includes(e.value));
+    if (left.length) byKey.set(k, left); else byKey.delete(k);
+  }
   // A name the vocabulary already reads as a place keeps that reading.
   const add = (e, name) => {
     const k = words(name).join(' ');

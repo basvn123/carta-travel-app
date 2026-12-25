@@ -10,7 +10,7 @@ import { useAiStyle } from '../../hooks/useAiStyle.js';
 import { isOn } from '../../lib/flags.js';
 import { countAnswer, countTurn } from '../../lib/ai/quality.js';
 import { getSupabase, mayHaveSession } from '../../lib/supabaseClient.js';
-import { answerView, townPlan } from './answerView.js';
+import { answerView, kindLands, townPlan } from './answerView.js';
 import { loadKindRows } from './kindRows.js';
 import { useReading } from './useReading.js';
 
@@ -63,18 +63,17 @@ function useGazetteer(name) {
 }
 
 /** The outdoor rows an answer reads: a country's file, or Europe's best. */
-function useKindRows(read, byId) {
+function useKindRows(read, { byId, rows, guided }) {
   const [got, setGot] = React.useState({ asked: '', rows: null, named: null });
-  const near = read?.kind?.near ? byId.get(read.kind.near) : null;
   const climb = !!read && (read.kind?.kind === 'mountains' || (!read.kind && !read.scope && asksClimb(read.q)));
   const kind = read?.kind?.kind || (climb ? 'mountains' : '');
-  const cc = read?.kind?.state.cc[0] || near?.iso2 || '';
-  const asked = kind ? `${kind}:${cc}:${climb ? read.q : ''}` : '';
+  const lands = read?.kind ? kindLands(read, { byId, rows, guided }) : [];
+  const asked = kind ? `${kind}:${lands}:${climb ? read.q : ''}` : '';
   React.useEffect(() => {
     if (!asked) return undefined;
     let live = true;
     Promise.all([
-      loadKindRows(kind, cc),
+      loadKindRows(kind, lands),
       climb ? loadKindRows('mountains', '').then((rows) => findNamed(read.q, [{ kind: 'mountains', rows }])) : null,
     ]).then(([rows, named]) => { if (live) setGot({ asked, rows: rows || [], named }); })
       .catch(() => { if (live) setGot({ asked, rows: [], named: null }); });
@@ -103,7 +102,7 @@ export function useAnswer(turn, vocab, ctx) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- as above
   }, [first, gaz]);
   const read = useReading(turn, ruled, { vocab, lang, rows: ctx.rows, onKeep: ctx.onView }) || null;
-  const kinds = useKindRows(read, byId);
+  const kinds = useKindRows(read, { byId, rows: ctx.rows, guided });
   const item = kinds.named || null;
   const town = !!read && !read.scope && !read.lost && !read.kind && !item && read.shape !== 'style' && kinds.ready;
 

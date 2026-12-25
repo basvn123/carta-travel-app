@@ -14,8 +14,14 @@ const OF = { trails: loadTrails, beaches: loadBeaches, lakes: loadLakes, mountai
 const list = (x) => (Array.isArray(x) ? x : x?.routes || null);
 const ccOf = (r) => String(r.cc || r.country || '').toUpperCase();
 
+/** `cc` one country, several (an area over a border: with Europe's best, which knows the third country), or none for Europe's best. */
 export async function loadKindRows(kind, cc = '') {
   if (!TOP[kind]) return [];
+  if (Array.isArray(cc) && cc.length > 1) {
+    const all = (await Promise.all([...cc, ''].map((c) => loadKindRows(kind, c)))).flat();
+    return [...new Map(all.map((r) => [r.id ?? r, r])).values()];
+  }
+  if (Array.isArray(cc)) return loadKindRows(kind, cc[0]);
   if (cc) {
     const own = list(await OF[kind](cc));
     if (own?.length) return own;

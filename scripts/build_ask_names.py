@@ -17,6 +17,8 @@ continent-app/src/data/attribution.js). This keeps only what the app lacks:
            names, from GeoNames; the places in them are taken in the app, by distance
   towns    names of towns of 25,000 people or more the catalogue lacks: a word
            typed in lower case is only worth a look in the gazetteer when it is here
+  elsewhere  names the search index gives a place for a village in it, and that a far bigger town
+           elsewhere has ("Hoorn" is no Terschelling): names.js takes them away
   words    ordinary words of the app's six languages that are also the name of a
            town ("auch", "essen", "mira"), read from the app's own texts
   no slips ordinary words, from the app's and the catalogue's texts, and the words of famous
@@ -68,6 +70,8 @@ SIGHTS_OUT = HERE / "continent-app" / "src" / "data" / "ask-sights.js"
 OUT = HERE / "continent-app" / "src" / "data" / "ask-names.js"
 NEAR_KM = 30
 BIG = 25000
+# A sight farther than OWN_KM from a small place, itself within METRO_KM of a city of METRO people, is that city's.
+METRO, METRO_KM, OWN_KM = 1000000, 17, 3
 
 # Travel regions and natural regions, which no administrative list has: English name as GeoNames writes it,
 # countries (the main one first), latitude and longitude of the middle, kilometres round it, more names. A "!" before the name: GeoNames has a
@@ -435,6 +439,19 @@ def main():
 
     size = {d["id"]: (d.get("geonames") or {}).get("population") or 0 for d in dests}
 
+    # The search index calls Terschelling "Hoorn" for a village on it; who types Hoorn means the town of 68,000. Those names go.
+    twice = defaultdict(list)
+    for n, l in index.items():
+        for i, label in {(x[1], x[2]) for x in l if x[0] == "m" and x[1] in size and x[1].startswith("gem:")}:
+            d = next(d for d in dests if d["id"] == i)
+            if f" {n} " in f" {key(d['city'])} " or n in flat(names.get(gid_of.get(i), {}) or best_named({parts(d)})):
+                continue
+            if any(towns[g]["name"] == label and km(spot(d), (towns[g]["lat"], towns[g]["lon"])) > NEAR_KM and towns[g]["pop"] >= max(BIG, 5 * size[i]) for g in by_name.get(n, [])):
+                twice[n].append(i)
+    # Free again when nothing else in the index has the name.
+    known -= {n for n, ids in twice.items() if n not in {key(d["city"]) for d in dests} and all(x[1] in ids for x in index[n])}
+    print(len(twice), "names of a village inside a place, and of a far bigger town elsewhere:", dict(twice))
+
     def telling(d):
         """The parts of a long name that may stand for it."""
         out = set()
@@ -449,6 +466,11 @@ def main():
             # "Serra da Estrela" is not every Serra: the first part must be a name few towns open with.
             if n == 0 and heads[WHICH.sub("", k)] <= 5:
                 out.add(WHICH.sub("", k))
+        # "Halle (Saale)" is written "Halle an der Saale" too; the river alone is no name of the town.
+        river = re.fullmatch(r"([^()]+) \((\w+)\)", d["city"]) if d["iso2"] == "DE" else None
+        if river:
+            town, water = key(river[1]), key(river[2])
+            out |= {f"{town} {x}{water}" for x in ("", "an der ", "am ")}
         return {k for k in out if len(k) >= 4 and k[-2:] != " s" and k not in KIND_WORDS and k not in words}
 
     # ---- places
@@ -563,11 +585,21 @@ def main():
     small, held = text_words(dests)
     # A name our texts hold needs no line here: read.js looks there itself.
     famous = load_json(HERE / KNOWN)
+    metro, moved = [d for d in dests if size[d["id"]] >= METRO], []
     for s in famous["sights"]:
         s["id"] = s["id"] and resolve(s["id"])
         s["id"] = gate.get(s["id"], s["id"])
+        # Kew Gardens lies nearest to Kingston upon Thames, and is in London: the big city around both, unless the sight stands in the smaller one.
+        near = next((d for d in dests if d["id"] == s["id"]), None)
+        if near and s["km"] > OWN_KM and size[s["id"]] < METRO:
+            city = min(metro, key=lambda d: km(spot(d), spot(near)), default=None)
+            if city and km(spot(city), spot(near)) <= METRO_KM:
+                moved.append(f"{next(iter(s['names']))}: {near['city']} > {city['city']}")
+                s["id"] = city["id"]
     no_slips = near_a_name(words | small | (known_words(famous, fold_name) - held), slip_names)
+    print(len(moved), "sights go to the big city around them:", "; ".join(sorted(moved)[:60]))
     where = {d["id"]: spot(d) for d in dests}
+
 
     def elsewhere(n, i):
         """The people of the biggest town of that name, a quarter beside the sight left out ("Sagrada Familia")."""
@@ -586,6 +618,7 @@ def main():
         "LANDS": packed(lands),
         "LAKES": packed(f"{n}|{i}" for n, i in sorted(lake_rows.items())),
         "TOWNS": ",".join(big),
+        "ELSEWHERE": packed(f"{n}|{','.join(sorted(ids))}" for n, ids in sorted(twice.items())),
         "WORDS": ",".join(plain_words),
         "NO_SLIPS": ",".join(no_slips),
     }
