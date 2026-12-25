@@ -35,11 +35,17 @@ export function flag(engine) {
   return mode;
 }
 
-/** Run `fn` (synchronous) with some engines forced, then put the file's values back. */
+/** Run `fn` with some engines forced, then put the file's values back. An async `fn` keeps them
+ *  until it settles, so await it: without that a path that waits ran half of it on the old flags. */
 export function withFlags(forced, fn) {
   const was = override;
+  const back = () => { override = was; };
   override = { ...(was || {}), ...forced };
-  try { return fn(); } finally { override = was; }
+  let out;
+  try { out = fn(); } catch (e) { back(); throw e; }
+  if (typeof out?.then === 'function') return out.finally(back);
+  back();
+  return out;
 }
 
 export const isOn = (engine) => flag(engine) === 'new';

@@ -9,7 +9,7 @@ import { haversineKm, withCityCoords } from '../../lib/runtime_pricing.js';
 import { legTransportOptions } from '../../lib/transport.js';
 import { fetchDrivingRoute } from '../../lib/routing.js';
 import { isOn } from '../../lib/flags.js';
-import { stayAnchorFor } from '../dayClock.js';
+import { rideMinutes, stayAnchorFor } from '../dayClock.js';
 
 /** Where a day trip starts: the stay's address, or the town the traveller stays in. */
 export function dayTripFromOf(plan, stop, destinations) {
@@ -46,20 +46,31 @@ export function dayTripOf(from, stop, { data, countryInsights }) {
   return opts ? { ...opts, toDest } : null;
 }
 
-/** Ride time per mode from a routed road leg: cars near the routed time
- *  plus a dynamic parking padding, buses the same road with stops and a
- *  wait, trains their own (rail-speed) model. Shared by the card and the
- *  timeline's ride leg. */
-export function rideMinutes(mode, roadKm, drivingMin) {
-  if (mode === 'car') {
-    // Raw routed minutes lie: nobody teleports from the wheel to the sight.
-    // Pad with 15% of the drive (floor 5, cap 20) for parking, paying and
-    // walking in, so a 60-minute drive honestly reads as ~69.
-    const parkPad = Math.min(20, Math.max(5, Math.round(drivingMin * 0.15)));
-    return Math.max(5, Math.round(drivingMin + parkPad));
+const drives = new Map();
+
+/**
+ * The road between two points, { km, min } or null. One answer per session: the files ask for
+ * the drives the screen has, and a public router that fails the second time gave them other times.
+ */
+export function driveBetween([a, b], lookUp = fetchDrivingRoute) {
+  const key = [a, b].map((p) => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`).join('>');
+  if (!drives.has(key)) {
+    drives.set(key, Promise.resolve(lookUp([a, b])).catch(() => null).then((r) => {
+      if (!r) drives.delete(key);
+      return r ? { km: r.km, min: r.min } : null;
+    }));
   }
-  if (mode === 'bus') return Math.max(10, Math.round(drivingMin * 1.55 + 12));
-  return Math.max(10, Math.round((roadKm / (roadKm < 60 ? 68 : 95)) * 60 + 15));
+  return drives.get(key);
+}
+
+/** The roads of several pairs, aligned to them. No pair, or no answer within `waitMs`, is null. */
+export async function roadsWithin(pairs, { lookUp = driveBetween, waitMs = 4000 } = {}) {
+  let timer;
+  const late = new Promise((done) => { timer = setTimeout(() => done(null), waitMs); });
+  const roads = await Promise.all(pairs.map((pair) => (pair
+    ? Promise.race([Promise.resolve().then(() => lookUp(pair)).catch(() => null), late]) : null)));
+  clearTimeout(timer);
+  return roads;
 }
 
 /** What the card and timeline actually speak: the engine's estimate, refined
@@ -115,35 +126,44 @@ export function dayTripViewOf(dayTrip, road, stop) {
  *  day. One way, in minutes, by the way the traveller chose, else the one Viantra recommends. */
 export function dayTripMinutes(view, savedMode) {
   if (!isOn('E8') || !view || view.local || !view.modes) return 0;
-  const mode = view.modes[savedMode] ? savedMode : view.recommended;
-  return Math.round((view.modes[mode]?.hours || 0) * 60);
+  return Math.round((view.modes[chosenWay(view, savedMode)]?.hours || 0) * 60);
 }
+
+/** The way there the traveller chose while it exists, else the one Viantra recommends, or null. */
+export const chosenWay = (view, savedMode) => (view?.modes?.[savedMode] ? savedMode : view?.recommended || null);
+
+/** The way a ride from the door is timed by: the chosen one, and the car where there is nothing to choose. */
+export const doorWay = (view, savedMode) => {
+  const way = chosenWay(view, savedMode);
+  return view?.modes?.[way] ? way : 'car';
+};
 
 /**
- * The roads to every town of a plan that is a day trip: { [stop index]: { km, min } | null }.
+ * The roads to the towns of a plan that lie away from the stay: { [stop index]: { km, min } | null }.
  * The screen only looks up the town that is open; the PDF and the calendar file need them all.
  * A road nobody could look up within `waitMs` is null, and the engine's own estimate stands.
- * sources { destinations, data, countryInsights }
+ *   sources  { destinations, data, countryInsights }
+ *   rides    the stops with a stay in the town and a day that starts with a ride: the way they
+ *            ride it is picked on this road too. A day trip's ride only counts with E8
  */
-export async function dayTripRoads({ plan, stops, sources, lookUp = fetchDrivingRoute, waitMs = 4000 }) {
-  if (!isOn('E8')) return {};
-  const trips = stops.map((stop) => tripTo(plan, stop, sources));
-  let timer;
-  const late = new Promise((done) => { timer = setTimeout(() => done(null), waitMs); });
-  const roads = await Promise.all(trips.map((x) => (x
-    ? Promise.race([Promise.resolve(lookUp([x.from, x.trip.toDest])).catch(() => null), late]) : null)));
-  clearTimeout(timer);
-  return { ...roads };
+export async function dayTripRoads({ plan, stops, sources, rides = new Set(), ...how }) {
+  const pairs = stops.map((stop, si) => {
+    const wanted = stayAnchorFor(plan?.stayPoint, stop?.dest) ? rides.has(si) : isOn('E8');
+    const x = wanted ? tripTo(plan, stop, sources) : null;
+    return x && [x.from, x.trip.toDest];
+  });
+  return { ...await roadsWithin(pairs, how) };
 }
 
-/** The minutes one way to stop `si`, with the roads of dayTripRoads. */
-export function dayTripMinutesTo(si, { plan, stops, sources, tripModes, roads }) {
+/** The way to stop `si` with the roads of dayTripRoads: the minutes of a day trip, and how a ride from the door goes. */
+export function wayTo(si, { plan, stops, sources, tripModes, roads }) {
   const x = tripTo(plan, stops[si], sources);
-  return x ? dayTripMinutes(dayTripViewOf(x.trip, roads?.[si] || null, stops[si]), tripModes?.[si]) : 0;
+  const view = x ? dayTripViewOf(x.trip, roads?.[si] || null, stops[si]) : null;
+  const inTown = stayAnchorFor(plan?.stayPoint, stops[si]?.dest);
+  return { dayTripMin: inTown ? 0 : dayTripMinutes(view, tripModes?.[si]), mode: doorWay(view, tripModes?.[si]) };
 }
 
 function tripTo(plan, stop, sources) {
-  if (stayAnchorFor(plan?.stayPoint, stop?.dest)) return null;
   const from = dayTripFromOf(plan, stop, sources.destinations);
   const trip = dayTripOf(from, stop, sources);
   return trip?.modes ? { from, trip } : null;

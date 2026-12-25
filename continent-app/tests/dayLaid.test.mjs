@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { withFlags } from "../src/lib/flags.js";
 import { layDraft } from "../src/planner/days/layDraft.js";
-import { dayTripMinutes, dayTripMinutesTo, dayTripRoads } from "../src/planner/days/dayTripWay.js";
+import { dayTripMinutes, dayTripRoads, doorWay, wayTo } from "../src/planner/days/dayTripWay.js";
 import { dayPlanIcsLines } from "../src/planner/dayPlanIcs.js";
+import { timedDays } from "../src/planner/days/timedDays.js";
 
 test("nothing changed during the wait: the draft is what was drafted", () => {
   const before = { 0: { 0: [1, 2], 1: [3] }, 1: { 0: [9] } };
@@ -40,7 +41,7 @@ const road = async () => ({ km: 32, min: 50 });
 test("the way to another town is known for every stop, by the chosen way, and only with E8", async () => {
   const all = { plan, stops: [stop(STAY), stop(AWAY)], sources };
   const roadsOf = (extra = {}) => withFlags({ E8: "new" }, () => dayTripRoads({ ...all, lookUp: road, ...extra }));
-  const to = (si, extra = {}) => withFlags({ E8: "new" }, () => dayTripMinutesTo(si, { ...all, ...extra }));
+  const to = (si, extra = {}) => withFlags({ E8: "new" }, () => wayTo(si, { ...all, ...extra }).dayTripMin);
   const roads = await roadsOf();
   assert.deepEqual(roads, { 0: null, 1: { km: 32, min: 50 } }, "no road is asked for the town of the stay");
   assert.equal(to(0, { roads }), 0);
@@ -52,47 +53,53 @@ test("the way to another town is known for every stop, by the chosen way, and on
   assert.ok(to(1, { roads: {}, tripModes: { 1: "car" } }) > 0);
   // A stay with an address in the town itself is a walk or a ride from the door, not a day trip.
   assert.equal(to(1, { roads, plan: { ...plan, stayPoint: { lat: AWAY.lat, lon: AWAY.lon } } }), 0);
-  assert.deepEqual(await withFlags({ E8: "old" }, () => dayTripRoads({ ...all, lookUp: road })), {});
+  assert.deepEqual(await withFlags({ E8: "old" }, () => dayTripRoads({ ...all, lookUp: road })), { 0: null, 1: null });
+  // With a stay in the town the road only picks the way a ride from the door goes, so it is asked for that alone.
+  const far = { ...plan, stayPoint: { lat: AWAY.lat + 0.09, lon: AWAY.lon, shortLabel: "Hut" } };
+  for (const E8 of ["old", "new"]) {
+    const asked = (rides) => withFlags({ E8 }, () => dayTripRoads({ ...all, plan: far, stops: [stop(AWAY)], rides, lookUp: road }));
+    assert.deepEqual(await asked(new Set()), { 0: null });
+    assert.deepEqual(await asked(new Set([0])), { 0: { km: 32, min: 50 } });
+  }
 });
 
 test("a way that is gone falls back to the one Viantra recommends", () => {
   const view = { modes: { car: { hours: 1 }, bus: { hours: 2 } }, recommended: "bus" };
   withFlags({ E8: "new" }, () => {
     assert.equal(dayTripMinutes(view, "train"), 120);
+    assert.equal(doorWay(view, "train"), "bus");
+    assert.equal(doorWay({ local: true }, "bus"), "car", "no way to choose: the car");
     assert.equal(dayTripMinutes({ local: true }, "car"), 0);
   });
   withFlags({ E8: "old" }, () => assert.equal(dayTripMinutes(view, "car"), 0));
 });
 
-test("the calendar starts after the ride out, and a child walks slower", () => {
+test("the calendar starts after the ride out, and a child walks slower", async () => {
   const items = [
     { name: "Villa Melzi", kind: "Garden", lat: 45.9808, lon: 9.2512 },
     { name: "Punta Spartivento", kind: "Viewpoint", lat: 45.9905, lon: 9.2622 },
   ];
-  const starts = (extra) => dayPlanIcsLines({
-    stop: stop(AWAY), stops: [stop(AWAY)], assignments: { 0: { 0: [0, 1] } }, plan, visitFactor: 1, itemsForStop: () => ({ items }), startMin: 540, ...extra,
+  const starts = async (extra) => dayPlanIcsLines({
+    stop: stop(AWAY), stops: [stop(AWAY)], plan, dayOf: await timedDays({
+      stops: [stop(AWAY)], assignments: { 0: { 0: [0, 1] } }, plan, visitFactor: 1, itemsForStop: () => ({ items }), startMin: 540,
+      sources, prefs: { tripModes: { 0: "car" } }, drive: road, walk: async () => null, ...extra,
+    }),
   }).filter((l) => l.startsWith("DTSTART")).map((l) => /T(\d\d)(\d\d)/.exec(l)).map((m) => Number(m[1]) * 60 + Number(m[2]));
-  withFlags({ E8: "new" }, () => {
-    const plain = starts({});
-    assert.ok(starts({ dayTripMinOf: () => 58 })[0] >= plain[0] + 58);
-    assert.ok(starts({ party: { smallChild: true } })[1] > plain[1]);
+  await withFlags({ E8: "new" }, async () => {
+    const here = await starts({ plan: { ...plan, stayCityId: "Bellagio" } });
+    const out = await starts({});
+    assert.equal(here[0], 540, "a stay in the town: no ride");
+    assert.ok(out[0] >= here[0] + 58);
+    assert.ok((await starts({ party: { smallChild: true } }))[1] > out[1]);
   });
 });
 
 const src = (f) => readFileSync(new URL(`../src/planner/${f}`, import.meta.url), "utf8");
 
-test("the PDF and the calendar file are handed all of it", () => {
-  const s = src("days/useDayExports.js");
-  assert.equal(s.match(/\.\.\.facts/g).length, 2);
-  assert.match(s, /pinsOf:[\s\S]*paceOfDay:[\s\S]*dayTripMinOf:/);
-  assert.match(s, /party: dayParty/);
-  assert.match(s, /\.\.\.dayParty/);
-});
-
 test("what waited reads the plan as it is, and a draft keeps the other answers", () => {
   const tab = src("DayPlannerTab.jsx");
   assert.match(tab, /layDraft\(\{ now: live\.assignments, before/);
   assert.match(tab, /live\.planId !== plan\?\.id \|\| live\.towns\[stopIdx\] !== stop\?\.destination_id\) return;/);
-  assert.match(tab, /const savedPrefs = \{\s+\.\.\.has,/);
   assert.match(src("days/useDayAiApply.js"), /= liveRef\.current;\s+if \(planId !== plan\?\.id\) return 0;/);
+  assert.match(tab, /const savedPrefs = \{\s+\.\.\.has,/);
 });

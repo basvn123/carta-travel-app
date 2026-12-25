@@ -169,7 +169,7 @@ test("call sites: E-10, F-10, I-14 and I-16 are wired where a traveller meets th
   assert.ok(/canForYou = forYouOffered\(matchTaste\)/.test(read("src/browse/ExploreTab.jsx")) && /sortOptionsFor\(canForYou/.test(read("src/browse/ExploreTab.jsx")), "E-10 Explore");
   assert.ok(/when\.hotOnly/.test(read("src/browse/DestWhen.jsx")) && /hotUnknown/.test(read("src/browse/DestWhen.jsx")), "F-10");
   // The PDF's legs come from the one day clock (E8, I-4), which skips a stop without a place.
-  assert.ok(/dayTimes\(\{/.test(read("src/lib/dayPdf.js")) && /placedIndex\(items\)/.test(read("src/planner/dayClock.js")), "I-14");
+  assert.ok(/dayTimes\(\{/.test(read("src/planner/days/timedDays.js")) && /= day;/.test(read("src/lib/dayPdf.js")) && /placedIndex\(items\)/.test(read("src/planner/dayClock.js")), "I-14");
   assert.ok(/limit: deckSize\(newDayCount\)/.test(read("src/planner/days/useDayChatAi.js")), "I-16");
   assert.ok(/\.sort\(byRating\)/.test(read("src/hooks/useExploreCatalog.js")), "E-6 catalog");
 });

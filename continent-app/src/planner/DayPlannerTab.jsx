@@ -26,7 +26,7 @@ import {
 import { routeDay, routeSegments, isWalkable } from '../lib/dayRoute.js';
 import { isOn } from '../lib/flags.js';
 import { dayEndNote } from './dayHome.js';
-import { clockDay, dayLegs, guessedLeg, judgedLeg, returnLegFor, STAY_WALK_MAX_KM } from './dayClock.js';
+import { clockDay, dayTimes, guessedLeg, startsWithRide } from './dayClock.js';
 import { pickDays, settleDays } from './dayPicks.js';
 import { useI18n } from '../i18n/index.jsx';
 import { geocodeAddress, reverseGeocode, geoLines } from '../lib/geocode.js';
@@ -88,7 +88,7 @@ import { NO_PINS, buildStandalonePlan, mockTripPlans } from './days/dayPlannerDa
 import { useDayChatAi } from './days/useDayChatAi.js';
 import { useDayStartData } from './days/useDayStartData.js';
 import { layDraft } from './days/layDraft.js';
-import { dayTripMinutes } from './days/dayTripWay.js';
+import { chosenWay, dayTripMinutes, doorWay, driveBetween } from './days/dayTripWay.js';
 import { useDayExports } from './days/useDayExports.js';
 import { useDayTrip } from './days/useDayTrip.js';
 import { useDayMapDecks } from './days/useDayMapDecks.js';
@@ -1149,15 +1149,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const assignedItems = dayAssignedIdx.map((i) => activities.items[i]).filter(Boolean);
   const shownAssignedIdx = dayAssignedIdx.filter((i) => activities.items[i]);
 
-  const { intel, stayAnchor, dayTripFrom, rideMinutes, dayTripView } = useDayTrip({ activities, countryInsights, data, destinations, plan, stop });
+  const { intel, stayAnchor, dayTripFrom, dayTripView } = useDayTrip({ activities, countryInsights, data, destinations, plan, stop });
 
   // The traveller's chosen way there (persisted per city); Viantra's
   // recommendation until they tap a different mode in the compare panel.
-  const tripMode = useMemo(() => {
-    const saved = prefs?.tripModes?.[stopIdx];
-    if (saved && dayTripView?.modes?.[saved]) return saved;
-    return dayTripView?.recommended || null;
-  }, [prefs, stopIdx, dayTripView]);
+  const tripMode = chosenWay(dayTripView, prefs?.tripModes?.[stopIdx]);
 
   const setTripMode = (m) => {
     const savedPrefs = { ...(prefs || {}), tripModes: { ...(prefs?.tripModes || {}), [stopIdx]: m } };
@@ -1345,23 +1341,17 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // Door -> first sight distance decides how the day STARTS: on foot when the
   // first stop is genuinely walkable from the stay, otherwise as a ride in the
   // chosen day-trip mode. Nobody walks three hours to their first sight.
-  const stayGapKm = (() => {
-    if (!stayAnchor || !assignedItems.length) return null;
-    const first = assignedItems[0];
-    if (first.lat == null || first.lon == null) return null;
-    return haversineKm(stayAnchor.lat, stayAnchor.lon, first.lat, first.lon);
-  })();
-  const stayLegRide = stayGapKm != null && stayGapKm > STAY_WALK_MAX_KM;
+  const stayLegRide = Boolean(startsWithRide(stayAnchor, assignedItems[0]));
 
   // Real routed road for the door -> first sight ride (distance + minutes).
   const [stayRideRoad, setStayRideRoad] = useState(null); // { key, km, min }
-  const stayRideKey = (stayLegRide && assignedItems[0]?.lat != null)
+  const stayRideKey = stayLegRide
     ? `${stayAnchor.lat.toFixed(4)},${stayAnchor.lon.toFixed(4)}>${assignedItems[0].lat.toFixed(4)},${assignedItems[0].lon.toFixed(4)}`
     : null;
   useEffect(() => {
     if (!stayRideKey) { setStayRideRoad(null); return; }
     let alive = true;
-    fetchDrivingRoute([stayAnchor, assignedItems[0]]).then((r) => {
+    driveBetween([stayAnchor, assignedItems[0]]).then((r) => {
       if (alive && r) setStayRideRoad({ key: stayRideKey, km: r.km, min: r.min });
     });
     return () => { alive = false; };
@@ -1409,42 +1399,40 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const routeOk = Boolean(dayRoute && dayRoute.key === routeKey && !dayRoute.pending);
   const routeChecked = routeOk && dayRoute.checked;
   const allPlaced = assignedItems.every((it) => it.lat != null && it.lon != null);
-  const routeLead = routeOk ? (dayRoute.lead || 0) : 0;
 
-  // The legs every clock of this day reads (dayClock.js): the judged footpath, else an
-  // estimate, and the row says so.
-  const legsNow = dayLegs(assignedItems, routeChecked && (allPlaced || isOn('E8')) ? dayRoute : null, dayParty);
-  const walkLeg = (i) => legsNow[i] || null;
-
+  // The clock behind the timeline: per-kind visit estimates plus the real
+  // (or estimated) legs give every stop an arrival time, slot a lunch pause
+  // into the first opening past 12:30, and expose how much of the day is
+  // honestly still unscheduled. Cheap (a handful of stops), so it simply
+  // recomputes with the render it describes. The PDF and the calendar file
+  // make the same call for every day (days/timedDays.js).
+  const timed = dayTimes({
+    items: assignedItems, dest: stop?.dest, stay: plan?.stayPoint, party: dayParty,
+    route: routeOk ? dayRoute : null,
+    road: stayRideRoad && stayRideRoad.key === stayRideKey ? stayRideRoad : null,
+    mode: doorWay(dayTripView, tripMode),
+    // The minutes are the ones the "Getting there" card shows for the chosen way.
+    dayTripMin: dayTripMinutes(dayTripView, tripMode),
+    dwellMin: (it) => itemDwell(it, visitFactor),
+    // A traveller who said "late start" gets a day that starts late: the
+    // chat's answer follows the plan onto the timeline rather than being
+    // spent once on the prompt and then forgotten.
+    startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+    // A stop added to a part of the day waits for that part (T501).
+    pinOf: (_, k) => dayPins[shownAssignedIdx[k]] || null,
+  });
+  const schedule = assignedItems.length ? timed.schedule : null;
+  // The judged footpath, else an estimate, and the row says so.
+  const walkLeg = (i) => timed.legs[i] || null;
   // Door to first sight: a ride in the chosen mode beyond walking range,
   // otherwise the first routed leg.
-  const stayLeg = (() => {
-    if (!stayAnchor || !assignedItems.length) return null;
-    if (stayLegRide) {
-      const first = assignedItems[0];
-      const mode = dayTripView?.modes?.[tripMode] ? tripMode : 'car';
-      const road = stayRideRoad && stayRideRoad.key === stayRideKey ? stayRideRoad : null;
-      const roadKm = road ? road.km : stayGapKm * 1.3;
-      const drivingMin = road ? road.min : (roadKm / 50) * 60;
-      return {
-        ride: true,
-        status: 'far',
-        mode: mode === 'car' ? 'car' : 'transit',
-        km: roadKm,
-        min: rideMinutes(mode, roadKm, drivingMin),
-        dirUrl: googleMapsDirUrl(
-          [{ lat: stayAnchor.lat, lon: stayAnchor.lon }, { lat: first.lat, lon: first.lon }],
-          mode === 'car' ? 'driving' : 'transit',
-        ),
-      };
-    }
-    if (routeChecked && routeLead && dayRoute.legs[0]) return judgedLeg(dayRoute.legs[0]);
-    return guessedLeg(stayAnchor, assignedItems[0], dayParty);
-  })();
-  // The minutes are the ones the "Getting there" card shows for the chosen way.
-  const dayTripMin = stayAnchor ? 0 : dayTripMinutes(dayTripView, tripMode);
-  const wayBackMin = dayTripMin || (isOn('E8') && stayAnchor
-    ? returnLegFor({ stay: stayAnchor, last: assignedItems[assignedItems.length - 1], stayLeg, party: dayParty })?.min || 0 : 0);
+  const stayLeg = timed.stayLeg?.ride ? {
+    ...timed.stayLeg,
+    dirUrl: googleMapsDirUrl(
+      [stayAnchor, assignedItems[0]].map((p) => ({ lat: p.lat, lon: p.lon })),
+      timed.stayLeg.mode === 'car' ? 'driving' : 'transit',
+    ),
+  } : timed.stayLeg;
 
   const flaggedLegs = routeChecked
     ? dayRoute.legs.filter((l) => !isWalkable(l.status)).length
@@ -1562,26 +1550,6 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     persistTripExtras(plan?.id, next);
   };
 
-  // The clock behind the timeline: per-kind visit estimates plus the real
-  // (or estimated) legs give every stop an arrival time, slot a lunch pause
-  // into the first opening past 12:30, and expose how much of the day is
-  // honestly still unscheduled. Cheap (a handful of stops), so it simply
-  // recomputes with the render it describes.
-  const schedule = assignedItems.length
-    ? clockDay({
-      items: assignedItems,
-      legMin: (i) => walkLeg(i)?.min ?? null,
-      dwellMin: (it) => itemDwell(it, visitFactor),
-      stayLegMin: stayLeg?.min || dayTripMin,
-      returnLegMin: wayBackMin,
-      // A traveller who said "late start" gets a day that starts late: the
-      // chat's answer follows the plan onto the timeline rather than being
-      // spent once on the prompt and then forgotten.
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
-      // A stop added to a part of the day waits for that part (T501).
-      pinOf: (_, k) => dayPins[shownAssignedIdx[k]] || null,
-    })
-    : null;
   // The line under Day done: home about, or a stop that is shut that day.
   const endNote = dayEndNote({ items: assignedItems, date: days[dayIdx], schedule, stay: stayAnchor, stayLeg, party: dayParty });
   // The part of the day each stop starts in, aligned to the stops.
@@ -1674,7 +1642,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
 
   const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay } = useDayExports({
-    assignedItems, assignments, costs, daySaveState, dayParty, gmapsShareParts, isNarrow,
+    assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
     itemsForStop, lang, paywall, plan, prefs, setDaySaveState, tripSources: { countryInsights, data, destinations }, setSaveToast, setShareState,
     setStandalonePlans, stop, stopCost, stops, t, visitFactor,
   });

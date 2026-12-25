@@ -3,9 +3,9 @@
  * for the screen, the PDF, the calendar file and the builder's preview.
  *
  * They used to time the same day five ways: another street factor, no ride from
- * the stay, no parts of the day. Every caller now builds its legs with dayLegs
- * and stayLegFor and its times with clockDay, so a time that changes changes
- * everywhere. Flag E8 picks the clock: `old` is buildDaySchedule as it shipped,
+ * the stay, no parts of the day. The screen, the PDF and the calendar file now ask
+ * dayTimes for the whole day, so a time that changes changes everywhere.
+ * Flag E8 picks the clock: `old` is buildDaySchedule as it shipped,
  * `new` is timeDay (the way back, lunch at lunch time, one speed table).
  *
  * Pure but for the flag: no React, no fetch.
@@ -71,13 +71,15 @@ export function dayLegs(items, route = null, party = {}) {
 
 /**
  * Door to first sight. `road` is a looked-up drive ({ km, min }) for a first hop
- * past walking range; without it the drive is estimated.
+ * past walking range; without it the drive is estimated. `mode` is the way the
+ * traveller rides it (car, bus or train). A first stop without a place takes the
+ * routed way to the first stop that has one.
  */
-export function stayLegFor({ stay, first, route = null, road = null, party = {} }) {
-  if (!placed(stay) || !placed(first)) return null;
+export function stayLegFor({ stay, first, route = null, road = null, mode = 'car', party = {} }) {
+  if (!placed(stay)) return null;
   if (startsWithRide(stay, first)) {
-    const guess = guessedDrive(haversineKm(stay.lat, stay.lon, first.lat, first.lon));
-    return { ride: true, status: 'far', mode: 'car', km: (road || guess).km, min: carMinutes((road || guess).min) };
+    const { km, min } = road || guessedDrive(haversineKm(stay.lat, stay.lon, first.lat, first.lon));
+    return { ride: true, status: 'far', mode: mode === 'car' ? 'car' : 'transit', km, min: rideMinutes(mode, km, min) };
   }
   if (route?.checked && route.lead && route.legs[0]) return judgedLeg(route.legs[0]);
   return guessedLeg(stay, first, party);
@@ -90,9 +92,20 @@ function guessedDrive(straight, measured = isOn('E8')) {
   return { km: straight * 1.45, min: ((straight * 1.45) / 35) * 60 };
 }
 
-/** Wheel to sight: 15% of the drive on top (5 to 20 min) to park and walk in. */
-export function carMinutes(drivingMin) {
-  return Math.max(5, Math.round(drivingMin + Math.min(20, Math.max(5, Math.round(drivingMin * 0.15)))));
+/** Ride time per mode from a routed road leg: cars near the routed time
+ *  plus a dynamic parking padding, buses the same road with stops and a
+ *  wait, trains their own (rail-speed) model. Shared by the "Getting there"
+ *  card and the day's ride from the door. */
+export function rideMinutes(mode, roadKm, drivingMin) {
+  if (mode === 'car') {
+    // Raw routed minutes lie: nobody teleports from the wheel to the sight.
+    // Pad with 15% of the drive (floor 5, cap 20) for parking, paying and
+    // walking in, so a 60-minute drive honestly reads as ~69.
+    const parkPad = Math.min(20, Math.max(5, Math.round(drivingMin * 0.15)));
+    return Math.max(5, Math.round(drivingMin + parkPad));
+  }
+  if (mode === 'bus') return Math.max(10, Math.round(drivingMin * 1.55 + 12));
+  return Math.max(10, Math.round((roadKm / (roadKm < 60 ? 68 : 95)) * 60 + 15));
 }
 
 /** The way back to the door. Only the new clock counts it; the line under Day done (dayHome.js) asks for it `measured`. */
@@ -101,28 +114,30 @@ export function returnLegFor({ stay, last, stayLeg = null, party = {}, measured 
   // Who came by car goes back by car.
   if (stayLeg?.mode === 'car' && startsWithRide(stay, last)) {
     const drive = guessedDrive(haversineKm(stay.lat, stay.lon, last.lat, last.lon), measured);
-    return { ride: true, mode: 'car', km: drive.km, min: carMinutes(drive.min) };
+    return { ride: true, mode: 'car', km: drive.km, min: rideMinutes('car', drive.km, drive.min) };
   }
   return guessedLeg(stay, last, party, measured);
 }
 
 /**
- * A whole day for a caller without a screen (the PDF, the calendar file): its legs, the way
- * there and the times, exactly as the day screen has them.
+ * A whole day: its legs, the way there and the times. The day screen, the PDF and the
+ * calendar file (days/timedDays.js) all call this one, so they cannot disagree on the rules.
  *   items      the stops, in order
  *   dest       the town, to know whether the stay is in it
  *   stay       the traveller's address or null
- *   route      routeDay() or knownRouteDay() of the stops that have a place, or null
+ *   route      routeDay() of the stops that have a place, or null
  *   road       the looked-up drive for a first hop past walking range, or null
+ *   mode       the way that first hop is ridden: car, bus or train
  *   pinOf      (item, i) => the part of the day it is pinned to
  *   dayTripMin the ride to the town when the stay is somewhere else (E8)
  */
 export function dayTimes({
-  items, dest, stay = null, route = null, road = null, dwellMin, startMin, pinOf = null, party = {}, dayTripMin = 0,
+  items, dest, stay = null, route = null, road = null, mode = 'car', dwellMin, startMin, pinOf = null, party = {}, dayTripMin = 0,
 }) {
   const anchor = stayAnchorFor(stay, dest);
-  const legs = dayLegs(items, route, party);
-  const stayLeg = stayLegFor({ stay: anchor, first: items[0], route, road, party });
+  // The old clock estimates every walk of a day with a stop that has no place.
+  const legs = dayLegs(items, isOn('E8') || items.every(placed) ? route : null, party);
+  const stayLeg = stayLegFor({ stay: anchor, first: items[0], route, road, mode, party });
   const back = isOn('E8') ? returnLegFor({ stay: anchor, last: items[items.length - 1], stayLeg, party }) : null;
   const rideInMin = isOn('E8') && !anchor ? dayTripMin : 0;
   const schedule = clockDay({

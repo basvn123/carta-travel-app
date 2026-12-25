@@ -1,8 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { localIntelFor } from '../../lib/localIntel.js';
-import { fetchDrivingRoute } from '../../lib/routing.js';
 import { stayAnchorFor } from '../dayClock.js';
-import { dayTripFromOf, dayTripOf, dayTripViewOf, rideMinutes } from './dayTripWay.js';
+import { dayTripFromOf, dayTripOf, dayTripViewOf, driveBetween } from './dayTripWay.js';
 
 export function useDayTrip({ activities, countryInsights, data, destinations, plan, stop }) {
   // Curated "where it's actually nicest" guide for this city (localIntel.js),
@@ -44,7 +43,7 @@ export function useDayTrip({ activities, countryInsights, data, destinations, pl
   useEffect(() => {
     if (!dayRoadKey) { setDayRoad(null); return; }
     let alive = true;
-    fetchDrivingRoute([dayTripFrom, dayTrip.toDest]).then((r) => {
+    driveBetween([dayTripFrom, dayTrip.toDest]).then((r) => {
       if (alive && r) setDayRoad({ key: dayRoadKey, km: r.km, min: r.min });
     });
     return () => { alive = false; };
@@ -54,5 +53,5 @@ export function useDayTrip({ activities, countryInsights, data, destinations, pl
     () => dayTripViewOf(dayTrip, dayRoad && dayRoad.key === dayRoadKey ? dayRoad : null, stop),
     [dayTrip, dayRoad, dayRoadKey, stop],
   );
-  return { intel, stayAnchor, dayTripFrom, rideMinutes, dayTripView };
+  return { intel, stayAnchor, dayTripFrom, dayTripView };
 }

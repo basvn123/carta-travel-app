@@ -1,9 +1,8 @@
 import { todayISO } from '../../lib/dates.js';
 import { loadStandalonePlans, persistStandalonePlans, persistAssignments, persistPrefs } from '../dayPlanStore.js';
-import { dwellMinutes, poiKind } from '../dayDraft.js';
+import { itemDwell } from '../dayDraft.js';
 import { DAY_START_MIN } from '../daySchedule.js';
-import { dayTimes, stayAnchorFor, startsWithRide } from '../dayClock.js';
-import { dayTripMinutesTo, dayTripRoads } from './dayTripWay.js';
+import { timedDays } from './timedDays.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { openDayPlanKml } from '../dayPlanKml.js';
 import { openDayPlanIcs } from '../dayPlanIcs.js';
@@ -12,19 +11,19 @@ import { trackFunnel } from '../../lib/funnelCounts.js';
 import { useResume } from '../../hooks/usePaywall.jsx';
 
 export function useDayExports({
-  assignedItems, assignments, costs, daySaveState, dayParty, gmapsShareParts, isNarrow,
+  assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
   itemsForStop, lang, paywall, plan, prefs, setDaySaveState, setSaveToast, setShareState,
   setStandalonePlans, stop, stopCost, stops, t, tripSources, visitFactor,
 }) {
-  // What the screen knows of a day beyond its places. Without it the paper and the calendar
-  // gave another time than the screen: the pins, the day's own pace, the child, the ride out.
-  const dayFacts = async () => {
-    const roads = await dayTripRoads({ plan, stops, sources: tripSources });
-    return {
-      pinsOf: (si, di) => prefs?.bandPins?.[`${si}:${di}`] || null,
-      paceOfDay: (si, di) => prefs?.dayPace?.[`${si}-${di}`] || prefs?.pace || null,
-      dayTripMinOf: (si) => dayTripMinutesTo(si, { plan, stops, sources: tripSources, tripModes: prefs?.tripModes, roads }),
-    };
+  const startMin = Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN;
+  // The days for the PDF and the calendar, timed as the screen times them. A town that was not
+  // opened yet still has its short list, without coordinates: the full one is fetched first.
+  const daysForFile = async () => {
+    const full = await ensurePois(stops.map((s) => s.destination_id));
+    return timedDays({
+      plan, stops, assignments, prefs, party: dayParty, visitFactor, startMin, sources: tripSources,
+      itemsForStop: (s) => itemsForStop(s, full),
+    });
   };
 
   // Snapshot a trip-based day plan (saved trip / trip draft) into the local
@@ -60,19 +59,14 @@ export function useDayExports({
   // by the same checker and clock as the screen.
   const downloadPdf = async () => {
     if (!paywall.require('export')) return;
-    const [{ downloadDayPdf }, facts] = await Promise.all([import('../../lib/dayPdf.js'), dayFacts()]);
+    const [{ downloadDayPdf }, dayOf] = await Promise.all([import('../../lib/dayPdf.js'), daysForFile()]);
     await downloadDayPdf({
-      clock: { dayTimes, stayAnchorFor, startsWithRide },
       label: plan?.label || '',
       stops,
-      assignments,
-      itemsForStop,
-      dwellOf: (it) => dwellMinutes(poiKind(it), visitFactor),
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
+      dayOf,
+      dwellOf: (it) => itemDwell(it, visitFactor),
+      startMin,
       stay: plan?.stayPoint ? { label: plan.stayPoint.shortLabel || plan.stayPoint.label || '', lat: plan.stayPoint.lat, lon: plan.stayPoint.lon } : null,
-      pace: prefs?.pace || 'balanced',
-      ...dayParty,
-      ...facts,
       dayFig: (id) => {
         const c = stopCost(stops.find((s) => s.destination_id === id)) || costs?.get(id);
         return c && c.dayEur != null ? { eur: c.dayEur, est: c.stayLevel !== 'city' || c.foodLevel !== 'city' } : null;
@@ -99,13 +93,7 @@ export function useDayExports({
   // timeline shows, so the plan lands in Google/Apple/Outlook calendars.
   const downloadIcsFile = async () => {
     if (!paywall.require('exportCal')) return;
-    const facts = await dayFacts();
-    const ok = openDayPlanIcs({
-      stop, stops, assignments, plan, visitFactor, itemsForStop, t,
-      startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN,
-      party: dayParty,
-      ...facts,
-    });
+    const ok = openDayPlanIcs({ stop, stops, plan, dayOf: await daysForFile(), t });
     if (ok) {
       // The day planner's own words: the trip's hint spoke of "every flight
       // and stay", which a day plan has neither of (brief M9).

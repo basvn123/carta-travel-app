@@ -1,5 +1,6 @@
 // PT-E8 (ROADMAP G4, logic audit E8, rows I-4 and I-15): one day, one clock. The screen, the
-// PDF, the calendar file, a tap move and the builder's preview give a day the same times.
+// PDF, the calendar file, a tap move and the builder's preview give a day the same times. The
+// real export buttons are held to the screen in dayExports.test.mjs.
 // It was a todo that asked daySchedule.js for a `dayEnds`; it now runs the real callers.
 // Run: node --test tests/dayClocks.test.mjs (continent-app/)
 import test from "node:test";
@@ -10,6 +11,7 @@ import { routeDay, routedWalkMin } from "../src/lib/dayRoute.js";
 import { buildDaySchedule, clockToMin, timeDay, estimateLeg, fmtClock, DAY_END_MIN } from "../src/planner/daySchedule.js";
 import { clockDay, dayLegs, dayTimes, returnLegFor, stayAnchorFor, stayLegFor } from "../src/planner/dayClock.js";
 import { dayPlanIcsLines } from "../src/planner/dayPlanIcs.js";
+import { timedDays } from "../src/planner/days/timedDays.js";
 import { previewClock } from "../src/planner/dayBuild.js";
 import { dwellMinutes } from "../src/planner/dayDraft.js";
 
@@ -27,7 +29,7 @@ const PINS = { 4: "evening" };
 const dwellMin = (it) => dwellMinutes(it.kind);
 const pinOf = (_, i) => PINS[i] || null;
 
-// What DayPlannerTab.jsx does with its own state; the source check below holds it to these calls.
+// The parts of dayTimes one by one, as DayPlannerTab.jsx had them before it called dayTimes too.
 function screen(stay) {
   const anchor = stayAnchorFor(stay, PARIS);
   const legs = dayLegs(ITEMS, null, {});
@@ -36,22 +38,26 @@ function screen(stay) {
   return clockDay({ items: ITEMS, legMin: (i) => legs[i]?.min ?? null, dwellMin, stayLegMin: stayLeg.min, returnLegMin: back.min, pinOf });
 }
 const pdf = (stay) => dayTimes({ items: ITEMS, dest: PARIS, stay, dwellMin, pinOf }).schedule;
-function ics(stay) {
-  const lines = dayPlanIcsLines({
-    stop: { dest: PARIS }, stops: [{ dest: PARIS, nights: 1, arrive_date: "2027-07-07" }], assignments: { 0: { 0: [0, 1, 2, 3, 4] } },
-    plan: { stayPoint: stay }, visitFactor: 1, itemsForStop: () => ({ items: ITEMS }), pinsOf: () => PINS,
+const nobody = async () => null; // no router answers: every way is an estimate, as in screen()
+async function ics(stay) {
+  const stops = [{ dest: PARIS, nights: 1, arrive_date: "2027-07-07" }];
+  const plan = { stayPoint: stay };
+  const dayOf = await timedDays({
+    plan, stops, assignments: { 0: { 0: [0, 1, 2, 3, 4] } }, itemsForStop: () => ({ items: ITEMS }), prefs: { bandPins: { "0:0": PINS } },
+    visitFactor: 1, sources: {}, drive: nobody, walk: nobody,
   });
+  const lines = dayPlanIcsLines({ stop: stops[0], stops, plan, dayOf });
   return lines.filter((l) => l.startsWith("DTSTART")).map((l) => /T(\d\d)(\d\d)/.exec(l)).map((m) => Number(m[1]) * 60 + Number(m[2]));
 }
 
 for (const flag of ["old", "new"]) {
   for (const [where, stay] of Object.entries(STAYS)) {
-    test(`E8 ${flag}, stay ${where}: screen, PDF and calendar file give every stop the same time`, () => {
-      withFlags({ E8: flag }, () => {
+    test(`E8 ${flag}, stay ${where}: screen, PDF and calendar file give every stop the same time`, async () => {
+      await withFlags({ E8: flag }, async () => {
         const s = screen(stay);
         assert.deepEqual(pdf(stay).rows, s.rows);
         assert.equal(pdf(stay).endMin, s.endMin);
-        assert.deepEqual(ics(stay).slice(0, 5), s.rows.map((r) => r.arriveMin));
+        assert.deepEqual((await ics(stay)).slice(0, 5), s.rows.map((r) => r.arriveMin));
         assert.ok(s.rows[4].arriveMin >= 17 * 60, "the evening stop waits for the evening on every surface");
       });
     });
@@ -74,8 +80,8 @@ test("E8 new: the builder's preview is the same clock", () => {
 test("the day screen has no clock of its own", () => {
   const src = readFileSync(new URL("../src/planner/DayPlannerTab.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(src, /buildDaySchedule\(|\* 1\.25|const rideMin =/);
-  assert.equal(src.match(/clockDay\(\{/g).length, 2);
-  assert.match(src, /dayLegs\(assignedItems/);
+  assert.equal(src.match(/clockDay\(\{/g).length, 1, "only the parts of a day in another order");
+  assert.equal(src.match(/dayTimes\(\{/g).length, 1);
 });
 
 test("E8 old: clockDay is buildDaySchedule, with or without a way back", () => {
