@@ -896,6 +896,18 @@ def run_dry_probes(plan):
     return probed
 
 
+# The engine's red with nothing in it but rules.yaml known_states (see the end of main).
+KNOWN_QUALITY = "quality (known states)"
+RC_KNOWN_QUALITY = 6
+
+
+def exit_code(failed):
+    """0 when nothing failed, RC_KNOWN_QUALITY when a known quality state is all that failed, else 1."""
+    if not failed:
+        return 0
+    return RC_KNOWN_QUALITY if failed == [KNOWN_QUALITY] else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description="Carta data pipeline orchestrator")
     ap.add_argument("--only", help="comma-list of task keys to force-run (ignores 'due')")
@@ -1179,8 +1191,19 @@ def main():
 
     # Quality gate (D2, T1142): scorecard against scripts/quality/rules.yaml,
     # history line, 90-day trend and the admin Data health snapshot.
-    if run_cmd([sys.executable, "-I", str(ROOT / "scripts" / "quality" / "engine.py"), "--write"]) != 0:
-        failed.append("quality")
+    # A red engine fails the run. When all it finds is named in rules.yaml
+    # known_states (live already, with an end date), the run ends as
+    # RC_KNOWN_QUALITY instead of 1: still red, but the box goes on to the
+    # publish guard, which makes the same check on the wire it uploads (D10).
+    quality = ROOT / "scripts" / "quality"
+    # Exit 1 is a gate that failed; 2 is an engine that stopped before it wrote a
+    # result. --since keeps a crash (also 1) from being read off an older result.
+    engine_start = int(time.time())
+    engine_rc = run_cmd([sys.executable, "-I", str(quality / "engine.py"), "--write"])
+    if engine_rc != 0:
+        known = engine_rc == 1 and run_cmd([sys.executable, "-I", str(quality / "publish_guard.py"),
+                                            "--engine-known-only", "--since", str(engine_start)]) == 0
+        failed.append(KNOWN_QUALITY if known else "quality")
 
     # Evals (F6, T1201 from row T1181-j): every offline eval through the one
     # runner, results to data/reports/evals/ (or CARTA_EVAL_OUT) and the
@@ -1205,7 +1228,7 @@ def main():
         + (f"  deferred={deferred}" if deferred else ""))
     log("=" * 70)
     heartbeat("/fail" if failed else "")
-    return 1 if failed else 0
+    return exit_code(failed)
 
 
 if __name__ == "__main__":

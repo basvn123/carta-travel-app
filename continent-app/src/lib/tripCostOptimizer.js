@@ -75,11 +75,11 @@ function nnOrder(ids, destinations) {
  *          order is already (near-)optimal / too short to matter.
  */
 export function reorderSavings(stops, destinations, groupSize, {
-  minSavingEur = 15, carModel = null, countryInsights = null, hasCar = false,
+  minSavingEur = 15, carModel = null, countryInsights = null, hasCar = false, carSeats = null,
 } = {}) {
   const ids = (stops || []).map((s) => s.destinationId);
   if (ids.length < 3) return null;
-  const ctx = { carModel, countryInsights, hasCar };
+  const ctx = { carModel, countryInsights, hasCar, carSeats };
   const current = groundCost(ids, destinations, groupSize, ctx);
   const orderedIds = nnOrder(ids, destinations);
   if (orderedIds.every((id, i) => id === ids[i])) return null;

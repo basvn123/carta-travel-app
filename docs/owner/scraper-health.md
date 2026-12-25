@@ -2,7 +2,7 @@
 
 No owner steps left (owner sweep 2026-11-12, `.work/2026-11-12-owner-box/report.md`):
 
-- The monthly stays build waits on one Cloudflare token change: `docs/owner/stays-box.md`.
+- The box can read the stays bucket since 2026-12-24; the first build is step 6 of `docs/owner/data-and-pipeline-runs.md`.
 - The health check (`scripts/stays_health.py`) reports through the box run status instead of a mail, and the real Hostelworld card fixture and the missing-beds re-scrape are taken by Claude at the March 2027 box scrape: ROADMAP I16.
 - The hotel scrape stays (owner, 2026-11-13). On the laptop, `CartaStaysBooking` and `CartaStaysHostelworld` run `scripts/stays_scrape.bat booking` and `hostelworld`, hourly in March and September only (next start 2027-03-01 00:16); each start resumes that month's plan from `cache/stays/journal_scrape.sqlite`. The owner sweep had disabled them on 2026-11-12 because every run read 0 pages, but that was the 2026-10 plan being finished (Booking 3,437 towns on 6 dates, Hostelworld 1,219 towns on 5 dates), not a block. `Disable-ScheduledTask -TaskName <name>` pauses one.
 - Booking: the owner reopened the laptop Booking scrape on 2026-11-13 for the March and September seasons. Never with proxies or by solving challenges; a 403, 429 or challenge stops it for 20 hours (ROADMAP I16, T1052-a).

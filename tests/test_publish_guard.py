@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -63,7 +64,7 @@ def make_staged(tmp: Path, public: Path, dorm_bad=0) -> Path:
     return tmp
 
 
-def rules(guard, tmp: Path) -> Path:
+def rules(guard, tmp: Path, known=None) -> Path:
     """Every measured field soft at 0, the measured-beds rule hard at 0.84,
     and the shipped invariants."""
     eng = guard._engine()
@@ -75,12 +76,18 @@ def rules(guard, tmp: Path) -> Path:
     shipped = eng.load_rules()
     p = tmp / "rules.yaml"
     p.write_text(yaml.safe_dump({"version": 1, "gate": {"must_see_drop_points": 2, "trend_days": 90},
-                                 "rules": rs, "invariants": shipped["invariants"]}), encoding="utf-8")
+                                 "rules": rs, "invariants": shipped["invariants"],
+                                 "known_states": known or []}), encoding="utf-8")
     return p
 
 
-def call(guard, tmp, public, staged=None, *extra):
-    args = ["--public", str(public), "--staged", str(staged or tmp / "no-stage"), "--rules", str(rules(guard, tmp)),
+def state(rule="prices.accommodation_measured", value=0.02, days=30):
+    until = datetime.now(timezone.utc).date() + timedelta(days=days)
+    return {"rule": rule, "value": value, "until": until, "owner_step": "T1021-a", "reason": "live already"}
+
+
+def call(guard, tmp, public, staged=None, *extra, known=None):
+    args = ["--public", str(public), "--staged", str(staged or tmp / "no-stage"), "--rules", str(rules(guard, tmp, known)),
             "--out", str(tmp / "out"), "--no-validation", "--no-contract", *extra]
     return guard.main(args)
 
@@ -180,3 +187,145 @@ def test_d2_wave2_rules_fail_and_warn(guard, tmp_path, capsys):
     assert "warn wire.poi.must_see_square: must_see_square_mislabelled is 1" in out
     eng = guard._engine()
     assert eng._rated_without_taste({"destinations": {"a": {"id": "a"}}}, None) is None
+
+
+# --- known states: a fault that is already live, named with an end date (D10) ---
+
+def test_a_known_state_lets_the_live_share_through_with_a_warning(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub", measured=2)
+    stage = make_staged(tmp_path / "stage", pub)
+    assert call(guard, tmp_path, pub, stage) == 1                       # without the entry it refuses
+    capsys.readouterr()
+    assert call(guard, tmp_path, pub, stage, known=[state()]) == 0
+    out = capsys.readouterr().out
+    # All three places the rule is read: the engine, the served wire, the staged tree.
+    for where in ("D2", "wire", "staged"):
+        assert f"KNOWN STATE {where}.prices.accommodation_measured" in out
+    assert "T1021-a" in out and "publish guard: PASS" in out
+
+
+def test_one_place_fewer_than_the_known_state_is_refused(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub", measured=1)
+    assert call(guard, tmp_path, pub, known=[state()]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL wire.prices.accommodation_measured" in out and "worse than the known state" in out
+
+
+def test_a_known_state_counts_through_its_last_day_and_no_longer(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub", measured=2)
+    assert call(guard, tmp_path, pub, known=[state(days=0)]) == 0
+    assert call(guard, tmp_path, pub, known=[state(days=-1)]) == 1
+    assert "its known state ended on" in capsys.readouterr().out
+
+
+def test_a_known_state_covers_no_other_rule(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub", measured=2, dorm_bad=1)
+    assert call(guard, tmp_path, pub, known=[state()]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL wire.beds.dorm_above_hotel3" in out and "FAIL wire.prices" not in out
+
+
+def test_a_known_count_passes_up_to_its_number(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub", dorm_bad=3)
+    assert call(guard, tmp_path, pub, known=[state("beds.dorm_above_hotel3", 3)]) == 0
+    assert "KNOWN STATE wire.beds.dorm_above_hotel3: dorm_above_hotel3 is 3" in capsys.readouterr().out
+    assert call(guard, tmp_path, pub, known=[state("beds.dorm_above_hotel3", 2)]) == 1
+    assert call(guard, tmp_path, pub, known=[state("beds.dorm_above_hotel3", 3, days=-1)]) == 1
+
+
+def test_the_shipped_states_stop_at_today_s_numbers(guard):
+    """8 of 3,855 measured and 589 dorms pass; 7 measured, 590 dorms or a day after the end do not."""
+    cfg = guard._engine().load_rules()
+    end = cfg["known_states"][0]["until"]
+
+    def refused(share, dorms, day=end):
+        fs = [{"id": "wire.prices.accommodation_measured", "value": round(share / 3855, 4), "why": "x"},
+              {"id": "wire.beds.dorm_above_hotel3", "value": dorms, "why": "x"}]
+        return [f["id"] for f in guard.known_states(fs, cfg, day)[0]]
+
+    assert refused(8, 589) == []
+    assert refused(7, 589) == ["wire.prices.accommodation_measured"]
+    assert refused(8, 590) == ["wire.beds.dorm_above_hotel3"]
+    assert len(refused(8, 589, end + timedelta(days=1))) == 2
+
+
+@pytest.mark.parametrize("seed", ["beds", "dorm"])
+def test_a_seeded_break_fails_with_the_known_states_too(guard, tmp_path, monkeypatch, seed):
+    pub = make_public(tmp_path / "pub", measured=20, dorm_bad=3)
+    known = [state(value=0.2), state("beds.dorm_above_hotel3", 3)]
+    assert call(guard, tmp_path, pub, known=known) == 0
+    monkeypatch.setenv("CARTA_PUBLISH_SEED_BREAK", seed)
+    assert call(guard, tmp_path, pub, known=known) == 1
+
+
+def test_a_tree_with_no_places_is_no_known_state(guard, tmp_path):
+    pub = make_public(tmp_path / "pub", n=0, measured=0)
+    assert call(guard, tmp_path, pub, known=[state(value=0)]) == 1
+    f = {"id": "wire.prices.accommodation_measured", "value": None, "why": "not measured"}
+    cfg = {"rules": [{"id": "prices.accommodation_measured"}], "drop_points": 2.0, "known_states": [state(value=0)]}
+    assert guard.known_states([f], cfg, datetime.now(timezone.utc).date())[0] == [f]
+
+
+def test_the_engine_s_result_is_known_only_when_every_failure_is(guard, tmp_path):
+    """run_pipeline.py asks this after a red engine; 0 lets the box go on to the guard."""
+    bed = {"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}
+    other = {"id": "core.blurb", "value": 0.5, "why": "x"}
+    p = rules(guard, tmp_path, [state(value=0.002)])
+
+    def ask(failures):
+        (tmp_path / "panel.json").write_text(json.dumps({"gate": {"failures": failures}}), encoding="utf-8")
+        return guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)])
+
+    assert ask([bed]) == 0
+    assert ask([bed, other]) == 1 and ask([{**bed, "value": 0.0018}]) == 1 and ask([]) == 1
+    (tmp_path / "panel.json").unlink()
+    assert guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)]) == 1
+
+
+def test_an_older_engine_result_says_nothing_about_this_run(guard, tmp_path):
+    """An engine that crashes leaves the last run's panel.json behind."""
+    p = rules(guard, tmp_path, [state(value=0.002)])
+    panel = tmp_path / "panel.json"
+    panel.write_text(json.dumps({"gate": {"failures": [{"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}]}}), encoding="utf-8")
+    args = ["--engine-known-only", "--rules", str(p), "--out", str(tmp_path), "--since"]
+    os.utime(panel, (1000, 1000))
+    assert guard.main([*args, "1001"]) == 1
+    assert guard.main([*args, "1000"]) == 0
+
+
+def test_the_engine_check_never_says_to_remove_a_state_it_does_not_check(guard, tmp_path, capsys):
+    """The engine does not count dorms; only the guard itself knows whether that state is over."""
+    p = rules(guard, tmp_path, [state(value=0.002), state(rule="beds.dorm_above_hotel3", value=589)])
+    (tmp_path / "panel.json").write_text(json.dumps({"gate": {"failures": [{"id": "prices.accommodation_measured", "value": 0.0021, "why": "x"}]}}), encoding="utf-8")
+    assert guard.main(["--engine-known-only", "--rules", str(p), "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "KNOWN STATE" in out and "remove the entry" not in out
+
+
+def test_a_fall_against_the_last_card_is_never_a_known_state(guard):
+    cfg = {"rules": [{"id": "prices.accommodation_measured"}], "drop_points": 2.0, "known_states": [state()]}
+    f = {"id": "D2.prices.accommodation_measured", "value": 0.5, "delta_points": -36.0, "why": "fell 36.0 points"}
+    left, _ = guard.known_states([f], cfg, datetime.now(timezone.utc).date())
+    assert left == [f]
+
+
+def test_a_known_state_that_is_over_says_so(guard, tmp_path, capsys):
+    pub = make_public(tmp_path / "pub")
+    assert call(guard, tmp_path, pub, known=[state()]) == 0
+    assert "remove the entry from rules.yaml" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad", [{"rule": "nope"}, {"value": None}, {"value": float("nan")}, {"value": float("inf")}, {"until": "soon"}, {"reason": ""}, {"owner_step": None}])
+def test_a_known_state_must_be_complete(guard, tmp_path, bad):
+    with pytest.raises(ValueError, match="known_states"):
+        guard._engine().load_rules(rules(guard, tmp_path, [{**state(), **bad}]))
+
+
+def test_the_shipped_known_states_leave_the_rules_alone(guard):
+    """The floor and the limit stay; the list is read by the guard only, so the engine and evals stay red."""
+    cfg = guard._engine().load_rules()
+    assert {k["rule"]: k["value"] for k in cfg["known_states"]} == {
+        "prices.accommodation_measured": 0.002, "beds.dorm_above_hotel3": 589}
+    assert all(k["until"].isoformat() == "2027-01-31" and k["owner_step"] == "step 6 of docs/owner/data-and-pipeline-runs.md" for k in cfg["known_states"])
+    engine_src = (ROOT / "scripts/quality/engine.py").read_text(encoding="utf-8")
+    assert 'cfg["known_states"]' not in engine_src and 'cfg.get("known_states")' not in engine_src

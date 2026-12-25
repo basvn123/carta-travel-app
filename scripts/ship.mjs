@@ -9,6 +9,8 @@
  *   node scripts/ship.mjs --check            preflight only
  *   node scripts/ship.mjs --live             the deploy, owner only, from main
  *   node scripts/ship.mjs --live --from <id> resume at a step after fixing a failure
+ *   node scripts/ship.mjs --live --app-only  the app alone: build, css, preview, main. No guard, no
+ *                                            upload and no prune, which would sync dist-data/ to R2
  *   node scripts/ship.mjs --fail-at <id>     seed a failure at a step (tests the stop)
  *
  * The steps are the Deploy line of CLAUDE.md, in its order:
@@ -187,6 +189,11 @@ export function spawnRunner(step) {
  *   failAt   seed a failure at this id: the step reports exit 1 and runs nothing
  *   runner   (step) => exit code; tests pass a fake
  */
+/** The steps that write to the data host, and the guard that judges what they write. */
+const DATA_STEPS = new Set(['guard', 'data', 'prune']);
+/** The deploy of the app alone (D10): nothing that touches R2, so older data here cannot replace newer data there. */
+export const appSteps = (steps) => steps.filter((s) => !DATA_STEPS.has(s.id));
+
 export function runShip({ repoRoot = REPO_ROOT, live = false, from = null, failAt = null, runner = spawnRunner,
   log = console.log, steps = shipSteps({ repoRoot }), checks = preflight({ repoRoot, live }) } = {}) {
   const ids = steps.map((s) => s.id);
@@ -228,17 +235,18 @@ export function runShip({ repoRoot = REPO_ROOT, live = false, from = null, failA
 function stop(step, code, ran, skipped, steps, i, log, checks, seeded = true) {
   const rest = steps.slice(i + 1).map((s) => s.id);
   log(`[ship] FAILED at ${step.id} (exit ${code}${seeded ? ', seeded' : ''}); not run: ${rest.join(', ') || 'none'}`);
-  log(`[ship] fix it, then resume: node scripts/ship.mjs --live --from ${step.id}`);
+  log(`[ship] fix it, then resume: node scripts/ship.mjs --live${steps.some((s) => s.id === 'data') ? '' : ' --app-only'} --from ${step.id}`);
   return { ok: false, failed: step.id, code, ran, skipped: [...skipped, ...rest], checks };
 }
 
 function parseArgs(argv) {
-  const opt = { live: false, check: false, from: null, failAt: null };
+  const opt = { live: false, check: false, from: null, failAt: null, appOnly: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--live') opt.live = true;
     else if (a === '--dry-run') opt.live = false;
     else if (a === '--check') opt.check = true;
+    else if (a === '--app-only') opt.appOnly = true;
     else if (a === '--from') opt.from = argv[++i];
     else if (a === '--fail-at') opt.failAt = argv[++i];
     else if (a === '-h' || a === '--help') opt.help = true;
@@ -268,7 +276,7 @@ if (isMain) {
   }
   let res;
   try {
-    res = runShip({ live: opt.live, from: opt.from, failAt: opt.failAt });
+    res = runShip({ live: opt.live, from: opt.from, failAt: opt.failAt, ...(opt.appOnly ? { steps: appSteps(shipSteps()) } : {}) });
   } catch (e) {
     console.error(`[ship] ${e.message}`);
     process.exit(2);

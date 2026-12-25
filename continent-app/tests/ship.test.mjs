@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { runShip, shipSteps, previousWire, commandLine, preflight, tomlTopKeys, checkPagesConfig } from '../../scripts/ship.mjs';
+import { runShip, shipSteps, appSteps, previousWire, commandLine, preflight, tomlTopKeys, checkPagesConfig } from '../../scripts/ship.mjs';
 
 test('preflight refuses wrangler.toml keys that Pages rejects (H3, owner sweep 2026-11-12)', () => {
   const keys = tomlTopKeys('name = "x"\n# c = 1\n[[r2_buckets]]\nbinding = "B"\n[[ratelimits]]\nname = "RL"\n  [ratelimits.simple]\n  limit = 1\n[ai]\nbinding = "AI"\n');
@@ -123,6 +123,17 @@ test('--from resumes at a step and skips the ones before', () => {
   assert.equal(res.ok, true);
   assert.deepEqual(res.skipped, ['build', 'css', 'guard', 'data']);
   assert.deepEqual(res.ran, ['preview', 'main', 'prune']);
+});
+
+test('D10: --app-only deploys the app and never touches the data host, also when it is resumed', () => {
+  const f = fakeRunner({ 'Pages deploy, production': 1 });
+  const lines = [];
+  const steps = appSteps(shipSteps({ repoRoot: '/repo' }));
+  const res = runShip({ live: true, steps, runner: f.run, checks: OK, log: (l) => lines.push(l) });
+  assert.deepEqual(f.calls.map((s) => s.id), ['build', 'css', 'preview', 'main']);
+  assert.ok(!f.calls.some((s) => commandLine(s).includes('push-data')));
+  assert.equal(res.failed, 'main');
+  assert.ok(lines.some((l) => l.includes('--live --app-only --from main')));
 });
 
 test('an unknown step name is refused before anything runs', () => {

@@ -55,8 +55,8 @@ rules:
   # beds, captured set), places without gateway_of as the denominator, the
   # same as the line above. Set 2026-11-19 at two points under the local wire
   # (3,340 of 3,855 = 86.64%). The box master of 2026-11-10 reads 0.2% (8): it
-  # holds pre-T1021 blocks, so the box publish is refused until stays runs on
-  # the box (docs/owner/data-and-pipeline-runs.md). Raise it as coverage grows.
+  # holds pre-T1021 blocks. Red until stays runs on the box; the publish guard
+  # alone has a dated exception (known_states below). Raise it as coverage grows.
   - {id: prices.accommodation_measured, layer: prices, field: accommodation_measured, level: must_see, kind: hard, min: 0.84}  # 86.6%
   - {id: prices.local_transport, layer: prices, field: local_transport, level: must_have, kind: soft, min: 0.98}  # 100.0%
   # rating (app_data, 3855 records on 2026-11-06)
@@ -166,6 +166,25 @@ invariants:
   - {id: place.taste_on_rated, check: rated_without_taste, max: 0, kind: hard, on: wire}  # 0
   - {id: hero.wrong_tokens, check: wrong_hero_tokens, max: 0, kind: soft, on: wire}  # 29 (hero_bans.py)
   - {id: poi.must_see_square, check: must_see_square_mislabelled, max: 0, kind: soft, on: wire}  # see checks.md
+# Known states: faults that are already live, named here with an end date. Read
+# by publish_guard.py ONLY: the engine, the evals job and the floors above do
+# not look at this list, so they stay red until the fault is gone. The guard
+# lets the named rule pass while today is on or before `until` and the value is
+# no worse than `value` (a share may not fall under it, a count may not rise
+# over it), and prints a warning every run. Without this, one fault that is
+# already live would also hold every other data update. A new entry, a later
+# date or a worse value is the owner's decision.
+known_states:
+  - rule: prices.accommodation_measured
+    value: 0.002  # 8 of 3,855 places, counted 2026-12-24 on the wire that is live
+    until: 2027-01-31
+    owner_step: step 6 of docs/owner/data-and-pipeline-runs.md
+    reason: the November bed loss is live since 2026-11; the stays run on the box brings the measured beds back
+  - rule: beds.dorm_above_hotel3
+    value: 589  # places, counted 2026-12-24 on the wire that is live; the box master had 589 on 2026-11-19 too
+    until: 2027-01-31
+    owner_step: step 6 of docs/owner/data-and-pipeline-runs.md
+    reason: the same November bed loss; the stays run drops a dorm price above the 3-star hotel
 # Drift gate (D2, wave 2 step 8, G3): scripts/quality/drift.py compares the last
 # published wire with a new build (publish_guard.py --previous). PSI is over 10
 # bins with the old wire's quantile edges; a share is the measured-bed share and

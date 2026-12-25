@@ -2,6 +2,8 @@
 
 The golden sets are small, carefully labelled test cases for each feature (Ask, prices, ranking, ratings, booking, recorded Gemini answers). A Claude Code session drafts the labels from outside sources; you check a sample on a sheet, and the agreement between your answers and the draft decides how far the draft is trusted. How the rows look: `evals/golden/SCHEMA.md`.
 
+**State on 2026-12-24: drafts accepted by the owner, not checked one by one.** The owner takes the drafted answers as they are, so work may go on from them. A row stays `draft` in the files, and no report may call it checked: only a filled sheet makes a row verified. The sheets below are optional now.
+
 ## How to fill a sheet
 
 1. A session makes the sheet: `node continent-app/scripts/eval/golden/cli.mjs sheet <surface> --mode blind` (or `--mode verify`). It writes a CSV under `evals/golden/<surface>/sheets/`.
