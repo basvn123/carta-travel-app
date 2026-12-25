@@ -1,0 +1,1926 @@
+{
+ "surface": "ratings",
+ "about": "60 pairs drafted after the E11 rating changes were fixed, scored once (2026-12-24). Not part of set.json or heldout.json yet.",
+ "rows": [
+  {
+   "id": "fresh-verona-brescia",
+   "input": {
+    "winner": "VRN",
+    "loser": "gem:brescia",
+    "kind": "same-country",
+    "winner_name": "Verona",
+    "loser_name": "Brescia"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Verona",
+    "https://en.wikipedia.org/wiki/Brescia"
+   ],
+   "evidence": "Verona page: \"It is one of the main tourist destinations in Northern Italy\". Brescia page: \"from 142,556 in 2003 to over 280,000 in 2013\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-pisa-livorno",
+   "input": {
+    "winner": "PSA",
+    "loser": "gem:livorno",
+    "kind": "same-country",
+    "winner_name": "Pisa",
+    "loser_name": "Livorno"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Pisa",
+    "https://en.wikipedia.org/wiki/Livorno"
+   ],
+   "evidence": "Pisa page: \"Pisa is known worldwide for the Leaning Tower of Pisa\". No matching claim found on the Livorno page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-taormina-messina",
+   "input": {
+    "winner": "gem:taormina",
+    "loser": "gem:messina",
+    "kind": "same-country",
+    "winner_name": "Taormina",
+    "loser_name": "Messina"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Taormina",
+    "https://en.wikipedia.org/wiki/Messina"
+   ],
+   "evidence": "Taormina page: \"Taormina has been a tourist destination since the 19th century\". Messina page: \"due to the proximity of the major attractions of Taormina and the Aeolian Islands\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-mantua-cremona",
+   "input": {
+    "winner": "gem:mantua",
+    "loser": "gem:cremona",
+    "kind": "same-country",
+    "winner_name": "Mantua",
+    "loser_name": "Cremona"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Mantua",
+    "https://en.wikipedia.org/wiki/Cremona"
+   ],
+   "evidence": "Mantua page: \"In 2008, Mantua's centro storico (old town) and the nearby town of Sabbioneta were declared by UNESCO to be a World Heritage Site\". The Cremona page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-alberobello-taranto",
+   "input": {
+    "winner": "gem:alberobello",
+    "loser": "gem:taranto",
+    "kind": "same-country",
+    "winner_name": "Alberobello",
+    "loser_name": "Taranto"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Alberobello",
+    "https://en.wikipedia.org/wiki/Taranto"
+   ],
+   "evidence": "Alberobello page: \"The trulli of Alberobello have been designated as a UNESCO World Heritage Site since 1996\". The Taranto page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-toledo-albacete",
+   "input": {
+    "winner": "gem:toledo",
+    "loser": "gem:albacete",
+    "kind": "same-country",
+    "winner_name": "Toledo",
+    "loser_name": "Albacete"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Toledo,_Spain",
+    "https://en.wikipedia.org/wiki/Albacete"
+   ],
+   "evidence": "Toledo page: \"Toledo was declared a World Heritage Site by UNESCO in 1986 for its extensive monumental and cultural heritage\". The Albacete page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-segovia-valladolid",
+   "input": {
+    "winner": "gem:segovia",
+    "loser": "VLL",
+    "kind": "same-country",
+    "winner_name": "Segovia",
+    "loser_name": "Valladolid"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Segovia",
+    "https://en.wikipedia.org/wiki/Valladolid"
+   ],
+   "evidence": "Segovia page: \"The city center was declared a World Heritage Site by UNESCO in 1985\". The Valladolid page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-cordoba-murcia",
+   "input": {
+    "winner": "gem:cordoba",
+    "loser": "MJV",
+    "kind": "same-country",
+    "winner_name": "Cordoba",
+    "loser_name": "Murcia"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/C%C3%B3rdoba,_Spain",
+    "https://en.wikipedia.org/wiki/Murcia"
+   ],
+   "evidence": "Cordoba page: \"The Mosque-Cathedral was declared a UNESCO World Heritage Site in 1984\". The Murcia page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-salamanca-valladolid",
+   "input": {
+    "winner": "gem:salamanca",
+    "loser": "VLL",
+    "kind": "same-country",
+    "winner_name": "Salamanca",
+    "loser_name": "Valladolid"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Salamanca",
+    "https://en.wikipedia.org/wiki/Valladolid"
+   ],
+   "evidence": "Salamanca page: \"The Old City of Salamanca is a World Heritage Site\". The Valladolid page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-san-sebastian-vitoria-gasteiz",
+   "input": {
+    "winner": "gem:san-sebastian",
+    "loser": "VIT",
+    "kind": "same-country",
+    "winner_name": "San Sebastian",
+    "loser_name": "Vitoria-Gasteiz"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/San_Sebasti%C3%A1n",
+    "https://en.wikipedia.org/wiki/Vitoria-Gasteiz"
+   ],
+   "evidence": "San Sebastian page: \"San Sebastián is one of the best-known tourist destinations in Spain\". No matching claim found on the Vitoria-Gasteiz page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-malaga-almeria",
+   "input": {
+    "winner": "AGP",
+    "loser": "gem:almeria",
+    "kind": "same-country",
+    "winner_name": "Malaga",
+    "loser_name": "Almeria"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/M%C3%A1laga",
+    "https://en.wikipedia.org/wiki/Almer%C3%ADa"
+   ],
+   "evidence": "Malaga page: \"An estimated 6 million tourists visit the city each year\". No matching claim found on the Almeria page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-bilbao-santander",
+   "input": {
+    "winner": "BIO",
+    "loser": "SDR",
+    "kind": "same-country",
+    "winner_name": "Bilbao",
+    "loser_name": "Santander"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Bilbao",
+    "https://en.wikipedia.org/wiki/Santander,_Spain"
+   ],
+   "evidence": "Bilbao page: \"reaching over 932,000 visitors in 2018\". No matching claim found on the Santander page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-cuenca-albacete",
+   "input": {
+    "winner": "gem:cuenca",
+    "loser": "gem:albacete",
+    "kind": "same-country",
+    "winner_name": "Cuenca",
+    "loser_name": "Albacete"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Cuenca,_Spain",
+    "https://en.wikipedia.org/wiki/Albacete"
+   ],
+   "evidence": "Cuenca page: \"it was declared a World Heritage Site in 1996\". The Albacete page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-girona-lleida",
+   "input": {
+    "winner": "GRO",
+    "loser": "gem:lleida",
+    "kind": "same-country",
+    "winner_name": "Girona",
+    "loser_name": "Lleida"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Girona",
+    "https://en.wikipedia.org/wiki/Lleida"
+   ],
+   "evidence": "Girona page: \"Girona is a popular tourist destination\". No matching claim found on the Lleida page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "ES"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-carcassonne-perpignan",
+   "input": {
+    "winner": "CCF",
+    "loser": "PGF",
+    "kind": "same-country",
+    "winner_name": "Carcassonne",
+    "loser_name": "Perpignan"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Carcassonne",
+    "https://en.wikipedia.org/wiki/Perpignan"
+   ],
+   "evidence": "Carcassonne page: \"Carcassonne receives about three million visitors annually\". The Perpignan page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "FR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-saint-malo-brest",
+   "input": {
+    "winner": "gem:saint-malo",
+    "loser": "BES",
+    "kind": "same-country",
+    "winner_name": "Saint-Malo",
+    "loser_name": "Brest"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Saint-Malo",
+    "https://en.wikipedia.org/wiki/Brest,_France"
+   ],
+   "evidence": "Saint-Malo page: \"Saint-Malo is the most visited place in Brittany\". No matching claim found on the Brest page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "FR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-nice-saint-etienne",
+   "input": {
+    "winner": "NCE",
+    "loser": "gem:saint-etienne",
+    "kind": "same-country",
+    "winner_name": "Nice",
+    "loser_name": "Saint-Etienne"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Nice",
+    "https://en.wikipedia.org/wiki/Saint-%C3%89tienne"
+   ],
+   "evidence": "Nice page: \"the second most visited metropolis in Metropolitan France, receiving four million tourists every year\". No matching claim found on the Saint-Etienne page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "FR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-heidelberg-mannheim",
+   "input": {
+    "winner": "gem:heidelberg",
+    "loser": "gem:mannheim",
+    "kind": "same-country",
+    "winner_name": "Heidelberg",
+    "loser_name": "Mannheim"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Heidelberg",
+    "https://en.wikipedia.org/wiki/Mannheim"
+   ],
+   "evidence": "Heidelberg page: \"attract more than 11.9 million visitors every year\". No matching claim found on the Mannheim page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-potsdam-magdeburg",
+   "input": {
+    "winner": "gem:potsdam",
+    "loser": "gem:magdeburg",
+    "kind": "same-country",
+    "winner_name": "Potsdam",
+    "loser_name": "Magdeburg"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Potsdam",
+    "https://en.wikipedia.org/wiki/Magdeburg"
+   ],
+   "evidence": "Potsdam page: \"the parks and palaces of Sanssouci, Germany's largest World Heritage Site\". The Magdeburg page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-lubeck-kiel",
+   "input": {
+    "winner": "gem:lubeck",
+    "loser": "gem:kiel",
+    "kind": "same-country",
+    "winner_name": "Lubeck",
+    "loser_name": "Kiel"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/L%C3%BCbeck",
+    "https://en.wikipedia.org/wiki/Kiel"
+   ],
+   "evidence": "Lubeck page: \"In 1987, UNESCO designated the historic centre a World Heritage Site\". The Kiel page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-trier-saarbrucken",
+   "input": {
+    "winner": "gem:trier",
+    "loser": "gem:saarbrucken",
+    "kind": "same-country",
+    "winner_name": "Trier",
+    "loser_name": "Saarbrucken"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Trier",
+    "https://en.wikipedia.org/wiki/Saarbr%C3%BCcken"
+   ],
+   "evidence": "Trier page: \"several monuments and cathedrals within Trier are listed as a UNESCO World Heritage Site\". No matching claim found on the Saarbrucken page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-weimar-jena",
+   "input": {
+    "winner": "gem:weimar",
+    "loser": "gem:jena",
+    "kind": "same-country",
+    "winner_name": "Weimar",
+    "loser_name": "Jena"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Weimar",
+    "https://en.wikipedia.org/wiki/Jena"
+   ],
+   "evidence": "Weimar page: \"It was designated as a UNESCO World Heritage Site in 1996 (Bauhaus) and 1998 (Classical Weimar)\". The Jena page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-regensburg-ingolstadt",
+   "input": {
+    "winner": "gem:regensburg",
+    "loser": "gem:ingolstadt",
+    "kind": "same-country",
+    "winner_name": "Regensburg",
+    "loser_name": "Ingolstadt"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Regensburg",
+    "https://en.wikipedia.org/wiki/Ingolstadt"
+   ],
+   "evidence": "Regensburg page: \"In 2014, Regensburg was ranked among the Top 30 travel attractions in Germany by international tourists\". The Ingolstadt page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-rothenburg-ob-der-tauber-heilbronn",
+   "input": {
+    "winner": "gem:rothenburg",
+    "loser": "gem:heilbronn",
+    "kind": "same-country",
+    "winner_name": "Rothenburg ob der Tauber",
+    "loser_name": "Heilbronn"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Rothenburg_ob_der_Tauber",
+    "https://en.wikipedia.org/wiki/Heilbronn"
+   ],
+   "evidence": "Rothenburg ob der Tauber page: \"It is best known for its well-preserved medieval old town, a destination for tourists from around the world\". No matching claim found on the Heilbronn page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-liverpool-sheffield",
+   "input": {
+    "winner": "LPL",
+    "loser": "gem:sheffield",
+    "kind": "same-country",
+    "winner_name": "Liverpool",
+    "loser_name": "Sheffield"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Liverpool",
+    "https://en.wikipedia.org/wiki/Sheffield"
+   ],
+   "evidence": "Liverpool page: \"was the fifth most visited UK city by foreign tourists in 2022\". No matching claim found on the Sheffield page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GB"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-durham-sunderland",
+   "input": {
+    "winner": "gem:durham",
+    "loser": "gem:sunderland",
+    "kind": "same-country",
+    "winner_name": "Durham",
+    "loser_name": "Sunderland"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Durham,_England",
+    "https://en.wikipedia.org/wiki/Sunderland"
+   ],
+   "evidence": "Durham page: \"Durham Castle and Cathedral was named a UNESCO World Heritage Site in 1986\". The Sunderland page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GB"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-glasgow-dundee",
+   "input": {
+    "winner": "GLA",
+    "loser": "gem:dundee",
+    "kind": "same-country",
+    "winner_name": "Glasgow",
+    "loser_name": "Dundee"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Glasgow",
+    "https://en.wikipedia.org/wiki/Dundee"
+   ],
+   "evidence": "Glasgow page: \"In 2008, the city was listed by Lonely Planet as one of the world's top 10 tourist cities\". No matching claim found on the Dundee page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GB"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-cardiff-newport",
+   "input": {
+    "winner": "CWL",
+    "loser": "gem:newport",
+    "kind": "same-country",
+    "winner_name": "Cardiff",
+    "loser_name": "Newport"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Cardiff",
+    "https://en.wikipedia.org/wiki/Newport,_Wales"
+   ],
+   "evidence": "Cardiff page: \"It is the most popular destination in Wales with 21.3 million visitors in 2017\". No matching claim found on the Newport page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GB"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-stratford-upon-avon-northampton",
+   "input": {
+    "winner": "gem:stratford",
+    "loser": "gem:northampton",
+    "kind": "same-country",
+    "winner_name": "Stratford-upon-Avon",
+    "loser_name": "Northampton"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Stratford-upon-Avon",
+    "https://en.wikipedia.org/wiki/Northampton"
+   ],
+   "evidence": "Stratford-upon-Avon page: \"It receives approximately 2.7 million visitors a year\". No matching claim found on the Northampton page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GB"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-ghent-charleroi",
+   "input": {
+    "winner": "gem:ghent",
+    "loser": "CRL",
+    "kind": "same-country",
+    "winner_name": "Ghent",
+    "loser_name": "Charleroi"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Ghent",
+    "https://en.wikipedia.org/wiki/Charleroi"
+   ],
+   "evidence": "Ghent page: \"making Ghent a popular tourist destination\". No matching claim found on the Charleroi page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-antwerp-liege",
+   "input": {
+    "winner": "gem:antwerp",
+    "loser": "gem:liege",
+    "kind": "same-country",
+    "winner_name": "Antwerp",
+    "loser_name": "Liege"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Antwerp",
+    "https://en.wikipedia.org/wiki/Li%C3%A8ge"
+   ],
+   "evidence": "Antwerp page: \"It has been a UNESCO World Heritage Site since 2005\". The Liege page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-graz-linz",
+   "input": {
+    "winner": "GRZ",
+    "loser": "LNZ",
+    "kind": "same-country",
+    "winner_name": "Graz",
+    "loser_name": "Linz"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Graz",
+    "https://en.wikipedia.org/wiki/Linz"
+   ],
+   "evidence": "Graz page: \"The historic city centre was added to the UNESCO World Heritage List in 1999\". The Linz page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "AT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-karlovy-vary-ostrava",
+   "input": {
+    "winner": "gem:karlovy-vary",
+    "loser": "gem:ostrava",
+    "kind": "same-country",
+    "winner_name": "Karlovy Vary",
+    "loser_name": "Ostrava"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Karlovy_Vary",
+    "https://en.wikipedia.org/wiki/Ostrava"
+   ],
+   "evidence": "Karlovy Vary page: \"Karlovy Vary is the most visited spa town in the Czech Republic\". No matching claim found on the Ostrava page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "CZ"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-kutna-hora-pardubice",
+   "input": {
+    "winner": "gem:kutna-hora",
+    "loser": "gem:pardubice",
+    "kind": "same-country",
+    "winner_name": "Kutna Hora",
+    "loser_name": "Pardubice"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Kutn%C3%A1_Hora",
+    "https://en.wikipedia.org/wiki/Pardubice"
+   ],
+   "evidence": "Kutna Hora page: \"was designated a UNESCO World Heritage Site in 1995\". The Pardubice page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "CZ"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-olomouc-ostrava",
+   "input": {
+    "winner": "gem:olomouc",
+    "loser": "gem:ostrava",
+    "kind": "same-country",
+    "winner_name": "Olomouc",
+    "loser_name": "Ostrava"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Olomouc",
+    "https://en.wikipedia.org/wiki/Ostrava"
+   ],
+   "evidence": "Olomouc page: \"The Holy Trinity Column was listed as a UNESCO World Heritage Site in 2000\". Ostrava page: \"Lower Vítkovice has applied for inclusion in the UNESCO World Heritage List\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "CZ"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-torun-bydgoszcz",
+   "input": {
+    "winner": "gem:torun",
+    "loser": "BZG",
+    "kind": "same-country",
+    "winner_name": "Torun",
+    "loser_name": "Bydgoszcz"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Toru%C5%84",
+    "https://en.wikipedia.org/wiki/Bydgoszcz"
+   ],
+   "evidence": "Torun page: \"Toruń is visited by more than 1.5 million tourists a year\". The Bydgoszcz page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "PL"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-zakopane-kielce",
+   "input": {
+    "winner": "gem:zakopane",
+    "loser": "gem:kielce",
+    "kind": "same-country",
+    "winner_name": "Zakopane",
+    "loser_name": "Kielce"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Zakopane",
+    "https://en.wikipedia.org/wiki/Kielce"
+   ],
+   "evidence": "Zakopane page: \"Zakopane is visited by over 2,500,000 tourists a year\". No matching claim found on the Kielce page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "PL"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-eger-miskolc",
+   "input": {
+    "winner": "gem:eger",
+    "loser": "gem:miskolc",
+    "kind": "same-country",
+    "winner_name": "Eger",
+    "loser_name": "Miskolc"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Eger",
+    "https://en.wikipedia.org/wiki/Miskolc"
+   ],
+   "evidence": "Eger page: \"Today, Eger is a tourist destination with a Baroque town centre\". No matching claim found on the Miskolc page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "HU"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-pecs-szeged",
+   "input": {
+    "winner": "gem:pecs",
+    "loser": "gem:szeged",
+    "kind": "same-country",
+    "winner_name": "Pecs",
+    "loser_name": "Szeged"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/P%C3%A9cs",
+    "https://en.wikipedia.org/wiki/Szeged"
+   ],
+   "evidence": "Pecs page: \"The Roman-era Christian necropolis in Pécs was inscribed as a World Heritage Site in 2000\". The Szeged page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "HU"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-trogir-osijek",
+   "input": {
+    "winner": "gem:trogir",
+    "loser": "OSI",
+    "kind": "same-country",
+    "winner_name": "Trogir",
+    "loser_name": "Osijek"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Trogir",
+    "https://en.wikipedia.org/wiki/Osijek"
+   ],
+   "evidence": "Trogir page: \"Since 1997, the historic centre of Trogir has been included in the UNESCO list of World Heritage Sites\". The Osijek page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "HR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-rovinj-pula",
+   "input": {
+    "winner": "gem:rovinj",
+    "loser": "PUY",
+    "kind": "same-country",
+    "winner_name": "Rovinj",
+    "loser_name": "Pula"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Rovinj",
+    "https://en.wikipedia.org/wiki/Pula"
+   ],
+   "evidence": "Rovinj page: \"Rovinj is the second biggest tourist destination in the county, in terms of overnight stays\". No matching claim found on the Pula page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "HR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-hvar-sibenik",
+   "input": {
+    "winner": "gem:hvar",
+    "loser": "gem:sibenik",
+    "kind": "same-country",
+    "winner_name": "Hvar",
+    "loser_name": "Sibenik"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Hvar",
+    "https://en.wikipedia.org/wiki/%C5%A0ibenik"
+   ],
+   "evidence": "Hvar page: \"make it one of the most attractive tourist centres in Europe\". Sibenik page: \"James in Šibenik is a UNESCO World Heritage Site\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "HR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-mostar-banja-luka",
+   "input": {
+    "winner": "gem:mostar-ba",
+    "loser": "BNX",
+    "kind": "same-country",
+    "winner_name": "Mostar",
+    "loser_name": "Banja Luka"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Mostar",
+    "https://en.wikipedia.org/wiki/Banja_Luka"
+   ],
+   "evidence": "Mostar page: \"is one of Bosnia and Herzegovina's most visited landmarks\". The Banja Luka page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BA"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-sarajevo-banja-luka",
+   "input": {
+    "winner": "SJJ",
+    "loser": "BNX",
+    "kind": "same-country",
+    "winner_name": "Sarajevo",
+    "loser_name": "Banja Luka"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Sarajevo",
+    "https://en.wikipedia.org/wiki/Banja_Luka"
+   ],
+   "evidence": "Sarajevo page: \"In 2019, 733,259 tourists visited Sarajevo\". No matching claim found on the Banja Luka page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BA"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-ohrid-skopje",
+   "input": {
+    "winner": "OHD",
+    "loser": "SKP",
+    "kind": "same-country",
+    "winner_name": "Ohrid",
+    "loser_name": "Skopje"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Ohrid",
+    "https://en.wikipedia.org/wiki/Skopje"
+   ],
+   "evidence": "Ohrid page: \"Ohrid and Lake Ohrid were accepted as Cultural and Natural World Heritage Sites by UNESCO\". The Skopje page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "MK"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-berat-durres",
+   "input": {
+    "winner": "gem:berat",
+    "loser": "gem:durres",
+    "kind": "same-country",
+    "winner_name": "Berat",
+    "loser_name": "Durres"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Berat",
+    "https://en.wikipedia.org/wiki/Durr%C3%ABs"
+   ],
+   "evidence": "Berat page: \"Berat, designated a UNESCO World Heritage Site in 2008\". Durres page: \"This fifth-century construction is currently under consideration for listing as a UNESCO World Heritage Site\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "AL"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-gjirokaster-durres",
+   "input": {
+    "winner": "gem:gjirokaster",
+    "loser": "gem:durres",
+    "kind": "same-country",
+    "winner_name": "Gjirokaster",
+    "loser_name": "Durres"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Gjirokast%C3%ABr",
+    "https://en.wikipedia.org/wiki/Durr%C3%ABs"
+   ],
+   "evidence": "Gjirokaster page: \"Its old town is a UNESCO World Heritage Site\". Durres page: \"This fifth-century construction is currently under consideration for listing as a UNESCO World Heritage Site\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "AL"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-belgrade-nis",
+   "input": {
+    "winner": "BEG",
+    "loser": "INI",
+    "kind": "same-country",
+    "winner_name": "Belgrade",
+    "loser_name": "Nis"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Belgrade",
+    "https://en.wikipedia.org/wiki/Ni%C5%A1"
+   ],
+   "evidence": "Belgrade page: \"with a visit of almost a million registered tourists\". No matching claim found on the Nis page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "RS"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-plovdiv-burgas",
+   "input": {
+    "winner": "PDV",
+    "loser": "BOJ",
+    "kind": "same-country",
+    "winner_name": "Plovdiv",
+    "loser_name": "Burgas"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Plovdiv",
+    "https://en.wikipedia.org/wiki/Burgas"
+   ],
+   "evidence": "Plovdiv page: \"A major tourist centre, Plovdiv lies at the foot of the Rhodope Mountains\". No matching claim found on the Burgas page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BG"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "hard",
+   "confidence": "low"
+  },
+  {
+   "id": "fresh-veliko-tarnovo-ruse",
+   "input": {
+    "winner": "gem:veliko-tarnovo",
+    "loser": "gem:ruse",
+    "kind": "same-country",
+    "winner_name": "Veliko Tarnovo",
+    "loser_name": "Ruse"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Veliko_Tarnovo",
+    "https://en.wikipedia.org/wiki/Ruse,_Bulgaria"
+   ],
+   "evidence": "Veliko Tarnovo page: \"In 2013, 450,000 tourists visited the city\". Ruse page: \"147 300 is the number of nights spent by tourists in 2013\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "BG"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-sighisoara-targu-mures",
+   "input": {
+    "winner": "gem:sighisoara",
+    "loser": "TGM",
+    "kind": "same-country",
+    "winner_name": "Sighisoara",
+    "loser_name": "Targu Mures"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Sighi%C8%99oara",
+    "https://en.wikipedia.org/wiki/T%C3%A2rgu_Mure%C8%99"
+   ],
+   "evidence": "Sighisoara page: \"which is listed by UNESCO as a World Heritage Site since 1999\". The Targu Mures page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "RO"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-corfu-kavala",
+   "input": {
+    "winner": "CFU",
+    "loser": "KVA",
+    "kind": "same-country",
+    "winner_name": "Corfu",
+    "loser_name": "Kavala"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Corfu",
+    "https://en.wikipedia.org/wiki/Kavala"
+   ],
+   "evidence": "Corfu page: \"In 2007, the city's old town was added to the UNESCO World Heritage List\". Kavala page: \"A UNESCO World Heritage site located a short drive north of the city\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-mykonos-volos",
+   "input": {
+    "winner": "JMK",
+    "loser": "VOL",
+    "kind": "same-country",
+    "winner_name": "Mykonos",
+    "loser_name": "Volos"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Mykonos",
+    "https://en.wikipedia.org/wiki/Volos"
+   ],
+   "evidence": "Mykonos page: \"Mykonos is one of the most popular tourist destinations in Greece\". No matching claim found on the Volos page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "GR"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-killarney-waterford",
+   "input": {
+    "winner": "gem:killarney",
+    "loser": "gem:waterford",
+    "kind": "same-country",
+    "winner_name": "Killarney",
+    "loser_name": "Waterford"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Killarney",
+    "https://en.wikipedia.org/wiki/Waterford"
+   ],
+   "evidence": "Killarney page: \"Roughly 1.1 million tourists visit the town every year\". No matching claim found on the Waterford page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "IE"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-bergen-stavanger",
+   "input": {
+    "winner": "BGO",
+    "loser": "SVG",
+    "kind": "same-country",
+    "winner_name": "Bergen",
+    "loser_name": "Stavanger"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Bergen",
+    "https://en.wikipedia.org/wiki/Stavanger"
+   ],
+   "evidence": "Bergen page: \"Bryggen, is on UNESCO's list of World Heritage Sites\". The Stavanger page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "NO"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-ribe-esbjerg",
+   "input": {
+    "winner": "gem:ribe",
+    "loser": "gem:esbjerg",
+    "kind": "same-country",
+    "winner_name": "Ribe",
+    "loser_name": "Esbjerg"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Ribe",
+    "https://en.wikipedia.org/wiki/Esbjerg"
+   ],
+   "evidence": "Esbjerg page: \"the town is by no means a tourist destination\". Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "DK"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-rovaniemi-oulu",
+   "input": {
+    "winner": "RVN",
+    "loser": "OUL",
+    "kind": "same-country",
+    "winner_name": "Rovaniemi",
+    "loser_name": "Oulu"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Rovaniemi",
+    "https://en.wikipedia.org/wiki/Oulu"
+   ],
+   "evidence": "Rovaniemi page: \"it is one of Finland's most significant tourist cities in terms of foreign tourism\". No matching claim found on the Oulu page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "FI"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-paphos-larnaca",
+   "input": {
+    "winner": "PFO",
+    "loser": "LCA",
+    "kind": "same-country",
+    "winner_name": "Paphos",
+    "loser_name": "Larnaca"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Paphos",
+    "https://en.wikipedia.org/wiki/Larnaca"
+   ],
+   "evidence": "Paphos page: \"UNESCO inscribed the ruins of ancient Paphos as a World Heritage Site in 1980\". The Larnaca page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "CY"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-coimbra-aveiro",
+   "input": {
+    "winner": "gem:coimbra",
+    "loser": "gem:aveiro",
+    "kind": "same-country",
+    "winner_name": "Coimbra",
+    "loser_name": "Aveiro"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Coimbra",
+    "https://en.wikipedia.org/wiki/Aveiro,_Portugal"
+   ],
+   "evidence": "Coimbra page: \"Its historical buildings were classified as a World Heritage site by UNESCO in 2013\". The Aveiro page names no World Heritage site. Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "PT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  },
+  {
+   "id": "fresh-lagos-faro",
+   "input": {
+    "winner": "gem:lagos-pt",
+    "loser": "FAO",
+    "kind": "same-country",
+    "winner_name": "Lagos",
+    "loser_name": "Faro"
+   },
+   "expect": {
+    "order": "winner>loser"
+   },
+   "source_url": [
+    "https://en.wikipedia.org/wiki/Lagos,_Portugal",
+    "https://en.wikipedia.org/wiki/Faro,_Portugal"
+   ],
+   "evidence": "Lagos page: \"Lagos is one of the most visited cities in the Algarve\". No matching claim found on the Faro page (searched for tourist, visitor, World Heritage). Read 2026-12-24, English Wikipedia.",
+   "label": "draft",
+   "drafted_by": "claude-code 2026-12-24",
+   "verified_by": null,
+   "verified_on": null,
+   "guideline_sha": "7b6deb217281",
+   "split": "heldout",
+   "provenance": "drafted",
+   "slice": {
+    "kind": "same-country",
+    "country": "PT"
+   },
+   "why": "written down before any score was looked at; neither city is in the 87-pair set",
+   "relevance": "common",
+   "confidence": "normal"
+  }
+ ]
+}
