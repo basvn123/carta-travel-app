@@ -2,6 +2,7 @@ import { splitAiPlan } from '../aiDayPlan.js';
 import { persistAssignments, persistPrefs, loadAssignments, loadPrefs } from '../dayPlanStore.js';
 import { useEffect } from 'react';
 import { DAY_STYLES } from '../dayDraft.js';
+import { layDraft, stillThere } from './layDraft.js';
 
 export function useDayAiApply({
   activities, aiGroupSize, aiKey, applyDraft, autoBusy, autoQueue, dayIdx, days,
@@ -15,18 +16,21 @@ export function useDayAiApply({
   // (indoor stops in the hot hours) is not instantly reshuffled.
   // T899: the chat stays open beside the day on a desktop after Add.
   // `items` is the list the answer was asked against (runAi's full list).
-  // Returns how many places went on the day.
-  const applyAiResult = (result, { keepOpen = false, items = null } = {}) => {
+  // `before` is the plan as it was when the bot was asked: with it, what the traveller did to the
+  // plan during the wait stays (layDraft). "Add to Day n" has none, it replaces the day and has Undo.
+  // Returns how many places of the answer went on the day.
+  const applyAiResult = (result, { keepOpen = false, items = null, before = null } = {}) => {
     const { orderedIdx } = splitAiPlan(result, items || activities.items);
-    // The days and answers as they are now: the queue waits seconds for the bot, and what the
-    // traveller changed on another day in that time was written over.
-    const { assignments, prefs, planId } = liveRef.current;
-    if (planId !== plan?.id) return 0;
+    // The days and answers as they are now: the queue waits up to minutes for the bot.
+    const { assignments, prefs } = liveRef.current;
+    if (!stillThere(liveRef.current, { planId: plan?.id, stop, stopIdx, dayIdx })) return 0;
+    const next = before
+      ? layDraft({ now: assignments, before, stopIdx, lists: [[dayIdx, orderedIdx]] })
+      : { ...assignments, [stopIdx]: { ...(assignments[stopIdx] || {}), [dayIdx]: orderedIdx } };
+    const placed = orderedIdx.filter((i) => next[stopIdx][dayIdx].includes(i)).length;
+    // Every place of the answer went to another day by hand meanwhile: there is no answer left to show.
+    if (orderedIdx.length && !placed) return 0;
     if (orderedIdx.length) {
-      const next = {
-        ...assignments,
-        [stopIdx]: { ...(assignments[stopIdx] || {}), [dayIdx]: orderedIdx },
-      };
       setAssignments(next);
       persistAssignments(plan?.id, next);
     }
@@ -48,7 +52,7 @@ export function useDayAiApply({
     setPrefs(saved);
     persistPrefs(plan?.id, saved);
     if (!keepOpen) setAiOpen(false);
-    return orderedIdx.length;
+    return placed;
   };
 
   // T823: the queue that plans every day. It moves the planner to each day
@@ -74,9 +78,13 @@ export function useDayAiApply({
       return;
     }
     if (autoQueue.phase !== 'run' || autoBusy.current) return;
+    // The queue was asked for one plan; the empty days of a plan opened since are not its to fill.
+    if (plan?.id && String(autoQueue.planKey) !== String(plan.id)) { setAutoQueue(null); return; }
     const target = autoQueue.list[autoQueue.i];
     if (!target) { setAutoQueue((q) => ({ ...q, phase: 'done' })); setOverview(true); return; }
     const [si, di] = target;
+    // Filled by hand while the queue was on the days before it.
+    if (liveRef.current.assignments?.[si]?.[di]?.length) { setAutoQueue((q) => (q ? { ...q, i: autoQueue.i + 1 } : q)); return; }
     if (stopIdx !== si || dayIdx !== di) {
       if (stopIdx !== si) setStopIdx(si);
       if (dayIdx !== di) setDayIdx(di);
@@ -85,6 +93,7 @@ export function useDayAiApply({
     if (!stop?.dest) return;
     autoBusy.current = true;
     const p = autoQueue.preset || {};
+    const before = liveRef.current.assignments;
     (async () => {
       let res;
       try {
@@ -104,7 +113,7 @@ export function useDayAiApply({
       // answer matched no place, the day stayed empty and the bar still
       // counted it as planned. The answer is now put on the map against the
       // list it was asked with, and a day that got no place is not counted.
-      const placed = res.ok ? applyAiResult(res.plan, { items: res.items }) : 0;
+      const placed = res.ok ? applyAiResult(res.plan, { items: res.items, before }) : 0;
       setAutoQueue((q) => {
         if (!q || q.phase !== 'run') return q;
         if (res.ok && placed > 0) return { ...q, i: q.i + 1, planned: q.planned + 1 };

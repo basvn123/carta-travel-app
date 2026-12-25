@@ -87,7 +87,7 @@ import { MagicImportZone } from './MagicImportZone.jsx';
 import { NO_PINS, buildStandalonePlan, mockTripPlans } from './days/dayPlannerData.js';
 import { useDayChatAi } from './days/useDayChatAi.js';
 import { useDayStartData } from './days/useDayStartData.js';
-import { layDraft } from './days/layDraft.js';
+import { layDraft, stillThere } from './days/layDraft.js';
 import { chosenWay, dayTripMinutes, doorWay, driveBetween } from './days/dayTripWay.js';
 import { useDayExports } from './days/useDayExports.js';
 import { useDayTrip } from './days/useDayTrip.js';
@@ -966,7 +966,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // What the plan is now, for whoever waited: a draft and an AI answer land seconds after the tap.
   const liveRef = useRef({ assignments, prefs, planId: plan?.id, towns: [] });
   useEffect(() => {
-    liveRef.current = { assignments, prefs, planId: plan?.id, towns: stops.map((s) => s.destination_id) };
+    liveRef.current = { assignments, prefs, planId: plan?.id, towns: stops.map((s) => s.destination_id), stays: stops };
   });
   const applyDraft = async (p) => {
     const before = assignments;
@@ -1032,7 +1032,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     }
     // Another plan was opened, or this town left it, while the draft was made: it belongs nowhere now.
     const live = liveRef.current;
-    if (live.planId !== plan?.id || live.towns[stopIdx] !== stop?.destination_id) return;
+    if (!stillThere(live, { planId: plan?.id, stop, stopIdx })) return;
     const next = layDraft({ now: live.assignments, before, stopIdx, ...laid });
     setAssignments(next);
     persistAssignments(plan?.id, next);

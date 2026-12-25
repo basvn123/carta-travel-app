@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { withFlags } from "../src/lib/flags.js";
-import { layDraft } from "../src/planner/days/layDraft.js";
+import { layDraft, stillThere } from "../src/planner/days/layDraft.js";
 import { dayTripMinutes, dayTripRoads, doorWay, wayTo } from "../src/planner/days/dayTripWay.js";
 import { dayPlanIcsLines } from "../src/planner/dayPlanIcs.js";
 import { timedDays } from "../src/planner/days/timedDays.js";
@@ -29,6 +29,21 @@ test("a place taken off during the wait does not come back, and none lands twice
   assert.deepEqual(layDraft({ now: { 0: { 0: [2], 1: [3] } }, before, stopIdx: 0, lists: [[0, [1, 2, 4]]] })[0][0], [2, 4]);
   // 4 went to day 2 by hand while day 1 was drafted with it.
   assert.deepEqual(layDraft({ now: { 0: { 0: [1, 2], 1: [3, 4] } }, before, stopIdx: 0, lists: [[0, [4, 5]]] })[0], { 0: [5], 1: [3, 4] });
+});
+
+test("what was planned only lands where it was asked for", () => {
+  const paris = { destination_id: "paris", nights: 2, arrive_date: "2027-07-01" };
+  const lyon = { destination_id: "lyon", nights: 2, arrive_date: "2027-07-03" };
+  const live = (stays, planId = "p") => ({ planId, towns: stays.map((s) => s.destination_id), stays });
+  const asked = { planId: "p", stop: lyon, stopIdx: 1, dayIdx: 1 };
+  assert.ok(stillThere(live([paris, lyon]), asked));
+  assert.ok(!stillThere(live([paris, lyon], "other"), asked), "another plan");
+  assert.ok(!stillThere(live([paris]), asked), "the town is gone");
+  assert.ok(!stillThere(live([lyon, paris]), asked), "the towns changed places");
+  assert.ok(!stillThere(live([paris, { ...lyon, nights: 1 }]), asked), "the day is gone");
+  assert.ok(!stillThere(live([paris, { ...lyon, arrive_date: "2027-07-04" }]), asked), "the day is another date");
+  // A draft of the whole stay is asked for a town, not for a day.
+  assert.ok(stillThere(live([paris, { ...lyon, nights: 1 }]), { ...asked, dayIdx: null }));
 });
 
 const STAY = { city: "Como", country: "Italy", iso2: "IT", lat: 45.8081, lon: 9.0852 };
@@ -99,7 +114,6 @@ const src = (f) => readFileSync(new URL(`../src/planner/${f}`, import.meta.url),
 test("what waited reads the plan as it is, and a draft keeps the other answers", () => {
   const tab = src("DayPlannerTab.jsx");
   assert.match(tab, /layDraft\(\{ now: live\.assignments, before/);
-  assert.match(tab, /live\.planId !== plan\?\.id \|\| live\.towns\[stopIdx\] !== stop\?\.destination_id\) return;/);
-  assert.match(src("days/useDayAiApply.js"), /= liveRef\.current;\s+if \(planId !== plan\?\.id\) return 0;/);
+  assert.match(tab, /if \(!stillThere\(live, \{ planId: plan\?\.id, stop, stopIdx \}\)\) return;/);
   assert.match(tab, /const savedPrefs = \{\s+\.\.\.has,/);
 });

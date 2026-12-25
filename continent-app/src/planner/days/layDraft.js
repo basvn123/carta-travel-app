@@ -1,13 +1,26 @@
 /**
  * layDraft.js: lays drafted days into a plan that may have changed while the
  * draft was being made (ROADMAP G4). A draft waits for the full list of places
- * and, with E8, for footpaths, up to eight seconds; what the traveller did to
- * the plan in that time was written over.
+ * and, with E8, for footpaths, up to eight seconds, and an AI answer for the
+ * bot; what the traveller did to the plan in that time was written over.
  *
  * Kept: every day that was not drafted, as it is now; a place added to a
  * drafted day during the wait (at its end). Left out: a place taken off the
  * stay during the wait, and one that went to another day in the meantime.
  */
+
+/**
+ * Whether what was planned still has its place in the plan: the same plan, the same town there
+ * and, for one day, the day still in it and on its date. An answer is a list of numbers into one
+ * town's places, so in another town they are other places.
+ *   live  { planId, towns: [destination id], stays: [the plan's stops] } as the plan is now
+ *   stop  the town as it was when the wait began
+ */
+export function stillThere(live, { planId, stop, stopIdx, dayIdx = null }) {
+  if (live.planId !== planId || live.towns?.[stopIdx] !== stop?.destination_id) return false;
+  const now = live.stays?.[stopIdx];
+  return dayIdx == null || !now || (dayIdx < now.nights && now.arrive_date === stop?.arrive_date);
+}
 
 /**
  * @param {object} o
