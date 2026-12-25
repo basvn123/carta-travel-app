@@ -345,10 +345,11 @@ export function oweMinutes(owed, last, minute) {
  * `jobsOf(minute)` is that minute's own job list; its order never changes,
  * so [minute, index] names a job. A find is not made up (it comes round), a
  * near search only within OWED_NEAR_DAYS, a day already past never.
+ * @param {(job:object) => *} leave   true for a search the plan leaves out (late.mjs leftOut)
  * @returns {{jobs:Array<{job:object, minute:number, index:number}>, next:[number,number]|null}}
  *   next: where to go on when all of `jobs` were searched (null: nothing looked at)
  */
-export function owedJobs(spans, jobsOf, nowMs, room) {
+export function owedJobs(spans, jobsOf, nowMs, room, leave = () => false) {
   const today = isoDay(nowMs);
   const minute = Math.floor(nowMs / 60000);
   const nearEnd = isoDay(nowMs + DENSE_NEAR * DAY);
@@ -365,7 +366,7 @@ export function owedJobs(spans, jobsOf, nowMs, room) {
       const own = jobsOf(m);
       for (let index = m === a ? at : 0; index < own.length; index++) {
         const job = own[index];
-        if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd)) continue;
+        if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd) || leave(job)) continue;
         if (jobs.length >= room) return { jobs, next: [m, index] };
         jobs.push({ job, minute: m, index });
       }
