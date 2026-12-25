@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KINDS, REFUSALS, applyOp, pinnedBands, readOp } from '../src/lib/ai/dayOps.js';
+import { KINDS, REFUSALS, applyOp, pinnedBands, readOp, saysOther } from '../src/lib/ai/dayOps.js';
 import { buildDaySchedule, rowBands } from '../src/planner/daySchedule.js';
 
 const { trips } = JSON.parse(readFileSync(new URL('../../evals/trip/fixtures.json', import.meta.url), 'utf8'));
@@ -53,6 +53,31 @@ test('a wanted square is a square, not the stadium the catalogue files there', (
   const { day, pool, opts } = setup('iberia', 2);
   const r = applyOp(day, { op: 'add', want: { kind: 'square' } }, pool, opts);
   assert.match(pool.find((p) => p.idx === r.diff.added[0]).name, /Square|Largo|Praça/);
+});
+
+test('a wanted kind is what its name says, not what the catalogue filed beside it (judgement 3, wave 4)', () => {
+  const added = (trip, n, kind) => {
+    const { day, pool, opts, items } = setup(trip, n);
+    const r = applyOp(day, { op: 'add', want: { kind } }, pool, opts);
+    return r.ok ? items[r.diff.added[0]].name : r.code;
+  };
+  assert.equal(added('alps', 7, 'bridge'), 'Ponte Vecchio', 'not the restaurants called after it');
+  assert.equal(added('alps', 6, 'bridge'), 'no_match', 'the one bridge is in the day already');
+  const { day, pool, opts } = setup('alps', 6);
+  assert.equal(applyOp(day, { op: 'swap', target: 's2', want: { kind: 'bridge' } }, pool, opts).code, 'no_match');
+  const scored = pool.map((p) => ({ ...p, score: /rattoria|Amici|Vicolo/.test(p.name) ? 9 : 0 }));
+  assert.equal(applyOp(day, { op: 'add', want: { kind: 'bridge' } }, scored, opts).code, 'no_match', 'also with a high score');
+  const wrong = /Tiergarten|Zoo|Boboli|Restaurante|Trattoria|\bBar\b|Tour\b|Largo|Miradouro|statue|Treasure|toros/;
+  for (const [trip, t] of Object.entries(trips)) {
+    for (const d of t.days) for (const kind of ['museum', 'church', 'castle', 'palace', 'tower', 'theatre', 'monastery', 'cathedral']) assert.doesNotMatch(added(trip, d.n, kind), wrong, `${trip} ${d.n} ${kind}`);
+  }
+});
+
+test('a name against its kind: strict when counting, wider for a museum in a palace', () => {
+  const at = (name, kind) => ({ name, kind });
+  for (const [name, kind] of [['Tiergarten Schönbrunn', 'museum'], ['Boboli Gardens', 'museum'], ['Trattoria ponte vecchio', 'bridge'], ['Markthalle Markt', 'museum'], ['Schloss Leopoldskron', 'church']]) assert.equal(saysOther(at(name, kind), kind, true), true, name);
+  for (const [name, kind] of [['Schloss Mirabell', 'castle'], ['Schonbrunn Palace', 'castle'], ["Galleria dell'Accademia", 'museum'], ['Museo Naval Torre del Oro', 'museum'], ['Albertina', 'museum']]) assert.equal(saysOther(at(name, kind), kind), false, name);
+  assert.deepEqual([false, true].map((loose) => saysOther(at('Palazzo del Bargello', 'museum'), 'museum', loose)), [true, false]);
 });
 
 test('every refusal has its code', () => {

@@ -33,12 +33,11 @@
  * GEMINI_MODEL / GEMINI_MODELS, AI_GLOBAL_DAILY_CAP (200).
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cleanText } from '../plan-day/logic.mjs';
 // Model access (T1137, E3): provider, chain, time budget, retries and the
 // refusal shape. A switch is an AI_PARSE_BOOKING_* value, not a code change.
 import { modelAccess, callModel, chainKey, parseModelJson, refusalBody } from '../_shared/aiModels.mjs';
 import {
-  sanitizeFiles, sanitizeTripContext, sanitizeParsed, cacheKeyInput,
+  cleanSource, sanitizeFiles, sanitizeTripContext, sanitizeParsed, cacheKeyInput,
   safeFetchUrl, htmlToText,
 } from './logic.mjs';
 import { fetchPublic } from './fetchGuard.mjs';
@@ -113,7 +112,7 @@ Deno.serve(withCors(async (req) => {
 
   // ---- request validation (whitelist everything) ----
   const files = sanitizeFiles(body.files);
-  let pastedText = cleanText(String(body.text ?? ''), 20000);
+  let pastedText = cleanSource(String(body.text ?? ''));
   let context = sanitizeTripContext(body.context);
   const lang = LANG_NAMES[String(body.lang)] ? String(body.lang) : 'en';
   const url = safeFetchUrl(body.url);
@@ -153,7 +152,7 @@ Deno.serve(withCors(async (req) => {
         files.push({ mime: 'application/pdf', data: btoa(bin), name: url.slice(0, 80) });
       } else if (ctype.includes('text/html') || ctype.includes('text/plain') || ctype === '') {
         const raw = new TextDecoder('utf-8', { fatal: false }).decode(buf);
-        urlText = ctype.includes('text/html') ? htmlToText(raw) : cleanText(raw, 20000);
+        urlText = ctype.includes('text/html') ? htmlToText(raw) : cleanSource(raw);
         if (!urlText) return json(400, { code: 'url_empty' });
       } else {
         return json(400, { code: 'url_unreachable' });
@@ -168,7 +167,7 @@ Deno.serve(withCors(async (req) => {
   const textFiles = files.filter((f) => f.mime === 'text/plain');
   const docFiles = files.filter((f) => f.mime !== 'text/plain');
   const inGuard = guardBookingInput({
-    texts: [pastedText, urlText, ...textFiles.map((f) => cleanText(decodeTextFile(f.data), 20000))],
+    texts: [pastedText, urlText, ...textFiles.map((f) => cleanSource(decodeTextFile(f.data)))],
     context,
   });
   const [cleanPasted, cleanUrl, ...cleanFiles] = inGuard.texts;
@@ -267,9 +266,11 @@ Deno.serve(withCors(async (req) => {
     sourceText, textOnly: docFiles.length === 0, systemText: `${security}\n${prompt}`,
   });
   // A code, date or amount that is not printed in the text comes back empty
-  // (a12). A PDF or photo has no text here to check against.
+  // (a12). A PDF or photo has no text here to check against. Off until
+  // BOOKING_GROUND is "on": after three judge rounds it still emptied some
+  // correct dates, and those came through before (docs/owner/ai.md, AI-15).
   let cleared: Record<string, number> = {};
-  if (!docFiles.length) ({ bookings: safe.bookings, cleared } = groundBookings(safe.bookings, sourceText));
+  if (envGet('BOOKING_GROUND') === 'on' && !docFiles.length) ({ bookings: safe.bookings, cleared } = groundBookings(safe.bookings, sourceText));
   if (!safe.bookings.length && !safe.activities.length) {
     // The model read the documents and found no trip facts in them. That is
     // an answer, not an error; the client says "nothing recognisable".

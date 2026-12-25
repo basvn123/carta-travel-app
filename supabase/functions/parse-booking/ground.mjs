@@ -39,18 +39,18 @@ const MONTH_WORD = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join(
 const ISO_RE = /(?<!\d)(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/g;
 const COMPACT_RE = /(?<!\d)(20\d{2})(\d{2})(\d{2})(?=t\d{4}|(?!\d))/g;
 // A year of two digits only without spaces: in "12.05 - 14.05.2027" the 14 is a day.
-const NUMERIC_RE = /(?<![\d.,])(\d{1,2}) ?[./-] ?(\d{1,2})(?:[./-](\d{4}|\d{2})(?![./-]\d)| ?[./-] ?(\d{4}))?(?!\d)/g;
-const DAY_MONTH_RE = new RegExp(String.raw`(?<!\d)(\d{1,2})(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(${MONTH_WORD})(?![a-z])\.?,?(?: ?(?:de |del |- ?)?(\d{4}|'?\d{2}(?![\d:.]| ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))))?`, 'g');
+const NUMERIC_RE = /(?<![\d.,])(\d{1,2}) ?[./-] ?(\d{1,2})(?:[./-](\d{4}|\d{2})(?![./-]\d(?!\d?[./-]\d{1,2}[./-]\d{2}(?!\d)))| ?[./-] ?(\d{4}))?(?!\d)/g;
+const DAY_MONTH_RE = new RegExp(String.raw`(?<!\d)(\d{1,2})(?:st|nd|rd|th|er|o|a|º|ª|°|\.)? ?(?:de |of |[-/] ?)?(${MONTH_WORD})(?![a-z])\.?,?(?: ?(?:de |del |[-/] ?)?(\d{4}|'?\d{2}(?![\d:.]| ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z])| ?(?:h|uhr|uur|am|pm|ore|horas?|heures?)(?![a-z])| ?h\d)))?`, 'g');
 const MONTH_DAY_RE = new RegExp(String.raw`(?<![a-z])(${MONTH_WORD})\.? (\d{1,2})(?:st|nd|rd|th)?(?![\d:])(?:,? (\d{4}))?`, 'g');
 
 // The first day of a range shares its month: "12-14 May 2027", "van 12 t/m 14 mei", "dal 12 al 14 maggio".
 const WEEKDAY = [...new Set(LANGS.flatMap((lang) => ['long', 'short'].flatMap((weekday) => [3, 4, 5, 6, 7, 8, 9].map((d) =>
   fold(new Intl.DateTimeFormat(lang, { weekday: /** @type {'long'|'short'} */ (weekday), timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 4, d)))).replace(/\./g, '')))))]
   .sort((a, b) => b.length - a.length).join('|');
-const RANGE_RE = new RegExp(String.raw`(?<![\d.,/])(\d{1,2})(?:st|nd|rd|th|er|o|º|\.)? ?(?:-|–|—|/|&|to|until|till|through|and|bis|und|t/m|tot|en|au|et|al?|hasta|y|e)(?: zum| de[nr]?| the| le| el| il)?(?: ?(?:${WEEKDAY})(?![a-z])\.?,?)?(?: de[nr]?| the| le| el| il)? ?(?=\d{1,2}(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))`, 'g');
+const RANGE_RE = new RegExp(String.raw`(?<![\d.,/])(\d{1,2})(?:st|nd|rd|th|er|o|º|°|\.)? ?(?:-|–|—|/|&|to|until|till|through|and|bis|und|t/m|tot en met|tot|en|au|et|al?|hasta|y|e)(?: zum| de[nr]?| the| le| el| il)?(?: ?(?:${WEEKDAY})(?![a-z])\.?,?)?(?: de[nr]?| the| le| el| il)? ?(?=\d{1,2}(?:st|nd|rd|th|er|o|a|º|ª|\.)? ?(?:de |of |- ?)?(?:${MONTH_WORD})(?![a-z]))`, 'g');
 
-// "12-14.05.2027" and "12.-14.05.2027": two days of one month in digits.
-const NUMERIC_RANGE_RE = /(?<![\d.,/-])(\d{1,2})\.? ?[-–] ?(\d{1,2})([./])(\d{1,2})\3(\d{4})(?!\d)/g;
+// "12-14.05.2027", "vom 03. bis 06.07.2027", "3 t/m 6-7-2027": two days of one month in digits.
+const NUMERIC_RANGE_RE = /(?<![\d.,/-])(\d{1,2})\.? ?(?:[-–]|bis(?: zum)?|und|t\/m|tot en met|tot|au|et|al|hasta|to|until|y|e) ?(\d{1,2})([./]|(?<=[a-z] ?\d{1,2})-)(\d{1,2})\3(\d{4})(?!\d)/g;
 
 /**
  * Every date the text prints: full as YYYY-MM-DD, and md as MM-DD for a day

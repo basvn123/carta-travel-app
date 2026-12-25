@@ -47,6 +47,135 @@ export const isKind = (item, kind) => {
   return k === kind && (k !== 'square' || SQUARE_NAME.test(foldName(item.name)));
 };
 
+/* ---- words for places ---- */
+
+export const wordsOf = (s) => s.split(' ').filter(Boolean);
+// "Bar Santa Maria Novella" is not Santa Maria Novella: a name with one of these words is another sort of place than the name alone says.
+const OTHER_SORTS = [
+  'restaurant restaurants restaurante ristorante trattoria brasserie bistro osteria pizzeria taverna tavern taberna gasthaus gasthof wirtshaus beisl grill', 'cafe cafes caffe coffee koffie kaffee kaffeehaus koffiebar gelateria konditorei patisserie bakery', 'bar bars pub kneipe kroeg',
+  'hotel hotels hostel hostal pension guesthouse albergo auberge apartment apartments suites', 'shop shops store winkel laden geschaft magasin boutique tienda negozio', 'parking parkhaus parcheggio parkeergarage garage',
+  'treasure schatz schatzkammer schat tresor tesoro', 'memorial denkmal gedenkstatte', 'battle schlacht slag bataille batalla battaglia',
+].map((g) => new Set(wordsOf(g)));
+export const otherSort = (w) => (w.endsWith('denkmal') ? 'memorial' : OTHER_SORTS.findIndex((g) => g.has(w)));
+
+// The kinds of the catalogue in six languages. `main` words name the kind
+// itself; `also` words are what a name may hold ("Hohensalzburg Fortress"), so
+// a place with that word in its name goes before the kind.
+const KIND_WORDS = {
+  museum: { main: 'museum museums musea museen musee musees museo museos musei museu', also: '' },
+  church: { main: 'church churches kerk kerken kerkje kirche kirchen eglise eglises iglesia iglesias chiesa chiese igreja', also: 'chapel kapel kapelle chapelle capilla cappella basilica basiliek basilika basilique' },
+  cathedral: { main: 'cathedral cathedrals kathedraal kathedrale cathedrale catedral cattedrale', also: 'duomo minster munster' },
+  castle: { main: 'castle castles kasteel kastelen burg schloss chateau chateaux castillo castillos castello castelli', also: 'fortress fort vesting festung forteresse fortaleza fortezza burcht slot citadel citadelle alcazar alcazaba rocca' },
+  palace: { main: 'palace palaces paleis palast palais palacio palacios palazzo palazzi', also: '' },
+  monastery: { main: 'monastery klooster kloster monastere monasterio monastero mosteiro', also: 'abbey abdij abtei abbaye abadia abbazia convent couvent convento priory cloister' },
+  tower: { main: 'tower towers toren torens turm turme torre torres torri', also: 'campanile belfry belfort clocher campanario glockenturm klokkentoren' },
+  bridge: { main: 'bridge bridges brug bruggen brucke bruecke pont ponts puente puentes ponte ponti', also: '' },
+  theatre: { main: 'theatre theater theatres theaters teatro teatros teatri schouwburg', also: 'opera oper operahuis opernhaus operahouse' },
+  synagogue: { main: 'synagogue synagoge sinagoga sinagoge', also: '' },
+  mosque: { main: 'mosque moskee moschee mosquee mezquita moschea mesquita', also: '' },
+  square: { main: 'square plein platz plaza piazza praca placa piazzale', also: '' },
+  peak: { main: 'peak mountain summit gipfel berg sommet montagne montana cima vetta montagna bergtop', also: 'monte mont hill heuvel hugel colline colina collina' },
+  glacier: { main: 'glacier gletsjer gletscher glaciar ghiacciaio', also: '' },
+  canyon: { main: 'canyon gorge kloof schlucht canon gola', also: '' },
+  lighthouse: { main: 'lighthouse vuurtoren leuchtturm phare faro', also: '' },
+  waterfall: { main: 'waterfall waterval wasserfall cascade cascada cascata', also: '' },
+  island: { main: 'island eiland insel ile isla isola', also: '' },
+  lake: { main: 'lake see lac lago', also: '' },
+  viewpoint: { main: 'viewpoint uitzichtpunt aussichtspunkt mirador miradouro', also: '' },
+  swimming: { main: 'zwembad schwimmbad piscine piscina', also: '' },
+  'sauna & baths': { main: 'sauna saunas baths spa thermen therme thermes termas terme balneario badhuis thermalbad bains banos bagni', also: '' },
+  'water park': { main: 'waterpark aquapark wasserpark', also: '' },
+  'theme park': { main: 'pretpark themapark freizeitpark vergnugungspark themenpark', also: '' },
+  'ferris wheel': { main: 'reuzenrad riesenrad noria', also: '' },
+  'nature reserve': { main: 'natuurgebied natuurreservaat naturschutzgebiet natuurpark', also: '' },
+};
+// A word that is a kind in one language and something else in another.
+export const KIND_WORDS_IN = { fr: { tour: 'tower', tours: 'tower', place: 'square' }, de: { dom: 'cathedral', munster: 'cathedral' }, nl: { dom: 'cathedral' } };
+// Words for a sort of place the catalogue has no kind for. They only find a name: "der Park" is Maria Luisa Park.
+const NAME_WORDS = [
+  'park parque parc parco', 'garden gardens tuin tuinen garten jardin jardins jardines giardino giardini jardim', 'station treinstation bahnhof hauptbahnhof gare estacion stazione estacao',
+  'market markt marche mercado mercato', 'beach strand plage playa spiaggia praia', 'gallery galerij galerie galeria galleria', 'library bibliotheek bibliothek bibliotheque biblioteca',
+  'zoo tiergarten dierentuin', 'cemetery begraafplaats kerkhof friedhof cimetiere cementerio cimitero', 'fountain fontein brunnen fontaine fuente fontana', 'statue standbeeld statua estatua',
+  'stadium stadion stade estadio stadio', 'aqueduct aquaduct aquadukt aqueduc acueducto acquedotto', 'birthplace geboortehuis geburtshaus', 'hall rathaus stadhuis', 'lift elevator aufzug ascensor ascenseur ascensore',
+  'crypt crypte krypta gruft cripta', 'university universiteit universitat universite universidad universita', 'harbour harbor haven hafen port puerto porto', 'restaurant restaurants restaurante ristorante trattoria brasserie bistro', 'cafe cafes coffee koffie kaffee caffe koffiebar', 'bar bars pub kneipe kroeg', 'hotel hotels',
+  'shop shops winkel laden geschaft magasin tienda negozio',
+];
+
+export const CONCEPT = new Map();
+export const MAIN = new Map();
+for (const [kind, { main, also }] of Object.entries(KIND_WORDS)) {
+  for (const w of wordsOf(main)) { CONCEPT.set(w, kind); MAIN.set(w, kind); }
+  for (const w of wordsOf(also)) CONCEPT.set(w, kind);
+}
+for (const group of NAME_WORDS) for (const w of wordsOf(group)) if (!CONCEPT.has(w)) CONCEPT.set(w, `name:${wordsOf(group)[0]}`);
+// German and Dutch write the sort of place into the name: Karlskirche, Residenzplatz, Kapuzinerberg.
+const TAILS = ['kirche', 'platz', 'schloss', 'kloster', 'brucke', 'turm', 'berg', 'kerk', 'plein', 'brug', 'brunnen', 'garten', 'markt'];
+
+export const conceptsOf = (w, lang) => {
+  const c = KIND_WORDS_IN[lang]?.[w] || CONCEPT.get(w);
+  if (c) return [c];
+  const tail = TAILS.find((t) => w.length > t.length + 2 && w.endsWith(t));
+  return tail ? [CONCEPT.get(tail)] : [];
+};
+
+/* ---- what a name says against the kind it is filed under ---- */
+
+// One sort to a traveller: a Schloss is filed as a castle here and as a palace there.
+const SAME_SORT = { castle: ['palace'], palace: ['castle'], museum: ['name:gallery', 'name:birthplace'] };
+// Names of buildings that are the wanted kind often enough: the Bargello is a museum in a palace.
+const CAN_BE = {
+  museum: ['palace', 'castle', 'monastery', 'church', 'tower', 'theatre', 'name:hall', 'name:library', 'name:university'],
+  church: ['cathedral', 'monastery'], cathedral: ['church', 'monastery'], monastery: ['church', 'cathedral'], tower: ['church', 'castle'],
+  castle: ['tower'], palace: ['name:hall'], theatre: ['name:hall'], bridge: ['tower'],
+};
+const MIXED = Object.freeze(new Set([...Object.keys(CAN_BE), 'synagogue', 'mosque']));
+const contentOf = (name) => wordsOf(foldName(String(name || '')).replace(/[^\p{L}\p{N}]+/gu, ' '));
+const sortsOf = (name) => {
+  const words = contentOf(name);
+  // "Nonnberg" ends as a mountain and is an abbey: only a word of its own makes a peak.
+  const sorts = new Set(words.flatMap((w) => conceptsOf(w).filter((k) => k !== 'peak' || CONCEPT.has(w))));
+  if (SQUARE_NAME.test(words.join(' '))) sorts.add('square');
+  return { sorts, hidden: words.some((w) => otherSort(w) !== -1) };
+};
+/**
+ * Whether the name says it is something else than `kind`: Tiergarten Schönbrunn
+ * is filed as a museum, a trattoria as the bridge it is called after. `loose`
+ * lets a museum be in a palace; counting ("the second museum") does not.
+ */
+export function saysOther(item, kind, loose = false) {
+  const { sorts, hidden } = sortsOf(item?.name);
+  if (hidden) return true;
+  if (!MIXED.has(kind)) return false;
+  const fine = [kind, ...(SAME_SORT[kind] || [])];
+  if (!sorts.size || fine.some((k) => sorts.has(k))) return false;
+  return !(loose && [...sorts].every((k) => CAN_BE[kind]?.includes(k)));
+}
+/** Whether two kinds are one sort to a traveller. */
+export const sameSort = (a, b) => a === b || !!SAME_SORT[a]?.includes(b);
+
+// A bridge says so in its name, in most languages of Europe. The catalogue also files what stands beside one.
+const BRIDGE_NAME = /\b(?:bridge|bridges|footbridge|viaduct|viadukt|viadotto|viaducto|viaduc|viaduto|aqueduct|aquadukt|acueducto|acquedotto|pont|ponts|passerelle|puente|pasarela|ponte|ponti|passerella|steg|most|mostu|bro|bron|hid|silta|sild|tilts|tiltas|kopru|koprusu|pod|podul|gefyra)\b|(?:bridge|brucke|bruecke|brug|steg|broen|bron|silta|hid)\b/;
+// "Imperial Tour" is filed as a museum, a bullring as a square.
+const NOT_WANTED = { museum: /\btours?\b/, square: /\bplaza de toros\b/ };
+/**
+ * Whether a place may be put in a day for a wanted kind. Stricter than isKind,
+ * because nobody named the place: its name may not say something else, a bridge
+ * has to say it is one, and "Amici di Ponte Vecchio" is called after the
+ * Ponte Vecchio among `others`.
+ */
+export function isWanted(item, kind, others = []) {
+  if (!isKind(item, kind) || saysOther(item, kind, true)) return false;
+  if (kind === 'bridge' && !BRIDGE_NAME.test(foldName(item.name))) return false;
+  if (NOT_WANTED[kind]?.test(foldName(item.name))) return false;
+  const mine = ` ${contentOf(item.name).join(' ')} `;
+  return !others.some((x) => {
+    if (x === item || !isKind(x, kind)) return false;
+    const w = contentOf(x.name);
+    const its = ` ${w.join(' ')} `;
+    return w.length > 1 && its.length < mine.length && mine.includes(its) && w.some((y) => y.length > 2 && !conceptsOf(y).length);
+  });
+}
+
 const REF = /^([sp])([1-9]\d{0,2})$/;
 const isRef = (r, side) => REF.exec(r)?.[1] === side;
 const only = (o, keys) => Object.keys(o).every((k) => keys.includes(k));
@@ -121,7 +250,7 @@ export function rankWanted(kind, { pool, order, items = [], near = null }) {
   const away = (p) => (stops.length ? Math.min(...stops.map((s) => kmBetween(s, p))) : 0);
   return pool
     .map((p, i) => ({ p, i, score: Number.isFinite(p.score) ? p.score : 0 }))
-    .filter(({ p }) => isKind(p, kind) && placed(p) && !taken.has(p.idx))
+    .filter(({ p }) => isWanted(p, kind, [...pool, ...items]) && placed(p) && !taken.has(p.idx))
     .map((x) => ({ ...x, km: away(x.p) }))
     .sort((a, b) => b.score - a.score || a.km - b.km || a.i - b.i)
     .map((x) => x.p);

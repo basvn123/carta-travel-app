@@ -102,6 +102,21 @@ test('an amount, advice, another one, out of a part of the day, another sort of 
   }
 });
 
+test('a place typed by hand has no name here, so a count of a kind asks back', () => {
+  const place = (i, name, kind) => ({ ref: `s${i}`, name, kind });
+  const day = { n: 1, town: 'Vienna', also: [], stops: [place(1, 'Albertina', 'Museum'), place(2, '', ''), place(3, 'Natural History Museum Vienna', 'Museum')], pool: [] };
+  assert.equal(parseDayCommand('Remove the second museum', 'en', day).why, 'two_targets');
+  assert.equal(parseDayCommand('Remove the second stop', 'en', day).op.target, 's2');
+  // The places are counted in the order of the day, not catalogue kind first and names after.
+  const castles = { ...day, stops: [place(1, 'Schloss Hellbrunn', 'Museum'), place(2, 'Hohensalzburg Fortress', 'Castle')] };
+  assert.equal(parseDayCommand('Remove the first castle', 'en', castles).op, undefined);
+  assert.equal(parseDayCommand('Remove the last castle', 'en', castles).op.target, 's2');
+  // A zoo is no museum, also when it is the only place filed as one.
+  const zoo = { ...day, stops: [place(1, 'Tiergarten Schönbrunn', 'Museum'), place(2, 'Prater', 'Square')] };
+  for (const text of ['Remove the museum', 'Remove the first museum', 'Remove a museum']) assert.equal(parseDayCommand(text, 'en', zoo).op, undefined, text);
+  assert.equal(parseDayCommand('Remove the zoo', 'en', zoo).op.target, 's1');
+});
+
 test('the classes: about half of each must be refused, the rest must keep working', () => {
   const wrong = [];
   for (const [kind, lang, trip, n, text, want] of classes) {

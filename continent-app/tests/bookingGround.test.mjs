@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { groundBookings, printedDates, printedNumbers } from '../../supabase/functions/parse-booking/ground.mjs';
 import { sanitizeParsed, sanitizeTripContext } from '../../supabase/functions/parse-booking/logic.mjs';
 import { buildPrompt } from '../../supabase/functions/parse-booking/prompt.mjs';
-import { cleanText } from '../../supabase/functions/plan-day/logic.mjs';
+import { cleanSource, htmlToText } from '../../supabase/functions/parse-booking/logic.mjs';
 import { CANARY, guardBookingOutput, scrubPii, systemRules } from '../../supabase/functions/_shared/aiGuard.mjs';
 import { applyParsedBookings, settleEuro } from '../src/planner/bookingImportLogic.js';
 import { EUR_RATES, parseAmount } from '../src/lib/currency.js';
@@ -63,6 +63,11 @@ test('the phone mask leaves prices and dates alone', () => {
   for (const s of ['Check-in 15:00 14.05.2027', 'Check-in: 14:00 2027-05-14', '10:00-14.05.2027', '2027-05-14T10:00:00 2027-05-16T10:00',
     'Flight 08:30 +1 2027-05-15', 'UTC+2 2027-05-14 10:00', '15:00 12/05/2027 11:00 14/05/2027']) assert.equal(scrubPii(s).text, s);
   for (const s of ['Tel/0044 20 7946 0958', 'Fax-0044 20 7946 0958']) assert.match(scrubPii(s).text, /\[phone\]$/, s);
+  for (const s of ['Tél/0033 6 12 34 56 78', 'GSM/0032 470 12 34 56', 'Handy/0049 170 1234567', 'Mobiel-0031 6 12345678', 'PHONE/0044 20 7946 0958']) assert.match(scrubPii(s).text, /\[phone\]$/, s);
+  // cleanSource puts the next line right behind the number.
+  assert.equal(scrubPii(cleanSource('Tel +49 30 901820\n3. Juli 2027')).text, 'Tel [phone] 3. Juli 2027');
+  assert.equal(scrubPii(cleanSource('+34 912 345 678\n180,00 €')).text, '[phone] 180,00 €');
+  assert.equal(scrubPii(cleanSource('Tel 0033 6 12 34 56 78\n15:00 check-in')).text, 'Tel [phone] 15:00 check-in');
   assert.equal(scrubPii('Tel. 0044 20 7946 0958 2027-05-14').text, 'Tel. [phone] 2027-05-14');
   assert.equal(scrubPii('Tel. +49 30 555 0199 14.05.2027 Anreise').text, 'Tel. [phone] 14.05.2027 Anreise');
 });
@@ -75,7 +80,9 @@ test('dates are read as mails print them', () => {
     ['ven. 14 mai 2027', '2027-05-14'], ['1er août 2027', '2027-08-01'], ['12 avr. 2027', '2027-04-12'], ['3 juil. 2027', '2027-07-03'], ['3 juin 2027', '2027-06-03'],
     ['vie, 14 de mayo de 2027', '2027-05-14'], ['14 may. 2027', '2027-05-14'], ['3 sept 2027', '2027-09-03'], ['3 ene 2027', '2027-01-03'],
     ['ven 14 maggio 2027', '2027-05-14'], ['3 gen 2027', '2027-01-03'], ['1º giugno 2027', '2027-06-01'],
-    ['2027-05-14T10:30', '2027-05-14'], ['20270514T103000', '2027-05-14'],
+    ['2027-05-14T10:30', '2027-05-14'], ['20270514T103000', '2027-05-14'], ['03/JUL/2027', '2027-07-03'], ['1° luglio 2027', '2027-07-01'],
+    // An hour behind a date is no year.
+    ['sam. 3 juil. 15h00', '2027-07-03'], ['3. Juli 15 Uhr', '2027-07-03'], ['zo 3 juli 15 uur', '2027-07-03'], ['3 luglio 15 ore', '2027-07-03'],
   ]) {
     const { full, md } = printedDates(s);
     assert.ok(full.has(iso) || md.has(iso.slice(5)), `${s} -> ${[...full, ...md]}`);
@@ -86,18 +93,24 @@ test('dates are read as mails print them', () => {
 test('the first day of a range that shares its month is a date too', () => {
   for (const s of ['12-14 May 2027', '12 to 14 May 2027', '12. bis 14. Mai 2027', '12.–14. Mai 2027', 'van 12 t/m 14 mei 2027', 'dal 12 al 14 maggio 2027', 'du 12 au 14 mai 2027', 'del 12 al 14 de mayo de 2027', '12th until 14th May 2027', '12 et 14 mai 2027',
     '12-14.05.2027', '12.-14.05.2027', '12. - 14.05.2027', 'vr 12 t/m zo 14 mei 2027', 'Fri 12 - Sun 14 May 2027', 'Fri 12 to Sunday the 14 May 2027',
-    'du vendredi 12 au dimanche 14 mai 2027', 'Fr. 12. bis So. 14. Mai 2027', 'desde el 12 hasta el 14 de mayo de 2027', 'da ven 12 a dom 14 maggio 2027']) {
-    const { full } = printedDates(s);
+    'du vendredi 12 au dimanche 14 mai 2027', 'Fr. 12. bis So. 14. Mai 2027', 'desde el 12 hasta el 14 de mayo de 2027', 'da ven 12 a dom 14 maggio 2027',
+    '12.–14.05.2027', '12. – 14. Mai 2027', 'Fri 12 – Sun 14 May 2027', 'ven. 12 – dim. 14 mai 2027', 'vr 12 – zo 14 mei 2027',
+    'vom 12. bis 14.05.2027', 'du 12 au 14/05/2027', 'dal 12 al 14/5/2027', 'del 12 al 14/05/2027', '12 t/m 14-5-2027', '12 tot en met 14 mei 2027']) {
+    // The way a mail comes in: tidied first.
+    const { full } = printedDates(cleanSource(s));
     assert.ok(full.has('2027-05-12') && full.has('2027-05-14') && full.size === 2, `${s} -> ${[...full]}`);
   }
-  for (const s of ['12 May - 14 May 2027', '12.05 - 14.05.2027', '12/05 - 14/05/2027', '12.05. - 14.05.2027', '12.05–14.05.2027']) {
-    const { full, md } = printedDates(s);
+  for (const s of ['12 May - 14 May 2027', '12.05 - 14.05.2027', '12/05 - 14/05/2027', '12.05. - 14.05.2027', '12.05–14.05.2027', '12/05/27-14/05/27', '12/05/27 – 14/05/27']) {
+    const { full, md } = printedDates(cleanSource(s));
     assert.ok((full.has('2027-05-12') || md.has('05-12')) && full.has('2027-05-14'), `${s} -> ${[...full, ...md]}`);
     assert.ok(![...full].some((x) => x.startsWith('2014')), s);
   }
   // A time or an amount before a date is no day of it.
   for (const s of ['room 3, 14 May 2027', '€ 12 14 May 2027', '10:30 - 14 May 2027']) assert.deepEqual([...printedDates(s).full], ['2027-05-14'], s);
   assert.deepEqual([...printedDates('30 to 2 May 2027').full], ['2027-05-02'], 'that 30 is of April');
+});
+test('a dash in an HTML mail stays between its dates', () => {
+  assert.ok(printedDates(htmlToText('<p>Fr. 12. &ndash; So. 14. Mai 2027</p>')).full.has('2027-05-12'));
 });
 test('a currency in small letters beside its number stands', () => {
   const b = (over) => ({ code: '', date: '', eur: null, amount: null, currency: '', ...over });
@@ -118,7 +131,7 @@ test('numbers are read in both ways of writing', () => {
   }
 });
 
-const source = (r) => scrubPii(cleanText(r.input.text, 20000)).text;
+const source = (r) => scrubPii(cleanSource(r.input.text)).text;
 test('no gold value of the dev set is cleared', () => {
   const lost = [];
   let n = 0;

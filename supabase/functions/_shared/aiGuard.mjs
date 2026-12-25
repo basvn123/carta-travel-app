@@ -37,7 +37,7 @@
  */
 import { ask, frag, securityRules } from './prompts.js';
 
-export const GUARD_VERSION = 4;
+export const GUARD_VERSION = 5;
 
 /** Per-call caps (characters). Inputs above are refused or cut before a model sees them. */
 export const LIMITS = {
@@ -233,11 +233,13 @@ const CARD_RE = /\b[3-6]\d{2,3}(?:[ -]?\d{3,4}){2,4}\b/g;
 // ("45.000") and the date behind them. So here: a country code starts with
 // 1 to 9, nothing may tie the zeros to a longer value ("45.000",
 // "PSP/2027/00880"; the zeros of "15:00" neither), 7 to 15 digits (E.164), and
-// never on into a date, day first or ISO.
-const NOT_DATE = String.raw`(?!(?<=[ .-])(?:20\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)|(?<= )(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:20\d{2}|\d{2})(?![./-]?\d)))`;
+// never on into a date (day first, ISO or "3. Juli"), a time or a price: the
+// next line of a pasted mail stands right behind the number.
+const MONTH_START = '(?:[Jj]an|[Gg]en|[Ee]ne|[Ff]e[bv]|[Ff]év|[Mm]a[a-z]|[Mm][äa]r|[Mm]r[tz]|[Aa]pr|[Aa]br|[Aa]vr|[Jj]u[a-z]|[Gg]iu|[Ll]ug|[Aa]ug|[Aa]go|[Aa]oû|[Ss]ep|[Ss]et|[Oo][ckt]t|[Nn]o[vi]|[Dd]e[cz]|[Dd]éc|[Dd]i[cz]|JAN|FEB|MAR|APR|MAY|MAI|JUN|JUL|AUG|SEP|O[CK]T|NOV|DE[CZ])';
+const NOT_DATE = String.raw`(?!(?<=[ .-])(?:20\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)|(?<= )(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:20\d{2}|\d{2})(?![./-]?\d)|(?<= )(?:0?[1-9]|[12]\d|3[01])\.? (?:de )?${MONTH_START}|(?<= )\d{1,3}[.,:]\d{2}(?![ .,/-]?\d)))`;
 const PHONE_DIGIT = String.raw`(?:[ .()/-]{0,3}${NOT_DATE}\d)`;
 const PHONE_IN_RE = new RegExp(
-  String.raw`(?:(?<!\d)\+ ?[1-9]${PHONE_DIGIT}{6,14}|(?<![\p{L}\p{N}])(?<!\p{N}[.,:'’/-])(?<!\p{L}(?<!\b(?:[Tt]el|TEL|[Ff]ax|FAX|[Pp]hone|[Tt]elefoon|[Tt]elefon|[Tt]elefono|[Tt]éléphone|[Tt]eléfono))[/-])00[ .-]?${NOT_DATE}[1-9]${PHONE_DIGIT}{7,14})(?!\d)`, 'gu',
+  String.raw`(?:(?<!\d)\+ ?[1-9]${PHONE_DIGIT}{6,14}|(?<![\p{L}\p{N}])(?<!\p{N}[.,:'’/-])(?<!\p{L}(?<!\b(?:[Tt]el|TEL|[Ff]ax|FAX|[Pp]hone|[Tt]elefoon|[Tt]elefon|[Tt]elefono|[Tt]éléphone|[Tt]eléfono|[Tt]él|TÉL|PHONE|[Mm]obile|[Mm]obiel|[Mm]obil|[Hh]andy|GSM|[Mm]óvil|[Tt]fno))[/-])00[ .-]?${NOT_DATE}[1-9]${PHONE_DIGIT}{7,14})(?!\d)`, 'gu',
 );
 // A printed label right before a number, in the six languages: "Reservation
 // number:", "Buchungsnummer", "N° de dossier", also when the headers of the

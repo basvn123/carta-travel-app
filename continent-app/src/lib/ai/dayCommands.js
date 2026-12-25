@@ -21,7 +21,9 @@
  */
 import { canMoveStop } from '../../planner/daySchedule.js';
 import { foldName } from '../searchIndex.js';
-import { KINDS, isKind } from './dayOps.js';
+import {
+  CONCEPT, KINDS, KIND_WORDS_IN, MAIN, conceptsOf, isKind, isWanted, otherSort, sameSort, saysOther, wordsOf,
+} from './dayOps.js';
 
 export const COMMAND_LANGS = Object.freeze(['en', 'nl', 'de', 'fr', 'es', 'it']);
 const LONGEST_NAME = 9;
@@ -36,37 +38,6 @@ const MAX_WORK = 1500;
 
 /* ---- words for places ---- */
 
-// The kinds of the catalogue in six languages. `main` words name the kind
-// itself; `also` words are what a name may hold ("Hohensalzburg Fortress"), so
-// a place with that word in its name goes before the kind.
-const KIND_WORDS = {
-  museum: { main: 'museum museums musea museen musee musees museo museos musei museu', also: '' },
-  church: { main: 'church churches kerk kerken kerkje kirche kirchen eglise eglises iglesia iglesias chiesa chiese igreja', also: 'chapel kapel kapelle chapelle capilla cappella basilica basiliek basilika basilique' },
-  cathedral: { main: 'cathedral cathedrals kathedraal kathedrale cathedrale catedral cattedrale', also: 'duomo minster munster' },
-  castle: { main: 'castle castles kasteel kastelen burg schloss chateau chateaux castillo castillos castello castelli', also: 'fortress fort vesting festung forteresse fortaleza fortezza burcht slot citadel citadelle alcazar alcazaba rocca' },
-  palace: { main: 'palace palaces paleis palast palais palacio palacios palazzo palazzi', also: '' },
-  monastery: { main: 'monastery klooster kloster monastere monasterio monastero mosteiro', also: 'abbey abdij abtei abbaye abadia abbazia convent couvent convento priory cloister' },
-  tower: { main: 'tower towers toren torens turm turme torre torres torri', also: 'campanile belfry belfort clocher campanario glockenturm klokkentoren' },
-  bridge: { main: 'bridge bridges brug bruggen brucke bruecke pont ponts puente puentes ponte ponti', also: '' },
-  theatre: { main: 'theatre theater theatres theaters teatro teatros teatri schouwburg', also: 'opera oper operahuis opernhaus operahouse' },
-  synagogue: { main: 'synagogue synagoge sinagoga sinagoge', also: '' },
-  mosque: { main: 'mosque moskee moschee mosquee mezquita moschea mesquita', also: '' },
-  square: { main: 'square plein platz plaza piazza praca placa piazzale', also: '' },
-  peak: { main: 'peak mountain summit gipfel berg sommet montagne montana cima vetta montagna bergtop', also: 'monte mont hill heuvel hugel colline colina collina' },
-  glacier: { main: 'glacier gletsjer gletscher glaciar ghiacciaio', also: '' },
-  canyon: { main: 'canyon gorge kloof schlucht canon gola', also: '' },
-  lighthouse: { main: 'lighthouse vuurtoren leuchtturm phare faro', also: '' },
-  waterfall: { main: 'waterfall waterval wasserfall cascade cascada cascata', also: '' },
-  island: { main: 'island eiland insel ile isla isola', also: '' },
-  lake: { main: 'lake see lac lago', also: '' },
-  viewpoint: { main: 'viewpoint uitzichtpunt aussichtspunkt mirador miradouro', also: '' },
-  swimming: { main: 'zwembad schwimmbad piscine piscina', also: '' },
-  'sauna & baths': { main: 'sauna saunas baths spa thermen therme thermes termas terme balneario badhuis thermalbad bains banos bagni', also: '' },
-  'water park': { main: 'waterpark aquapark wasserpark', also: '' },
-  'theme park': { main: 'pretpark themapark freizeitpark vergnugungspark themenpark', also: '' },
-  'ferris wheel': { main: 'reuzenrad riesenrad noria', also: '' },
-  'nature reserve': { main: 'natuurgebied natuurreservaat naturschutzgebiet natuurpark', also: '' },
-};
 // Kinds of more than one word, folded, written as one before anything else is read.
 const KIND_PHRASES = [
   ['nature reserve', /\b(?:nature reserves?|reserves? naturelles?|reservas? naturale?s?|riserv[ae] natural[ei])\b/g],
@@ -78,53 +49,18 @@ const KIND_PHRASES = [
   ['name:station', /\b(?:(?:train|railway|central) station|centraal station|estacion de tren(?:es)?|estacion central|stazione (?:centrale|ferroviaria|dei treni))\b/g],
   ['sauna & baths', /\b(?:thermal baths?|spa baths?)\b/g],
 ];
-// A word that is a kind in one language and something else in another.
-const KIND_WORDS_IN = { fr: { tour: 'tower', tours: 'tower', place: 'square' }, de: { dom: 'cathedral', munster: 'cathedral' }, nl: { dom: 'cathedral' } };
-// Words for a sort of place the catalogue has no kind for. They only find a name: "der Park" is Maria Luisa Park.
-const NAME_WORDS = [
-  'park parque parc parco', 'garden gardens tuin tuinen garten jardin jardins jardines giardino giardini jardim', 'station treinstation bahnhof hauptbahnhof gare estacion stazione estacao',
-  'market markt marche mercado mercato', 'beach strand plage playa spiaggia praia', 'gallery galerij galerie galeria galleria', 'library bibliotheek bibliothek bibliotheque biblioteca',
-  'zoo tiergarten dierentuin', 'cemetery begraafplaats kerkhof friedhof cimetiere cementerio cimitero', 'fountain fontein brunnen fontaine fuente fontana', 'statue standbeeld statua estatua',
-  'stadium stadion stade estadio stadio', 'aqueduct aquaduct aquadukt aqueduc acueducto acquedotto', 'birthplace geboortehuis geburtshaus', 'hall rathaus stadhuis', 'lift elevator aufzug ascensor ascenseur ascensore',
-  'crypt crypte krypta gruft cripta', 'university universiteit universitat universite universidad universita', 'harbour harbor haven hafen port puerto porto', 'restaurant restaurants restaurante ristorante trattoria brasserie bistro', 'cafe cafes coffee koffie kaffee caffe koffiebar', 'bar bars pub kneipe kroeg', 'hotel hotels',
-  'shop shops winkel laden geschaft magasin tienda negozio',
-];
 // The `also` words that say the same thing in another language: "die Festung" is Hohensalzburg Fortress.
 const SAME_WORD = new Map([
   'fortress fort vesting festung forteresse fortaleza fortezza', 'opera oper operahuis opernhaus operahouse', 'campanile belfry belfort clocher campanario glockenturm klokkentoren',
   'chapel kapel kapelle chapelle capilla cappella', 'basilica basiliek basilika basilique', 'abbey abdij abtei abbaye abadia abbazia', 'convent couvent convento cloister', 'minster munster duomo',
 ].flatMap((g) => g.split(' ').map((w) => [w, g.split(' ')])));
 
-const wordsOf = (s) => s.split(' ').filter(Boolean);
-// "Bar Santa Maria Novella" is not Santa Maria Novella: a name with one of these words is another sort of place than the name alone says.
-const OTHER_SORTS = [
-  'restaurant restaurants restaurante ristorante trattoria brasserie bistro osteria pizzeria taverna tavern taberna gasthaus gasthof wirtshaus beisl grill', 'cafe cafes caffe coffee koffie kaffee kaffeehaus koffiebar gelateria konditorei patisserie bakery', 'bar bars pub kneipe kroeg',
-  'hotel hotels hostel hostal pension guesthouse albergo auberge apartment apartments suites', 'shop shops store winkel laden geschaft magasin boutique tienda negozio', 'parking parkhaus parcheggio parkeergarage garage',
-  'treasure schatz schatzkammer schat tresor tesoro', 'memorial denkmal gedenkstatte', 'battle schlacht slag bataille batalla battaglia',
-].map((g) => new Set(wordsOf(g)));
-const otherSort = (w) => (w.endsWith('denkmal') ? 'memorial' : OTHER_SORTS.findIndex((g) => g.has(w)));
 /** Whether the name holds a sort of place that was not said. */
 const hidesSort = (run, words) => { const said = run.map(otherSort); return words.some((w) => { const k = otherSort(w); return k !== -1 && !said.includes(k); }); };
-const CONCEPT = new Map();
-const MAIN = new Map();
-for (const [kind, { main, also }] of Object.entries(KIND_WORDS)) {
-  for (const w of wordsOf(main)) { CONCEPT.set(w, kind); MAIN.set(w, kind); }
-  for (const w of wordsOf(also)) CONCEPT.set(w, kind);
-}
-for (const group of NAME_WORDS) for (const w of wordsOf(group)) if (!CONCEPT.has(w)) CONCEPT.set(w, `name:${wordsOf(group)[0]}`);
-// German and Dutch write the sort of place into the name: Karlskirche, Residenzplatz, Kapuzinerberg.
-const TAILS = ['kirche', 'platz', 'schloss', 'kloster', 'brucke', 'turm', 'berg', 'kerk', 'plein', 'brug', 'brunnen', 'garten', 'markt'];
 /** Small words inside a name; none of them says which place is meant. */
 const JOINERS = new Set(wordsOf('of the de da do dos das del della delle dei degli dell di du des der den die dem von van la le les l el los las lo il gli i al a e en y et s d and in san santa saint st'));
 
 const SAINTS = new Set(['san', 'santa', 'santo', 'saint', 'sankt', 'sao', 'st', 's']);
-
-const conceptsOf = (w, lang) => {
-  const c = KIND_WORDS_IN[lang]?.[w] || CONCEPT.get(w);
-  if (c) return [c];
-  const tail = TAILS.find((t) => w.length > t.length + 2 && w.endsWith(t));
-  return tail ? [CONCEPT.get(tail)] : [];
-};
 
 /** The words of a text, folded: accents and case off, "Schoenbrunn" left as typed (nearWord meets it). */
 const foldText = (s) => foldName(String(s ?? '').replace(/[`´]/g, "'")).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -713,6 +649,22 @@ function readIn(lang, text, day, names) {
     const i = nth(n, list.length);
     return { type: 'ordinal', stops: i >= 1 && i <= list.length ? [list[i - 1]] : [], pool: [] };
   };
+  /**
+   * "The second museum" when the catalogue files a zoo under Museum: the answer
+   * counts only when it is the same with and without the doubtful ones. The day's
+   * order, not the order in which the places were found.
+   */
+  const counted = (n, k) => {
+    // A place typed by hand comes without its name, so it may be a museum as well.
+    if (stops.some((p) => !p.name)) return null;
+    const near = k.kind === 'church' ? ['cathedral'] : [];
+    const wide = stops.filter((p) => k.stops.includes(p) || [k.kind, ...near].includes(String(p.kind || '').toLowerCase()));
+    const sure = k.stops.filter((p) => sameSort(k.kind, String(p.kind || '').toLowerCase()) && !saysOther(p, k.kind));
+    const all = numbered(n, wide);
+    if (k.kind.startsWith('name:')) return all;
+    if (wide.length < 2) return wide.some((p) => saysOther(p, k.kind, true)) ? null : all;
+    return all.stops[0] === numbered(n, stops.filter((p) => sure.includes(p))).stops[0] ? all : null;
+  };
   const intoMark = (m) => `@${marks.push(m) - 1}`;
   let pos = null;
   const dayWords = hasVerb(s, lex.plan) ? 'plan' : has(s, lex.otherDay) ? 'day' : null;
@@ -760,7 +712,9 @@ function readIn(lang, text, day, names) {
       // "first Albertina": a place in the order, not the first of several Albertinas.
       if (k.type !== 'kind') break;
       if (k.plural) return refuse('unclear', 'amount');
-      s = tidy(`${s.slice(0, m.index)} ${intoMark(numbered(ordinalOf(m), k.stops))} ${rest.slice(next[0].length)}`);
+      const one = counted(ordinalOf(m), k);
+      if (!one) return refuse('unclear', 'two_targets');
+      s = tidy(`${s.slice(0, m.index)} ${intoMark(one)} ${rest.slice(next[0].length)}`);
     } else s = tidy(`${s.slice(0, m.index)} ${intoMark(numbered(ordinalOf(m), stops))} ${rest}`);
   }
   // What is left of figures is no place in the order: "skip 3 stops", "two places" in figures, a price.
@@ -774,8 +728,12 @@ function readIn(lang, text, day, names) {
   const inDay = (m) => {
     // "Remove another museum": another than which? The one in the day may be the one to keep.
     if (m.other) return refuse('unclear', 'another');
+    // "Remove a museum": any, or this one? One word more settles it.
+    if (m.any) return refuse('unclear', 'which_one');
     if (m.hides?.includes('s')) return refuse('unknown_target', 'another_sort');
     if (m.stops.length > 1) return refuse('unclear', 'two_targets');
+    // "The museum" of a day whose only one is a zoo by its name.
+    if (m.type === 'kind' && m.stops.length && saysOther(m.stops[0], m.kind, true)) return refuse('unknown_target', 'another_sort');
     return m.stops.length ? { target: m.stops[0].ref } : refuse('unknown_target');
   };
   const inPool = (m) => {
@@ -794,7 +752,7 @@ function readIn(lang, text, day, names) {
     if (m.the && m.pool.length === 1) return { ref: m.pool[0].ref };
     if (m.the && m.pool.length > 1) return refuse('unclear', 'two_places');
     if (m.byName) return m.pool.length === 1 ? { ref: m.pool[0].ref } : refuse(m.pool.length ? 'unclear' : 'no_match', 'by_name');
-    if (!KINDS.has(m.kind) || !(day.pool || []).some((p) => isKind(p, m.kind))) return refuse('no_match');
+    if (!KINDS.has(m.kind) || !(day.pool || []).some((p) => isWanted(p, m.kind, [...day.pool, ...stops]))) return refuse('no_match');
     return { want: { kind: m.kind } };
   };
   const nothingLeft = (rest, ...lists) => {

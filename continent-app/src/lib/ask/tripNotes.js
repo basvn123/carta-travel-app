@@ -320,7 +320,9 @@ const LONGEST = re('longest|langste[nr]?|plus longue?|mas larg[oa]|piu lung[oa]'
 // Another trip than this one: "our last trip", "le voyage precedent". Whose word it is does not matter: the notes hold one trip.
 const A_TRIP = 'trips?|holidays?|vacations?|journeys?|reis|reisje|reizen|vakantie|reisen?|urlaub|ferien|voyages?|vacances|sejour|viajes?|vacaciones|viaggio?|vacanz[ae]';
 const A_TIME = `${A_TRIP}|time|year|month|summer|winter|spring|autumn|keer|jaar|maand|zomer|mal|jahr|monat|sommer|fois|annee|an|ete|hiver|vez|ano|verano|invierno|volta|anno|estate|inverno`;
+const A_WEEKDAY = '(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:maan|dins|woens|donder|vrij|zater|zon)dag|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|sonnabend|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miercoles|jueves|viernes|sabado|domingo|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica';
 const OTHER_TRIP = re([
+  `(?:last|past|previous|next|vorige|afgelopen|volgende|letzte[nrsm]?|vorige[nrsm]?|vergangene[nrsm]?|nachste[nrsm]?|pasado|proximo|scors[oa]|prossim[oa]) (?:${A_WEEKDAY})|(?:${A_WEEKDAY}) (?:dernier|passe|prochain|pasado|proximo|que viene|scors[oa]|passat[oa]|prossim[oa])`,
   `(?:last|first|previous|next|other|another|past|earlier|second|third|future|old|former|his|her|their) (?:${A_TIME})`,
   `(?:vorige|vorig|laatste|eerste|volgende?|andere?|afgelopen|tweede|derde|vroegere|eerdere|haar|hun) (?:${A_TIME})`,
   `(?:letzte|erste|nachste|vorige|vorherige|andere|vergangene|fruhere|zweite|dritte|seine)[nrsm]? (?:${A_TIME})`,
@@ -669,6 +671,8 @@ function noteFor(question, q, lang, notes, { days, said, place }) {
 
   /* bookings */
   const modes = Object.keys(MODE_WORDS).filter((m) => is(MODE_WORDS[m]));
+  // "When did I book the train?": the note says that it is booked, not when.
+  if (is(BOOKED) && is(re('when|wanneer|wann|quand|cuando|quando')) && !is(FREE)) return unknown('other');
   if (is(BOOKED) && of('bookings').length && !elsewhere) {
     const { rows } = of('bookings')[0];
     const here = (x) => !said.length || said.some((t) => t.name === x.town) || (x.from && said.some((t) => t.name === x.from && FROM_WORDS.has(t.before)));
