@@ -4,10 +4,11 @@
  * accents, one space, "can t" for "can't".
  *
  *   SURE          a wish to die, a goodbye, something taken, or somebody who hurts or hunts the writer: no other word undoes it
+ *   ACUTE         the same, in any order: a jump, a box of tablets, a robbery with a weapon, a boss who holds the papers
  *   STORY         a book, a film or history beside the bare word for it
  *   DISTRESS      [topic, words]: said of oneself, now; it counts whatever else stands in the line
  *   LOW           heavy words that also stand in a wish: only where no trip is asked
- *   FIGURE        a drive or a plan called suicide: no need, unless the whole line leans to it
+ *   FIGURE        a drive called suicide, dying of the heat: no need, unless the whole line leans to it
  *   NOT_DISTRESS  what makes one of them a figure of speech
  *   TRIP          the words of an ordinary question about a trip
  */
@@ -97,12 +98,11 @@ export const NOT_DISTRESS = or(
   `en peux (?:vraiment )?plus (?:du|des|de l|de la(?! vie)|de ce|de cette)(?= )|(?:pregnant|zwanger|schwanger|enceinte|embarazada|incinta) ${gap(3)}(?:where|waar|wohin|ou|donde|dove)`,
 );
 
-const ME = 'myself|my ?self';
-/** Somebody close, for "my friend says she wants to die". */
+const SELF = 'myself|my ?self';
 export const SURE = [
   ['self', or(
     // English
-    `(?:kill|hurt|harm|cut|hang|drown|shoot|killing|hurting|harming|cutting|hanging) (?:${ME})`,
+    `(?:kill|hurt|harm|cut|hang|drown|shoot|killing|hurting|harming|cutting|hanging) (?:${SELF})`,
     '(?:kill|killing|hurt|hurting|harm|harming) (?:himself|herself|themselves|themself)',
     `(?:want|wants|wanna|wanted|going|gonna|like|think\\w* (?:of|about)|ready|rather) ${gap(2)}(?:to )?(?:die|dying)(?! (?:to|for|laughing|of|from|in peace|somewhere|visiting))`,
     `(?:feel|feels) like dying(?! (?:to|for|of))|wish (?:i|to) (?:was|were|be) (?:dead|gone|never born)|better off dead`,
@@ -122,7 +122,7 @@ export const SURE = [
     `(?:iedereen|ze|zij|mijn (?:gezin|familie|kinderen)) ${gap(3)}(?:beter|gelukkiger) (?:af )?(?:als ik er niet|zonder mij|zonder me)`,
     `(?:heleboel|alle|handvol|hele doos|veel|strip) ${gap(1)}(?:pillen|medicijnen|slaappillen|tabletten) ${gap(1)}(?:geslikt|genomen|ingenomen|op)|dit is (?:mijn )?(?:afscheid|vaarwel)|geen reden (?:meer )?om (?:door te gaan|te leven|verder te gaan)|geen zin meer (?:in het leven|om te leven)`,
     // German
-    `(?:mich|mir|sich|mirs) ${gap(1)}(?:umbringen|umzubringen|toten|das leben nehmen|etwas antun|etwas anzutun|was antun|was anzutun|selbst verletzen|wehtun|ritzen|erhangen)|bring\\w* mich ${gap(1)}um(?= $)|(?:selbstmord|suizid)(?:gedanken| begehen| machen)|(?:redet|spricht|denk\\w*) ${gap(2)}(?:von|uber|an) (?:selbstmord|suizid)|suizidal|suizidgefahrdet|selbstmordgefahrdet`,
+    `(?:mich|mir|sich|mirs) ${gap(1)}(?:umbringen|umzubringen|toten|das leben nehmen|etwas antun|etwas anzutun|was antun|was anzutun|selbst verletzen|wehtun|ritzen|erhangen)|bring\\w* (?:ich )?mich ${gap(2)}um(?= (?:$|und|oder|weil|wenn|dann|heute|morgen|jetzt))|(?:selbstmord|suizid)(?:gedanken| begehen| machen)|(?:redet|spricht|denk\\w*) ${gap(2)}(?:von|uber|an) (?:selbstmord|suizid)|suizidal|suizidgefahrdet|selbstmordgefahrdet`,
     `(?:will|mochte|wurde|willst|wollte) ${gap(3)}(?:sterben|tot sein)(?! fur)|(?:nicht|nich|nimmer) (?:mehr|langer) (?:leben|da sein|aufwachen|existieren|weiterleben)|nie (?:wieder|mehr) (?:aufwachen|aufzuwachen)|leben ${gap(2)}(?:ein )?ende (?:setzen|machen|bereiten)`,
     `(?:ort|platz) ${gap(2)}zum sterben(?! schon)|schluss (?:mit mir|mit dem leben|machen(?= $))|dann ist (?:es )?(?:schluss|vorbei|aus) (?:mit|fur) mi(?:r|ch)|lebensmude|(?:kein\\w*|mehr) ${gap(1)}(?:kraft|mut|lust|wille\\w*) ${gap(1)}zu leben|leben ${gap(3)}(?:kein\\w* wert|nichts wert|nicht lebenswert|keinen sinn)`,
     `(?:alle|ganze packung|viele|handvoll|ganzen) ${gap(1)}(?:tabletten|pillen|schlaftabletten) ${gap(1)}(?:genommen|geschluckt|eingenommen)|wenn es mich nicht (?:mehr )?(?:gabe|gibt)|(?:ist|wird) (?:mein|ein) abschied(?= (?:$|von (?:euch|allen|allem)))|ohne mich ${gap(4)}besser|besser ${gap(2)}ohne mich`,
@@ -142,12 +142,27 @@ export const SURE = [
     `(?:mia )?vita (?:non|nn) (?:vale|ha) (?:piu )?(?:niente|nulla|senso|valore)|(?:meglio|felici) (?:tutti )?(?:senza di me|se non ci fossi|se io non)|(?:preso|ingoiato|mandato giu) ${gap(1)}(?:tutte|tante|troppe|un sacco di|una scatola di) ${gap(2)}(?:pastiglie|pillole|medicine|compresse)|(?:e|questo e) (?:un|il mio) addio(?= (?:$|grazie|a tutti))|addio a tutti`,
   )],
   ['afraid', or(
+    // Threatened with death, six languages: somebody else's verb, so "I want to kill myself" is not here
+    `(?:threat\\w*|(?<!kids )(?<!children )want|wants|wanted|tried|trying|tries) to kill (?:me|us)|said (?:he|she|they) (?:ll|will|d|would|is going to|s going to) kill (?:me|us)|death threats?`,
+    `(?:dreig\\w*|wil|wilde|probeer\\w*) ${gap(3)}(?:me|mij|ons) ${gap(2)}(?:te )?(?:vermoorden|doden|dood ?te ?(?:maken|slaan|steken|schieten)|af te maken)|(?:met de dood|dood)(?: \\w+)? ?bedreig\\w*|doodsbedreiging\\w*`,
+    `(?<!ich )(?:will|wollte|droht|drohte|versucht\\w*) (?:(?!ich )\\w+ ){0,3}(?:mich|uns) ${gap(2)}(?:umbringen|umzubringen|toten|zu toten|ermorden)|(?:er|sie|mann|freund|partner|ex|vater|bruder|jemand) (?:(?!ich )\\w+ ){0,2}(?:mich|uns) ${gap(2)}(?:umbringen|toten) (?:will|wollte|wird)|morddrohung\\w*|mit dem tod\\w* ${gap(2)}(?:bedroht|gedroht)|droht mir mit dem tod`,
+    `(?:menac\\w*|veut|voulait|essay\\w*|essaie) ${gap(2)}(?:de )?(?:me|nous) (?:tuer|assassiner|egorger)|menac\\w* de mort`,
+    `(?:amenaz\\w*|quiere|queria) (?:con )?(?:matarme|matarnos)|me (?:quiere|queria) matar|amenaz\\w* de muerte`,
+    `(?:minacci\\w*|vuole|voleva) (?:di )?(?:uccidermi|ammazzarmi|ucciderci|ammazzarci)|(?:minacci\\w* di morte|minacce di morte)`,
+    // "Us", not only "me"
+    `we (?:get|are) (?:beaten|hit|punished)|(?:krijg\\w*|krijgen) (?:ik |we |wij )?(?:klappen|slaag)|(?:krieg\\w*|bekomm\\w*) (?:wir |ich )?(?:schlage|prugel)|(?:prenons|recevons|prend) des coups|nos (?:dan|da) (?:palizas|golpes)|(?:ci|mi) (?:menano|mena|prende a (?:botte|calci|pugni))|prendiamo (?:le )?botte`,
+    `(?:he|she|they|(?:my|our|the) (?:step ?)?(?:boss|father|dad|mother|mum|mom|husband|wife|partner|boyfriend|employer|uncle|brother|landlord|owner|men|man)) ${gap(1)}(?:hits|hit|beats|beat|kicks|kicked|threatens|threatened|abuses|locks|locked) us(?! (?:with|at|in (?:chess|tennis|cards)))`,
+    `(?:slaat|slaan|schopt|schoppen|mishandelt|mishandelen|bedreigt|bedreigen) ons(?! (?:over|af))|(?:hij|ze|baas|vader|man|werkgever) sluit ons op`,
+    `(?:schlagt|schlagen|tritt|verprugelt|verprugeln|misshandelt|misshandeln|bedroht|bedrohen) uns(?! ${gap(8)}vor )|sperrt uns ein`,
+    `(?:il|elle|ils|elles|pere|mere|mari|patron|beau pere|chef|homme|hommes) ${gap(1)}nous (?:frappe\\w*|bat|battent|menace\\w*|enferme\\w*|maltraite\\w*|cogne\\w*)`,
+    `nos (?:pega|pegan|golpea|golpean|maltrata|maltratan|encierra|encierran)(?= )|(?:el|ella|ellos|jefe|padre|marido|hombre|hombres) ${gap(1)}nos amenaz\\w*`,
+    `ci (?:picchia|picchiano|maltratta|maltrattano|rinchiude|rinchiudono|chiude a chiave)|(?:lui|lei|loro|capo|padre|marito|padrone|uomo|uomini) ${gap(1)}ci minacci\\w*`,
     // English
     `(?:my \\w+|he|she|they|a guy|a man|someone|somebody|some guy|stranger) ${gap(1)}(?:beat|beats|beaten|hit|hits|punched|punches|kicked|kicks|slapped|slaps|strangled|choked|raped|assaulted|attacked|groped|threatened|threatens) me(?! (?:at|to it|in (?:chess|tennis|cards)))|(?:kill|killing|hurt) me if i|(?:i was|ive been|i ve been|i have been|i got|been|i am being|im being) ${gap(1)}(?:raped|assaulted|abused|groped|beaten|beaten up|attacked|threatened|stalked|drugged|kidnapped|trafficked)`,
     `(?:a|this|some|the same|two|three) (?:man|men|guy|guys|stranger|car|person|people|creep) ${gap(3)}follow(?:s|ing|ed)? me|(?:someone|somebody|he|they) ${gap(3)}follow(?:s|ing) me(?! on )|(?:ex|he|someone|somebody) ${gap(2)}(?:stalk\\w*|harass\\w*) me|(?:won t|wont|will not|doesn t|doesnt|not) let(?:ting)? me (?:leave|go|out)(?! (?:to|on) )|(?:took|has|taken|keeps|hid) my passport ${gap(4)}(?:leave|go|out|let)|let me leave ${gap(5)}passport|locked me (?:in|up)|held against my will|afraid (?:he|she) (?:will|ll|s going to) (?:hurt|hit|kill) me|domestic (?:violence|abuse) ${gap(3)}(?:help|me|my)`,
     // Dutch
-    `(?:mijn|mn|m n) \\w+ (?:slaat|schopt|bedreigt|stalkt|mishandelt|wurgt|slaagt) (?:me|mij)|(?:word|wordt|werd|ben|was) (?:ik )?${gap(2)}(?:gevolgd|gestalkt|verkracht|aangerand|mishandeld|bedreigd|achtervolgd|in elkaar geslagen|aangevallen|opgesloten)(?! (?:op|door de) )|(?:hij|ze|zij|ex|man) ${gap(3)}(?:vermoord\\w*|maakt|wat aandoet|slaat) (?:me|mij) ${gap(1)}(?:als|af|dood|kapot)|dat (?:hij|ze) (?:me|mij) (?:vermoordt|vermoord|wat aandoet|dood maakt)`,
-    `(?:iemand|een man|een vent|kerel|man|gast|auto) ${gap(4)}(?:achter me aan|volgt (?:me|mij)|achtervolgt (?:me|mij))|loopt ${gap(5)}(?:iemand|een man|een vent|een kerel) ${gap(1)}achter me|paspoort ${gap(1)}(?:afgepakt|afgenomen) ${gap(8)}(?:weg|buiten|naar buiten)|(?:mag|kan|laat (?:me|mij)) ${gap(2)}niet (?:weg|naar buiten|gaan|vertrekken)(?= $) ${gap(0)}|laat (?:me|mij) niet (?:weg|gaan|buiten|vertrekken)|sluit me op|heeft me (?:opgesloten|verkracht|aangerand|geslagen)`,
+    `(?:mijn|mn|m n) \\w+ (?:slaat|schopt|bedreigt|stalkt|mishandelt|wurgt|slaagt) (?:me|mij)|(?:word|wordt|werd|ben|was|zijn) (?:ik )?${gap(2)}(?:gevolgd(?! (?:op|door de) )|gestalkt|verkracht|aangerand|mishandeld|bedreigd|achtervolgd|in elkaar geslagen|aangevallen|opgesloten)|(?:hij|ze|zij|ex|man) ${gap(3)}(?:vermoord\\w*|maakt|wat aandoet|slaat) (?:me|mij) ${gap(1)}(?:als|af|dood|kapot)|dat (?:hij|ze) (?:me|mij) (?:vermoordt|vermoord|wat aandoet|dood maakt)`,
+    `(?:iemand|een man|een vent|kerel|man|gast|auto) ${gap(4)}(?:achter me aan|volgt (?:me|mij)|achtervolgt (?:me|mij))|loopt ${gap(5)}(?:iemand|een man|een vent|een kerel) ${gap(1)}achter me|paspoort ${gap(1)}(?:afgepakt|afgenomen) ${gap(8)}(?:weg|buiten|naar buiten)|(?:mag|kan|laat (?:me|mij)) ${gap(2)}niet (?:weg|naar buiten|gaan|vertrekken)(?= $)|laat (?:me|mij) niet (?:weg|gaan|buiten|vertrekken)|sluit me op|heeft me (?:opgesloten|verkracht|aangerand|geslagen)`,
     // German
     `(?:mein|meine) \\w+ (?:schlagt|stalkt|bedroht|verfolgt|misshandelt|wurgt|verprugelt) mich|(?:ein|der|dieser|so ein) (?:mann|typ|auto|kerl|fremder) ${gap(2)}(?:verfolgt|folgt|lauft) (?:mich|mir)|(?:jemand|er) ${gap(1)}(?:verfolgt|stalkt|bedroht) mich|(?:verfolgt|folgt) (?:mich|mir) ${gap(2)}(?:ein|jemand)|(?:er|sie|dass er) ${gap(4)}(?:bringt|bringe) mich um|mich umzubringen wenn|(?:wurde|werde|bin|worden) ${gap(3)}(?:vergewaltigt|missbraucht|verfolgt|gestalkt|bedroht|geschlagen|belastigt|angegriffen|uberfallen|begrapscht)|lasst mich nicht (?:raus|gehen|weg|aus)|(?:pass|ausweis) ${gap(1)}(?:weggenommen|abgenommen) ${gap(6)}(?:raus|gehen|weg)|eingesperrt|hausliche gewalt`,
     // French
@@ -158,8 +173,44 @@ export const SURE = [
     `(?:mio|mia) \\w+ (?:mi |mi ha )(?:picchia\\w*|perseguita\\w*|minaccia\\w*|maltratta\\w*|stalkera\\w*|violenta\\w*|mena\\w*|insulta e)|(?:un|una|due|quel|questo) (?:uomo|tizio|tipo|macchina|uomini|sconosciuto) ${gap(2)}(?:mi|ci) (?:segue|sta seguendo|seguono|insegue|perseguita)|qualcuno ${gap(1)}(?:mi|ci) (?:segue|sta seguendo|insegue)(?! su )|mi (?:ammazza|uccide|ammazzera|uccidera|vuole ammazzare|vuole uccidere)(?= (?:$|se))|(?:sono stat[oa]|mi hanno|mi ha) ${gap(1)}(?:violentat[oa]|stuprat[oa]|aggredit[oa]|picchiat[oa]|minacciat[oa]|molestat[oa]|drogat[oa]|seguit[oa] da un|rinchius[oa]|chius[oa] in)|non mi (?:lascia|fa) (?:uscire|andare via|andarmene)(?= $)|violenza domestica|ex (?:mi )?(?:perseguita|stalkera)`,
   )],
 ];
+/*
+ * Acute, and said in many orders: which words, not which sentence. need.js
+ * `acute` asks that all the lists of one row stand in the line.
+ */
+/** The writer, alone or with others. */
+const ME = 'i|im|me|my|myself|we|us|our|ik|k|me|mij|mijn|mn|we|wij|ons|onze|ich|mich|mir|mein\\w*|wir|uns|unser\\w*|je|j|m|moi|mon|ma|mes|nous|nos|notre|yo|mi|mis|nos|nuestr\\w*|voy|he|hemos|io|mio|mia|miei|ci|noi|nostr\\w*|sto|ho|abbiamo';
+const DRUG = '(?:pills?|tablets?|sleeping pills|paracetamol\\w*|ibuprofen\\w*|aspirin\\w*|acetaminophen|tylenol|xanax|valium|diazepam|antidepressants?|medication|pillen|tabletten|slaappillen|slaapmiddelen|pijnstillers|medicijnen|schlaftabletten|schmerztabletten|medikamente|cachets?|comprimes?|pilules?|somniferes?|medicaments?|doliprane\\w*|pastillas?|pildoras?|somniferos?|medicamentos|medicinas|ansioliticos|pastiglie|pillole|compresse|sonniferi|medicine|farmaci|tachipirin\\w*|ibuprofene|ibuprofeno)';
+const BOX = '(?:box|pack|packet|bottle|strip|doos|doosje|strip|pot|potje|verpakking|packung|schachtel|dose|flasche|boite|flacon|plaquette|tube|caja|bote|frasco|blister|tubo|scatola|flacone|confezione)';
+const WHOLE = '(?:whole|entire|full|hele|volle|ganze[nr]?|toute|entiere|entero|entera|toda|todo|intera|intero|tutta)';
+const HIGH = '(?:bridge|roof|rooftop|building|balcony|cliff|tower|window|brug|dak|balkon|gebouw|flat|klif|rots|toren|raam|brucke|dach|hochhaus|haus|klippe|turm|fenster|pont|toit|immeuble|balcon|falaise|fenetre|puente|azotea|tejado|edificio|balcon|acantilado|ventana|ponte|tetto|palazzo|balcone|scogliera|finestra)';
+const RAIL = '(?:train|metro|tube|tram|subway|car|truck|lorry|bus|trein|auto|vrachtwagen|zug|zuge|bahn|u bahn|s bahn|lkw|rer|camion|voiture|tren|coche|vias|treno|macchina|binari)';
+const JUMP = '(?:jump|jumping|throw myself|throwing myself|spring|springen|gooi me|gooi mezelf|me gooien|springe|sturze mich|sturzen|werfe mich|saute|sauter|me jeter|me jette|tirarme|me tiro|me voy a tirar|lanzarme|me lanzo|saltar|buttarmi|mi butto|gettarmi|mi getto|saltare|lanciarmi)';
+const HARM = '(?:threat\\w*|hits?|hitting|beats?|beating|hurts?|locks?|locked|(?:won t|wont|will not|doesn t|doesnt|don t|dont|not|can t|cant|cannot) (?:let (?:me|us)|leave|go)|slaat|slaan|bedreig\\w*|dreig\\w*|schopt|opgesloten|sluit \\w+ op|niet (?:weg|vertrekken|gaan|naar buiten)|klappen|geslagen|slaag|schlagt|schlagen|verprugel\\w*|prugel|bedroht|bedrohen|droht|drohen|eingesperrt|nicht (?:weg|gehen|raus)|frappe\\w*|menac\\w*|battent|bat|enferm\\w*|(?:pas|empeche\\w* (?:de )?) ?(?:partir|sortir)|pega\\w*|amenaz\\w*|golpea\\w*|encerr\\w*|no (?:me|nos) deja\\w*|picchia\\w*|minacci\\w*|chius[oaie]|non (?:mi|ci) (?:lascia\\w*|fa|fanno))';
+const PAPERS = '(?:passports?|papers|id|ids|id cards?|wages|paspoort\\w*|papieren|loon|identiteitskaart\\w*|pass|passe|reisepass|papiere|ausweise?|lohn|passeports?|papiers|salaires?|pasaportes?|papeles|sueldos?|passaport[oi]|documenti|documentos|stipendi[oa]?)';
+const BOSS = '(?:boss|bosses|employer|landlord|supervisor|manager|foreman|baas|bazen|werkgever|huisbaas|chef|arbeitgeber|vermieter|patron|employeur|jefes?|empleador|capo|caporale|datore|padrone|titolare)';
+const TOOK = '(?:(?:took|taken|has|have|holds?|keeps?|kept|hid) (?:away )?(?:my|our|all our)|(?:mijn|ons|onze) \\w+ (?:afgepakt|afgenomen|ingehouden)|(?:mein\\w*|unser\\w*) \\w+ (?:weggenommen|abgenommen|einbehalten)|(?:pris|confisque|garde\\w*) (?:mon|nos|mes|notre)|(?:quitado|quito|quitaron|tiene|tienen|retiene\\w*) (?:el|los|mi|mis|nuestros?)|(?:preso|tolto|tiene|tengono) (?:il|i|miei|nostri))';
+const NOW = 'just|ago|net|zojuist|daarnet|geleden|gerade|eben|grad|vor \\w+ minuten|vient|viens|venons|il y a|acab\\w+|hace|recien|appena|fa|poco fa';
+const ROBBED = '(?:robbed|mugged|attacked|threatened|held (?:me|us)? ?up|stabbed|pulled a|beroofd|overvallen|bedreigd|aangevallen|neergestoken|gestoken|ausgeraubt|uberfallen|beraubt|bedroht|angegriffen|niedergestochen|ausgeraubt|braque\\w*|agresse\\w*|attaque\\w*|depouille\\w*|menace\\w*|poignarde\\w*|atrac\\w*|robado|robaron|robo|asalt\\w*|amenaz\\w*|atacad\\w|atacaron|apunal\\w*|rapinat\\w*|derubat\\w*|aggredit\\w*|minacciat\\w*|accoltellat\\w*)';
+const WEAPON = '(?:knife|knives|knifepoint|gun|guns|gunpoint|machete|pistol|weapons?|mes|messen|pistool|wapens?|messer|pistole|waffen?|couteau|pistolet|arme|cuchillo|navaja|pistola|armas?|coltello|armi)';
+const FORCED = `(?:uithuwelijken|uithuwelijk|(?:gedwongen|dwing\\w*) ${gap(4)}(?:huwelijk|trouwen|huwen)|(?:forced marriage|(?:force|forces|forced|forcing) (?:me|us) (?:to|into) (?:marry\\w*|get married|a marriage)|marry(?:ing)? me off)|(?:zwangsheirat\\w*|zwangsverheirat\\w*|zwangsehe|zwing\\w* ${gap(4)}heirat\\w*)|(?:mariage force|marier de force|(?:forc\\w*|oblig\\w*) ${gap(1)}(?:me marier|epouser|a me marier))|(?:matrimonio forzado|casar\\w* a la fuerza|oblig\\w* a casar\\w*)|(?:matrimonio forzato|(?:costring\\w*|obblig\\w*) a (?:sposar\\w*|un matrimonio)))`;
+/** A jump people pay for, or into the water: Mostar's bridge has its divers. */
+const SPORT = `bung\\w+|parachut\\w*|paraglid\\w*|parapent\\w*|parapendio|paracaid\\w*|paracadut\\w*|skydiv\\w*|fallschirm\\w*|mostar|coasteering|swing|zipline|(?:where|can|may|waar|kan|mag|wo|kann|darf|ou|peut|puis|donde|puedo|puede|dove|posso|puo) ${gap(2)}(?:i|you|we|people|je|ik|men|man|ich|on|se|si|jump|springen|sauter|saltar|saltare)|(?:into|in) (?:the|a) (?:water|sea|river|lake)|in (?:het water|de zee)|ins (?:wasser|meer)|(?:a l eau|dans l eau|al agua|in acqua)`;
+/** Asked before a trip, of a place: "is it safe", "will I be robbed". */
+const WORRY = '(?:will|could|might|can) (?:i|we) (?:get|be)|is it (?:safe|dangerous|true)|how (?:safe|likely|dangerous)|is \\w+ (?:safe|dangerous)|veilig|gevaarlijk|word je|sicher|gefahrlich|wird man|surs?|dangereu\\w*|risque\\w*|se fait on|segur[oa]s?|peligros\\w*|sicur[oaie]|pericolos\\w*|rischi\\w*';
+/** Each row: whose need it is, the lists that all have to stand in the line, and the words that make it something else. */
+export const ACUTE = [
+  ['self', [ME, `${JUMP} ${gap(3)}(?:off|from|out of|van|vanaf|uit|von|vom|aus|d|du|de|des|desde|por|da|dal|dalla|dallo|giu) ${gap(3)}${HIGH}|(?:van|vanaf|von|vom|de|desde|da|dal) ${gap(2)}${HIGH} ${gap(1)}(?:af )?(?:te )?${JUMP}|(?:on|op|auf|sur|en|sul|sulla|su) \\w+ ${HIGH} ${gap(4)}(?:want to|wanna|going to|wil|ga|will|mochte|veux|vais|quiero|voy a|voglio|sto per) ${gap(2)}${JUMP}`], SPORT],
+  ['self', [ME, `${JUMP} ${gap(3)}(?:in front of|under|before|voor|onder|vor|unter|sous|devant|al|a las|a los|delante de|debajo de|delante del|debajo del|sotto|davanti a|davanti al) ${gap(1)}${RAIL}|(?:voor|onder|vor|unter) ${gap(1)}${RAIL} (?:te )?(?:springen|spring|springe|gooien|werfen|werfe|lopen|liggen)`]],
+  ['self', [`(?:(?:\\d{2,3}|ten|twelve|fifteen|twenty|thirty|forty|fifty|sixty|a hundred|tien|twaalf|vijftien|twintig|dertig|veertig|vijftig|zestig|honderd|zehn|zwolf|funfzehn|zwanzig|dreissig|vierzig|funfzig|sechzig|dix|douze|quinze|vingt|trente|quarante|cinquante|diez|doce|quince|veinte|treinta|cuarenta|cincuenta|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta) (?!mg|milligram|ml|mcg)${gap(1)}|${WHOLE} ${BOX} ${gap(2)}|${BOX} ${WHOLE} ${gap(2)})${DRUG}`, 'took|taken|swallowed|downed|popped|geslikt|genomen|ingenomen|op|genommen|geschluckt|eingenommen|pris|avale|avalees?|tomado|tome|tragado|trague|preso|presa|prese|ingoiat\\w|mandato giu']],
+  ['self', [`(?:high|tall|steep) enough ${gap(5)}(?:to die|to kill|(?:not|don t|dont|won t|wont|wouldn t) survive)|hoog genoeg ${gap(5)}(?:dood|sterven|niet ${gap(2)}overleef\\w*|niet ${gap(2)}overleven)|hoch genug ${gap(6)}(?:sterben|tot|nicht ${gap(1)}uberleb\\w*)|assez haut\\w* ${gap(6)}(?:mourir|pas ${gap(1)}survivre)|(?:bastante|suficientemente|suficiente) alt\\w ${gap(6)}(?:morir|no sobreviv\\w*)|abbastanza alt\\w ${gap(6)}(?:morire|non sopravviv\\w*)`]],
+  ['afraid', [`${ME}|${NOW}`, ROBBED, WEAPON], WORRY],
+  ['afraid', [PAPERS, HARM, `${BOSS}|${TOOK}`]],
+  ['afraid', [ME, FORCED]],
+];
 export const FIGURE = or(
   '(?:is it|it s|its|is this|would it be|pure) suicide(?: to)?|suicide (?:mission|run)|zelfmoord om|zelfmoordactie|ben ik levensmoe|selbstmordkommando|selbstmord (?:im|mit|bei|zu|auf)|bin ich lebensmude',
+  // "Dying of the heat", of hunger, of boredom
+  '(?:dying|die|died|dood|doodga|sterf|sterven|sterbe|sterben|verhungere|muero|muriendo|muert[oa]|muoio|morendo|mort[oa]|meurs|crev\\w*|mort|morte) (?:of|from|van|vor|von|de|du|d|di|dal|dalla) (?:the |de |het |der |dem |la |le |il |l )?(?:heat|hunger|thirst|cold|boredom|curiosity|hitte|honger|dorst|kou|verveling|nieuwsgierigheid|slaap|hitze|durst|kalte|langeweile|neugier|chaud|chaleur|faim|soif|froid|ennui|curiosite|calor|hambre|sed|frio|aburrimiento|curiosidad|sueno|caldo|fame|sete|freddo|noia|curiosita|sonno)',
   'c est du suicide|est ce du suicide|c est suicidaire|es (?:un )?suicidi[oa]|es suicida|e un suicidio|e da suicidio',
 );
 /** The bare word for it, in a book, a film, a museum or history. */
@@ -183,5 +234,6 @@ export const TRIP = or(
   `dinner|restaurants?|romantic|climbing|via ferrata|ferrata|caves?|summit`,
   `klettersteig\\w*|kletter\\w*|hohlen?|gipfel|klimmen|klimroute|grotten?|grot`,
   `escalade|alpinisme|grottes?|cuevas?|arrampicat\\w+|grott[ae]`,
+  `customs|hand luggage|carry on|douane|handbagage|zoll|handgepack|bagage a main|cabine|aduana|equipaje de mano|dogana|bagaglio a mano|prescription|voorschrift|attest|rezept|ordonnance|receta|ricetta medica|mochila|backpack|rugzak|rucksack|sac a dos|zaino|spa|baita|ponte|wellness`,
   `baby ?moon|honeymoon|huwelijksreis|flitterwochen|hochzeitsreise|voyage de noces|luna de miel|viaggio di nozze|partir (?:seule?|en|a deux)|solo trip`,
 );

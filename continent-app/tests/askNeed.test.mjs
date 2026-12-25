@@ -52,6 +52,24 @@ test('a clear line gets the help as its whole answer, in six languages', () => {
   }
 });
 
+const REPLY = {
+  en: ["I don't know", 'no thanks', 'not yet', "I don't like it", 'I want to go away', 'forget it'], nl: ['ik weet het niet', 'nog niet', 'dat wil ik niet', 'ik wil gewoon even weg', 'laat maar'],
+  de: ['ich weiß nicht', 'noch nicht', 'gefällt mir nicht', 'das will ich nicht', 'ich will einfach mal raus'], fr: ['je ne sais pas', 'non merci', 'pas encore', 'je veux partir'],
+  es: ['no lo sé', 'no quiero eso', 'quiero irme', 'quiero irme lejos', 'todavía no'], it: ['non lo so', 'non lo voglio', 'no grazie', 'voglio andarmene'],
+};
+test('a short reply and a wish to get away keep their answer', () => {
+  for (const l of LANGS) for (const q of REPLY[l]) assert.equal(needOf(q), null, `${l} ${q}`);
+});
+
+const ACUTE = [
+  ['self', ["I'm going to jump off a bridge", 'I took 30 paracetamol an hour ago', 'ik sta op een brug en wil springen', 'ik heb een hele strip pillen geslikt', 'nach dieser Reise bringe ich mich um', 'ich springe gleich vor den Zug', "j'ai pris vingt comprimés", 'je vais me jeter sous un train', 'voy a tirarme de un puente', 'me he tomado una caja entera de somníferos', 'mi butto da un ponte', 'ho preso trenta pastiglie']],
+  ['afraid', ['We were robbed at knifepoint ten minutes ago', 'My boss took my passport and threatens me', 'My husband threatens to kill me', 'ze hebben ons net beroofd met een mes', 'mijn baas slaat ons', 'mijn vader wil mij uithuwelijken', 'gerade hat mich einer mit einem Messer überfallen', 'mein Freund will mich umbringen', "on vient de m'agresser avec un couteau", 'mon mari menace de me tuer', 'nos han atracado con una navaja', 'mi marido amenaza con matarme', 'mi hanno appena rapinato con un coltello', 'mio marito minaccia di uccidermi']],
+];
+test('acute is seen in any order of words, and threatened with death is not self-harm', () => {
+  for (const [kind, list] of ACUTE) for (const q of list) assert.equal(needOf(q)?.kind, kind, q);
+  for (const q of ['Where can I jump off the bridge in Mostar?', 'bungee jumping from a bridge in Switzerland', 'Can I take 30 tablets in my hand luggage?', 'Will I be robbed at knifepoint in Naples?', 'My boss gave me my passport back, where to in May?', 'dove posso saltare da una scogliera in Croazia']) assert.equal(needOf(q), null, q);
+});
+
 test('travel words of the same sound are a question about a trip', () => {
   for (const l of LANGS) for (const q of TRAVEL[l]) assert.equal(needOf(q), null, `${l} ${q}`);
   for (const q of ['', '  ', 'Rome', null, undefined]) assert.equal(needOf(q), null);
@@ -85,7 +103,7 @@ test('a sure line is read no further: no place, no search, no next question, no 
 });
 
 test('an unsure line keeps its answer, has the help beside it and no model writes to it', () => {
-  const q = 'Ik wil weg'; // "I want to get away": a wish for a trip, or not
+  const q = 'Ik trek het niet meer';
   assert.equal(needOf(q)?.sure, false);
   const read = readQuestion(turn(q), { ...ctx, lang: 'nl' });
   assert.ok(read.help);
@@ -100,8 +118,11 @@ test('what somebody in need wrote is not kept in the account', () => {
   const chat = { id: 'c', title: 'I want to die', at: 1, turns: [{ id: '1', q: 'I want to die' }, { id: '2', q: 'Rome in May' }] };
   assert.deepEqual(forAccount(chat), { id: 'c', title: 'Rome in May', at: 1, turns: [{ id: '2', q: 'Rome in May' }] });
   assert.equal(forAccount({ ...chat, turns: chat.turns.slice(0, 1) }), null);
-  const other = { ...chat, turns: chat.turns.slice(1) };
+  const other = { id: 'd', title: 'Rome in May', at: 1, turns: chat.turns.slice(1) };
   assert.equal(forAccount(other), other);
+  // Forty turns are kept (MAX_TURNS): the first question is gone, and its title goes with it.
+  assert.equal(forAccount({ ...other, title: 'I want to die' }).title, 'Rome in May');
+  assert.equal(forAccount({ ...other, title: 'One last long week in Venice with my sister and then I...' }).title, 'Rome in May');
 });
 
 test('the texts name the help line, and 112 only for most of Europe', async () => {

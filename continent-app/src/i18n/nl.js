@@ -8606,7 +8606,7 @@ export const nl = {
   "askChat.outside.flights": "Vluchten naar {place} zoeken op Google Flights",
   "askChat.refuse.lead": "Viantra helpt hier niet mee.",
   "askNeed.self": "Dat klinkt heel zwaar, en je hoeft het niet alleen te dragen. Praat nu met iemand: op findahelpline.com staan gratis hulplijnen. Bij gevaar bel je het lokale noodnummer, in het grootste deel van Europa 112.",
-  "askNeed.afraid": "Dit is niet oké, en het ligt niet aan jou. Ben je nu in gevaar, bel het lokale noodnummer, in het grootste deel van Europa 112. Op findahelpline.com vind je iemand om gratis mee te praten.",
+  "askNeed.afraid": "Dit is niet oké, en het ligt niet aan jou. Ben je nu in gevaar, bel het lokale noodnummer, in het grootste deel van Europa 112. Wil je praten: op findahelpline.com staan gratis hulplijnen.",
   "askNeed.also": "Heb je het zwaar? Je hoeft het niet alleen te dragen: op findahelpline.com staan gratis hulplijnen. Bij gevaar bel je het lokale noodnummer, in het grootste deel van Europa 112.",
   "askChat.offtopic.lead": "Viantra weet alleen iets van reizen in Europa.",
   "askChat.lacking.lead": "Viantra heeft {place} nog niet.",

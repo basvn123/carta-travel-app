@@ -9187,7 +9187,7 @@ export const en = {
   "askChat.outside.flights": "Search flights to {place} on Google Flights",
   "askChat.refuse.lead": "Viantra can't help with that.",
   "askNeed.self": "That sounds very heavy, and you don't have to carry it alone. Talk to someone now: findahelpline.com lists free help lines. In danger, call the local emergency number, 112 in most of Europe.",
-  "askNeed.afraid": "That is not okay, and it's not your fault. If you're in danger now, call the local emergency number, 112 in most of Europe. On findahelpline.com you find someone to talk to, free of charge.",
+  "askNeed.afraid": "That is not okay, and it's not your fault. If you're in danger now, call the local emergency number, 112 in most of Europe. For someone to talk to: findahelpline.com lists free help lines.",
   "askNeed.also": "Having a hard time? You don't have to carry it alone: findahelpline.com lists free help lines. In danger, call the local emergency number, 112 in most of Europe.",
   "askChat.offtopic.lead": "Viantra only knows about travelling in Europe.",
   "askChat.lacking.lead": "Viantra doesn't have {place} yet.",

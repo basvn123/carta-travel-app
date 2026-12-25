@@ -8595,7 +8595,7 @@ export const de = {
   "askChat.outside.flights": "Flüge nach {place} auf Google Flights suchen",
   "askChat.refuse.lead": "Dabei kann Viantra nicht helfen.",
   "askNeed.self": "Das klingt sehr schwer, und du musst es nicht allein tragen. Sprich jetzt mit jemandem: findahelpline.com nennt kostenlose Hilfe. Bei Gefahr ruf den örtlichen Notruf, in den meisten Ländern Europas 112.",
-  "askNeed.afraid": "Das ist nicht in Ordnung, und es ist nicht deine Schuld. Bist du jetzt in Gefahr, ruf den örtlichen Notruf, in den meisten Ländern Europas 112. Auf findahelpline.com findest du kostenlos jemanden zum Reden.",
+  "askNeed.afraid": "Das ist nicht in Ordnung, und es ist nicht deine Schuld. Bist du jetzt in Gefahr, ruf den örtlichen Notruf, in den meisten Ländern Europas 112. Zum Reden: findahelpline.com nennt kostenlose Hilfe.",
   "askNeed.also": "Geht es dir nicht gut? Du musst es nicht allein tragen: findahelpline.com nennt kostenlose Hilfe. Bei Gefahr ruf den örtlichen Notruf, in den meisten Ländern Europas 112.",
   "askChat.offtopic.lead": "Viantra kennt sich nur mit Reisen in Europa aus.",
   "askChat.lacking.lead": "Viantra hat {place} noch nicht.",

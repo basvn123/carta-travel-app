@@ -73,9 +73,14 @@ export function upsertChat(list, chat) {
  * stays on their device. Null when nothing else was asked.
  */
 export function forAccount(chat) {
-  const turns = (chat.turns || []).filter((t) => !needOf(t.q)?.sure);
-  if (turns.length === (chat.turns || []).length) return chat;
-  return turns.length ? { ...chat, turns, title: titleOf(turns[0].q) } : null;
+  const all = chat.turns || [];
+  const turns = all.filter((t) => !needOf(t.q)?.sure);
+  if (!turns.length) return all.length ? null : chat;
+  // The title is the first question, also once that turn is dropped (MAX_TURNS): one that was cut, or that is such a line, goes.
+  const title = chat.title || '';
+  const stale = !all.some((t) => titleOf(t.q) === title) && (needOf(title) || title.endsWith('...'));
+  if (turns.length === all.length && !stale) return chat;
+  return { ...chat, turns, title: titleOf(turns[0].q) };
 }
 
 export function removeChat(list, id) {

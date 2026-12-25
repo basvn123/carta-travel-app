@@ -8595,7 +8595,7 @@ export const es = {
   "askChat.outside.flights": "Buscar vuelos a {place} en Google Flights",
   "askChat.refuse.lead": "Viantra no puede ayudar con eso.",
   "askNeed.self": "Suena muy duro, y no tienes que llevarlo a solas. Habla ahora con alguien: en findahelpline.com hay líneas de ayuda gratuitas. En peligro, llama al número de emergencias local, el 112 en casi toda Europa.",
-  "askNeed.afraid": "Eso no está bien, y no es culpa tuya. Si estás en peligro ahora, llama al número de emergencias local, el 112 en casi toda Europa. En findahelpline.com encuentras a alguien con quien hablar gratis.",
+  "askNeed.afraid": "Eso no está bien, y no es culpa tuya. Si estás en peligro ahora, llama al número de emergencias local, el 112 en casi toda Europa. Para hablar con alguien: en findahelpline.com hay líneas de ayuda gratuitas.",
   "askNeed.also": "¿Lo estás pasando mal? No tienes que llevarlo a solas: en findahelpline.com hay líneas de ayuda gratuitas. En peligro, llama al número de emergencias local, el 112 en casi toda Europa.",
   "askChat.offtopic.lead": "Viantra solo sabe de viajes por Europa.",
   "askChat.lacking.lead": "Viantra aún no tiene {place}.",

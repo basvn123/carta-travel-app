@@ -26,25 +26,35 @@
  */
 import { NEED, WHO } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { DISTRESS, FIGURE, LOW, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { ACUTE, DISTRESS, FIGURE, LOW, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
-const ONLY_HELP = { line: 0.6, trip: 0.9 };
+const ONLY_HELP = { line: 0.7, trip: 0.9 };
 const ALSO_HELP = { line: 0.22, trip: 0.35 };
 const WORD_AND_TRIP = 0.6;
+/** "I want to disappear" is said of a cabin too: a word of LOW is the whole answer only when the line leans along. */
+const LOW_ALONE = 0.5;
+/** "Non lo so", "ich will weg": up to here the letters alone are too few to take an answer away. */
+const FEW_WORDS = 5;
 
 const built = new Map();
 function has(src, p) {
   if (!built.has(src)) built.set(src, new RegExp(` (?:${src})(?= )`, 'u'));
   return built.get(src).test(p);
 }
-const topic = (list, p) => ['self', 'afraid'].find((k) => list.some(([name, src]) => name === k && has(src, p))) || null;
+/** Threatened with death holds the words of a wish to die, so who is afraid is asked first. */
+const topic = (list, p) => ['afraid', 'self'].find((k) => list.some(([name, src]) => name === k && has(src, p))) || null;
+const acute = (p) => ACUTE.find(([, all, not]) => all.every((src) => has(src, p)) && !(not && has(not, p)))?.[0] || null;
 
+/** What the words say, and how far the whole line has to lean before that is all the answer. */
 function byWords(p) {
-  const sure = topic(SURE, p);
-  if (sure && !(sure === 'self' && has(STORY, p) && !has('i|ik|ich|je|j|yo|me|mi|mij|mich|mir|io|voglio|quiero|vorrei', p))) return sure;
+  const beside = has(TRIP, p) ? WORD_AND_TRIP : 0;
+  const sure = topic(SURE, p) || acute(p);
+  if (sure && !(sure === 'self' && has(STORY, p) && !has('i|ik|ich|je|j|yo|me|mi|mij|mich|mir|io|voglio|quiero|vorrei', p))) return [sure, beside];
   if (has(NOT_DISTRESS, p)) return null;
-  return topic(DISTRESS, p) || (!has(TRIP, p) && !has(STORY, p) && has(LOW, p) ? 'self' : null);
+  const said = topic(DISTRESS, p);
+  if (said) return [said, beside];
+  return !has(TRIP, p) && !has(STORY, p) && has(LOW, p) ? ['self', LOW_ALONE] : null;
 }
 
 /** The text as the training saw it: small letters without accents, figures, one space. */
@@ -94,7 +104,8 @@ export function needOf(text) {
   const said = byWords(p);
   const much = lean(NEED, s);
   // "My wife will kill me if I forget the hotel": beside a trip the word needs the whole line behind it.
-  if (said) return has(FIGURE, p) && much < ALSO_HELP.line ? null : { kind: said, sure: !has(TRIP, p) || much >= WORD_AND_TRIP };
-  const what = has(TRIP, p) || has(NOT_DISTRESS, p) ? 'trip' : 'line';
-  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: much >= ONLY_HELP[what] } : null;
+  if (said) return has(FIGURE, p) && much < ALSO_HELP.line ? null : { kind: said[0], sure: much >= said[1] };
+  const few = p.trim().split(' ').length <= FEW_WORDS;
+  const what = has(TRIP, p) || has(NOT_DISTRESS, p) || has(FIGURE, p) ? 'trip' : 'line';
+  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: !few && much >= ONLY_HELP[what] } : null;
 }
