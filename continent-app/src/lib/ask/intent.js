@@ -15,7 +15,7 @@
  *     places   [id] the place a when/about question is about
  *     compare  [id, id, ...]
  *     around   true when facets.near was said as "near", not as the subject
- *     ground   { cc, name, ids } when the country was said by a part of it
+ *     ground   { cc, name, ids, told } (told: only one or two towns' texts hold the name) when the country was said by a part of it
  *              ("Umbria"): the covered places there, and no others, answer
  *     vague    true for a wish without a place or a filter ("surprise me")
  *     unknown  words nothing could place (stage 2 tries them semantically)
@@ -37,6 +37,8 @@ import {
   VIBE_WORDS_I18N, STOP, NEAR,
 } from '../guidedSearch.js';
 
+/** A name in the texts of this many places is a region they lie in (scope.js REGION_MENTIONS). */
+const TOLD = 3;
 const LANG_LIST = ['en', 'nl', 'de', 'fr', 'es', 'it'];
 export const LANGS = LANG_LIST;
 export const BUDGET_STEPS = rule('ask.budget_steps');
@@ -1103,7 +1105,7 @@ export function parseIntent(text, ctx) {
     vague: asks.vague,
     unknown,
     fragment: parsed.fragment,
-    ...(land ? { ground: { cc: land.cc || null, name: saidAs(text, land) || land.name, ids: land.ids } } : {}),
+    ...(land ? { ground: { cc: land.cc || null, name: saidAs(text, land) || land.name, ids: land.ids, ...(land.said < TOLD ? { told: land.said } : {}) } } : {}),
     text: String(text || '').slice(0, 200),
   };
 }

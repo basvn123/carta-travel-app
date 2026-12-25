@@ -98,8 +98,6 @@ export function readQuestion(turn, ctx) {
 const placed = (r) => !!(r.place || r.kind?.near || r.kind?.state.cc.length || r.intent?.places?.length || r.intent?.compare?.length || r.intent?.ground || ['near', 'area', 'country'].some((k) => has(r.intent?.facets?.[k])));
 const idsOf = (r) => [r.place, r.intent?.facets?.near, ...(r.intent?.places || []), ...(r.intent?.compare || [])].filter(Boolean);
 const asksFor = (r) => placed(r) || !!r.kind || Object.values(r.intent?.facets || {}).some(has) || !!r.intent?.budget?.total;
-/** A name in the texts of this many places is a region they lie in (scope.js REGION_MENTIONS). */
-const TOLD = 3;
 /** Below this many people a place is no better guess than the strange word beside it. */
 const BIG = 100000;
 
@@ -121,7 +119,7 @@ function withUnread(turn, ctx, r) {
   const unknown = r.intent?.unknown;
   // One or two towns tell of it ("Francis Xavier" is a church in one): they may stand, and the chat says it is no place it knows.
   const { ground } = r.intent || {};
-  if (ground?.said < TOLD) return { ...r, unread: [ground.name] };
+  if (ground?.told) return { ...r, unread: [wholeName(turn.q, ground.name, { lang }) || ground.name] };
   const names = unreadNames(turn.q, unknown, { lang }).filter((x) => !(r.sights || []).some((s) => x.said.includes(s.said) || s.said.includes(x.said)));
   if (!names.length) {
     // "Cycling near the persistence of memory": Europe's best rides are not near it.
@@ -196,7 +194,7 @@ function onlyOne(turn, ctx, r) {
 
 /** Every run of words in a name, the longest first. */
 function partsOf(name) {
-  const w = name.split(/\s+/);
+  const w = name.split(/[\s-]+/);
   return w.flatMap((_, i) => w.slice(i).map((__, k) => w.slice(i, i + k + 1).join(' '))).sort((a, b) => b.length - a.length);
 }
 

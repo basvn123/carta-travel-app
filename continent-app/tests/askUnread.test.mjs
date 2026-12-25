@@ -96,12 +96,17 @@ test('the longer name, the pair and the thing behind "near" are read from the qu
 });
 
 test('a part of a name is not the name: the whole one is said, without the places near the part', { skip }, () => {
-  for (const [lang, q, whole] of [['de', 'meine Tochter redet seit Jahren von Monte Rosa', 'Monte Rosa'], ['en', 'cycling near Ring of Kerry', 'Ring of Kerry'], ['de', 'Brmeen oder Hannover fürs Wochenende', 'Brmeen oder Hannover']]) {
+  for (const [lang, q, whole] of [['de', 'meine Tochter redet seit Jahren von Monte Rosa', ['Monte Rosa']], ['en', 'cycling near Rosa Klebb', ['Rosa Klebb']], ['de', 'Brmeen oder Hannover fürs Wochenende', ['Brmeen', 'Hannover']]]) {
     const r = read(lang, q);
-    assert.deepEqual([r.scope?.kind, r.scope?.place, r.scope?.nearest], ['lacking', whole, []], q);
+    // With the gazetteer it is a place Viantra lacks, without it (CI) a name it cannot search for.
+    const said = [r.scope?.place, ...(r.unread || [])].join(' ');
+    assert.ok(whole.every((x) => said.includes(x)) && !/Tochter|Jahren/.test(said), `${q}: ${said}`);
+    assert.deepEqual([r.place, r.scope?.nearest || []], [null, []], q);
   }
   for (const [lang, q, said] of [['en', 'We have to go to Jack London', 'Jack London'], ['es', 'mi novia lleva meses hablando de Paris Hilton', 'Paris Hilton'], ['es', 'zahara de los atunes, dónde comer', 'zahara de los atunes']]) assert.deepEqual(read(lang, q).unread, [said], q);
   assert.equal(read('es', 'zahara de los atunes, dónde comer').lost, true);
+  assert.notEqual(read('en', 'Jean-Paul II with the kids').place, 'gem:st-michaels-mount');
+  assert.equal(read('en', 'two nights in Aix-en-Provence').place, 'gem:aix');
   assert.equal(read('es', 'dos noches en Zahara de la Sierra').place, 'gem:zahara-de-la-sierra');
 });
 

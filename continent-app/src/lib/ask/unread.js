@@ -102,6 +102,9 @@ export function unreadNames(text, unknown, { lang = 'en' } = {}) {
     let run = list.slice(from, last + 1);
     // "Nähe von Gilgamesch": the word of asking is no part of the name.
     while (run.length > 1 && (ASKED.has(run[0].f) || run[0].small)) run = run.slice(1);
+    // "seit Jahren von Monte Rosa"; "Otto von Bismarck" stays whole.
+    const von = lang === 'de' ? run.findIndex((x) => x.w === 'von') : -1;
+    if (von > 0 && run.slice(von + 1).filter((x) => x.up).length > 1) run = run.slice(von + 1);
     const strange = run.filter((x) => x.up && missed(x));
     if (!strange.length) continue;
     // One word that opens a longer question ("Fietsen bij ...") says nothing.
@@ -116,7 +119,8 @@ export function unreadNames(text, unknown, { lang = 'en' } = {}) {
       tied: or || AFTER_LEAD.test(before),
     });
   }
-  return out.slice(0, MOST);
+  // Beside a name that is sure, a German noun is no second one.
+  return (out.some((x) => x.sure) ? out.filter((x) => x.sure) : out).slice(0, MOST);
 }
 
 const cased = (s, lang) => { const list = tokensOf(s); return { list, runs: runsOf(s, list, () => false, lang).map(({ from, last }) => ({ from, last, at: list[from].at, end: list[last].end })) }; };
@@ -168,6 +172,8 @@ export function inLonger(text, said, unknown, { lang = 'en' } = {}) {
   const left = new Set((unknown || []).flatMap((w) => fold(w).split(' ')));
   const list = tokensOf(s);
   const strange = (x) => !!x && x.up && !x.small && x.f.length > 2 && x.f.split(' ').some((f) => left.has(f)) && !(x.opens && list.length > 2 && lang === 'de');
+  // "Paul" in "Jean-Paul".
+  if (list.some((x) => x.f !== key && x.up && ` ${x.f} `.includes(` ${key} `) && x.f.split(' ').some((f) => left.has(f)))) return true;
   for (let i = 0; i < list.length; i++) {
     for (let j = i; j < Math.min(list.length, i + 6); j++) {
       if (list.slice(i, j + 1).map((x) => x.f).join(' ') !== key) continue;
