@@ -57,7 +57,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 import explore_overlay as ov  # noqa: E402
 
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41mday.csv?sst"
-UA = {"User-Agent": "CartaSeaTemp/1.0 (https://carta-europetravel.com; bas.vannieuwenhuyse123@gmail.com)"}
+UA = {"User-Agent": "CartaSeaTemp/1.0 (https://carta-europetravel.com; Viantra)"}
 YEAR_FROM, YEAR_TO = 2017, 2022
 STRIDE = 3                      # x 0.01 degree
 BEACH_MAX_KM = 6.0

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { todayISO } from '../../lib/dates.js';
 import { loadStandalonePlans, persistStandalonePlans, persistAssignments, persistPrefs } from '../dayPlanStore.js';
 import { itemDwell } from '../dayDraft.js';
@@ -36,15 +36,21 @@ export function useDayExports({
     });
   };
 
-  // Nothing on the screen says a file is being made, so people tap again: that tap must not make
-  // a second file and send every request twice. Per plan, because another plan is another file.
+  // Making a file can take some seconds, so people tap again: that tap must not make a second
+  // file and send every request twice. Per plan, because another plan is another file.
   const making = useRef(new Set());
-  const oneAtATime = (kind, make) => async () => {
+  const [madeNow, setMadeNow] = useState([]); // the same files, for the busy buttons
+  // The answer is the file on its way, or null at once when none is made: the pass is asked for
+  // before anything waits, so its dialog opens and the Share sheet closes in the same moment and
+  // the keyboard stays in the dialog.
+  const oneAtATime = (kind, gate, make) => () => {
     const file = `${kind}:${plan?.id}`;
-    if (making.current.has(file)) return;
+    if (making.current.has(file) || !paywall.require(gate)) return null;
     making.current.add(file);
-    try { await make(); } finally { making.current.delete(file); }
+    setMadeNow([...making.current]);
+    return make().finally(() => { making.current.delete(file); setMadeNow([...making.current]); });
   };
+  const fileBusy = { pdf: madeNow.includes(`pdf:${plan?.id}`), ics: madeNow.includes(`ics:${plan?.id}`) };
 
   // Snapshot a trip-based day plan (saved trip / trip draft) into the local
   // day-plan store, so it shows up under Saved trips like any standalone plan.
@@ -77,8 +83,7 @@ export function useDayExports({
   // T433: the Figtree booklet (lib/dayPdf.js), loaded on the tap so jsPDF
   // never rides in the day planner's own chunk. Every day is routed and timed
   // by the same checker and clock as the screen.
-  const downloadPdf = oneAtATime('pdf', async () => {
-    if (!paywall.require('export')) return;
+  const downloadPdf = oneAtATime('pdf', 'export', async () => {
     const [{ downloadDayPdf }, dayOf] = await Promise.all([import('../../lib/dayPdf.js'), daysForFile()]);
     await downloadDayPdf({
       label: plan?.label || '',
@@ -111,8 +116,7 @@ export function useDayExports({
 
   // Every planned day as timed calendar blocks, spoken in the same clock the
   // timeline shows, so the plan lands in Google/Apple/Outlook calendars.
-  const downloadIcsFile = oneAtATime('ics', async () => {
-    if (!paywall.require('exportCal')) return;
+  const downloadIcsFile = oneAtATime('ics', 'exportCal', async () => {
     const ok = openDayPlanIcs({ stop, stops, plan, dayOf: await daysForFile(), t });
     if (ok) {
       // The day planner's own words: the trip's hint spoke of "every flight
@@ -170,5 +174,5 @@ export function useDayExports({
   };
   // W1-L1: back from a pass bought at the day's PDF button, "Do it now" prints it.
   useResume('export', downloadPdf);
-  return { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay };
+  return { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, fileBusy, shareDayLink, shareDay };
 }

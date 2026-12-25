@@ -34,7 +34,7 @@ TOKEN_ENV = "CARTA_MAPILLARY_TOKEN"
 BBOX_DEG = 0.005          # half the documented ceiling, on purpose
 FIELDS = "id,geometry,captured_at,is_pano,quality_score,thumb_1024_url"
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 
 
 def existence_proof(lat, lon, limit=8, token=None):

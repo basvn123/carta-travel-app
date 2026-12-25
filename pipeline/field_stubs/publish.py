@@ -43,6 +43,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -166,8 +167,12 @@ def main(argv=None):
 
     failed = []
     for layer in a.layer:
-        rc = gate.run(layer, "HEAD", None, a.allow_row_loss, False, prev_dir=snap,
-                      max_row_loss=a.max_row_loss)
+        try:
+            rc = gate.run(layer, "HEAD", None, a.allow_row_loss, False, prev_dir=snap,
+                          max_row_loss=a.max_row_loss)
+        except Exception:       # a gate that breaks has checked nothing, so the old files go back
+            traceback.print_exc()
+            rc = 1
         if rc != 0:
             failed.append(layer)
     if failed:

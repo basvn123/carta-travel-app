@@ -68,7 +68,7 @@ LAYERS = {
 RANK_VERSION = selection.MODEL["photo_rank"]
 
 UA = ("CartaPhotos/1.0 (https://carta-europetravel.com; "
-      "bas.vannieuwenhuyse123@gmail.com)")
+      "Viantra)")
 PACE_S = 0.3          # between thumbnail fetches; CPU dominates anyway
 _last_fetch = [0.0]
 
