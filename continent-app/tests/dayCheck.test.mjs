@@ -104,6 +104,36 @@ test("what is not a place to visit", () => {
   assert.ok(codes(dayCheck({ date: JAN, stops: [stop(1, { name: "Rome" })] }, { town: "Rome" })).includes("not_a_place"));
 });
 
+test("odd input never throws, and never turns into a pass", () => {
+  const bare = Object.create(null); // no toString: String() throws on it
+  const odd = [undefined, null, 0, 5, -1, NaN, Infinity, 7n, true, "", "x", "10:00", [], [null], [[1]], {}, { min: 5 }, bare, () => 1, Symbol("s"), new Date(0)];
+  const answers = (r, what) => {
+    assert.ok(["ok", "unsure", "fail"].includes(r.verdict), what);
+    assert.ok(Number.isFinite(r.endMin) && Number.isFinite(r.homeMin), what);
+    assert.equal(r.issues.length, r.counts.fail + r.counts.warn + r.counts.unknown, what);
+  };
+  const good = () => ({ date: WED, startMin: 570, stay: at(0), stops: [stop(1), stop(2)], legs: [{ min: 12, km: 0.9, mode: "walk", status: "ok" }] });
+  for (const v of odd) {
+    const name = typeof v === "symbol" || v === bare ? "odd" : `${typeof v} ${typeof v === "bigint" ? "7n" : JSON.stringify(v)}`;
+    answers(dayCheck(v), name);
+    answers(dayCheck(good(), v), `options ${name}`);
+    for (const k of ["date", "startMin", "stops", "legs", "stay", "stayLeg", "returnLeg"]) answers(dayCheck({ ...good(), [k]: v }), `day.${k} ${name}`);
+    for (const k of ["id", "name", "lat", "lon", "kind", "dwellMin", "arriveMin", "arrive", "departMin", "hours", "heritage", "desc"]) {
+      answers(dayCheck({ ...good(), stops: [stop(1, { [k]: v }), stop(2, { [k]: v })] }, { town: "Rome" }), `stop.${k} ${name}`);
+    }
+    for (const k of ["min", "km", "mode", "status"]) answers(dayCheck({ ...good(), legs: [{ min: 12, km: 1, mode: "walk", status: "ok", [k]: v }] }), `leg.${k} ${name}`);
+    for (const k of ["party", "endBy", "town", "otherDays", "maxLegKm"]) answers(dayCheck(good(), { [k]: v }), `options.${k} ${name}`);
+    for (const k of ["size", "kidAges", "stepFree"]) answers(dayCheck(good(), { party: { [k]: v } }), `party.${k} ${name}`);
+    answers(dayCheck(good(), { otherDays: [v, [v]], party: { kidAges: [v] } }), `in a list ${name}`);
+    answers(dayCheck({ ...good(), stops: [v, stop(2)] }), `a stop that is ${name}`);
+  }
+  // What it cannot read it does not call open, and a lone age is still a child.
+  assert.equal(dayCheck({ ...good(), stops: [stop(1, { hours: {} })] }).stops[0].open, "unknown");
+  assert.equal(issue(dayCheck({ ...good(), stops: [stop(1, { hours: {} })] }), "hours_unknown").data.why, "unreadable");
+  const long = { date: WED, stops: [stop(1), stop(2)], legs: [{ min: 34, km: 2.5, mode: "walk", status: "ok" }] };
+  assert.equal(issue(dayCheck(long, { party: { kidAges: 4 } }), "leg_too_far").data.maxKm, 2);
+});
+
 test("it is pure: no React, no network, no JSON, so an Edge Function can run it", () => {
   for (const f of ["../src/lib/dayCheck.js", "../src/lib/openHours.js", "../src/planner/daySchedule.js"]) {
     const src = readFileSync(new URL(f, import.meta.url), "utf8");

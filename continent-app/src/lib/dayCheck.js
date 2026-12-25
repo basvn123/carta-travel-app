@@ -43,7 +43,7 @@ const ALWAYS_OPEN_NAME = /\b(squares?|plazas?|pla[cç]a|piazza|piazzetta|largo|p
 /** Does a stop have a door that can be shut. */
 export function hasDoor(stop) {
   if (ALWAYS_OPEN.has(stop?.kind)) return false;
-  return !((stop?.kind === 'Square' || !stop?.kind) && ALWAYS_OPEN_NAME.test(stop?.name || ''));
+  return !((stop?.kind === 'Square' || !stop?.kind) && ALWAYS_OPEN_NAME.test(text(stop?.name)));
 }
 
 const TRANSPORT = /\b(airports?|aeropuerto|a[eé]roporto?|a[eé]roport|flughafen|lufthavn|aerodrome|airfield|heliport|air base|bus stop|bus ?stations?|busstation|busbahnhof|autoosta|autogara|tram stop|metro station|subway station|ferry terminal|park and ride|car park|parking)\b/i;
@@ -61,7 +61,16 @@ const HOME = /^(?:immeubles?|apartment building|block of flats|residential build
 const GONE = /\b(?:was|were) (?:a|an|the)\b[^.]{0,180}\b(?:demolished|destroyed|burn(?:ed|t) down|torn down|dismantled|pulled down)\b|\b(?:no longer (?:exists|stands)|has been demolished|was demolished in|now demolished)\b/i;
 const REBUILT = /\b(rebuilt|reconstructed|restored|ruins?|remains|museum)\b/i;
 
-const plain = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// The day comes from a bot or an old plan, and one odd field may not cost the whole check: what is
+// no text is no text, what is no number is no number, and the check says "unknown" about it.
+const text = (v) => (typeof v === 'string' ? v : Number.isFinite(v) ? String(v) : '');
+const num = (v, missing) => {
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v;
+  return Number.isFinite(n) ? n : missing;
+};
+const listOf = (v) => (Array.isArray(v) ? v : []);
+
+const plain = (s) => text(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /**
  * Why a stop is not a place to visit, or null.
@@ -69,7 +78,7 @@ const plain = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').t
  * building keeps its place: Antwerp's station and Barcelona's hospital are sights.
  */
 export function notAPlace(stop, { town = null, month = null } = {}) {
-  const name = stop?.name || '';
+  const name = text(stop?.name);
   if (town && plain(name) === plain(town)) return 'town';
   const listed = Boolean(stop?.heritage);
   if (TRANSPORT.test(name) || stop?.kind === 'Airport') return 'transport';
@@ -80,7 +89,7 @@ export function notAPlace(stop, { town = null, month = null } = {}) {
   if (AREA.test(name.trim())) return 'area';
   if (HOME.test(name)) return 'private';
   if (EVENT.test(name) && !MARKS_EVENT.test(name)) return 'event';
-  const desc = stop?.desc || '';
+  const desc = text(stop?.desc);
   if (GONE.test(desc) && !REBUILT.test(desc)) return 'gone';
   // A ski run without snow is a field: December to March, and April only up high (not known here).
   if (stop?.kind === 'Skiing' && month && month > 3 && month < 12) return 'season';
@@ -89,14 +98,17 @@ export function notAPlace(stop, { town = null, month = null } = {}) {
 
 /** The stable key a repeat is found by: the given id, else the name and the place to 4 decimals. */
 export function stopKey(stop) {
-  if (stop?.id != null && stop.id !== '') return String(stop.id);
+  const id = text(stop?.id);
+  if (id) return id;
   const at = (v) => (Number.isFinite(v) ? v.toFixed(4) : '');
   return `${plain(stop?.name)}|${at(stop?.lat)}|${at(stop?.lon)}`;
 }
 
 /** The party as the clock reads it. */
 export function partyPace({ size = 2, kidAges = [], stepFree = false } = {}) {
-  return { groupSize: size, stepFree, smallChild: (kidAges || []).some((a) => Number(a) < SMALL_CHILD_AGE) };
+  // One age that is not in a list is still a child.
+  const ages = Array.isArray(kidAges) ? kidAges : [kidAges];
+  return { groupSize: num(size, 2), stepFree, smallChild: ages.some((a) => num(a, SMALL_CHILD_AGE) < SMALL_CHILD_AGE) };
 }
 
 const placed = (p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon);
@@ -104,7 +116,7 @@ const CROSSES = new Set(['unrouted', 'unreachable', 'detour']);
 const LEVEL_RANK = { fail: 0, warn: 1, unknown: 2 };
 
 function timesOf(day, stops, legs, stayMin, homeLegMin, startMin) {
-  const given = stops.map((s) => (Number.isFinite(s?.arriveMin) ? s.arriveMin : clockToMin(s?.arrive)));
+  const given = stops.map((s) => (Number.isFinite(s?.arriveMin) ? s.arriveMin : clockToMin(text(s?.arrive))));
   const dwell = stops.map((s) => (Number.isFinite(s?.dwellMin) ? Math.max(0, s.dwellMin) : DEFAULT_DWELL_MIN));
   if (stops.length && given.every((m) => m != null)) {
     return stops.map((s, i) => ({ arriveMin: given[i], departMin: Number.isFinite(s.departMin) ? s.departMin : given[i] + dwell[i] }));
@@ -120,17 +132,19 @@ function timesOf(day, stops, legs, stayMin, homeLegMin, startMin) {
  *            hours, heritage, desc }], legs: [{ min, km, mode, status }], stay, stayLeg, returnLeg }
  * options  { party: { size, kidAges, stepFree }, endBy, town, otherDays: [[id]], maxLegKm }
  * Everything but `stops` may be left out: a day without times is timed here, a leg without
- * minutes is estimated, a stop without `hours` is "unknown".
+ * minutes is estimated, a stop without `hours` is "unknown". Odd input never throws.
  */
 export function dayCheck(day, options = {}) {
-  const stops = Array.isArray(day?.stops) ? day.stops.map((s) => s || {}) : [];
-  const { party = {}, town = null, otherDays = [] } = options || {};
+  const stops = listOf(day?.stops).map((s) => s || {});
+  const { party = {}, otherDays = [] } = options || {};
+  const town = text(options?.town);
+  const iso = text(day?.date);
   const pace = partyPace(party || {});
   const key = paceOf(pace);
   const endBy = Number.isFinite(options?.endBy) ? options.endBy : pace.smallChild ? HOME_BY_CHILD_MIN : HOME_BY_MIN;
   const maxLegKm = Number.isFinite(options?.maxLegKm) ? options.maxLegKm : DAY.maxWalkKm[key];
   const startMin = Number.isFinite(day?.startMin) ? day.startMin : DAY_START_MIN;
-  const date = dateParts(day?.date);
+  const date = dateParts(iso);
   const issues = [];
   const add = (code, level, stop = null, leg = null, data = {}) => issues.push({ code, level, stop, leg, data });
 
@@ -156,7 +170,7 @@ export function dayCheck(day, options = {}) {
   // The stops themselves.
   const seen = new Map();
   const elsewhere = new Map();
-  (otherDays || []).forEach((ids, d) => (ids || []).forEach((id) => elsewhere.set(String(id), d)));
+  listOf(otherDays).forEach((ids, d) => listOf(ids).forEach((id) => elsewhere.set(text(id), d)));
   const states = stops.map((s, i) => {
     const { arriveMin, departMin } = rows[i];
     if (!placed(s)) add('no_position', 'fail', i);
@@ -167,14 +181,15 @@ export function dayCheck(day, options = {}) {
     else seen.set(k, i);
     if (elsewhere.has(k)) add('repeat_other_day', 'warn', i, null, { day: elsewhere.get(k) });
     if (arriveMin < EARLIEST_VISIT_MIN) add('starts_early', 'warn', i, null, { atMin: arriveMin });
-    const state = openFor(s.hours, day.date, arriveMin, departMin);
+    const hours = text(s.hours);
+    const state = openFor(hours, iso, arriveMin, departMin);
     if (state === 'open') return { open: 'open', arriveMin, departMin };
     if (state === 'closed_day') {
-      add('closed_day', 'fail', i, null, { day: DAY_NAMES[date.weekday], nextOpen: nextOpen(s.hours, day.date) });
+      add('closed_day', 'fail', i, null, { day: DAY_NAMES[date.weekday], nextOpen: nextOpen(hours, iso) });
       return { open: 'closed', arriveMin, departMin };
     }
     if (state === 'closed_at_time') {
-      add('closed_at_time', 'fail', i, null, { open: hoursOn(s.hours, day.date).spans, needMin: departMin - arriveMin });
+      add('closed_at_time', 'fail', i, null, { open: hoursOn(hours, iso).spans, needMin: departMin - arriveMin });
       return { open: 'closed', arriveMin, departMin };
     }
     if (!hasDoor(s)) return { open: 'always', arriveMin, departMin };
@@ -187,7 +202,7 @@ export function dayCheck(day, options = {}) {
   const judgeLeg = (leg, index, haveMin) => {
     if (!leg) return;
     const walk = leg.mode !== 'ride' && leg.mode !== 'ferry' && leg.mode !== 'car' && leg.mode !== 'transit';
-    const km = Number(leg.km) || 0;
+    const km = num(leg.km, 0);
     if (walk && CROSSES.has(leg.status)) add('leg_unreachable', 'fail', null, index, { status: leg.status });
     if (walk) {
       footKm += km;

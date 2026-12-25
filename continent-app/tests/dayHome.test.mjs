@@ -1,6 +1,6 @@
 // The line under "Day done" (owner, 2026-12-24; ROADMAP G4, switch 'day-home'): "Home about
-// 17:40", or "Closed on Monday: Prado". Silent without a stay, and never "closed" without a
-// source and a month for the hours.
+// 17:40", or "Closed on Monday: Prado". Silent without a stay, closed or not, and never "closed"
+// without a source and a recent month for the hours, nor of a season.
 // Run: node --test tests/dayHome.test.mjs (continent-app/)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,6 +9,8 @@ import { withFlags } from "../src/lib/flags.js";
 import { fmtClockLoose, clockToMin } from "../src/planner/daySchedule.js";
 import { dayLegs, returnLegFor, stayAnchorFor, stayLegFor, clockDay } from "../src/planner/dayClock.js";
 import { closedStops, dayEndNote, homeAboutMin } from "../src/planner/dayHome.js";
+import { shutThatWeekday } from "../src/lib/openHours.js";
+import { rule } from "../src/lib/price/config.js";
 
 const PARIS = { city: "Paris", lat: 48.8566, lon: 2.3522 };
 const DOOR = { lat: 48.8566, lon: 2.3522 };
@@ -95,11 +97,12 @@ test("a small child walks home slower", () => {
   assert.ok(at({ smallChild: true }) >= at({}));
 });
 
-test("closed: a stop shut that day goes before the way home, with or without a stay", () => {
+test("closed: a stop shut that day goes before the way home, and says nothing without a stay", () => {
   on("old", () => {
     const items = [ITEMS[0], SHUT, ITEMS[2]];
     assert.deepEqual(note(DOOR, { items, date: MONDAY }).out, { closed: ["Prado"] });
-    assert.deepEqual(note(null, { items, date: MONDAY }).out, { closed: ["Prado"] });
+    assert.equal(note(null, { items, date: MONDAY }).out, null);
+    assert.equal(note(LYON, { items, date: MONDAY }).out, null, "a stay in another town");
     assert.ok(note(DOOR, { items, date: TUESDAY }).out.homeMin, "open on Tuesday: the way home again");
   });
 });
@@ -115,6 +118,35 @@ test("closed is never said without a source and a month, nor of hours nobody can
   assert.deepEqual(says({}, TUESDAY), []);
   assert.deepEqual(closedStops(ITEMS, MONDAY), [], "today's catalogue: no hours, so silence");
   assert.deepEqual(closedStops([SHUT, ITEMS[0], { ...SHUT, name: "Thyssen" }], MONDAY), ["Prado", "Thyssen"]);
+});
+
+test("old hours, and hours from a month still to come, say nothing", () => {
+  const says = (hoursMonth, date = MONDAY, today = null) => closedStops([{ ...SHUT, hoursMonth }], date, today).length > 0;
+  assert.equal(rule("hours.max_age_months"), 12);
+  assert.ok(says("2026-07") && says("2027-07"));
+  for (const month of ["2026-06", "1999-05", "2027-08", "2099-01"]) assert.ok(!says(month), month);
+  // Read "next month" by today's clock: a mistake in the data, whatever the date of the trip.
+  assert.ok(says("2027-03", MONDAY, "2027-03-02"));
+  assert.ok(!says("2027-04", MONDAY, "2027-03-02"));
+  assert.ok(says("2027-06", MONDAY, "2027-08-01"), "a day that is over is read by its own date");
+});
+
+test("shut for the season, for a holiday or for years is not \"closed on Monday\"", () => {
+  const shut = (hours, date) => closedStops([{ ...SHUT, hours, hoursMonth: date.slice(0, 7) }], date).length > 0;
+  const WINTER_MON = "2027-01-11";
+  assert.ok(shut("Apr-Oct Tu-Su 10:00-18:00", MONDAY), "in season it is the weekday");
+  assert.ok(!shut("Apr-Oct Tu-Su 10:00-18:00", WINTER_MON), "out of season it is the season");
+  assert.ok(!shut("Apr-Oct 10:00-18:00", WINTER_MON));
+  assert.ok(!shut("Mo-Su 10:00-18:00; Nov-Mar off", WINTER_MON));
+  // The last and the first Mondays around a season: not sure, so silent.
+  assert.ok(!shut("Apr-Oct Tu-Su 10:00-18:00", "2027-03-29"));
+  assert.ok(!shut("Apr-Oct Mo-Su 10:00-18:00", "2027-03-31"));
+  assert.ok(!shut("Mo-Su 10:00-18:00; Jul 12 off", MONDAY), "one day off");
+  assert.ok(!shut("Mo-Su 10:00-18:00; Jul 5-Jul 25 off", MONDAY), "works in July");
+  assert.ok(!shut("Mo-Su 10:00-18:00; 2027 Feb 01-2028 Dec 01 off", MONDAY), "under repair");
+  assert.ok(shut("Nov-Mar Sa-Su 11:00-16:00; Apr-Oct Tu-Su 10:00-18:00", WINTER_MON), "weekends only in winter: shut on Mondays too");
+  assert.equal(shutThatWeekday("Tu-Su 10:00-18:00", null), false);
+  assert.equal(shutThatWeekday("", MONDAY), false);
 });
 
 test("the two lines in six languages hold their figure", async () => {

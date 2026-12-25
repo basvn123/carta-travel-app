@@ -189,13 +189,28 @@ export function openFor(text, iso, fromMin, toMin) {
   return h.spans.some(([a, b]) => fromMin >= a && toMin <= b) ? 'open' : 'closed_at_time';
 }
 
+const dayAfter = ({ year, month, day }, k) => new Date(Date.UTC(year, month - 1, day + k)).toISOString().slice(0, 10);
+
 /** The first date after `iso` the place is open at all, within `days`, or null. */
 export function nextOpen(text, iso, days = 14) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
-  if (!m) return null;
+  const date = dateParts(iso);
+  if (!date) return null;
   for (let k = 1; k <= days; k += 1) {
-    const next = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + k)).toISOString().slice(0, 10);
+    const next = dayAfter(date, k);
     if (hoursOn(text, next).state === 'open') return next;
   }
   return null;
+}
+
+/**
+ * Shut on this date because of its weekday: shut a week earlier and later too, and open on a day
+ * just before and just after. A winter closure, a holiday and hours nobody can read are not that.
+ */
+export function shutThatWeekday(text, iso) {
+  const date = dateParts(iso);
+  if (!date) return false;
+  const state = (k) => hoursOn(text, dayAfter(date, k)).state;
+  const near = [1, 2, 3, 4, 5, 6];
+  return [-7, 0, 7].every((k) => state(k) === 'closed')
+    && near.some((k) => state(-k) === 'open') && near.some((k) => state(k) === 'open');
 }

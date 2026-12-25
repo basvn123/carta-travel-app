@@ -1551,7 +1551,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   };
 
   // The line under Day done: home about, or a stop that is shut that day.
-  const endNote = dayEndNote({ items: assignedItems, date: days[dayIdx], schedule, stay: stayAnchor, stayLeg, party: dayParty });
+  const endNote = dayEndNote({ items: assignedItems, date: days[dayIdx], today, schedule, stay: stayAnchor, stayLeg, party: dayParty });
   // The part of the day each stop starts in, aligned to the stops.
   const dayBands = schedule ? rowBands(schedule) : NO_ASSIGNED;
 

@@ -20,7 +20,8 @@ export const INSIDER_TIPS = [
   'crowdWarning', 'wholeCentreListed', 'freeParking', 'beachDays', 'gatewayFor', 'warmWinter',
 ];
 
-/** `destination` is the town's catalogue row: with E5 the best months come from its one month score. */
+/** `destination` is the town's catalogue row, handed on for E5's one month score. bestMonthsFor does
+ *  not read it yet: the best months are the dossier's own. */
 export function townGuide(dossier, { month = null, destination = null } = {}) {
   const d = dossier || {};
   const best = bestMonthsFor({ best: d.when?.best }, false, destination).best;
