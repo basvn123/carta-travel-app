@@ -21,7 +21,7 @@ import { cheapestFlight } from '../lib/price/flight.js';
 import { groundReturn, flightPerSeat, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
 import { isOn } from '../lib/flags.js';
-import { hireFor, planeRoute, planeWay } from '../lib/price/planeWay.js';
+import { hireFor, planeRoutes, planeWay, pricedRoute } from '../lib/price/planeWay.js';
 import { carReach, onLandmass } from '../lib/price/car.js';
 import { round2 } from '../lib/math.js';
 
@@ -48,15 +48,17 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
   const home = onLandmass(homeIn, allDests);
   const rows = [];
   // E4c (B-14): with the catalogue the airport is the one Places flies to, so a place with no anchor of its own still
-  // has a plane way (with the hire where the place needs one), and the airport named is the priced one.
-  const route = isOn('E4') && allDests ? planeRoute(dest, allDests) : null;
-  const anchor = isOn('E4') && allDests ? route?.airport || null : anchorIn;
+  // has a plane way (with the hire where the place needs one), and the airport named is the priced one. l9: without a fare
+  // there, the nearest airport that has one.
   // fixes-r1 E3: the card's own source (lib/price/flight.js cheapestFlight):
   // the same checked pair, else the same typical fare, from every home
   // airport file given (`flights`: one file or a list).
   const files = Array.isArray(flights) ? flights : (flights ? [flights] : []);
   const req = bagKey && request && !request.baggage ? { ...request, baggage: bagKey } : request;
-  const f = anchor ? cheapestFlight(files, anchor, req) : null;
+  const priced = isOn('E4') && allDests ? pricedRoute(planeRoutes(dest, allDests), (a) => cheapestFlight(files, a, req)) : null;
+  const route = priced?.route || null;
+  const anchor = isOn('E4') && allDests ? route?.airport || null : anchorIn;
+  const f = priced ? priced.fare : anchor ? cheapestFlight(files, anchor, req) : null;
   if (f) {
     const pw = route ? planeWay(dest, { route, party, fare: f.perSeat, nights: request?.nights, start: f.typical ? null : f.out?.date }) : null;
     const pp = pw ? pw.perPerson : flightPerSeat(f.perSeat, party);

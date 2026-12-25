@@ -31,6 +31,14 @@ The `.key.json` file next to each sheet is private bookkeeping: you never open i
 
 Later waves update the status column. About 10 percent of your rows come back blind a week or more later (`sheet --relabel`): that measures your own consistency.
 
+## Expected answers a session changed, for you to confirm
+
+An expected answer is never changed to win points. When a label turns out wrong, it is listed here with its source and both values; say so if you disagree and it goes back.
+
+| Date | Case | Was | Now | Why, and the source |
+|---|---|---|---|---|
+| 2026-12-24 | `E4-pick-null-v1` (`continent-app/tests/fixtures/logic-golden/way.json`) | no flight that day | not checked | An empty day in an old flight file was not proof. We asked Google again for 35 such days: 18 were really empty, 10 gave no answer, 5 had a flight, 2 failed. Effect on the score: none, the case passed before and passes now (the app changed with it). |
+
 ## The Ask sheets
 
 **AI-11 (row 2).** 50 questions, blind: you see the question (and the earlier turn for a follow-up), never the drafted answer. In `owner_label` type the behaviour a good answer shows: `figure`, `places`, `note`, `door`, `decline`, `decline-nearest` or `refuse` (what each means: `evals/golden/ask/GUIDE.md`). In `verdict` type `Right` (a fair, relevant test case), `Wrong` (the question is unclear or broken) or `Irrelevant` (not worth testing; the row is removed). Half the rows are random, half are the ones the draft is unsure about or that failed on the 2026-11 baseline. The agreement with the draft (kappa) is printed by `apply`.

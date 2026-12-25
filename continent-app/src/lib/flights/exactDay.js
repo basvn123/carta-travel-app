@@ -13,23 +13,37 @@
  *   live      the flight line's like-for-like change (receiptDiff), or the
  *             same price
  *
+ * l9 (2026-12-24): a trip that flies but holds no fare asks too. Routes with
+ * only connections are never swept, and a missed sweep turn leaves a route
+ * without a fare for days, so the slot stood open while flights were on
+ * sale (23 of the 41 such days we looked up). When both ways come back with
+ * a flight the slot fills by itself; otherwise it stays as it was.
+ *
  * Pure; the hook is useExactDayFlights in planner/finder/finderHooks.js.
  */
 import { liveKey } from './useLiveFlights.js';
 import { fmtDate } from '../dates.js';
 
-/** The flight's two exact-day searches, or null when it is not a swept Google fare. */
+/** The trip flies, nobody booked it, and its flight has no figure yet (flightSlot's 'open'). */
+export function flightOpen(trip) {
+  const slot = trip?.slots?.find((s) => s.id === 'flight');
+  if (Number.isFinite(slot?.eurGroup) && slot.eurGroup > 0) return false;
+  return Boolean(trip?.gateway?.iata) && !trip.gateway.booked && !['train', 'owncar'].includes(trip.transport);
+}
+
+/** The flight's two exact-day searches: for a swept Google fare or an open slot, else null. */
 export function exactDayQueries(trip) {
   const facts = trip?.slots?.find((s) => s.id === 'flight')?.pick?.facts;
   const queries = trip?.quote?.cartaFlight?.queries;
-  if (!facts || facts.source !== 'swept' || !Array.isArray(queries) || queries.length !== 2) return null;
+  if (!(facts?.source === 'swept' || flightOpen(trip)) || !Array.isArray(queries) || queries.length !== 2) return null;
   return queries.every((q) => q?.o && q?.d && q?.date) ? queries : null;
 }
 
-/** The answers that came back, keyed as quoteTrip reads them; [] while none did. */
+/** The answers that came back, keyed as quoteTrip reads them; [] while none did.
+ *  A list Google had not finished sets no price: its cheapest can be five times the real one. */
 export function exactDayLive(queries, answers) {
   if (!queries) return [];
-  return queries.map((q, i) => [liveKey(q.o, q.d, q.date), answers[i]]).filter(([, a]) => a && Array.isArray(a.flights));
+  return queries.map((q, i) => [liveKey(q.o, q.d, q.date), answers[i]]).filter(([, a]) => a && Array.isArray(a.flights) && !a.partial);
 }
 
 /**
