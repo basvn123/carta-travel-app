@@ -2,6 +2,8 @@ import React from 'react';
 import { loadDossier } from '../lib/dossier.js';
 import { eur } from '../lib/format.js';
 import { bedFromPerPerson } from '../lib/stayPrice.js';
+import { useStaysVersion } from '../lib/staysData.js';
+import { stopBeds } from './stopBeds.js';
 import {
   ParkingIcon, CarIcon, BedIcon, ChevronRightIcon, TrainIcon, BusIcon,
 } from '../components/Icons.jsx';
@@ -17,8 +19,8 @@ import { PlaneIcon } from '../components/TransportIcons.jsx';
  *                          each with its distance, its walk, its fee and a
  *                          directions link built from its coordinate
  *   what is the drive      the trip's own legs, which carry km and minutes
- *   what does a bed cost   the cheapest bed in dossier.sleep.beds, the same
- *                          measured rate the cost panel reads
+ *   what does a bed cost   the cheapest of the beds the place is priced
+ *                          from (stopBeds.js), the rate the cost panel reads
  *   how do I get in        dossier.practical.getting_there, the anchor
  *                          airport and whether a car is needed at all
  *
@@ -119,7 +121,8 @@ function Group({ title, source, children }) {
   );
 }
 
-export function TripPractical({ detail, t }) {
+export function TripPractical({ detail, destinations = null, t }) {
+  useStaysVersion();
   const dossiers = useStopDossiers(detail.stops);
 
   const parkingRows = [];
@@ -153,7 +156,7 @@ export function TripPractical({ detail, t }) {
     }
 
     // A bed for the nights this trip actually spends here.
-    const perNight = bedFromPerPerson(doc.sleep?.beds);
+    const perNight = bedFromPerPerson(stopBeds(destinations?.[stop.dest], doc));
     if (Number.isFinite(perNight)) {
       sleepRows.push(
         <Row

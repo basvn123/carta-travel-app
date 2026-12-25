@@ -5,6 +5,7 @@ import { partyText } from '../../lib/party.js';
 import { QUESTIONS } from '../../planner/flow/questions.js';
 import { summaryParts } from '../../lib/travelStyles.js';
 import { styleDayEur } from '../../lib/price/styleDay.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { useMemo } from 'react';
 
 /** The glyph of a style, from who comes: it is how travellers name them. */
@@ -40,10 +41,11 @@ export function optLabel(t, qid, value) {
  *  styleDayEur. One memo for the overview, the dock and the filter switcher. */
 export function useStyleFigures(list, destinations) {
   const key = (list || []).map((x) => JSON.stringify([x.id, x.who, x.stay, x.lifestyle, x.extras])).join('|');
+  const staysVersion = useStaysVersion();
   return useMemo(() => {
     const m = new Map();
     for (const x of list || []) m.set(x.id, styleDayEur(x, destinations));
     return m;
-  }, [key, destinations]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the list's priced parts
+  }, [key, destinations, staysVersion]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the list's priced parts, staysVersion for the beds
 }
 

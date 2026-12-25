@@ -47,7 +47,7 @@ import { fileURLToPath } from 'node:url';
 import { COUNTRY_SLUGS, paths, parsePath } from '../../src/lib/urlScheme.js';
 import { prerenderKey } from '../../src/lib/prerenderShell.js';
 import { priceDays, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
-import { setStayRecords, mergeStayFiles } from '../../src/lib/staysData.js';
+import { setStayRecords, mergeStayFiles, stayFileHotels } from '../../src/lib/staysData.js';
 import * as C from '../../src/lib/cycleStory.js';
 import { renderPage, clean, ORIGIN } from './html.mjs';
 import * as P from './pages.mjs';
@@ -145,8 +145,8 @@ for (const f of list('region')) {
 const destRows = {};
 for (const f of list('dest')) if (f.endsWith('.json')) Object.assign(destRows, readJson(`dest/${f}`));
 // T534: the month curves and sources the bed price reads, from the baked copy.
-setStayRecords(mergeStayFiles(list('stays/v1').filter((f) => f.endsWith('.json') && f !== 'manifest.json')
-  .map((f) => readJson(`stays/v1/${f}`))));
+const stayFiles = list('stays/v1').filter((f) => f.endsWith('.json') && f !== 'manifest.json').map((f) => readJson(`stays/v1/${f}`));
+setStayRecords(mergeStayFiles(stayFiles), stayFileHotels(stayFiles));
 // T665 (F2): the default request (B5) through the engine, the price the app
 // shows before the traveller picks anything.
 const costs = priceDays(destRows, DEFAULT_PRICE_REQUEST);

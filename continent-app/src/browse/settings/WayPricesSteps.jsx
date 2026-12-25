@@ -4,6 +4,7 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { Segmented, Figure } from '../../components/ui/index.js';
 import { formatMoney } from '../../lib/money.js';
 import { priceDay } from '../../lib/price/index.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { placeRow, flightFiles } from '../../lib/settings/ways.js';
 import { homePoint } from '../../lib/travelWay.js';
 import { partyOf } from '../../lib/party.js';
@@ -73,6 +74,7 @@ export function PricesStep({ model, onChange }) {
   const data = model.data;
   const request = s?.priceRequest;
   const wayMode = s?.transportMode || 'any';
+  const staysVersion = useStaysVersion();
   const row = React.useMemo(() => {
     if (!place) return null;
     const day = priceDay(place, request, destinations);
@@ -81,7 +83,8 @@ export function PricesStep({ model, onChange }) {
       home: homePoint({ drive_home: s?.fromPlace, origin: s?.origin }, data),
       party: partyOf({ group_size: s?.party, children: s?.children, babies: s?.babies }),
     }) || day;
-  }, [place, request, destinations, data, wayMode, s?.fromPlace, s?.origin, s?.party, s?.children, s?.babies]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the beds priceDay reads
+  }, [place, request, destinations, data, wayMode, s?.fromPlace, s?.origin, s?.party, s?.children, s?.babies, staysVersion]);
   const fig = row ? model.figure(row) : null;
   const shown = fig && Number.isFinite(fig.eur) ? fig.eur : null;
   const unit = fig ? t(fig.unit[0], fig.unit[1]) : '';

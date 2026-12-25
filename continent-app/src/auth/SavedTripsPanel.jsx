@@ -67,6 +67,8 @@ import {
   isHappening, tripToday, europeMilestones, planBedNudge, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
 import { useTripQuote } from '../planner/trip/costs/useTripQuote.js';
+import { useStaysVersion } from '../lib/staysData.js';
+import { sameMethod, stayMethod } from '../lib/price/stayMethod.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
@@ -257,7 +259,7 @@ function mockPlanBeds(p, figure) {
       i += 1;
       const over = s.choices?.planBed?.mockOver;
       const now = figure?.bedNights?.[i];
-      return over && Number.isFinite(now) ? { ...s, choices: { ...s.choices, planBed: { night: now * (1 + over), at: s.choices.planBed.at } } } : s;
+      return over && Number.isFinite(now) ? { ...s, choices: { ...s.choices, planBed: { night: now * (1 + over), at: s.choices.planBed.at, method: stayMethod() } } } : s;
     }),
   };
 }
@@ -268,8 +270,9 @@ function mockPlanBeds(p, figure) {
 const NUDGE_MIN_EUR = 5;
 const NUDGE_MIN_SHARE = 0.03;
 // The beds' price for the whole party the first time My trips priced a
-// trip, by plan id: { beds, at }. The nudge compares today's price for the
-// same dates against it and names the day it was first priced.
+// trip, by plan id: { beds, at, method }. The nudge compares today's price for
+// the same dates against it and names the day it was first priced. A price made
+// another way (stayMethod.js) is taken anew: our correction is no market move.
 const BED_BASE_KEY = 'carta.mytrips.bedBase.v1';
 const readBedBase = () => { try { return JSON.parse(localStorage.getItem(BED_BASE_KEY) || '{}') || {}; } catch { return {}; } };
 const writeBedBase = (v) => { try { localStorage.setItem(BED_BASE_KEY, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -741,7 +744,11 @@ export function SavedTripsPanel({
   };
 
   // ── Trips: view models for the focal card and the rows. ──
-  const priceFor = useCallback((p) => tripFigure(p, { data, stayTier, lifestyle }), [data, stayTier, lifestyle]);
+  const staysVersion = useStaysVersion();
+  const priceFor = useCallback(
+    (p) => (staysVersion >= 0 ? tripFigure(p, { data, stayTier, lifestyle }) : null),
+    [data, stayTier, lifestyle, staysVersion],
+  );
   // T1175 (K7): the receipt image sheet, for the trip whose menu asked.
   const receiptFlag = useMemo(() => shareReceiptOn(), []);
   const [receiptFor, setReceiptFor] = useState('');
@@ -775,14 +782,17 @@ export function SavedTripsPanel({
   // priced the trip. Only a fall is news, and only before the beds are booked.
   const [bedBase, setBedBase] = useState(readBedBase);
   useEffect(() => {
+    const method = stayMethod();
+    if (method == null) return;
     const base = readBedBase();
     let changed = false;
     Object.entries(figures).forEach(([id, f]) => {
       if (!f || !Number.isFinite(f.beds) || f.beds <= 0) return;
       const cur = base[id];
-      if (cur && Number.isFinite(cur.beds)) return;
+      const known = Number.isFinite(cur?.beds);
+      if (known && sameMethod(cur, method)) return;
       // The seam marks its trip's first price a little higher, so the nudge renders.
-      base[id] = { beds: cur?.mockLower ? f.beds + cur.mockLower : f.beds, at: cur?.at || todayIso };
+      base[id] = { beds: cur?.mockLower ? f.beds + cur.mockLower : f.beds, at: (!known && cur?.at) || todayIso, method };
       changed = true;
     });
     if (changed) { writeBedBase(base); setBedBase(base); }
@@ -802,7 +812,7 @@ export function SavedTripsPanel({
       return city ? { plan: true, city, pct } : null;
     }
     const base = bedBase[p.id];
-    if (!figure || !base || !Number.isFinite(base.beds) || !Number.isFinite(figure.beds)) return null;
+    if (!figure || !base || !sameMethod(base) || !Number.isFinite(base.beds) || !Number.isFinite(figure.beds)) return null;
     const fall = base.beds - figure.beds;
     if (fall < NUDGE_MIN_EUR || fall < base.beds * NUDGE_MIN_SHARE) return null;
     return { eur: fall, since: fmtDate(base.at) };
@@ -1088,7 +1098,7 @@ export function SavedTripsPanel({
 
   // The seam's saves get a price at save time and two lists, once (dev only).
   useEffect(() => {
-    if (!SAVED_MOCK || MOCK_BARE || !costs) return;
+    if (!SAVED_MOCK || MOCK_BARE || !costs || stayMethod() == null) return;
     const cur = loadSavedLists();
     Object.entries(MOCK_SAVED_AT).forEach(([k, off]) => {
       const now = costs.get?.(k.slice(5))?.dayEur;

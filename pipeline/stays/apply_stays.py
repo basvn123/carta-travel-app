@@ -1,7 +1,8 @@
 """Write the stays build into app_data and bake the fallback wire (layer since schema v18).
 
   dest.accommodation   becomes the compact block every first paint needs:
-                       {beds (annual medians, EUR), q, captured, supply}; a
+                       {beds (annual medians, EUR), q, captured, supply,
+                       charges only when the source leaves them out}; a
                        destination the scrape did not price loses it (T1021)
                        The month curves, weekend and peak factors stay in the
                        stays wire (stays/v1/{cc}.json), which the app fetches.
@@ -68,8 +69,14 @@ def compact(rec, medians=None):
     rec, _ = clean_all(rec, medians)
     if not rec["beds"]:
         return None
-    return {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
-            "supply": rec.get("supply", {})}
+    block = {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
+             "supply": rec.get("supply", {})}
+    # D10: a home price that leaves its charges out says so. Without the mark the
+    # app reads a dated block as "included" and prices the home without its fee.
+    charges = ((rec.get("src") or {}).get("bnb_home") or {}).get("charges")
+    if charges:
+        block["charges"] = charges
+    return block
 
 
 TIER_OF = {"dorm": "dorm", "private": "private", "bnb_room": "room", "bnb_home": "home",

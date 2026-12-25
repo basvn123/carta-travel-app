@@ -43,6 +43,7 @@ import { flightFiles } from '../../lib/settings/ways.js';
 import { waysThere } from '../../browse/placeWays.js';
 import { countryName } from '../../lib/countryName.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { PROFILES, PROFILE_LABEL_KEYS, matchProfile } from '../../browse/styles/spendBits.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { glyphOf, useSummaryItems } from '../../browse/band/SummaryChips.jsx';
@@ -183,6 +184,8 @@ function FlightsView({ s, data, t }) {
 function useUsualDay(choices, destinations) {
   const key = choices ? JSON.stringify([choices.group_size, choices.children, choices.babies, choices.stay_tier, choices.lifestyle]) : '';
   const [got, setGot] = useState({ key: null, eur: null });
+  // Not in `key`: the old figure stands until the one on the new beds is in.
+  const staysVersion = useStaysVersion();
   useEffect(() => {
     if (!key || !destinations) return undefined;
     const ac = new AbortController();
@@ -190,7 +193,7 @@ function useUsualDay(choices, destinations) {
       .then((eur) => { if (!ac.signal.aborted) setGot({ key, eur }); })
       .catch(() => {});
     return () => ac.abort();
-  }, [key, destinations]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, destinations, staysVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   return got.key === key ? got.eur : null;
 }
 
@@ -347,6 +350,7 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
   const thin = bedIsThin(s.cost);
   const tiers = useMemo(() => offeredStayTiers(data?.meta), [data?.meta]);
   const dest = destOf(data, s);
+  const staysVersion = useStaysVersion();
   // This place's night at every bed the data prices, for the view's people;
   // worked out when the row opens.
   const nights = useMemo(() => {
@@ -356,7 +360,8 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
       const eur = a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * (r.group ? r.n : 1) : null;
       return { tier: k, eur };
     }).filter((o) => o.eur != null || o.tier === tier);
-  }, [open, dest, tiers, view.request, data, r.group, r.n, tier]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the beds priceDay reads
+  }, [open, dest, tiers, view.request, data, r.group, r.n, tier, staysVersion]);
   return (
     <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')} sub={t(`stay.${tier}`)}
       amount={cents(r.bed.eur) ?? <NotYet />}

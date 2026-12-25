@@ -17,14 +17,15 @@
  */
 import { cheapestStayMonths, eurDay } from '../../src/lib/costIndex.js';
 import { priceDay, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
-import { setStayRecords } from '../../src/lib/staysData.js';
-import { loadStayRecords } from './data.mjs';
+import { setStayRecords, mergeStayFiles, stayFileHotels } from '../../src/lib/staysData.js';
+import { loadStayFiles } from './data.mjs';
 
 // T534: the bed price reads the month curves of the baked stays files.
 let staysSeeded = false;
 function seedStays() {
   if (staysSeeded) return;
-  setStayRecords(loadStayRecords());
+  const files = loadStayFiles();
+  setStayRecords(mergeStayFiles(files), stayFileHotels(files));
   staysSeeded = true;
 }
 

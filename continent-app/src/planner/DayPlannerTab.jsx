@@ -49,6 +49,7 @@ import { drawerVisiblePx } from '../lib/mapDrawerState.js';
 import { PageBar } from '../browse/PageBar.jsx';
 import { DayHead } from './days/DayHead.jsx';
 import { quoteTrip } from '../lib/tripTotal.js';
+import { useStaysVersion } from '../lib/staysData.js';
 import { draftQuoteState } from '../lib/price/draftState.js';
 import { useLiveFlights } from '../lib/flights/useLiveFlights.js';
 import { plannerStateFromPlan } from '../lib/myTrips.js';
@@ -1575,9 +1576,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     }
     return plannerStateFromPlan(plan, { stayTier, lifestyle });
   }, [plan, data, stayTier, lifestyle, flightRank]);
+  const staysVersion = useStaysVersion();
   const tripBase = useMemo(() => {
-    try { return tripState ? quoteTrip(tripState, { data }) : null; } catch { return null; }
-  }, [tripState, data]);
+    try { return tripState && staysVersion >= 0 ? quoteTrip(tripState, { data }) : null; } catch { return null; }
+  }, [tripState, data, staysVersion]);
   const tripLive = useLiveFlights(tripBase?.cartaFlight?.queries);
   const tripPriced = useMemo(() => {
     if (!tripBase || !tripLive?.size) return tripBase;

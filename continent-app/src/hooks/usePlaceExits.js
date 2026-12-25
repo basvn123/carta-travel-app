@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { catalogue } from '../lib/appData.js';
 import { priceDay, requestKey, DEFAULT_PRICE_REQUEST } from '../lib/price/index.js';
 import { useFirstRun } from '../lib/firstRunContext.js';
+import { useStaysVersion } from '../lib/staysData.js';
 import { placeExits } from '../lib/detailSkeleton.js';
 import { formatMoney } from '../lib/money.js';
 import { natureRating } from '../lib/rating.js';
@@ -29,6 +30,7 @@ export function useBaseStays(ids) {
   const request = useFirstRun()?.priceRequest || DEFAULT_PRICE_REQUEST;
   const reqKey = requestKey(request);
   const [stays, setStays] = useState({});
+  const staysVersion = useStaysVersion();
   useEffect(() => {
     let live = true;
     const want = key ? key.split('|') : [];
@@ -46,7 +48,7 @@ export function useBaseStays(ids) {
     return () => { live = false; };
     // The request is read through its key, which carries every field.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, reqKey]);
+  }, [key, reqKey, staysVersion]);
   return stays;
 }
 

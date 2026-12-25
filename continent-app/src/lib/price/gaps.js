@@ -124,9 +124,13 @@ export function orderByTotal(rows, valueOf = (r) => r.eur) {
 
 const slotEur = (slots, id) => (slots || []).find((s) => s.id === id)?.eur ?? null;
 
-/** Does the part of the trip its budget is held against (lib/budgetBasis.js) leave something out? False with E1 off. */
+/** A trip with a town that has no bed price: never the cheapest, never within budget, also with E1 off
+ *  (D10, 2026-12-25: such towns are real since the modelled country prices went). */
+export const bedGap = (slots) => (slots || []).some((s) => s.id === 'stay' && s.eur == null);
+
+/** Does the part of the trip its budget is held against (lib/budgetBasis.js) leave something out? With E1 off only a bed counts. */
 export function budgetPartial(trip, kind) {
-  if (!isOn('E1')) return false;
+  if (!isOn('E1')) return bedGap(trip.slots);
   if (kind === 'day') return slotEur(trip.slots, 'stay') == null || slotEur(trip.slots, 'food') == null;
   return slotsLeaveOut(trip.slots);
 }

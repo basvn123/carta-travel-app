@@ -28,7 +28,7 @@ export function DayTiles({ id, cost = null, compact = false }) {
   const model = useSettings()?.model || null;
   const row = cost || ctx?.indices?.get?.(id) || null;
   const day = dayOf(row, model);
-  const stay = row?.tierFallback ? 'home' : ctx?.choices?.stay_tier || 'home';
+  const stay = (row?.tierFallback && row.stayUnits?.tier) || ctx?.choices?.stay_tier || 'home'; // the bed the figure is for
   const ls = ctx?.choices?.lifestyle;
   const tiles = [
     { key: 'bed', eur: day.bedEur, src: bedClay(stay), word: bedLine(t, stay) },

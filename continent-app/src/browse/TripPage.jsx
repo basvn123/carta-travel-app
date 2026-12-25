@@ -35,6 +35,7 @@ import {
   dayTitle, themeLabel, cardThumb, countryNames,
 } from '../lib/tripStory.js';
 import { useFirstRun } from '../lib/firstRunContext.js';
+import { useStaysVersion } from '../lib/staysData.js';
 import { destAnchor } from '../lib/origins.js';
 import { FlightRow, AirlineMark } from '../components/flights/Flights.jsx';
 import { homeFlightSetup, openJawNear, backDate, withEnds } from './cartaFlight.js';
@@ -523,7 +524,11 @@ export function TripPage({
   const ctx = useFirstRun();
   const fl = homeFlightSetup(ctx);
   const view = useDayView();
-  const stays = useMemo(() => tripStays(rawDetail, data?.destinations, view.request), [rawDetail, data, view.request]);
+  const staysVersion = useStaysVersion();
+  const stays = useMemo(
+    () => (staysVersion >= 0 ? tripStays(rawDetail, data?.destinations, view.request) : null),
+    [rawDetail, data, view.request, staysVersion],
+  );
   const ends = useMemo(() => tripAirports(rawDetail, data?.destinations), [rawDetail, data]);
   const flightBack = backDate(fl.from, rawDetail?.nights || ((rawDetail?.days || 2) - 1));
   const flight = useMemo(() => {
@@ -881,7 +886,7 @@ export function TripPage({
               open={isOpen('practical')}
               onToggle={() => toggle('practical')}
             >
-              <TripPractical detail={detail} t={t} />
+              <TripPractical detail={detail} destinations={data?.destinations} t={t} />
             </Fold>
           )}
 

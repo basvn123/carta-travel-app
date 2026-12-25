@@ -411,7 +411,7 @@ function Rolling({ value }) {
 /** The place's own day: the figure, its parts, the receipt a tap further. */
 function PlaceTop({ t, place, shown, onReceipt }) {
   const { day, cost } = place;
-  const stay = cost.tierFallback ? 'home' : shown.stay;
+  const stay = (cost.tierFallback && cost.stayUnits?.tier) || shown.stay;
   const [key, args] = day.basis;
   return (
     <div className="xs2-top">

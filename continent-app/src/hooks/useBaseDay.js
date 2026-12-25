@@ -3,6 +3,7 @@ import { catalogue } from '../lib/appData.js';
 import { priceDay, requestKey, DEFAULT_PRICE_REQUEST } from '../lib/price/index.js';
 import { isNational } from '../components/CostSummary.jsx';
 import { useFirstRun } from '../lib/firstRunContext.js';
+import { useStaysVersion } from '../lib/staysData.js';
 
 /**
  * What a day near an outdoor place costs one person (T430, brief rule N3):
@@ -25,20 +26,24 @@ export function useBaseDay(destId) {
   const mapped = destId ? ctx.indices?.get?.(destId) || null : null;
   const [row, setRow] = useState(null);
   const key = requestKey(request);
+  const staysVersion = useStaysVersion();
+  // Another town or request empties the figure. A stays publish does not: the
+  // old one stands until the new one is in, so the screen never blinks.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `mapped` counts as in or out
+  useEffect(() => { setRow(null); }, [destId, key, !!mapped]);
   useEffect(() => {
     let live = true;
-    setRow(null);
     if (!destId || mapped) return undefined;
     catalogue.ensureIds([destId]).then(() => {
       if (!live) return;
       const all = catalogue.snapshot()?.destinations;
       const cost = priceDay(all?.[destId], request, all);
-      if (cost && cost.dayEur != null) setRow(cost);
+      setRow(cost && cost.dayEur != null ? cost : null);
     }).catch(() => {});
     return () => { live = false; };
     // The request is read through its key, which carries every field.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [destId, key, !!mapped]);
+  }, [destId, key, !!mapped, staysVersion]);
   const cost = mapped || row;
   return cost && cost.dayEur != null ? { dayEur: cost.dayEur, est: isNational(cost), cost } : null;
 }

@@ -4,7 +4,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { annualRate, bedPrice, bedBlock, chargesIn, tiersAt, STAY_TIERS } from "../src/lib/stayPrice.js";
-import { setStayRecords } from "../src/lib/staysData.js";
+import { setStayRecords, stayFileHotels } from "../src/lib/staysData.js";
+import { quoteTrip } from "../src/lib/price/trip.js";
+import { tripLines } from "../src/lib/tripTotal.js";
+import { costTiles } from "../src/lib/price/tiles.js";
+import { computeCosts } from "../src/lib/costIndex.js";
+import { budgetPartial, bedGap } from "../src/lib/price/gaps.js";
+import { priorityPull } from "../src/lib/recommend/rank.js";
+import { rule } from "../src/lib/price/config.js";
 import { accommodationPerPerson } from "../src/lib/runtime_pricing.js";
 import { withFlags } from "../src/lib/flags.js";
 
@@ -50,7 +57,10 @@ test("a price that leaves them out keeps its fees: an Airbnb block, or a later s
   setStayRecords({ x: { ...RECORD, src: { bnb_home: { q: "measured", charges: "out" } } } });
   const later = bedPrice({ dest: place(SCRAPED_BLOCK), tier: "home", adults: 2, nights: 3, month: 1, fees: FEES });
   assert.ok(later.cleaning > 0 && later.service > 0);
+  // The same without a date and without the bed file: the block says it too (apply_stays.py compact).
   setStayRecords({});
+  const baked = bedPrice({ dest: place({ ...SCRAPED_BLOCK, charges: "out" }), tier: "home", adults: 2, nights: 3, fees: FEES });
+  assert.ok(baked.cleaning > 0 && baked.service > 0);
 });
 
 test("the newer bed file prices the place: its kinds of bed, its yearly price, its months", () => {
@@ -73,14 +83,77 @@ test("the newer bed file prices the place: its kinds of bed, its yearly price, i
   assert.equal(bedBlock({ id: "x" }), null);
 });
 
-test("a dorm keeps its older price, but never one above the hotel measured there", () => {
-  const rec = { ...RECORD, beds: { ...RECORD.beds, dorm: 24, hotel3: 122 }, supply: { hostel: true, hotel: true, bnb: true } };
-  setStayRecords({ x: rec });
-  const at = (dorm) => annualRate(place({ ...OLD_BLOCK, beds: { ...OLD_BLOCK.beds, dorm } }), "dorm");
-  assert.equal(at(36), 36);
-  assert.equal(at(439), 24, "Toulouse on 2026-12-24: 439 euro a bed in the old block, 24 in the scrape");
-  setStayRecords({ x: RECORD });
-  assert.equal(at(36), null, "no dorm in the scrape, none offered");
+const fileOf = (cc, dests) => ({ cc, dests });
+const seed = (...files) => setStayRecords(Object.assign({}, ...files.map((f) => f.dests)), stayFileHotels(files));
+
+test("a home for more than two sold as one for two is not offered", () => {
+  const rec = (home, beds) => ({ ...RECORD, beds: { bnb_home: { 2: home }, ...beds }, month: { bnb_home: flat(home) } });
+  // Hexham: 30 homes at 1,127 a night beside a 3-star at 112.
+  seed(fileOf("FR", { x: rec(1127, { dorm: 86, hotel3: 112, hotel4: 129 }) }));
+  const b = bedPrice({ dest: place(OLD_BLOCK), tier: "home", adults: 2, nights: 3, month: 5, fees: FEES });
+  assert.deepEqual([b.tier, b.fallback, b.total], ["hotel3", true, 336], "the ladder's hotel, never the dorm that comes first");
+  // The place's tile names the bed the figure is for (Hexham said "Entire place" with the hotel's price).
+  const row = computeCosts({ x: { ...place(OLD_BLOCK), city: "Hexham" } }, {}, { tier: "home" }).get("x");
+  assert.deepEqual([row.tierFallback, row.stayUnits.tier], [true, "hotel3"]);
+  // Twice the hotel is still a home for two; one euro more is not.
+  seed(fileOf("FR", { x: rec(224, { hotel3: 112 }) }));
+  assert.equal(annualRate(place(OLD_BLOCK), "home", 2), 224);
+  seed(fileOf("FR", { x: rec(225, { hotel3: 112 }) }));
+  assert.equal(annualRate(place(OLD_BLOCK), "home", 2), null);
+  // No hotel in the place: a 3-star in the country is the measure.
+  seed(fileOf("FR", { x: rec(566, {}), y: rec(100, { hotel3: 110 }) }));
+  assert.equal(annualRate(place(OLD_BLOCK), "home", 2), null);
+  // Airbnb's own measured home stands in, with its fees.
+  seed(fileOf("FR", { x: rec(1127, { hotel3: 112 }) }));
+  const own = bedPrice({ dest: place({ ...OLD_BLOCK, q: "measured" }), tier: "home", adults: 2, nights: 3, month: 5, fees: FEES });
+  assert.deepEqual([own.tier, own.rate, own.cleaning > 0], ["home", 75, true]);
+  setStayRecords({});
+});
+
+test("one modelled price for a whole country is no price, once the country's file is in", () => {
+  const village = place({ ...OLD_BLOCK, beds: { ...OLD_BLOCK.beds, dorm: 439 } });
+  assert.equal(annualRate(village, "dorm"), 439, "file not in yet: as it is");
+  seed(fileOf("FR", { other: RECORD }));
+  assert.deepEqual(tiersAt(village), []);
+  assert.equal(bedPrice({ dest: village, tier: "hotel3", adults: 2, nights: 3 }), null);
+  const airbnb = place({ ...OLD_BLOCK, q: "measured", beds: { ...OLD_BLOCK.beds, dorm: 439 } });
+  assert.deepEqual(tiersAt(airbnb), ["room", "home"], "what Airbnb measured in the town stays");
+  // A later build may bring a labelled estimate: it comes as a record, and keeps its label.
+  seed(fileOf("FR", { x: { beds: { hotel3: 90 }, month: {}, src: { hotel3: { q: "modelled" } }, q: "modelled", captured: "2027-01-10" } }));
+  assert.deepEqual([annualRate(village, "hotel3"), bedPrice({ dest: village, tier: "hotel3", adults: 2, nights: 1 }).q], [90, "modelled"]);
+  setStayRecords({});
+});
+
+test("a scrape that listed another town's beds is not used: London's hotels were Heathrow's", () => {
+  const { ids, before } = rule("stay.wrong_lists");
+  assert.ok(ids.includes("LHR") && ids.includes("CDG") && ids.includes("gem:trevi"));
+  const lhr = { id: "LHR", iso2: "GB", accommodation: { ...OLD_BLOCK, q: "measured", beds: { ...OLD_BLOCK.beds, bnb_home: { 2: 200 }, bnb_room: 103 } } };
+  seed(fileOf("GB", { LHR: { ...RECORD, beds: { hotel3: 82, bnb_home: { 2: 125 } } } }));
+  assert.deepEqual(tiersAt(lhr), ["room", "home"]);
+  assert.equal(bedPrice({ dest: lhr, tier: "home", adults: 2, nights: 1, month: 7, fees: FEES }).rate, 200);
+  seed(fileOf("GB", { LHR: { ...RECORD, captured: before, beds: { hotel3: 140, bnb_home: { 2: 190 } } } }));
+  assert.equal(annualRate(lhr, "hotel3"), 140, "a list read after the search was mended counts");
+  setStayRecords({});
+});
+
+test("a place without a bed price is never the cheapest, whatever E1 says", () => {
+  seed(fileOf("FR", { other: RECORD }));
+  const costs = { price_source: "x", level: "city", meal_mid_eur: 20, meal_cheap_eur: 12, fastfood_eur: 9, drink_out_eur: 5, coffee_eur: 3, grocery_day_eur: 9, club_entry_eur: 10, cocktail_eur: 9 };
+  const village = { ...place(OLD_BLOCK), city: "Village", costs };
+  const row = computeCosts({ x: village }, {}).get("x");
+  assert.deepEqual([row.stayEur, row.dayEur], [null, null]);
+  for (const E1 of ["old", "new"]) withFlags({ E1 }, () => {
+    const priced = quoteTrip({ groupSize: 2, stops: [{ destinationId: "x", nights: 3 }], tripStart: "2027-05-11", tripEnd: "2027-05-14" }, { data: { destinations: { x: village } } });
+    assert.equal(priced.complete, false);
+    assert.deepEqual(costTiles(priced).find((tile) => tile.key === "stay").leftOut, ["Village"]);
+    assert.ok(tripLines(priced).some((line) => line.key === "bedsMissing"));
+    const trip = (id, perPerson, stay) => ({ id, slots: [{ id: "stay", eur: stay }, { id: "food", eur: 50 }], total: { perPerson } });
+    const [cheap, whole, dear] = [trip("cheap", 50, null), trip("whole", 200, 150), trip("dear", 300, 250)];
+    assert.equal(bedGap(cheap.slots), true);
+    assert.equal(budgetPartial(cheap, "trip"), true);
+    const pull = priorityPull([cheap, whole, dear], { priority: "price" });
+    assert.ok(pull.get("whole") > pull.get("dear") && pull.get("dear") > pull.get("cheap"), E1);
+  });
   setStayRecords({});
 });
 

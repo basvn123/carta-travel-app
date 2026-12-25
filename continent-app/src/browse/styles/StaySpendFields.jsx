@@ -7,6 +7,7 @@ import NotYet from '../../components/NotYet.jsx';
 import { offeredSleepGroups, optionsFor, sleepGroupOf, tierForGroup } from '../../lib/sleepGroups.js';
 import { formatMoney } from '../../lib/money.js';
 import { styleDayParts } from '../../lib/price/styleDay.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { fitWhole } from '../../lib/price/extras.js';
 import {
   COFFEE_MAX, PERIOD_FIELDS, PROFILES, PROFILE_ICONS, PROFILE_LABEL_KEYS, SLEEP_ICONS, matchProfile, toCadence,
@@ -164,7 +165,8 @@ export function DayFigure({ draft, destinations, compact = false, dayEur = null 
   const { t } = useI18n();
   const fixed = Number.isFinite(dayEur) ? dayEur : null;
   const key = JSON.stringify([draft.who, draft.stay, draft.lifestyle, draft.extras]);
-  const parts = React.useMemo(() => (fixed == null ? styleDayParts(draft, destinations) : null), [key, destinations, fixed]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the priced parts
+  const staysVersion = useStaysVersion();
+  const parts = React.useMemo(() => (fixed == null ? styleDayParts(draft, destinations) : null), [key, destinations, fixed, staysVersion]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the priced parts, staysVersion for the beds
   const total = fixed ?? parts?.total ?? null;
   const shown = useRoll(total);
   const rows = dayPartRows(parts);

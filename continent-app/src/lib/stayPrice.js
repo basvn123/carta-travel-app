@@ -30,7 +30,7 @@
  * in T1021, so no stay is ever priced from tonight's hotel rates.
  */
 
-import { stayRecord } from './staysData.js';
+import { countryHotel, stayRecord } from './staysData.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
 import { pickTier, roomsFor, dormBeds } from './price/ladder.js';
@@ -62,41 +62,83 @@ export function normaliseTier(t) {
   return STAY_TIERS.includes(k) ? k : 'home';
 }
 
-const freshBlocks = new WeakMap(); // stays record -> { from: the block it was joined with, block }
+const HOTELS = ['hotel3', 'hotel2', 'private', 'hotel4'];
+const { before: WRONG_BEFORE, ids: WRONG_IDS } = rule('stay.wrong_lists');
+const WRONG = new Set(WRONG_IDS);
+const joined = new WeakMap(); // a catalogue block -> { rec, hotel, block }: what bedBlock made of it
+
+/** The stays record a place is priced from. Null for one whose scrape listed another town's beds: the
+ *  hotels at the airport for "London (Heathrow)", or a namesake's (D10, 2026-12-25). */
+function recordOf(id) {
+  const rec = stayRecord(id);
+  return rec && WRONG.has(id) && (rec.captured || '') < WRONG_BEFORE ? null : rec;
+}
+
+/** A block from before the scrape: Inside Airbnb's homes, and one modelled hotel, private and dorm
+ *  price for a whole country (France: 439 euro a dorm bed in all 591 places). */
+const isOldBlock = (a) => !a.captured || a.beds?.bnb_room > 0;
+
+/** The homes the old block measured in the town itself. Airbnb's price leaves its fees out. */
+function airbnbBeds(a) {
+  if (!isOldBlock(a) || a.q !== 'measured' || !(a.beds?.bnb_home?.['2'] > 0) || a.supply?.bnb === false) return null;
+  return { bnb_home: a.beds.bnb_home, ...(a.beds.bnb_room > 0 ? { bnb_room: a.beds.bnb_room } : {}) };
+}
+
+/** False for a scraped home that is a group house's price, not one for two: Booking lists both to two
+ *  adults, so Hexham's 30 homes stood at 1,127 euro a night beside a hotel room at 112. */
+function homeForTwo(beds, hotel) {
+  const night = beds.bnb_home?.['2'] ?? 0;
+  const room = HOTELS.map((k) => beds[k]).find((v) => v > 0) || hotel;
+  return !room || night <= rule('stay.home_max_hotels') * room;
+}
 
 /**
- * The bed block a place is priced from: the one baked in the catalogue, or the stays record when the
- * scrape behind it is newer (D10, 2026-12-24). The catalogue is rebuilt less often than the bed file, and
- * the app read the months from the new file but the kinds of bed and the yearly price from the old one: on
- * the live site 2,345 places had "no entire place" in the block while the scrape had priced one in most,
- * so Moustiers showed a modelled private room at 471 euro for a home measured at 163.
- * What the scrape does not have is no longer offered there; the older figure was modelled.
- * The scrape prices a home for two only: bigger homes keep the size step of the older block.
- * A dorm bed keeps its older yearly price where both have one: the scraped dorms are Hostelworld's undated
- * "from" prices, a quarter under 24 towns' outside prices. Not where that older price is above the hotel
- * measured there (bed_rules.py has the same rule): all of France stood at 439 euro a bed. Drop `dorm`
- * once the build reads dated dorm prices (data4). The months were the scrape's already, and stay so.
+ * The beds a place is priced from: read them through this, never from dest.accommodation (D10, 2026-12-24).
+ * The catalogue's block is rebuilt less often than the bed file, and the app read the months from the new
+ * file but the kinds of bed and the yearly price from the old block.
+ *   the newer of the two wins, whole; bigger homes keep the size step of the older block, since the
+ *     scrape prices a home for two only
+ *   a home for more than two sold as one for two is left out (homeForTwo); Airbnb's own stands in
+ *   a place the scrape does not have keeps Airbnb's measured homes and nothing modelled for a country
+ * Until the country's file is in, the block is shown as it is.
  */
 export function bedBlock(dest) {
   const a = dest?.accommodation || null;
-  const rec = stayRecord(dest?.id);
-  if (!a || !rec?.captured || !rec.beds || !Object.keys(rec.beds).length) return a;
-  if (a.captured && a.captured >= rec.captured) return a;
-  const hit = freshBlocks.get(rec);
-  if (hit?.from === a) return hit.block;
-  const home = rec.beds.bnb_home;
-  const old = a.beds?.bnb_home;
-  const steps = home?.['2'] > 0 && old?.['2'] > 0
-    ? Object.fromEntries(HOME_CAPS.filter((c) => old[String(c)] > 0).map((c) => [c, Math.round((home['2'] * old[String(c)]) / old['2'])])) : null;
-  const hotel = rec.beds.hotel3 || rec.beds.hotel2 || rec.beds.private || 0;
-  const dorm = rec.beds.dorm > 0 && a.beds?.dorm > 0 && a.beds.dorm < hotel ? { dorm: a.beds.dorm } : {};
-  const block = {
-    ...a, beds: { ...rec.beds, ...(home ? { bnb_home: { ...steps, ...home } } : {}), ...dorm },
-    q: rec.q || 'measured', captured: rec.captured, supply: rec.supply || {}, charges: rec.src?.bnb_home?.charges,
-  };
-  freshBlocks.set(rec, { from: a, block });
+  if (!a?.beds) return a;
+  const rec = recordOf(dest.id);
+  const hotel = countryHotel(dest.iso2);
+  const hit = joined.get(a);
+  if (hit && hit.rec === rec && hit.hotel === hotel) return hit.block;
+  const block = joinBlock(a, rec, hotel);
+  joined.set(a, { rec, hotel, block });
   return block;
 }
+
+function joinBlock(a, rec, hotel) {
+  const newer = rec?.captured && rec.beds && Object.keys(rec.beds).length > 0 && !(a.captured >= rec.captured);
+  if (!newer && isOldBlock(a)) {
+    if (hotel == null) return a;
+    const beds = airbnbBeds(a);
+    return { ...a, beds, airbnb: !!beds };
+  }
+  const from = newer ? rec : a;
+  if (from.beds.bnb_home && homeForTwo(from.beds, hotel)) {
+    if (!newer) return a;
+    const home = rec.beds.bnb_home;
+    const old = a.beds.bnb_home;
+    const steps = home['2'] > 0 && old?.['2'] > 0
+      ? Object.fromEntries(HOME_CAPS.filter((c) => old[String(c)] > 0).map((c) => [c, Math.round((home['2'] * old[String(c)]) / old['2'])])) : null;
+    return fresh(a, from, { ...rec.beds, bnb_home: { ...steps, ...home } }, rec.src?.bnb_home?.charges);
+  }
+  const { bnb_home: _groupHouses, ...beds } = from.beds;
+  const airbnb = airbnbBeds(a);
+  const block = fresh(a, from, { ...beds, ...airbnb }, airbnb ? 'out' : undefined);
+  return airbnb ? { ...block, supply: { ...block.supply, bnb: true }, airbnb: true } : block;
+}
+
+const fresh = (a, from, beds, charges) => ({
+  ...a, beds: Object.keys(beds).length ? beds : null, q: from.q || 'measured', captured: from.captured, supply: from.supply || {}, charges,
+});
 
 /** True for a block the current scrape build wrote (pipeline/stays/bed_rules.py is_measured): a legacy
  *  block, q measured but with no capture date, is not a measurement we can date. */
@@ -209,7 +251,8 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
     const homes = acc.beds.bnb_home || {};
     const b = homeBucket(homes, people);
     annual = b.night;
-    const curve = rec?.month?.bnb_home;
+    // Airbnb's homes have no months, and the scrape's belong to other homes.
+    const curve = acc.airbnb ? null : rec?.month?.bnb_home;
     // The curve is the price of one size of place: four sleepers in an Airbnb record, two in a scraped one
     // (the scrape asks for two and has no other size). Read as four, a couple paid the measured price
     // times what a place for two cost against one for four, about a fifth too little.
@@ -280,9 +323,10 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
   // the entire place last; before, it was the entire place, else whatever came first.
   const t = e3 ? pickTier(want, offered)?.tier
     : offered.includes(want) ? want
-      : offered.includes('home') ? 'home' : offered[0];
+      // Without a home the ladder answers too: "whatever came first" was a dorm bed for who asked for a home.
+      : offered.includes('home') ? 'home' : pickTier(want, offered)?.tier;
   if (!t) return null;
-  const rec = stayRecord(dest.id);
+  const rec = recordOf(dest.id);
   const heads = Math.max(1, (adults || 0) + (children || 0));
   // Rooms are shared by whoever is travelling; a dorm bed is per sleeper.
   // E3 (A-4, A-15): a room holds the adults and up to two children on top; a child has a dorm bed of its own.
@@ -316,7 +360,7 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     }
   }
   const total = lodging + cleaning + service;
-  const src = rec?.src?.[WIRE[t]] || {};
+  const src = (t === 'home' && acc.airbnb ? null : rec?.src?.[WIRE[t]]) || {};
   return {
     total: round2(total),
     perPerson: round2(total / heads),
@@ -359,7 +403,7 @@ export function bedFromPerPerson(beds) {
  *  wire has them, else the annual figure repeated. For the month bars. */
 export function monthRates(dest, tier, people = 2) {
   const t = normaliseTier(tier);
-  const rec = stayRecord(dest?.id);
+  const rec = recordOf(dest?.id);
   const out = [];
   for (let m = 1; m <= 12; m += 1) {
     const one = bedBlock(dest)?.beds ? nightFor(dest, rec, t, people, null, m) : null;
@@ -377,7 +421,7 @@ export function flatCurve(curve) {
 /** The two cheapest months to stay (1-based), from the measured curve of the
  *  tier, or null without a measured curve or on a flat one. */
 export function cheapestMonths(dest, tier = 'home') {
-  const rec = stayRecord(dest?.id);
+  const rec = recordOf(dest?.id);
   const curve = rec?.month?.[WIRE[normaliseTier(tier)]] || rec?.month?.hotel3 || rec?.month?.bnb_home;
   if (!Array.isArray(curve) || curve.length !== 12 || !curve.every((v) => v > 0) || flatCurve(curve)) return null;
   return curve.map((v, i) => [v, i + 1]).sort((a, b) => a[0] - b[0])
@@ -389,7 +433,7 @@ export function cheapestMonths(dest, tier = 'home') {
  *  measured rather than filled. Reads the entire place first, then a 3-star
  *  room, then whatever bed was measured. */
 export function seasonCurve(dest) {
-  const rec = stayRecord(typeof dest === 'string' ? dest : dest?.id);
+  const rec = recordOf(typeof dest === 'string' ? dest : dest?.id);
   if (!rec?.month) return null;
   const measured = (rec.season_q || '').split('').filter((c) => c === 'm').length;
   if (measured < 6) return null;

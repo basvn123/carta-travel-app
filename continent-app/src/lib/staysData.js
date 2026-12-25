@@ -28,8 +28,9 @@ import { dataUrl } from './dataHost.js';
 
 // The published records and their version, replaced (never mutated) at a
 // publish. Figures read only this.
-let snapshot = { version: 0, records: new Map() };
+let snapshot = { version: 0, records: new Map(), hotels: new Map() };
 const pending = new Map();      // dest id -> record, arrived, not yet published
+const pendingHotels = new Map(); // cc -> hotelLevel of its file, published with the records
 const loaded = new Map();       // cc -> Promise
 const listeners = new Set();
 let liveBase = null;
@@ -71,6 +72,18 @@ export function stayRecord(id) {
   return id ? snapshot.records.get(id) || null : null;
 }
 
+/** The middle 3-star room of one country's file (EUR a night), or 0 when it has none. */
+function hotelLevel(dests) {
+  const v = Object.values(dests || {}).map((r) => r?.beds?.hotel3).filter((x) => x > 0).sort((a, b) => a - b);
+  return v.length ? v[v.length >> 1] : 0;
+}
+
+/** What a 3-star room costs in a country, from its stays file: 0 when the file has none, null while
+ *  the file is not in. So null also tells "not looked yet" from "looked, and this place is not there". */
+export function countryHotel(cc) {
+  return snapshot.hotels.get(cc) ?? null;
+}
+
 /** Publish every record that arrived since the last publish, as one new
  *  snapshot. Exported for the tests; the loader calls it itself. */
 export function publishStays() {
@@ -80,7 +93,9 @@ export function publishStays() {
   const records = new Map(snapshot.records);
   for (const [id, rec] of pending) records.set(id, rec);
   pending.clear();
-  snapshot = { version: snapshot.version + 1, records };
+  const hotels = new Map([...snapshot.hotels, ...pendingHotels]);
+  pendingHotels.clear();
+  snapshot = { version: snapshot.version + 1, records, hotels };
   // One mark per publish: scripts/perf_explore.mjs counts them.
   globalThis.performance?.mark?.('carta:stays-publish');
   // A transition: the re-price it causes may be interrupted by a tap or a key.
@@ -120,6 +135,7 @@ export function loadStays(cc) {
     if (!files.length) { loaded.delete(cc); return 0; }
     const best = files.sort((a, b) => String(b.built || '').localeCompare(String(a.built || '')))[0];
     for (const [id, rec] of Object.entries(best.dests)) pending.set(id, rec);
+    pendingHotels.set(cc, hotelLevel(best.dests));
     schedulePublish();
     return Object.keys(best.dests).length;
   });
@@ -167,12 +183,14 @@ export function useStayRecord(id) {
 
 /** Seed the records directly: the node builds (prerender, OG cards) read the
  *  baked files from disk with this, and the tests use it. Synchronous: the
- *  records are readable as soon as it returns. */
-export function setStayRecords(map) {
+ *  records are readable as soon as it returns. `hotels` (stayFileHotels) says
+ *  which countries' files were read whole. */
+export function setStayRecords(map, hotels = null) {
   pending.clear();
+  pendingHotels.clear();
   if (publishTimer) clearTimeout(publishTimer);
   publishTimer = null;
-  snapshot = { version: snapshot.version + 1, records: new Map(Object.entries(map || {})) };
+  snapshot = { version: snapshot.version + 1, records: new Map(Object.entries(map || {})), hotels: new Map(hotels || []) };
 }
 
 /** The records of a list of stays files ({dests}), merged, for setStayRecords. */
@@ -181,6 +199,9 @@ export function mergeStayFiles(files) {
   for (const f of files) Object.assign(out, f?.dests || {});
   return out;
 }
+
+/** [cc, hotelLevel] of a list of stays files ({ cc, dests }), for setStayRecords. */
+export const stayFileHotels = (files) => files.filter((f) => f?.cc && f.dests).map((f) => [f.cc, hotelLevel(f.dests)]);
 
 /** Goes up at each publish; caches of figures that read the month curves
  *  key on it (lib/costIndex.js, T692). Always the version of the records

@@ -15,6 +15,7 @@ import { FoundTripPage } from './FoundTripPage.jsx';
 import { CompareSheet } from '../CompareSheet.jsx';
 import { MAX_COMPARE } from '../../lib/countryCompare.js';
 import { priceDays, tripRequest } from '../../lib/price/index.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { googleFlightsExploreLink } from '../../lib/transportLinks.js';
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 
@@ -48,10 +49,12 @@ function ExploreFlightsCard({ airport, month = '' }) {
 function CountryCompare({ names, data, input, trip, onClose }) {
   const destinations = data?.destinations;
   const party = input?.settings?.party || {};
+  const staysVersion = useStaysVersion();
   const dayCosts = useMemo(() => priceDays(destinations || {}, tripRequest({
     groupSize: party.adults || 2, children: party.kids || 0, babies: party.babies || 0,
     stayTier: input?.stayTier || undefined, lifestyle: input?.lifestyle || undefined,
-  })), [destinations, party.adults, party.kids, party.babies, input?.stayTier, input?.lifestyle]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the beds priceDays reads
+  })), [destinations, party.adults, party.kids, party.babies, input?.stayTier, input?.lifestyle, staysVersion]);
   const month = trip?.month || null;
   const ym = trip?.dates?.out ? trip.dates.out.slice(0, 7) : null;
   return (

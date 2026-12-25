@@ -10,6 +10,7 @@ import { radioGroupKeyDown, useRovingRadios } from '../../components/ui/radioGro
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { useDialogExit } from '../../lib/motion.js';
 import { styleDayEur } from '../../lib/price/styleDay.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { StyleCover } from '../../browse/styles/StyleCover.jsx';
 import { CardFace } from '../../browse/styles/StyleCards.jsx';
 import { normalizeStyle } from '../../lib/travelStyles.js';
@@ -70,6 +71,7 @@ export function GroupStylePage({ c, me, plan, win, lead, placeName = '', destina
     : '';
   // A style's day for the group: at the leading place and the window when
   // there are both, else the catalogue's middle place (the studio's figure).
+  const staysVersion = useStaysVersion();
   const dayFor = React.useCallback((style) => {
     const g = groupStyleOf(style, head);
     if (!g || !destinations) return null;
@@ -77,7 +79,8 @@ export function GroupStylePage({ c, me, plan, win, lead, placeName = '', destina
     if (lead?.destId) return groupDayEur(style, head, { destId: lead.destId, win }, destinations);
     const v = styleDayEur(g, destinations);
     return Number.isFinite(v) ? v : null;
-  }, [head, lead?.destId, win, destinations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the beds both figures read
+  }, [head, lead?.destId, win, destinations, staysVersion]);
   const own = React.useMemo(() => (isOwner ? ts?.list || [] : []), [isOwner, ts?.list]);
   const figures = React.useMemo(() => new Map(own.map((s) => [s.id, dayFor(s)])), [own, dayFor]);
   const groupFig = React.useMemo(() => (plan.style ? dayFor(plan.style) : null), [plan.style, dayFor]);

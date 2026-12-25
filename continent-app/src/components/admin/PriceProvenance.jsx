@@ -4,6 +4,7 @@ import { useFirstRun } from '../../lib/firstRunContext.js';
 import { DEFAULT_PRICE_REQUEST, priceDay } from '../../lib/price/index.js';
 import { PRICING_RULES } from '../../lib/price/config.js';
 import { formatMoney } from '../../lib/money.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 
 /**
  * Where every price comes from (T696, plan rule 5): the internal view of the
@@ -30,7 +31,11 @@ export function PriceProvenance() {
     return Object.values(destinations).find((d) => String(d.city || '').toLowerCase() === s)
       || Object.values(destinations).find((d) => String(d.city || '').toLowerCase().startsWith(s)) || null;
   }, [q, destinations]);
-  const row = useMemo(() => (match ? priceDay(match, request, destinations) : null), [match, request, destinations]);
+  const staysVersion = useStaysVersion();
+  const row = useMemo(
+    () => (match && staysVersion >= 0 ? priceDay(match, request, destinations) : null),
+    [match, request, destinations, staysVersion],
+  );
   const today = TODAY();
   const rules = Object.entries(PRICING_RULES);
 

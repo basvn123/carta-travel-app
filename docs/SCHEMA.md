@@ -158,6 +158,7 @@ accommodation path is `pipeline/stays/` (see "Schema v18" below).
         },
         "q": "measured",                 // measured | nearby | modelled (best of the beds)
         "captured": "2026-10-21",        // newest observation behind the figures
+        "charges": "out",                // optional: the home price leaves its charges out (copied from src.bnb_home.charges), so the app adds the fees
         "supply": { "hostel": true, "hotel": true, "hotel5": true, "bnb": true },
         "neighbourhoods": [              // Inside Airbnb medians, towns with 300+ listings
           { "name": "Oia", "night_eur": 320, "cap": 4, "n": 200 }

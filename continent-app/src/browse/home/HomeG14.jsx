@@ -7,6 +7,7 @@ import { SiteFooter } from '../../components/SiteFooter.jsx';
 import WaitlistForm from '../../components/WaitlistForm.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { priceDay, priceRequest } from '../../lib/price/index.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { tabHref } from '../../lib/urlState.js';
 import { EXAMPLE_PLACE, SAMPLE_JOURNEY, dayParts, pricedMonth, sampleHref, shareUrl } from './homeVariant.js';
 import '../../styles/63-home-g14.css';
@@ -52,6 +53,7 @@ export default function HomeG14({ data, choices, pageOver = false, onNavigate, o
   // the first paint (it reads the whole catalogue for the country repair), so
   // the promise paints first and the card arrives a moment later.
   const [day, setDay] = React.useState(null);
+  const staysVersion = useStaysVersion();
   React.useEffect(() => {
     if (!place) return undefined;
     let live = true;
@@ -63,7 +65,7 @@ export default function HomeG14({ data, choices, pageOver = false, onNavigate, o
     const idle = typeof window !== 'undefined' && window.requestIdleCallback;
     const id = idle ? idle(run, { timeout: 1500 }) : setTimeout(run, 0);
     return () => { live = false; if (idle) window.cancelIdleCallback(id); else clearTimeout(id); };
-  }, [place, choices, month, destinations]);
+  }, [place, choices, month, destinations, staysVersion]);
 
   const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
   const Title = pageOver ? 'div' : 'h1';

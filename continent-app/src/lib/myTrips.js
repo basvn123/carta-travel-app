@@ -11,6 +11,7 @@
  */
 import { quoteTrip, PLANNER_BAG } from './tripTotal.js';
 import { rule } from './price/config.js';
+import { sameMethod, stayMethod } from './price/stayMethod.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -207,12 +208,15 @@ function bedNightOf(stay) {
 
 /**
  * The bed price a stop is saved with (T943): what the planner priced a person
- * a night for that stop at the moment of saving, and the day. Null where the
- * planner priced no bed (a typed stay, a pass-through, no price).
+ * a night for that stop at the moment of saving, the day, and the way beds
+ * were priced (stayMethod.js; left out before the bed files are in). Null
+ * where the planner priced no bed (a typed stay, a pass-through, no price).
  */
 export function planBedOf(stay, todayIso) {
   const night = bedNightOf(stay);
-  return night == null ? null : { night: Math.round(night * 100) / 100, at: todayIso || null };
+  if (night == null) return null;
+  const method = stayMethod();
+  return { night: Math.round(night * 100) / 100, at: todayIso || null, ...(method != null ? { method } : {}) };
 }
 
 // A bed must have fallen this share of the plan price, and by at least this
@@ -225,9 +229,10 @@ export const PLAN_NUDGE_MIN_EUR = rule('trips.plan_nudge_min_eur');
  * carry `choices.planBed` from the save; `bedNights` is tripFigure's
  * bedNights for today, the same dates and the same stops in order.
  *
- *   { stored: false }                 no stop carries a plan price (an older
- *                                     trip): the caller falls back to the
- *                                     first price My trips saw (T923).
+ *   { stored: false }                 no stop carries a plan price made the
+ *                                     way beds are priced now (an older trip):
+ *                                     the caller falls back to the first price
+ *                                     My trips saw (T923).
  *   { stored: true, nudge: null }     stored, and no bed is enough under it.
  *   { stored: true, nudge: { destId, share, fall, at } }
  *                                     the stop whose bed fell the most, as a
@@ -242,7 +247,7 @@ export function planBedNudge(plan, bedNights = [], { minShare = PLAN_NUDGE_MIN_S
   let best = null;
   stops.forEach((s, i) => {
     const pb = s.choices?.planBed;
-    if (!pb || !Number.isFinite(pb.night) || pb.night <= 0) return;
+    if (!pb || !Number.isFinite(pb.night) || pb.night <= 0 || !sameMethod(pb)) return;
     stored = true;
     if (s.choices?.stayTier) return;
     const now = bedNights[i];

@@ -16,6 +16,15 @@
       "review": "2027-04-24",
       "test": "tests/stayPrice.test.mjs"
     },
+    "stay.method": {
+      "value": 2,
+      "unit": "version",
+      "kind": "sourced",
+      "source": "Viantra's own count of how a bed is priced, kept with a saved price so a correction of ours never reads as a market move: 1 the catalogue's block with the home fees on top, 2 the newer bed file and no fee on a price that holds it (D10, 2026-12-25). Raise it when a change of ours moves bed prices",
+      "date": "2026-12-25",
+      "review": "2027-04-24",
+      "test": "tests/stayMethod.test.mjs"
+    },
     "stay.home_caps": {
       "value": [
         2,
@@ -95,6 +104,27 @@
       "date": "2026-11-05",
       "review": "2027-05-05",
       "test": "tests/priceThin.test.mjs"
+    },
+    "stay.home_max_hotels": {
+      "value": 2,
+      "unit": "times a hotel room for two in the same place, else a 3-star in the country",
+      "kind": "estimate",
+      "source": "Viantra rule (D10, 2026-12-25): Booking's homes for two adults hold group houses, so a home dearer than this is not offered. On 3,160 places with both, a home is 1.28 times the hotel room in the middle, 1.72 at the 75th and 2.55 at the 90th percentile; a home for eight costs 2.0 to 2.3 times one for two (Inside Airbnb)",
+      "date": "2026-12-25",
+      "review": "2027-04-24",
+      "test": "tests/stayCharges.test.mjs"
+    },
+    "stay.wrong_lists": {
+      "value": {
+        "before": "2026-12-24",
+        "ids": ["ARN", "BGY", "BMA", "BVA", "CDG", "CIA", "FCO", "KEF", "LGW", "LHR", "LIN", "LTN", "MXP", "NYO", "ORY", "OSL", "OTP", "STN", "TRF", "TSF", "VCE", "WAW", "WMI", "gem:alarcon", "gem:baska", "gem:belcastel", "gem:bevagna", "gem:bobbio", "gem:borgo-valbelluna", "gem:camon", "gem:cap-de-formentor", "gem:castel-del-monte", "gem:castelli", "gem:ciritei", "gem:civita", "gem:de-reit", "gem:egkomi", "gem:el-port-de-la-selva", "gem:hoek", "gem:konopiste", "gem:krinides", "gem:la-graciosa", "gem:lukov", "gem:mitte", "gem:montecchio", "gem:montreal-fr", "gem:pathmos", "gem:paxos-antipaxos", "gem:prato", "gem:rothwell", "gem:roussillon", "gem:saint-jean-d-angely", "gem:siano", "gem:stratton", "gem:trevi", "gem:usti-nad-labem", "gem:wellington", "gem:winsum", "gem:worth", "gem:zdar", "gem:zuidhoven"]
+      },
+      "unit": "place ids",
+      "kind": "sourced",
+      "source": "pipeline/stays/search_text.json wrong_before (data4): the scrape of these places found the hotels of the airport or of a namesake, so a record captured before that day is another town's",
+      "date": "2026-12-25",
+      "review": "2027-04-24",
+      "test": "tests/stayCharges.test.mjs"
     },
     "stay.weekend_nights": {
       "value": [

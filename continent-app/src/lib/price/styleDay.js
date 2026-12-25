@@ -18,6 +18,7 @@ import { priceDays, priceDaysSliced } from './priceDay.js';
 import { DEFAULT_NIGHTS, priceRequest } from './request.js';
 import { extrasFor, normalizeExtras } from './extras.js';
 import { choicesFromStyle } from '../travelStyles.js';
+import { staysDataVersion } from '../staysData.js';
 
 /**
  * The figures already worked out, per catalogue (a WeakMap, so a new
@@ -26,12 +27,14 @@ import { choicesFromStyle } from '../travelStyles.js';
  * again after any save (G12 fixes r1 A4: Save froze the page for seconds),
  * so a style whose party, bed and table did not change costs nothing now.
  * The extras are not in the key: they are added on top, so a tap on
- * Extra's never walks the catalogue again.
+ * Extra's never walks the catalogue again. The stays version is in it: the
+ * beds move when a stays file arrives, on the same catalogue. An older
+ * version's figures leave with the oldest, at KNOWN_MAX.
  */
 const KNOWN = new WeakMap();
 const KNOWN_MAX = 64;
 
-const pricedKey = (c) => JSON.stringify([c.group_size, c.children, c.babies, c.stay_tier, c.lifestyle, c.transport_mode]);
+const pricedKey = (c) => JSON.stringify([c.group_size, c.children, c.babies, c.stay_tier, c.lifestyle, c.transport_mode, staysDataVersion()]);
 const cents = (v) => Math.round(v * 100) / 100;
 
 function memo(destinations) {

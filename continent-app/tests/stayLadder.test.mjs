@@ -21,7 +21,9 @@ test("E3: a solo dorm request at a town with no hostel prices a private room or 
   assert.equal(r.tier, "hotel3");
   assert.equal(r.fallback, true);
   assert.equal(r.total, 252, "3 nights at 84");
-  assert.equal(OLD(() => bed("VCE", "dorm", 1)).tier, "home", "flag old keeps today's answer");
+  // Venice's home (194 beside a hotel room at 84) is a group house's price, left out under either flag.
+  assert.equal(OLD(() => bed("VCE", "dorm", 1)).tier, "hotel3");
+  assert.equal(OLD(() => bed("JTR", "dorm", 1)).tier, "home", "flag old keeps the entire place first");
   assert.equal(NEW(() => bed("JTR", "dorm", 1)).tier, "hotel2");
   assert.equal(NEW(() => bed("MAD", "dorm", 1)).fallback, false);
 });

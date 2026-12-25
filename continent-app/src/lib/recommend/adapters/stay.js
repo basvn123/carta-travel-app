@@ -16,6 +16,7 @@
  */
 import { quoteStay } from '../../price/stay.js';
 import { rule } from '../../price/config.js';
+import { leftOutOf } from '../../price/gaps.js';
 import { bedBlock } from '../../stayPrice.js';
 import { SLEEP_GROUPS } from '../../sleepGroups.js';
 import { tradeoffsOf } from '../../../planner/flow/tripSettings.js';
@@ -73,7 +74,8 @@ export const stay = {
     return { ...state, stayTier: stayTierFor(ctx, row) };
   },
   price({ row, quote, state, ctx }) {
-    if (!quote.stayCosts.some((s) => s?.accom)) return null;
+    // One town without a bed price and the sum is not the trip's beds: no figure, as in bedsAt.
+    if (leftOutOf(quote.missing, 'bed').length || !quote.stayCosts.some((s) => s?.accom)) return null;
     const tier = state.stayTier;
     const nights = quote.plannedNights;
     const facts = (id) => ({ tier: id, nights, places: quote.stopDetails.length });

@@ -12,6 +12,7 @@ import {
 } from '../../lib/travelStyles.js';
 import { TRAVEL_MODES } from '../../lib/travelWay.js';
 import { styleDayParts } from '../../lib/price/styleDay.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import NotYet from '../../components/NotYet.jsx';
 import { optLabel, styleName } from './styleBits.jsx';
 import { StaySpendFields, dayPartRows } from './StaySpendFields.jsx';
@@ -349,7 +350,8 @@ const PART_ICONS = { bed: HouseIcon.bed, food: HouseIcon.food, souvenirs: HouseI
 export function ResultScreen({ draft, destinations, focus }) {
   const { t } = useI18n();
   const key = JSON.stringify([draft.who, draft.stay, draft.lifestyle, draft.extras]);
-  const parts = React.useMemo(() => styleDayParts(draft, destinations), [key, destinations]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the priced parts
+  const staysVersion = useStaysVersion();
+  const parts = React.useMemo(() => styleDayParts(draft, destinations), [key, destinations, staysVersion]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the priced parts, staysVersion for the beds
   const total = parts?.total ?? null;
   const shown = useCountUp(total, true);
   const rows = dayPartRows(parts);

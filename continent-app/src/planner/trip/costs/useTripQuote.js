@@ -18,6 +18,7 @@
 import { useMemo } from 'react';
 import { tripPriced, plannerStateFromPlan } from '../../../lib/myTrips.js';
 import { useLiveFlights } from '../../../lib/flights/useLiveFlights.js';
+import { useStaysVersion } from '../../../lib/staysData.js';
 import { usePlannerStore } from '../../plannerStore.js';
 import { fromDraft, flightRanking } from '../../flow/tripSettings.js';
 
@@ -34,9 +35,10 @@ export function useTripQuote(plan, { data = null, stayTier = 'home', lifestyle =
     },
     [id, stayTier, lifestyle, flightRank], // eslint-disable-line react-hooks/exhaustive-deps -- the plan row is rebuilt each render; its id names it
   );
+  const staysVersion = useStaysVersion();
   const swept = useMemo(
     () => (plan && state ? tripPriced(plan, { data, stayTier, lifestyle, countryInsights }, state) : null),
-    [state, data, countryInsights], // eslint-disable-line react-hooks/exhaustive-deps -- state carries the plan and its settings
+    [state, data, countryInsights, staysVersion], // eslint-disable-line react-hooks/exhaustive-deps -- state carries the plan and its settings, staysVersion the beds
   );
   const live = useLiveFlights(swept?.cartaFlight?.queries);
   return useMemo(

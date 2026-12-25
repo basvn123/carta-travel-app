@@ -12,6 +12,7 @@ import { StrokeText } from '../planner/flow/PlanStage.jsx';
 import { countWord } from '../planner/finder/finderText.js';
 import { formatMoney } from '../lib/money.js';
 import { priceRequest, priceDay } from '../lib/price/index.js';
+import { useStaysVersion } from '../lib/staysData.js';
 import { nightsBetween } from '../lib/tripDates.js';
 import { tally, leader, fitsBand, tripTotal } from './groupBand.js';
 import { useTogether, togetherActions } from './useTogether.js';
@@ -60,6 +61,7 @@ const money = (n) => formatMoney(n, { precision: 'whole' });
  *  the price engine (lib/price/) with the traveller's own settings. The
  *  page multiplies it by the window's nights (tripTotal). */
 function usePricer(destinations, choices) {
+  const staysVersion = useStaysVersion();
   return useMemo(() => {
     const reqs = new Map();
     const reqFor = (start, end) => {
@@ -86,7 +88,8 @@ function usePricer(destinations, choices) {
       memo.set(key, out);
       return out;
     };
-  }, [destinations, choices]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the memo holds bed prices
+  }, [destinations, choices, staysVersion]);
 }
 
 export function GroupView({ groupId, step = 'group', onView, headRef, destinations, choices, onOpenTripPlan, onSettle }) {

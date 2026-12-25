@@ -6,6 +6,7 @@
 import { useMemo } from 'react';
 import { useSettings } from '../../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
+import { useStaysVersion } from '../../../lib/staysData.js';
 import { foodBreakdown, priceDay } from '../../../lib/price/priceDay.js';
 import { DEFAULT_PRICE_REQUEST, priceRequest } from '../../../lib/price/request.js';
 import { PROFILES } from '../../../lib/lifestyleProfiles.js';
@@ -33,6 +34,7 @@ export function usePlaceDay(place) {
   const base = ctx?.priceRequest || DEFAULT_PRICE_REQUEST;
   const way = dest ? ctx?.indices?.get?.(id)?.way || null : null;
 
+  const staysVersion = useStaysVersion();
   const request = useMemo(() => {
     const now = priceRequest({ choices });
     return { ...base, group: now.group, stay: now.stay, lifestyle: now.lifestyle, extras: now.extras };
@@ -62,5 +64,6 @@ export function usePlaceDay(place) {
         return one?.[ITEM[key]] ?? null;
       },
     };
-  }, [id, dest, all, request, way, model]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- staysVersion: the beds priceDay reads
+  }, [id, dest, all, request, way, model, staysVersion]);
 }

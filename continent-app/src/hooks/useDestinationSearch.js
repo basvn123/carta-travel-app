@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priceDays, priceRequest, atDates } from '../lib/price/index.js';
 import { quoteComposed } from '../lib/price/compose.js';
+import { useStaysVersion } from '../lib/staysData.js';
 import { groundReturn, homePoint, partyOf } from '../lib/travelWay.js';
 import { matchesAnyKind } from '../lib/trip_kinds.js';
 import { isFullRatingRange } from '../lib/rating.js';
@@ -91,7 +92,8 @@ export function useDestinationSearch({
   // enabled commit, so a settings change on Explore prices nothing here and
   // returning to the reader re-prices only if something changed meanwhile.
   const heldRef = useRef(null);
-  const live = { data, departDate, returnDate, choices };
+  const staysVersion = useStaysVersion();
+  const live = { data, departDate, returnDate, choices, staysVersion };
   useEffect(() => { if (enabled) heldRef.current = live; });
   const priceIn = enabled ? live : (heldRef.current || NO_INPUTS);
   // Rating band as a stable [lo, hi] tuple, and whether it constrains anything.
@@ -183,8 +185,8 @@ export function useDestinationSearch({
     const dedupedUnreach = dedupeGateways(unreach);
     dedupedUnreach.sort((a, b) => a.city.localeCompare(b.city));
     return { pricedAll: dedupedReach, unreachableAll: dedupedUnreach };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the four inputs, which priceIn holds still while disabled
-  }, [priceIn.data, priceIn.departDate, priceIn.returnDate, priceIn.choices]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the five inputs, which priceIn holds still while disabled
+  }, [priceIn.data, priceIn.departDate, priceIn.returnDate, priceIn.choices, priceIn.staysVersion]);
 
   // Every place with a position is priced or listed as unreachable, so the
   // countries come straight from the catalogue: no pricing needed, and the

@@ -498,8 +498,8 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // quoteDelta, so the trip page can offer flying home from the last stop
   // with both totals. Only a trip of two or more stops has the choice.
   const openJaw = useMemo(
-    () => (stops.length >= 2 ? openJawTotals(tripState, { data, countryInsights }) : null),
-    [stops.length, tripState, data, countryInsights],
+    () => (stops.length >= 2 && staysVersion >= 0 ? openJawTotals(tripState, { data, countryInsights }) : null),
+    [stops.length, tripState, data, countryInsights, staysVersion],
   );
 
   const setLegMode = useCallback((index, mode) => {

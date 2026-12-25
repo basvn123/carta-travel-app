@@ -6,6 +6,7 @@ import { StyleCover } from '../../browse/styles/StyleCover.jsx';
 import { DayFigure } from '../../browse/styles/StaySpendFields.jsx';
 import { styleName } from '../../browse/styles/styleBits.jsx';
 import { normalizeStyle } from '../../lib/travelStyles.js';
+import { useStaysVersion } from '../../lib/staysData.js';
 import { tripDayEur } from '../../together/circle/groupPricer.js';
 import '../../styles/79-style-page.css';
 import '../../styles/94-friends-r4-style.css';
@@ -43,9 +44,10 @@ export function TripStyleCard({ style = null, group = null, onOpen = null, desti
     }
     return style ? normalizeStyle(style) : null;
   }, [group, style]);
+  const staysVersion = useStaysVersion();
   const dayEur = React.useMemo(
     () => (group && at?.destId ? tripDayEur(group, at, destinations) : null),
-    [group, at?.destId, at?.start, at?.end, destinations], // eslint-disable-line react-hooks/exhaustive-deps -- the place and dates stand for `at`
+    [group, at?.destId, at?.start, at?.end, destinations, staysVersion], // eslint-disable-line react-hooks/exhaustive-deps -- the place and dates stand for `at`, staysVersion for the beds
   );
   const cap = locked
     ? t('f4g.planLocked', { name: group.label?.group?.name || '' })
