@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,6 +39,8 @@ function google(url) {
 globalThis.fetch = async (u, init) => {
   const url = String(u?.url || u);
   if (url.endsWith("/_routes.json")) return Response.json({ routes, airports: {}, rank: [] });
+  if (url.includes("/have?")) return Response.json({ routes: [] });
+  if (url.endsWith(".csv")) return new Response("id,ident,type,name,scheduled_service,iata_code\\n");
   if (url.endsWith("/extra")) return Response.json({ found: [], dormant: [] });
   if (url.endsWith("/ingest")) { say({ post: JSON.parse(init.body) }); return Response.json({}); }
   if (url.startsWith("https://www.google.com/")) return google(url);
@@ -48,16 +50,20 @@ const real = globalThis.setTimeout;
 globalThis.setTimeout = (fn, ms, ...a) => real(fn, ms < 15000 ? 0 : ms === 600000 ? 20 : ms, ...a);
 `;
 
-/** Runs the sweep, a day behind so there is work, while `look` waits for what it wants to see. */
-async function sweep({ paused = null, plan = "0" }, look) {
+/** Runs the sweep, a day behind so there is work, while `look` waits for what it wants to see. `fill` runs the one-time late fill instead. */
+async function sweep({ paused = null, plan = "0", fill = false }, look) {
   const dir = mkdtempSync(join(tmpdir(), "late-"));
   const files = { pause: join(dir, "pause.json"), state: join(dir, "state.json"), log: join(dir, "log.jsonl"), stub: join(dir, "stub.mjs") };
   writeFileSync(files.stub, STUB);
   writeFileSync(files.log, "");
   writeFileSync(files.state, JSON.stringify({ minute: Math.floor(Date.now() / 60000) - 1440 }));
   if (paused) writeFileSync(files.pause, JSON.stringify(paused));
-  const child = spawn(process.execPath, ["--import", pathToFileURL(files.stub).href, RUN], {
-    env: { ...process.env, TZ: "UTC", STUB_LOG: files.log, STUB_PLAN: plan, STUB_NORMAL: NORMAL, CARTA_SWEEP_INGEST_TOKEN: "t",
+  // The two fills before it are done, and nothing says that the late one is.
+  const own = join(dir, ".local/state/carta");
+  mkdirSync(own, { recursive: true });
+  for (const f of ["gap-fill", "far-fill"]) writeFileSync(join(own, `${f}.json`), JSON.stringify({ done: "2026-11-20" }));
+  const child = spawn(process.execPath, ["--import", pathToFileURL(files.stub).href, RUN, ...(fill ? ["--fill"] : [])], {
+    env: { ...process.env, HOME: dir, USERPROFILE: dir, TZ: "UTC", STUB_LOG: files.log, STUB_PLAN: plan, STUB_NORMAL: NORMAL, CARTA_SWEEP_INGEST_TOKEN: "t",
       CARTA_SWEEP_INGEST_URL: "https://worker.test/ingest", CARTA_ROUTES_URL: "https://data.test/_routes.json",
       CARTA_LATE_STATE: files.state, CARTA_LATE_PAUSE: files.pause, LADDER_STOP_GOOGLE_FLIGHTS: "" },
     stdio: "ignore",
@@ -96,6 +102,14 @@ test("the box stops after 20 pages without data and tells the Worker", () => swe
   assert.deepEqual([p.reason, p.level, hours(p)], ["no-normal-pages", 0, 1]);
   const said = box.posts().find((x) => x.pause).pause;
   assert.deepEqual([said.until, said.reason], [p.until, "no-normal-pages"]);
+}));
+
+// The fill is still switched on on the box and starts at every boot; only its state file keeps it from asking.
+test("the one-time fill, its state lost, stops after 20 pages without data too", () => sweep({ fill: true }, async (box) => {
+  const p = await box.stopped();
+  assert.deepEqual([p.by, p.reason, p.level, hours(p)], ["late-fill", "no-normal-pages", 0, 1]);
+  assert.deepEqual([sum(box.posts(), "asked"), sum(box.posts(), "refused")], [20, 20]);
+  assert.ok(box.posts().every((x) => x.rows.length === 0));
 }));
 
 test("back within a day the box stops for a day, also when Google then says no", async () => {
