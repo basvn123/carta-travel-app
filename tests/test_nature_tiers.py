@@ -17,6 +17,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
@@ -135,3 +137,12 @@ def test_old_parts_are_not_frozen():
     assert "2,056" in nt.stale_parts(rows, 2056)
     assert nt.stale_parts(rows, 2700) is None
     assert nt.stale_parts([{}], 0) is None        # a first run has nothing to compare with
+
+
+def test_a_freeze_on_old_parts_stops_before_it_writes(monkeypatch):
+    measured = {"raw": {str(i): (5.0, 1.0) for i in range(2056)}, "rows": [{"v5": {"score": 7.0}}] * 2749,
+                "weights": {}, "part_median": {}, "score_knots": [], "part_knots": None}
+    monkeypatch.setattr(nt, "measure_kind", lambda kind, ref=None: measured)
+    monkeypatch.setattr(nt.rating_config, "write_part", lambda *a: pytest.fail("wrote a part from old scores"))
+    with pytest.raises(SystemExit, match="REFUSED"):
+        nt.recalibrate("test")
