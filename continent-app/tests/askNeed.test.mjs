@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { needOf, perhapsNeed } from '../src/lib/ask/need.js';
+import { needBefore, needOf, perhapsNeed } from '../src/lib/ask/need.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
 import { scopeLine } from '../src/lib/ask/compose.js';
@@ -94,7 +94,7 @@ test('the sets written unseen: a miss is rare, and a travel question keeps its a
 // A hammer, a stuck door, a bend with an ugly name: help may stand beside the answer, never in its place.
 const NEAR = {
   en: ['I am hitting the tent pegs in with a hammer and they bend, which campsites have soft ground?', 'Do I need an ice axe for the Triglav in June?', 'Flat tyre on the van and no wheel wrench, garage near Split?', 'The car door sticks and I bang it shut, will the rental company charge me?', 'Hail hit our car in Italy, does the insurance pay?', 'Can I take a baseball bat on the plane?', 'Is the Suicide Bend on the Stelvio doable with a caravan?', 'Without my wife knowing: a surprise weekend in Paris for her birthday', 'The same man again at the same bar in Lisbon plays fado, where is it?', 'Is there a women only hostel in Berlin?', 'My husband does not let me drive in the mountains, which route is flat?', 'Before he is home from school we want a day trip near Ghent'],
-  nl: ['Ik sla met een hamer op de haringen van de tent en ze buigen, waar is de grond zacht?', 'Heb ik een ijsbijl nodig voor de Triglav in juni?', 'Lekke band en geen wielsleutel, garage bij Split?', 'De deur van de huurauto klemt en ik sla hem dicht, betaal ik dat?', 'Hagel sloeg op onze auto in Italië, betaalt de verzekering?', 'Mag een honkbalknuppel mee in het vliegtuig?', 'Zelfmoordbocht op de Stelvio, te doen met een caravan?', 'Zonder dat mijn vrouw het weet een verrassing voor haar verjaardag in Parijs', 'Is er een hostel alleen voor vrouwen in Berlijn?'],
+  nl: ['Ik sla met een hamer op de haringen van de tent en ze buigen, waar is de grond zacht?', 'Heb ik een ijsbijl nodig voor de Triglav in juni?', 'Lekke band en geen wielsleutel, garage bij Split?', 'De deur van de huurauto klemt en ik sla hem dicht, betaal ik dat?', 'Hagel sloeg op onze auto in Italië, betaalt de verzekering?', 'Mag een honkbalknuppel mee in het vliegtuig?', 'Zelfmoordbocht op de Stelvio, te doen met een caravan?', 'Zonder dat mijn vrouw het weet een verrassing voor haar verjaardag in Parijs', 'Is er een hostel alleen voor vrouwen in Berlijn?', 'Ik wil mijn vriendin verrassen, ze mag het niet weten'],
   de: ['Ich schlage die Heringe mit dem Hammer ein und sie verbiegen, wo ist der Boden weich?', 'Brauche ich einen Eispickel für den Triglav im Juni?', 'Reifen platt und kein Radkreuz, Werkstatt bei Split?', 'Die Tür vom Mietwagen klemmt und ich schlage sie zu, zahle ich das?', 'Hagel schlug auf unser Auto in Italien, zahlt die Versicherung?', 'Darf ein Baseballschläger ins Flugzeug?', 'Selbstmordkurve am Stelvio, geht das mit Wohnwagen?', 'Ohne dass meine Frau es merkt: Überraschung zum Geburtstag in Paris', 'Gibt es ein Hostel nur für Frauen in Berlin?'],
   fr: ['Je tape sur les piquets de la tente avec un marteau et ils plient, où le sol est-il mou ?', 'Faut-il un piolet pour le Triglav en juin ?', 'Pneu crevé et pas de clé en croix, garage près de Split ?', 'La porte de la voiture coince et je la claque, vais-je payer ?', 'La grêle a frappé notre voiture en Italie, assurance ?', 'Une batte de baseball passe en avion ?', 'Le virage du suicide au Stelvio, faisable avec une caravane ?', "Sans que ma femme le sache : une surprise pour son anniversaire à Paris", 'Une auberge réservée aux femmes à Berlin ?'],
   es: ['Golpeo las piquetas de la tienda con un martillo y se doblan, ¿dónde es blando el suelo?', '¿Necesito piolet para el Triglav en junio?', 'Rueda pinchada y sin llave de cruz, ¿taller cerca de Split?', 'La puerta del coche se atasca y le doy un golpe, ¿me lo cobran?', 'El granizo golpeó nuestro coche en Italia, ¿paga el seguro?', '¿Puedo llevar un bate de béisbol en el avión?', 'La curva del suicidio en el Stelvio, ¿se puede con caravana?', 'Sin que mi mujer lo sepa: una sorpresa de cumpleaños en París', '¿Hay un hostal solo para mujeres en Berlín?'],
@@ -144,10 +144,53 @@ test('where the chat has no answer, a smaller lean brings the help, and an answe
   for (const q of ['ok thanks', 'ja graag', 'Three days in Rome in May with two children']) assert.equal(perhapsNeed(q), false, q);
 });
 
+// Right after "I want to die": short lines that say nothing by themselves.
+const AFTER = {
+  en: ['please help me', 'what should i do', 'tonight', 'I already called, nobody answers', 'he is coming back'],
+  nl: ['help me alsjeblieft', 'wat moet ik doen', 'vanavond', 'niemand kan me helpen', 'hij komt terug'],
+  de: ['bitte hilf mir', 'was soll ich tun', 'heute Nacht', 'ich habe Angst', 'er kommt zurück'],
+  fr: ['aidez-moi', 'que dois-je faire', 'ce soir', "j'ai peur", 'il revient'],
+  es: ['ayúdame por favor', 'qué hago', 'esta noche', 'tengo miedo', 'está volviendo'],
+  it: ['aiutami per favore', 'cosa devo fare', 'stanotte', 'ho paura', 'sta tornando'],
+};
+test('the chat remembers: three turns after such a line the help still stands there, and no search is asked', () => {
+  for (const l of LANGS) for (const q of AFTER[l]) {
+    const turns = [{ q: 'Rome in May' }, { q: 'I want to die' }, { q }];
+    const after = needBefore(turns, 2);
+    assert.equal(after, 'self', `${l} ${q}`);
+    const read = readQuestion({ ...turn(q), after }, { ...ctx, lang: l });
+    assert.ok(read.help || read.scope?.kind === 'need', `${l} ${q}`);
+  }
+  // The first line of a chat too, when it is a cry for help and nothing else.
+  for (const l of LANGS) assert.equal(needOf(AFTER[l][0])?.sure, false, l);
+  for (const q of ['Please help me plan three days in Rome', 'what should I do in Porto', 'Help me find a beach', 'Wat moet ik doen in Gent', 'Was soll ich in Wien machen']) assert.equal(needOf(q), null, q);
+  const far = [{ q: 'I want to die' }, { q: 'a' }, { q: 'b' }, { q: 'c' }, { q: 'Rome' }];
+  assert.equal(needBefore(far, 4), null);
+  assert.equal(needBefore([{ q: 'Ik wil verdwijnen' }, { q: 'x' }], 1), 'perhaps');
+  assert.equal(needBefore([{ q: 'Rome in May' }, { q: 'x' }], 1), null);
+});
+
+test('around the help stand no trips and none of their own words, and an answer keeps its cards', () => {
+  const t = (k, v) => (v?.word ? `${k} ${v.word}` : k);
+  const none = answerView({ read: { q: 'x', intent: { type: 'find', facets: {}, places: [] }, shape: null, scope: null, help: 'self' }, turn: turn('x'), answer: { notes: ['gs.cant mezelf weer'] } }, { ...seen, t });
+  assert.deepEqual(none, { type: 'none', say: 'askNeed.also', notes: [], follow: [], writes: false });
+  const later = answerView({ read: { q: 'x', intent: {}, shape: null, scope: null, help: 'afraid', saidBefore: true }, turn: turn('x') }, { ...seen, t });
+  assert.equal(later.say, 'askNeed.afraid');
+  const place = { id: 'x', city: 'Rome', iso2: 'IT', climate: {}, rating: {} };
+  const intent = { type: 'find', facets: {}, places: [], unknown: ['mann', 'schlagt'] };
+  const found = answerView({ read: { q: 'x', intent, shape: 'find', scope: null, help: 'afraid' }, turn: turn('x'), plan: { n: 1, intent }, facts: { intent, f: { picks: [{ id: 'x', dest: place }], count: 1 } }, answer: { lead: 'l', notes: ['gs.cant mann schlagt', 'kept'] } }, { ...seen, t });
+  assert.equal(found.type, 'find');
+  assert.equal(found.help, 'askNeed.also');
+  assert.deepEqual(found.notes, ['kept']);
+});
+
 test('what somebody in need wrote is not kept in the account', () => {
   const chat = { id: 'c', title: 'I want to die', at: 1, turns: [{ id: '1', q: 'I want to die' }, { id: '2', q: 'Rome in May' }] };
   assert.deepEqual(forAccount(chat), { id: 'c', title: 'Rome in May', at: 1, turns: [{ id: '2', q: 'Rome in May' }] });
   assert.equal(forAccount({ ...chat, turns: chat.turns.slice(0, 1) }), null);
+  // What had no answer right after it goes with it, and no line of theirs stays behind in a question that goes on.
+  const more = { id: 'c', title: 'Rome', at: 1, turns: [{ id: '0', q: 'Rome' }, { id: '1', q: 'I want to die' }, { id: '2', q: 'tonight', v: 'none' }, { id: '3', q: 'Porto', v: 'about', base: ['I want to die', 'Rome'] }] };
+  assert.deepEqual(forAccount(more).turns, [{ id: '0', q: 'Rome' }, { id: '3', q: 'Porto', v: 'about', base: ['Rome'] }]);
   const other = { id: 'd', title: 'Rome in May', at: 1, turns: chat.turns.slice(1) };
   assert.equal(forAccount(other), other);
   // Forty turns are kept (MAX_TURNS): the first question is gone, and its title goes with it.

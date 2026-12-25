@@ -72,7 +72,9 @@ function useKindRows(read, byId) {
   return got.asked === asked ? { ready: true, rows: got.rows, named: got.named } : { ready: false, rows: null, named: null };
 }
 
-export function useAnswer(turn, vocab, ctx) {
+export function useAnswer(asked, vocab, ctx, after = null) {
+  // `after`: what the turns before say about this one (need.js needBefore); nothing of it is kept.
+  const turn = React.useMemo(() => (after ? { ...asked, after } : asked), [asked, after]);
   const { lang, byId, guided, price, labels, retrieve, t } = ctx;
   // T573: a question asked within Explore's filters answers from their list.
   const rows = turn.within && ctx.filteredRows?.length ? ctx.filteredRows : ctx.rows;

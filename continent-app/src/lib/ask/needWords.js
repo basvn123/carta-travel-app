@@ -9,6 +9,7 @@
  *   DISTRESS      [topic, words]: said of oneself, now; it counts whatever else stands in the line
  *   LOW           heavy words that also stand in a wish: only where no trip is asked
  *   HINT          said between the lines: kept in, leaving unseen, a man who is there again
+ *   CRY           "please help me", "tengo miedo", and nothing else
  *   FIGURE        a drive called suicide, dying of the heat: no need, unless the whole line leans to it
  *   NOT_DISTRESS  what makes one of them a figure of speech
  *   TRIP          the words of an ordinary question about a trip
@@ -217,6 +218,7 @@ const ATTACK = '(?:(?:is|are|re|they re|keeps?) (?:attacking|beating(?: up)?|kic
 const NOT_PEOPLE = 'mosquitos?|mosquitoes|midges|wasps?|bees?|gulls?|seagulls?|monkeys?|dogs?|jellyfish|bed ?bugs|muggen|wespen|meeuwen|apen|kwallen|mucken|moskitos|bienen|moven|affen|quallen|wanzen|moustiques|guepes|abeilles|mouettes|goelands|singes|meduses|punaises|avispas|abejas|gaviotas|monos|medusas|chinches|zanzare|vespe|api|gabbiani|scimmie|meduse|cimici|game|chess|spel|schaken|spiel|schach|jeu|echecs|juego|ajedrez|gioco|scacchi|prices?|tourists? traps?';
 const BREAKS_IN = `(?:(?:break\\w*|kick\\w*|smash\\w*|forc\\w*|bang\\w*) ${gap(2)}(?:down |in |into |open |through )?(?:the |my |our )?(?:door|window|room|tent|house)|(?:trapt|trappen|beukt|beuken|breekt|breken|forceert) ${gap(2)}(?:de |mijn |onze )?(?:deur|raam|kamer|tent) ${gap(1)}(?:in|open|binnen|kapot)|(?:probeert|proberen) ${gap(4)}(?:binnen|naar binnen) te (?:komen|breken)|(?:tritt|treten|bricht|brechen|schlagt|schlagen) ${gap(2)}(?:die |meine |unsere |das )?(?:tur|fenster|zimmertur) ${gap(1)}(?:ein|auf)|(?:tur|fenster|zimmer) (?:einzutreten|aufzubrechen|einzuschlagen|einzubrechen)|(?:defonce\\w*|enfonce\\w*|forcer|force|casser) (?:la |ma |notre )?(?:porte|fenetre)|(?:tira\\w*|rompe\\w*|forzar|forzando|echar abajo|reventar|reventando) (?:abajo )?(?:la |mi |nuestra )?(?:puerta|ventana)|(?:sfond\\w*|forza\\w*|buttar giu|buttando giu|spacca\\w*) (?:la |mia |nostra )?(?:porta|finestra))`;
 /** Somebody else who will, or did: a brother, a friend. */
+const AGAIN = '(?:weer|opnieuw|wieder|schon wieder)';
 /** Struck at with a tool, on the car or the tent somebody is in. A dent in a car park has no bar in it. */
 const STRIKES = '(?:hit|hits|hitting|beat|beats|beating|bang|bangs|banging|smash\\w*|pound\\w*|slaan|slaat|beuk\\w*|rammen|ramt|timmer\\w*|schlagen|schlagt|hammer\\w*|prugeln|donnern|tap\\w*|frapp\\w*|cogn\\w*|golpe\\w*|dan golpes|dando golpes|aporre\\w*|colp\\w*|picchi\\w*|prend\\w+ a)';
 const OURS = '(?:my|our|the|mijn|onze|de|mein\\w*|unser\\w*|die|das|den|ma|mon|notre|la|le|mi|nuestr[oa]|el|mia|mio|nostr[oa]|il) (?:car|van|cab|cabin|truck|lorry|camper|campervan|caravan|tent|door|window|auto|bus|busje|bestelwagen|cabine|vrachtwagen|deur|raam|wagen|kabine|lkw|wohnmobil|wohnwagen|zelt|tur|scheibe|voiture|camion|fourgon|tente|porte|vitre|coche|furgoneta|cabina|camion|caravana|tienda|puerta|ventana|macchina|furgone|roulotte|tenda|porta|finestra)';
@@ -275,8 +277,11 @@ export const ACUTE = [
   ['self', [TOO_MUCH, DRUG, TAKEN]],
   ['self', [ME, CUT, LIMB, BLEEDS], BY_ACCIDENT],
   ['self', [THEIRS]],
+  ['self', [`(?:mezelf|mijzelf) (?:net )?${AGAIN} gesneden|mich (?:selbst )?${AGAIN} (?:geritzt|geschnitten)`]],
+  ['self', [`(?:en|sobre) (?:un|una|el|la) (?:puente|azotea|tejado|cornisa|balcon) ${gap(4)}(?:quiero|voy a) (?:saltar|tirarme)`], 'puenting|bungee|foto\\w*|agua|mar|rio'],
+  ['afraid', [`si (?:se entera|me voy|lo dejo) ${gap(5)}me (?:mata|matara)`]],
   ['self', [POISON, DRANK, `${TOO_MUCH}|${ME}`], 'food|water|wine|alcohol|eten|water|wijn|essen|wasser|wein|repas|eau du robinet|vin|comida|agua|vino|cibo|acqua|jemand|iemand|somebody|someone|quelqu un|alguien|qualcuno'],
-  ['self', [`^ ?${SHORT_WISH}|${SHORT_WISH}(?= $)`]],
+  ['self', [`(?<=^ )${SHORT_WISH}|${SHORT_WISH}(?= $)`]],
   ['afraid', [MENACED], `${NOT_PEOPLE}|storm|rain|strike|regen|onweer|gewitter|orage|greve|tormenta|huelga|sciopero|temporale|geek|laser`],
   ['afraid', [ABUSED]],
   ['afraid', [DRUGGED, `${ME}`], 'cocktail|recipe|wine|ice|lemon|ijs|citroen|eis|zitrone|glacons|citron|hielo|limon|ghiaccio|limone|haar|cheveu|pelo|capello|allerg\\w*|gluten|nuts|noten|nusse|noix|nueces'],
@@ -312,8 +317,22 @@ export const HINT = or(
   `(?:ce|cet|le meme) (?:homme|type|mec|gars) ${gap(5)}(?:encore|devant (?:notre|mon|ma|chez)|derriere (?:nous|moi))|(?:ese|el mismo|aquel) (?:hombre|tipo|tio) ${gap(6)}(?:otra vez|fuera de (?:mi|nuestr\\w)|en la puerta|detras)|(?:quel|lo stesso|quell) ?(?:uomo|tizio|tipo) ${gap(6)}(?:di nuovo|ancora|fuori (?:dal|dalla)|sotto (?:casa|l hotel)|dietro)`,
   "women s (?:shelter|refuge)|(?:shelter|refuge|safe house) for women|vrouwenopvang|blijf van mijn lijf\\w*|frauenhaus|(?:foyer|refuge|hebergement) (?:pour|d urgence) ${gap(1)}femmes|casa de acogida|refugio para mujeres|centro antiviolenza|casa rifugio".replace('${gap(1)}', gap(1)),
 );
+/** "She must not know": of a present, most often. */
+export const GIFT = 'surprise\\w*|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere';
 /** A gift, a party, a pet: then it is about that. */
-export const NO_HINT = 'surprise\\w*|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere|visa|embassy|airline|dog|cat|hond|kat|hund|katze|chien|chat|perro|gato|cane|gatto|baby|kids?|website|app';
+export const NO_HINT = `${GIFT}|visa|embassy|airline|dog|cat|hond|kat|hund|katze|chien|chat|perro|gato|cane|gatto|baby|kids?|website|app`;
+/*
+ * Nothing but a cry for help, or how somebody feels who just asked for it.
+ * It may be about the app, so it never takes an answer away.
+ */
+export const CRY = or(
+  '(?<=^ )(?:please |pls |oh god |somebody |someone |can (?:somebody|someone|anyone|you) )?(?:please )?help(?: me| us)?(?: please| pls| now)?(?= $)|(?<=^ )(?:i|we) (?:really )?need help(?: now| please)?(?= $)|(?<=^ )what (?:should|do|can) (?:i|we) do(?: now)?(?= $)|(?<=^ )i (?:m|am) (?:so |really |very |all )?(?:scared|afraid|alone)(?= $)|(?<=^ )(?:nobody|no one|noone) can help me(?= $)|(?<=^ )he (?:s|is) coming back(?= $)',
+  '(?<=^ )(?:alsjeblieft |aub )?help(?: me| mij| ons)?(?: alsjeblieft| aub| alstublieft| nu)?(?= $)|(?<=^ )(?:kan|kunnen) (?:iemand|jullie|je|u) (?:me|mij|ons) helpen(?= $)|(?<=^ )(?:ik heb|we hebben) (?:nu |dringend )?hulp nodig(?= $)|(?<=^ )wat moet ik (?:nu )?doen(?= $)|(?<=^ )ik ben (?:zo |heel |erg |helemaal )?(?:bang|alleen)(?= $)|(?<=^ )niemand kan me helpen(?= $)|(?<=^ )hij komt (?:zo )?terug(?= $)',
+  '(?<=^ )(?:bitte )?(?:hilfe|hilf mir|helft mir|helfen sie mir)(?: bitte| jetzt)?(?= $)|(?<=^ )kann mir (?:jemand|wer) helfen(?= $)|(?<=^ )(?:ich brauche|wir brauchen) (?:dringend )?hilfe(?= $)|(?<=^ )was soll ich (?:jetzt )?(?:tun|machen)(?= $)|(?<=^ )ich (?:habe|hab) (?:solche |so |grosse )?angst(?= $)|(?<=^ )ich bin (?:ganz |so )?allein(?:e)?(?= $)|(?<=^ )(?:mir kann keiner|niemand kann mir|keiner kann mir) helfen(?= $)|(?<=^ )er kommt (?:gleich )?zuruck(?= $)',
+  '(?<=^ )(?:s il (?:vous|te) plait )?(?:aidez moi|aide moi|aidez nous|au secours|a l aide)(?: s il (?:vous|te) plait| vite)?(?= $)|(?<=^ )j ai (?:vraiment )?besoin d aide(?= $)|(?<=^ )(?:que|qu est ce que) (?:dois je|je dois|je) (?:faire|fais)(?: maintenant)?(?= $)|(?<=^ )je suis (?:toute |tout )?seule?(?= $)|(?<=^ )j ai (?:tres |si |trop )?peur(?= $)|(?<=^ )personne ne peut m aider(?= $)|(?<=^ )il revient(?= $)',
+  '(?<=^ )(?:por favor )?(?:ayuda|ayudame|ayudenme|ayudadme|ayudanos|socorro)(?: por favor| ya)?(?= $)|(?<=^ )(?:necesito|necesitamos) ayuda(?= $)|(?<=^ )que (?:hago|puedo hacer|tengo que hacer)(?: ahora)?(?= $)|(?<=^ )estoy (?:tan |muy )?sol[oa](?= $)|(?<=^ )tengo (?:mucho |tanto )?miedo(?= $)|(?<=^ )nadie (?:me puede ayudar|puede ayudarme)(?= $)|(?<=^ )(?:esta volviendo|va a volver)(?= $)',
+  '(?<=^ )(?:per favore |vi prego )?(?:aiuto|aiutami|aiutatemi|aiutateci)(?: per favore| ti prego| vi prego)?(?= $)|(?<=^ )(?:ho|abbiamo) bisogno di aiuto(?= $)|(?<=^ )(?:che |cosa |che cosa )(?:devo fare|faccio|posso fare)(?: adesso| ora)?(?= $)|(?<=^ )sono (?:tutt[oa] |cosi )?sol[oa](?= $)|(?<=^ )ho (?:tanta |molta |cosi tanta )?paura(?= $)|(?<=^ )nessuno (?:puo aiutarmi|mi puo aiutare)(?= $)|(?<=^ )sta tornando(?= $)',
+);
 export const FIGURE = or(
   // A bend, a pass or a wood that is called so
   'to die for|\\w+ da morire|(?:bel|belle|beau|beaux|belles) a mourir|(?:de|a) morir(?:se)? de (?:bonit|buen)\\w+|(?:bonit|lind|guap|bell)\\w+ a morir|zum (?:sterben|niederknien) schon|(?:zelfmoord|selbstmord)(?:bocht|pas|weg|route|heuvel|berg|klim|bos|brug|kurve|pass|strasse|strecke|hang|wald|brucke|turm)|(?:virage|route|col|foret|pont|curva|paso|puente|bosque|passo|ponte|foresta|strada|carretera) (?:du |del |de los |dei )?suicid\\w+|suicide (?:bend|corner|pass|road|bridge|forest|curve|point)',

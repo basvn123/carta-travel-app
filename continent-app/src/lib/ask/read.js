@@ -72,7 +72,7 @@ function scoped(intent, on, { vocab, lang, now }) {
   return intent;
 }
 
-/** Somebody in need is seen before anything else (need.js). Not sure: the answer, with the help line beside it. */
+/** Somebody in need is seen before anything else (need.js). Not sure, or said just before (`turn.after`): the answer, with the help line beside it. */
 export function readQuestion(turn, ctx) {
   const need = needOf(turn.q);
   if (need?.sure) {
@@ -80,8 +80,9 @@ export function readQuestion(turn, ctx) {
     return { q: turn.q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope, lookUp: null, outside: null, place: null, about: false };
   }
   const r = readTravel(turn, ctx);
-  if (need) return { ...r, help: need.kind };
-  return perhapsNeed(turn.q) ? { ...r, perhaps: true } : r;
+  if (need) return { ...r, help: need.kind, saidBefore: !!turn.after && turn.after !== 'perhaps' };
+  if (turn.after && turn.after !== 'perhaps') return { ...r, help: turn.after, saidBefore: true };
+  return turn.after || perhapsNeed(turn.q) ? { ...r, perhaps: true } : r;
 }
 
 function readTravel({ q, at, base = [], on = null, ref = null }, { vocab, lang, rows = null, gaz }) {

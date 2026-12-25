@@ -25,7 +25,7 @@ import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js'
 import { kmBetween } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
-import { scopeLine } from '../../lib/ask/compose.js';
+import { scopeLine, unknownNote } from '../../lib/ask/compose.js';
 import {
   asksCar, countLine, followUps, nounOf, tripLine, versusLine, whenLine,
 } from '../../lib/ask/view.js';
@@ -379,9 +379,14 @@ function scopeView(scope, ctx, w) {
 
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
-  const { help, perhaps, scope } = made.read;
+  const { help, saidBefore, perhaps, scope } = made.read;
   // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
-  return help || (perhaps && !scope && (view.type === 'none' || view.unread)) ? { ...view, help: ctx.t('askNeed.also'), writes: false } : view;
+  if (!help && !(perhaps && !scope && (view.type === 'none' || view.unread))) return view;
+  const also = ctx.t('askNeed.also');
+  // Nothing to show: no trips to go on with, and not their own words handed back as a word we lack.
+  if (view.type === 'none' && !view.cards?.length) return { type: 'none', ...(help ? { say: saidBefore ? ctx.t(`askNeed.${help}`) : also } : { say: view.say, help: also }), notes: [], follow: [], writes: false };
+  const cant = help && made.facts ? unknownNote(made.facts.intent, ctx.t) : null;
+  return { ...view, help: also, writes: false, ...(cant ? { notes: (view.notes || []).filter((n) => n !== cant) } : {}) };
 }
 
 function viewOf(made, ctx) {

@@ -171,8 +171,8 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
   );
 }
 
-function AnswerTurn({ turn, vocab, ctx, latest }) {
-  const { view, written, writing } = useAnswer(turn, vocab, ctx);
+function AnswerTurn({ turn, vocab, ctx, latest, after }) {
+  const { view, written, writing } = useAnswer(turn, vocab, ctx, after);
   const { onView } = ctx;
   const subject = view?.subject || null;
   const type = view?.type || '';

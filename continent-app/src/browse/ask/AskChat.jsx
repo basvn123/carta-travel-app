@@ -10,6 +10,7 @@ import { loadAskLexicon } from '../../lib/ask/data.js';
 import { buildAskVocab } from '../../lib/ask/intent.js';
 import { usePlaceLink } from '../../hooks/usePlaceLink.js';
 import { makeRetriever } from '../../lib/ask/retrieve.js';
+import { needBefore } from '../../lib/ask/need.js';
 import { goesOn } from '../../lib/ask/read.js';
 import { askPlanSeed } from '../../lib/plan/askSeed.js';
 import { scrollBehavior } from '../../lib/motion.js';
@@ -357,7 +358,7 @@ export default function AskChat(props) {
             onPick={(c) => { setChat(c); setView('chat'); }} />
         ) : chat ? (
           <ol className="xc-turns" ref={listRef}>
-            {chat.turns.map((turn, i) => <AskTurn key={turn.id} turn={turn} vocab={vocab} ctx={ctx} latest={i === turns - 1} />)}
+            {chat.turns.map((turn, i) => <AskTurn key={turn.id} turn={turn} vocab={vocab} ctx={ctx} latest={i === turns - 1} after={needBefore(chat.turns, i)} />)}
           </ol>
         ) : <Welcome t={t} lang={lang} prompts={prompts} onAsk={ask} headRef={titleRef} />}
       </div>

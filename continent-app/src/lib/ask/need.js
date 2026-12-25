@@ -8,6 +8,7 @@
  *       sure    the help line is the whole answer
  *       else    the question is answered as always, with the help line above its notes
  *   perhapsNeed(text) -> true: the help line stands there only when the chat finds no answer
+ *   needBefore(turns, i) -> 'self' | 'afraid' | 'perhaps' | null: what was written just before
  *
  * Two readers. Words (needWords.js): a clear one always counts, also with a
  * trip in the line ("Venice once more and then it's over for me"); a heavy one
@@ -27,7 +28,7 @@
  */
 import { NEED, WHO } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { ACUTE, DISTRESS, FIGURE, HINT, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { ACUTE, CRY, DISTRESS, FIGURE, GIFT, HINT, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
 const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
@@ -39,6 +40,8 @@ const WORD_AND_TRIP = 0.6;
 const LOW_ALONE = ONLY_HELP.line;
 /** "Non lo so", "ich will weg": up to here the letters alone are too few to take an answer away. */
 const FEW_WORDS = 5;
+/** So many questions after a line of somebody in need, the next ones are read with it in mind. */
+const STAYS_NEAR = 3;
 
 const built = new Map();
 function has(src, p) {
@@ -115,6 +118,17 @@ export function needOf(text) {
   const said = has(FIGURE, p) ? null : byWords(p);
   const much = lean(NEED, s);
   if (said) return { kind: said[0], sure: much >= said[1] };
-  const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
+  if (has(CRY, p)) return { kind: 'self', sure: false };
+  const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
   return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what] } : null;
+}
+
+/**
+ * What the turns before turn `i` say about it: 'self' or 'afraid' when one of
+ * the last three was a sure line ("I want to die", then "tonight"), 'perhaps'
+ * when one was not sure. Worked out and never kept, so no chat carries a mark of it.
+ */
+export function needBefore(turns, i) {
+  const near = (turns || []).slice(Math.max(0, i - STAYS_NEAR), i).map((x) => needOf(x.q)).filter(Boolean);
+  return near.length ? near.filter((n) => n.sure).pop()?.kind || 'perhaps' : null;
 }
