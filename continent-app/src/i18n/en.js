@@ -9461,6 +9461,8 @@ export const en = {
   "askv.h.style": "Every price follows your style. Pick another and they all change with it.",
   "askv.h.none": "I have no answer to that yet.",
   "askv.readAs": "I read {said} as {place}.",
+  "askv.mean": "Did you mean {place}?",
+  "askv.sightAt": "For {sight} you go to {place}.",
   "askv.h.nocar": "You do not need a car in {place}.",
   "askv.h.car": "You need a car in {place}.",
   "askv.h.month": "Days in {place} are {deg} degrees in {month}.",

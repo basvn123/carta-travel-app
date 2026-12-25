@@ -19,6 +19,7 @@
  *     place     the one place it is about, an id
  *     about     true when the page or the last answer gave the place
  *     readAs    [{ said, id, city }] (id null for a country) names that were misspelt and how they were read, else absent
+ *     sights    [{ said, id }] sights the question names and the covered place each lies at, when that is what placed it
  *   }
  *   goesOn(q, lang, last)   whether a question goes on from the last one
  *
@@ -38,6 +39,7 @@ import { inEnglish, plus, withNames } from './names.js';
 import { nearNames, nearPlace } from './nearName.js';
 import { mayLookUp, talkOf } from './talk.js';
 import { isOn } from '../flags.js';
+import { isSight, sightsIn } from './sights.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
 
@@ -84,16 +86,61 @@ const NAMES = 3;
 export function readQuestion(turn, ctx) {
   const vocab = withNames(ctx.vocab, ctx.rows);
   const q = inEnglish(turn.q, vocab);
-  return readWith(q === turn.q ? turn : { ...turn, q }, { ...ctx, vocab }, NAMES);
+  const asked = q === turn.q ? turn : { ...turn, q };
+  const r = readWith(asked, { ...ctx, vocab }, NAMES);
+  return bySight(asked, { ...ctx, vocab }, r) || r;
 }
 
-/** The first word that is a misspelt place, or null. A name the catalogue's own text holds (Mürren, the Alhambra) is a village or a sight, not a slip. */
+const PLACED = new Set(['refuse', 'outside']);
+/** A joke stays a joke; half a sentence may only miss the sight. */
+const settled = (scope) => PLACED.has(scope?.kind) || (scope?.kind === 'talk' && scope.talk?.kind !== 'fragment');
+/**
+ * "Visit the Alhambra" is about Granada: read again with each sight's name as
+ * the place it lies at. Only for a question that names no place of its own,
+ * whose sight is no beach, walk or peak to climb, and never against a country
+ * it does name. A place read inside the sight's own name is none ("the Trevi
+ * Fountain" is not in Trevi). Null when the names change nothing.
+ */
+function bySight(turn, ctx, r) {
+  const sure = !r.readAs && !r.lookUp && r.scope?.kind !== 'mean' && (r.place || r.intent?.compare?.length || r.intent?.places?.length || r.intent?.facets?.near || r.intent?.facets?.area || r.intent?.ground);
+  if (settled(r.scope) || r.kind || (turn.base || []).length || asksClimb(turn.q)) return null;
+  const byId = new Map((ctx.rows || []).map((p) => [p.id, p]));
+  const cc = r.intent?.facets?.country;
+  const { vocab } = ctx;
+  // Paris has three airports in the catalogue: the one its own name stands for.
+  const entry = (id) => {
+    const p = byId.get(id);
+    const own = vocab.byKey.get(plain(p.city.replace(/\s*\(.*$/, '')).trim())?.find((e) => e.kind === 'place');
+    return own && byId.get(own.value)?.city_lat === p.city_lat ? own : vocab.places?.find((e) => e.value === id);
+  };
+  const found = sightsIn(turn.q).filter((s) => byId.has(s.id) && (!cc || byId.get(s.id).iso2 === cc))
+    .map((s) => ({ ...s, entry: entry(s.id) })).filter((s) => s.entry).map((s) => ({ ...s, id: s.entry.value }));
+  const it = r.intent || {};
+  const inside = (s) => [r.place, it.facets?.near, ...(it.places || []), ...(it.compare || [])]
+    .some((id) => id && id !== s.id && byId.has(id) && plain(s.said).includes(plain(byId.get(id).city)));
+  if (!found.length || (sure && !found.some(inside))) return null;
+  const named = found.reduce((v, s) => plus(v, s.said, s.entry), vocab);
+  let again = readWith(turn, { ...ctx, vocab: named }, NAMES);
+  // "Rome Trevi Fountain" says one place twice: read without the sight.
+  if (!again.shape && again.intent?.compare?.length === 1) {
+    again = { ...readWith({ ...turn, q: found.reduce((x, s) => x.replace(s.said, ' '), turn.q) }, ctx, NAMES), q: again.q, heard: again.heard };
+  }
+  const at = new Set([again.place, ...(again.intent?.compare || []), ...(again.intent?.places || []), again.intent?.facets?.near]);
+  const used = again.scope ? [] : found.filter((s) => at.has(s.id));
+  return used.length ? { ...again, sights: used.map(({ said, id }) => ({ said, id })) } : null;
+}
+
+/**
+ * The first word that may be a misspelt place, or null: `certain` when only one
+ * place can be meant (nearName.js), else the chat asks. A name the catalogue's
+ * own text holds (Mürren) is a village and a known sight is a sight, not a slip.
+ */
 function misspelt(q, own, scope, { vocab, rows, lang }) {
   const lost = scope?.kind === 'lacking' && !scope.cc && !scope.nearest.length;
   if (scope && scope.kind !== 'answer' && !lost) return null;
   for (const { name, sure } of nearNames(q, own?.unknown, { guess: lost ? scope.place : null, lang })) {
     const hit = nearPlace(name, { vocab, rows, sure });
-    if (hit && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit };
+    if (hit && !isSight(name) && !mentionedBy(rows, name, { count: 1 }).length) return { said: name, ...hit };
   }
   return null;
 }
@@ -149,10 +196,15 @@ function readWith(turn, ctx, more) {
   const scope = lookUp ? null : askScope(q, own, { ...words, towns: gaz?.towns || null, areas: gaz?.areas || null });
   // "Salzbrug": nothing knows it, and it is one slip from a place. Read as that place, and the chat says so.
   const slip = more && !lookUp ? misspelt(q, own, scope, { vocab, rows, lang }) : null;
+  // "Trentino" for Trentino-Alto Adige is no slip: the answer shows the whole name itself.
+  const part = slip && plain(slip.city).includes(plain(slip.said).trim());
+  // Not sure which place, or that it is one (Cabourg is a town of its own, and the gazetteer did not load):
+  // the chat asks, and shows no place as the answer.
+  if (slip && !(slip.certain && gaz !== null) && !part) {
+    return declined({ kind: 'mean', said: slip.said, id: slip.id, place: slip.city, ask: turn.q.replace(slip.said, () => slip.city) });
+  }
   if (slip) {
     const r = readWith(turn, { ...ctx, vocab: plus(vocab, slip.said, slip.entry) }, more - 1);
-    // "Trentino" for Trentino-Alto Adige is no slip: the answer shows the whole name itself.
-    const part = plain(slip.city).includes(plain(slip.said).trim());
     return part ? r : { ...r, readAs: [{ said: slip.said, id: slip.id, city: slip.city }, ...(r.readAs || [])] };
   }
   // On a place's page, or about a walk or a lake, no word makes it off topic ("Where can I watch football?").

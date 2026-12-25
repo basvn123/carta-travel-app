@@ -42,6 +42,15 @@ for (const [lang, q, want] of KINDS) {
     }
     else if (want === 'refuse') assert.equal(r.scope?.kind, 'refuse');
     else if (want === 'cards') assert.equal(r.scope, null, `declined as ${r.scope?.kind}`);
+    else if (want[0] === '?') {
+      const v = shown(r, lang);
+      assert.deepEqual([r.scope?.kind, r.scope?.place, v.cards || []], ['mean', want.slice(1), []]);
+      assert.ok(v.say.includes(want.slice(1)) && v.follow[0].includes(want.slice(1)), 'the question it would then be is the way on');
+    } else if (want[0] === '>') {
+      const v = shown(r, lang);
+      assert.deepEqual([r.sights?.[0].id, r.readAs], [want.slice(1), undefined]);
+      assert.ok(v.notes.some((n) => n.includes(r.sights[0].said)), 'it says where the sight is');
+    }
     else if (want[0] === '=') assert.deepEqual([r.place, r.readAs?.[0].id], [want.slice(1), want.slice(1)]);
     else assert.deepEqual([r.kind?.state.cc[0] || r.intent.facets.country, r.readAs?.length], [want.slice(1), 1]);
   });
@@ -86,7 +95,7 @@ test(`${FAMOUS.length} famous sights, people and events are no misspelt town and
       assert.equal(r.readAs, undefined, `${q} -> ${r.readAs?.[0].city}`);
       assert.equal(r.intent?.ground, undefined, `${q} -> the region ${r.intent?.ground?.name}`);
       const v = shown(r, lang);
-      assert.doesNotMatch(v.say, new RegExp(`(?:in|en|\u00e0|a) ${n}\\.`), q);
+      assert.doesNotMatch(v.say, new RegExp(`(?:^|\\s)(?:in|en|\u00e0|a) ${n}\\.`), q);
     }
   }
 });
@@ -112,6 +121,7 @@ test('two places as near are a doubt, unless one is far better known', () => {
   assert.equal(nearPlace('Geneva', TWINS), null, 'a known name is no slip');
   assert.equal(nearPlace('Genxva', TWINS), null);
   assert.equal(nearPlace('Parsi', TWINS).id, 'PAR');
+  assert.equal(nearPlace('Parsi', TWINS).certain, true);
   assert.equal(nearPlace('Lyon', TWINS), null);
 });
 

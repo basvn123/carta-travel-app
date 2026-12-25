@@ -8869,6 +8869,8 @@ export const es = {
   "askv.h.style": "Todos los precios siguen tu estilo. Elige otro y todo se recalcula.",
   "askv.h.none": "Aún no tengo respuesta para eso.",
   "askv.readAs": "He leído {said} como {place}.",
+  "askv.mean": "¿Te refieres a {place}?",
+  "askv.sightAt": "Para {sight} hay que ir a {place}.",
   "askv.h.nocar": "En {place} no necesitas coche.",
   "askv.h.car": "En {place} necesitas coche.",
   "askv.h.month": "En {month} hace {deg} grados de día en {place}.",

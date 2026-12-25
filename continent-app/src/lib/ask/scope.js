@@ -46,6 +46,7 @@ import { foldName } from '../searchIndex.js';
 import { isOutsideName, placeCandidate } from './outside.js';
 import { pointsBack } from './followup.js';
 import { groundOf, looseNames, regionNamed } from './names.js';
+import { isSight } from './sights.js';
 import { BORROWED_REGIONS, HARM_RULES, OFF_RULES, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
 
 const ANSWER = { kind: 'answer' };
@@ -377,7 +378,8 @@ export function borrowedRegion(text, raw, rows) {
 }
 
 // Languages and nationalities: capitalised in English and after "into", but never a place.
-const NOT_PLACES = new Set(('japanese chinese english french german spanish italian dutch korean arabic russian portuguese turkish greek polish swedish danish norwegian finnish hindi '
+// "Land" opens the office's name of a German region.
+const NOT_PLACES = new Set(('land japanese chinese english french german spanish italian dutch korean arabic russian portuguese turkish greek polish swedish danish norwegian finnish hindi '
   + 'japans chinees engels frans duits spaans italiaans nederlands koreaans arabisch russisch portugees turks grieks pools japanisch chinesisch englisch franzosisch deutsch spanisch italienisch '
   + 'niederlandisch japonais chinois anglais francais allemand espagnol italien neerlandais japones chino ingles frances aleman espanol italiano holandes giapponese cinese inglese francese tedesco spagnolo olandese').split(' '));
 
@@ -481,7 +483,8 @@ export function groundNamed(rows, name, { areas = null, towns = null, cc = null,
   const listed = (areas?.regions || []).filter((a) => a.folds?.some((f) => f === key || f.startsWith(`${key} `)));
   const region = listed.length === 1 && at(groundOf(listed[0].code));
   if (region) return region;
-  if (!said) return null;
+  // "Bij de Notre-Dame" stands behind a word for a place too, and three texts name it.
+  if (!said || isSight(name)) return null;
   const hits = mentionHits(rows, name, { stem: true }).filter(({ p }) => !cc || p.iso2 === cc);
   if (hits.length < (key.includes(' ') ? 1 : REGION_MENTIONS)) return null;
   const by = new Map();

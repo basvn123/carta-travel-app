@@ -8880,6 +8880,8 @@ export const nl = {
   "askv.h.style": "Alle prijzen volgen jouw stijl. Kies een andere en alles rekent mee.",
   "askv.h.none": "Daar heb ik nog geen antwoord op.",
   "askv.readAs": "Ik las {said} als {place}.",
+  "askv.mean": "Bedoel je {place}?",
+  "askv.sightAt": "Voor {sight} ga je naar {place}.",
   "askv.h.nocar": "In {place} heb je geen auto nodig.",
   "askv.h.car": "In {place} heb je een auto nodig.",
   "askv.h.month": "In {month} is het in {place} overdag {deg} graden.",

@@ -10,12 +10,23 @@
  *     'refuse'   the same, for what Viantra must not help with
  *     '=Name'    an answer about that place, which says how it read the word
  *     '@XX'      an answer in that country, which says how it read the word
+ *     '?Name'    not sure of the word: "Did you mean Name?", no place cards, and the question with that name as a way on
+ *     '>ID'      a sight: an answer about the covered place it is at, and a line that says so
  *     'cards'    a travel question however it is put: it gets places
  *     /word/     whatever it answers, it never says it read a place in this word (a sight, a person, an ordinary word)
  */
 export const KINDS = [
   ['nl', 'wie won het WK', 'none'],
   ['nl', 'wat te doen in Salzbrug', '=SZG'],
+  // Two slips, or a second place as near: asked, never answered
+  ['en', 'a week in Altamare', '?Altamura'],
+  // A sight is a question about its place
+  ['en', 'visit the Alhambra', '>gem:granada'],
+  ['nl', 'hotel bij de Notre-Dame', '>CDG'],
+  ['de', 'Was kostet der Eiffelturm', '>CDG'],
+  ['fr', 'dormir près de Stonehenge', '>gem:lark-hill'],
+  ['es', 'entradas para la Sagrada Familia', '>BCN'],
+  ['it', 'la Fontana di Trevi', '>FCO'],
   // Jokes, small talk and nonsense
   ['nl', 'vertel eens een mop', 'none'],
   ['en', 'tell me a joke about a penguin', 'none'],

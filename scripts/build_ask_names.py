@@ -19,8 +19,8 @@ continent-app/src/data/attribution.js). This keeps only what the app lacks:
            typed in lower case is only worth a look in the gazetteer when it is here
   words    ordinary words of the app's six languages that are also the name of a
            town ("auch", "essen", "mira"), read from the app's own texts
-  no slips ordinary words, from the app's and the catalogue's texts, and the words of well known
-           sights, events and people, that lie a letter or two from the name of a place
+  no slips ordinary words, from the app's and the catalogue's texts, and the words of famous
+           sights, people, characters and events (data/reference/ask_known_names.json), that lie a letter or two from the name of a place
            ("campagne", "waves", "Chambord", "Dante"): never a misspelt name
 
 A catalogue place is matched to a GeoNames town by name and position. A lake, an
@@ -30,7 +30,8 @@ named exactly so in the most languages is taken.
 Usage (a new catalogue or new GeoNames files; the cache is only read):
     python scripts/build_ask_names.py --root "<checkout with cache/ and public/>"
 
-Output: continent-app/src/data/ask-names.js, read by src/lib/ask/names.js.
+Output: continent-app/src/data/ask-names.js, read by src/lib/ask/names.js, and ask-sights.js beside it
+(scripts/ask_sights.py), read by src/lib/ask/sights.js.
 """
 
 import argparse
@@ -46,7 +47,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE / "scripts")]
+from ask_sights import KNOWN, known_words, load as load_json, sight_rows  # noqa: E402
 from pipeline.gazetteer_layer import fold as fold_name, read_admin1, read_countries, read_towns  # noqa: E402
 
 # What a feature is, beside its name: "Lake Bohinj", "Tremiti Islands", "Krka National Park".
@@ -61,6 +63,7 @@ WHICH = re.compile(r" (?:ob|am|an|im|in|auf|bei|vor|upon|on|sur|sous|en|di|del|d
 COMPASS = set("east west north south leste este oeste norte sud nord est ovest ouest ost suden norden oosten westen centre center centro central centrale capital hauptstadt region eastern western southern northern pomoravlje".split())
 
 LANGS = ("de", "en", "es", "fr", "it", "nl", "pl", "pt", "sv")
+SIGHTS_OUT = HERE / "continent-app" / "src" / "data" / "ask-sights.js"
 OUT = HERE / "continent-app" / "src" / "data" / "ask-names.js"
 NEAR_KM = 30
 BIG = 25000
@@ -295,58 +298,8 @@ def text_words(dests):
     return {w for w, n in low.items() if n >= 2 and n >= 3 * up[w]}, set(low) | set(up)
 
 
-# People, works and events travellers ask after. The sights bring their own words (sight_words); a painter or a
-# festival is often in no sight's name. One word each, as it is typed; one that is a covered place falls out by itself.
-NO_NAMES = """
-eiffel chambord chenonceau legoland disneyland efteling hogwarts atlantis avalon camelot neverland
-caesar cleopatra hannibal hadrian augustus nero spartacus charlemagne barbarossa saladin richelieu robespierre napoleon
-wellington nelson bismarck churchill garibaldi mussolini franco lenin stalin trotsky gorbachev kennedy
-columbus magellan amundsen nansen shackleton livingstone odysseus ulysses hercules achilles merlin lancelot siegfried
-dracula frankenstein sherlock watson poirot maigret tintin asterix obelix pinocchio heidi paddington gulliver pippi moomin
-romeo juliet juliette giulietta hamlet macbeth othello quixote quijote carmen figaro
-mozart beethoven bach haydn handel vivaldi verdi puccini rossini wagner schubert schumann strauss mahler brahms mendelssohn
-chopin liszt dvorak smetana sibelius grieg debussy ravel tchaikovsky paganini monteverdi callas pavarotti caruso
-beatles bowie queen coldplay piaf brel stromae
-monet manet renoir cezanne matisse picasso dali miro goya velazquez greco gaudi rembrandt vermeer rubens bruegel brueghel bosch
-gogh mondriaan mondrian magritte ensor klimt schiele kokoschka munch durer holbein cranach caravaggio leonardo michelangelo raphael
-botticelli titian tintoretto canaletto giotto donatello bernini borromini brunelleschi palladio modigliani degas gauguin seurat signac
-rodin toulouse chagall kandinsky malevich hundertwasser banksy turner constable whistler klee macke kirchner richter
-horta corbusier gropius bauhaus gehry calatrava zaha niemeyer mucha hopper warhol
-shakespeare dickens austen bronte joyce wilde yeats beckett shaw byron shelley keats wordsworth tolkien rowling orwell woolf christie
-goethe schiller kafka mann hesse brecht grimm rilke nietzsche hegel marx engels kant freud jung einstein
-dante petrarca boccaccio machiavelli galileo volta marconi fermi montessori ferrante montalbano
-cervantes lorca pessoa saramago camoes hemingway moliere voltaire rousseau hugo balzac zola flaubert proust sartre camus verne
-andersen ibsen strindberg lindgren larsson kierkegaard erasmus luther calvin zwingli newton darwin copernicus kepler nobel curie pasteur
-descartes spinoza plato aristotle socrates homer virgil ovid cicero
-chanel dior vuitton gucci prada versace armani ferrari lamborghini porsche maserati ducati bugatti mercedes
-messi ronaldo maradona cruyff beckham zidane schumacher senna verstappen hamilton federer nadal djokovic merckx pantani
-oktoberfest tomorrowland glastonbury sziget eurovision tomatina palio biennale carnaval carnival karneval fasching berlinale
-roskilde primavera sonar wacken pinkpop lowlands exit untold hellfest benicassim sanremo wimbledon wembley anfield bernabeu
-giro vuelta roubaix marathon triathlon hogmanay fallas feria semana midsommar walpurgis juhannus krampus
-outlander bridgerton vikings witcher poldark downton inspector emily bond skyfall westeros winterfell
-""".split()
-# A sight counts when Wikipedia has it in this many languages, an event in half as many.
-SIGHT_LANGS = 20
 # "La montaña" is an old name of Cantabria, and in a question the mountains. ("The Marches" stays a region.)
 LANDSCAPE = set("la montana,las montanas,la montagna,la montagne,les montagnes,la campagne,la campagna,la campina,la costa,la cote,il mare,la mer,el mar,la playa,el lago,il lago,le lac,la isla,l'ile,l'isola,de bergen,die berge,the mountains,the coast,the sea,the lakes,de kust,die kuste,el bosque,la foret,il bosco".split(","))
-
-
-def sight_words(cache):
-    """Words with a capital in the names of well known sights and events, and in what Wikidata says of them ("by Antoni Gaudi")."""
-    out = set()
-
-    def take(s):
-        out.update(fold_name(w) for w in re.findall(r"[^\W\d_]{4,}", s or "") if w[0].isupper())
-    for rows in json.loads((cache / "wikidata_landmarks.json").read_text(encoding="utf-8")).values():
-        for r in rows:
-            if r[3] >= SIGHT_LANGS:
-                take(r[6])
-                take(r[7])
-    for rows in json.loads((cache / "events_wikidata.json").read_text(encoding="utf-8"))["dests"].values():
-        for r in rows:
-            if r["links"] >= SIGHT_LANGS // 2:
-                take(r["name"])
-    return out
 
 
 def shorter(w, n):
@@ -602,7 +555,15 @@ def main():
     slip_names |= {n for g in lands_of for n in flat(names.get(g, {}))}
     small, held = text_words(dests)
     # A name our texts hold needs no line here: read.js looks there itself.
-    no_slips = near_a_name(words | small | ((sight_words(cache) | set(NO_NAMES)) - held), slip_names)
+    famous = load_json(HERE / KNOWN)
+    no_slips = near_a_name(words | small | (known_words(famous, fold_name) - held), slip_names)
+    where = {d["id"]: spot(d) for d in dests}
+
+    def elsewhere(n, i):
+        """The people of the biggest town of that name, a quarter beside the sight left out ("Sagrada Familia")."""
+        return max((towns[g]["pop"] for g in by_name.get(n, []) if not i or km(where[i], (towns[g]["lat"], towns[g]["lon"])) > 20), default=0)
+    sights = sight_rows(famous, key=key, taken=slip_names | known, words=words | small, city={d["id"]: sorted({k for k in {parts(d), key(d["city"])} | flat(names.get(gid_of.get(d["id"]), {})) if len(k) >= 4}) for d in dests},
+                        town_pop=elsewhere)
 
     def packed(rows):
         """One line a row; a sorted list compresses well as it is."""
@@ -622,6 +583,12 @@ def main():
             "// Names: GeoNames, CC BY 4.0. How each part is made stands at the top of that script; src/lib/ask/names.js reads it.\n")
     body = head + "".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};\n" for k, v in data.items())
     OUT.write_text(body, encoding="utf-8", newline="\n")
+    rows = "\n".join(f"{i}|{','.join(sorted(ns))}" for i, ns in sorted(sights.items()))
+    seen = ("// Generated by scripts/build_ask_names.py, never edited by hand: sights by name and the covered place nearest to each (ROADMAP E1).\n"
+            "// Names: Wikidata, CC0. src/lib/ask/sights.js reads it; \"~\" marks a name of ordinary words only.\n"
+            f"export const SIGHTS = {json.dumps(rows, ensure_ascii=False)};\n")
+    SIGHTS_OUT.write_text(seen, encoding="utf-8", newline="\n")
+    print(f"ask-sights.js: {sum(map(len, sights.values()))} names, {len(seen.encode()) / 1024:.1f} KB, {len(gzip.compress(seen.encode())) / 1024:.1f} KB gzipped")
     for k, v in data.items():
         print(f"{k}: {v.count(chr(10)) + 1 if k not in ('TOWNS', 'WORDS', 'NO_SLIPS') else v.count(',') + 1} rows, {len(v.encode()) / 1024:.1f} KB, {len(gzip.compress(v.encode())) / 1024:.1f} KB gzipped")
     print(f"ask-names.js: {len(body.encode()) / 1024:.1f} KB, {len(gzip.compress(body.encode())) / 1024:.1f} KB gzipped; {len(gid_of)} of {len(dests)} places matched to a town")

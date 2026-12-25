@@ -27,6 +27,7 @@ import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
 import { planLead, scopeLine } from '../../lib/ask/compose.js';
+import { plain } from '../../lib/ask/scope.js';
 import { mayLookUp } from '../../lib/ask/talk.js';
 import { talkView } from './talkView.js';
 import {
@@ -458,6 +459,12 @@ function scopeView(scope, ctx, w) {
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);
+  // One word may be a misspelt place: asked, with the question as it would then read, and no place shown.
+  if (scope.kind === 'mean') {
+    const p = byId.get(scope.id);
+    const place = p ? nameOf(p, lang) : scope.place;
+    return { type: 'none', say: t('askv.mean', { place }), follow: [scope.ask.replace(scope.place, () => place), ...others.slice(0, 1)] };
+  }
   if (scope.kind === 'outside') {
     return {
       type: 'outside', say, notes: [t('askChat.outside.note')], place: scope.place, flights: !!trip?.origin,
@@ -467,12 +474,16 @@ function scopeView(scope, ctx, w) {
   return { type: 'none', say, cards: near.map((p) => townCard(p, ctx)), follow: near.length ? [] : others };
 }
 
-/** The answer, opened by how a misspelt name was read. */
+/** The answer, opened by how a misspelt name was read, or by the place to go to for a sight. */
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
   const { t, lang, byId } = ctx;
   const slips = (made.read.readAs || []).map((x) => t('askv.readAs', { said: x.said, place: byId.get(x.id) ? nameOf(byId.get(x.id), lang) : x.city }));
-  return slips.length ? { ...view, notes: [...slips, ...(view.notes || [])] } : view;
+  // Not when the name says it itself ("Colosseum of Rome").
+  const sights = (made.read.sights || []).filter((x) => byId.get(x.id)).map((x) => ({ sight: x.said, place: nameOf(byId.get(x.id), lang) }))
+    .filter((x) => !plain(x.sight).includes(plain(x.place).trim())).map((x) => t('askv.sightAt', x));
+  const first = [...slips, ...sights];
+  return first.length ? { ...view, notes: [...first, ...(view.notes || [])] } : view;
 }
 
 function viewOf(made, ctx) {

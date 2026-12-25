@@ -647,7 +647,7 @@ const bare = (q) => plain(q).trim().split(' ').filter(Boolean);
 export function whyUnsure(read, { q = read?.q || '', lang = 'en', ref = null, base = [] } = {}) {
   if (!read || DECLINED.has(read.scope?.kind) || read.scope?.kind === 'outside') return [];
   const why = [];
-  if (read.lookUp || (read.scope?.kind === 'lacking' && !read.scope.cc)) why.push('name');
+  if (read.lookUp || read.scope?.kind === 'mean' || (read.scope?.kind === 'lacking' && !read.scope.cc)) why.push('name');
   if (!read.scope) {
     const left = (read.intent?.unknown || []).map((w) => plain(w).trim()).filter((w) => w.length > 2 && !/^\d+$/.test(w) && !w.split(' ').every((x) => SMALL.has(x)) && !isReadWord(w));
     if (left.length) why.push('words');

@@ -7,13 +7,15 @@
  *   nearNames(text, unknown, { guess, lang }) -> the words that may be a misspelt name, best first:
  *                          [{ name, sure }]. `guess` is a name scope.js read and nobody could place;
  *                          `sure` is false for a word in lower case, which may be no name at all
- *   nearPlace(name, { vocab, rows, sure }) -> { entry, id, city } or null: the vocabulary's entry of a place,
- *                          a country or an area; `id` only for a place
+ *   nearPlace(name, { vocab, rows, sure }) -> { entry, id, city, certain } or null: the vocabulary's entry of a
+ *                          place, a country or an area; `id` only for a place. `certain` when it is one slip
+ *                          away, no other place is, and a short word means a well known place: only then is it the answer, else the chat asks ("Did
+ *                          you mean Altamura?") and shows no place
  *
  * A wrong place is worse than none. So: five letters or more, one slip (a
  * letter too many, too few, wrong, or two swapped), two slips only in a name of
  * eight or more, and the first letter right. Of two places as near, only one
- * that is far better known wins. A word the traveller did not write as a name
+ * that is far better known is offered. A word the traveller did not write as a name
  * must stand where a place stands, and means a well known place. An ordinary
  * word is never a slip ("la campagne" is not Champagne): NO_SLIPS holds those
  * that lie so near a name, made by scripts/build_ask_names.py.
@@ -119,5 +121,5 @@ export function nearPlace(name, { vocab, rows, sure = true }) {
   const next = near.find((x) => x.key !== first.key);
   if (!first || (!sure && first.weight < WELL_KNOWN)) return null;
   if (next && next.slips === first.slips && first.weight - next.weight < AHEAD) return null;
-  return { entry: first.entry, id: first.id, city: first.city };
+  return { entry: first.entry, id: first.id, city: first.city, certain: first.slips === 1 && next?.slips !== 1 && (key.length >= LONG || first.weight >= WELL_KNOWN) };
 }
