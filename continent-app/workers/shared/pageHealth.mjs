@@ -1,0 +1,95 @@
+/**
+ * Is a source still giving us pages, or refusing without saying so (D10, I5,
+ * owner 2026-12-25)?
+ *
+ * A 429 or a challenge page is easy to see. On 2026-12-16 the box's fares for
+ * weeks 27 to 45 fell from about 3,000 a day to under 300 and nothing said so:
+ * an answer without a price counted as "failed", like a route whose page has
+ * no list ready, and the box went on asking.
+ *
+ * So every answer also says whether it was a normal page (searchDay `normal`):
+ * one with Google's data and a session id in it, or one that gave a price or a
+ * proven "no flight". No normal page is a refusal once it goes on:
+ *   RULE.run in a row, or under RULE.share of the last RULE.last searches.
+ * Then the source pauses like after a 429, and a second time for a day or more
+ * (plan.mjs nextPause). An answer that never came (a timeout) counts in the
+ * hours below and not in the rule: that is as often our own line.
+ *
+ * Pure; the state is plain JSON, kept by the caller.
+ */
+export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000 };
+const HOUR = 3600000;
+const KEEP_HOURS = 48;
+const DAY = 24 * HOUR;
+
+/** The state after one answer: { run: pages in a row that were not normal, last: '0110...' }. */
+export function seen(s, normal) {
+  if (typeof normal !== 'boolean') return s || null;
+  return { run: normal ? 0 : (s?.run || 0) + 1, last: `${s?.last || ''}${normal ? 1 : 0}`.slice(-RULE.last) };
+}
+
+/** Why this source is refusing us, or null. */
+export function refusing(s) {
+  if (!s) return null;
+  if (s.run >= RULE.run) return 'no-normal-pages';
+  const good = s.last.replaceAll('0', '').length;
+  return s.last.length >= RULE.last && good < RULE.share * RULE.last ? 'few-normal-pages' : null;
+}
+export const isQuiet = (reason) => /-normal-pages$/.test(reason || '');
+
+export const COUNTS = ['asked', 'ok', 'empty', 'failed', 'refused', 'normal'];
+export const noCounts = () => Object.fromEntries(COUNTS.map((k) => [k, 0]));
+
+/** Add one answer of searchDay to the counts. A page that is not normal is refused, not failed. */
+export function count(c, r) {
+  c.asked += 1;
+  if (r.normal === true) c.normal += 1;
+  c[r.blocked || r.normal === false ? 'refused' : !r.ok ? 'failed' : r.flights.length ? 'ok' : 'empty'] += 1;
+  return c;
+}
+
+/** Counts sent by the box, or null when they are not counts. */
+export function cleanCounts(v, max = 1000) {
+  if (!v || !COUNTS.every((k) => Number.isInteger(v[k]) && v[k] >= 0 && v[k] <= max)) return null;
+  return Object.fromEntries(COUNTS.map((k) => [k, v[k]]));
+}
+
+/** Per hour, the last two days: { 'YYYY-MM-DDTHH': [asked, ok, empty, failed, refused, normal] }. */
+export function addHour(hours, c, now) {
+  if (!c.asked) return hours || {};
+  const from = new Date(now - KEEP_HOURS * HOUR).toISOString().slice(0, 13);
+  const out = Object.fromEntries(Object.entries(hours || {}).filter(([h]) => h > from));
+  const at = new Date(now).toISOString().slice(0, 13);
+  out[at] = COUNTS.map((k, i) => (out[at]?.[i] || 0) + c[k]);
+  return out;
+}
+
+const hourMs = (h) => Date.parse(`${h}:00:00Z`);
+const minute = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+
+/**
+ * What one source did in the last 24 hours, and what is wrong with it.
+ * @param {string} name
+ * @param {{hours?:object, pause?:{since:number, until:number, reason:string}|null, off?:boolean}} s
+ * @returns {{day:object, share:number|null, paused:object|null, alarm:string[]}}
+ */
+export function sourceReport(name, { hours, pause = null, off = false } = {}, now) {
+  const all = Object.entries(hours || {}).sort(([a], [b]) => (a < b ? 1 : -1));
+  const day = noCounts();
+  for (const [h, v] of all) if (now - hourMs(h) < DAY) COUNTS.forEach((k, i) => { day[k] += v[i]; });
+  const paused = pause && pause.until > now
+    ? { since: new Date(pause.since).toISOString(), until: new Date(pause.until).toISOString(), reason: pause.reason } : null;
+  const alarm = [];
+  if (!off) {
+    if (paused && pause.until - pause.since >= RULE.longMs) {
+      alarm.push(`${name} is refused by Google (${pause.reason}) and stopped until ${minute(pause.until)} UTC`);
+    }
+    const last = all.slice(0, RULE.hours).filter(([h]) => now - hourMs(h) < 2 * DAY);
+    if (last.length === RULE.hours && last.every(([, v]) => v[5] < RULE.share * v[0])) {
+      const [asked, good] = [0, 5].map((i) => last.reduce((n, [, v]) => n + v[i], 0));
+      alarm.push(`${name} got a normal page on ${good} of its last ${asked} searches, over ${RULE.hours} hours`);
+    }
+    if (all.length && !paused && now - hourMs(all[0][0]) > DAY) alarm.push(`${name} has asked nothing since ${all[0][0].replace('T', ' ')}:00 UTC`);
+  }
+  return { day, share: day.asked ? Math.round((100 * day.normal) / day.asked) / 100 : null, paused, alarm };
+}

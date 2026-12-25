@@ -195,5 +195,49 @@ class BackupFreshnessTests(unittest.TestCase):
         self.assertFalse(ok)
 
 
+class Fares(unittest.TestCase):
+    """D10: what the sweep Worker reports about its sources turns the monitor red."""
+    NOW = datetime(2027, 1, 12, 12, 0, tzinfo=timezone.utc)
+    CFG = {"max_age_hours": 12}
+
+    def doc(self, at="2027-01-12T09:00:00.000Z", alarm=(), asked=25500):
+        day = {"asked": asked, "ok": 0, "empty": 0, "failed": 0, "refused": 0, "normal": asked}
+        return {"v": 1, "at": at, "alarm": list(alarm), "sources": {"worker": {"day": day, "share": 1, "paused": None, "alarm": []}}}
+
+    def ask(self, doc):
+        [(_, ok, detail)] = check.evaluate_fares(doc, self.CFG, self.NOW)
+        return ok, detail
+
+    def test_a_good_report_says_how_many_pages_were_normal(self):
+        self.assertEqual(self.ask(self.doc()), (True, "worker: 25500 normal pages of 25500 in a day"))
+        self.assertEqual(self.ask(self.doc(asked=0)), (True, "nothing asked yet"))
+
+    def test_its_alarm_an_old_report_and_junk_fail(self):
+        ok, detail = self.ask(self.doc(alarm=["box is refused by Google (no-normal-pages) and stopped until 2027-01-13 09:00 UTC"]))
+        self.assertFalse(ok)
+        self.assertIn("no-normal-pages", detail)
+        self.assertIn("27 hours", self.ask(self.doc(at="2027-01-11T09:00:00Z"))[1])
+        for junk in (None, {}, {"at": "today", "alarm": []}):
+            self.assertFalse(self.ask(junk)[0])
+
+    def test_a_planted_refusal_goes_out_as_an_alert_and_ends_red(self):
+        """The whole way: the file on the data host, the check, the message, the exit code that turns the run red."""
+        stub = Stub()
+        now = datetime.now(timezone.utc).isoformat()
+        url = stub.url
+        for alarm, code in (([], 0), (["worker got a normal page on 0 of its last 60 searches, over 3 hours"], 1)):
+            stub.routes["/health.json"] = (200, json.dumps(self.doc(at=now, alarm=alarm)).encode())
+            res = check.check_fares({"enabled": True, "url": f"{url}/health.json", "max_age_hours": 12})
+            payload = check.build_payload(res)
+            self.assertEqual(len(payload["failures"]), code)
+        check.notify(payload, f"{url}/hook")
+        self.assertIn("normal page on 0 of its last 60", json.dumps(stub.posted))
+        stub.stop()
+
+    def test_off_by_default_is_a_skip(self):
+        self.assertIsNone(check.check_fares({"enabled": False})[0][1])
+        self.assertIsNone(check.check_fares(None)[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()

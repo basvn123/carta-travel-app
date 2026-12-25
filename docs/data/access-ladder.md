@@ -12,6 +12,21 @@ Terms checked: **2026-11-07**, official texts for Booking.com, Hostelworld and G
 | Hostel prices | Owner-run Hostelworld sample | Affiliate programme on Partnerize; no public API found | Approval of the campaign; direct partnership once there are numbers | `LADDER_STOP_HOSTELWORLD_SCRAPE` | `scrape_hostelworld.py` refuses to run |
 | Activity prices | None | Viator Basic access, Tiqets self-service API, GetYourGuide partner programme | Available now (P3, with I4) | `LADDER_ACTIVITY_PRICES` | Reserved, no code path |
 
+## What a Google Flights search sends (written down 2026-12-25)
+
+- Every search loads Google's public results page once, from the sweep Worker (Cloudflare), from the box while its late sweep ran, and from the live search when somebody opens a flight.
+- With it goes a ready-made `SOCS` cookie that says "consent accepted". It is a fixed value in the library we copied (fli-js 0.0.4, `continent-app/workers/shared/fli/src/search/client.ts`, `DEFAULT_SOCS_COOKIE`), in use since 2026-10-21 (T513). No person clicked accept. The library says why: without it an address in Europe gets Google's consent page, which holds no flights.
+- It holds nothing about a traveller, and it goes to Google's own addresses only.
+- Whether to keep it is an open choice of the owner. Until then nothing about it changes, and nobody tests without it. `FLI_SOCS_COOKIE` set to an empty text would send none.
+- When Google refuses us, said or not, we ask less and stop; no proxies, no other identity, no solved challenge (I16).
+
+## Aviasales counted (2026-12-24 and 25)
+
+- February and March 2027, all 10,094 routes: one fare or more for 43.8% of route-months.
+- July to October 2027, 500 routes drawn by size: a fare in 6.6% of route-weeks (400 busiest 24.2%, next 1,600 11.0%, the rest 4.8%); next to what the sweep holds it adds 3.8 points.
+- It gives no time with a fare. On the same route and day, against a fare of ours at most 3 days old, 55.0% are within 10% (February, n 200, 95% interval 48.1 to 61.7) and 43% are more than 10% cheaper than ours.
+- So it is not shown and not mixed with ours; it may only say what to ask first (owner's side, 2026-12-25). The 80% bar above is far off.
+
 ## Terms found (2026-11-07)
 
 - **Aviasales Data API.** Free token. Cache 2 to 7 days. Limits since 2024-06-14: 300 a minute for latest prices, 600 for prices for dates and grouped prices. Travelpayouts advises using it to generate content pages. Links: https://support.travelpayouts.com/hc/en-us/articles/203956163 , https://support.travelpayouts.com/hc/en-us/articles/203956083-Requirements-for-Aviasales-data-API-access , https://support.travelpayouts.com/hc/en-us/articles/4402565416594 . UNVERIFIED: storage clause, marker requirement.

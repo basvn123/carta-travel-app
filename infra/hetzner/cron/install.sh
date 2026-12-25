@@ -34,8 +34,9 @@
 #     reboot-if-needed.sh is copied to /usr/local/sbin, owned by root, because
 #     a root unit must not execute a file the carta user can edit;
 #   carta-logrotate goes to /etc/logrotate.d/carta;
-#   carta-late-sweep.service (T798) is the flight sweep's late tier, always
-#     on; --disable stops it with the timers;
+#   carta-late-sweep.service (T798) is the flight sweep's late tier. Off since
+#     2026-12-25 (owner, D10): the unit is installed, and restarted only when it
+#     is on already. On again: sudo systemctl enable --now carta-late-sweep.service;
 #   carta-late-fill.service (T819) runs the box's one-time fills (T915 gap
 #     search, T917 January and February, T819 late tier); it exits when done
 #     and a later start only logs that; restarted like the sweep (T915);
@@ -111,9 +112,9 @@ fi
 
 run systemctl daemon-reload
 run systemctl enable --now carta-weekly.timer carta-monthly.timer carta-quarterly.timer carta-backup.timer carta-reboot.timer carta-stays-scrape.timer carta-trailslab-push.timer carta-basemap.timer
-# T798: restart, not just start, so a new run.mjs is picked up after a code move.
-run systemctl enable carta-late-sweep.service
-run systemctl restart carta-late-sweep.service
+# T798: restart, so a new run.mjs is picked up after a code move; never switched
+# on here, so an install does not bring back a sweep the owner switched off.
+run systemctl try-restart carta-late-sweep.service
 run systemctl enable carta-late-fill.service
 # T915: restart, so a running fill picks up new code; it resumes where it was.
 run systemctl restart carta-late-fill.service

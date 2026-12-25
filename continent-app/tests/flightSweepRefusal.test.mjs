@@ -1,0 +1,91 @@
+// D10 (2026-12-25): the sweep Worker when Google answers without its data, against a real SQLite.
+// Run: node --test tests/flightSweepRefusal.test.mjs (continent-app/)
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { d1 } from "./helpers/d1.mjs";
+import worker, { HEALTH_KEY, publish, sweepMinute } from "../workers/flight-sweep/src/index.mjs";
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+const real = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+let body = "";
+before(() => {
+  globalThis.fetch = async () => Object.defineProperty(new Response(body), "url", { value: "https://www.google.com/travel/flights" });
+  // Neither the polite gap after a search nor the wait before a second try is tested; 15 s is the search's own limit.
+  globalThis.setTimeout = (fn, ms, ...a) => real.setTimeout(fn, ms < 15000 ? 0 : ms, ...a);
+});
+after(() => Object.assign(globalThis, real));
+
+const ODD = "<html><title>Google Flights</title></html>";
+const stateOf = (db) => Object.fromEntries(db.prepare("SELECT k, v FROM state").all().map((r) => [r.k, r.v]));
+/** 1,560 routes, so that every minute of the day has searches. */
+const CODES = "AMS ATH BCN BER BGY BHX BIO BLQ BRU BUD CDG CPH CRL DUB EDI FAO FCO FRA GVA HAM HEL KRK LGW LHR LIS LYS MAD MAN MRS MUC MXP NAP NCE NCL OPO OSL PMI PRG VCE VIE".split(" ");
+const MANY = { routes: Object.fromEntries(CODES.map((o) => [o, Object.fromEntries(CODES.filter((d) => d !== o).map((d) => [d, 4095]))])), airports: {} };
+/** Minute after minute from `from`, 10:00 on a day, until the sweep pauses or `most` minutes are done. */
+async function runOn(e, from, most = 30) {
+  let asked = 0;
+  for (let i = 0; i < most; i += 1) {
+    const got = await sweepMinute(e, from + i * 60000);
+    if (got.paused) return { asked, minutes: i };
+    asked += got.jobs;
+  }
+  return { asked, minutes: most };
+}
+const TEN = Math.floor(Date.now() / 86400000) * 86400000 + 86400000 + 10 * 3600000;
+/** R2 that keeps what is written. */
+function r2() {
+  const files = {};
+  return { files, DATA: {
+    get: async (k) => (k.endsWith("_routes.json") ? { json: async () => MANY } : null),
+    put: async (k, v) => { files[k] = JSON.parse(v); },
+  } };
+}
+
+test("20 pages without data stop the sweep for an hour, a second time for a day, and the alarm goes on", async () => {
+  const { db, DB } = d1();
+  const { files, DATA } = r2();
+  const e = { DB, DATA, INGEST_TOKEN: "t" };
+  db.prepare("INSERT INTO fares (origin, dest, date, price, airline, checked) SELECT 'AMS', 'ATH', date('now', '+' || value || ' days'), 87, 'SN', 1 FROM json_each(?)").run(JSON.stringify(Array.from({ length: 200 }, (_, i) => i + 2)));
+  body = ODD;
+  const first = await runOn(e, TEN);
+  assert.equal(first.asked, 20, "not one search more");
+  assert.ok(db.prepare("SELECT price, checked FROM fares").all().every((r) => r.price === 87 && r.checked === 1), "no fare is touched");
+  const one = JSON.parse(stateOf(db)["pause:worker"]);
+  assert.deepEqual([one.reason, one.until - one.since], ["no-normal-pages", 3600000]);
+  await publish(e, one.since + 60000);
+  assert.deepEqual(files[HEALTH_KEY].alarm, [], "an hour is no alarm yet");
+
+  const second = await runOn(e, one.until + 60000);
+  assert.equal(second.asked, 20);
+  const two = JSON.parse(stateOf(db)["pause:worker"]);
+  assert.equal(two.until - two.since, 86400000);
+  await publish(e, two.since + 60000);
+  assert.equal(files[HEALTH_KEY].alarm.length, 1);
+  assert.match(files[HEALTH_KEY].alarm[0], /^worker is refused by Google \(no-normal-pages\)/);
+  assert.deepEqual(files[HEALTH_KEY].sources.worker.day, { asked: 40, ok: 0, empty: 0, failed: 0, refused: 40, normal: 0 });
+  assert.equal(files[HEALTH_KEY].sources.box, undefined, "a source that never reported is not there");
+});
+
+test("normal pages without a fare never stop the sweep", async () => {
+  const { DB } = d1();
+  body = read("./fixtures/gflights-failed-BRU-NCL-2027-04-17.txt");
+  const got = await runOn({ DB, DATA: r2().DATA }, TEN, 12);
+  assert.equal(got.minutes, 12);
+  assert.ok(got.asked >= 40, `${got.asked} asked`);
+});
+
+test("the box's counts and its stop come in with /ingest, junk does not, and /status shows both sources", async () => {
+  const { db, DB } = d1();
+  const e = { DB, DATA: r2().DATA, INGEST_TOKEN: "t" };
+  const post = (b) => worker.fetch(new Request("https://x/ingest", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(b) }), e);
+  const counts = { asked: 3, ok: 1, empty: 0, failed: 0, refused: 2, normal: 1 };
+  const t = Date.now();
+  assert.equal((await post({ rows: [], counts })).status, 200);
+  assert.equal((await post({ rows: [], counts, pause: { since: t, until: t + 86400000, reason: "no-normal-pages" } })).status, 200);
+  assert.equal((await post({ rows: [], counts: { asked: "many" }, pause: { until: "soon" } })).status, 200);
+  const { health } = await (await worker.fetch(new Request("https://x/status"), e)).json();
+  assert.deepEqual(health.sources.box.day, { asked: 6, ok: 2, empty: 0, failed: 0, refused: 4, normal: 2 });
+  assert.equal(health.sources.box.share, 0.33);
+  assert.match(health.alarm.join(), /^box is refused by Google/);
+  assert.equal(stateOf(db)["pause_until"], undefined, "the box's stop is not the Worker's");
+});
