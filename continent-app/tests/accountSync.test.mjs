@@ -327,7 +327,8 @@ function mergingAccount() {
     live: base.live,
     fetch: base.fetch,
     async upsert(list) { assert.fail(`the device wrote ${list.length} rows itself`); },
-    async merge(changes) {
+    async merge(changes, userId) {
+      assert.equal(userId, U, 'the call names whose things these are');
       server.mergeCalls += 1;
       return JSON.parse(JSON.stringify(changes)).map((c) => {
         const key = `${U}|${c.kind}|${c.item_id}`;
@@ -492,7 +493,7 @@ test('J-10: another error than a missing function stops the sync and leaves the 
 test('J-10: an answer that got lost: the same changes again write nothing twice', async () => {
   const cloud = mergingAccount();
   const phone = phoneWithWork();
-  const lossy = { ...cloud, fetch: cloud.fetch, merge: async (c) => { await cloud.merge(c); throw new Error('lost'); } };
+  const lossy = { ...cloud, fetch: cloud.fetch, merge: async (c, u) => { await cloud.merge(c, u); throw new Error('lost'); } };
   await assert.rejects(syncAccountThings({ userId: U, storage: phone, cloud: lossy, now: T0 }), /lost/);
   const written = JSON.stringify([...cloud.rows]);
   cloud.now = T0 + 5000;
@@ -521,7 +522,7 @@ test('J-10: a change made while the account answers stays, and the next sync sen
   const phone = clocked(cloud, 0);
   phone.keep(1, T0);
   const merge = cloud.merge;
-  cloud.merge = async (c) => { const a = await merge(c); phone.keep(2, T0 + 500); return a; };
+  cloud.merge = async (c, u) => { const a = await merge(c, u); phone.keep(2, T0 + 500); return a; };
   await phone.sync(T0 + 400);
   assert.equal(phone.nights(), 2);
   cloud.merge = merge;
@@ -548,7 +549,7 @@ test('J-10: a trip removed on another device stays while it is open here, then g
   const openId = activeTripId(phone);
   await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 });
   const seenAt = cloud.rows.get(`${U}|trip|${openId}`).updated_at;
-  await cloud.merge([{ kind: 'trip', item_id: openId, body: {}, deleted: true, age_ms: null, seen_at: seenAt }]);
+  await cloud.merge([{ kind: 'trip', item_id: openId, body: {}, deleted: true, age_ms: null, seen_at: seenAt }], U);
   await syncAccountThings({ userId: U, storage: phone, cloud, now: T0 + 1000 });
   assert.equal(phone.getItem(TD), tripDraft(['d:rome']), 'the planner keys are untouched');
   assert.deepEqual(cloud.live(U, 'trip'), [], 'and the removal stands');

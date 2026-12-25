@@ -406,14 +406,14 @@ function inCalls(changes) {
 }
 
 /** The account's answers, one per change, or null when it cannot merge. */
-async function askAccount(cloud, changes) {
+async function askAccount(cloud, changes, userId) {
   if (!cloud.merge || accountMerges.get(cloud) === false) return null;
   // Nothing changed here still goes out the first time: merging on the device
   // instead could push an old copy over a newer one because of its clock.
   if (!changes.length && accountMerges.get(cloud)) return [];
   try {
     const answers = [];
-    for (const part of inCalls(changes)) answers.push(...await cloud.merge(part));
+    for (const part of inCalls(changes)) answers.push(...await cloud.merge(part, userId));
     accountMerges.set(cloud, true);
     return answers;
   } catch (err) {
@@ -490,7 +490,7 @@ async function syncByAccount({ userId, storage, cloud, now, state, remote, chang
     const seen = state.seen[a.kind] || {};
     sent[a.kind] = { before, seen, ...changesOf({ kind: a.kind, local: before, remote: remote[a.kind], seen, now }) };
   }
-  const answers = await askAccount(cloud, ADAPTERS.flatMap((a) => sent[a.kind].changes));
+  const answers = await askAccount(cloud, ADAPTERS.flatMap((a) => sent[a.kind].changes), userId);
   if (!answers) return null;
 
   const result = { moved: 0, movedByKind: {}, pulled: 0, pushed: 0, removed: 0, dropped, changedKeys: [] };

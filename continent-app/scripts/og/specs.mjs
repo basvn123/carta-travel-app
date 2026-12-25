@@ -18,6 +18,7 @@
 import { cheapestStayMonths, eurDay } from '../../src/lib/costIndex.js';
 import { priceDay, DEFAULT_PRICE_REQUEST } from '../../src/lib/price/index.js';
 import { setStayRecords } from '../../src/lib/staysData.js';
+import { trailClimb } from '../../src/lib/trailStory.js';
 import { loadStayRecords } from './data.mjs';
 
 // T534: the bed price reads the month curves of the baked stays files.
@@ -197,10 +198,11 @@ const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(Math.round(
 
 export function trailSpec(t) {
   if (!t?.distance_m) return null;
+  const { up } = trailClimb(t);
   const rows = [
     { label: 'Distance', value: `${DEC1.format(t.distance_m / 1000)} km`, note: 'Measured along the route' },
   ];
-  if (t.ascent_m != null) rows.push({ label: 'Ascent', value: `${NUM.format(t.ascent_m)} m`, note: 'From elevation data' });
+  if (up != null) rows.push({ label: 'Ascent', value: `${NUM.format(up)} m`, note: 'From elevation data' });
   if (t.duration_min) rows.push({ label: 'Walking time', value: hm(t.duration_min), note: 'Estimated from distance and ascent' });
   const g = t.geometry;
   const lines = g?.type === 'MultiLineString' ? g.coordinates : g?.type === 'LineString' ? [g.coordinates] : null;
@@ -212,7 +214,7 @@ export function trailSpec(t) {
     score: typeof t.score === 'number' ? DEC1.format(t.score) : null,
     panel: { head: 'The route', rows, route: lines, total: null },
     strip: null,
-    alt: `${t.name}: ${DEC1.format(t.distance_m / 1000)} km${t.ascent_m != null ? `, ${NUM.format(t.ascent_m)} m of ascent` : ''}.`,
+    alt: `${t.name}: ${DEC1.format(t.distance_m / 1000)} km${up != null ? `, ${NUM.format(up)} m of ascent` : ''}.`,
   };
 }
 

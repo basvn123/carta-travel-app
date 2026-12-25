@@ -8,6 +8,7 @@ import { loadCycling } from '../lib/cycling.js';
 import { loadTrip } from '../lib/trips.js';
 import { loadJourney } from '../lib/journeys.js';
 import { loadRegion } from '../lib/regions.js';
+import { trailClimb } from '../lib/trailStory.js';
 
 /**
  * useFavoriteItems, the shortlist with its names and photographs back on.
@@ -92,12 +93,13 @@ function normalise(kind, row, id, cc) {
 }
 
 /** A trail's distance, climb, walking time, grade and highest point, each
- *  only when the layer measured it. Null when it has none of them. */
-function trailStats(row) {
+ *  only when the layer measured it. Null when it has none of them. The climb
+ *  is read uphill (D-6), as on the walk's own card and page. */
+export function trailStats(row) {
   const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
   const s = {
     km: num(row.distance_m) != null ? num(row.distance_m) / 1000 : null,
-    up: num(row.ascent_m),
+    up: trailClimb(row).up,
     mins: num(row.duration_min),
     level: typeof row.difficulty === 'string' ? row.difficulty : null,
     top: num(row.ele?.max),

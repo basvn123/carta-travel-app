@@ -90,8 +90,26 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked -f supabase/migrations/089_merge_on_server_down.sql
      ```
      No kept trip and no setting is lost. One-way only for the record of when each settings key last changed. The app merges on the device again by itself.
-   - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. Kept trips, bookmarks, trips in progress, the device trip and the settings all use the new merge.
+   - Good to know: an app version from before this change (a tab that stayed open) still writes with its own clock until it reloads. A tab of the new version that was already open when you apply 089 also keeps the way without it until it reloads: it merges the settings itself, without the age, so where both devices changed the same setting the last one to send wins. Kept trips, bookmarks, trips in progress, the device trip and the settings all use the new merge.
+   - Changed on 2026-12-25, before it was ever applied: both functions take a second value, `p_user`, and refuse a call for another account than the one signed in. If you applied an earlier copy of 089 by hand, run its down file first.
    - Tested on 2026-12-24 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards: `T089 all passed` (089 twice, the scenarios as the signed-in role, down twice with every row kept, 089 again). It used stand-ins for `auth`, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55489 -U postgres -d postgres -f supabase/diagnostics/089_merge_on_server_test.sql`.
+6. **Migration 092, a deleted account without uploads leaves nothing in the upload queue (ROADMAP C9; written 2026-12-25, NOT applied).** Today every deleted account leaves its id in `upload_purge_queue`, also one that never uploaded a file, and while the upload scan of step 1 is not scheduled that row stays. 092 queues the folder only when there is a file in it, and takes out the rows that name an empty folder. It needs 061 (live) and nothing else, so it can go before or after 079 and 088 to 091. Do step 1 too: for an account that did upload, only the scan removes the files and then the row.
+   - Look first. This counts the folders that wait and the ones 092 takes out (`waiting` minus `with_files`):
+     ```
+     supabase db query --linked "select count(*) as waiting, count(*) filter (where exists (select 1 from storage.objects o where o.bucket_id = 'user-uploads' and o.name like q.path || '%')) as with_files from public.upload_purge_queue q where q.is_prefix and q.reason = 'account_deleted'"
+     ```
+   - Apply:
+     ```
+     supabase db query --linked -f supabase/migrations/092_purge_queue_min.sql
+     ```
+     Applying it twice is safe. It runs in one transaction and stops by itself, with nothing changed, when it could not see the stored files.
+   - Check: run the first query again. `waiting` equals `with_files`.
+   - Undo:
+     ```
+     supabase db query --linked -f supabase/migrations/092_purge_queue_min_down.sql
+     ```
+     One-way only for the rows it took out. They named folders without a file.
+   - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, deleted afterwards, with `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself.
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 

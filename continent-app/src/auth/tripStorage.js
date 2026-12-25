@@ -43,11 +43,16 @@ export async function fetchUserSettings(userId) {
   return data?.settings || null;
 }
 
-/** J-10: the account takes each changed key by its own clock (migration 089). PGRST202 or 42883 on a project without it. */
-export async function mergeUserSettings(changes) {
+/**
+ * J-10: the account takes each changed key by its own clock (migration 089) and answers { settings, key_times } as they
+ * then stand; an empty list only reads. PGRST202 or 42883 on a project without it. `userId` is whose settings these are:
+ * the server refuses when somebody else is signed in by the time the request arrives.
+ */
+export async function mergeUserSettings(changes, userId) {
   const supabase = await getSupabase();
-  const { error } = await supabase.rpc('merge_user_settings', { p_changes: changes });
+  const { data, error } = await supabase.rpc('merge_user_settings', { p_changes: changes, p_user: userId });
   if (error) throw error;
+  return data;
 }
 
 export async function saveUserSettings(userId, settings) {

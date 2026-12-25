@@ -241,6 +241,10 @@ begin
   select count(*) into n from public.account_things;
   if n <> 1 then raise exception 'sees % rows, expected its own one', n; end if;
   if public.merge_user_settings('[]')->'settings' <> '{}' then raise exception 'reads settings of another account'; end if;
+  -- Changes made for another account are refused; the caller's own id is fine.
+  perform t89.fails('select public.merge_account_things(''[]'', ''11111111-1111-4111-8111-111111111111'')', '42501');
+  perform t89.fails('select public.merge_user_settings(''[]'', ''11111111-1111-4111-8111-111111111111'')', '42501');
+  perform public.merge_account_things('[]', u3::uuid), public.merge_user_settings('[]', u3::uuid);
 
   perform t89.act('authenticated', null);
   perform t89.fails('select public.merge_account_things(''[]'')', '42501');
