@@ -9,6 +9,8 @@ import { formatEst } from '../../lib/money.js';
 import { formatRange } from '../../lib/format.js';
 import { useStopNames } from '../trip/useStopNames.js';
 import { loadDossier } from '../../lib/dossier.js';
+import { shownGuard } from '../../lib/heatRisk.js';
+import { useSettings } from '../../components/SettingsLine.jsx';
 import { townGuide, townPhotos } from './townGuide.js';
 import { tipText } from '../../browse/destParts.js';
 
@@ -39,7 +41,8 @@ export function DayTownGuide({ dest, destId, month = null, showHead = true, fold
     return () => { live = false; };
   }, [destId]);
   const nameOf = useStopNames([dest]);
-  const rows = useMemo(() => townGuide(dossier, { month, destination: dest }), [dossier, month, dest]);
+  const guard = shownGuard(useSettings());
+  const rows = useMemo(() => townGuide(dossier, { month, destination: dest, guard }), [dossier, month, dest, guard]);
   const photos = useMemo(() => townPhotos(dossier, dest), [dossier, dest]);
   const monthName = (m) => new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(2026, m - 1, 1));
   const est = (v) => formatEst(v, t('money.est'), { precision: 'whole', locale: lang });

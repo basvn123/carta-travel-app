@@ -40,6 +40,7 @@ import { tripTaste, normalizeTaste } from '../taste.js';
 import { quizAnswers, spendFor } from '../../planner/flow/tripSettings.js';
 import { arrivalFromImports, staysFromImports } from '../../planner/flow/importStays.js';
 import { openIn } from '../season.js';
+import { monthScore } from '../monthScore.js';
 import { splitNights } from '../plan/splitNights.js';
 
 export const CANDIDATES = Object.freeze(RECOMMEND.candidates);
@@ -55,15 +56,15 @@ const todayIso = (today) => (typeof today === 'string' ? today.slice(0, 10) : is
 
 /**
  * The traveller's own month (1 to 12) from the setup, or null. Of several
- * months the one that comes round first from today (T815: November and
- * January picked in October is November, as the planner reads it).
+ * months the one whose first start comes soonest (T815: November and January
+ * picked in October is November). On the last days of November, November and
+ * December is December, not next year's November (V-3).
  */
 export function setupMonth(settings, today) {
   const w = settings.when;
   if (w.mode === 'exact' && w.start) return Number(w.start.slice(5, 7));
   if (w.mode === 'months' && w.months.length) {
-    const now = Number(todayIso(today).slice(5, 7));
-    return [...w.months].sort((a, b) => ((a - now + 12) % 12) - ((b - now + 12) % 12))[0];
+    return [...w.months].sort((a, b) => (startIn(a, today) < startIn(b, today) ? -1 : 1))[0];
   }
   return null;
 }
@@ -77,7 +78,8 @@ function monthsAhead(today) {
 /**
  * The best month for these places: the mean high closest to what the
  * weather answer asks (config month.tmaxByWeather), or with no weather
- * answer the best month score. Earlier months win ties. T1202 (D18): a
+ * answer the best month score. Earlier months win ties, so while E5 is old
+ * (one quality for all months) next month always wins. T1202 (D18): a
  * month the first place is shut (lib/season.js openIn) is not chosen while
  * another month is open.
  */
@@ -93,7 +95,7 @@ export function bestMonth(dests, weather, today) {
       const highs = dests.map((d) => d?.taste?.tmax_by_month?.[m - 1]).filter(Number.isFinite);
       if (highs.length) score = -Math.abs(highs.reduce((s, v) => s + v, 0) / highs.length - target);
     } else {
-      const qs = dests.map((d) => qualityOf(d, m)).filter(Number.isFinite);
+      const qs = dests.map((d) => (isOn('E5') ? monthScore(d, m) : qualityOf(d, m))).filter(Number.isFinite);
       if (qs.length) score = qs.reduce((s, v) => s + v, 0) / qs.length;
     }
     if (score != null && (!best || score > best.score)) best = { m, score };
@@ -101,13 +103,18 @@ export function bestMonth(dests, weather, today) {
   return best?.m ?? pool[Math.min(1, pool.length - 1)];
 }
 
-/** The first `startWeekday` (config, 6 = Saturday) of the next time month m comes round after today. */
+/**
+ * The first `startWeekday` (config, 6 = Saturday) of the next time month m
+ * comes round after today. The month that is running now counts while it still
+ * holds one: on 5 October, October is this year's (H-1).
+ */
 export function startIn(month, today) {
   const t = todayIso(today);
   for (const y of [Number(t.slice(0, 4)), Number(t.slice(0, 4)) + 1]) {
     let ms = Date.UTC(y, month - 1, 1);
-    while (new Date(ms).getUTCDay() !== DATES.startWeekday) ms += DAY_MS;
-    if (iso(ms) > t) return iso(ms);
+    const inMonth = () => new Date(ms).getUTCMonth() === month - 1;
+    while (inMonth() && (new Date(ms).getUTCDay() !== DATES.startWeekday || iso(ms) <= t)) ms += DAY_MS;
+    if (inMonth()) return iso(ms);
   }
   return null;
 }

@@ -26,6 +26,7 @@ import { formatMoney } from './money.js';
 import { quietFor } from './crowdMonth.js';
 import { resolveWhen } from './when.js';
 import { noCarOk } from './mobility.js';
+import { monthOk as goodMonth } from './monthScore.js';
 
 /** A vibe counts from the top tenth of its text scores (T439 maps them to
  *  55 to 75); facts score 70 to 100. The list ranks by the score. */
@@ -46,7 +47,8 @@ export const underOk = (eur) => (p) => p.cost?.dayEur != null && p.cost.dayEur <
 // T649: "not crowded" is the month's tier from lib/crowdMonth.js (the chosen
 // month, else the yearly level), the same word the Crowds stat shows.
 export const quietOk = (p, when = null) => quietFor(p.crowding, when);
-export const monthOk = (m) => (p) => (p.climate?.best || []).includes(m);
+// E5: the one month score. `opts` is who travels ({ avoid, children, babies }).
+export const monthOk = (m, opts) => (p) => goodMonth(p, m, opts);
 
 export function vibeScore(guided, id, vibe) {
   return guided?.d?.[id]?.v?.[vibe] || 0;
