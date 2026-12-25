@@ -20,8 +20,10 @@ What stands for a listed place, first match wins:
     other     for a town, a row within SAME_KM: most often the same place under another name,
               sometimes a neighbour; worth a look, since a traveller searches by the listed name
     near      a row within NEAR_KM of a town, or AREA_KM of an area (a coast, an island, a park)
-              in the same country. The pages list some towns with the areas (Davos), so a row
-              over NEAR_KM away can hide a town we lack: the check prints those
+              in the same country. This state hides places we lack: a town with a neighbour
+              (Bangor in Wales, 5 km from Llanfairpwllgwyngyll), or a town the pages list with
+              the areas (Davos). The check prints every town that is near, and every area whose
+              row is over NEAR_KM away; a nearer one (Međugorje) shows only with --all
     missing   none of these
 
 It reports and adds nothing. A missing place that is known stands in `known_missing` with the
@@ -77,7 +79,7 @@ NO_TOWNS = {"MC", "SM"}     # a country that is one town: its page lists quarter
 
 def words(name):
     """The words that tell a place apart: "Vatnajökull National Park" is vatnajokull."""
-    s = (name or "").translate(str.maketrans({"\u0142": "l", "\u0141": "l", "\u00f8": "o", "\u00d8": "o", "\u00df": "ss", "\u00f0": "d", "\u00fe": "th"}))
+    s = (name or "").translate(str.maketrans({"\u0142": "l", "\u0141": "l", "\u00f8": "o", "\u00d8": "o", "\u00df": "ss", "\u00f0": "d", "\u00fe": "th", "\u00e6": "ae", "\u00c6": "ae", "\u0111": "d", "\u0110": "d"}))
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
     return frozenset(w for w in re.findall(r"[a-z0-9]+", s) if len(w) > 2 and w not in COMMON)
 
@@ -140,10 +142,22 @@ def check(watch, dests):
                  if (r["wd"] not in known if state == "missing" else lost(r, state, dist))]
 
 
+def back(watch, rows):
+    """The places in `known_missing` that have a row now, or left the list."""
+    missing = {r["wd"] for r, state, _, _ in rows if state == "missing"}
+    names = {r["wd"]: r["name"] for r, *_ in rows}
+    return [names.get(wd, wd) for wd in watch.get("known_missing", {}) if wd not in missing]
+
+
 def accept(watch, dests, only_new=False):
-    """Write down what stands for each place now, once a person has looked at the news. After a
-    harvest only for the rows that are new on the pages, so reading them again hides no loss."""
-    for r, state, i, dist in check(watch, dests)[0]:
+    """Write down what stands for each place now, once a person has looked at the news, and take
+    the places that are back out of `known_missing`. After a harvest only for the rows that are
+    new on the pages, so reading them again hides no loss."""
+    rows = check(watch, dests)[0]
+    if not only_new:
+        missing = {r["wd"] for r, state, _, _ in rows if state == "missing"}
+        watch["known_missing"] = {wd: why for wd, why in watch.get("known_missing", {}).items() if wd in missing}
+    for r, state, i, dist in rows:
         if only_new and "stands" in r:
             continue
         r.pop("stands", None)
@@ -245,7 +259,7 @@ def harvest():
             name = title            # a town whose page is folded into its region: Esch-sur-Alzette
         else:
             kind = kind if same_name(title, name) else "area"       # only the region has an id: Eysturoy
-            wd = (p.get("pageprops") or {}).get("wikibase_item")
+            wd = (p.get("pageprops") or {}).get("wikibase_item") or wd
         rows.append((title, name, kind, cc, page, wd, at, own and (own["lat"], own["lon"])))
     known = points([r[5] for r in rows if r[5] and not r[6]])
     for title, name, kind, cc, page, wd, at, own in rows:
@@ -292,8 +306,10 @@ def main():
     dests = json.loads(Path(a.wire).read_text(encoding="utf-8"))["destinations"]
     watch = json.loads(LIST.read_text(encoding="utf-8")) if LIST.exists() else {"known_missing": {}}
     if a.harvest:
-        before = {r["wd"]: r["stands"] for r in watch.get("places", []) if "stands" in r}
-        watch["places"] = [{**r, "stands": before[r["wd"]]} if r["wd"] in before else r for r in harvest()]
+        before = {r["wd"]: r for r in watch.get("places", [])}
+        watch["places"] = [{**r, "stands": before[r["wd"]]["stands"]} if "stands" in before.get(r["wd"], {}) else r for r in harvest()]
+        for wd in before.keys() - {r["wd"] for r in watch["places"]}:
+            print(f"  no longer on the pages: {before[wd]['name']}")
         watch["read"] = time.strftime("%Y-%m-%d", time.gmtime())
         LIST.write_text(json.dumps(watch, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")   # the views take minutes
         gone = [r for r, state, _, _ in check(watch, dests)[0] if state == "missing"]
@@ -306,12 +322,15 @@ def main():
     for r, state, i, dist in rows:
         if any(r is x for x in new):
             print(f"NEWS     {r['iso2']} {r['name']}: was {r.get('stands', 'not looked at')}")
-        if a.all or state in ("missing", "other") or (state == "near" and dist > NEAR_KM):
+        if a.all or state in ("missing", "other") or (state == "near" and (r["kind"] == "town" or dist > NEAR_KM)):
             print(f"{state:8} {r['iso2']} {r['name']} ({r['kind']})", f"{i} {dist} km" if i else f"{r.get('views', 'no')} views",
                   watch.get("known_missing", {}).get(r["wd"], "") if state == "missing" else "")
     n = {s: sum(x[1] == s for x in rows) for s in STATES}
     print(f"{len(rows)} famous places: " + ", ".join(f"{n[s]} {s}" for s in STATES) + f"; {len(new)} lost or new on the missing list")
-    return 1 if new else 0
+    again = back(watch, rows)
+    if again:
+        print(f"no longer missing, run --accept: {', '.join(again)}")
+    return 1 if new or again else 0
 
 
 if __name__ == "__main__":

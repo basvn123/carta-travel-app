@@ -5156,6 +5156,20 @@
    ]
   },
   {
+   "wd": "Q737657",
+   "name": "Langjökull",
+   "iso2": "IS",
+   "kind": "area",
+   "lat": 64.6919,
+   "lon": -20.1968,
+   "source": "https://en.wikivoyage.org/wiki/Iceland",
+   "stands": [
+    "near",
+    "gem:hraunfossar",
+    37.1
+   ]
+  },
+  {
    "wd": "Q212051",
    "name": "Mývatn",
    "iso2": "IS",
@@ -8015,6 +8029,20 @@
     "here",
     "gem:zlatibor",
     0.0
+   ]
+  },
+  {
+   "wd": "Q1258055",
+   "name": "Đerdap National Park",
+   "iso2": "RS",
+   "kind": "area",
+   "lat": 44.6667,
+   "lon": 22.5167,
+   "source": "https://en.wikivoyage.org/wiki/Serbia",
+   "stands": [
+    "near",
+    "gem:iron-gates",
+    1.1
    ]
   },
   {
