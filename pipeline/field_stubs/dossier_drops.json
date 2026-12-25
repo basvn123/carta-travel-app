@@ -1,0 +1,47 @@
+{
+  "about": "Dossier drops that are meant, one by one (pipeline/field_stubs/dossier_drops.py). A row counts only for this place, block, key and old value. The box compares with the dossiers in git, so a row stays until those are renewed.",
+  "drops": [
+    {
+      "place": "STN",
+      "block": "place",
+      "key": "designations",
+      "was": ["unesco_whc", "market_town"],
+      "why": "One row per city (E11): the registers of London stand on the row of the city; Stansted had them by shared coordinates."
+    },
+    {
+      "place": "gem-carnac",
+      "block": "place",
+      "key": "designations",
+      "was": ["unesco_tentative"],
+      "why": "A known loss: the tentative entry is gone from the register and the mark of the full list is not matched yet (ROADMAP D15)."
+    },
+    {
+      "place": "gem-carnac",
+      "block": "walk",
+      "key": null,
+      "was": ["hl-carnac-stones", "hl-saint-michel-tumulus", "hl-prehistoric-museum"],
+      "why": "The highlights changed, and fewer than three of them lie within a walk of each other."
+    },
+    {
+      "place": "gem-lugano",
+      "block": "walk",
+      "key": null,
+      "was": ["hl-lago-di-muzzano", "hl-cathedral-of-saint-lawrence", "hl-teatro-kursaal"],
+      "why": "The highlights changed, and fewer than three of them lie within a walk of each other."
+    },
+    {
+      "place": "gem-ksamil",
+      "block": "walk",
+      "key": null,
+      "was": ["hl-ksamil-islets", "hl-butrint", "hl-lake-butrint"],
+      "why": "The highlights changed, and fewer than three of them lie within a walk of each other."
+    },
+    {
+      "place": "gem-klaksvik",
+      "block": "walk",
+      "key": null,
+      "was": ["hl-bordoy", "hl-djupumyra-stadium", "hl-christianskirkjan"],
+      "why": "A stadium is no highlight any more (D23), and two stops are no walk."
+    }
+  ]
+}
