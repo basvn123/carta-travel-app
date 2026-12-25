@@ -3484,6 +3484,25 @@ Since K1 reel tabs v2 (costs commit 3, 2026-12-02) the same ledger, sheets and k
 
 **Limits.** On 2026-11-06 today's rules fill 142 of 807 short places; the stretch floor adds 440 more and 207 stay unfilled, because the Europe-wide expansion already took the candidates above 0.40 and Wikipedia attention (`cache/place_signals.json`) covers about 4,000 of 90,000 candidates. `promote_place_candidates.py` tests a candidate's parent city only when it has one (`shipped_parent`, T1214; before, every parentless candidate was rejected because two shipped cities fold to an empty key, 126 of the 142 approved adds). Register rows `T1146-a` and on.
 
+### One place, one page (D15)
+
+**What it does.** Nine places had two pages. Each has one page now, and the id and the address of the retired page keep opening it: in saved trips and lists, share links, old addresses, Ask answers and synced work. No text or look changed.
+
+**How it works.** `continent-app/config/place-aliases.json` maps a retired id to the kept id, with the reason, the date, both page addresses and, where the kept page lists the same sights in another order, the old place of each sight to the new one (`picks`, only Lampedusa and Giglio). An alias never points to another alias or to a page that does not exist.
+1. Pipeline: `pipeline/place_alias.py`. `pipeline_io.atomic_write_json` takes the retired rows out on every write of the master and the served wire. `python pipeline/place_alias.py --apply` does it once by hand, with the dossiers. That run is needed: `pipeline/field_stubs/gate.py` counts the nine as "rows lost" and puts the old files back.
+2. Device: `lib/placeBoot.js` runs before any store reads and settles what this browser kept. It writes nothing when no retired id is there, and puts everything back when the store is full. The account sync knows a thing by a hash of its text, so the old text stays in the sync's own record (`was`) until the next sync has carried its marks over (`auth/settledMarks.js`); without that an old copy would beat a newer edit or a removal from another device.
+3. Database: rows are never rewritten by the update itself. `lib/placeFetch.js` resolves the answers; `trip_plan_stops`, `day_plans` and `account_things` settle in `auth/settleStops.js`, `auth/dayPlanCloud.js` and `auth/accountRows.js`. A saved trip gets the kept ids, and its first stay keeps the old stays (`choices.placesWas`), so another device or a fellow planner can still move picks that have the old numbering (`planner/dayPlanStore.js` `settlePlan`). After a pull only the parts it brought are moved.
+4. Addresses: `lib/pathBoot.js`, `lib/dossier.js`, `lib/favorites.js` and `lib/shareLink.js`; `functions/[[path]].js` answers an old page address with a 301.
+5. Files that still hold both rows: `lib/bootIndex.js`, `lib/searchIndex.js`, `lib/guidedData.js`, `lib/ask/retrieve.js`, `functions/api/ask.js`, `scripts/sync-data.mjs` and `scripts/prerender/build.mjs` leave the retired one out.
+
+**A trip that held both pages** (`lib/placeSettle.js`). Two stays in a row become one: the nights add up, the typed bed prices together cost what they did, notes are joined, and legs, bookings and day picks move along. A second booking stays as a row of its own. With another town between them they stay two stays on one page, so no date moves. They also stay two when the kind of stay differs or a typed fare sits between them.
+
+**The guard.** `pipeline/duplicate_places.py` compares names, points, photos and first sights within 15 km. A pair must be in the alias map or in `data/catalogue/d15/judged-pairs.json` (two places, or waiting for the owner, each with a reason); a new one fails `tests/test_place_alias.py`.
+
+**Where it lives.** The files above; tests `tests/test_place_alias.py`, `continent-app/tests/placeAlias.test.mjs` and `continent-app/tests/placeSettle.test.mjs`.
+
+**Limits.** The rows carry no Wikidata id, so the guard cannot compare one. A shared list or a group vote that names both pages keeps two rows, because the votes and notes belong to each; both open the kept page. A typed bed price belongs to a place: when only one of the two pages had one, it counts for all stays there. A device that still runs the old app after another one saved the trip, and then changes its picks, sends them without a mark; they can move once too often. An old app that saves the trip again also drops `placesWas`, so a device that had not moved its picks yet cannot do it any more. A device whose store is nearly full is put back and not settled until there is room: nothing is lost, but a stay can miss its page after the box run. Four pairs wait for the owner (T1146-a).
+
 ### Link and page health (D16)
 
 **What it does.** Once a week Viantra checks every outbound link and image URL in the shipped data and lists the dead ones in the admin Data health tab, with a fix-or-drop action. The share of broken links is a quality rule, so a rotting set of links shows up as a warning before travellers meet it (ROADMAP D16, T1197).

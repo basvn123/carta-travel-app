@@ -1,3 +1,5 @@
+import { settlingFetch } from './placeFetch.js';
+
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -37,7 +39,7 @@ export function getSupabase() {
   if (!clientPromise) {
     clientPromise = import('@supabase/supabase-js').then(({ createClient }) => {
       restoreAuthHash();
-      client = createClient(url, anonKey);
+      client = createClient(url, anonKey, { global: { fetch: settlingFetch() } }); // D15: retired place ids
       for (const cb of readyCallbacks.splice(0)) {
         try { cb(client); } catch { /* one listener never blocks the others */ }
       }

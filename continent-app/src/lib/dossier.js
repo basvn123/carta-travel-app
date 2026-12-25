@@ -15,6 +15,8 @@
 
 import { useEffect, useState } from 'react';
 import { dataUrl } from './dataHost.js';
+import { resolvePlaceId } from './placeAlias.js';
+import { settlePlaces } from './placeSettle.js';
 
 const RESERVED = new Set([
   'CON', 'PRN', 'AUX', 'NUL',
@@ -44,7 +46,8 @@ export function loadDossier(destId) {
   if (!destId) return Promise.resolve(null);
   if (!cache.has(destId)) {
     cache.set(destId, fetch(dataUrl(dossierUrl(destId)))
-      .then((res) => (isJson(res) ? res.json() : null))
+      // D15: a page can still list a place whose page was retired (Places like this).
+      .then((res) => (isJson(res) ? res.json().then((d) => settlePlaces(d)) : null))
       .catch(() => null));
   }
   return cache.get(destId);
@@ -85,7 +88,7 @@ export function destFromHash() {
   const hash = window.location.hash || '';
   if (!hash.includes('dest=')) return null;
   const id = String(new URLSearchParams(hash.slice(1)).get('dest') || '').slice(0, 70);
-  return DEST_ID_RE.test(id) ? id : null;
+  return DEST_ID_RE.test(id) ? resolvePlaceId(id) : null;
 }
 
 export function readDestFromUrl() {
@@ -100,5 +103,5 @@ export function readDestFromUrl() {
   // naming it, exactly as a card's push does, so the page can write its tab
   // (&tab=) and a reload reopens the same tab. App drops it when the page
   // closes (a direct open has no history step of its own to step back over).
-  return (destReadResult = id);
+  return (destReadResult = resolvePlaceId(id));
 }

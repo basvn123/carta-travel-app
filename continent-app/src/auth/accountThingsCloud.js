@@ -7,6 +7,7 @@
 // a stub with the same two calls. Callers handle errors: a project that has
 // not run 065 yet answers PGRST205 or 42P01, and the sync turns itself off.
 import { getSupabase } from '../lib/supabaseClient.js';
+import { settleRows, storedRows } from './accountRows.js';
 
 /** True for the error a missing table or an unreloaded schema gives. */
 export const missingTable = (err) => ['PGRST205', '42P01', 'PGRST202'].includes(err?.code);
@@ -21,7 +22,7 @@ export const accountThingsCloud = {
       .eq('user_id', userId)
       .limit(1000);
     if (error) throw error;
-    return data || [];
+    return settleRows(data);
   },
 
   /** Insert or replace rows, each { user_id, kind, item_id, body, updated_at, deleted_at }. */
@@ -30,7 +31,7 @@ export const accountThingsCloud = {
     const supabase = await getSupabase();
     const { error } = await supabase
       .from('account_things')
-      .upsert(rows, { onConflict: 'user_id,kind,item_id' });
+      .upsert(storedRows(rows), { onConflict: 'user_id,kind,item_id' });
     if (error) throw error;
   },
 };

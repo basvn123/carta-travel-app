@@ -22,6 +22,7 @@ import { shardName } from './poiShard.js';
 import { DATA_BASE, dataUrl } from './dataHost.js';
 import { createCatalogue } from './catalogue.js';
 import { RANK_PATH } from './bootIndex.js';
+import { isRetiredPlace } from './placeAlias.js';
 
 function fetchJson(path, init) {
   return fetch(dataUrl(path), init).then((r) => {
@@ -101,7 +102,7 @@ export function loadFullCatalogue({ background = false } = {}) {
     backgroundShards = background;
     fullPromise = catalogue.ensureAll().then(() => catalogue.boot()).then((boot) => {
       const core = catalogue.snapshot();
-      const missing = boot.d.length - Object.keys(core.destinations).length;
+      const missing = boot.d.filter(([id]) => !core.destinations[id] && !isRetiredPlace(id)).length;
       if (missing) console.warn(`[appData] ${missing} destinations in the boot index had no record`);
       return core;
     });

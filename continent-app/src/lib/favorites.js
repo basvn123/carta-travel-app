@@ -28,6 +28,8 @@
  * the rest each open their own full-screen page from the Destinations tab.
  */
 
+import { resolvePlaceId } from './placeAlias.js';
+
 /** Every kind that can be shortlisted, in the order the Favorites tab groups
  *  them. `dest` leads because it is the priced catalogue and the oldest. */
 // `journey` (T390, row T387-b): a week from the journeys library, starred from
@@ -129,8 +131,8 @@ export function parseFavKey(key) {
 export function readFavToken(token) {
   if (!token) return null;
   const parsed = parseFavKey(token);
-  if (parsed) return favKey(parsed.kind, parsed.id, parsed.cc);
-  return favKey('dest', token);
+  if (parsed) return favKey(parsed.kind, parsed.kind === 'dest' ? resolvePlaceId(parsed.id) : parsed.id, parsed.cc);
+  return favKey('dest', resolvePlaceId(token));
 }
 
 /** A stored/URL list (array of tokens) into a Set of keys. */

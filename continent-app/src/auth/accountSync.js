@@ -48,6 +48,7 @@ import { DEVICE_TRIP_KEY, loadDeviceTrip } from '../planner/deviceTripStore.js';
 import { syncKeys } from '../lib/stateKeys.js';
 import { THINGS_CHANGED } from '../lib/thingsChanged.js';
 import { applySyncedPlaces, placesForSync, placesTime } from '../planner/flow/flowMemory.js';
+import { carryMarks } from './settledMarks.js';
 
 export const SYNC_KEY = 'carta.accountSync.v1';
 export const KINDS = ['kept', 'journey', 'trip', 'device_trip'];
@@ -337,7 +338,7 @@ const shippable = (id, body) => ID_OK.test(id) && JSON.stringify(body ?? {}).len
  */
 export async function syncAccountThings({ userId, storage, cloud, now = Date.now() }) {
   if (!userId || !storage || !cloud) throw new Error('syncAccountThings: userId, storage and cloud are required');
-  const state = readSyncState(storage);
+  const state = carryMarks(storage, readSyncState(storage), { adapters: ADAPTERS, hash: hashBody, syncKey: SYNC_KEY });
   const changedKeys = new Set();
   let dropped = 0;
 

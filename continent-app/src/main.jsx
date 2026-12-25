@@ -1,3 +1,6 @@
+// D15: before any store or address reader, retired place ids are resolved in
+// what this device kept (the address: pathBoot.js, next).
+import './lib/placeBoot.js';
 import './lib/pathBoot.js';
 // K1, G15 phase 2: a costs link (#costs=) is taken out of the address before
 // anything below can read or report it; GUEST_ROUTE draws the guest page.

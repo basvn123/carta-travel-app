@@ -61,6 +61,7 @@
  */
 
 import { bandForScore, bandRank } from './rating.js';
+import { isRetiredPlace, resolvePlaceId } from './placeAlias.js';
 
 export const BOOT_VERSION = 1;
 export const BOOT_COLS = Object.freeze(['id', 'lat', 'lon', 'cc', 'f', 'r']);
@@ -335,8 +336,13 @@ export function mergeCatalogue(boot, chunkMap, lite = null) {
   const destinations = {};
   let missing = 0;
   let liteCount = 0;
+  // D15: today's files still hold the pages config/place-aliases.json retired.
+  // Such a row leaves here, whichever shard is in first; boot.d itself stays
+  // whole, because the rank tier lines up with it by row number.
+  const inIndex = boot.d.some(([id]) => isRetiredPlace(id)) ? new Set(boot.d.map(([id]) => id)) : null;
   for (const row of boot.d) {
     const [id, lat, lon, cc] = row;
+    if (inIndex && isRetiredPlace(id) && inIndex.has(resolvePlaceId(id))) continue;
     let rest = chunkMap?.[shardKey(row, boot.tiles)]?.[id];
     if (!rest && lite?.[id]) { rest = lite[id]; liteCount += 1; }
     if (!rest) { missing += 1; continue; }
