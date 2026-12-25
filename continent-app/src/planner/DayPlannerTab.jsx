@@ -1641,7 +1641,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   };
 
 
-  const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, shareDayLink, shareDay } = useDayExports({
+  const { saveToSavedTrips, downloadPdf, downloadKmlFile, downloadIcsFile, fileBusy, shareDayLink, shareDay } = useDayExports({
     assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
     itemsForStop, lang, paywall, plan, prefs, setDaySaveState, tripSources: { countryInsights, data, destinations }, setSaveToast, setShareState,
     setStandalonePlans, stop, stopCost, stops, t, visitFactor,
@@ -2246,7 +2246,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         onBestOrder: assignedItems.length >= 2 ? () => setBestAsk(true) : null,
       }}
       share={overviewOn ? null : {
-        onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile,
+        onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile, busy: fileBusy,
         gmaps: gmapsParts, onKeep: daySaveState === 'saved' ? null : saveToSavedTrips,
         note: shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : '',
       }}
@@ -2403,7 +2403,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       daySaveState={daySaveState} dayStepFree={dayStepFree} dayTicketRows={dayTicketRows}
       dayTickets={dayTickets} dayTitle={dayTitle} dayTripFrom={dayTripFrom}
       dayTripView={dayTripView} days={days} detail={detail} downloadIcsFile={downloadIcsFile}
-      downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf}
+      downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf} fileBusy={fileBusy}
       flaggedLegs={flaggedLegs} flashRow={flashRow} focusRow={focusRow} gmapsParts={gmapsParts}
       goToPlanDay={goToPlanDay} kitTools={kitTools}
       moveAssigned={moveAssigned} offPath={offPath} openAdd={startOrAdd} optimizeNow={optimizeNow}
