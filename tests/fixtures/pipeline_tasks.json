@@ -850,6 +850,10 @@
      "pipeline/trails/export_wire.py",
      "--countries",
      "AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO"
+    ],
+    [
+     "<PY>",
+     "pipeline/nature_tiers.py"
     ]
    ],
    "note": "last in the chain, because the rating reads every earlier pass: scenic density, DEM relief, photograph count, designation, prominence and loop shape, each converted to its WITHIN-COUNTRY percentile so a Dutch walk is ranked against Dutch walks. Exports straight after, since the wire order is the rating order the app renders."
