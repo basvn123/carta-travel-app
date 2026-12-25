@@ -45,12 +45,19 @@
    ]
   },
   "ask/intent.js": {
-   "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps), and from how many days a land is a trip (E1); not a euro amount",
+   "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps), from how many days a land is a trip and from how many of our places a land is told without a count (E1); not a euro amount",
    "names": [
     "LINK_MIN",
     "LONG",
     "NAME_WORDS",
-    "TOGETHER"
+    "TOGETHER",
+    "TOLD"
+   ]
+  },
+  "ask/names.js": {
+   "why": "Which of two places of one name is meant (ASK-050, E1): the one more than so many times better known. A ratio, not a euro amount",
+   "names": [
+    "FAMOUS"
    ]
   },
   "ask/rank.js": {
