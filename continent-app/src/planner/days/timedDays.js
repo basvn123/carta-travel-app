@@ -7,7 +7,8 @@
  * all of them: the footpaths, the drive from the door, the way the traveller
  * chose. The two files used to look up their own part and said other times.
  *
- * A router that does not answer in time leaves the estimate the screen starts with.
+ * A router that does not answer in time leaves the estimate the screen starts with. The limits
+ * count for the whole file, not per day: somebody tapped a button and is waiting for it.
  */
 import { knownRouteDay, routeDay } from '../../lib/dayRoute.js';
 import { itemDwell } from '../dayDraft.js';
@@ -15,12 +16,16 @@ import { dayTimes, startsWithRide, stayAnchorFor } from '../dayClock.js';
 import { dayTripRoads, roadsWithin, wayTo } from './dayTripWay.js';
 
 const NOT_ROUTED = { legs: [], offPath: [], checked: false, walkKm: 0, walkMin: 0 };
+// So many days in a row without one routed walk: the router is refusing, and every further day
+// sends a public service a handful of requests for nothing. One such day can be an island.
+const REFUSED_DAYS = 3;
 
 /**
  *   itemsForStop  (stop) => { items }, with the full list of places of every town
  *   party         { groupSize, stepFree, smallChild }
  *   sources       { destinations, data, countryInsights } for the ways to a town
  *   drive, walk   the two look-ups, injectable for tests
+ *   waitMs, walkWaitMs  the longest wait for all drives together, and for all walks together
  * Resolves (si, di) => { items, route, startsAtStart, legs, stayLeg, schedule }, or null for a day without places.
  */
 export async function timedDays({
@@ -45,15 +50,20 @@ export async function timedDays({
   ]);
 
   const days = new Map();
-  let slow = false;
+  let late = false;
+  let refused = 0;
+  let timer;
+  const limit = new Promise((done) => { timer = setTimeout(() => { late = true; done(null); }, walkWaitMs); });
   for (const [n, d] of list.entries()) {
     const startsAtStart = Boolean(d.anchor) && !d.rides;
     const placed = d.items.filter((it) => it.lat != null && it.lon != null);
     const from = { start: d.anchor, startsAtStart, pace: prefs?.dayPace?.[`${d.si}-${d.di}`] || prefs?.pace || 'balanced', ...party };
     // One day at a time: the routing service is shared and public, and has no time limit of its
-    // own. Once it is late, the other days do not wait for it again.
-    const walked = slow ? null : await inTime(walk(placed, from), walkWaitMs);
-    slow = slow || !walked;
+    // own. Once the limit has passed, the days that are left do not ask it any more.
+    const walked = late || refused >= REFUSED_DAYS ? null
+      : await Promise.race([Promise.resolve(walk(placed, from)).catch(() => null), limit]);
+    // A day of one stop has no walk to route, so it says nothing about the router.
+    if (!walked || walked.legs.length) refused = walked?.checked ? 0 : refused + 1;
     const route = walked || knownRouteDay(placed, from) || NOT_ROUTED;
     const pins = prefs?.bandPins?.[d.key] || {};
     const timed = dayTimes({
@@ -63,13 +73,6 @@ export async function timedDays({
     });
     days.set(d.key, { items: d.items, route, startsAtStart, ...timed });
   }
-  return (si, di) => days.get(`${si}:${di}`) || null;
-}
-
-async function inTime(answer, waitMs) {
-  let timer;
-  const late = new Promise((done) => { timer = setTimeout(() => done(null), waitMs); });
-  const r = await Promise.race([Promise.resolve(answer).catch(() => null), late]);
   clearTimeout(timer);
-  return r;
+  return (si, di) => days.get(`${si}:${di}`) || null;
 }

@@ -78,8 +78,8 @@ async function screen({ plan, stop, si = 0, di = 0, items, order = items.map((_,
   });
 }
 
-/** Taps "PDF" and "calendar" of the real hook. Gives what the paper printed and the file holds. */
-async function files({ plan, stops, lists, assignments, prefs = {}, party = ADULTS, visitFactor = 1 }) {
+/** The real hook's buttons, as the day planner gets them. */
+function buttons({ plan, stops, lists, assignments, prefs = {}, party = ADULTS, visitFactor = 1, ...more }) {
   let api;
   const said = { t: (k) => k, lang: "en" };
   const full = Object.fromEntries(stops.map((s, i) => [s.destination_id, lists[i]]));
@@ -90,21 +90,33 @@ async function files({ plan, stops, lists, assignments, prefs = {}, party = ADUL
       ensurePois: async () => full,
       itemsForStop: (s, map) => ({ items: map ? map[s.destination_id] : full[s.destination_id].map((x) => ({ ...x, lat: null, lon: null })) }),
       paywall: { require: () => true }, stopCost: () => null, costs: null, assignedItems: [], gmapsShareParts: [],
-      setSaveToast: () => {}, setShareState: () => {}, setDaySaveState: () => {}, setStandalonePlans: () => {},
+      setSaveToast: () => {}, setShareState: () => {}, setDaySaveState: () => {}, setStandalonePlans: () => {}, ...more,
     });
     return null;
   };
   renderToString(React.createElement(Probe));
-  globalThis.__printed = [];
-  await api.downloadPdf();
-  let blob;
+  return api;
+}
+
+/** What the browser is handed as a download while `tap` runs. */
+async function downloads(tap) {
+  const blobs = [];
   const a = { click() {}, remove() {} };
   const was = [URL.createObjectURL, URL.revokeObjectURL];
   globalThis.document = { createElement: () => a, body: { appendChild() {} } };
   globalThis.window = { setTimeout() {} };
-  URL.createObjectURL = (b) => { blob = b; return "blob:x"; };
+  URL.createObjectURL = (b) => { blobs.push(b); return "blob:x"; };
   URL.revokeObjectURL = () => {};
-  try { await api.downloadIcsFile(); } finally { delete globalThis.document; delete globalThis.window; [URL.createObjectURL, URL.revokeObjectURL] = was; }
+  try { await tap(); } finally { delete globalThis.document; delete globalThis.window; [URL.createObjectURL, URL.revokeObjectURL] = was; }
+  return blobs;
+}
+
+/** Taps "PDF" and "calendar". Gives what the paper printed and the file holds. */
+async function files(day) {
+  const api = buttons(day);
+  globalThis.__printed = [];
+  await api.downloadPdf();
+  const [blob] = await downloads(() => api.downloadIcsFile());
   const events = (await blob.text()).replace(/\r\n /g, "").split("BEGIN:VEVENT").slice(1).map((e) => {
     const [, day, h, m] = /DTSTART:(\d{8})T(\d\d)(\d\d)/.exec(e);
     const [, h2, m2] = /DTEND:\d{8}T(\d\d)(\d\d)/.exec(e);
@@ -250,6 +262,92 @@ test("a router that never answers costs the files its own wait, once", async () 
   assert.equal(asked, 1);
   assert.equal(dayOf(0, 2).route.checked, false);
   assert.ok(dayOf(0, 2).schedule.rows[1].arriveMin > START);
+});
+
+/** Fourteen days of three stops, at points no other test has looked up. */
+const longTrip = (off) => {
+  const items = Array.from({ length: 42 }, (_, i) => ({ name: `Stop ${i}`, kind: "Museum", lat: PARIS.lat + off + (i % 9) * 0.003, lon: PARIS.lon + Math.floor(i / 9) * 0.004 }));
+  return {
+    plan: planAt(NEAR), stops: [stopIn(PARIS, "paris", { nights: 14 })], lists: [items],
+    assignments: { 0: Object.fromEntries(Array.from({ length: 14 }, (_, d) => [d, [0, 1, 2].map((k) => d * 3 + k)])) },
+  };
+};
+const visitsIn = async (blob) => (await blob.text()).match(/UID:[^\r\n]*-day-\d+-\d+-\d+@/g).length;
+
+test("the waits count once for the whole file, and every stop stays in it", async () => {
+  // Time runs 50 times as fast, for the limits and for the slow router alike.
+  const [clock, up] = [globalThis.setTimeout, globalThis.fetch];
+  const wait = (ms) => new Promise((done) => { clock(done, ms / 50); });
+  globalThis.setTimeout = (f, ms, ...a) => clock(f, ms / 50, ...a);
+  try {
+    let asked = 0;
+    globalThis.fetch = async (url) => { if (url.includes("routed-foot")) asked += 1; await wait(7200); return up(url); };
+    const slow = longTrip(0.0101);
+    let t0 = performance.now();
+    const [file] = await downloads(() => buttons(slow).downloadIcsFile());
+    const s = ((performance.now() - t0) * 50) / 1000;
+    assert.ok(s < 14, `90% of the limit a day, 14 days: ${s.toFixed(1)} s`);
+    assert.equal(await visitsIn(file), 42);
+    assert.ok(asked <= 2, `asked for ${asked} walks`);
+
+    // The lists of places never come: the file goes on with what the screen has.
+    globalThis.fetch = up;
+    t0 = performance.now();
+    const [short] = await downloads(() => buttons({ ...longTrip(0.0102), ensurePois: () => new Promise(() => {}) }).downloadIcsFile());
+    assert.equal(await visitsIn(short), 42);
+    assert.ok(((performance.now() - t0) * 50) / 1000 < 14);
+  } finally { [globalThis.setTimeout, globalThis.fetch] = [clock, up]; }
+});
+
+test("a list that never comes does not cost another town its own", async () => {
+  const clock = globalThis.setTimeout;
+  globalThis.setTimeout = (f, ms, ...a) => clock(f, ms / 50, ...a);
+  const seen = [];
+  const full = { paris: [LOUVRE, PANTHEON] };
+  try {
+    await downloads(() => buttons({
+      plan: planAt(null), stops: [stopIn(PARIS, "paris"), stopIn(REIMS, "reims")], lists: [[], []], assignments: { 0: { 0: [0, 1] }, 1: { 0: [0] } },
+      ensurePois: async (ids) => (ids.includes("reims") ? new Promise(() => {}) : full),
+      itemsForStop: (s, map) => { seen.push([s.destination_id, Boolean(map?.[s.destination_id])]); return { items: map?.[s.destination_id] || [LOST] }; },
+    }).downloadIcsFile());
+  } finally { globalThis.setTimeout = clock; }
+  assert.deepEqual(seen, [["paris", true], ["reims", false]]);
+});
+
+test("a second tap while the file is being made gives no second file, a tap after it does", async () => {
+  const day = longTrip(0.0103);
+  let broken = false;
+  const items = () => { if (broken) throw new Error("no list"); return { items: day.lists[0] }; };
+  const api = buttons({ ...day, itemsForStop: items });
+  assert.equal((await downloads(() => Promise.all([api.downloadIcsFile(), api.downloadIcsFile()]))).length, 1);
+  assert.equal((await downloads(() => api.downloadIcsFile())).length, 1, "a tap after it");
+  broken = true;
+  await assert.rejects(downloads(() => api.downloadIcsFile()), /no list/);
+  broken = false;
+  assert.equal((await downloads(() => api.downloadIcsFile())).length, 1, "a tap after it failed");
+
+  const booklets = () => globalThis.__printed.filter(([, x]) => x.endsWith("Stop 0")).length;
+  globalThis.__printed = [];
+  await Promise.all([api.downloadPdf(), api.downloadPdf()]);
+  const one = booklets();
+  assert.ok(one > 0);
+  await api.downloadPdf();
+  assert.equal(booklets(), 2 * one, "two taps at once print what one tap prints");
+});
+
+test("a router that refuses is not asked again for every day of the file", async () => {
+  const { plan, stops, lists, assignments } = longTrip(0.0104);
+  const run = async (walks) => {
+    let asked = 0;
+    const dayOf = await T.timedDays({
+      plan, stops, assignments, itemsForStop: () => ({ items: lists[0] }), prefs: {}, party: ADULTS, visitFactor: 1, startMin: START, sources,
+      drive: async () => null, walk: async () => { asked += 1; return { legs: [{ km: null, min: null, status: walks(asked) ? "ok" : "unrouted" }], offPath: [], checked: walks(asked) }; },
+    });
+    assert.equal(dayOf(0, 13).schedule.rows.length, 3);
+    return asked;
+  };
+  assert.equal(await run(() => false), 3);
+  assert.equal(await run((n) => n % 3 === 0), 14, "a day without paths now and then is no refusal");
 });
 
 test("a drive is looked up once a session, and one that failed is asked again", async () => {

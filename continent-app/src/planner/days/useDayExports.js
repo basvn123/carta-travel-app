@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { todayISO } from '../../lib/dates.js';
 import { loadStandalonePlans, persistStandalonePlans, persistAssignments, persistPrefs } from '../dayPlanStore.js';
 import { itemDwell } from '../dayDraft.js';
@@ -10,6 +11,9 @@ import { buildDayShareUrl } from '../../lib/shareLink.js';
 import { trackFunnel } from '../../lib/funnelCounts.js';
 import { useResume } from '../../hooks/usePaywall.jsx';
 
+// The longest wait for the lists of places of all towns together.
+const LISTS_WAIT_MS = 4000;
+
 export function useDayExports({
   assignedItems, assignments, costs, daySaveState, dayParty, ensurePois, gmapsShareParts, isNarrow,
   itemsForStop, lang, paywall, plan, prefs, setDaySaveState, setSaveToast, setShareState,
@@ -17,13 +21,29 @@ export function useDayExports({
 }) {
   const startMin = Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN;
   // The days for the PDF and the calendar, timed as the screen times them. A town that was not
-  // opened yet still has its short list, without coordinates: the full one is fetched first.
+  // opened yet still has its short list, without coordinates: the full one is fetched first. Asked
+  // town by town, so one late town does not cost the others theirs.
   const daysForFile = async () => {
-    const full = await ensurePois(stops.map((s) => s.destination_id));
+    let full; // the last answer holds every list that is in; none in time: what the screen has
+    let timer;
+    const lists = Promise.allSettled(stops.map(async (s) => { full = await ensurePois([s.destination_id]); }));
+    await Promise.race([lists, new Promise((done) => { timer = setTimeout(done, LISTS_WAIT_MS); })]);
+    clearTimeout(timer);
+    const inTime = full; // a list that lands later must not change the places halfway the file
     return timedDays({
       plan, stops, assignments, prefs, party: dayParty, visitFactor, startMin, sources: tripSources,
-      itemsForStop: (s) => itemsForStop(s, full),
+      itemsForStop: (s) => itemsForStop(s, inTime),
     });
+  };
+
+  // Nothing on the screen says a file is being made, so people tap again: that tap must not make
+  // a second file and send every request twice. Per plan, because another plan is another file.
+  const making = useRef(new Set());
+  const oneAtATime = (kind, make) => async () => {
+    const file = `${kind}:${plan?.id}`;
+    if (making.current.has(file)) return;
+    making.current.add(file);
+    try { await make(); } finally { making.current.delete(file); }
   };
 
   // Snapshot a trip-based day plan (saved trip / trip draft) into the local
@@ -57,7 +77,7 @@ export function useDayExports({
   // T433: the Figtree booklet (lib/dayPdf.js), loaded on the tap so jsPDF
   // never rides in the day planner's own chunk. Every day is routed and timed
   // by the same checker and clock as the screen.
-  const downloadPdf = async () => {
+  const downloadPdf = oneAtATime('pdf', async () => {
     if (!paywall.require('export')) return;
     const [{ downloadDayPdf }, dayOf] = await Promise.all([import('../../lib/dayPdf.js'), daysForFile()]);
     await downloadDayPdf({
@@ -75,7 +95,7 @@ export function useDayExports({
       lang,
       cityLabel,
     });
-  };
+  });
 
   // The same walk as the PDF, but as a KML download: every planned day a
   // My Maps folder of pins in walking order. The toast repeats the import
@@ -91,7 +111,7 @@ export function useDayExports({
 
   // Every planned day as timed calendar blocks, spoken in the same clock the
   // timeline shows, so the plan lands in Google/Apple/Outlook calendars.
-  const downloadIcsFile = async () => {
+  const downloadIcsFile = oneAtATime('ics', async () => {
     if (!paywall.require('exportCal')) return;
     const ok = openDayPlanIcs({ stop, stops, plan, dayOf: await daysForFile(), t });
     if (ok) {
@@ -100,7 +120,7 @@ export function useDayExports({
       setSaveToast(t('dayws.icsHint'));
       window.setTimeout(() => setSaveToast(''), 6000);
     }
-  };
+  });
 
   // A link that opens this plan on any device (T433): its towns, days, start
   // and places by index; the receiver re-routes every walk itself.
