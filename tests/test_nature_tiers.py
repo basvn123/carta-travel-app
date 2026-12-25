@@ -127,3 +127,11 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_old_parts_are_not_frozen():
+    # The laptop holds the parts of October: 2,056 of the 2,749 beaches on the wire.
+    rows = [{"v5": {"score": 7.0}}] * 2749 + [{"v5": {"score": None}}, {}]
+    assert "2,056" in nt.stale_parts(rows, 2056)
+    assert nt.stale_parts(rows, 2700) is None
+    assert nt.stale_parts([{}], 0) is None        # a first run has nothing to compare with
