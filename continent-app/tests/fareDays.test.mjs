@@ -4,7 +4,7 @@
 // Run: npm test (continent-app/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fareWindow, fareDays, barHeight, pairFigure, airportPairs, flightBasis, addDays } from '../src/lib/flights/fareDays.js';
+import { fareWindow, fareDays, fareKnowledge, barHeight, pairFigure, airportPairs, flightBasis, addDays } from '../src/lib/flights/fareDays.js';
 import { legCost } from '../src/lib/flights/flights.js';
 import { flightPerSeat } from '../src/lib/party.js';
 
@@ -35,6 +35,19 @@ test('fresh fares are bars, a proven none is none, stale, unproven and unsearche
   const days = fareDays(file, 'out', 'FCO', { from: '2026-03-02', to: '2026-03-31', now: NOW });
   assert.deepEqual(days.map((d) => [d.date, d.state]), [['2026-03-05', 'fare'], ['2026-03-08', 'none'], ['2026-03-11', 'fare']]);
   assert.equal(days[0].leg.price, 41);
+});
+
+test('what we know of a place: a fare one way or from another home airport, looked at without one, or never asked', () => {
+  const only = (way, days, more = {}) => ({ from: 'BRU', to: {}, back: {}, [way]: { FCO: days }, ...more });
+  const old = [60, 'SN', '09:00', '13:40', 1, stale];
+  assert.equal(fareKnowledge([file], 'FCO', NOW), 'fare');
+  assert.equal(fareKnowledge([only('back', { '2026-03-06': [30, 'FR', '19:10', '21:25', 0, fresh] })], 'FCO', NOW), 'fare', 'a way home alone is a fare on the screen');
+  assert.equal(fareKnowledge([only('to', { '2026-03-14': old }), null, file], 'FCO', NOW), 'fare', 'the other home airport has one');
+  assert.equal(fareKnowledge([only('to', { '2026-03-14': old })], 'FCO', NOW), 'checked', 'too old to show');
+  assert.equal(fareKnowledge([only('to', { '2026-03-07': null })], 'FCO', NOW), 'checked');
+  assert.equal(fareKnowledge([{ from: 'BRU', to: {}, back: {}, none: { to: { FCO: { '2026-03-08': [fresh, 'n'] } }, back: {} } }], 'FCO', NOW), 'checked', 'a proven empty day was asked');
+  assert.equal(fareKnowledge([file], 'BCN', NOW), 'none');
+  assert.equal(fareKnowledge([null, undefined], 'FCO', NOW), 'none');
 });
 
 test('an unchecked wanted day gets one entry; a checked one stays a fare', () => {

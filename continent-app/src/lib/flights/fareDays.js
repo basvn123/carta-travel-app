@@ -96,6 +96,18 @@ export function fareDays(file, dir, airport, { from, to, after = null, wanted = 
 }
 
 /**
+ * What we know of the flights to a place, over the home airports' files, so
+ * the flights screen never says more: 'fare' (a fresh fare, one way is
+ * enough), 'checked' (looked at, nothing fresh to show) or 'none'.
+ */
+export function fareKnowledge(files, airport, now = Date.now()) {
+  const days = files.filter(Boolean).flatMap((file) => ['out', 'back'].flatMap((dir) => fareDays(file, dir, airport, { now })));
+  if (days.some((d) => d.state === 'fare')) return 'fare';
+  const asked = files.some((f) => [f?.to, f?.back, f?.none?.to, f?.none?.back].some((way) => Object.keys(way?.[airport] || {}).length));
+  return asked ? 'checked' : 'none';
+}
+
+/**
  * The columns the flights screen draws (G12, D10): fresh fares only, in date
  * order, with a break where more than `gap` days lie between two of them, so
  * 1 Dec never reads as the day before 11 May. A swept null is left out: some

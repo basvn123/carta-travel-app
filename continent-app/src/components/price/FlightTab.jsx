@@ -126,9 +126,9 @@ export default function FlightTab({ place, data, request, active, onChangeTrip, 
         {ft.picked && ft.rowLegs && (
           <Pressable className="fls-textbtn" onClick={ft.backToList}>{t('price.flight.backToList')}</Pressable>
         )}
-        {!headline && <p className="fls-lead">{t('settingsSum.noFlight')}</p>}
-        {/* Nobody looked at these days: a missing fare is not a missing flight. */}
-        {!headline && !ft.rowLegs && <p className="fls-sub">{t('price.flight.noneAny', { place: place?.name || place?.city || '' })}</p>}
+        {/* A fare can exist without a pair for this trip: then the days below say it, and these lines would be untrue. */}
+        {!headline && ft.known === 'none' && <p className="fls-lead">{t('settingsSum.noFlight')}</p>}
+        {!headline && ft.known === 'checked' && <p className="fls-lead">{t('price.flight.noneAny', { place: place?.name || place?.city || '' })}</p>}
       </div>
 
       {(shown.out || shown.back) && (

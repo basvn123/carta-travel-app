@@ -22,7 +22,7 @@ import { cheapestFlight, flightLegs } from '../../lib/price/flight.js';
 import { flightFiles } from '../../lib/settings/ways.js';
 import { pricedAirport } from '../../lib/price/planeWay.js';
 import { isOn } from '../../lib/flags.js';
-import { fareWindow, fareDays, stripColumns, pairFigure, airportPairs } from '../../lib/flights/fareDays.js';
+import { fareWindow, fareDays, fareKnowledge, stripColumns, pairFigure, airportPairs } from '../../lib/flights/fareDays.js';
 
 const DEBOUNCE_MS = 400;
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -153,12 +153,13 @@ export function useFlightTab({ place, data, request, way = null, active }) {
     () => (airport ? airportPairs(data, airport, request, { party, bagKey }) : []),
     [data, airport, request, party, bagKey],
   );
+  const known = useMemo(() => fareKnowledge([file, ...homes.map((h) => h.file)], airport), [file, homes, airport]);
 
   return {
     home, selected, file, airport, party, bagKey,
     rowLegs, shown, dir, setDir, leg, strip, win, pickDay,
     hours, setHours, day, dayState, answer, pickLive, retryDay: live.retry, dayReason: live.reason,
     figure, rowFigure, headline, picked, delta, checked, backToList,
-    homes, pickHome,
+    homes, pickHome, known,
   };
 }
