@@ -1106,6 +1106,11 @@
      "<PY>",
      "pipeline/harvest_images.py",
      "patch"
+    ],
+    [
+     "<PY>",
+     "pipeline/apply_image_dims.py",
+     "--offline"
     ]
    ],
    "guard": "<fn _g>",
@@ -1132,6 +1137,11 @@
      "<PY>",
      "pipeline/audit/audit_hero_images.py",
      "patch"
+    ],
+    [
+     "<PY>",
+     "pipeline/apply_image_dims.py",
+     "--offline"
     ]
    ],
    "dry_run": "<fn hero_audit_dry>",

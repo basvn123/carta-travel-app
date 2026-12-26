@@ -32,6 +32,8 @@ TASKS = [
             [PY, "pipeline/audit/audit_hero_images.py", "check"],
             [PY, "pipeline/audit/audit_hero_images.py", "fix"],
             [PY, "pipeline/audit/audit_hero_images.py", "patch"],
+            # patch writes every hero block afresh, without the photo's size.
+            [PY, "pipeline/apply_image_dims.py", "--offline"],
         ],
         "dry_run": hero_audit_dry,
         "note": ("every new destination arrives with whatever Wikipedia leads its "
