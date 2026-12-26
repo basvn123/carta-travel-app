@@ -141,7 +141,7 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
       Check: a normal question is answered without a puzzle; `curl -X POST https://<live site>/api/ask/answer` with a valid body and no token gives `403`.
    Undo: set the flag back to `old`, or delete the secret `TURNSTILE_SECRET`; for A, delete `ASK_VISITOR_SECRET`.
 
-15. **AI-15 · Apply migration 091, the AI quality counts (a7; about 5 minutes).** Opens: how many Ask answers are kept, taken back or used up, and how many day plans and bookings came back broken, per week. Counts only: no question, answer or person. The app and the functions work without it. Ask itself counts only once the flag `ask-counts` is `new` in `continent-app/config/flags.json`; until then it sends nothing.
+15. **AI-15 · Apply migration 091, the AI quality counts (a7; about 5 minutes).** Opens: how many Ask answers are kept, taken back or used up, and how many day plans and bookings came back broken, per week. Counts only: no question, answer or person. The app and the functions work without it. The counts of the three functions start by themselves once 091 is applied and the functions are deployed. Ask itself counts only once the flag `ask-counts` is `new` in `continent-app/config/flags.json`; until then it sends nothing.
    1. Paste `supabase/migrations/091_ai_quality_counts.sql` in the SQL editor, or:
       ```
       supabase db query --linked -f supabase/migrations/091_ai_quality_counts.sql

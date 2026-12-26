@@ -123,7 +123,8 @@ function withUnread(turn, ctx, r) {
   if (pair && pair.sides.every((s) => !ctx.vocab.byKey?.has(plain(s).trim()))) return { ...r, scope: { ...r.scope, place: pair.said, nearest: [] } };
   if (r.scope || r.lookUp || r.shape === 'style') return r;
   const { vocab, lang, rows } = ctx;
-  const unknown = r.intent?.unknown;
+  // The feast in "marché de Noël" is no name.
+  const unknown = r.intent?.unknown?.filter((w) => w !== r.intent.market);
   // One or two towns tell of it ("Francis Xavier" is a church in one): they may stand, and the chat says it is no place it knows.
   const { ground } = r.intent || {};
   if (ground?.told) return { ...r, unread: [wholeName(turn.q, ground.name, { lang }) || ground.name] };

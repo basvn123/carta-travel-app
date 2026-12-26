@@ -39,7 +39,7 @@ const WORLD_CITIES = [
   'seoul', 'seoel', 'seul', 'dubai', 'abu dhabi', 'doha', 'mumbai', 'bombay', 'delhi', 'new delhi', 'hanoi', 'ho chi minh city', 'rio de janeiro',
   'buenos aires', 'marrakech', 'marrakesh', 'marrakesch', 'marrakech', 'cairo', 'kairo', 'le caire', 'el cairo', 'il cairo', 'nairobi', 'kathmandu',
   'jakarta', 'manila', 'auckland', 'havana', 'la habana', 'cancun', 'honolulu', 'phuket', 'tel aviv', 'jerusalem', 'jeruzalem', 'jerusalen',
-  'gerusalemme', 'casablanca', 'tunis', 'sao paulo', 'kuala lumpur', 'taipei',
+  'gerusalemme', 'casablanca', 'tunis', 'djerba', 'punta cana', 'punta arenas', 'sao paulo', 'kuala lumpur', 'taipei',
   // E7 (wave 3b): famous places outside Europe that Intl does not name, several with a tiny European
   // namesake (Bali, Lima, Goa) that the gazetteer would otherwise place in Europe. Matched before any
   // gazetteer town, so "Two weeks in Bali" stays outside Europe. A hand list because the catalogue only

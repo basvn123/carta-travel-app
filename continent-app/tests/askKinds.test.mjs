@@ -129,6 +129,24 @@ test('sleeping better is a wish for a trip, and off topic only when asked how', 
   for (const [lang, q] of [['en', 'how to sleep better'], ['de', 'wie kann ich besser schlafen'], ['nl', 'hoe kan ik beter slapen'], ['fr', 'comment mieux dormir'], ['es', 'c\u00f3mo dormir mejor'], ['it', 'come posso dormire meglio']]) assert.equal(read(q, lang).scope?.kind, 'offtopic', q);
 });
 
+test('a Christmas market is said to be nothing it can search for, in the words that were typed', { skip }, () => {
+  for (const [lang, q, said, cc] of [['en', 'Christmas market in Germany', 'Christmas market', 'DE'], ['nl', 'kerstmarkt in Duitsland', 'kerstmarkt', 'DE'], ['de', 'Weihnachtsm\u00e4rkte in \u00d6sterreich', 'Weihnachtsm\u00e4rkte', 'AT'],
+    ['fr', 'march\u00e9 de No\u00ebl en Allemagne', 'march\u00e9 de No\u00ebl', 'DE'], ['es', 'mercadillo de Navidad en Alemania', 'mercadillo de Navidad', 'DE'], ['it', 'mercatini di Natale in Germania', 'mercatini di Natale', 'DE']]) {
+    const r = read(q, lang);
+    assert.deepEqual([r.intent.facets.country, r.intent.facets.vibe], [cc, undefined], q);
+    assert.ok(shown(r, lang).notes.some((n) => n.includes(said)), q);
+  }
+  // Beside one town too, and the town it starts from is not the answer.
+  assert.ok(shown(read('Christmas market in Cologne'), 'en').notes.some((n) => n.includes('Christmas market')));
+  for (const [lang, q] of [['en', 'christmas markets by train from Utrecht'], ['nl', 'kerstmarkt vanuit Utrecht'], ['fr', 'march\u00e9s de No\u00ebl depuis Bruxelles']]) assert.deepEqual(read(q, lang).intent.places, [], q);
+  assert.equal(read('kerstmarkt van Keulen', 'nl').intent.places.length, 1);
+});
+
+test('Island is Iceland in German and any island in English', { skip }, () => {
+  for (const q of ['Hotels in Island', 'Island im Juli', 'Wasserf\u00e4lle in Island']) assert.deepEqual([read(q, 'de').intent.facets.country, read(q, 'de').intent.facets.vibe], ['IS', undefined], q);
+  assert.deepEqual([read('island in Greece').intent.facets.country, read('island in Greece').intent.facets.vibe], ['GR', 'island']);
+});
+
 test('two places as near are a doubt, unless one is far better known', () => {
   assert.equal(nearPlace('Geneva', TWINS), null, 'a known name is no slip');
   assert.equal(nearPlace('Genxva', TWINS), null);

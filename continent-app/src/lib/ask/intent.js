@@ -529,6 +529,8 @@ export function buildAskVocab(ctx) {
     if (!k) return;
     if (!vocab.byKey.has(k)) vocab.byKey.set(k, []);
     const list = vocab.byKey.get(k);
+    // "Island" on a German page is Iceland (guidedSearch.js), in English it is any island.
+    if (entry.kind === 'vibe' && ctx.lang !== 'en' && list.some((e) => e.kind === 'country')) return;
     if (!list.includes(entry)) list.push(entry);
     if (!entry.keys.includes(k)) entry.keys.push(k);
   };
@@ -586,6 +588,8 @@ const TOWARD = new Set(['to', 'naar', 'nach', 'a', 'ad', 'au', 'vers', 'hasta', 
 const ARTICLE = new Set(['the', 'de', 'het', 'den', 'der', 'dem', 'die', 'das', 'la', 'le', 'les', 'l', 'el', 'los', 'las', 'il', 'lo', 'i', 'gli']);
 const BETWEEN = new Set(['between', 'tussen', 'zwischen', 'entre', 'tra', 'fra']);
 const FROM_WORD = new Set(['from', 'vanaf', 'van', 'von', 'vom', 'vanuit', 'de', 'desde', 'depuis', 'da', 'dal', 'ab', 'aus', 'del', 'd']);
+// Never the words that are also "of": "kerstmarkt van Keulen" is the one in Köln.
+const AWAY_FROM = new Set(['from', 'vanaf', 'vanuit', 'ab', 'aus', 'depuis', 'desde', 'da', 'dal']);
 const FROM_SURE = new Set(['from', 'vanaf', 'vanuit', 'desde', 'depuis', 'da', 'dal', 'ab', 'van', 'von']);
 /** What a traveller looks for around a place; the rest (food, art, nightlife) is found in it. */
 const AROUND = new Set(['beach', 'lake', 'mountain', 'hiking', 'island', 'nature', 'village', 'adventure', 'castles']);
@@ -891,7 +895,11 @@ export function parseIntent(text, ctx) {
     if ((n = matchAt(toks, i, L.thisMonth, used))) { month = now.getMonth() + 1; take(used, i, n); continue; }
     let hit = false;
     for (const [m, list] of L.feasts) {
-      if ((n = matchAt(toks, i, list, used))) { month = m ?? month; take(used, i, n); hit = true; break; }
+      if ((n = matchAt(toks, i, list, used))) {
+        month = m ?? month;
+        if (m == null) cues.market = asTyped(text, [toks.slice(i, i + n).join(' ')]);
+        take(used, i, n); hit = true; break;
+      }
     }
     if (hit) continue;
     for (const [m, list] of L.seasons) {
@@ -1090,6 +1098,11 @@ export function parseIntent(text, ctx) {
     budget.origin = places.pop();
     type = 'find';
   }
+  // "Christmas markets from Utrecht": the market is somewhere else, the town is where it starts.
+  if (cues.market && places.length === 1 && !around && mentions.length === 1 && AWAY_FROM.has(toks[mentions[0].i - 1])) {
+    budget.origin = places.pop();
+    type = 'find';
+  }
   // Another place in what is left over is not looked around when the question is about a named one.
   if (places.length || compare.length) delete facets.near;
   if (around) { facets.near = around; delete facets.area; delete facets.country; }
@@ -1191,7 +1204,9 @@ export function parseIntent(text, ctx) {
     around: !!around,
     // "Somewhere nice": a wish with nothing to filter on.
     vague: asks.vague,
-    unknown,
+    // Nothing here lists the markets: the phrase counts as not read, so the answer says it can't search for them.
+    unknown: cues.market ? [cues.market, ...unknown] : unknown,
+    ...(cues.market ? { market: cues.market } : {}),
     // The names it was read with, and the one word that is also a place and was read as the word ("motel one reading parkplatz").
     named: mentions.map((m) => toks.slice(m.i, m.i + m.n).join(' ')),
     ...(word ? { word } : {}),
@@ -1205,12 +1220,17 @@ export function parseIntent(text, ctx) {
 
 /** A region under the name the traveller gave it: "Umbrië". */
 function saidAs(text, land) {
-  const names = land.names || words(land.name);
+  const said = asTyped(text, land.names || words(land.name));
+  return said && said.charAt(0).toUpperCase() + said.slice(1);
+}
+
+/** The first of these names as it was typed, accents and all, or null. */
+function asTyped(text, names) {
   const list = String(text || '').split(/[\s,;.!?()"]+/).filter(Boolean);
   for (let n = Math.min(4, list.length); n >= 1; n--) {
     for (let i = 0; i + n <= list.length; i++) {
       const said = list.slice(i, i + n).join(' ');
-      if (names.includes(words(said).join(' '))) return said.charAt(0).toUpperCase() + said.slice(1);
+      if (names.includes(words(said).join(' '))) return said;
     }
   }
   return null;

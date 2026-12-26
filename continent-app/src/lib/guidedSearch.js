@@ -341,17 +341,20 @@ export function buildVocab(ctx) {
       byKey.get(f).push(entry);
     }
   };
+  const regionName = (() => {
+    try { return new Intl.DisplayNames([lang], { type: 'region' }); } catch { return null; }
+  })();
+  // The English words are read in every language, but in German "Island" is Iceland.
+  const lands = new Set(lang === 'en' ? [] : (countries || []).map(([iso2]) => words(regionName?.of(iso2) || '').join(' ')));
+  const english = (list) => list.filter((w) => !lands.has(words(w || '').join(' ')));
   for (const v of guided?.vibes || []) {
     add({ kind: 'vibe', slot: 'what', value: v.id, label: v.label[lang] || v.label.en },
-      [v.label[lang] || '', v.label.en, ...(VIBE_WORDS[v.id] || []), ...(VIBE_WORDS_I18N[lang]?.[v.id] || [])]);
+      [v.label[lang] || '', ...english([v.label.en, ...(VIBE_WORDS[v.id] || [])]), ...(VIBE_WORDS_I18N[lang]?.[v.id] || [])]);
   }
   for (const a of guided?.areas || []) {
     add({ kind: 'area', slot: 'where', value: a.id, label: a.label[lang] || a.label.en, group: a.kind },
       [a.label[lang] || '', a.label.en, a.id]);
   }
-  const regionName = (() => {
-    try { return new Intl.DisplayNames([lang], { type: 'region' }); } catch { return null; }
-  })();
   const regionEn = (() => {
     try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; }
   })();

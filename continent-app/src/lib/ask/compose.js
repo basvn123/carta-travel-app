@@ -223,7 +223,8 @@ export const unreadNote = (read, t) => (read.unread?.length ? clean(t('gs.cant',
 
 /** "Viantra can't search for X yet", for the words nothing could place. */
 export function unknownNote(intent, t) {
-  const missed = (intent.unknown || []).filter((w) => w.length > 2 && !ASKED.has(w));
+  // Beside a market, a small word that was missed ("which city has") says nothing.
+  const missed = (intent.unknown || []).filter((w) => w.length > (intent.market ? 3 : 2) && !ASKED.has(w));
   // Three words are said as they are; of a longer list only the ones the question hangs on.
   const near = missed.length > 3 ? missedWords(intent.text, missed) : [];
   const words = near.length ? near : missed;
