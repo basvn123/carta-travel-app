@@ -61,7 +61,7 @@ export function leftOut(job, known, nowMs) {
 
 /** What an answer teaches about its weekday: 1 a fare, 0 a normal page without one, null nothing. */
 export function teaches(r) {
-  if (!r || r.blocked || r.normal === false) return null;
+  if (!r) return null;
   if (r.ok) return r.flights.length ? 1 : 0;
   return r.reason === 'empty-unproven' && r.normal === true ? 0 : null;
 }

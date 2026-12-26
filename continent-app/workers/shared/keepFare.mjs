@@ -1,8 +1,8 @@
 /**
  * One searched day, as rows for the sweep's D1 (workers/flight-sweep/schema.sql).
  * Used by the sweep, by the box's POST /ingest and by a traveller's own live
- * search (functions/api/flights.js), so all three write the same fare and all
- * three end a "known empty" weekday the moment it shows a flight (D10).
+ * search (functions/api/flights.js), so all three write the same fare. A flight
+ * the sweep or a traveller finds ends a "known empty" weekday at once (D10).
  */
 import { weekdayNo } from '../flight-sweep/src/late.mjs';
 

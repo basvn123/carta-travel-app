@@ -10,6 +10,7 @@ import {
   lateFill, leftOut, saveUp, teaches, weekdayNo, DAY_BUDGET, DAY_STOP, LATE_DAY_CAP, LATE_TURN_DAYS,
 } from "../workers/flight-sweep/src/late.mjs";
 import { Q } from "../workers/flight-sweep/src/queries.mjs";
+import { countFile } from "../../scripts/quality/sweep_coverage.mjs";
 import * as flights from "../functions/api/flights.js";
 import { fareRow, keepFound, lessonRow, wakeRow } from "../workers/shared/keepFare.mjs";
 
@@ -44,6 +45,10 @@ test("a weekday known as empty is asked on one of its dates in four, each date a
   assert.ok(days.filter((d) => weekdayNo(d) > 6).every((d) => !leftOut(job(d), new Map([["BRUBCN", 1 << 2]]), TEN)));
 });
 
+test("the summer plan runs from April to October", () => {
+  assert.deepEqual(["2027-03-31", "2027-04-01", "2027-10-31", "2027-11-01"].map((d) => weekdayNo(d) - new Date(d).getUTCDay()), [0, 7, 7, 0]);
+});
+
 test("of a busy route's days past 60 one in three is left out, never one before", () => {
   const out = (from, to, tier) => Array.from({ length: to - from + 1 }, (_, i) => leftOut(job(iso(TEN + (from + i) * DAY), tier), new Map(), TEN));
   assert.equal(out(1, 60, "dense").filter(Boolean).length, 0);
@@ -76,6 +81,11 @@ test("three empty answers make a weekday known, one fare ends it at once, and a 
   assert.deepEqual(await learn(), { AMSBCN: 0b111110 });
   await teach("2027-07-05", 1, "AMS"); await teach("2027-07-06", 1, "AMS");
   assert.deepEqual(await learn(), { AMSBCN: 0b111110 }, "a summer flight says nothing about winter");
+  // ATH: five empty summer weekdays, a winter that flies but for one Tuesday asked once.
+  for (const d of ["2027-07-05", "2027-07-06", "2027-07-07", "2027-07-08", "2027-07-09"]) await teach(d, 0, "ATH");
+  for (const d of ["2027-01-04", "2027-01-06", "2027-01-07"]) await teach(d, 1, "ATH");
+  await teach("2027-01-05", 0, "ATH");
+  assert.equal((await learn()).ATHBCN, 0b111110 << 7);
 });
 
 test("an old fare fades: a weekday empty for a year is known again", async () => {
@@ -84,6 +94,7 @@ test("an old fare fades: a weekday empty for a year is known again", async () =>
   for (let i = 0; i < 40; i += 1) await lessonRow(DB, job("2027-01-05"), 0).run();
   await DB.batch([DB.prepare(Q.learnKnown)]);
   assert.equal(db.prepare(Q.known).all()[0]?.days, 1 << 2);
+  assert.ok(db.prepare("SELECT asked FROM weekdays").get().asked <= 13);
 });
 
 test("what the plan leaves under the budget is saved, also for a pause, for a week at most", () => {
@@ -174,6 +185,55 @@ test("the live setting is off, and what known empties got wrong is counted while
   assert.ok(u.asked > t.asked && u.flew === t.flew);
 });
 
+test("in the Worker: the list is made anew each day, a flight takes its weekday off at once, and the late fill is paid for", async () => {
+  const { db, DB } = d1();
+  const e = env(DB, { SWEEP_LATE: "on" });
+  await DB.batch([1, 2, 3].map(() => lessonRow(DB, job("2027-01-05"), 0)));
+  db.prepare("INSERT INTO state (k, v) VALUES ('day', ?), ('late', ?)").run(JSON.stringify({ date: iso(TEN - DAY), n: 9 }), JSON.stringify({ credit: 40, at: 0, since: TEN, left: 1 }));
+  body = GOOD;
+  const { jobs } = await sweepMinute(e, TEN);
+  assert.ok(jobs > 20, `${jobs} asked`);
+  assert.ok(JSON.parse(stateOf(db).late).credit < 40 + 26 - 20, "what was asked is off the credit");
+  assert.equal(JSON.parse(stateOf(db).day).n, jobs);
+  assert.equal(db.prepare(Q.known).all()[0].days & (1 << 2), 1 << 2);
+  for (const [o, d] of flattenRoutes(ROUTES.routes)) db.prepare("INSERT OR REPLACE INTO known (k, days) VALUES (?, ?)").run(o + d, 2 ** 14 - 1);
+  const flown = () => new Set(db.prepare("SELECT origin || dest || date AS k FROM fares WHERE price IS NOT NULL").all().map((r) => r.k));
+  const was = flown();
+  for (let i = 1; i < 200; i += 1) await sweepMinute(e, TEN + i * 60000);
+  const known = new Map(db.prepare(Q.known).all().map((r) => [r.k, r.days]));
+  const fresh = [...flown()].filter((k) => !was.has(k));
+  assert.ok(fresh.length > 3);
+  assert.ok(fresh.every((k) => !((known.get(k.slice(0, 6)) >> weekdayNo(k.slice(6))) & 1)));
+});
+
+test("no late search is saved up or asked at night, nor at half pace", async () => {
+  const { db, DB } = d1();
+  body = GOOD;
+  await sweepMinute(env(DB, { SWEEP_LATE: "on" }), TEN + 13 * 3600000);
+  assert.equal(stateOf(db).late, undefined);
+  db.prepare("INSERT OR REPLACE INTO state (k, v) VALUES ('brake', ?)").run(JSON.stringify({ hours: {}, said: [], from: TEN, until: TEN + 2 * DAY }));
+  await sweepMinute(env(DB, { SWEEP_LATE: "on" }), TEN + DAY);
+  assert.equal(stateOf(db).late, undefined);
+});
+
+test("a cut minute goes on at the right place when known empties are left out before it", async () => {
+  const { db, DB } = d1();
+  const e = env(DB, { SWEEP_LATE: "on" });
+  for (const [o, d] of flattenRoutes(ROUTES.routes)) db.prepare("INSERT INTO known (k, days) VALUES (?, ?)").run(o + d, 2 ** 14 - 1);
+  const known = new Map(db.prepare(Q.known).all().map((r) => [r.k, r.days]));
+  const dense = new Set(ROUTES.rank.map((k) => flattenRoutes(ROUTES.routes).findIndex(([o, d]) => o + d === k)));
+  const turn = (t) => jobsForMinute(flattenRoutes(ROUTES.routes), {}, t, new Set(), dense).map((j, index) => ({ j, index })).filter((x) => !leftOut(x.j, known, t));
+  let t = TEN;
+  while (!(turn(t).length > 3 && turn(t)[2].index > 2)) t += 60000;
+  db.prepare("INSERT INTO state (k, v) VALUES ('day', ?)").run(JSON.stringify({ date: iso(t), n: 0 }));
+  const same = globalThis.fetch;
+  let n = 0;
+  body = GOOD;
+  globalThis.fetch = async (...a) => (n++ < 2 ? same(...a) : Object.defineProperty(new Response("", { status: 429 }), "url", { value: "https://www.google.com/" }));
+  try { await sweepMinute(e, t); } finally { globalThis.fetch = same; }
+  assert.deepEqual(JSON.parse(stateOf(db).owed), [[t / 60000, t / 60000, turn(t)[2].index]]);
+});
+
 test("a known empty that is asked and found empty stays known, and an owed minute leaves out the same dates", async () => {
   const { db, DB } = d1();
   const e = env(DB, { SWEEP_LATE: "on" });
@@ -215,6 +275,16 @@ test("a traveller's own search puts its fare into the sweep and wakes the weekda
   assert.equal(db.prepare(Q.known).all()[0].days, 1 << 4);
 });
 
+test("the coverage script counts a week with one fare that is young enough, by route size", () => {
+  const max = { near: 5, far: 16, far_after_days: 14, late: 32, late_after_days: 90 };
+  const now = Date.parse("2027-01-10T12:00:00Z");
+  const day = (ahead) => iso(now + ahead * DAY);
+  const fare = (age) => [50, "SN", "", "", 0, (now - age * DAY) / 60000];
+  const to = { BCN: { [day(3)]: fare(4), [day(9)]: fare(6), [day(20)]: fare(15), [day(30)]: fare(17), [day(200)]: fare(31), [day(201)]: null, [day(208)]: fare(33) }, ATH: {} };
+  const sum = countFile("BRU", to, new Map([["BRUBCN", 3]]), max, now);
+  assert.deepEqual(sum.map((b) => b.map(([n, has]) => `${has}/${n}`)), [["1/2", "0/0", "0/2"], ["1/11", "0/0", "0/11"], ["0/14", "0/0", "0/14"], ["1/19", "0/0", "0/19"]]);
+});
+
 test("/api/flights hands what it found to the sweep, and never fails over it", async () => {
   const date = iso(TEN + 40 * DAY);
   const ask = async (SWEEP_DB) => {
@@ -232,6 +302,10 @@ test("/api/flights hands what it found to the sweep, and never fails over it", a
   body = EMPTY;
   await ask(DB);
   assert.equal(db.prepare(Q.known).all()[0].days, 1 << weekdayNo(date), "an empty answer changes nothing");
+  // A list Google had not finished is a real answer for the traveller, not for the sweep.
+  body = GOOD.replace(/(AF_initDataCallback\(\{key:\s*'ds:1'[\s\S]*?data:)([\s\S]*?)(,\s*sideChannel:)/, (_, a, v, z) => { const x = JSON.parse(v); x[20] = 1; return `${a}${JSON.stringify(x)}${z}`; });
+  assert.ok((await ask(DB)).length);
+  assert.equal(db.prepare(Q.known).all()[0].days, 1 << weekdayNo(date));
   body = GOOD;
   const [best] = await ask(DB);
   assert.deepEqual({ ...db.prepare("SELECT price, flight_no, stops FROM fares").get() }, { price: best.price, flight_no: best.flightNo, stops: best.stops });
