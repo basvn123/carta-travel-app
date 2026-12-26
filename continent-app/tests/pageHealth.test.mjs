@@ -229,9 +229,9 @@ test("the last 15 runs are a refusal together under one normal page in five, a r
   assert.equal(runs(Array(40).fill([3, 0])).length, RULE.runs);
 });
 
-test("the warning before that stop is said for three hours", () => {
-  const low = { at: NOW - 2 * HOUR, share: 0.23 };
-  assert.deepEqual(lowAlarm("worker", low, NOW), ["worker came close to a stop: 23% normal pages over its last 15 runs at 2026-12-25 10:30 UTC, it stops under 20%"]);
+test("the warning before that stop is said for eight hours, so the monitor sees it", () => {
+  const low = { at: NOW - 7 * HOUR, share: 0.23 };
+  assert.deepEqual(lowAlarm("worker", low, NOW), ["worker came close to a stop: 23% normal pages over its last 15 runs at 2026-12-25 05:30 UTC, it stops under 20%"]);
   assert.deepEqual(lowAlarm("worker", low, NOW + HOUR), []);
   assert.deepEqual(lowAlarm("worker", null, NOW), []);
 });

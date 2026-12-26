@@ -70,6 +70,8 @@ test("half pace keeps its first moment when it goes on, and is remembered with i
   assert.deepEqual([s.from, s.until, s.past], [TEN, TEN + 2 * DAY, undefined]);
   s = brake({ ...s, hours: day(500, 0).hours }, TEN + 2 * DAY);
   assert.deepEqual([s.until, s.past], [0, [[TEN, TEN + 2 * DAY, "dead"]]]);
+  const late = brake({ ...brake(day(500, 150), TEN), hours: day(500, 0).hours }, TEN + 31 * HOUR);
+  assert.deepEqual(late.past, [[TEN, TEN + 31 * HOUR, "dead"]], "when it really ended, after a stop");
   assert.deepEqual(brakeReport(s, TEN + 2 * DAY).halfBefore, [{ since: new Date(TEN).toISOString(), until: new Date(TEN + 2 * DAY).toISOString(), why: "dead" }]);
   for (let i = 0; i < 50; i += 1) s = whole({ ...s, from: i, until: i + 1, why: "said" }, i + 1);
   assert.deepEqual([s.past.length, s.past.at(-1)], [40, [49, 50, "said"]]);
@@ -221,7 +223,7 @@ test("three 429s in a day: half pace, and the alarm in the health file says so",
   assert.ok(stateOf(db, "brake").until > 0);
   await publish(e, t);
   assert.match(files[HEALTH_KEY].alarm.join(), /worker runs at half pace since .* 3 refusals/);
-  assert.ok(files[HEALTH_KEY].sources.worker.half.since);
+  assert.equal(files[HEALTH_KEY].sources.worker.half.why, "said");
   await publish({ ...e, LADDER_STOP_GOOGLE_FLIGHTS: "1" }, t);
   assert.deepEqual(files[HEALTH_KEY].alarm, [], "switched off on purpose");
 });
