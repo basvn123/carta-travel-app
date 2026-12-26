@@ -11,23 +11,26 @@ import { partyOf, carsFor, carsOf, kindFits, kindOfCounts, partyFromAges } from 
 import { withFlags } from "../src/lib/flags.js";
 import { rule } from "../src/lib/price/config.js";
 import { carsAt } from "../scripts/eval/lib/party-engine.mjs";
+import { rentalEstimate, ENGINE_CAR_MODEL } from "../src/lib/price/car.js";
 import { legKg } from "../src/lib/footprint/footprint.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
 import { styleFromChoices } from "../src/lib/travelStyles.js";
 
 const NEW = (fn) => withFlags({ E2: "new" }, fn);
 
-test("E2: 4 adults + 1 baby needs the same cars on Explore, Places, the planner and the day card (B probe P8, owner default 2)", () => {
-  assert.equal(carsFor(partyOf({ group_size: 4, babies: 1 })), 2);
-  const c = NEW(() => carsAt({ adults: 4, babies: 1 }));
-  assert.deepEqual(c, { explore: 2, places: 2, planner: 2, day: 2 });
+test("E2: 4 adults + 1 baby are one car, six car seats are two, the same on Explore, Places, the planner and the day card (B probe P8, five a car since 2026-12-26)", () => {
+  const same = (n) => ({ explore: n, places: n, planner: n, day: n });
+  assert.deepEqual(NEW(() => carsAt({ adults: 4, babies: 1 })), same(1));
+  assert.deepEqual(NEW(() => carsAt({ adults: 4, babies: 2 })), same(2));
+  assert.deepEqual(NEW(() => carsAt({ adults: 5 })), same(1));
+  assert.equal(carsAt({ adults: 5 }).planner, 2, "with E2 off five still pay for two, as today");
   // Before the flag Explore and Places still count the baby out (today's answer, unchanged).
   assert.deepEqual(withFlags({ E2: "old" }, () => carsAt({ adults: 4, babies: 1 })), { explore: 1, places: 1, planner: 2, day: 2 });
 });
 
 test("E2: every screen agrees on cars for a matrix of parties (flag new)", () => {
   for (const p of [{ adults: 1 }, { adults: 2, children: 2 }, { adults: 4 }, { adults: 3, children: 1, babies: 1 }, { adults: 7 }, { adults: 2, babies: 4 }]) {
-    const want = carsFor(partyOf({ group_size: p.adults + (p.children || 0), children: p.children || 0, babies: p.babies || 0 }));
+    const want = NEW(() => carsFor(partyOf({ group_size: p.adults + (p.children || 0), children: p.children || 0, babies: p.babies || 0 })));
     assert.deepEqual(NEW(() => carsAt(p)), { explore: want, places: want, planner: want, day: want }, JSON.stringify(p));
   }
 });
@@ -39,6 +42,21 @@ test("E2: carsOf is the old car count of every site (unflagged refactor, same an
     assert.equal(carsOf(seats), carsOf(seats, undefined));
   }
   assert.equal(carsOf(0), 1);
+});
+
+test("E2: a hired car that carries five is one class up, a small one holds four with luggage", () => {
+  const hire = (seats) => NEW(() => rentalEstimate(ENGINE_CAR_MODEL, "FR", 4, "2027-05-10", seats));
+  const day = hire(4).eur_per_day;
+  const up = rule("party.car").hire_medium_factor;
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 0.02, `${what}: ${a} against ${b}`);
+  for (const [seats, cars, small] of [[1, 1, 1], [4, 1, 1], [5, 1, up], [6, 2, 2], [8, 2, 2], [9, 2, 1 + up], [10, 2, 2 * up], [11, 3, 3]]) {
+    assert.equal(hire(seats).cars, cars, `${seats} seats`);
+    near(hire(seats).eur_per_day, day * small, `${seats} seats`);
+  }
+  assert.ok(up < 2, "one bigger car is cheaper than two small ones");
+  const old = withFlags({ E2: "old" }, () => rentalEstimate(ENGINE_CAR_MODEL, "FR", 4, "2027-05-10", 5));
+  assert.equal(old.cars, 2);
+  near(old.eur_per_day, 2 * day, "with E2 off, as today");
 });
 
 test("E2: a couple style with 5 adults is a group, not a couple (G-10)", () => {
@@ -81,7 +99,8 @@ test("E2: the footprint of a car shares the grams of every car over the seats (B
   const now = (o) => NEW(() => legKg("car", 800, o));
   assert.equal(old({ seats: 6 }).toFixed(1), "25.9");
   assert.equal(now({ seats: 6 }).toFixed(1), "43.2");
-  assert.equal(now({ seats: 4, babies: 1 }).toFixed(1), "64.8");
+  assert.equal(now({ seats: 4, babies: 1 }).toFixed(1), "32.4", "five car seats are one car");
+  assert.equal(now({ seats: 4, babies: 2 }).toFixed(1), "64.8");
   assert.equal(now({ seats: 4 }).toFixed(1), old({ seats: 4 }).toFixed(1), "a full car is unchanged");
   assert.equal(now({ seats: 2 }).toFixed(1), old({ seats: 2 }).toFixed(1));
 });

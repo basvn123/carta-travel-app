@@ -1,4 +1,5 @@
 import { rule } from './price/config.js';
+import { isOn } from './flags.js';
 
 /** "2 adults, 1 child": the party in words, through i18n (T458). */
 export function partyText(t, { adults = 1, children = 0, babies = 0 } = {}) {
@@ -22,6 +23,7 @@ export const BABY_LAP_FEE_LEG = rule('party.baby_lap_fee_leg');
 const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 // T691: one cap for every screen (config party.limits): before 12, 20 or 99.
 const LIMITS = rule('party.limits');
+const CAR = rule('party.car');
 
 /** The kind a party of these counts reads as (teens are adults here, but a
  *  family keeps its kind: E2, G-8). */
@@ -52,7 +54,7 @@ export function kindFits(kind, { adults = 1, kids = 0, babies = 0, teens = 0 } =
  *   children  2 to 11, a child's share of food and tickets, a bed in the parents' room
  *   babies    under 2: a lap on the plane, a car seat in the car (owner default 2)
  *   seats     adults plus children, what a ticket and a bed count; `paying` is the same number
- *   carSeats  seats plus babies; cars is that over one car's seats (car.model car_capacity)
+ *   carSeats  seats plus babies; cars is that over one car's seats (carsOf)
  *   kind      the traveller's own kind while it fits the counts, else read from them
  *   limits    config party.limits, the one cap
  */
@@ -68,9 +70,16 @@ export function partyOf(choices) {
   return { adults, teens, children, babies, seats, paying: seats, carSeats, cars: carsOf(carSeats), kind, limits: LIMITS };
 }
 
-/** How many cars a number of car seats fills (config car.model car_capacity). */
+/** How many cars a number of car seats fills: five a car with E2 on (config party.car), else the car model's four. */
 export function carsOf(carSeats, capacity) {
-  return Math.max(1, Math.ceil(Math.max(1, carSeats || 1) / Math.max(1, capacity || rule('car.model').car_capacity)));
+  const one = isOn('E2') ? CAR.seats : capacity || rule('car.model').car_capacity;
+  return Math.max(1, Math.ceil(Math.max(1, carSeats || 1) / Math.max(1, one)));
+}
+
+/** The day rate of `cars` hired cars in small cars (E2): a car that carries five is one class up, a small one holds four with luggage. */
+export function hireCarsRate(carSeats, cars) {
+  const medium = isOn('E2') ? Math.min(cars, Math.max(0, (carSeats || 1) - CAR.hire_small_seats * cars)) : 0;
+  return cars + medium * (CAR.hire_medium_factor - 1);
 }
 
 /** The one car count of a party: every seat, babies included (owner default 2). */

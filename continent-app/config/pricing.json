@@ -400,6 +400,19 @@
       "review": "2027-01-24",
       "test": "tests/priceGolden.test.mjs"
     },
+    "party.car": {
+      "value": {
+        "seats": 5,
+        "hire_small_seats": 4,
+        "hire_medium_factor": 1.5
+      },
+      "unit": "seats in one car, a child or a baby one each; seats with luggage in the small hire car car.rental_by_country prices; a medium hire car's day rate over a small one's",
+      "kind": "sourced",
+      "source": "With flag E2 on; with E2 off a car holds car.model car_capacity (4). Five seats: proposed by the programme lead on 2026-12-26, to be confirmed by the owner with E2: an ordinary car has five seats and a child seat takes one, so four adults and a baby fit one car and six people take two. The small hire car holds four with luggage (Kayak's class guide: compact five seats and 2 bags, intermediate five seats and 3 to 4 bags), so a car of five is hired one class up: 1.5 is Cheapflights' average for Europe over twelve months, small 28 and medium 42 pounds a day, both read 2026-12-26",
+      "date": "2026-12-26",
+      "review": "2027-06-26",
+      "test": "tests/party.test.mjs"
+    },
     "party.limits": {
       "value": {
         "default_seats": 2,
@@ -494,8 +507,11 @@
     },
     "car.toll": {
       "value": {
-        "asof": "2026-11-24",
+        "asof": "2026-12-26",
         "sample_km": 15,
+        "clip_road_km": 50,
+        "by_road": [{ "through": "AT", "to": ["SI", "HR", "BA", "ME"], "line": "IT", "road": "SI" },
+          { "through": "AT", "to": ["HU", "RO", "RS", "BG"], "line": "SK", "road": "HU" }],
         "distance_eur_per_100km": {
           "FR": 8.0, "IT": 6.5, "PT": 7.0, "ES": 1.5, "GR": 5.5, "HR": 6.0, "PL": 1.5, "RS": 5.0, "MK": 3.0, "BA": 2.0,
           "ME": 2.0, "AL": 0.5, "TR": 1.5, "NO": 3.0, "IE": 1.0, "GB": 0.3
@@ -504,19 +520,19 @@
           "AT": { "eur": 12.8, "label": "Austria 10-day vignette" },
           "CH": { "eur": 43.0, "label": "Switzerland annual vignette (only option)" },
           "SI": { "eur": 16.0, "label": "Slovenia 7-day e-vignette" },
-          "CZ": { "eur": 12.7, "label": "Czechia 10-day e-vignette" },
-          "SK": { "eur": 12.0, "label": "Slovakia 10-day e-vignette" },
+          "CZ": { "eur": 12.4, "label": "Czechia 10-day e-vignette" },
+          "SK": { "eur": 10.8, "label": "Slovakia 10-day e-vignette" },
           "HU": { "eur": 17.0, "label": "Hungary 10-day e-vignette" },
           "RO": { "eur": 6.0, "label": "Romania 10-day rovinieta" },
-          "BG": { "eur": 8.0, "label": "Bulgaria weekly e-vignette" }
+          "BG": { "eur": 10.0, "label": "Bulgaria weekly e-vignette" }
         },
-        "crossings_eur_round_trip": { "brenner": 23, "tauern": 29, "storebaelt": 74, "oresund": 100 },
+        "crossings_eur_round_trip": { "brenner": 23, "tauern": 30, "karawanken": 18, "storebaelt": 55, "oresund": 100 },
         "zealand_east_of_lon": 10.9,
         "sea": { "channel": { "road_factor": 1.35, "extra_hours": 2 }, "irishsea": { "road_factor": 1.4, "extra_hours": 3.5 } }
       },
       "unit": "EUR per 100 road km a car, EUR a vignette a trip, EUR a crossing round trip",
       "kind": "sourced",
-      "source": "The pipeline's toll layer (pipeline/toll_layer.py, toll_v1) as the app's one toll model (E4b, D13, decision 2026-11-24, .work/2026-11-19-fix-logic-w4/decision.md): the countries a drive crosses (the line from start to place sampled every sample_km on the 0.25 degree country grid, config/country-grid.json) times each country's effective per-100 km rate, plus one vignette for each vignette country crossed and the fixed alpine and bridge crossings. Rates are effective (they sit under the pure motorway rate: real routes include free stretches), calibrated on 2026 route totals (Paris to Marseille about 62 EUR for 775 km, Lisbon to Porto 22 EUR for 295 km, Zagreb to Split 24 EUR for 380 km). Read again on 2026-11-24 against the Luxembourg ACL 2026 table (autotouring.acl.lu: France 0.09 to 0.14 EUR a km on concession roads, Italy 0.05 to 0.12, Portugal 0.08 to 0.09, Croatia 0.06, Spain 8 percent of the network tolled), fuel-prices.eu/tolls (France about 10 EUR per 100 km on autoroutes, Italy 8.5 to 9, Spain 9 on tolled roads) and the autovig.eu vignette price index 2026 (annual: AT 106.80, CH 43.35, SI 117.50, CZ 105.64, SK 90, HU 168.41, BG 64.50, RO 47.48; one day: AT 9.60, CZ 9.45, SK 8.10, HU 15.13, BG 5.30, RO 4.11; Slovenia 7 days 16.00). A vignette here is the short product a round trip of up to ten days needs; the page lists no 10-day price for AT, CZ, SK, HU, BG and RO, so those are the pipeline's figures, between the one-day and the annual price",
+      "source": "The pipeline's toll layer (pipeline/toll_layer.py, toll_v1) as the app's one toll model (E4b, D13, decision 2026-11-24, .work/2026-11-19-fix-logic-w4/decision.md): the countries a drive crosses (the line from start to place sampled every sample_km on the 0.25 degree country grid, config/country-grid.json) times each country's effective per-100 km rate, plus one vignette for each vignette country crossed and the fixed alpine and bridge crossings. Rates are effective (they sit under the pure motorway rate: real routes include free stretches), calibrated on 2026 route totals (Paris to Marseille about 62 EUR for 775 km, Lisbon to Porto 22 EUR for 295 km, Zagreb to Split 24 EUR for 380 km). Read again on 2026-11-24 against the Luxembourg ACL 2026 table (autotouring.acl.lu: France 0.09 to 0.14 EUR a km on concession roads, Italy 0.05 to 0.12, Portugal 0.08 to 0.09, Croatia 0.06, Spain 8 percent of the network tolled), fuel-prices.eu/tolls (France about 10 EUR per 100 km on autoroutes, Italy 8.5 to 9, Spain 9 on tolled roads) and the autovig.eu vignette price index 2026 (annual: AT 106.80, CH 43.35, SI 117.50, CZ 105.64, SK 90, HU 168.41, BG 64.50, RO 47.48; one day: AT 9.60, CZ 9.45, SK 8.10, HU 15.13, BG 5.30, RO 4.11; Slovenia 7 days 16.00). A vignette here is the short product a round trip of up to ten days needs; the page lists no 10-day price for AT, CZ, SK, HU, BG and RO, so those are the pipeline's figures, between the one-day and the annual price. Read again 2026-12-26 (.work/2026-11-19-fix-logic4/flags/tolls-second-source.md): Czechia 300 crowns, Slovakia 10.80, Bulgaria 10.00 since August, Tauern 15.00 and Karawanken 9.00 one way, the Great Belt 205 kroner one way. clip_road_km is ours: a vignette country the line only clips is driven around (Brussels to Nice, 40 km of Switzerland). by_road names a country the line crosses where the road takes another: from Austria to Croatia the line cuts through Friuli, the road through Slovenia; from Vienna to Hungary the line cuts through Slovakia, the motorway does not",
       "date": "2026-11-24",
       "review": "2027-05-24",
       "test": "tests/carTrip.test.mjs"

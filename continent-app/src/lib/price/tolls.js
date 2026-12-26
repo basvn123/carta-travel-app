@@ -10,8 +10,9 @@
  * (config/country-grid.json, built from country_shapes.json by
  * scripts/build-country-grid.mjs), the km a country holds are scaled to road
  * km and priced at that country's effective rate per 100 km, a vignette
- * country adds its vignette once, and the Brenner, Tauern and Danish bridge
- * crossings add their fixed fee. Every number is in config/pricing.json
+ * country adds its vignette once, and the Brenner, Tauern, Karawanken and
+ * Danish bridge crossings add their fixed fee. The road is not the line: a
+ * vignette country the line only clips is driven around (`drivenCountries`). Every number is in config/pricing.json
  * `car.toll` with its sources and the date it was read.
  *
  * Pure: no fetching, no React.
@@ -67,6 +68,51 @@ export function corridorCountries(from, to) {
   return out;
 }
 
+let borders = null;
+/** Whether two countries share a border on the grid (within a cell). */
+function touch(a, b) {
+  if (!borders) {
+    borders = new Set();
+    for (const [y, row] of ROWS.entries()) {
+      for (const [x, iso] of row.entries()) {
+        for (const next of [row[x + 1], ROWS[y + 1]?.[x]]) if (iso && next && next !== iso) { borders.add(`${iso} ${next}`); borders.add(`${next} ${iso}`); }
+      }
+    }
+  }
+  return borders.has(`${a} ${b}`);
+}
+
+/**
+ * The countries a driver really crosses: the line's, without a vignette country it only clips on the way (under
+ * `clip_road_km` of road). Brussels to Nice cuts a corner of Switzerland and nobody buys a year's vignette for that.
+ * It is only left out where the countries on both sides touch, and its km go to the one before it. The first and the last country always stay. `by_road` names the few drives where
+ * the road takes another country than the line (Austria to Croatia: Slovenia, not Friuli).
+ */
+function drivenCountries(from, to, toIso2) {
+  const line = corridorCountries(from, to);
+  const last = toIso2 || line.seq[line.seq.length - 1];
+  const ends = new Set([from.iso2 || line.seq[0], last]);
+  const other = TOLL.by_road.find((r) => r.to.includes(last) && line.km[r.line] && line.seq.includes(r.through) && !ends.has(r.line));
+  const road = (iso) => (iso === other?.line ? other.road : iso);
+  const km = {};
+  for (const [iso, n] of Object.entries(line.km)) km[road(iso)] = (km[road(iso)] || 0) + n;
+  let seq = line.seq.map(road).filter((iso, i, all) => iso !== all[i - 1]);
+  // The road over the Alps takes Austria or Switzerland, not a piece of both: the shorter piece goes.
+  const alps = (iso) => (iso === 'CH' && km.AT > km.CH) || (iso === 'AT' && km.CH > km.AT);
+  const clipped = (iso) => TOLL.vignettes[iso] && !ends.has(iso) && iso !== other?.road && (km[iso] * DETOUR < TOLL.clip_road_km || alps(iso));
+  for (const iso of Object.keys(km).filter(clipped).sort((x, y) => km[x] - km[y])) {
+    const without = seq.filter((x) => x !== iso).filter((x, i, all) => x !== all[i - 1]);
+    // Leaving it out must leave a road: Germany and Italy do not touch, so one of the Alps between them stays.
+    if (without.length < 2 || without.some((x, i) => i && !seq.join(' ').includes(`${without[i - 1]} ${x}`) && !touch(without[i - 1], x))) continue;
+    const at = seq.indexOf(iso);
+    const by = seq[at - 1] || seq[at + 1];
+    km[by] = (km[by] || 0) + km[iso];
+    delete km[iso];
+    seq = without;
+  }
+  return { km, seq };
+}
+
 /**
  * The toll of one car on the drive from `from` to `to` (points with lat and
  * lon; `to.iso2` is the place's own country):
@@ -76,7 +122,7 @@ export function corridorCountries(from, to) {
  * bought once whichever way and however often the road is driven (vignetteBook).
  */
 export function tollOf(from, to, toIso2 = null) {
-  const { km, seq } = corridorCountries(from, to);
+  const { km, seq } = drivenCountries(from, to, toIso2);
   const rates = TOLL.distance_eur_per_100km;
   let distance = 0;
   const countries = {};
@@ -91,7 +137,11 @@ export function tollOf(from, to, toIso2 = null) {
   const cross = [];
   const X = TOLL.crossings_eur_round_trip;
   if (seen.has('AT') && seen.has('IT')) cross.push({ key: 'brenner', label: 'Brenner pass (A13)', eur: X.brenner });
-  else if (seen.has('AT') && ['SI', 'HR', 'BA', 'RS', 'ME', 'MK', 'GR'].some((c) => seen.has(c))) cross.push({ key: 'tauern', label: 'Tauern route (A10)', eur: X.tauern });
+  // Only a drive that comes in from Germany takes the Tauern and the Karawanken tunnel; from Vienna or Graz the road is free.
+  else if (seen.has('AT') && seen.has('DE') && ['SI', 'HR', 'BA', 'RS', 'ME', 'MK', 'GR'].some((c) => seen.has(c))) {
+    cross.push({ key: 'tauern', label: 'Tauern route (A10)', eur: X.tauern });
+    if (seen.has('SI')) cross.push({ key: 'karawanken', label: 'Karawanken tunnel (A11)', eur: X.karawanken });
+  }
   const beyondDk = ['SE', 'NO', 'FI'].includes(toIso2) && seen.has('DK');
   const zealand = toIso2 === 'DK' && seen.has('DK') && to.lon >= TOLL.zealand_east_of_lon;
   if (beyondDk || zealand) cross.push({ key: 'storebaelt', label: 'Storebaelt bridge', eur: X.storebaelt });

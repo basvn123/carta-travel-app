@@ -28,6 +28,26 @@ test("toll model: a Munich run has no toll, a Barcelona run crosses French toll 
   assert.ok(prague.vignettes.some((v) => v.iso2 === "CZ"));
 });
 
+test("toll model: a vignette and a tunnel only where the road runs, not where the line does", () => {
+  const drive = (to, from = BRU) => { const r = tollOf(from, to, to.iso2); return { v: r.vignettes.map((x) => x.iso2).sort().join(" "), x: r.crossings.map((c) => c.key).join(" ") }; };
+  const VIE = pt(48.21, 16.37, "AT");
+  for (const [name, got, v, x] of [
+    ["Nice, by Lyon", drive(pt(43.7, 7.27, "FR")), "", ""],
+    ["Genoa, by the Gotthard", drive(pt(44.41, 8.93, "IT")), "CH", ""],
+    ["Innsbruck", drive(pt(47.27, 11.39, "AT")), "AT", ""],
+    ["Ljubljana, by the Tauern", drive(pt(46.06, 14.51, "SI")), "AT SI", "tauern karawanken"],
+    ["Zadar, by the Tauern", drive(pt(44.12, 15.23, "HR")), "AT SI", "tauern karawanken"],
+    ["Vienna to Ljubljana, by Graz", drive(pt(46.06, 14.51, "SI"), VIE), "AT SI", ""],
+    ["Vienna to Budapest, not by Slovakia", drive(pt(47.5, 19.04, "HU"), VIE), "AT HU", ""],
+    ["Bern is Switzerland", drive(pt(46.95, 7.45, "CH")), "CH", ""],
+    ["Hamburg to Trento, over the Brenner and not by Switzerland too", drive(pt(46.07, 11.12, "IT"), pt(53.55, 9.99, "DE")), "AT", "brenner"],
+    ["Turin, by Switzerland", drive(pt(45.07, 7.69, "IT")), "CH", ""],
+  ]) assert.deepEqual(got, { v, x }, name);
+  // What is driven around is still driven: no kilometre is lost.
+  const km = (to) => Object.values(tollOf(BRU, to, to.iso2).countries).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(km(pt(43.7, 7.27, "FR")) - 1073) <= 15);
+});
+
 test("carTrip: one way, round trip, party cars, fuel at the two countries' average", () => {
   const annecy = pt(45.8992, 6.1294, "FR");
   const one = carTrip(BRU, annecy, { seats: 2 });
@@ -159,7 +179,8 @@ test("E2 with E4: a baby has a seat in the car between stops and on a day trip t
     { destinationId: "interlaken", nights: 2, activities: [], dayTrips: [{ destinationId: "lucerne", day: 1, mode: pref === "owncar" ? "car" : "train" }] },
     { destinationId: "zermatt", nights: 2, activities: [] }], tripStart: "2027-02-12", groupSize: 4, babies, transportPref: pref, carHome: { name: "Brussels", ...BRU }, stayTier: "home" }, { data: SWISS }));
   const four = q(0);
-  const baby = q(1);
+  const baby = q(2); // the sixth car seat: a second car
+  assert.equal(q(1).driveLegs.out.cars, 1, "the fifth seat of the first car");
   const near = (a, b) => assert.ok(Math.abs(a - b) <= 0.03, `${a} and ${b}`);
   assert.equal(baby.driveLegs.out.cars, 2);
   near(baby.legs[0].modes.car.fuel_eur, 2 * four.legs[0].modes.car.fuel_eur);

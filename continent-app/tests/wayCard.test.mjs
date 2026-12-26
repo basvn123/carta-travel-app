@@ -82,7 +82,7 @@ test("E4c: by plane the card's total is its own plate and the stay, where the pl
 test("E4c: the hire stands beside a fare the traveller typed, with the baby in a car seat once E2 is on", () => {
   const c = card({ id: "PMI", fare: 300 });
   assert.equal(c.total, STAY(2) + 300 + 102);
-  assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300, flags: { E2: "new" } }).total, STAY(4) + 300 + 204);
+  assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300, flags: { E2: "new" } }).total, STAY(4) + 300 + 153, "a car for five, one class up");
   assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300 }).total, STAY(4) + 300 + 102);
 });
 

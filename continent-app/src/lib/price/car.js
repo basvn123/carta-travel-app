@@ -11,7 +11,7 @@
  */
 import { round2 } from '../math.js';
 import { rule } from './config.js';
-import { carsOf } from '../party.js';
+import { carsOf, hireCarsRate } from '../party.js';
 import { haversineKm } from '../nearby.js';
 import { islandAt, landmassOf } from '../countryTransport.js';
 import { isOn } from '../flags.js';
@@ -38,7 +38,7 @@ export function rentalEstimate(carModel, iso2, days, startDate, groupSize = 1) {
   const season = month ? (carModel.rental_seasonality?.[String(month)] ?? 1) : 1;
   rate *= season;
   const cars = carsOf(groupSize, carModel.car_capacity);
-  let total = rate * days * cars;
+  let total = rate * days * hireCarsRate(groupSize, cars);
   if (days >= 7 && carModel.rental_weekly_discount_pct) {
     total *= 1 - carModel.rental_weekly_discount_pct / 100;
   }

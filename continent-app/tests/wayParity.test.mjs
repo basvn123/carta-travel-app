@@ -85,13 +85,13 @@ test("E4c: the chosen way is the way priced, never a silent swap (K-2, K-11)", (
   assert.equal(was.place, null);
 });
 
-test("E4c: a baby fills a car seat in the hire too: four adults and a baby hire two cars on every screen, shared over the seats (B-9)", () => {
+test("E4c: a baby fills a car seat in the hire too: four adults and a baby hire a car one class up on every screen, shared over the seats (B-9)", () => {
   const eur = (E2, party) => withFlags({ E4: "new", E2 }, () => surfaces({ from: "BRU", to: "PMI", mode: "plane", party }));
   const lap = 60; // the baby's lap fee there and back (party.baby_lap_fee_leg twice)
   for (const k of ["explore", "place", "places"]) {
     const four = eur("new", { adults: 4 })[k].eur;
-    // One four-seat car costs 102 for these nights, so the second car adds 102 beside the lap fee.
-    assert.ok(Math.abs(eur("new", { adults: 4, babies: 1 })[k].eur - (four + lap + 102)) <= 0.05, `${k}: two cars with E2 on`);
+    // The small car costs 102 for these nights and a car for five half as much again, beside the lap fee.
+    assert.ok(Math.abs(eur("new", { adults: 4, babies: 1 })[k].eur - (four + lap + 51)) <= 0.05, `${k}: one bigger car with E2 on`);
     assert.ok(Math.abs(eur("old", { adults: 4, babies: 1 })[k].eur - (four + lap)) <= 0.05, `${k}: one car while E2 is old`);
     assert.ok(Math.abs(eur("new", { adults: 2, babies: 1 })[k].eur - eur("old", { adults: 2, babies: 1 })[k].eur) <= 0.05, `${k}: three fit one car`);
   }
