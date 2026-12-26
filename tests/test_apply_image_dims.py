@@ -31,6 +31,8 @@ def files(tmp_path, monkeypatch):
                                  "en@File:Casa.jpg": {"width": 1600, "height": 1200}}), encoding="utf8")
     monkeypatch.setattr(harvest, "TARGETS", [master])
     monkeypatch.setattr(harvest, "CACHE", images)
+    # A file of one Wikipedia counts only when its licence was read (D17).
+    monkeypatch.setattr(harvest.HERO_BANS, "LICENCES_READ", frozenset({"en:Casa.jpg"}))
     monkeypatch.setattr(dims, "PRIMARY", master)
     monkeypatch.setattr(dims, "META_CACHE", sizes)
     monkeypatch.setattr(dims, "IMG_CACHE", images)
