@@ -15,6 +15,9 @@
  *   { ok: false, blocked: false, reason }     anything else (timeout, parse,
  *                                             'connections-unread', or an
  *                                             empty page without proof)
+ * and on every answer that came from a page `normal`: false when the page had
+ * neither Google's session id nor anything to use. pageHealth.mjs says when a
+ * run of those is a refusal.
  *
  * An empty page is not an empty day (l9, 2026-12-24). The page we load holds
  * what Google had ready at once: the direct flights, and connections only
@@ -77,6 +80,8 @@ function pageData(body) {
   if (!m) return null;
   try { return JSON.parse(m[1]); } catch { return null; }
 }
+/** Google's own id for the visit, on every normal page: with flights, without, and unfinished. */
+const hasSession = (data) => typeof data?.[0]?.[4] === 'string' && data[0][4].length > 0;
 /** The airports to change at that the page's filters name. */
 const changeAirports = (data) => (Array.isArray(data?.[7]?.[2]?.[0]) ? data[7][2][0] : []).map((a) => a?.[0]).filter((a) => IATA.test(a));
 /** Google's own mark: 0 the list is finished, 1 only the first part is in. */
@@ -133,14 +138,31 @@ export function toFlight(f) {
  * @param {{from: string, to: string, date: string, fetchImpl?: typeof fetch,
  *          directOnly?: boolean, whole?: boolean, timeoutMs?: number, max?: number}} q
  */
-export async function searchDay({ from, to, date, fetchImpl, directOnly = false, whole = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
+export async function searchDay(q) {
+  const { page, ...answer } = await search(q);
+  if (page == null) return answer;
+  const useful = !!(answer.none || answer.flights?.length || answer.selfTransfer);
+  const data = useful ? null : pageData(page); // reading it costs time, and a price is proof enough
+  const normal = !answer.blocked && (useful || hasSession(data));
+  return normal ? { ...answer, normal } : { ...answer, normal, odd: oddPage(page, data) };
+}
+
+/** What a page that was not normal looked like, so nobody has to guess later: never the page itself. */
+const oddPage = (page, data) => ({
+  title: (/<title[^>]*>([^<]*)/i.exec(page)?.[1] || '').trim().slice(0, 80),
+  length: page.length,
+  data: Array.isArray(data),
+});
+
+/** The search itself; `page` is the text it was read from, null when none came. */
+async function search({ from, to, date, fetchImpl, directOnly = false, whole = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {
   if (!IATA.test(from) || !IATA.test(to) || !DATE.test(date) || from === to) {
     return { ok: false, blocked: false, reason: 'bad-query' };
   }
   if (!Airport[from] || !Airport[to]) return { ok: false, blocked: false, reason: 'unknown-airport' };
   const doFetch = fetchImpl || ((u, i) => fetch(u, i));
   let refused = null;
-  let page = '';
+  let page = null;
   // Workers throw "Illegal invocation" when fetch is called unbound, so fli
   // always gets a wrapper; the wrapper also reads every answer for refusals.
   const watched = async (u, init) => {
@@ -165,7 +187,7 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     });
     const search = new SearchFlights(client);
     const rows = (await search.search(filters, LOCALE)) || [];
-    if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
+    if (refused && refused !== 'empty') return { page, ok: false, blocked: true, reason: refused };
     const data = pageData(page);
     const own = selfTransfers(data);
     const all = rows.map(toFlight).filter(Boolean).sort((a, b) => a.price - b.price);
@@ -174,19 +196,21 @@ export async function searchDay({ from, to, date, fetchImpl, directOnly = false,
     const selfTransfer = normal.length < all.length && (!normal.length || all[0].price < normal[0].price) ? { selfTransfer: all[0].price } : {};
     const link = googleLink(from, to, date);
     if (flights.length && unfinished(data)) {
-      return whole ? { ok: false, blocked: false, reason: 'unfinished' } : { ok: true, flights, link, partial: true, ...selfTransfer };
+      return whole ? { page, ok: false, blocked: false, reason: 'unfinished' } : { page, ok: true, flights, link, partial: true, ...selfTransfer };
     }
-    if (flights.length) return { ok: true, flights, link, ...selfTransfer };
-    if (all.length) return { ok: false, blocked: false, reason: 'self-transfer-only', ...selfTransfer };
+    if (flights.length) return { page, ok: true, flights, link, ...selfTransfer };
+    if (all.length) return { page, ok: false, blocked: false, reason: 'self-transfer-only', ...selfTransfer };
     const none = provenNone(page);
-    if (none) return { ok: true, flights, none, link };
+    // An odd page proves nothing, or it would write "no flight" over a fare we hold.
+    if (none && hasSession(data)) return { page, ok: true, flights, none, link };
     // A direct-only search is empty whenever every flight has a stop, so its
     // empty page is an answer ("no direct flight") but never a "no flight".
-    if (directOnly) return { ok: true, flights, none: null, link };
-    return { ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : unfinished(data) ? 'unfinished' : 'empty-unproven' };
+    // Only a normal page answers: an odd one says nothing about the route.
+    if (directOnly && hasSession(data)) return { page, ok: true, flights, none: null, link };
+    return { page, ok: false, blocked: false, reason: changeAirports(data).length ? 'connections-unread' : unfinished(data) ? 'unfinished' : 'empty-unproven' };
   } catch (e) {
-    if (refused && refused !== 'empty') return { ok: false, blocked: true, reason: refused };
-    return { ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };
+    if (refused && refused !== 'empty') return { page, ok: false, blocked: true, reason: refused };
+    return { page, ok: false, blocked: false, reason: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 120)}` };
   }
 }
 

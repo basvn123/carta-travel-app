@@ -3,30 +3,11 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { d1 } from "./helpers/d1.mjs";
 import { sweepMinute } from "../workers/flight-sweep/src/index.mjs";
 import { jobsForMinute } from "../workers/flight-sweep/src/plan.mjs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-
-/** The part of D1 the sweep uses, on SQLite. */
-function d1() {
-  const db = new DatabaseSync(":memory:");
-  db.exec(read("../workers/flight-sweep/schema.sql"));
-  const prepare = (sql) => {
-    let args = [];
-    const run = (m) => db.prepare(sql)[m](...args);
-    const s = {
-      bind: (...a) => { args = a; return s; },
-      first: async (col) => { const r = run("get"); return r == null ? null : col ? r[col] : r; },
-      all: async () => ({ results: run("all") }),
-      run: async () => run("run"),
-      exec: () => run("run"),
-    };
-    return s;
-  };
-  return { db, DB: { prepare, batch: async (list) => list.forEach((s) => s.exec()) } };
-}
 
 const ROUTES = { routes: { BRU: { NCL: 4095 } }, airports: {} };
 const env = (DB) => ({ DB, DATA: { get: async () => ({ json: async () => ROUTES }) } });
@@ -43,8 +24,8 @@ let body = "";
 let status = 200;
 before(() => {
   globalThis.fetch = async () => Object.defineProperty(new Response(body, { status }), "url", { value: "https://www.google.com/travel/flights" });
-  // The polite gap after a search is not what is tested.
-  globalThis.setTimeout = (fn, ms, ...a) => real.setTimeout(fn, ms < 1000 ? 0 : ms, ...a);
+  // Neither the polite gap after a search nor the wait before a second try is tested; 15 s is the search's own limit.
+  globalThis.setTimeout = (fn, ms, ...a) => real.setTimeout(fn, ms < 15000 ? 0 : ms, ...a);
 });
 after(() => Object.assign(globalThis, real));
 

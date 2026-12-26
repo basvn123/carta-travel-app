@@ -1,6 +1,6 @@
 # Owner procedure: Hetzner box and workers (T1072, ROADMAP A3)
 
-Steps on the Hetzner box (`carta@46.225.237.75`, key `~/.ssh/carta_orchestrator_ed25519`) and the laptop that only you can do. Everything else about the box runs by itself: the weekly, monthly and quarterly timers, the nightly backup, the weekly trails lab dump and the late flight sweep (checked live in the owner sweep of 2026-11-12, `.work/2026-11-12-owner-box/report.md`). Paid runs are in `docs/owner/paid-runs.md`. When a step is done, delete it here (docs/decisions/0003-open-items-owner-steps-and-roadmap.md).
+Steps on the Hetzner box (`carta@46.225.237.75`, key `~/.ssh/carta_orchestrator_ed25519`) and the laptop that only you can do. Everything else about the box runs by itself: the weekly, monthly and quarterly timers, the nightly backup and the weekly trails lab dump (checked live in the owner sweep of 2026-11-12, `.work/2026-11-12-owner-box/report.md`). The late flight sweep is off since 2026-12-25 (your yes, `docs/owner/scraper-health.md`). Paid runs are in `docs/owner/paid-runs.md`. When a step is done, delete it here (docs/decisions/0003-open-items-owner-steps-and-roadmap.md).
 
 Rows: 4.
 

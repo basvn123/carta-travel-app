@@ -62,7 +62,11 @@ APP_LAYERS = {
 #       measured, beds and a `captured` date. A pre-T1021 block (captured
 #       null) has beds but is not measured, which the presence of
 #       `accommodation` alone cannot tell.
-DERIVED = {"prices": {"accommodation_measured": lambda rec: _bed_rules().is_measured(rec.get("accommodation"))}}
+#   imagery.image.w  the hero carries its own width and height. The app picks a
+#       photo that survives the box it is poured into by them; on 2026-12-25 a
+#       build had lost every one while `image` itself read 99%.
+DERIVED = {"prices": {"accommodation_measured": lambda rec: _bed_rules().is_measured(rec.get("accommodation"))},
+           "imagery": {"image.w": lambda rec: all(((rec.get("image") or {}).get(k) or 0) > 0 for k in ("w", "h"))}}
 
 
 def _bed_rules():

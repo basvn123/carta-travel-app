@@ -370,6 +370,10 @@ const OPT_WHEN = '00000000-0000-0000-0000-0000000000d2';  // its date option
 const OPT_WHERE = '00000000-0000-0000-0000-0000000000d3'; // its place option
 const LIST = '00000000-0000-0000-0000-0000000000e1';      // the victim's shared list
 const ITEM = '00000000-0000-0000-0000-0000000000e2';      // an item on it
+const CIRCLE = '00000000-0000-0000-0000-0000000000f1';    // the victim's circle (078), THIRD is in it
+const PROPOSAL = '00000000-0000-0000-0000-0000000000f2';  // a place the victim proposed there
+const MESSAGE = '00000000-0000-0000-0000-0000000000f3';   // what the victim wrote in its chat
+const INVITED = '00000000-0000-0000-0000-00000000c005';   // a friend the victim invited, who has not said yes
 
 const FIXTURES = [
   {
@@ -773,6 +777,153 @@ const FIXTURES = [
     reads: 'private',
     ownerWrites: false, // update is revoked: a vote is cast or withdrawn
   },
+  // -------------------------------------------------------------------------
+  // 078 to 087, the circles and the seats (C4, 2026-12-25). Seeded after the
+  // friendships fixture: a circle takes accepted friends only. Section 4 says
+  // what a joined member and somebody who is only invited may see.
+  // -------------------------------------------------------------------------
+  {
+    // 078: the owner's; who is in it or invited reads it, only the owner edits.
+    table: 'circles',
+    seed: [
+      { as: 'victim', sql: `insert into public.circles (id, name) values ('${CIRCLE}', 'Summer people')` },
+    ],
+    mine: `owner_id = '${VICTIM}'`,
+    mutate: `name = 'tampered'`,
+    forge: `insert into public.circles (owner_id, name) values ('${VICTIM}', 'forged')`,
+    reads: 'private',
+    ownerWrites: true,
+  },
+  {
+    // 078: the owner invites an accepted friend, who says yes; the owner's own row comes from
+    // a trigger. Each writes only their own row, so the control is the victim's airport.
+    table: 'circle_members',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_members (circle_id, user_id, invited_by) values ('${CIRCLE}', '${THIRD}', '${VICTIM}')` },
+      { as: 'third', sql: `update public.circle_members set status = 'joined', responded_at = now() where circle_id = '${CIRCLE}' and user_id = '${THIRD}'` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `home_airport = 'BRU'`,
+    forge: `insert into public.circle_members (circle_id, user_id, invited_by, status) values ('${CIRCLE}', '${PLAIN}', '${VICTIM}', 'invited')`,
+    reads: 'private',
+    ownerWrites: true,
+  },
+  {
+    // No update grant: a place is proposed and taken back.
+    table: 'circle_proposals',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_proposals (id, circle_id, destination_id) values ('${PROPOSAL}', '${CIRCLE}', 'd:porto')` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `created_at = now()`,
+    forge: `insert into public.circle_proposals (circle_id, destination_id, created_by) values ('${CIRCLE}', 'd:forged', '${VICTIM}')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    table: 'circle_votes',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_votes (circle_id, proposal_id, value) values ('${CIRCLE}', '${PROPOSAL}', 1)` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `value = -1`,
+    forge: `insert into public.circle_votes (circle_id, proposal_id, user_id, value) values ('${CIRCLE}', '${PROPOSAL}', '${VICTIM}', -1) on conflict (proposal_id, user_id) do update set value = -1`,
+    reads: 'private',
+    ownerWrites: true,
+  },
+  {
+    table: 'circle_availability',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_availability (circle_id, start_date, end_date) values ('${CIRCLE}', '2027-05-01', '2027-05-09')` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `end_date = '2027-05-20'`,
+    forge: `insert into public.circle_availability (circle_id, user_id, start_date, end_date) values ('${CIRCLE}', '${VICTIM}', '2027-06-01', '2027-06-02')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    // 080: a private limit. Section 4 says that a joined member does not see it either.
+    table: 'circle_budgets',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_budgets (circle_id, max_trip) values ('${CIRCLE}', 640)` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `max_trip = 1`,
+    forge: `insert into public.circle_budgets (circle_id, user_id, max_trip) values ('${CIRCLE}', '${VICTIM}', 99999) on conflict (circle_id, user_id) do update set max_trip = 99999`,
+    reads: 'private',
+    ownerWrites: true,
+  },
+  {
+    // 083: a seat for somebody without an account; claimed through a function only.
+    table: 'circle_seats',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_seats (circle_id, name) values ('${CIRCLE}', 'Lena')` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `name = 'tampered'`,
+    forge: `insert into public.circle_seats (circle_id, name, created_by) values ('${CIRCLE}', 'forged', '${VICTIM}')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    // 083: the same for a group trip.
+    table: 'group_trip_seats',
+    seed: [
+      { as: 'victim', sql: `insert into public.group_trip_seats (group_id, name) values ('${GROUP}', 'Lena')` },
+    ],
+    mine: `group_id = '${GROUP}'`,
+    mutate: `name = 'tampered'`,
+    forge: `insert into public.group_trip_seats (group_id, name, created_by) values ('${GROUP}', 'forged', '${VICTIM}')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    // 086: a yes to one version of the travel style; a new yes is a new row.
+    table: 'circle_style_ok',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_style_ok (circle_id, style_rev) values ('${CIRCLE}', 1)` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `style_rev = 9`,
+    forge: `insert into public.circle_style_ok (circle_id, user_id, style_rev) values ('${CIRCLE}', '${VICTIM}', 9) on conflict (circle_id, user_id) do update set style_rev = 9`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    table: 'circle_notes',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_notes (circle_id, step, body) values ('${CIRCLE}', 'when', 'Not in the school holidays')` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `body = 'tampered'`,
+    forge: `insert into public.circle_notes (circle_id, step, author, body) values ('${CIRCLE}', 'when', '${VICTIM}', 'forged')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    // 087: written and taken back, never changed.
+    table: 'circle_messages',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_messages (id, circle_id, body) values ('${MESSAGE}', '${CIRCLE}', 'Who books the boat?')` },
+    ],
+    mine: `circle_id = '${CIRCLE}'`,
+    mutate: `body = 'tampered'`,
+    forge: `insert into public.circle_messages (circle_id, author, body) values ('${CIRCLE}', '${VICTIM}', 'forged')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
+  {
+    table: 'circle_reactions',
+    seed: [
+      { as: 'victim', sql: `insert into public.circle_reactions (message_id) values ('${MESSAGE}')` },
+    ],
+    mine: `message_id = '${MESSAGE}'`,
+    mutate: `created_at = now()`,
+    forge: `insert into public.circle_reactions (message_id, user_id) values ('${MESSAGE}', '${VICTIM}')`,
+    reads: 'private',
+    ownerWrites: false,
+  },
 ];
 
 function runTests(bin) {
@@ -828,6 +979,7 @@ function runTests(bin) {
       victim: { role: 'authenticated', claims: { sub: VICTIM, role: 'authenticated', aal: 'aal1' } },
       plain: { role: 'authenticated', claims: { sub: PLAIN, role: 'authenticated', aal: 'aal1' } },
       third: { role: 'authenticated', claims: { sub: THIRD, role: 'authenticated', aal: 'aal1' } },
+      invited: { role: 'authenticated', claims: { sub: INVITED, role: 'authenticated', aal: 'aal1' } },
       anon: { role: 'anon', claims: { role: 'anon' } },
       service: { role: 'service_role', claims: { role: 'service_role' } },
     };
@@ -910,27 +1062,56 @@ function runTests(bin) {
          where n.nspname = 'public'
          group by p.proname
       ) s`) || '{}');
-    const uncallable = [];
-    for (const p of policies) {
-      const text = `${p.qual || ''} ${p.check || ''}`;
-      const names = new Set([...text.matchAll(/(?<![\w.])(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/g)].map((m) => m[1]));
-      const roles = String(p.roles || '').replace(/[{}]/g, '').split(',').filter(Boolean);
-      const applies = roles.length === 0 || roles.includes('public') ? ['anon', 'authenticated']
-        : roles.filter((r) => r === 'anon' || r === 'authenticated');
-      for (const name of names) {
-        const grants = publicFns[name];
-        if (!grants) continue;
-        for (const role of applies) {
-          if (!grants[role]) uncallable.push({ policy: `${p.table}.${p.name}`, fn: name, role });
+    // A policy runs only for a role that holds the grant the statement needs:
+    // 078 to 087 take every grant on the circle tables from anon, so there a
+    // visitor is refused before any policy is read. Read from the catalogue
+    // and not listed by hand: give anon the grant back and this fails.
+    const grantsOn = () => JSON.parse(scalar(bin, TEST_DB, `
+      select json_object_agg(c.relname, (
+        select json_object_agg(r, json_build_object(
+          'SELECT', has_any_column_privilege(r, c.oid, 'select'), 'INSERT', has_any_column_privilege(r, c.oid, 'insert'),
+          'UPDATE', has_any_column_privilege(r, c.oid, 'update'), 'DELETE', has_table_privilege(r, c.oid, 'delete')))
+          from unnest(array['anon', 'authenticated']) r))
+        from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind in ('r', 'p')`));
+    const findUncallable = (held) => {
+      const uncallable = [];
+      for (const p of policies) {
+        const text = `${p.qual || ''} ${p.check || ''}`;
+        const names = new Set([...text.matchAll(/(?<![\w.])(?:public\.)?([a-z_][a-z0-9_]*)\s*\(/g)].map((m) => m[1]));
+        const roles = String(p.roles || '').replace(/[{}]/g, '').split(',').filter(Boolean);
+        const applies = roles.length === 0 || roles.includes('public') ? ['anon', 'authenticated']
+          : roles.filter((r) => r === 'anon' || r === 'authenticated');
+        for (const name of names) {
+          const grants = publicFns[name];
+          if (!grants) continue;
+          for (const role of applies) {
+            const may = held[p.table]?.[role] || {};
+            const runs = p.cmd === 'ALL' ? Object.values(may).some(Boolean) : may[p.cmd];
+            if (runs && !grants[role]) uncallable.push({ policy: `${p.table}.${p.name}`, fn: name, role });
+          }
         }
       }
-    }
+      return uncallable;
+    };
+    const held = grantsOn();
+    const uncallable = findUncallable(held);
     const isKnown = (u) => KNOWN_UNCALLABLE.some((k) => (k.policy
       ? k.policy === u.policy && k.fn === u.fn
       : k.fn === u.fn && k.role === u.role));
     const fresh = uncallable.filter((u) => !isKnown(u)).map((u) => `${u.policy} calls ${u.fn}, which ${u.role} cannot execute`);
     check('every function a policy calls is executable by the roles the policy applies to (beyond the known entries)',
       fresh.length === 0, fresh.join('; '));
+    // The control: with the grant back, the policies of the circles are named,
+    // for the visitor and for nobody else. Compared with the list from before
+    // the grant, so another fault is reported above and does not fail this too.
+    const named = (u) => `${u.policy} ${u.fn} ${u.role}`;
+    const alreadyThere = new Set(uncallable.map(named));
+    psql(bin, TEST_DB, ['-c', 'grant select on public.circles to anon']);
+    const opened = findUncallable(grantsOn()).filter((u) => !alreadyThere.has(named(u)));
+    psql(bin, TEST_DB, ['-c', 'revoke select on public.circles from anon']);
+    check('a grant to anon on a table whose policy calls a closed function is caught',
+      opened.length === 1 && opened[0].policy === 'circles.circles_select' && opened[0].role === 'anon', JSON.stringify(opened));
     for (const k of KNOWN_UNCALLABLE) {
       const still = uncallable.some((u) => (k.policy
         ? u.policy === k.policy && u.fn === k.fn
@@ -1119,6 +1300,106 @@ function runTests(bin) {
       const r = runAs('anon', `select coalesce(public.${fn}, 'null')`);
       check(`a visitor may call ${fn.split('(')[0]} and learns nothing from it (063)`, r.ok && r.out === 'null', describe(r));
     }
+
+    // 078 to 087 (C4): a joined member reads the circle; somebody who is only
+    // invited sees which circle it is and their own row, and nothing of the
+    // people in it.
+    psql(bin, TEST_DB, ['-c', `insert into auth.users (id, email) values ('${INVITED}', 'invited@example.test')`,
+      '-c', `insert into public.friendships (requester_id, addressee_id, status) values ('${VICTIM}', '${INVITED}', 'accepted')`]);
+    const invite = runAs('victim', `insert into public.circle_members (circle_id, user_id, invited_by) values ('${CIRCLE}', '${INVITED}', '${VICTIM}')`);
+    check('the owner of a circle invites a second friend (078)', invite.ok, describe(invite));
+    const inCircle = (table) => (table === 'circles' ? `id = '${CIRCLE}'`
+      : table === 'circle_reactions' ? `message_id = '${MESSAGE}'` : `circle_id = '${CIRCLE}'`);
+    for (const [table, member, invited] of [['circles', 1, 1], ['circle_members', 3, 1], ['circle_proposals', 1, 0], ['circle_votes', 1, 0],
+      ['circle_availability', 1, 0], ['circle_budgets', 0, 0], ['circle_seats', 1, 0], ['circle_style_ok', 1, 0], ['circle_notes', 1, 0],
+      // Two messages: proposing a place writes a card in the chat.
+      ['circle_messages', 2, 0], ['circle_reactions', 1, 0]]) {
+      const m = countAs('third', table, inCircle(table));
+      check(`a joined member reads ${member} of ${table}${member ? '' : ': the limit is private'}`, m.ok && m.out === String(member), describe(m));
+      const i = countAs('invited', table, inCircle(table));
+      check(`who is only invited reads ${invited} of ${table}`, i.ok && i.out === String(invited), describe(i));
+    }
+    const seat = countAs('third', 'group_trip_seats', `group_id = '${GROUP}'`);
+    check('a joined co-member reads the seats of the group trip (083)', seat.ok && seat.out === '1', describe(seat));
+    // Invited to the group trip too, only now: the checks above count two members.
+    const groupInvite = runAs('victim', `insert into public.group_trip_members (group_id, user_id, invited_by, status) values ('${GROUP}', '${INVITED}', '${VICTIM}', 'invited')`);
+    const groupSeen = countAs('invited', 'group_trips', `id = '${GROUP}'`);
+    check('the owner invites the same friend to the group trip, who sees which trip it is (055)',
+      groupInvite.ok && groupSeen.ok && groupSeen.out === '1', `${describe(groupInvite)} / ${describe(groupSeen)}`);
+    const invitedSeat = countAs('invited', 'group_trip_seats', `group_id = '${GROUP}'`);
+    check('who is only invited reads 0 of group_trip_seats', invitedSeat.ok && invitedSeat.out === '0', describe(invitedSeat));
+
+    // The forge of the fixtures is refused for two reasons at once: the writer
+    // is no member, and the name is not theirs. Here each reason stands alone,
+    // so a policy that lost one of the two is caught. First the membership: an
+    // outsider and somebody who is only invited, each in their own name.
+    for (const [table, sql] of [
+      ['circle_messages', `insert into public.circle_messages (circle_id, body) values ('${CIRCLE}', 'hello')`],
+      ['circle_proposals', `insert into public.circle_proposals (circle_id, destination_id) values ('${CIRCLE}', 'd:lisbon')`],
+      ['circle_votes', `insert into public.circle_votes (circle_id, proposal_id, value) values ('${CIRCLE}', '${PROPOSAL}', 1)`],
+      ['circle_seats', `insert into public.circle_seats (circle_id, name) values ('${CIRCLE}', 'Tom')`],
+      ['circle_notes', `insert into public.circle_notes (circle_id, step, body) values ('${CIRCLE}', 'when', 'hello')`],
+      ['circle_availability', `insert into public.circle_availability (circle_id, start_date, end_date) values ('${CIRCLE}', '2027-06-01', '2027-06-02')`],
+      ['circle_style_ok', `insert into public.circle_style_ok (circle_id, style_rev) values ('${CIRCLE}', 1)`],
+      ['circle_reactions', `insert into public.circle_reactions (message_id) values ('${MESSAGE}')`],
+      ['circle_budgets', `insert into public.circle_budgets (circle_id, max_trip) values ('${CIRCLE}', 500)`],
+      ['group_trip_seats', `insert into public.group_trip_seats (group_id, name) values ('${GROUP}', 'Tom')`],
+    ]) {
+      const outsider = runAs('plain', sql);
+      check(`an outsider writes nothing in ${table}, also not in their own name`, denied(outsider), describe(outsider));
+      const r = runAs('invited', sql);
+      check(`who is only invited writes nothing in ${table}`, denied(r), describe(r));
+    }
+    // Then the name: a joined member, who may write here, in the owner's name.
+    for (const [table, sql] of [
+      ['circle_messages', `insert into public.circle_messages (circle_id, author, body) values ('${CIRCLE}', '${VICTIM}', 'forged')`],
+      ['circle_notes', `insert into public.circle_notes (circle_id, step, author, body) values ('${CIRCLE}', 'when', '${VICTIM}', 'forged')`],
+      ['circle_votes', `insert into public.circle_votes (circle_id, proposal_id, user_id, value) values ('${CIRCLE}', '${PROPOSAL}', '${VICTIM}', -1)`],
+      ['circle_availability', `insert into public.circle_availability (circle_id, user_id, start_date, end_date) values ('${CIRCLE}', '${VICTIM}', '2027-06-01', '2027-06-02')`],
+      ['circle_style_ok', `insert into public.circle_style_ok (circle_id, user_id, style_rev) values ('${CIRCLE}', '${VICTIM}', 9)`],
+      ['circle_budgets', `insert into public.circle_budgets (circle_id, user_id, max_trip) values ('${CIRCLE}', '${VICTIM}', 99999)`],
+      ['circle_reactions', `insert into public.circle_reactions (message_id, user_id) values ('${MESSAGE}', '${VICTIM}')`],
+      ['circle_proposals', `insert into public.circle_proposals (circle_id, destination_id, created_by) values ('${CIRCLE}', 'd:forged', '${VICTIM}')`],
+      ['circle_seats', `insert into public.circle_seats (circle_id, name, created_by) values ('${CIRCLE}', 'forged', '${VICTIM}')`],
+      ['group_trip_seats', `insert into public.group_trip_seats (group_id, name, created_by) values ('${GROUP}', 'forged', '${VICTIM}')`],
+    ]) {
+      const r = runAs('third', sql);
+      check(`a joined member writes nothing in ${table} in the owner's name`, denied(r), describe(r));
+    }
+    for (const [what, sql] of [
+      ['rename the circle', `update public.circles set name = 'tampered' where id = '${CIRCLE}'`],
+      ['change the vote of the owner', `update public.circle_votes set value = -1 where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s message', `delete from public.circle_messages where id = '${MESSAGE}'`],
+      ['take away the owner\'s note', `delete from public.circle_notes where circle_id = '${CIRCLE}' and author = '${VICTIM}'`],
+      ['put the owner out', `delete from public.circle_members where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the seat the owner added', `delete from public.circle_seats where circle_id = '${CIRCLE}' and created_by = '${VICTIM}'`],
+      ['take away the seat the owner added to the group trip', `delete from public.group_trip_seats where group_id = '${GROUP}' and created_by = '${VICTIM}'`],
+      ['take away the owner\'s dates', `delete from public.circle_availability where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s yes to the travel style', `delete from public.circle_style_ok where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s heart', `delete from public.circle_reactions where message_id = '${MESSAGE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s limit', `delete from public.circle_budgets where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      ['take away the owner\'s vote', `delete from public.circle_votes where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+      // After the vote: a place that goes takes its votes with it.
+      ['take away the place the owner proposed', `delete from public.circle_proposals where id = '${PROPOSAL}'`],
+      ['change the owner\'s airport', `update public.circle_members set home_airport = 'BRU' where circle_id = '${CIRCLE}' and user_id = '${VICTIM}'`],
+    ]) {
+      const r = affectedAs('third', sql);
+      check(`a joined member cannot ${what}`, nothing(r), describe(r));
+    }
+    // And the other way round: the owner of a circle is no owner of what a member puts in.
+    const ownLimit = affectedAs('third', `insert into public.circle_budgets (circle_id, max_trip) values ('${CIRCLE}', 450)`);
+    const limitSeen = countAs('victim', 'circle_budgets', `circle_id = '${CIRCLE}' and user_id = '${THIRD}'`);
+    check('the owner does not read the limit of a member', ownLimit.ok && ownLimit.out === '1' && limitSeen.ok && limitSeen.out === '0',
+      `${describe(ownLimit)} / ${describe(limitSeen)}`);
+    const ownMessage = affectedAs('third', `insert into public.circle_messages (circle_id, body) values ('${CIRCLE}', 'from a member')`);
+    const messageGone = affectedAs('victim', `delete from public.circle_messages where circle_id = '${CIRCLE}' and author = '${THIRD}' and body = 'from a member'`);
+    check('the owner cannot take away the message of a member', ownMessage.ok && ownMessage.out === '1' && nothing(messageGone),
+      `${describe(ownMessage)} / ${describe(messageGone)}`);
+    affectedAs('third', `delete from public.circle_budgets where circle_id = '${CIRCLE}' and user_id = '${THIRD}'`);
+    affectedAs('third', `delete from public.circle_messages where circle_id = '${CIRCLE}' and author = '${THIRD}' and body = 'from a member'`);
+    const strangerCircle = runAs('victim', `insert into public.circle_members (circle_id, user_id, invited_by) values ('${CIRCLE}', '${PLAIN}', '${VICTIM}')`);
+    check('and the owner cannot invite somebody who is not a friend (078)',
+      !strangerCircle.ok && /row-level security/i.test(strangerCircle.err), describe(strangerCircle));
 
     // 065 (T1104): the synced things. The owner's sync writes a tombstone
     // with an upsert, a second user's upsert on the same key cannot take the

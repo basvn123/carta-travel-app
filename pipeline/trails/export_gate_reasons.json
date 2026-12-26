@@ -1,0 +1,4 @@
+{
+  "about": "Large changes the trail export may make, read by export_gate.py. An entry: rule (rows_lost or v5_lost), max (a number of walks), until (a date), reason (one sentence). Remove it once the change is live.",
+  "reasons": []
+}
