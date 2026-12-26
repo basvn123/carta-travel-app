@@ -346,8 +346,9 @@ export function oweMinutes(owed, last, minute) {
  * so [minute, index] names a job. A find is not made up (it comes round), a
  * near search only within OWED_NEAR_DAYS, a day already past never.
  * @param {(job:object) => *} leave   true for a search the plan leaves out (late.mjs leftOut)
- * @returns {{jobs:Array<{job:object, minute:number, index:number}>, next:[number,number]|null}}
+ * @returns {{jobs:Array<{job:object, minute:number, index:number}>, next:[number,number]|null, left:number}}
  *   next: where to go on when all of `jobs` were searched (null: nothing looked at)
+ *   left: how many `leave` took out before that place
  */
 export function owedJobs(spans, jobsOf, nowMs, room, leave = () => false) {
   const today = isoDay(nowMs);
@@ -356,25 +357,27 @@ export function owedJobs(spans, jobsOf, nowMs, room, leave = () => false) {
   const jobs = [];
   let next = null;
   let looked = 0;
-  if (!(room > 0)) return { jobs, next };
+  let left = 0;
+  if (!(room > 0)) return { jobs, next, left };
   for (const [a, b, at, later] of spans) {
     for (let m = a; m <= b; m++) {
       // Planning a minute costs CPU: a handful is more than one minute can hold.
-      if (looked >= OWED_LOOK) return { jobs, next };
+      if (looked >= OWED_LOOK) return { jobs, next, left };
       looked += 1;
       const late = minute - m > OWED_NEAR_DAYS * 1440;
       const own = jobsOf(m);
       for (let index = m === a ? at : 0; index < own.length; index++) {
         const job = own[index];
-        if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd) || leave(job)) continue;
+        if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd)) continue;
         if (later && !putOff(job, m)) continue;
-        if (jobs.length >= room) return { jobs, next: [m, index] };
+        if (leave(job)) { left += 1; continue; }
+        if (jobs.length >= room) return { jobs, next: [m, index], left };
         jobs.push({ job, minute: m, index });
       }
       next = [m + 1, 0];
     }
   }
-  return { jobs, next };
+  return { jobs, next, left };
 }
 
 /**

@@ -22,7 +22,7 @@
  * Pure; index.mjs keeps the state. Measured in .work/2026-11-19-fix-logic4.
  */
 import {
-  isoDay, lateJobsForRoute, slotsAt, FAR_WEEKS, LATE_WEEKS, MINUTE_CAP, SLOTS_PER_DAY,
+  isoDay, lateJobsForRoute, FAR_WEEKS, LATE_WEEKS, MINUTE_CAP,
 } from './plan.mjs';
 
 const DAY = 86400000;
@@ -34,7 +34,7 @@ export const DAY_STOP = 40000;
 // One day under flights.max_age_days.late (32), so a fare is renewed in time.
 export const LATE_TURN_DAYS = 31;
 export const LATE_ROUTES = 5000; // more than fit; the turn decides how many
-const CREDIT_DAYS = 7; // what a pause costs is made up at most this long, like OWED_DAYS
+export const CREDIT_MAX = 10000; // left out and not yet spent: about a week in winter, four days in spring
 const FILL_LOOK = 400; // places in the list looked at in one minute
 
 /** A weekday of a half year: bits 0 to 6 winter, 7 to 13 April to October, when airlines fly their summer plan. */
@@ -63,15 +63,6 @@ export function teaches(r) {
   if (!r) return null;
   if (r.ok) return r.flights.length ? 1 : 0;
   return r.reason === 'empty-unproven' && r.normal === true ? 0 : null;
-}
-
-/** The saved-up late searches after a minute that left `freed` of its searches out; `s` is { credit, left, at, since }. */
-export function saveUp(s, minute, lastMinute, freed) {
-  const { credit = 0, left = 0 } = s || {};
-  // Minutes a pause took were not planned here: they count as the usual minute did.
-  const missed = lastMinute > 0 ? Math.min(CREDIT_DAYS * SLOTS_PER_DAY, slotsAt(minute) - slotsAt(lastMinute + 1)) / 2 : 0;
-  const max = Math.max(MINUTE_CAP, CREDIT_DAYS * left * (SLOTS_PER_DAY / 2));
-  return { ...s, left: left + (freed - left) / 1000, credit: Math.min(max, credit + freed + Math.max(0, missed) * left) };
 }
 
 /**

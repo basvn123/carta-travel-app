@@ -36,7 +36,7 @@ import {
   DORMANT_AFTER, FAR_WEEKS, MINUTE_CAP,
 } from './plan.mjs';
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
-import { lateFill, leftOut, saveUp, teaches, weekdayNo, DAY_STOP, LATE_ROUTES } from './late.mjs';
+import { lateFill, leftOut, teaches, weekdayNo, CREDIT_MAX, DAY_STOP, LATE_ROUTES } from './late.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
 import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, lowAlarm, refusing, refusingRuns, runsShare, seen, seenRun, sourceReport, unasked, RULE } from '../../shared/pageHealth.mjs';
@@ -140,7 +140,7 @@ export async function sweepMinute(env, now = Date.now()) {
   // Nothing is made up at half pace, nor at night: the plan has no slot there because Google refuses us then (N6).
   const open = !half && slotsAt(minute + 1) > slotsAt(minute);
   const extra = owedJobs(spans, jobsOf, now, open ? MINUTE_CAP - own.length : 0, leave);
-  const saved = late && open ? saveUp(await parsed(env, 'late'), minute, sweptTo, inTurn.length - turn.length) : null;
+  const saved = late && open ? (await parsed(env, 'late')) || {} : null;
   const planned = own.length + extra.jobs.length;
   const fill = saved ? lateFill(list, [...denseRoutes(list, data.rank, dormant, LATE_ROUTES)], saved, now, planned, askedToday + planned, leave) : { jobs: [] };
   const jobs = [...own, ...extra.jobs, ...fill.jobs].map((x) => x.job);
@@ -180,7 +180,9 @@ export async function sweepMinute(env, now = Date.now()) {
   if (saved) {
     const filled = Math.max(0, Math.min(fill.jobs.length, ran - planned));
     const at = filled < fill.jobs.length ? fill.jobs[filled].at : fill.at;
-    writes.push(setState(env, 'late', JSON.stringify({ ...saved, credit: saved.credit - filled, at, since: fill.since })));
+    // What was left out is free for the late weeks once its minute is behind us: a cut minute is owed, and counts then.
+    const freed = (ran >= own.length ? inTurn.length - turn.length : 0) + (ran >= planned ? extra.left : 0);
+    writes.push(setState(env, 'late', JSON.stringify({ credit: Math.min(CREDIT_MAX, (saved.credit || 0) - filled + freed), at, since: fill.since })));
   }
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
   const lessons = [];

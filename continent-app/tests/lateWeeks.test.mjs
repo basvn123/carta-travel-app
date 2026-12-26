@@ -7,7 +7,7 @@ import { d1 } from "./helpers/d1.mjs";
 import worker, { sweepMinute } from "../workers/flight-sweep/src/index.mjs";
 import { flattenRoutes, jobsForMinute, slotsAt, FAR_WEEKS, LATE_WEEKS, MINUTE_CAP } from "../workers/flight-sweep/src/plan.mjs";
 import {
-  lateFill, leftOut, saveUp, teaches, weekdayNo, DAY_STOP, LATE_DAY_CAP, LATE_TURN_DAYS,
+  lateFill, leftOut, teaches, weekdayNo, CREDIT_MAX, DAY_STOP, LATE_DAY_CAP, LATE_TURN_DAYS,
 } from "../workers/flight-sweep/src/late.mjs";
 import { Q } from "../workers/flight-sweep/src/queries.mjs";
 import { countFile } from "../../scripts/quality/sweep_coverage.mjs";
@@ -103,30 +103,47 @@ test("an old fare fades: a weekday empty for a year is known again", async () =>
   assert.ok(db.prepare("SELECT asked FROM weekdays").get().asked <= 13);
 });
 
-test("what is left out is saved, search for search, also for a pause, for a week at most", () => {
-  const t = TEN / 60000;
-  assert.equal(saveUp(null, t, t - 1, 3).credit, 3);
-  let s = null;
-  for (let i = 0; i < 20000; i += 1) s = { ...saveUp(s, t, t - 1, 2), credit: 0 };
-  assert.ok(Math.abs(s.left - 2) < 0.01);
-  assert.ok(Math.abs(saveUp(s, t, t - 61, 2).credit - 2 * 61) < 1, "an hour missed");
-  assert.ok(Math.abs(saveUp(s, t, t - 40 * 1440, 2).credit - 7 * 1020 * 2) < 100, "a month missed is a week");
-  assert.equal(saveUp({ credit: 5, left: 0 }, t, t - 1, 0).credit, 5, "nothing left out, nothing saved");
-  assert.ok(saveUp(s, t, t - 1, 30).left < 2.1, "one full minute is not the usual minute");
+test("what was left out is saved once: not in a minute that was cut, but when that minute is made up", async () => {
+  const list = flattenRoutes(ROUTES.routes);
+  const known = new Map(list.filter((_, i) => i % 2).map(([o, d]) => [o + d, 2 ** 14 - 1]));
+  const turn = (t) => jobsForMinute(list, {}, t, new Set(), new Set(ROUTES.rank.map((k) => list.findIndex(([o, d]) => o + d === k))));
+  const left = (t) => turn(t).filter((j) => leftOut(j, known, t)).length;
+  let t = TEN;
+  while (left(t) < 2 || left(t) === turn(t).length) t += 60000;
+  const { db, DB } = d1();
+  const e = env(DB, { SWEEP_LATE: "on" });
+  for (const [k, days] of known) db.prepare("INSERT INTO known (k, days) VALUES (?, ?)").run(k, days);
+  db.prepare("INSERT INTO state (k, v) VALUES ('day', ?), ('late', ?)").run(JSON.stringify({ date: iso(t), n: LATE_DAY_CAP }), JSON.stringify({ credit: 5, at: 0, since: t }));
+  const credit = () => JSON.parse(stateOf(db).late).credit;
+  const same = globalThis.fetch;
+  body = EMPTY;
+  globalThis.fetch = async () => Object.defineProperty(new Response("", { status: 429 }), "url", { value: "https://www.google.com/" });
+  try { await sweepMinute(e, t); } finally { globalThis.fetch = same; }
+  const cut = JSON.parse(stateOf(db).owed).length > 0;
+  assert.ok(cut, "the minute had something to ask");
+  assert.equal(credit(), 5);
+  db.prepare("UPDATE state SET v = '0' WHERE k = 'pause_until'").run();
+  await sweepMinute(e, t + 60000);
+  assert.equal(JSON.parse(stateOf(db).owed).length, 0);
+  assert.equal(credit(), 5 + left(t) + left(t + 60000));
+  db.prepare("UPDATE state SET v = json_set(v, '$.credit', ?) WHERE k = 'late'").run(CREDIT_MAX);
+  let u = t + 120000;
+  while (!left(u)) u += 60000;
+  await sweepMinute(e, u);
+  assert.equal(credit(), CREDIT_MAX, "never more than about a week");
 });
 
 test("winter and spring: the late weeks get what was left out, and the Worker asks no more than its plan", () => {
   const winterOnly = 0b111000000111; const list = flattenRoutes(ROUTES.routes).map(([o, d], i) => [o, d, i % 3 ? 4095 : winterOnly]);
   const dense = new Set([0, 1, 2, 3, 4, 5]); const known = new Map(list.slice(0, 40).map(([o, d]) => [o + d, 0b0010010]));
   for (const from of ["2027-01-04", "2027-04-05"]) {
-    let s = null; let plan = 0; let own = 0; let late = 0; let at = 0;
+    let s = {}; let plan = 0; let own = 0; let late = 0; let at = 0;
     for (let m = Date.parse(from) / 60000, end = m + 14 * 1440; m < end; m += 1) {
       const now = m * 60000; const all = jobsForMinute(list, {}, now, new Set(), dense); const left = all.filter((j) => !leftOut(j, known, now));
       plan += all.length; own += left.length;
       if (slotsAt(m + 1) === slotsAt(m)) continue;
-      s = saveUp(s, m, m - 1, all.length - left.length);
       const f = lateFill(list, list.map((_, i) => i), s, now, left.length, 0, () => null);
-      late += f.jobs.length; at = f.at; s = { ...s, credit: s.credit - f.jobs.length, at: f.at, since: f.since };
+      late += f.jobs.length; at = f.at; s = { credit: (s.credit || 0) - f.jobs.length + all.length - left.length, at: f.at, since: f.since };
     }
     assert.ok(plan - own > 50, `${from}: ${plan - own} left out`);
     assert.ok(own + late <= plan && own + late > plan - 40, `${from}: plan ${plan}, own ${own}, late ${late}`);
