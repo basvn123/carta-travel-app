@@ -23,6 +23,9 @@ def test_rows_go_in_once_and_an_empty_town_is_not_a_searched_town(tmp_path):
     assert H.add(tmp_path / "run.sqlite", con, True) == (1, 1, ["gem:reims"])
     assert H.add(tmp_path / "run.sqlite", con, True)[1] == 0
     assert set(C.searches(con)) == {"PRG"}
+    # The copy to upload holds the rows that are still beside the journal.
+    assert (tmp_path / "scrape.sqlite-wal").stat().st_size > 0
+    assert H.copy(con, tmp_path / "up.sqlite") == 1
 
 
 def test_a_placeholder_price_is_out_and_a_dear_town_is_not():
