@@ -38,11 +38,6 @@ import '../../styles/87-flights-screen.css';
 export const FIRST_ROWS = 10;
 const nextDay = (dep, arr) => Boolean(dep && arr && arr < dep);
 const durationOf = (t, min) => (Number.isFinite(min) && min > 0 ? t('flight.duration', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') }) : null);
-const monthLabel = (ym, lang) => {
-  try {
-    return new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`));
-  } catch { return ym; }
-};
 
 /* House line glyphs (HouseIcons' 1.75 stroke, square caps), local to this screen. */
 function ArrowGlyph() {
@@ -103,8 +98,6 @@ export default function FlightTab({ place, data, request, active, onChangeTrip, 
 
   const { shown, figure, headline } = ft;
   const w = request?.when || {};
-  const month = w.kind === 'month' && w.ym ? monthLabel(w.ym, lang) : '';
-  const noneKey = !ft.rowLegs ? (w.kind === 'exact' ? 'price.flight.noneNear' : w.kind === 'month' ? 'price.flight.noneMonth' : 'price.flight.noneAny') : null;
   // The fares and bags line only where its parts make the headline.
   const split = headline && !headline.typical && figure?.split && Math.abs(figure.perPerson - headline.eur) < 0.01 ? figure.split : null;
   const link = shown.out && shown.back
@@ -134,7 +127,8 @@ export default function FlightTab({ place, data, request, active, onChangeTrip, 
           <Pressable className="fls-textbtn" onClick={ft.backToList}>{t('price.flight.backToList')}</Pressable>
         )}
         {!headline && <p className="fls-lead">{t('settingsSum.noFlight')}</p>}
-        {!headline && noneKey && <p className="fls-sub">{t(noneKey, { month, place: place?.name || place?.city || '' })}</p>}
+        {/* Nobody looked at these days: a missing fare is not a missing flight. */}
+        {!headline && !ft.rowLegs && <p className="fls-sub">{t('price.flight.noneAny', { place: place?.name || place?.city || '' })}</p>}
       </div>
 
       {(shown.out || shown.back) && (
@@ -391,10 +385,10 @@ function HomeChips({ ft, t }) {
           const none = h.perPerson == null;
           return (
             <Pressable key={h.iata} role="radio" aria-checked={on} aria-disabled={none || undefined}
-              aria-label={none ? t('price.flight.homeNoneAria', { airport: h.iata }) : t('price.flight.homeChipAria', { airport: h.iata, price: formatMoney(h.perPerson) })}
+              aria-label={none ? `${h.iata}, ${t('price.notMeasured')}` : t('price.flight.homeChipAria', { airport: h.iata, price: formatMoney(h.perPerson) })}
               className={`fls-chip${on ? ' is-on' : ''}${h === cheapest ? ' is-cheap' : ''}`}
               onClick={() => { if (!none) ft.pickHome(h.iata); }}>
-              <span aria-hidden="true"><b>{h.iata}</b> {none ? t('price.flight.homeNone') : formatMoney(h.perPerson)}</span>
+              <span aria-hidden="true"><b>{h.iata}</b> {none ? t('price.notMeasured') : formatMoney(h.perPerson)}</span>
             </Pressable>
           );
         })}

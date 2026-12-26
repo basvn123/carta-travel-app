@@ -52,4 +52,8 @@ test('G12 (D10): the row way figure heads the screen until a pick, and no fare s
   assert.match(src, /t\('settingsSum\.noFlight'\)/);
   assert.match(read('src/components/price/PriceSheet.jsx'), /<FlightTab [^>]*way=\{s\.cost\?\.way/);
   assert.equal(en['settingsSum.noFlight'], 'No flight checked yet');
+  // Without a fare the screen never says it looked: nobody asked Google about these days.
+  assert.match(src, /!ft\.rowLegs && <p className="fls-sub">\{t\('price\.flight\.noneAny'/);
+  assert.equal(en['price.flight.noneAny'], 'We have no recent fare to {place} yet.');
+  for (const key of ['noneNear', 'noneMonth', 'homeNone', 'homeNoneAria']) assert.equal(en[`price.flight.${key}`], undefined);
 });
