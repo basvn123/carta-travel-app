@@ -217,7 +217,9 @@ def test_apply_leaves_a_photo_a_person_decided(wire, monkeypatch):
     assert d["gem:fur"]["image"] == before and d["gem:tiverton"]["image"]["source"] == "photo_check"
 
 
-def test_apply_moves_the_replacement_to_the_front(wire):
+def test_apply_moves_the_replacement_to_the_front(wire, monkeypatch):
+    # Tiverton is on the real list of decided photos, which apply() leaves alone.
+    monkeypatch.setattr(PC.AUDIT.ART, "registry", lambda: {"on": False, "places": {}})
     pub, session = wire
     rep = run_fixture(pub, session)
     done = PC.apply(rep, pub)
