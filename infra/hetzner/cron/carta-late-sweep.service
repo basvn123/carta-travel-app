@@ -1,7 +1,8 @@
 # Carta flight sweep, late tier (T798): fares 6 to 10 months out, searched
 # slowly from this box and sent to the flight-sweep Worker's POST /ingest.
-# Always on; it paces itself (about 280 searches an hour, T805; was 205) and pauses when
-# Google refuses. infra/hetzner/cron/install.sh installs and enables it.
+# Off since 2026-12-25 (owner, D10): install.sh puts the unit in place and does
+# not start it. When on, it paces itself (about 280 searches an hour, T805; was
+# 205) and pauses when Google refuses.
 # Task report: T798.
 [Unit]
 Description=Carta flight sweep, late tier (weeks 27 to 45, T798, T805)

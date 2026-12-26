@@ -62,6 +62,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from db import connect  # noqa: E402  (also puts pipeline/ on sys.path)
 from validate import PILOT_COUNTRIES  # noqa: E402
+import export_gate  # noqa: E402  (D7: refuses before anything is written)
+import nature_tiers  # noqa: E402  (T761: v5, computed before the first file)
 import route_schema  # noqa: E402  (ROUTES.md R1: the route-layer keys)
 import names  # noqa: E402  (T1092: display names on the wire)
 import way_back  # noqa: E402  (T1185: the way back, D24)
@@ -507,7 +509,8 @@ INSERT_REVIEW_SQL = """
 def promote(conn, rows, tolerance):
     """Move approved trips to published and write both ledger halves. The
     UPDATE re-checks the status it read, so a curator who reopened the trip
-    between the read and this write is never overwritten."""
+    between the read and this write is never overwritten. The caller commits,
+    once its last gate has let the new set through."""
     moved = []
     with conn.cursor() as cur:
         for r in rows:
@@ -531,7 +534,6 @@ def promote(conn, rows, tolerance):
                 "points": {"full": r["n_full"], "wire": r["n_wire"]},
             })))
             cur.execute(INSERT_REVIEW_SQL, (r["id"], REVIEWER, note, r["quality"]))
-    conn.commit()
     return moved
 
 
@@ -1478,6 +1480,21 @@ def main():
     out_dir = Path(args.out)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+    # The gate in front of every write (export_gate.py): what is live now, read
+    # before the lab is asked anything.
+    try:
+        # A trial into another folder says nothing about the files that are live.
+        report = export_gate.REPORT if out_dir.resolve() == OUT_DIR.resolve() else None
+        live_all = export_gate.read_live(out_dir)
+        live = {k: old for k, old in live_all.items() if not countries or old["cc"] in countries}
+        reasons = export_gate.load_reasons()
+    except (export_gate.LiveUnreadable, OSError, ValueError, KeyError, TypeError) as exc:
+        return export_gate.refuse_plain(exc, report)
+
+    # Until this run has written its files the lab may be ahead of them, also
+    # when it dies on the way.
+    if not args.dry_run:
+        export_gate.stand("the last trail export has not finished", report)
     conn = connect()
     with conn.cursor() as cur:      # labs created before the review app exists
         cur.execute(REVIEWS_DDL.read_text(encoding="utf-8"))
@@ -1525,6 +1542,12 @@ def main():
               f"That is expected: the page composes its copy from the "
               f"structured fields (lib/trailStory.js)")
 
+    refused, line, lost = export_gate.rows_lost(live, [t["id"] for t in trips], reasons)
+    if refused:
+        conn.close()
+        return export_gate.refuse(line, live, lost, len(trips), report)
+    print(f"  {line}")
+
     if args.dry_run:
         for t in trips:
             print(f"  would publish [{t['id']}] {t['country']} {t['category']}: "
@@ -1541,9 +1564,17 @@ def main():
               f"{len(trips)} detail file(s) under {out_dir}")
         return 0
 
+    # What v5 is made of, read while the lab is open and before anything in it
+    # changes. SystemExit is how nature_tiers says it cannot.
+    try:
+        v5_read = nature_tiers.read_raw(conn, "trails", [t["id"] for t in trips])
+    except (Exception, SystemExit) as exc:
+        conn.close()
+        return export_gate.refuse_plain(f"v5: its parts cannot be read ({type(exc).__name__}: {exc})", report)
+
+    moved = []
     if fresh and not args.no_promote:
-        moved = promote(conn, fresh, args.tolerance)
-        print(f"  promoted {len(moved)} of {len(fresh)} approved trip(s) to published")
+        moved = promote(conn, fresh, args.tolerance)    # committed below, after the last check
         blocked = [t for t in fresh if t.get("skipped")]
         for t in blocked:
             print(f"  SKIPPED [{t['id']}] {t['title'][:48]}: {t['skipped']}")
@@ -1562,8 +1593,6 @@ def main():
     n_shot = sum(1 for t in trips if t["images"])
     print(f"  {n_shot} of {len(trips)} trip(s) carry a photograph of the route")
     live_ids = published_ids(conn)
-    conn.commit()
-    conn.close()
 
     # T456: a short walk whose midpoint lies in another catalogue country is
     # filed there (walks round Mützenich, a German village, sat under BE).
@@ -1592,7 +1621,22 @@ def main():
     items_of = {country: [wire_item(t, len(stops.get(t["id"], [])), hier)
                           for t in by_country.get(country, [])]
                 for country in wanted}
-    bad = difficulty_mismatches([i for items in items_of.values() for i in items])
+    all_items = [i for items in items_of.values() for i in items]
+    try:
+        n_v5 = nature_tiers.stamp_rows("trails", all_items, v5_read)
+    except (Exception, SystemExit) as exc:
+        conn.close()                # not committed: nothing was promoted
+        return export_gate.refuse_plain(f"v5: it cannot be computed ({type(exc).__name__}: {exc})", report)
+    refused, line, lost = export_gate.v5_lost(live, all_items, reasons)
+    if refused:
+        conn.close()
+        return export_gate.refuse(line, live, lost, len(all_items), report)
+    conn.commit()
+    conn.close()
+    if moved:
+        print(f"  promoted {len(moved)} of {len(fresh)} approved trip(s) to published")
+    print(f"  {line}; v5 computed for {n_v5:,} row(s)")
+    bad = difficulty_mismatches(all_items)
     if bad:
         # Loud, not fatal: the row is still shippable, but the traveller reads
         # a grade the score did not use.
@@ -1631,7 +1675,7 @@ def main():
           + ", ".join(f"{k} {v}" for k, v in trek_report["refused"].items()))
 
     total_bytes, index_countries, credits = 0, [], set()
-    listed_total = 0
+    listed_total, written = 0, set()
     for country in wanted:
         rows = by_country.get(country, [])
         items = items_of[country]
@@ -1651,6 +1695,7 @@ def main():
         payload = country_file(country, rated, listed, generated_at,
                                args.tolerance, treks_by_cc.get(country))
         size = write_json(out_dir / f"{country}.json", payload)
+        written.add(country)
         total_bytes += size
         credits.update(payload["attribution"])
         index_countries.append({"country": country, "n_trips": len(rated),
@@ -1681,7 +1726,9 @@ def main():
     # A held-back trip is published but deliberately absent from the wire, so
     # its detail file goes too: nothing is served that no country file lists.
     held_back = {t["id"] for t in no_summary} if args.require_summary else set()
-    dropped = prune_details(detail_dir, live_ids - held_back)
+    # A country whose file this run did not write still lists its old walks.
+    old_files = {int(k) for k, old in live_all.items() if old["cc"] not in written}
+    dropped = prune_details(detail_dir, (live_ids - held_back) | old_files)
 
     # The quota model ships with the data (invariant 2), the same block the
     # beach, lake and mountain indexes carry; trails was the one quota-bearing
@@ -1730,6 +1777,7 @@ def main():
     # the country files just written, so it can never disagree with them.
     import export_top
     export_top.build(out_dir)
+    export_gate.went_through(live_all, written, report, generated_at)
     return 0
 
 

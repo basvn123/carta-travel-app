@@ -10,7 +10,7 @@
  *
  * It walks the plan one minute at a time, a few seconds between searches, so
  * after the box was off it catches up at the same gentle pace. A refusal from
- * Google pauses it (nextPause, as the Worker: an hour, doubling while refusals
+ * Google pauses it (pauseAfter, as the Worker: an hour, doubling while refusals
  * keep coming back, at most a day) and that minute is tried again afterwards.
  * Its place is kept in a small state file, so a restart resumes.
  *
@@ -52,17 +52,22 @@
  * (PAUSE_FILE): a refusal to either stops both. The fills also go at half
  * speed from 23:00 to 05:00 UTC, the hours the Worker was refused in, and each
  * refusal makes them 1.5 times slower for the rest of the run, at most 4 times.
+ *
+ * D10 (2026-12-25): pages that keep coming back without Google's data are a
+ * refusal too (shared/pageHealth.mjs), an hour the first time and a day or more
+ * when they come back. Each post tells the Worker what Google gave.
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { searchDay } from '../shared/flightSearch.mjs';
 import {
-  boxJobsForMinute, boxRoutes, farJobsInWindow, flattenRoutes, lateFillOrder, lateJobsForMinute, lateJobsForRoute, nextPause,
+  boxJobsForMinute, boxRoutes, farJobsInWindow, flattenRoutes, lateFillOrder, lateJobsForMinute, lateJobsForRoute, pauseAfter,
   slotsAt, FAR_CYCLE, LATE_CYCLE, NEAR_CYCLE, SLOTS_PER_DAY,
 } from '../flight-sweep/src/plan.mjs';
 import { airportCountries, gapPairs, AIRPORTS_CSV } from './gaps.mjs';
 import { ladderOn } from '../shared/ladder.mjs';
+import { count, noCounts, refusing, seen } from '../shared/pageHealth.mjs';
 
 const ROUTES_URL = process.env.CARTA_ROUTES_URL
   || 'https://data.carta-europetravel.com/data/flights/_routes.json';
@@ -115,12 +120,15 @@ function writeState(s, path = STATE) {
 /** The box's shared pause (T819): when it ends, 0 if none. */
 const pausedUntil = () => readState(PAUSE_FILE).until || 0;
 /** Google refused one of us: pause both, longer while refusals keep coming back. */
-function pauseAfterRefusal(who, reason) {
-  const last = readState(PAUSE_FILE);
-  const p = nextPause(Date.now(), last.until || 0, last.level || 0);
-  writeState({ until: p.until, level: p.level, by: who, reason }, PAUSE_FILE);
-  log(`${who}: Google refused (${reason}), both pause ${Math.round((p.until - Date.now()) / 60000)} minutes`);
+async function pauseAfterRefusal(who, why) {
+  const now = Date.now();
+  const p = pauseAfter(why, now, readState(PAUSE_FILE));
+  writeState({ ...p, by: who }, PAUSE_FILE);
+  pages = null; // after the pause it is judged afresh
+  log(`${who}: Google refused (${why}), both pause ${Math.round((p.until - now) / 60000)} minutes`);
+  await report({ pause: { since: now, until: p.until, reason: p.reason } });
 }
+let pages = null; // pageHealth.mjs seen(), of this process
 
 /** A read from the Worker behind the ingest token (T915). */
 async function workerGet(path) {
@@ -146,15 +154,22 @@ async function routeData() {
 }
 const routeList = async () => (await routeData()).list;
 
+async function post(body) {
+  const res = await fetch(INGEST_URL, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`ingest ${res.status} ${await res.text()}`);
+}
 async function send(rows, found = []) {
   for (let i = 0; i < Math.max(rows.length, found.length); i += SEND_EVERY) {
-    const res = await fetch(INGEST_URL, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ rows: rows.slice(i, i + SEND_EVERY), found: found.slice(i, i + SEND_EVERY) }),
-    });
-    if (!res.ok) throw new Error(`ingest ${res.status} ${await res.text()}`);
+    await post({ rows: rows.slice(i, i + SEND_EVERY), found: found.slice(i, i + SEND_EVERY) });
   }
+}
+/** Tells the Worker what Google gave. A post that fails is no reason to search again. */
+async function report(extra) {
+  try { await post({ rows: [], ...extra }); } catch (e) { log(`report not sent (${e.message})`); }
 }
 
 /**
@@ -169,9 +184,12 @@ async function runJobs(jobs, gap) {
   const counts = { jobs: jobs.length, ok: 0, empty: 0, failed: 0 };
   let blocked = null;
   let stopped = false;
+  const got = noCounts();
   for (const j of jobs) {
     if (pausedUntil() > Date.now()) { stopped = true; break; }
     const r = await searchDay({ from: j.o, to: j.d, date: j.date, directOnly: !!j.direct, whole: !j.direct });
+    count(got, r);
+    pages = seen(pages, r.normal);
     if (r.blocked) { blocked = r.reason; break; }
     if (!r.ok) counts.failed++;
     else {
@@ -183,10 +201,12 @@ async function runJobs(jobs, gap) {
           airlineName: f?.airlineName, flightNo: f?.flightNo, dep: f?.dep, arr: f?.arr, stops: f?.stops });
       }
     }
+    if ((blocked = refusing(pages))) break;
     await sleep(gap[0] + Math.random() * (gap[1] - gap[0]));
   }
   // What was found before a refusal is kept; the jobs run again after the pause.
   if (rows.length) await send(rows);
+  if (got.asked) await report({ counts: got });
   return { blocked, stopped, counts, direct };
 }
 
@@ -242,7 +262,7 @@ async function main() {
     }
     if (out.counts.jobs) log(`minute ${minute}: ${JSON.stringify(out.counts)}${out.blocked ? ` refused (${out.blocked})` : ''}`);
     // Refused or paused by the fill: this minute runs again after the pause.
-    if (out.blocked) pauseAfterRefusal('late-sweep', out.blocked);
+    if (out.blocked) await pauseAfterRefusal('late-sweep', out.blocked);
     else if (!out.stopped) s.minute = minute;
     writeState(s);
   }
@@ -269,7 +289,7 @@ async function boxNearMinute(s, nowMin) {
     return true;
   }
   if (out.counts.jobs) log(`box-near ${minute}: ${JSON.stringify(out.counts)}${out.blocked ? ` refused (${out.blocked})` : ''}`);
-  if (out.blocked) pauseAfterRefusal('box-near', out.blocked);
+  if (out.blocked) await pauseAfterRefusal('box-near', out.blocked);
   else if (!out.stopped) s.box = minute;
   writeState(s);
   return true;
@@ -309,7 +329,7 @@ async function walk(name, path, s, slow, step, after = () => {}) {
     if (out.blocked) {
       slow.by = Math.min(FILL_SLOWEST, slow.by * 1.5);
       s.slow = slow.by;
-      pauseAfterRefusal(name, out.blocked);
+      await pauseAfterRefusal(name, out.blocked);
       log(`${name}: step ${s.at} again after the pause, now ${slow.by.toFixed(2)} times slower`);
     } else if (!out.stopped) {
       s.at++;

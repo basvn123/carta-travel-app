@@ -87,6 +87,8 @@ rules:
   - {id: place.guide, layer: place, field: guide, level: must_have, kind: soft, min: 0.24}  # 26.6%
   # imagery (app_data, 3855 records on 2026-11-06)
   - {id: imagery.image, layer: imagery, field: image, level: must_see, kind: hard, min: 0.97}  # 99.3%
+  # The hero's own width and height (scorecard.py DERIVED), written last by apply_image_dims.py.
+  - {id: imagery.image.w, layer: imagery, field: image.w, level: must_see, kind: hard, min: 0.97}  # 99.3% (2026-12-25)
   - {id: imagery.activities, layer: imagery, field: activities, level: must_have, kind: soft, min: 0.98}  # 100.0%
   # trails (trails, 17958 records on 2026-11-06)
   - {id: trails.name, layer: trails, field: name, level: must_see, kind: hard, min: 0.97}  # 99.4%

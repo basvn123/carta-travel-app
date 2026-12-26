@@ -81,6 +81,7 @@ from scenic import KINDS as SCENIC_WEIGHTS  # noqa: E402
 # drawn summit to valley is read from the bottom (T108, spec 6.8).
 from attributes import uphill  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import export_gate  # noqa: E402
 import not_for  # noqa: E402
 
 # Weights sum to 1. Scenery leads because it is the only component that says
@@ -644,6 +645,8 @@ def main():
     args = ap.parse_args()
 
     sys.stdout.reconfigure(errors="replace")
+    if not args.dry_run:
+        export_gate.stand("the lab is rated anew and the trail export has not followed", export_gate.REPORT)
     with connect() as conn:
         countries = ([c.strip().upper() for c in args.countries.split(",") if c.strip()]
                      if args.countries else curated_countries(conn))

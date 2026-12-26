@@ -59,7 +59,7 @@ printf '%s cron fired on %s (%s run starting; %d of %d env variables set)\n' \
 
 # T1107 (H9): three timers (weekly, monthly, quarterly) now start this script,
 # so one can fire while another run is still going. Take logs/carta-run.lock
-# HERE, before the code update below: a git reset under a running pipeline
+# HERE, before the code update below: new code under a running pipeline
 # would rewrite its files mid-run. CARTA_LOCK_WAIT (seconds, set by each unit)
 # is how long to wait for the other run; then this run is given up (exit 75)
 # and its tasks stay due for the next slot. run_pipeline.sh sees
@@ -78,22 +78,22 @@ export CARTA_RUN_LOCKED=1
 
 # T994: bring the clone to the newest main before the run. The box never
 # pulled by itself, so a fix on main reached it only by hand; run 2
-# (2026-11-02) ran a checkout two days behind main. reset --hard because the
-# pipeline rewrites tracked wire files under continent-app/public, which the
-# run writes again; the master, the caches and data/raw are gitignored and
-# stay. CARTA_AUTO_UPDATE=0 keeps the checkout as it is (a branch put there
-# by hand). A failed fetch leaves the code as it was and the run goes on.
+# (2026-11-02) ran a checkout two days behind main. CARTA_AUTO_UPDATE=0 keeps
+# the checkout as it is (a branch put there by hand).
+# D7: update_code.py, not `git reset --hard`. A weekly run writes only a part of
+# the wire files again, so the reset put git's older version of everything a
+# monthly task had made (2026-12-25: 3,867 place pages) back before the publish.
+# It writes its own lines in weekly.log. After a failed fetch the run goes on
+# with the code as it is; only an update that stopped halfway (3, killed, or its
+# mark refs/carta/updating still there) starts no run, because the code is then
+# part old, part new. The mark counts whatever the updater says: on a full disk
+# the updater itself can be one of the broken files.
+local updated=0 rc=0 repo
+repo="$(cd "$HERE/../../.." && pwd)"
 if [ "${CARTA_AUTO_UPDATE:-1}" = "1" ]; then
-  local repo branch before
-  repo="$(cd "$HERE/../../.." && pwd)"
+  local branch
   branch="${CARTA_REPO_BRANCH:-main}"
-  before="$(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo '?')"
-  if git -C "$repo" fetch -q --depth 1 origin "$branch" && git -C "$repo" reset -q --hard FETCH_HEAD; then
-    printf '%s code update: %s -> %s (origin/%s)\n' \
-      "$(date -Is)" "$before" "$(git -C "$repo" rev-parse --short HEAD)" "$branch" >> "$LOG_DIR/weekly.log"
-  else
-    printf '%s code update FAILED; running %s as it is\n' "$(date -Is)" "$before" >> "$LOG_DIR/weekly.log"
-  fi
+  python3 "$HERE/update_code.py" --repo "$repo" --branch "$branch" >> "$LOG_DIR/weekly.log" 2>&1 || updated=$?
   # Each shallow fetch leaves the replaced commits' objects behind, and the
   # repo tracks about 48,000 wire files: .git reached 2.5 GB on the 38 GB disk
   # by 2026-11-13 (1.3 GB after a prune). The box never needs history, so
@@ -110,9 +110,16 @@ if [ "${CARTA_AUTO_UPDATE:-1}" = "1" ]; then
   fi
 fi
 
-bash "$HERE/run_pipeline.sh" "$@"
-rc=$?
-printf '%s pipeline run finished on %s with exit %d (0 ok, 1 task failed, 2 refused, 3 archive step failed, 6 only a known quality state is red, 75 already running)\n' \
+if [ "$updated" -eq 3 ] || [ "$updated" -gt 128 ] \
+   || git -C "$repo" rev-parse -q --verify refs/carta/updating >/dev/null 2>&1; then
+  rc=2
+  printf '%s %s run NOT started: the code update stopped halfway, or an earlier one did (update_code.py ended as %d); its tasks stay due\n' \
+    "$(date -Is)" "${CARTA_TIER:-weekly}" "$updated" >> "$LOG_DIR/weekly.log"
+else
+  bash "$HERE/run_pipeline.sh" "$@"
+  rc=$?
+fi
+printf '%s pipeline run finished on %s with exit %d (0 ok, 1 task failed, 2 refused, 3 archive step failed, 6 only a known quality state is red or a writer kept its old files, 75 already running)\n' \
   "$(date -Is)" "$(hostname)" "$rc" >> "$LOG_DIR/weekly.log"
 
 # T218-c: run_pipeline.py pings the heartbeat itself (success or /fail) before
