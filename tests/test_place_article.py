@@ -4,9 +4,11 @@ No network: `World` answers as Wikipedia and Wikidata do, with the articles that
 went wrong in the catalogue of 2026-12-26."""
 from __future__ import annotations
 
+import io
 import json
 import re
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -14,17 +16,23 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "pipeline") not in sys.path:
     sys.path.insert(0, str(ROOT / "pipeline"))
-if str(ROOT / "pipeline" / "audit") not in sys.path:
-    sys.path.insert(0, str(ROOT / "pipeline" / "audit"))
+for sub in ("pipeline/audit", "scripts/quality", "."):
+    if str(ROOT / sub) not in sys.path:
+        sys.path.insert(0, str(ROOT / sub))
 
 import audit_hero_images as audit  # noqa: E402
+import engine  # noqa: E402
 import harvest_images as hi  # noqa: E402
 import harvest_pageviews as hp  # noqa: E402
+import resolve_dest_articles as rd  # noqa: E402
+
+from pipeline.tasks import catalogue  # noqa: E402
 
 art = hi.ART
 EN = "https://en.wikipedia.org/wiki/"
 CITY, TOWN, VILLAGE, COMMUNE = "Q515", "Q3957", "Q532", "Q484170"
 FOOD, DYNASTY, MOUNTAIN, CASTLE, HUMAN = "Q2095", "Q164950", "Q8502", "Q23413", "Q5"
+SEAT, RIVER, WINE, STATION = "Q27971968", "Q4022", "Q2140699", "Q55488"
 
 # title: (lat, lon, types, other names, picture)
 ARTICLES = {
@@ -42,7 +50,15 @@ ARTICLES = {
     "Stirling Castle": (56.1238, -3.9469, [CASTLE], ["Stirling"], "Stirling_Castle.jpg"),
     "Karlstejn": (49.939, 14.188, [CASTLE], ["Karlstejn"], "Karlstejn.jpg"),
     "Rothwell (politician)": (53.75, -1.48, [HUMAN], ["Rothwell"], "Rothwell_at_a_desk.jpg"),
+    "Reading (UK Parliament constituency)": (51.45, -0.97, [SEAT], ["Reading"], "Reading_streets.jpg"),
+    "Nonette (river)": (45.48, 3.27, [RIVER], ["Nonette"], "Nonette_stream.jpg"),
+    "Nonette, Puy-de-Dome": (45.478, 3.275, [COMMUNE], ["Nonette"], "Nonette_village.jpg"),
+    "Maury AOC": (42.81, 2.59, [WINE], ["Maury"], "Maury_vines.jpg"),
+    "Spili Rethymnis": (35.219, 24.535, [VILLAGE], ["Spilion", "Spili"], "Spili_fountains.jpg"),
+    "Holt": (None, None, [TOWN], ["Holt"], "Holt_street.jpg"),
 }
+AT_WIKIDATA = {"Holt": (52.9, 1.09)}          # the article gives no coordinate, its item does
+LISTS = {"Rothwell"}                          # a page that only lists what bears the name
 
 
 def place(city, lat, lon, country="X", **more):
@@ -70,6 +86,10 @@ class World:
         if "wikipedia.org" in url:
             pages = []
             for t in params["titles"].split("|"):
+                if t in LISTS:
+                    pages.append({"title": t, "pageprops": {"wikibase_item": "Q1", "disambiguation": ""},
+                                  "coordinates": [{"lat": 53.75, "lon": -1.48}]})
+                    continue
                 if t not in ARTICLES:
                     pages.append({"title": t, "missing": True})
                     continue
@@ -77,12 +97,14 @@ class World:
                 pages.append({"title": t, "pageprops": {"wikibase_item": next(q for q, x in self.q.items() if x == t)},
                               **({"coordinates": [{"lat": lat, "lon": lon}]} if lat is not None else {})})
             return {"query": {"pages": pages}}
-        rows = []
-        for q in re.findall(r"wd:(Q\d+)", params["query"]):
+        rows = [{"i": {"value": "http://www.wikidata.org/entity/Q1"}, "t": {"value": "http://www.wikidata.org/entity/" + TOWN}}] \
+            if "wd:Q1 " in params["query"] and "rdfs:label" not in params["query"] else []
+        for q in (q for q in re.findall(r"wd:(Q\d+)", params["query"]) if q in self.q):
             types, names = ARTICLES[self.q[q]][2:4]
             asks_names = "rdfs:label" in params["query"]
             rows += [{"i": {"value": "http://www.wikidata.org/entity/" + q},
-                      **({"n": {"value": v}} if asks_names else {"t": {"value": "http://www.wikidata.org/entity/" + v}})}
+                      **({"n": {"value": v}} if asks_names else {"t": {"value": "http://www.wikidata.org/entity/" + v}}),
+                      **({"c": {"value": "Point(%s %s)" % AT_WIKIDATA[self.q[q]][::-1]}} if self.q[q] in AT_WIKIDATA else {})}
                      for v in (names if asks_names else types)]
         return {"results": {"bindings": rows}}
 
@@ -116,6 +138,33 @@ def test_why_an_article_is_refused():
     assert art.why_not(LAGOS, facts("Lagos, Portugal", missing=True)) == "no_article"
     assert art.why_not(LAGOS, facts("Lagos, Portugal", types=["Q1"])) == "unknown_kind"
     assert art.why_not(LAGOS, facts("Lagos, Portugal", types=[])) == "not_a_place"
+
+
+def test_what_only_bears_the_name_is_not_the_place():
+    reading, nonette = place("Reading", 51.454, -0.973), place("Nonette", 45.478, 3.275)
+    assert right(reading, "Reading (UK Parliament constituency)") == []
+    assert right(nonette, "Nonette (river)", "Nonette, Puy-de-Dome") == ["Nonette, Puy-de-Dome"]
+    assert right({**nonette, "place": {"class": "area"}}, "Nonette (river)", "Nonette, Puy-de-Dome") == \
+        ["Nonette, Puy-de-Dome", "Nonette (river)"]                         # a settlement goes first
+    assert right(place("Maury", 42.81, 2.59), "Maury AOC") == []
+    assert art.why_not(place("Tara", 41.6, 1.81), facts("Montserrat (mountain)", names=["Tara"])) == "not_a_place"
+    assert art.why_not(place("Tara", 41.6, 1.81, place={"class": "area"}),
+                       facts("Montserrat (mountain)", names=["Tara"])) is None
+
+
+def test_what_a_thing_is():
+    assert art.kind([CASTLE, TOWN]) == art.kind([SEAT, TOWN]) == art.kind([MOUNTAIN, CITY]) == "settlement"
+    assert art.kind([HUMAN]) == art.kind([STATION]) == art.kind([SEAT, "Q1"]) == art.kind([]) == "none"
+    assert art.kind([CASTLE, MOUNTAIN]) == "nature" and art.kind([RIVER]) == "river" and art.kind([CASTLE]) == "sight"
+    assert art.kind(["Q1"]) == "unknown"
+    assert set(json.loads(art.KINDS.read_text(encoding="utf-8"))["kinds"].values()) == \
+        {"settlement", "nature", "river", "sight", "none"}
+
+
+def test_the_item_fills_in_what_the_article_does_not_say():
+    assert right(place("Holt", 52.905, 1.09), "Holt") == ["Holt"]           # the coordinate
+    assert right(place("Spilion", 35.22, 24.53), "Spili Rethymnis") == ["Spili Rethymnis"]     # the other names
+    assert right(place("Rothwell", 53.75, -1.48), "Rothwell") == []         # a page that lists the name
 
 
 def test_a_castle_counts_only_where_the_catalogue_lists_that_castle():
@@ -156,6 +205,36 @@ def test_a_refusal_is_never_read_as_an_answer():
             right(LAGOS, "Lagos, Portugal", world=World(no=n))
 
 
+@pytest.mark.parametrize("answer", [
+    urllib.error.HTTPError("https://en.wikipedia.org", 429, "Too many requests", {}, None),
+    TimeoutError(), b"<html>busy</html>", b'{"error": {"code": "maxlag"}}'])
+def test_the_real_question_raises_when_the_answer_is_no_answer(monkeypatch, answer):
+    asked = []
+
+    def urlopen(req, timeout):
+        asked.append(req)
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(answer)
+    monkeypatch.setattr(art.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(art.time, "sleep", lambda s: None)
+    with pytest.raises(art.Refused):
+        art.about(LAGOS, [EN + "Lagos,_Portugal"], art.ask)
+    assert len(asked) == 1
+    agent = asked[0].get_header("User-agent")
+    assert agent and "@" not in agent and "http" not in agent
+
+
+def test_a_pause_after_every_question(monkeypatch):
+    slept = []
+    monkeypatch.setattr(art.urllib.request, "urlopen", lambda req, timeout: io.BytesIO(b'{"query": {}}'))
+    monkeypatch.setattr(art.time, "sleep", slept.append)
+    art.ask("https://en.wikipedia.org/w/api.php", {})
+    assert slept == [art.PAUSE_S] and art.PAUSE_S >= 5
+    for module in (hi, audit):
+        assert "@" not in module.HEADERS["User-Agent"]
+
+
 # ── the photo harvest ───────────────────────────────────────────────────────
 
 def hit(title):
@@ -192,10 +271,86 @@ def test_a_flag_or_a_map_is_no_photo_also_from_the_right_article(wiki, monkeypat
     assert hi.best_page(LAGOS) is None
 
 
+def test_a_title_to_try_first_passes_the_same_rule(wiki, monkeypatch):
+    monkeypatch.setattr(hi, "TITLE_OVERRIDES", {"Lagos": "Montserrat"})
+    assert hi.best_page(LAGOS)["title"] == "Lagos, Portugal"
+    monkeypatch.setattr(hi, "TITLE_OVERRIDES", {"Lagos": "Lagos, Portugal"})
+    wiki.questions.clear()
+    assert hi.best_page(LAGOS)["title"] == "Lagos, Portugal" and len(wiki.questions) == 2
+    monkeypatch.setitem(ARTICLES, "Lagos, Portugal", (*ARTICLES["Lagos, Portugal"][:4], "Lagos_locator_map.png"))
+    assert hi.best_page(LAGOS) is None
+
+
+@pytest.fixture
+def stored(tmp_path, monkeypatch):
+    """harvest_images.harvest on a store of its own; best_page answers from `found`, "no" refuses."""
+    f = tmp_path / "stored.json"
+    monkeypatch.setattr(hi, "CACHE", f)
+    monkeypatch.setattr(hi, "DELAY_S", 0)
+    asked = []
+
+    def run(before, found, reg, refresh=False):
+        f.write_text(json.dumps(before), encoding="utf-8")
+        asked.clear()
+
+        def best_page(d, row=None):
+            asked.append((d["city"], row))
+            if found[d["city"]] == "no":
+                raise art.Refused("429")
+            return found[d["city"]]
+        monkeypatch.setattr(hi, "best_page", best_page)
+        monkeypatch.setattr(art, "registry", lambda: reg)
+        out = hi.harvest({k: {"city": k} for k in "abcd"}, refresh=refresh)
+        assert json.loads(f.read_text(encoding="utf-8")) == out
+        return out, asked
+    return run
+
+
+def test_a_refusal_ends_the_harvest_and_is_no_miss(stored, tmp_path):
+    off = lists(tmp_path, False, {})
+    out, asked = stored({"a": hit("Lagos")}, {"b": hit("Windsor, Berkshire"), "c": "no"}, off)
+    assert set(out) == {"a", "b"} and [c for c, _ in asked] == ["b", "c"]
+
+
+def test_a_refresh_loses_no_record_at_a_refusal(stored, tmp_path):
+    before = {"a": hit("Lagos"), "b": {**hit("Eu, Seine-Maritime"), "source": "commons_audit"}, "c": hit("Sandwich"), "d": hit("Dartmouth")}
+    out, asked = stored(before, {"a": hit("Lagos, Portugal"), "c": "no"}, lists(tmp_path, False, {}), refresh=True)
+    assert out == {**before, "a": hit("Lagos, Portugal")} and [c for c, _ in asked] == ["a", "c"]
+    out, asked = stored(before, {}, lists(tmp_path, False, {}))
+    assert out == before and asked == []                                    # without refresh nothing is asked
+
+
+def test_the_harvest_follows_the_list(stored, tmp_path):
+    row = {"article": EN + "Eu,_Seine-Maritime"}
+    out, asked = stored({}, dict.fromkeys("abcd"), lists(tmp_path, True, {"a": {"hero": None}, "b": row}))
+    assert asked == [("b", row), ("c", None), ("d", None)] and "a" not in out
+
+
 def test_a_decided_article_is_taken_as_it_is(wiki):
     row = {"article": EN + "Stirling_Castle"}
     assert hi.best_page(place("Stirling", 56.117, -3.94), row)["title"] == "Stirling Castle"
     assert not wiki.questions
+    assert hi.best_page(EU, {"article": EN + "House_of_Windsor"}) is None       # its picture is a badge
+
+
+def test_a_search_gives_its_best_five_first(monkeypatch):
+    pages = [{"title": t, "index": i, "fullurl": EN + t, "original": {"source": "https://x/%s.jpg" % t}} for t, i in (("b", 2), ("a", 1))]
+    asked = []
+    monkeypatch.setattr(hi, "fetch", lambda params: asked.append(params) or {"query": {"pages": [*pages, {"title": "c", "index": 3}]}})
+    assert [h["title"] for h in hi.by_search("x")] == ["a", "b"] and asked[0]["gsrlimit"] == "5"
+    monkeypatch.setattr(hi, "fetch", lambda params: None)
+    assert hi.by_search("x") == []
+
+
+@pytest.mark.parametrize("cmd, refresh", [("harvest", False), ("refresh", True)])
+def test_the_command_refresh_asks_again(monkeypatch, cmd, refresh):
+    seen = []
+    monkeypatch.setattr(sys, "argv", ["harvest_images.py", cmd])
+    monkeypatch.setattr(hi, "load_json", lambda p: {"destinations": {}})
+    monkeypatch.setattr(hi, "harvest", lambda dests, refresh=False: seen.append(refresh) or {})
+    monkeypatch.setattr(hi, "patch", lambda got: None)
+    hi.main()
+    assert seen == [refresh]
 
 
 # ── the list of decisions ───────────────────────────────────────────────────
@@ -237,7 +392,7 @@ def test_the_tracked_list_holds_whole_rows():
     data = json.loads(art.REGISTRY.read_text(encoding="utf-8"))
     for did, row in data["places"].items():
         assert set(row) & {"article", "hero"}, did
-        assert row.get("article") is None or art.pair_of(row["article"]), did
+        assert "article" not in row or art.pair_of(row["article"]), did      # no place without an article
         hero = row.get("hero")
         if hero:
             assert hero["url"].startswith("https://upload.wikimedia.org/") and hero["w"] and hero["h"], did
@@ -278,13 +433,91 @@ def test_the_patch_gives_no_place_a_flag(master, tmp_path):
 
 def test_the_readers_are_of_the_decided_article(tmp_path):
     dest = {**LAGOS, "image": {"page": EN + "Lagos"}}
-    reg = lists(tmp_path, True, {"a": {"article": EN + "Lagos,_Portugal"}, "b": {"article": None}, "c": {"hero": None}})
+    reg = lists(tmp_path, True, {"a": {"article": EN + "Lagos,_Portugal"}, "c": {"hero": None}})
     assert hp.article_of("a", dest, {}, reg) == EN + "Lagos,_Portugal"
-    assert hp.article_of("b", dest, {}, reg) is None                    # no article: not measured, never another's
     assert hp.article_of("c", dest, {}, reg) == EN + "Lagos"
     commons = {**LAGOS, "image": {"page": "https://commons.wikimedia.org/wiki/File:X.jpg"}}
     assert hp.article_of("d", commons, {"d": {"url": EN + "Y"}}, reg) == EN + "Y"
     assert hp.article_of("CGN", dest, {}, reg) == hp.FAME_ARTICLE_OVERRIDES["CGN"]
+    assert hp.article_of("d", {**LAGOS, "image": None}, {}, reg) is None
+
+
+def test_a_decided_article_replaces_the_stored_readers(tmp_path, monkeypatch):
+    f = tmp_path / "readers.json"
+    monkeypatch.setattr(hp, "DEST_CACHE", f)
+    monkeypatch.setattr(hp, "FAME_ARTICLE_OVERRIDES", {})
+    monkeypatch.setattr(hp, "ITEM_DELAY_S", 0)
+    asked = []
+    monkeypatch.setattr(hp.ea, "pageviews_avg", lambda url: asked.append(url) or 60)
+    data = {"destinations": {"holt": {"image": {"page": EN + "United_Kingdom"}}, "eu": {"image": {"page": EN + "Eu"}}}}
+    places = {"holt": {"article": EN + "Holt,_Norfolk"}}
+    for on, readers in ((False, 18823), (True, 60)):
+        f.write_text(json.dumps({"holt": 18823, "eu": 5}), encoding="utf-8")
+        monkeypatch.setattr(art, "registry", lambda: lists(tmp_path, on, places))
+        hp.harvest_dests(data)
+        out = json.loads(f.read_text(encoding="utf-8"))
+        assert out["holt"] == readers and out["eu"] == 5
+    assert asked == [EN + "Holt,_Norfolk"]
+    hp.harvest_dests(data)
+    assert len(asked) == 1                                  # once, then the count stands
+
+
+@pytest.mark.parametrize("total, measurable, cleared", [(0, 0, False), (3000, 2990, True), (3000, 2900, False)])
+def test_the_stored_readers_go_only_when_they_can_come_back(tmp_path, monkeypatch, total, measurable, cleared):
+    f = tmp_path / "dest_pageviews.json"
+    f.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(catalogue, "CACHE", tmp_path)
+    monkeypatch.setattr(catalogue, "run_cmd", lambda cmd: 0)
+    monkeypatch.setattr(catalogue, "_fame_measurable", lambda: (total, measurable))
+    assert catalogue.fame_step(None) and f.exists() is not cleared
+
+
+def test_a_place_counts_as_measurable_by_the_article_its_readers_come_from(tmp_path, monkeypatch):
+    (tmp_path / "app_data").mkdir()
+    (tmp_path / "app_data" / "app_data.json").write_text(json.dumps({"destinations": {
+        "a": {"image": {"page": EN + "Lagos"}}, "b": {"image": None}, "c": {"image": None}, "CGN": {}}}), encoding="utf-8")
+    monkeypatch.setattr(catalogue, "ROOT", tmp_path)
+    monkeypatch.setattr(catalogue, "CACHE", tmp_path)
+    monkeypatch.setattr(hp, "FAME_ARTICLE_OVERRIDES", {"CGN": EN + "Cologne"})
+    reg = lists(tmp_path, True, {"b": {"article": EN + "Eu,_Seine-Maritime", "hero": None}})
+    monkeypatch.setattr(art, "registry", lambda: reg)
+    assert catalogue._fame_measurable() == (4, 3)
+
+
+# ── the article of a place without a photo ──────────────────────────────────
+
+@pytest.fixture
+def resolver(monkeypatch):
+    """resolve_dest_articles.main with the searches answered from `routes`; returns what it writes."""
+    def run(dests, world, **routes):
+        written = {}
+        monkeypatch.setattr(sys, "argv", ["resolve_dest_articles.py", "--all"])
+        monkeypatch.setattr(rd, "DELAY_S", 0)
+        monkeypatch.setattr(rd, "_api_errors", [])
+        monkeypatch.setattr(rd, "load_json", lambda p: {"destinations": dests} if p == rd.MASTER else {})
+        monkeypatch.setattr(rd, "atomic_write_json", lambda p, out: written.update(out))
+        for route in ("by_title", "by_search", "geosearch"):
+            found = [{"title": t, "url": EN + t.replace(" ", "_"), "lat": (ARTICLES[t][0] or AT_WIKIDATA[t][0]),
+                      "lon": (ARTICLES[t][1] or AT_WIKIDATA[t][1]), "rank": i} for i, t in enumerate(routes.get(route, []))]
+            monkeypatch.setattr(rd, route, lambda *a, _found=found: _found)
+        monkeypatch.setattr(rd.ART.about, "__defaults__", (world,))
+        rd.main()
+        return {k: v["title"] for k, v in written.items()}
+    return run
+
+
+def test_the_resolver_asks_the_rule_and_goes_on_to_the_next_route(resolver):
+    reading = {"r": place("Reading", 51.454, -0.973)}
+    for route in ("by_title", "by_search", "geosearch"):
+        assert resolver(reading, World(), **{route: ["Reading (UK Parliament constituency)"]}) == {}
+    nonette = {"n": place("Nonette", 45.478, 3.275)}
+    assert resolver(nonette, World(), by_title=["Nonette (river)"], by_search=["Nonette, Puy-de-Dome"]) == {"n": "Nonette, Puy-de-Dome"}
+
+
+def test_the_resolver_stops_at_a_refusal(resolver, capsys):
+    two = {"a": dict(LAGOS), "b": dict(LAGOS)}
+    assert resolver(two, World(no=2), by_title=["Lagos, Portugal"]) == {"a": "Lagos, Portugal"}
+    assert "STOPPED at 2 of 2" in capsys.readouterr().out
 
 
 # ── the hero audit ──────────────────────────────────────────────────────────
@@ -292,11 +525,11 @@ def test_the_readers_are_of_the_decided_article(tmp_path):
 @pytest.fixture
 def finder(monkeypatch):
     """best_replacement with every finder stubbed: what does it ask for?"""
-    asked = {"views": [], "leads": [], "near": 0}
+    asked = {"views": [], "leads": [], "near": []}
     monkeypatch.setattr(audit, "view_candidates", lambda city: asked["views"].append(city) or [])
     monkeypatch.setattr(audit, "lead_image", lambda lang, t: asked["leads"].append(t))
     monkeypatch.setattr(audit, "article_images", lambda url, city: [])
-    monkeypatch.setattr(audit, "geosearch_images", lambda *a, **k: asked.update(near=asked["near"] + 1) or [])
+    monkeypatch.setattr(audit, "geosearch_images", lambda *a, **k: asked["near"].append(k.get("radius")) or [])
     monkeypatch.setattr(audit, "_rank_and_pick", lambda ordered, d, cache, exclude=(): None)
     monkeypatch.setattr(audit.ART.about, "__defaults__", (World(),))
     return asked
@@ -309,7 +542,7 @@ def test_the_audit_reads_only_articles_about_the_place(finder):
 
 def test_the_audit_goes_by_coordinate_when_no_article_is_right(finder):
     audit.best_replacement({**LAGOS, "image": {"page": EN + "Lagos"}}, {})
-    assert finder["leads"] == [] and finder["views"] == [] and finder["near"] == 1
+    assert finder["leads"] == [] and finder["views"] == [] and finder["near"] == [6000]
 
 
 def test_the_audit_follows_a_decided_article(finder):
@@ -318,26 +551,38 @@ def test_the_audit_follows_a_decided_article(finder):
 
 
 def test_the_audit_leaves_a_decided_photo_alone_and_stops_at_a_refusal(monkeypatch, tmp_path):
-    reg = lists(tmp_path, True, {"a": {"hero": None}})
+    row = {"article": EN + "Lagos,_Portugal"}
+    reg = lists(tmp_path, True, {"a": {"hero": None}, "b": row})
     monkeypatch.setattr(audit.ART, "registry", lambda: reg)
     monkeypatch.setattr(audit, "load_json", lambda *a, **k: {})
     seen = []
 
     def replacement(d, meta, coords_only=False, row=None):
-        seen.append(d["city"])
+        seen.append((d["city"], row))
         if d["city"] == "c":
             raise audit.ART.Refused("429")
     monkeypatch.setattr(audit, "best_replacement", replacement)
     dests = {k: {"city": k} for k in "abcd"}
     report = audit.fix(dests, {"flagged": [], "missing": list("abcd"), "counts": {}}, dry_run=True)
-    assert seen == ["b", "c"] and report["unfixed"] == ["b"]
+    assert seen == [("b", row), ("c", None)] and report["unfixed"] == ["b"]
+
+
+def test_the_duplicates_pass_leaves_a_decided_photo_alone(monkeypatch, tmp_path):
+    reg = lists(tmp_path, True, {"b": {"hero": HERO}})
+    monkeypatch.setattr(audit.ART, "registry", lambda: reg)
+    monkeypatch.setattr(audit, "load_json", lambda *a, **k: {})
+    seen = []
+    monkeypatch.setattr(audit, "best_replacement", lambda d, meta, **k: seen.append(d["city"]))
+    shared = {"url": HERO["url"]}
+    dests = {"a": place("a", 1.0, 1.0, image=shared, rating={"fame": 9}), "b": place("b", 20.0, 1.0, image=shared),
+             "c": place("c", 40.0, 1.0, image=shared)}
+    audit.dupes(dests, dry_run=True)
+    assert seen == ["c"]
 
 
 # ── the line without network ────────────────────────────────────────────────
 
 def test_one_article_for_two_places_far_apart_is_counted():
-    sys.path.insert(0, str(ROOT / "scripts" / "quality"))
-    import engine
     uk = {"page": EN + "United_Kingdom"}
     dests = {"morley": place("Morley", 53.75, -1.6, image=uk), "holt": place("Holt", 52.9, 1.09, image=uk),
              "krk": place("Krk", 45.03, 14.57, image={"page": EN + "Krk"}),

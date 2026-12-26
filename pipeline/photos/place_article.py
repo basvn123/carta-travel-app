@@ -9,10 +9,11 @@ house, Sandwich the food, and Morley had the readers of "United Kingdom": 111 of
 An article counts for a place only when its Wikidata item
   1. lies near the place: 25 km, 60 km for an area (a coast, a valley, a lake);
   2. carries the place's name, in any language;
-  3. is a settlement or a municipality, or a piece of nature or a region of that
-     name. A castle, an abbey or a bridge counts only where the catalogue lists
-     that very thing: the article's own title is the place's name, not one of its
-     other names ("Dartmouth" is also said of the naval college there).
+  3. is a settlement, a municipality or a region. A lake or a mountain counts
+     where the article's own title is the place's name, a river only for an area
+     (Nonette is a village and the river through it), and a castle, an abbey or
+     a bridge only where it stands at the place's own point: then the catalogue
+     lists that very thing. A constituency, a station or a wine never counts.
 What a person decided stands in place_articles.json and wins over the rule: the
 right article of a place, and for a repaired place its hero photo (null: there
 is no right photo, the app shows its own empty state). That list does nothing
@@ -24,6 +25,7 @@ what was not asked is not judged.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import re
@@ -38,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "place_articles.json"
 KINDS = HERE / "place_article_kinds.json"
 
-KM, AREA_KM, THING_KM = 25.0, 60.0, 3.0
+KM, AREA_KM, SIGHT_KM = 25.0, 60.0, 3.0
 PAUSE_S = 5.0
 UA = "place-article-check/1.0"
 _PLAIN = str.maketrans({"ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i", "æ": "ae", "œ": "oe", "ß": "ss", "þ": "th"})
@@ -87,12 +89,13 @@ _kinds = None
 
 
 def kind(types):
-    """settlement | nature | thing | none, from the item's Wikidata types."""
+    """settlement | nature | river | sight | none, from the item's Wikidata types; unknown when none is in the list."""
     global _kinds
     if _kinds is None:
         _kinds = json.loads(KINDS.read_text(encoding="utf-8"))["kinds"]
-    found = {_kinds.get(t, "unknown") for t in types or []}
-    return next((k for k in ("none", "settlement", "nature", "thing", "unknown") if k in found), "none")
+    found = {_kinds.get(t) for t in types or []}
+    known = next((k for k in ("settlement", "nature", "river", "sight", "none") if k in found), None)
+    return known or ("unknown" if found else "none")
 
 
 def why_not(dest, art):
@@ -102,21 +105,24 @@ def why_not(dest, art):
     away = km_from(dest, art)
     if away is None:
         return "no_coordinate"
-    if away > (AREA_KM if (dest.get("place") or {}).get("class") == "area" else KM):
+    area = (dest.get("place") or {}).get("class") == "area"
+    if away > (AREA_KM if area else KM):
         return "far"
     ours, k = names(dest.get("city")), kind(art.get("types"))
     title = names(re.sub(r"\s*\(.*?\)|,.*", "", art.get("title") or ""))
     if not ours & (title | {fold(n) for n in art.get("names") or []}):
         return "other_name"
-    if k == "thing" and away <= THING_KM and ours & title:
-        return None
-    return None if k in ("settlement", "nature") else "not_a_place" if k in ("thing", "none") else "unknown_kind"
+    if k == "unknown":
+        return "unknown_kind"
+    itself = bool(ours & title)
+    fits = {"settlement": True, "nature": area or itself, "river": area, "sight": itself and away <= SIGHT_KM}
+    return None if fits.get(k) else "not_a_place"
 
 
 # ── what a person decided ───────────────────────────────────────────────────
 
 def registry(path=REGISTRY):
-    """{"on": bool, "places": {id: {"article": url or null, "hero": {...} or null}}}"""
+    """{"on": bool, "places": {id: {"article": url, "hero": {...} or null}}}, each of the two only where it was decided."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return {"on": data.get("on") is True, "places": data.get("places") or {}}
 
@@ -148,8 +154,10 @@ def ask(url, params):
     try:
         with urllib.request.urlopen(req, timeout=90) as r:
             out = json.loads(r.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, ValueError, OSError) as exc:
         raise Refused(f"{urllib.parse.urlparse(url).netloc}: {exc}") from exc
+    if not ("query" in out or "results" in out):     # an error can come with status 200
+        raise Refused(f"{urllib.parse.urlparse(url).netloc}: {(out.get('error') or {}).get('code') or 'no answer in it'}")
     time.sleep(PAUSE_S)
     return out
 
@@ -157,7 +165,7 @@ def ask(url, params):
 def _pages(wiki, titles, ask):
     q = ask(f"https://{wiki}.wikipedia.org/w/api.php", {
         "action": "query", "format": "json", "formatversion": 2, "redirects": 1, "prop": "coordinates|pageprops",
-        "colimit": "max", "ppprop": "wikibase_item|disambiguation", "titles": "|".join(titles)}).get("query") or {}
+        "colimit": "max", "ppprop": "wikibase_item|disambiguation", "titles": "|".join(titles)})["query"]
     to = {x["from"]: x["to"] for x in (q.get("normalized") or []) + (q.get("redirects") or [])}
     pages = {p["title"]: p for p in q.get("pages") or []}
     out = {}
@@ -219,20 +227,13 @@ def add_names(arts, ask=ask):
                 a["names"].append(row["n"])
 
 
-def judge(rows, ask=ask):
-    """{id: reason or None} for [(id, dest, article url)]. Names are asked only where the title is another one."""
-    pairs = {did: pair_of(url) for did, _, url in rows}
-    arts = facts([p for p in pairs.values() if p], ask)
-    first = {did: why_not(dest, arts.get(pairs[did])) for did, dest, _ in rows}
-    add_names([arts[pairs[did]] for did, why in first.items() if why == "other_name"], ask)
-    return {did: why_not(dest, arts.get(pairs[did])) if first[did] == "other_name" else first[did] for did, dest, _ in rows}
-
-
 def about(dest, urls, ask=ask):
-    """Those of these article urls that are about the place, in the order given."""
+    """Those of these article urls that are about the place: a settlement first, else in the order given."""
     urls = [u for u in dict.fromkeys(urls) if pair_of(u)]
-    why = judge([(u, dest, u) for u in urls], ask) if urls else {}
-    return [u for u in urls if why[u] is None]
+    arts = facts([pair_of(u) for u in urls], ask) if urls else {}
+    add_names([a for a in arts.values() if why_not(dest, a) == "other_name"], ask)
+    return sorted((u for u in urls if why_not(dest, arts[pair_of(u)]) is None),
+                  key=lambda u: kind(arts[pair_of(u)]["types"]) != "settlement")
 
 
 # ── the repaired heroes ─────────────────────────────────────────────────────

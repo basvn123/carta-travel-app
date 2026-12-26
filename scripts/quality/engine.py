@@ -354,7 +354,7 @@ def _article_of_two_places(data: dict, now: datetime, public: Path | None = None
     by_article: dict = {}
     for did, d in (data.get("destinations") or {}).items():
         pair = art.pair_of((d.get("image") or {}).get("page")) if isinstance(d, dict) and not d.get("gateway_of") else None
-        at = (d.get("city_lat") or d.get("lat"), d.get("city_lon") or d.get("lon")) if pair else (None, None)
+        at = [d[c] if d.get(c) is not None else d.get(c[5:]) for c in ("city_lat", "city_lon")] if pair else [None]
         if None not in at:
             by_article.setdefault(pair, []).append(at)
     if not by_article:

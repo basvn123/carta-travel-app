@@ -87,7 +87,7 @@ BACKOFFS = [5, 15, 30]
 BATCH = 50                      # titles per API call (the anonymous limit)
 
 HEADERS = {
-    "User-Agent": "CartaTravelApp/1.0 (portfolio project; contact data@carta-europetravel.com)",
+    "User-Agent": "CartaTravelApp/1.0 (open-data destination catalogue)",
     "Accept": "application/json",
 }
 

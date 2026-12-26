@@ -72,7 +72,7 @@ BACKOFFS = [5, 15, 30]
 IMAGE_MODEL = "wikipedia_pageimage_v1"
 
 HEADERS = {
-    "User-Agent": "CartaTravelApp/1.0 (portfolio project; contact data@carta-europetravel.com)",
+    "User-Agent": "CartaTravelApp/1.0 (open-data destination catalogue)",
     "Accept": "application/json",
 }
 
@@ -177,24 +177,17 @@ def by_search(query):
 
 # Ambiguous / compound names where the plain city string resolves to a
 # disambiguation page or the wrong place. Maps city -> the exact Wikipedia title
-# of the best lead-image article.
+# to try first; it passes the same rule as any other. An article that is not
+# about the place itself needs a row in photos/place_articles.json (D17).
 TITLE_OVERRIDES = {
-    # Alghero & Spis Castle have no API-exposed lead image; fall back to their
-    # region / the paired UNESCO town, which do.
-    "Alghero": "Sardinia",
-    "Kerry": "Ring of Kerry",
     "Newcastle": "Newcastle upon Tyne",
     "St Ives": "St Ives, Cornwall",
-    "Auschwitz / Wieliczka": "Wieliczka Salt Mine",
     "Spis Castle & Levoca": "Levoca",
     "Spiš Castle & Levoča": "Levoča",
     # Nordic / parenthetical names whose plain string hits a disambiguation page
     # or an article with no API-exposed lead image; point at the real one.
     "Roros": "Røros (town)",
-    "Fort William (Glencoe)": "Ben Nevis",
     "Glen Coe": "Glencoe, Highland",
-    "Tarifa": "Baelo Claudia",                 # town article has no API lead image
-    "Camargue": "Saintes-Maries-de-la-Mer",    # park article has no lead image
 }
 
 
@@ -225,16 +218,14 @@ def best_page(dest, row=None):
     city = clean_city(dest)
     country = (dest.get("country") or "").strip()
     override = TITLE_OVERRIDES.get(raw_city) or TITLE_OVERRIDES.get(city)
-    if override:
-        hit = by_exact_title(override) or by_rest_summary(override)
-        if hit and not _wrong_picture(dest, hit):
-            return hit
     # Compound names ("Auschwitz / Wieliczka") - try the leading part too.
     head = re.split(r"\s*[\/&]\s*|\s+and\s+", city)[0].strip()
     steps = [lambda: [by_exact_title(city)],
              lambda: [by_rest_summary(city)],      # pages with no pageimages lead
              lambda: [by_exact_title(f"{city}, {country}")],
              lambda: by_search(f"{city} {country}")]
+    if override:
+        steps = [lambda: [by_exact_title(override)], lambda: [by_rest_summary(override)], *steps]
     if head != city:
         steps += [lambda: [by_exact_title(head)], lambda: [by_rest_summary(head)],
                   lambda: by_search(f"{head} {country}")]
@@ -248,11 +239,13 @@ def best_page(dest, row=None):
     return None
 
 
-def harvest(dests, resume=True):
-    cache = {}
-    if resume and CACHE.exists():
-        cache = load_json(CACHE)
-    todo = [(i, d) for i, d in dests.items() if i not in cache or cache[i] is None]
+def harvest(dests, refresh=False):
+    """Ask for the places without a photo. `refresh` asks for the others again
+    too, but not for the picks of audit_hero_images.py (no harvest can find
+    those again); an old record stands until its new one is in."""
+    cache = load_json(CACHE) if CACHE.exists() else {}
+    todo = [(i, d) for i, d in dests.items()
+            if not cache.get(i) or (refresh and cache[i].get("source") != "commons_audit")]
     print(f"Harvesting Wikipedia images: {len(todo)} to fetch, {len(cache)} cached")
     reg = ART.registry()
     for n, (did, d) in enumerate(todo, 1):
@@ -336,21 +329,8 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     data = load_json(PRIMARY)
     dests = data.get("destinations", {})
-    if cmd == "refresh" and CACHE.exists():
-        # A refresh re-fetches every Wikipedia lead image, and for hundreds of
-        # small towns that lead image is the locator map or the coat of arms
-        # audit_hero_images.py already replaced. Those picks are kept: they are
-        # the only records here that no re-harvest can reproduce.
-        keep = {did: rec for did, rec in (load_json(CACHE) or {}).items()
-                if isinstance(rec, dict) and rec.get("source") == "commons_audit"}
-        CACHE.unlink()
-        if keep:
-            atomic_write_json(CACHE, keep)
-            print(f"  refresh: kept {len(keep)} audited heroes, dropped the rest")
     if cmd in ("all", "harvest", "refresh"):
-        # resume=True on a refresh too: the cache now holds only the audited
-        # picks, and those are exactly what must survive the re-harvest.
-        cache = harvest(dests, resume=True)
+        cache = harvest(dests, refresh=cmd == "refresh")
     else:
         cache = None
     if cmd in ("all", "patch", "refresh"):

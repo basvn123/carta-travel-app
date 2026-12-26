@@ -97,6 +97,9 @@ def harvest_dests(data):
     # never asked. resolve_dest_articles.py finds those by geosearch.
     articles = _load(ROOT / "cache" / "dest_articles.json")
     reg = ART.registry()
+    # A decided article is asked again even where a count of the old one stands, as the overrides are.
+    FAME_ARTICLE_OVERRIDES.update({did: row["article"] for did, row in reg["places"].items()
+                                   if reg["on"] and "article" in row})
     todo = []
     skipped_no_url = 0
     for did, d in data["destinations"].items():
