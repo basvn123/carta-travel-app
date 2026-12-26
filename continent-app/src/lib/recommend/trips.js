@@ -24,6 +24,7 @@ import { budgetRulerFor, dayBasisSpend } from '../budgetBasis.js';
 import { foodOf } from './adapters/food.js';
 import { localFares } from './adapters/local.js';
 import { round2 } from '../math.js';
+import { bedEur } from '../price/gaps.js';
 import { destAnchor } from '../origins.js';
 import { movedOnto } from './flightDays.js';
 import { hasExtras, normalizeExtras } from '../price/extras.js';
@@ -152,7 +153,8 @@ export function priceFloor(c, input, qdata = quoteData(input)) {
   const stayCosts = stayCostsOf(stopDetails, state, destinations);
   const live = (id) => SLOT_ROWS.some((r) => r.id === id && r.status === 'live');
   // The same tests as the stay and food adapters.
-  const stay = live('stay') && stayCosts.some((x) => x?.accom);
+  const stay = live('stay') && stayCosts.some((x) => x?.accom)
+    && !stopDetails.some((x, i) => x.dest && x.nights > 0 && bedEur(stayCosts[i]) == null);
   const per = stayCosts.filter((x) => x && x.nights);
   const food = live('food') && per.length > 0 && per.every((x) => foodOf(x) != null);
   const head = Math.max(1, tripParty(state).groupSize);

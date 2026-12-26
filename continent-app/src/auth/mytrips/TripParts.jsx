@@ -23,7 +23,7 @@ import { LoopGlyph } from './cardGlyphs.jsx';
  *  is never a day multiplied back up. Null without a figure. */
 // eslint-disable-next-line react-refresh/only-export-components -- a pure helper the panel shares
 export function tripInUnit(figure, choices) {
-  if (!figure) return null;
+  if (!figure || figure.noBed) return null;
   const u = priceUnit(choices);
   const party = Math.max(1, figure.party || 1);
   if (u.span === 'trip') return u.group ? figure.total : figure.perPerson;

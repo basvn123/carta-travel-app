@@ -6,7 +6,7 @@
  * a person. Returns { over, gap } in euros, or null without a budget.
  */
 import { budgetKind, dayBasisSpend, dayHeads } from '../../lib/budgetBasis.js';
-import { spendStanding } from '../../lib/price/gaps.js';
+import { leftOutOf, spendStanding } from '../../lib/price/gaps.js';
 
 /** The people a day budget divides by: every head the caller counts, by the one rule (dayHeads). */
 export function budgetHeads(priced, party = 1) {
@@ -23,5 +23,7 @@ export function budgetCheck(priced, budget, { party = 1, nights = 0 } = {}) {
   // G12 (L1): the same basis the finder's ruler uses (lib/budgetBasis.js).
   const spent = budgetKind(budget) === 'total' ? priced.perPerson : daySpent(priced, party, nights);
   const { state, delta } = spendStanding(spent, Number(budget.eur), { slack: 0 });
+  // Without a stop's bed the sum is a floor: it can prove a trip too dear, never within budget.
+  if (state !== 'over' && leftOutOf(priced.missing, 'bed').length) return null;
   return delta == null ? null : { over: state === 'over', gap: Math.round(Math.abs(delta)) };
 }

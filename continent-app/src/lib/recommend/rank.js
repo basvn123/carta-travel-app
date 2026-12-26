@@ -28,7 +28,7 @@ import { chooseOption } from './slots.js';
 import { buildTrips, keepHidden, repriceTrip, tripId } from './trips.js';
 import { tasteFor } from './candidates.js';
 import { tripFit, reasonsFor, catchFor } from './reasons.js';
-import { partialLastKey, slotsLeaveOut } from '../price/gaps.js';
+import { bedGap, partialLastKey, slotsLeaveOut } from '../price/gaps.js';
 import { isOn } from '../flags.js';
 import { MATCH } from '../match.js';
 import { flightLeverKeys } from './adapters/flight.js';
@@ -177,9 +177,9 @@ export function priorityPull(trips, settings, levers = null) {
   const out = new Map();
   let keys = null;
   if (settings.priority === 'price') {
-    // E1: a trip that leaves a part out sorts after the complete ones, not first as the cheapest.
+    // A trip that leaves a part out (E1), or a bed (always), sorts after the complete ones, not first as the cheapest.
     keys = new Map(trips.map((t) => [t.id, Number.isFinite(t.total?.perPerson)
-      ? (isOn('E1') ? partialLastKey({ eur: t.total.perPerson, complete: !slotsLeaveOut(t.slots) }) : [t.total.perPerson]) : null]));
+      ? partialLastKey({ eur: t.total.perPerson, complete: !(isOn('E1') ? slotsLeaveOut(t.slots) : bedGap(t.slots)) }) : null]));
   } else if (settings.priority === 'comfort' && !levers?.flight) {
     keys = flightLeverKeys(trips, 'quickest');
   }
@@ -395,6 +395,7 @@ const CENT = 0.01;
  *        sink       [least, most] the budget sink can take off if fully priced
  *        out        true when a ceiling is sure to take it out of the list
  *        price      a floor of its total a person (priorityPull's key), or null
+ *        noBed      true when a town of it has no bed price: it sorts after the others whatever its floor
  *        hi, lo     the best and worst score with the pull room (pullRoom)
  *        hiFull     the best score if it turns out fully priced }
  * Sound by construction: the floor never passes what the quote returns, the
@@ -429,6 +430,7 @@ export function boundFrom({ id, qualified, been, part }, floor, settings) {
   return {
     id, qualified, been, part, unpriced, sink, out,
     price: floor && Number.isFinite(floor.perPerson) ? floor.perPerson : null,
+    noBed: Boolean(floor) && !floor.stay,
     // A trip that may end with a "Not yet" line gets no sink then.
     hi: unpriced === false ? hiFull : part + room,
     hiFull,
@@ -464,6 +466,8 @@ export function pullRange(priced, pending, settings, levers = null) {
   if (settings?.priority !== 'price' || levers) return null;
   const prices = priced.map((x) => x.total?.perPerson);
   if (!prices.every(Number.isFinite) || !pending.every((b) => Number.isFinite(b.price))) return null;
+  // A trip without its beds stands last, not where its total says.
+  if (priced.some((x) => bedGap(x.slots)) || pending.some((b) => b.noBed)) return null;
   const n = priced.length + pending.length;
   const out = new Map();
   const pull = (share) => RANK.priorityPull * (0.5 - share);

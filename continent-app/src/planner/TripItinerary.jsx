@@ -5,6 +5,7 @@ import { eur, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
 import { bedFallback, stayIsGuess } from '../lib/price/display.js';
+import { bedEur } from '../lib/price/gaps.js';
 import { TripNotes } from './trip/TripNotes.jsx';
 import { NotesSwitch } from './trip/TripBookings.jsx';
 import { DocWallet } from './trip/DocWallet.jsx';
@@ -553,7 +554,7 @@ export function TripItinerary({
     if (!s.dest) return;
     bookingRows.push({
       when: [fmtLong(s.arriveDate), s.nights > 0 ? t(s.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: s.nights }) : ''].filter(Boolean).join(', '),
-      key: `stay-${i}`, label: t('extras.stayIn', { city: nameOf(s) }), estimate: stayCosts[i]?.accomTotal ?? null,
+      key: `stay-${i}`, label: t('extras.stayIn', { city: nameOf(s) }), estimate: bedEur(stayCosts[i]),
       findUrl: stayBookLinks({
         tier: s.stayTier || tripStayTier, city: s.dest.city, country: s.dest.country, checkin: s.arriveDate, checkout: s.departDate,
         adults: party?.adults || groupSize, children: party?.children || 0,
@@ -844,7 +845,7 @@ export function TripItinerary({
   const lastIdx = stopDetails.length - 1;
   const lastStay = lastIdx >= 0 ? stayCosts[lastIdx] : null;
   const lastNights = lastIdx >= 0 ? stopDetails[lastIdx]?.nights : 0;
-  const oneMoreNight = lastStay && lastNights > 0
+  const oneMoreNight = bedEur(lastStay) != null && lastNights > 0
     ? ((lastStay.accomTotal || 0) + (lastStay.groundTotal || 0)) / lastNights : 0;
 
   return (
@@ -1004,7 +1005,7 @@ export function TripItinerary({
                               <PaidField
                                 id={`paid-bed-${i}`}
                                 value={sc.ownAccom ? sc.accomTotal : 0}
-                                estimate={sc.estAccomTotal ?? sc.accomTotal}
+                                estimate={sc.estAccomTotal || bedEur(sc)}
                                 label={t('plan.bookingPrice')}
                                 addLabel={t('tp.pass.ownPrice')}
                                 onChange={(n) => onOwnStay(bedKeys[i], n)}
@@ -1058,6 +1059,7 @@ export function TripItinerary({
                           <span className="itin-lodging-fig">
                             {sc.ownAccom
                               ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
+                              : bedEur(sc) == null ? t('pf.stay.noPrice')
                               : stayIsGuess(sc)
                                 ? <span className="plan-line-yours"><Money value={sc.accomTotal} est precision="cents" /><small>{t('price.bedGuess')}</small></span>
                                 : <Money value={sc.accomTotal} est precision="cents" />}

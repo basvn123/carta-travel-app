@@ -6,6 +6,7 @@ import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
 import { bedTier, stayIsGuess } from '../../lib/price/display.js';
+import { bedEur } from '../../lib/price/gaps.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { ownStayKeys } from '../../lib/plan/ownStays.js';
 import { PaidField } from '../PlanTotal.jsx';
@@ -110,12 +111,12 @@ export function bookRows({
         kind: 'stay', city, nights: s.nights, checkin: s.arriveDate || '', checkout: s.departDate || '',
         what: kind,
       },
-      eur: sc.accomTotal ?? null,
+      eur: bedEur(sc),
       yours: Boolean(sc.ownAccom),
       booked: isBooked,
       link: find ? { href: find.href, label: t('plan.findOn', { provider: find.provider }) } : null,
       paid: book?.onOwnStay ? (
-        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal ?? sc.accomTotal}
+        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal || bedEur(sc)}
           label={t('plan.bookingPrice')} addLabel={t('travel.addWhatYouPaid')} onChange={(n) => book.onOwnStay(bedKeys[i], n)} folded hint={false} />
       ) : null,
     });
