@@ -364,7 +364,7 @@ function budgetView({ facts, answer, read }, ctx, w) {
 function scopeView(scope, ctx, w) {
   const { t, lang, byId, trip } = ctx;
   // Somebody in need gets the help and no next question.
-  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc ?? null, follow: [], back: scope.back };
+  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc ?? null, follow: [], back: scope.back ? (scope.need === 'self' ? 'askNeed.trip' : 'askNeed.go') : null };
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);

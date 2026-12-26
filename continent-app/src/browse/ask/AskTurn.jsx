@@ -166,7 +166,7 @@ function Turn({ turn, ctx, latest, view, top = null, written = null, writing = f
         <div className="xc-a">
           <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} cc={view.help ? undefined : view.helpCc} />
           {view.help && <p className="xc-tx xc-help">{helpLine(view.help, view.helpCc)}</p>}
-          {view.back && <Pressable className="xc-b xc-back" haptic="tick" onClick={() => { tapped.current = true; ctx.onView?.(turn.id, { trip: true, v: null, subject: null }); }}>{t('askNeed.trip')}</Pressable>}
+          {view.back && <Pressable className="xc-b xc-back" haptic="tick" onClick={() => { tapped.current = true; ctx.onView?.(turn.id, { trip: true, v: null, subject: null }); }}>{t(view.back)}</Pressable>}
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}
           {writing && <Walk t={t} small />}

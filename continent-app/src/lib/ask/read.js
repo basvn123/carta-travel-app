@@ -31,7 +31,7 @@
 import { parseIntent } from './intent.js';
 import { bindFollowUp } from './followup.js';
 import { needOf, perhapsNeed } from './need.js';
-import { asksTrip, whereIs } from './needTalk.js';
+import { asksTrip, whereNow } from './needTalk.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
@@ -86,13 +86,14 @@ const onlyHelp = (q, need, cc, back = false) => ({ q, intent: { type: 'find', fa
 export function readQuestion(turn, ctx) {
   const need = needOf(turn.q);
   const before = turn.after && turn.after.kind !== 'perhaps' ? turn.after : null;
-  const cc = need || before ? [...(before?.said || []), turn.q].reduce((was, q) => whereIs(q, ctx) || was, null) : null;
-  const kind = !before ? need?.kind : need?.sure && need.told && need.kind !== before.kind ? 'both' : before.kind;
+  const cc = need || before ? whereNow([...(before?.said || []), turn.q], ctx) : null;
+  // A line sure of its kind says it where the one before only leaned; two that are sure put the number first.
+  const kind = !before || (before.guess && need?.sure) ? need?.kind : need?.sure && need.told && need.kind !== before.kind ? 'both' : before.kind;
   if (turn.trip && kind) return { ...readTravel(turn, ctx), help: kind, cc, onTop: true };
   if (need?.sure) return onlyHelp(turn.q, kind, cc, !!before && !need.told);
   const r = readTravel(turn, ctx);
   if (before) {
-    const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length });
+    const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length, said: before.said });
     return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, before.kind, cc, true);
   }
   if (need) return { ...r, help: need.kind, cc };

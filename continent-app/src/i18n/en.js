@@ -9195,6 +9195,7 @@ export const en = {
   "askNeed.number": "{n} ({country})",
   "askNeed.numbers": "{a} for an ambulance or {b} for the police ({country})",
   "askNeed.trip": "Still a travel question? Search this",
+  "askNeed.go": "Search this",
   "askChat.offtopic.lead": "Viantra only knows about travelling in Europe.",
   "askChat.lacking.lead": "Viantra doesn't have {place} yet.",
   "askChat.lacking.near": "Viantra doesn't have {place} yet. These are the closest.",

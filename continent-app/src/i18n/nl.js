@@ -8614,6 +8614,7 @@ export const nl = {
   "askNeed.number": "{n} ({country})",
   "askNeed.numbers": "{a} voor een ambulance of {b} voor de politie ({country})",
   "askNeed.trip": "Toch een reisvraag? Zoek dit",
+  "askNeed.go": "Zoek dit",
   "askChat.offtopic.lead": "Viantra weet alleen iets van reizen in Europa.",
   "askChat.lacking.lead": "Viantra heeft {place} nog niet.",
   "askChat.lacking.near": "Viantra heeft {place} nog niet. Dit ligt het dichtst in de buurt.",

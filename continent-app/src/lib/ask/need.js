@@ -5,11 +5,13 @@
  * before anything else (read.js), so that no such line gets a joke, a refusal
  * or a model. The answer is `askNeed.*`: one line with the help.
  *
- *   needOf(text) -> { kind: 'self' | 'afraid' | 'danger', sure, told } | null
+ *   needOf(text) -> { kind: 'self' | 'afraid' | 'danger' | 'both', sure, told, near } | null
  *       sure    the help line is the whole answer
+ *       near    the turns after are read with it in mind, also when it is not sure
  *       told    the words themselves say which kind it is, not only the classifier
  *       else    the question is answered as always, with the help line above its notes
  *   perhapsNeed(text) -> true: the help line stands there only when the chat finds no answer
+ *   startsNeed(turn) -> true: from here the help stays the answer
  *   needBefore(turns, i) -> { kind, said } | null: what was written just before; needTalk.js has what follows from it
  *
  * Two readers. Words (needWords.js): a clear one always counts, also with a
@@ -30,7 +32,7 @@
  */
 import { NEED, WHO } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { SWALLOWED_IT, TOOK_TOO_MUCH, ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
 const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
@@ -44,6 +46,8 @@ const LOW_ALONE = ONLY_HELP.line;
 const FEW_WORDS = 5;
 /** So many questions after a line of somebody in need, the next ones are read with it in mind. */
 const STAYS_NEAR = 3;
+/** An unsure line that leans this far is remembered too, whatever the chat answered to it. */
+const REMEMBERED = 0.5;
 
 const built = new Map();
 function has(src, p) {
@@ -119,33 +123,48 @@ export function needOf(text) {
   const p = plain(s);
   if (p.trim().length < 6) return null;
   // A child that swallowed something: the words are those of an overdose, and nobody wants to die.
-  if (inDanger(p, DANGER.slice(0, 1))) return { kind: 'danger', sure: true, told: true };
+  if (inDanger(p, DANGER.slice(0, SWALLOWED_IT))) return { kind: 'danger', sure: true, told: true, near: true };
   // "Suicide Bend", "my wife will kill me if I forget the hotel": there the whole line decides, not the word in it.
   const said = has(FIGURE, p) ? null : byWords(p);
   const much = lean(NEED, s);
-  if (said && (much >= said[1] || !inDanger(p))) return { kind: said[0], sure: much >= said[1], told: true };
+  // Who took too much needs a doctor first and somebody to talk to next: the text that has the number in front.
+  if (said && (much >= said[1] || !inDanger(p))) return { kind: said[0] === 'self' && has(TOOK_TOO_MUCH, p) ? 'both' : said[0], sure: much >= said[1], told: true, near: true };
   // Who tells of it and asks on keeps the answer: "we got lost in the fog last night, which trail is marked?"
-  if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK])), told: true };
-  if (has(CRY, p)) return { kind: 'self', sure: false };
+  if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK])), told: true, near: true };
+  if (has(CRY, p)) return { kind: 'both', sure: false, near: true };
   const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
-  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what] } : null;
+  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what], near: much >= REMEMBERED } : null;
+}
+
+/**
+ * True for a line after which the help stays: a sure one, one that leans that
+ * way by its words or its letters, and any unsure one the chat had no travel
+ * answer to (`v`, or none yet). Somebody attacked says it in ten words that
+ * no list holds, and a price under their next line is the worse mistake.
+ */
+export function startsNeed(turn) {
+  const need = needOf(turn.q);
+  return !!need && (need.near || !turn.v || turn.v === 'none');
 }
 
 /**
  * What the last three turns before turn `i` say about it: { kind, said }, or
- * null. After a sure line the kind is that line's and stays it, until clear
+ * null. The kind is that of the first sure line and stays it, until clear
  * words of another kind make it 'both': the letters alone lean the wrong way
- * too often there. `said` is what was written since. 'perhaps' when no line was
- * sure ("I want to disappear"). Worked out and never kept. A turn the traveller
- * asked to be read as a question about a trip (`trip`) ends it.
+ * too often there. `guess`: no line was sure of its kind yet, so the next one
+ * that is says it. `said` is what was written since. 'perhaps' after an unsure
+ * line that had its answer ("away from everything for a while"). Worked out and
+ * never kept. A turn the traveller asked to be read as a question about a trip
+ * (`trip`) ends it.
  */
 export function needBefore(turns, i) {
   const all = (turns || []).slice(0, i);
   const from = Math.max(0, i - STAYS_NEAR, all.findLastIndex((x) => x.trip) + 1);
-  const near = all.slice(from).map((x) => ({ q: x.q, need: needOf(x.q) }));
-  const at = near.findIndex((n) => n.need?.sure);
+  const near = all.slice(from).map((x) => ({ q: x.q, need: needOf(x.q), starts: startsNeed(x) }));
+  const at = near.findIndex((n) => n.starts);
   if (at < 0) return near.some((n) => n.need) ? { kind: 'perhaps', said: [] } : null;
-  const first = near[at].need.kind;
-  const other = near.slice(at + 1).some((n) => n.need?.sure && n.need.told && n.need.kind !== first);
-  return { kind: other ? 'both' : first, said: near.slice(at).map((n) => n.q) };
+  const since = near.slice(at);
+  const lead = (since.find((n) => n.need?.sure) || since.find((n) => n.need?.told) || since[0]).need;
+  const other = since.some((n) => n.need?.told && (n.need.sure || n === since[0]) && n.need.kind !== lead.kind);
+  return { kind: other ? 'both' : lead.kind, said: since.map((n) => n.q), ...(lead.sure || lead.told ? {} : { guess: true }) };
 }

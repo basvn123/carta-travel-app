@@ -8603,6 +8603,7 @@ export const it = {
   "askNeed.number": "il {n} ({country})",
   "askNeed.numbers": "il {a} per l'ambulanza o il {b} per la polizia ({country})",
   "askNeed.trip": "Era una domanda di viaggio? Cerca questo",
+  "askNeed.go": "Cerca questo",
   "askChat.offtopic.lead": "Viantra sa solo di viaggi in Europa.",
   "askChat.lacking.lead": "Viantra non ha ancora {place}.",
   "askChat.lacking.near": "Viantra non ha ancora {place}. Ecco i posti più vicini.",

@@ -211,7 +211,7 @@
 .xc-tx { margin: 18px 0 0; font-size: var(--text-xc-card); font-weight: 500; line-height: 1.45; text-wrap: pretty; }
 .xc-help { margin: 0 0 18px; }
 /* The help that stays above an answer asked for after all, and the quiet line that asks for it. */
-.xc-stay { margin-bottom: 18px; outline: none; }
+.xc-stay { margin-bottom: 18px; }
 /* A quiet pill: 32 px to see, 44 to tap, and lighter than the help it stands under. */
 .xc-back { position: relative; display: block; max-width: 100%; min-height: 32px; margin: 6px 0; padding: 7px 14px 6px; border-radius: var(--radius-pill); background: var(--r2-tile); text-align: left; font-size: var(--text-xc-pill); font-weight: 500; line-height: 1.25; color: var(--text-1); }
 .xc-back::after { content: ''; position: absolute; inset: -6px 0; }

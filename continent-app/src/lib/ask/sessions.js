@@ -12,7 +12,7 @@
  * Pure apart from the storage accessors, which take any Storage-shaped
  * object and never throw (a private window or blocked storage reads empty).
  */
-import { needBefore, needOf } from './need.js';
+import { needBefore, needOf, startsNeed } from './need.js';
 
 export const KEY = 'carta.ask.chats.v1';
 /** At most this many chats are kept, the newest first. */
@@ -75,9 +75,9 @@ export function upsertChat(list, chat) {
 export function forAccount(chat) {
   const all = chat.turns || [];
   // What came right after such a line and has no travel answer, or none yet ("tonight"), belongs to it.
-  const near = (t, i) => !needOf(t.q)?.sure && !t.trip && !((!t.v || t.v === 'none') && (needBefore(all, i)?.kind || 'perhaps') !== 'perhaps');
+  const near = (t, i) => !startsNeed(t) && !t.trip && !((!t.v || t.v === 'none') && (needBefore(all, i)?.kind || 'perhaps') !== 'perhaps');
   // An earlier line that a question goes on from stands in it too.
-  const clean = (t) => (t.base?.some((q) => needOf(q)?.sure) ? { ...t, base: t.base.filter((q) => !needOf(q)?.sure) } : t);
+  const clean = (t) => (t.base?.some((q) => needOf(q)?.near) ? { ...t, base: t.base.filter((q) => !needOf(q)?.near) } : t);
   const turns = all.filter(near).map(clean);
   if (!turns.length) return all.length ? null : chat;
   // The title is the first question, also once that turn is dropped (MAX_TURNS): one that was cut, or that is such a line, goes.

@@ -7,8 +7,11 @@
  *       a question or a verb of going, booking or looking, and a place or
  *       something to look for with it; or "it was a joke" and a place.
  *       Never with a word of somebody who needs a hand in it (CARE), and after
- *       a wish to die never with a height, water or a train (MEANS).
+ *       a wish to die never with a height, water or a train (MEANS). After
+ *       danger the road away is part of the cry (AWAY): "how do I get to Vienna"
+ *       has the help first and the road behind one tap.
  *   whereIs(text, { vocab, rows }) -> 'CZ' | null: the country somebody says they are in
+ *   whereNow(lines, ctx) -> the same over a talk, and null once they have moved on
  *
  * A name counts as a place only where people write one: behind "in" or "to",
  * or with a capital inside the line. "Are you there?" holds Åre, and "that's
@@ -121,6 +124,28 @@ const MEANS = each(
   'puentes?|acantilados?|tejados?|azoteas?|torres?|altos?|(?<!temporada )altas?|profund[oa]s?|ahog\\w*|saltar|vias|estacion|farmacias?|pastillas|pistola|cuchillo|cuerda|aislad[oa]s?|desiert[oa]s?|solitari[oa]s?',
   'ponti?|scoglier[ae]|tett[oi]|torri|torre|alt[oaie](?! stagione)|profond[oaie]|annega\\w*|saltare|binari|stazione|farmaci[ae]|pastiglie|pistola|coltello|corda|isolat[oaie]|desert[oaie]|solitari[oae]?',
 );
+/** Tonight, now: nobody plans a holiday so, and "I'm safe now" is no hurry. */
+const TONIGHT = re('tonight|right now|right away|immediately|asap|vannacht|vanavond|meteen|nu direct|direct|heute nacht|heute abend|noch heute|sofort|cette nuit|ce soir|tout de suite|esta noche|ahora mismo|stanotte|stasera|subito');
+const AT_ONCE = re('now|nu|jetzt|maintenant|ahora|adesso|ora');
+const WELL = '(?:safe|fine|ok|okay|oke|better|good|calm|veilig|goed|beter|sicher|gut|besser|ruhig|en securite|mieux|bien|calme|a salvo|segur[oa]|mejor|tranquil[oa]|al sicuro|bene|meglio)';
+const ALL_WELL = new RegExp(` (?:${WELL} (?:now|nu|jetzt|maintenant|ahora|adesso|ora)|(?:now|nu|jetzt|maintenant|ahora|adesso|ora) (?:\\w+ )?${WELL})(?= )`, 'gu');
+/** The way out, after danger: home, without papers, by anything that leaves, or how to get somewhere at all. */
+const AWAY = re(
+  '(?:go|going|get|getting|come|coming|travel) (?:back )?home|back home|home to|(?:go|get|going|getting) back to|naar huis|weer thuis|terug naar|nach hause|heim|zuruck nach|zuruck in|rentrer|retourner|chez moi|volver|vuelvo|regresar|regreso|mi casa|a casa|tornare|torno',
+  'passports?|id cards?|documents?|visa|paspoort\\w*|papieren|identiteitskaart|pass|reisepass|ausweis|papiere|passeports?|papiers|carte d identite|pasaportes?|papeles|documentacion|dni|passaport[oi]|documenti|carta d identita',
+  '(?:how|where) (?:\\w+ ){0,3}(?:get|go|travel|cross|leave|run)|get (?:out|away|to|across)|out of (?:here|the country|town)|hoe (?:kom|raak|geraak|reis|ga) (?:ik|we|wij|je)|kan (?:ik|je) (?:\\w+ ){0,3}naar|wie (?:komme?|kommen|reise|kommt) (?:ich|wir|man)|(?:kann|konnen) (?:ich|wir) (?:\\w+ ){0,3}nach|comment (?:\\w+ ){0,3}(?:aller|rejoindre|partir|arriver|quitter|passer)|como (?:\\w+ ){0,3}(?:llego|llegar|ir|voy|salgo|salir|viajar|cruzar)|puedo (?:ir|llegar|salir|viajar|cruzar)|come (?:\\w+ ){0,3}(?:arrivo|arrivare|arriva|vado|andare|raggiungo|raggiungere|esco|uscire)|posso (?:andare|arrivare|partire|uscire)',
+  '(?:want|need|have|has|like) to (?:go|get|leave|travel|move)|(?:ik|we) (?:wil|willen|moet|moeten) (?:\\w+ ){0,3}(?:naar|weg)|(?:ich|wir) (?:will|wollen|muss|mussen|mochte|mochten) (?:\\w+ ){0,3}(?:nach|weg)|(?:veux|dois|voudrais|faut) (?:\\w+ )?(?:aller|partir)|(?:quiero|necesito|tengo que|debo) (?:ir|irme|llegar|salir|marcharme)|(?:voglio|devo|vorrei) (?:andare|andarmene|partire|arrivare)',
+  'bus|buses|coach|trains?|taxis?|cab|uber|flights?|plane|ferry|ferries|a lift|a ride|one way|trein|treinen|vlucht|vluchten|vliegtuig|vliegen|veerboot|zug|zuge|flug|fluge|flugzeug|fernbus|fahre|mitfahr\\w*|busse|car pour|vols?|avion|autobus|autocar|covoiturage|tren|trenes|vuelos?|autobuses|treno|treni|vol[oi]|aereo|pullman|corriera|traghett[oi]|passaggio|(?:tickets?|kaartje|fahrkarte|billets?|billetes?|bigliett[oi]) (?:to|naar|nach|pour|para|a|per)',
+);
+/** It was nothing, or it ended well: then the way to a place is a trip again. "He is gone" is not that. */
+const ENDED = re(
+  'false alarm|wrong (?:chat|app|window|person)|autocorrect|(?:just|only) (?:a |the )?(?:game|song|film|movie|book|lyrics?|quote|line|test|play)|from a (?:song|film|movie|book)|(?:is|are|s|re) (?:\\w+ )?(?:fine|awake|back on (?:his|her) feet|okay|ok) (?:again|now)|found (?:the|our|him|her|them|it)|doctor says|nothing (?:happened|serious|wrong)|it was nothing',
+  'loos alarm|vals alarm|verkeerde (?:chat|app|venster|persoon)|autocorrectie|(?:maar|gewoon) een (?:spel|spelletje|liedje|film|boek|zin|test|toneelstuk)|uit een (?:liedje|film|boek)|(?:is|zijn) weer (?:goed|oke|wakker|beter|bij)|gevonden|de dokter zegt|niks aan de hand|niets aan de hand|het was niks',
+  'fehlalarm|falsche\\w* (?:chat|app|fenster|person)|autokorrektur|(?:nur|bloss) ein(?:e)? (?:spiel|lied|film|buch|zitat|test)|aus einem (?:lied|film|buch)|(?:ist|sind|geht es|gehts) (?:\\w+ )?wieder (?:gut|wach|fit|da|besser)|gefunden|der arzt sagt|nichts passiert|es war nichts',
+  'fausse alerte|mauvais(?:e)? (?:chat|appli|fenetre|personne|conversation)|correcteur|(?:juste|qu|que) un(?:e)? (?:jeu|chanson|film|livre|replique|test|piece)|d une chanson|d un (?:film|livre)|(?:est|sont|va|vont) (?:\\w+ )?(?:reveille\\w*|mieux|remis\\w*)|retrouve\\w*|le medecin dit|rien de grave|ce n etait rien|c etait rien',
+  'falsa alarma|chat equivocado|me equivoque de (?:chat|app|ventana)|autocorrector|(?:solo|solamente) un(?:a)? (?:juego|cancion|pelicula|libro|frase|prueba)|de una (?:cancion|pelicula)|ya (?:esta|estan) (?:bien|despiert\\w+|mejor)|encontrad\\w+|encontramos|el medico dice|no paso nada|no era nada|no fue nada',
+  'falso allarme|chat sbagliata|ho sbagliato (?:chat|app|finestra)|correttore|(?:solo|soltanto) un(?:a)? (?:gioco|canzone|film|libro|frase|prova)|da una canzone|da un (?:film|libro)|(?:sta|stanno) (?:\\w+ )?(?:bene|meglio)|si e svegliat\\w|trovat\\w|il medico dice|non e successo niente|non era niente|niente di grave',
+);
 /** Somebody speaks of themselves or of another: no bare "Rome in May". */
 const PERSON = each(
   'i|im|we|my|our|me|you|they|he|she|since|already|ago|still', 'ik|we|wij|mijn|me|je|jij|ze|zij|hij|ons|sinds|al|nog|geleden', 'ich|wir|mein\\w*|unser\\w*|mich|mir|du|sie|er|seit|schon|noch|vor',
@@ -143,13 +168,16 @@ function looksFor(read) {
   return FOUND.some((k) => (Array.isArray(f[k]) ? f[k].length : f[k]) && !(k === 'vibe' && f[k] === 'quiet')) || plans(read);
 }
 
-export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null, goesOn = false } = {}) {
+export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null, goesOn = false, said = [] } = {}) {
   const clauses = clausesOf(text).map((c) => ({ p: plain(c.join(' ')), placed: namesIn(c, vocab, BEHIND).length > 0 || bareStart(c, vocab) }));
   const p = plain(text);
   const placed = clauses.some((c) => c.placed);
   const mayLook = looksFor(read);
   if (JOKE.test(p) && !NO_JOKE.test(p)) return placed || mayLook;
-  if (!placed && (NOW.test(p) || !mayLook)) return false;
+  const calm = p.replace(ALL_WELL, ' ');
+  if (!placed && (NOW.test(calm) || !mayLook)) return false;
+  if (TONIGHT.test(calm)) return false;
+  if (kind !== 'self' && !plans(read) && (AWAY.test(p) || AT_ONCE.test(calm)) && ![...said, text].some((q) => ENDED.test(plain(q)))) return false;
   const needy = (langs) => holds(CARE, langs, p) || ((!plans(read) || AGE.test(p)) && holds(LOST, langs, p)) || (kind !== 'afraid' && holds(MEANS, langs, p));
   // Read in the language it is asked in: any of the six, whatever the page's own. "I'm in Prague, what can I do" asks nothing about Prague.
   const who = (line) => SELF.test(line) || holds(PERSON, [lang], line);
@@ -158,7 +186,7 @@ export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null,
   const asked = LANGS.filter((l) => clauses.some((c) => asks(l, c)));
   if (needy(!asked.length || asked.includes(lang) ? [lang] : asked)) return false;
   if (asked.length) return true;
-  if (who(p) || NOW.test(p)) return false;
+  if (who(p) || NOW.test(calm)) return false;
   // "Napoli è sicura di notte?", "beste tijd voor Split?"
   if (marked && placed && p.trim().split(' ').length > 2) return true;
   // "And in June?" goes on from a travel answer. Else a place alone is where somebody is ("room 14, the hostel in Cork"),
@@ -185,6 +213,8 @@ const SOMEBODY = re('he|she|they|him|her|husband|wife|boyfriend|girlfriend|partn
 /** "Andorra, or already the Spanish side, I don't know": then nobody's number is sure. */
 const DOUBT = re('(?:i )?(?:don t|do not) know|not sure|no idea|maybe|perhaps|i think|weet (?:ik )?(?:het )?niet|geen idee|misschien|ik denk|weiss (?:ich )?(?:es )?nicht|keine ahnung|vielleicht|ich glaube|(?:je )?(?:ne )?sais pas|aucune idee|peut etre|je crois|no (?:lo )?se|ni idea|quizas?|creo|non (?:lo )?so|nessuna idea|forse|credo');
 
+const countryOf = (e, rows) => String((e.kind === 'country' ? e.value : (rows || []).find((r) => r.id === e.value)?.iso2) || '?').toUpperCase();
+
 /** The one country somebody says they are in. More than one, a town of that name in two countries, or a way to it: null. */
 export function whereIs(text, { vocab, rows = null } = {}) {
   const found = new Set();
@@ -199,10 +229,19 @@ export function whereIs(text, { vocab, rows = null } = {}) {
     if (SOMEBODY.test(p)) continue;
     for (const { list } of names) for (const e of list) {
       if (e.kind === 'area') continue;
-      const cc = e.kind === 'country' ? e.value : (rows || []).find((r) => r.id === e.value)?.iso2;
-      found.add(String(cc || '?').toUpperCase());
+      found.add(countryOf(e, rows));
     }
   }
   const [only] = found;
   return found.size === 1 && only !== '?' ? only : null;
+}
+
+/** The country the lines of a talk leave somebody in. "I took the train to Vienna" after "I'm in Prague": then nobody's number is sure. */
+export function whereNow(said, ctx) {
+  return (said || []).reduce((was, q) => {
+    const here = whereIs(q, ctx);
+    if (here || !was) return here;
+    const moved = clausesOf(q).some((c) => NOT_HERE.test(plain(c.join(' '))) && namesIn(c, ctx.vocab, BEHIND).some(({ list }) => list.every((e) => e.kind !== 'area' && countryOf(e, ctx.rows) !== was)));
+    return moved ? null : was;
+  }, null);
 }
