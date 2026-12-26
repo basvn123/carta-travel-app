@@ -311,7 +311,8 @@ export function TripSummary({
 
   const total = Number.isFinite(priced?.grandTotal) && priced.grandTotal > 0 ? priced.grandTotal : null;
   // A town without a bed price: the sum is what is known so far, said wherever it stands (D10).
-  const soFar = leftOutOf(priced?.missing, 'bed').length > 0 ? t('tf.pc.soFar') : '';
+  // Held together, so a narrow tab breaks after the sum and not inside the words.
+  const soFar = leftOutOf(priced?.missing, 'bed').length > 0 ? t('tf.pc.soFar').replace(/ /g, '\u00a0') : '';
   // Judgement trips 4: the days the planner plans, one a night (DayPlannerTab
   // planDays), so the tab, "Day 1 of n" and All days say one number; the
   // strip's last disc is the way home, not a day to plan.

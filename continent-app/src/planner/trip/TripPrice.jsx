@@ -94,7 +94,8 @@ export function TripPrice({
         : key === 'travel' ? (drive ? '' : t('tf.pc.thereBack'))
           : key === 'stay' ? (v.noBed?.length ? t('plan.lineBedsMissing', { city: v.noBed.map((c) => cityLabel(c)).join(', ') }) : t('tf.keep.nights', { n: nights }))
             : key === 'food' ? t('tf.pc.days', { n: nights }) : '';
-      if (key === 'stay' && guess) sub = t('price.bedGuessSub', { bed: sub });
+      // Beside a town without a bed the word would read as if that town were estimated; the stop's own row says it.
+      if (key === 'stay' && guess && !v.noBed?.length) sub = t('price.bedGuessSub', { bed: sub });
       if (marks.includes(key)) sub = [sub, t('tp.booked.paidMark')].filter(Boolean).join(', ');
     }
     // The pick behind the row (the airline, the bed, how you eat) is one tap

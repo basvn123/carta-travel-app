@@ -5,7 +5,7 @@ import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
-import { bedTier, stayIsGuess } from '../../lib/price/display.js';
+import { bedTier, bedWord, stayIsGuess } from '../../lib/price/display.js';
 import { bedEur } from '../../lib/price/gaps.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { ownStayKeys } from '../../lib/plan/ownStays.js';
@@ -106,7 +106,7 @@ export function bookRows({
       key: `stay-${i}`,
       icon: <BedIcon size={18} />,
       title: t('tp.rb.stay', { city, nights: t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights }) }),
-      sub: [kind, stayIsGuess(sc) ? t('price.noteBedGuess') : '', s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
+      sub: [kind, stayIsGuess(sc) ? t(bedWord(sc.day)) : '', s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
       pass: {
         kind: 'stay', city, nights: s.nights, checkin: s.arriveDate || '', checkout: s.departDate || '',
         what: kind,

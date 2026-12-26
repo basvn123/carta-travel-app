@@ -4,7 +4,7 @@ import { PartnerMark } from '../components/PartnerMark.jsx';
 import { eur, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
-import { bedFallback, stayIsGuess } from '../lib/price/display.js';
+import { bedFallback, bedWord, stayIsGuess } from '../lib/price/display.js';
 import { bedEur } from '../lib/price/gaps.js';
 import { TripNotes } from './trip/TripNotes.jsx';
 import { NotesSwitch } from './trip/TripBookings.jsx';
@@ -1061,7 +1061,7 @@ export function TripItinerary({
                               ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
                               : bedEur(sc) == null ? t('pf.stay.noPrice')
                               : stayIsGuess(sc)
-                                ? <span className="plan-line-yours"><Money value={sc.accomTotal} est precision="cents" /><small>{t('price.bedGuess')}</small></span>
+                                ? <span className="plan-line-yours"><Money value={sc.accomTotal} est precision="cents" /><small>{t(bedWord(sc.day))}</small></span>
                                 : <Money value={sc.accomTotal} est precision="cents" />}
                           </span>
                         )}
