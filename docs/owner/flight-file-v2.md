@@ -8,7 +8,7 @@ Google's page sometimes comes back empty although there are flights. The sweep s
 ## Steps, in this order
 1. Ship the site as usual (it carries `/api/flights` and the app's reader).
 2. Deploy the Worker, from `continent-app/`: `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`
-3. Restart the box's sweep so it sends the proof along: on the box, in the repo: `git pull`, then `sudo systemctl restart carta-late-sweep.service`. Do this after step 2. A box on the old code only loses its "no flight" rows, never a price.
+3. The box's sweep is off since 2026-12-25 (your yes, `docs/owner/scraper-health.md`), so there is nothing to restart. If it is ever on again: on the box, in the repo, `git pull`, then `sudo systemctl try-restart carta-late-sweep.service` (`restart` would start it when it is off). Do this after step 2. A box on the old code only loses its "no flight" rows, never a price.
 4. Wake the routes that were put to sleep by mistake (once): `npx wrangler d1 execute carta_flights --remote --command "DELETE FROM misses"`. See first how many it is: `npx wrangler d1 execute carta_flights --remote --command "SELECT COUNT(*) FROM misses WHERE n >= 6"`. Every 1,000 routes add about 2,500 searches a day until they fall asleep again after 12 weeks. If it is more than 1,500 routes, leave this step out and tell the next session.
 
 The old "no flight" days need no job of their own. The new Worker leaves them out of the files at once. On the 400 busiest routes each day up to day 104 is searched again on its next turn (3 days for the next two weeks, 2 weeks after that). The other routes get only some days a turn, so a given day can take months. Until then it reads as "not checked".

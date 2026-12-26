@@ -150,6 +150,9 @@ export function checkTree(root = ROOT) {
   return { failures, reg };
 }
 
+/** What a bump is judged by: a skipped eval exits 0 but measured nothing, so it does not count as 0. */
+export const evalCode = (code, result) => (code === 0 && result?.status === 'skipped' ? 'skipped, not measured' : code);
+
 function runEval(name) {
   const r = spawnSync(process.execPath, [join(ROOT, RUN_MJS), name, '--check', '--json'], { cwd: join(ROOT, 'continent-app'), encoding: 'utf8', maxBuffer: 64 << 20, env: { ...process.env, CARTA_EVAL_OUT: mkdtempSync(join(tmpdir(), 'carta-prompt-eval-')) } });
   let result = null;
@@ -157,7 +160,7 @@ function runEval(name) {
   const a = r.stdout.indexOf('[');
   const b = r.stdout.lastIndexOf('\n]');
   try { result = JSON.parse(r.stdout.slice(a, b + 2)).find((x) => x.eval === name) || null; } catch { /* nothing to read */ }
-  return { code: r.status, result, out: `${r.stdout}${r.stderr}`.trim() };
+  return { code: evalCode(r.status, result), result, out: `${r.stdout}${r.stderr}`.trim() };
 }
 
 function check({ base, evals = true, root = ROOT, quiet = false }) {

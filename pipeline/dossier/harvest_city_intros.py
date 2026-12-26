@@ -36,7 +36,7 @@ OUT = os.path.join(DCACHE, "city_intros.json")
 WV_API = "https://en.wikivoyage.org/w/api.php"
 WP_API = "https://en.wikipedia.org/w/api.php"
 UA = {"User-Agent": "CartaDossier/1.0 (https://carta-europetravel.com; "
-                    "bas.vannieuwenhuyse123@gmail.com)"}
+                    "Viantra)"}
 PACE_S = 0.4
 PAREN_RE = re.compile(r"\s*\([^)]*\)\s*$")
 AIRPORTY = re.compile(r"\bairport\b|\baerodrome\b|\bairfield\b", re.I)

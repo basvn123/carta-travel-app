@@ -43,6 +43,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,6 +55,7 @@ SNAP_ROOT = ROOT / "logs" / "publish_prev"
 # The layers whose rows carry `v5` (pipeline/nature_tiers.py writes it).
 RATED_LAYERS = {"beaches", "lakes", "peaks", "trails", "cycling"}
 RATE_CMD = [sys.executable, "pipeline/nature_tiers.py"]
+RC_REFUSED = 7      # run_pipeline.RC_REFUSED, pipeline/trails/export_gate.py
 
 
 def layer_paths(layer):
@@ -162,12 +164,17 @@ def main(argv=None):
         if rc != 0:
             print(f"[publish] command failed (exit {rc}); keeping the previous wire")
             restore(rels, snap)
-            return 1
+            # A writer's own gate said no: run_pipeline.py must see that it is a refusal, not a crash.
+            return rc if rc == RC_REFUSED else 1
 
     failed = []
     for layer in a.layer:
-        rc = gate.run(layer, "HEAD", None, a.allow_row_loss, False, prev_dir=snap,
-                      max_row_loss=a.max_row_loss)
+        try:
+            rc = gate.run(layer, "HEAD", None, a.allow_row_loss, False, prev_dir=snap,
+                          max_row_loss=a.max_row_loss)
+        except Exception:       # a gate that breaks has checked nothing, so the old files go back
+            traceback.print_exc()
+            rc = 1
         if rc != 0:
             failed.append(layer)
     if failed:

@@ -4,14 +4,6 @@
    "at": "continent-app/src/browse/DestMap.jsx:48",
    "count": 1
   },
-  "carta-dom-inner-html|continent-app/src/map/CityPickerMap.jsx|29224c11961c": {
-   "at": "continent-app/src/map/CityPickerMap.jsx:108",
-   "count": 1
-  },
-  "carta-dom-inner-html|continent-app/src/map/CityPickerMap.jsx|61c6d93b51a5": {
-   "at": "continent-app/src/map/CityPickerMap.jsx:98",
-   "count": 1
-  },
   "carta-dom-inner-html|continent-app/src/map/DayExploreMap.jsx|1985fcb55c2f": {
    "at": "continent-app/src/map/DayExploreMap.jsx:180",
    "count": 1
@@ -46,6 +38,14 @@
   },
   "carta-dom-inner-html|docs/assets/ask-docs/widget.js|6dd684d81b62": {
    "at": "docs/assets/ask-docs/widget.js:26",
+   "count": 1
+  },
+  "carta-js-eval|continent-app/tests/clayCover.test.mjs|a3b9350a226d": {
+   "at": "continent-app/tests/clayCover.test.mjs:10",
+   "count": 1
+  },
+  "carta-js-eval|continent-app/tests/passReturn.test.mjs|c62d063eb727": {
+   "at": "continent-app/tests/passReturn.test.mjs:17",
    "count": 1
   },
   "carta-js-exec-shell|continent-app/workers/shared/build-fli.mjs|0c6b1876916f": {
@@ -167,15 +167,57 @@
   "carta-py-weak-hash|scripts/validation/texts_sample.py|3604b55a83ac": {
    "at": "scripts/validation/texts_sample.py:61",
    "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/079_cost_ledgers_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/079_cost_ledgers_test.sql:27",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/080_circle_plans_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/080_circle_plans_test.sql:30",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/081_circle_decided_leave_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/081_circle_decided_leave_test.sql:24",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/084_circle_purse_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/084_circle_purse_test.sql:27",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/085_circle_cover_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/085_circle_cover_test.sql:26",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/086_circle_plan_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/086_circle_plan_test.sql:29",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/087_circle_chat_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/087_circle_chat_test.sql:29",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/089_merge_on_server_test.sql|96da1fa86194": {
+   "at": "supabase/diagnostics/089_merge_on_server_test.sql:27",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/093_circle_photos_test.sql|71b94d8acbff": {
+   "at": "supabase/diagnostics/093_circle_photos_test.sql:34",
+   "count": 1
+  },
+  "carta-sql-grant-anon-all|supabase/diagnostics/093_circle_photos_test.sql|93b6381d78ea": {
+   "at": "supabase/diagnostics/093_circle_photos_test.sql:33",
+   "count": 1
   }
  },
  "triage": {
   "carta-dom-inner-html": "Noise. Every baselined hit assigns a module-level constant (SVG icon strings, static pin markup) or markup whose dynamic parts go through esc() (DestMap.jsx). No traveller or third-party text reaches innerHTML. A new hit still fails so a reviewer looks.",
+  "carta-js-eval": "Two tests (read 2026-12-25). Each cuts one pure function out of our own source file, because node cannot import the .webp or JSX beside it, and runs it. The text comes from the repo, never from a visitor, and tests do not ship.",
   "carta-js-exec-shell": "Noise. build-fli.mjs is a build script that runs a fixed npx esbuild command.",
-  "carta-py-sql-fstring": "Noise. Local DuckDB/SQLite pipeline code on the build box; interpolated parts are constants, column names from our own schema or table names from sqlite_master, never user input. T1119-a asks for a parameterised rewrite where cheap.",
-  "carta-py-weak-hash": "Noise. md5/sha1 used for cache keys, photo dedupe and content ids, not for security.",
   "carta-no-claude-api-js": "Test files that assert the gateway refuses an Anthropic SDK or api.anthropic.com (decision 0005); nothing ships to the app.",
   "carta-no-claude-api-py": "Test file that asserts the pipeline gateway refuses an Anthropic SDK or api.anthropic.com (decision 0005); nothing ships.",
-  "carta-py-eval-exec": "scripts/prompts/capture_golden.py evaluates a retry expression it reads from the repo own source to capture golden prompts; a dev tool on trusted input, never run on user data."
+  "carta-py-eval-exec": "scripts/prompts/capture_golden.py evaluates a retry expression it reads from the repo own source to capture golden prompts; a dev tool on trusted input, never run on user data.",
+  "carta-py-sql-fstring": "Noise. Local DuckDB/SQLite pipeline code on the build box; interpolated parts are constants, column names from our own schema or table names from sqlite_master, never user input. T1119-a asks for a parameterised rewrite where cheap.",
+  "carta-py-weak-hash": "Noise. md5/sha1 used for cache keys, photo dedupe and content ids, not for security.",
+  "carta-sql-grant-anon-all": "Ten lines in the *_test.sql files of supabase/diagnostics (read 2026-12-25, one by one: all `alter default privileges`). A test on a bare throwaway PostgreSQL first gives anon what Supabase gives it by default; without that line the test would find every table closed and prove nothing. None of them is a migration. The folder is NOT left out of the scan: anywhere else in it, or in a migration, a grant whose list starts with anon or public still fails. The rule does not see `to authenticated, anon`."
  }
 }

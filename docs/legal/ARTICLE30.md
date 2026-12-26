@@ -81,7 +81,7 @@ Every table, personal or not, has its retention line in section 2a.
 
 ## 2a. Retention, table by table
 
-Every table in `public` after 092, in the order `\dt` lists them. "Cascade"
+Every table in `public` after 094, in the order `\dt` lists them. "Cascade"
 means the rows go when the account is deleted (`delete_user()`, 005, or
 `admin_delete_user`, 064), through `on delete cascade`. "Sweep" means
 `privacy_retention_sweep()` (069), which pg_cron runs daily at 03:23 UTC once
@@ -112,8 +112,9 @@ legal review (T1118-a); each is one constant in 069.
 | `circle_availability` | 078 | Yes (when someone can travel) | Until the member takes the dates out, or the circle or the member's account is deleted | Cascade |
 | `circle_budgets` | 080 | Yes (a private limit) | Until the member leaves, or the circle or the member's account is deleted | Cascade from `circle_members` |
 | `circle_members` | 078 | Yes | Until the member leaves, or the circle or the member's account is deleted; who invited them is set to null when that account goes | Cascade |
-| `circle_messages` | 087 | Yes (texts, photo paths) | Until the author takes it out, or the circle or the author's account is deleted. This is the row only: see the note on `circle-album` below the table | Cascade |
+| `circle_messages` | 087 | Yes (texts, photo paths) | Until the author takes it out, or the circle or the author's account is deleted. A member who leaves the circle leaves their messages and photos behind in it. This is the row only: see the note on `circle-album` below the table | Cascade |
 | `circle_notes` | 086 | Yes | Until the author takes it out, or the circle or the author's account is deleted | Cascade |
+| `circle_photo_purge_queue` | 093 | File paths (hold the circle's id, no account id) | Until upload-scan has deleted the file from `circle-album`; until it is deployed with its circle half and scheduled, a row stays | upload-scan |
 | `circle_proposals` | 078 | Yes | Until taken out, or the circle or the proposer's account is deleted | Cascade |
 | `circle_reactions` | 087 | Yes | Until taken back, or the message or the member's account is deleted | Cascade |
 | `circle_seats` | 083 | Yes (a name typed for someone without an account) | Until taken out (only while nobody claimed it), or the circle or the account that typed it is deleted; who claimed it is set to null when that account goes | Cascade |
@@ -188,8 +189,14 @@ legal review (T1118-a); each is one constant in 069.
 
 Photos of a circle's chat lie in the private Storage bucket `circle-album`
 (087), not in a table. A member's own Delete removes the file. Deleting the
-account or the circle removes the message, not the file: no retention exists
-for it yet (question to the owner, 2026-12-25).
+account or the circle removes the message, not the file: today the file stays.
+Migration 093 (written 2026-12-25, not applied) puts such a file in
+`circle_photo_purge_queue`, and the version of upload-scan that deletes it from
+the bucket is written and not deployed. Until both are live and upload-scan is
+scheduled, the file is still there. Files left behind before 093 are counted by
+`circle_photos_left_behind()` and queued only by hand
+(`docs/owner/supabase-migrations.md` steps 7 and 9 to 11). A photo that another
+member's message uses stays, also when the account that uploaded it is deleted.
 
 Outside `public`: `auth.users` (Supabase Auth) until the account is deleted;
 Storage objects in `user-uploads` as `upload_purge_queue` above; provider logs
@@ -211,9 +218,9 @@ as row 19.
 
 | Right | How it is met | Source |
 |---|---|---|
-| Access, Art. 15, and portability, Art. 20 | "Download my data" in the Account panel calls `export_user_data()`, which reads `auth.uid()` only, and downloads one JSON file. Schema 4 (069) adds settings, saved trips, Ask chats, synced things, email preferences and log, uploads, group trips, shared lists, friend visibility, join requests, co-plan links and the waitlist sign-up with the account's address to schema 3's keys, so every table with a user column up to 069 is in the file (not yet: the circles, seats and shared costs of 078 to 087, ROADMAP C9); other travellers' ids are stripped | `024_export_user_data.sql`, `045` (schema 2), `048`/`051` (schema 3), `069` (schema 4), `src/auth/AccountPanel.jsx` |
+| Access, Art. 15, and portability, Art. 20 | "Download my data" in the Account panel calls `export_user_data()`, which reads `auth.uid()` only, and downloads one JSON file. **Until 2026-12-25 it stopped with an error for every account on the live project, because an old migration had been pasted again after newer ones; since when is not known. Migration 095 repaired it that day, and 094 went on top.** Schema 4 (069) adds settings, saved trips, Ask chats, synced things, email preferences and log, uploads, group trips, shared lists, friend visibility, join requests, co-plan links and the waitlist sign-up with the account's address to schema 3's keys, but not `coplan_link_attempts` (052, a rate limit, 7 days) and `admin_users` (014, an admin's own row); other travellers' ids are stripped, except in `groupTrips.expenses`, where in schema 4 the split of a shared cost (`shares`, 077) held the ids and amounts of the others it is split with, and in saved trips (`dayPlans`, `accountThings`), where a linked friend's id and name, their part of a cost, their notes and the photos they added stood (found 2026-12-25, ROADMAP C9). Schema 5 (094, live since 2026-12-25) ends both: of a shared cost the traveller's own share, the total and whether they paid or typed it stay, in a saved trip a linked friend is only a mark and the notes and photos of others go, and the id of any other account becomes `another-member`; the handle of a friend or co-planner stays in `friends` and `coplanners`, and the title of a public guide the traveller reported in `reportsFiled`, also when somebody else wrote it. It also adds the circles and their purse (078 to 087), the seats of a circle and of a group trip (`circle_seats` and `group_trip_seats`, 083) and the costs by link (079): the traveller's own rows only, and a seat's name only when it is the traveller's own seat. Not in the file, with or without 094: `price_alerts` and `price_alert_consent` (073), and the traveller's share of a cost they neither typed nor paid, open in ROADMAP C9 | `024_export_user_data.sql`, `045` (schema 2), `048`/`051` (schema 3), `069` (schema 4), `095` (repair), `094` (schema 5), `src/auth/AccountPanel.jsx` |
 | Rectification, Art. 16 | Name, handle and trips are edited in the app; email through Supabase Auth | `AccountPanel.jsx` |
-| Erasure, Art. 17 | "Delete my account" calls `delete_user()`, which deletes the calling user. Cascades empty rows 1 to 4, 7 and 20 to 24; 069's trigger then deletes the waitlist sign-up with the account's address and the traveller's feedback, clears the contact address and name on reports they filed and the address and handle in audit rows about them. Kept, anonymised: the purchase record (row 8, VAT), paywall, failure and parse rows (9 to 11), the DSA records (15, 16) and the audit row's opaque account id (17). Proved end to end by `test_privacy_gdpr.mjs`: after the delete no uuid column holds the account id and no text column holds the address, outside that audit id and the paths of uploaded files still waiting to be removed (`upload_purge_queue`) | `005_delete_user.sql`, `069_privacy_gdpr.sql`, the `on delete` clauses in section 2a |
+| Erasure, Art. 17 | "Delete my account" calls `delete_user()`, which deletes the calling user. Cascades empty rows 1 to 4, 7 and 20 to 24; 069's trigger then deletes the waitlist sign-up with the account's address and the traveller's feedback, clears the contact address and name on reports they filed and the address and handle in audit rows about them. Kept, anonymised: the purchase record (row 8, VAT), paywall, failure and parse rows (9 to 11), the DSA records (15, 16) and the audit row's opaque account id (17). Proved end to end by `test_privacy_gdpr.mjs`: after the delete no uuid column holds the account id and no text column holds the address, outside that audit id and the paths of uploaded files still waiting to be removed (`upload_purge_queue`). Not covered yet: the files of photos in a circle's chat, see the note on `circle-album` in section 2a | `005_delete_user.sql`, `069_privacy_gdpr.sql`, `093_circle_photos.sql` (not applied), the `on delete` clauses in section 2a |
 | Objection, Art. 21 | By email; no in-app switch | Privacy policy |
 | Automated decisions, Art. 22 | None. AI output is a suggestion the traveller reads; no decision about a person is automated | `TermsOfService.jsx` "The Carta bot and other AI features"; `moderation_statements.automated` is always false (039) |
 | Answer time | 30 days | Privacy policy "Your rights" |

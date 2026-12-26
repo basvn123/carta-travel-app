@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 11, 6, tzinfo=timezone.utc)
@@ -59,6 +60,18 @@ def test_completeness_counts_empty_as_missing(sc, tmp_path):
     assert core["fields"]["blurb"] == 0.5
     assert core["fields"]["tags"] == 0.0
     assert core["completeness"] == round(15 / 18, 4)  # 9 fields x 2 places; tags twice and one blurb empty
+
+
+def test_a_hero_without_its_size_is_counted_and_the_shipped_rule_stops_it(sc, tmp_path):
+    stamp = NOW.isoformat()
+    sized = {"url": "https://upload.wikimedia.org/a.jpg", "w": 4000, "h": 3000}
+    heroes = {"aaa": sized, "bbb": {"url": sized["url"]}, "ccc": {**sized, "h": None}, "ddd": None}
+    write(tmp_path, "app_data.json", {"meta": {"generated_at": stamp}, "destinations": {
+        i: place(i, image=img) for i, img in heroes.items()}})
+    assert layer(sc.build(tmp_path, NOW), "imagery")["fields"]["image.w"] == 0.25
+    rules = yaml.safe_load((ROOT / "scripts/quality/rules.yaml").read_text(encoding="utf-8"))["rules"]
+    rule = next(r for r in rules if r["layer"] == "imagery" and r["field"] == "image.w")
+    assert (rule["level"], rule["kind"], rule["min"]) == ("must_see", "hard", 0.97)
 
 
 def test_validity_is_the_contract_pass_rate(sc, tmp_path):

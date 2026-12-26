@@ -55,6 +55,7 @@
  * Worker plans 25,503 searches a day, was 25,738, and a day minute never
  * more than 41, was 40 (tests/flightSweep.test.mjs keeps both).
  */
+import { isQuiet } from '../../shared/pageHealth.mjs';
 
 // T780: as few searches as the app needs (owner, 2026-10-27: a price may be a
 // few days old). Each cycle stays under its flights.max_age_days in
@@ -318,7 +319,7 @@ export function jobsForMinute(list, airports, nowMs, dormant = new Set(), dense 
  * The minutes the sweep still owes (l9), as spans [first, last, at]: every
  * minute between two runs that had a turn in it. `at` is where to go on in
  * the first minute's own job list, for a minute that was cut short.
- * Night minutes have no slot and are never owed.
+ * Night minutes have no slot and are never owed. A fourth value: oweLater.
  * @param {Array<[number,number,number]>} owed   the spans kept so far
  * @param {number} last      the last minute the sweep ran (0: never)
  * @param {number} minute    this minute
@@ -327,7 +328,7 @@ export function oweMinutes(owed, last, minute) {
   const oldest = minute - OWED_DAYS * 1440;
   const spans = (Array.isArray(owed) ? owed : [])
     .filter(([, b]) => b >= oldest)
-    .map(([a, b, at]) => (a < oldest ? [oldest, b, 0] : [a, b, at || 0]));
+    .map(([a, b, at, ...later]) => (a < oldest ? [oldest, b, 0, ...later] : [a, b, at || 0, ...later]));
   if (last > 0 && minute - last > 1) {
     let from = null;
     for (let m = Math.max(last + 1, oldest); m <= minute; m++) {
@@ -355,7 +356,7 @@ export function owedJobs(spans, jobsOf, nowMs, room) {
   let next = null;
   let looked = 0;
   if (!(room > 0)) return { jobs, next };
-  for (const [a, b, at] of spans) {
+  for (const [a, b, at, later] of spans) {
     for (let m = a; m <= b; m++) {
       // Planning a minute costs CPU: a handful is more than one minute can hold.
       if (looked >= OWED_LOOK) return { jobs, next };
@@ -365,6 +366,7 @@ export function owedJobs(spans, jobsOf, nowMs, room) {
       for (let index = m === a ? at : 0; index < own.length; index++) {
         const job = own[index];
         if (job.tier === 'find' || job.date <= today || (late && job.date <= nearEnd)) continue;
+        if (later && !putOff(job, m)) continue;
         if (jobs.length >= room) return { jobs, next: [m, index] };
         jobs.push({ job, minute: m, index });
       }
@@ -374,14 +376,38 @@ export function owedJobs(spans, jobsOf, nowMs, room) {
   return { jobs, next };
 }
 
+/**
+ * Is this search of `minute` one half pace puts off (brake.mjs)? Every second
+ * turn of a route, there and back alike, in the cycle its day is asked in; and
+ * every find, which comes round by itself.
+ */
+export function putOff(job, minute) {
+  if (job.tier === 'find') return true;
+  const ahead = Date.parse(job.date) / DAY - Math.floor(minute / 1440);
+  const near = job.tier === 'near' || (job.tier === 'dense' && ahead <= DENSE_NEAR);
+  // Past FAST_UNTIL a week is asked every second far turn as it is.
+  const cycle = near ? NEAR_CYCLE : ahead > FAST_UNTIL ? SLOW_CYCLE : FAR_CYCLE;
+  const turn = Math.floor(slotsAt(minute) / ((cycle / 1440) * SLOTS_PER_DAY));
+  return [...job.o + job.d].reduce((n, c) => n + c.charCodeAt(0), turn) % 2 === 1;
+}
+
+/**
+ * The spans with this minute's put-off searches added: [first, last, 0, 1],
+ * the 1 for "only those". A day at half pace is a few spans.
+ */
+export function oweLater(spans, minute) {
+  const [a, b, at, later] = spans.at(-1) || [];
+  return later && b === minute - 1 ? [...spans.slice(0, -1), [a, minute, at, 1]] : [...spans, [minute, minute, 0, 1]];
+}
+
 /** The spans left once everything before `next` ([minute, index]) is searched. */
 export function settleOwed(spans, next) {
   if (!next) return spans;
   const [m, at] = next;
-  return spans.flatMap(([a, b, from]) => {
+  return spans.flatMap(([a, b, from, ...later]) => {
     if (b < m) return [];
-    if (a > m) return [[a, b, from]];
-    return [[m, b, a === m ? Math.max(at, from) : at]];
+    if (a > m) return [[a, b, from, ...later]];
+    return [[m, b, a === m ? Math.max(at, from) : at, ...later]];
   });
 }
 
@@ -448,6 +474,9 @@ export function lateFillOrder(n, nowMs, spanMin) {
  * How long to pause after Google refuses a search (T780). The first refusal
  * pauses an hour; a refusal within 2 hours of the last pause ending doubles
  * it, up to a day, so a block that keeps coming back is left alone longer.
+ * `quiet`: no refusal said, only pages that are not normal ones
+ * (shared/pageHealth.mjs). An hour to begin with, because it may be a hiccup;
+ * back within a day it is a block, and then a day, 2, 4 and 7.
  * @param {number} now
  * @param {number} lastUntil   when the previous pause ended (0: never)
  * @param {number} lastLevel   that pause's level (0 = one hour)
@@ -456,8 +485,30 @@ export function lateFillOrder(n, nowMs, spanMin) {
 export const PAUSE_BASE_MS = 3600000;
 export const PAUSE_MAX_MS = 86400000;
 export const PAUSE_RESET_MS = 7200000;
-export function nextPause(now, lastUntil = 0, lastLevel = 0) {
+export const QUIET_PAUSE_MS = [1 / 24, 1, 2, 4, 7].map((d) => d * PAUSE_MAX_MS);
+export function nextPause(now, lastUntil = 0, lastLevel = 0, quiet = false) {
+  if (quiet) {
+    const level = lastUntil && now - lastUntil < PAUSE_MAX_MS ? lastLevel + 1 : 0;
+    return { until: now + QUIET_PAUSE_MS[Math.min(level, QUIET_PAUSE_MS.length - 1)], level };
+  }
   const level = lastUntil && now - lastUntil < PAUSE_RESET_MS ? lastLevel + 1 : 0;
   const ms = Math.min(PAUSE_BASE_MS * 2 ** level, PAUSE_MAX_MS);
   return { until: now + ms, level };
+}
+
+/**
+ * The pause after a refusal, for the Worker and the box alike.
+ * Once quiet, a refusal of either kind that comes back within a day stays on
+ * the longer steps. The other way round the level starts again: the third
+ * doubling of an hour is not the third step of days.
+ * @param {string} why
+ * @param {number} now
+ * @param {{until?:number, level?:number, reason?:string}|null} last
+ * @returns {{until:number, level:number, reason:string}}
+ */
+export function pauseAfter(why, now, last) {
+  const { until = 0, level = 0, reason = '' } = last || {};
+  const wasQuiet = isQuiet(reason) && now - until < PAUSE_MAX_MS;
+  const quiet = isQuiet(why) || wasQuiet;
+  return { ...nextPause(now, until, quiet && !wasQuiet ? 0 : level, quiet), reason: wasQuiet ? reason : why };
 }

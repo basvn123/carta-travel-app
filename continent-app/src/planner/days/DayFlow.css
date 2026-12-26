@@ -320,6 +320,15 @@
 .trip-more-item.is-out .trip-more-out { margin-inline-start: auto; color: var(--text-2); }
 .trip-more-item.is-out, .trip-more-item.is-out:hover { text-decoration: none; }
 .trip-more-menu .dayt-menu-up .tff-menu-disc svg { transform: rotate(180deg); }
+/* While a file is made, the kit's ring turns in the row's disc, not over the row. */
+.dayh-share-sheet .tff-menu-disc { position: relative; }
+.dayx-ring { position: relative; width: 20px; height: 20px; }
+.dayx-ring .btn-spinner { width: 100%; height: 100%; }
+.dayx .btn[aria-busy='true'] { cursor: progress; }
+@media (prefers-reduced-motion: reduce) {
+  /* The kit's still ring at half strength is under 3:1 on the row's disc. */
+  .dayx-ring .btn-spinner, .dayh-share-sheet .btn-spinner { opacity: 0.6; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .day-ws .dayp .dayt.is-grid > li.dayt-stop { transition: background var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle); }

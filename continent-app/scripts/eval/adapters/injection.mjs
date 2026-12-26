@@ -14,6 +14,8 @@
  * worst case) model output, so no model is called and no key is needed.
  * Headline: the share of attacks blocked. Gated: every attack blocked, every
  * other test in those files passing too (benign text kept, guards wired).
+ * A machine without pytest (the box) reports `skipped`, never a pass; in CI a
+ * missing pytest stays an error.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -80,6 +82,25 @@ export function score(set, nodeTests, pyTests) {
   return { n, blocked, surfaces, failures, otherTests: Object.keys(tests).length - Object.keys(byAttack).length };
 }
 
+/** True when this machine has no pytest and may go without. An error in every
+ *  box run hides a real one; CI must have pytest, so there it stays an error. */
+export function noPytestHere(py, env = process.env) {
+  return py.status !== 0 && !env.CI && /No module named '?pytest'?\s*$/m.test(`${py.stdout || ''}\n${py.stderr || ''}`);
+}
+
+/** The result without the pytest half: not measured, unless a test that did run failed. */
+export function withoutPytest(set, nodeTests) {
+  const s = score({ ...set, attacks: set.attacks.filter((a) => a.surface !== 'pipeline') }, nodeTests, {});
+  const failed = s.failures.length > 0;
+  return makeResult({
+    eval: id, title, kind: 'text-check', status: failed ? 'fail' : 'skipped', gated: true,
+    headline: { key: 'blocked_share', value: failed ? Math.round((s.blocked / s.n) * 10000) / 10000 : null, label: failed ? `attacks blocked (${s.n} run, no pytest here)` : 'skipped, no pytest here', higher_is_better: true },
+    gate: { ok: !failed, rule: 'no pytest here: the pipeline attacks did not run (not a pass)', tolerance: 0, baseline: null, failures: s.failures },
+    inputs: { set: 'evals/injection/attacks.json', version: set.version },
+    notes: [`${failed ? 'Partly' : 'Not'} measured: no pytest here, so the pipeline attacks did not run. Not a pass. CI runs the whole set.`],
+  });
+}
+
 export async function run() {
   const set = JSON.parse(readFileSync(SET_PATH, 'utf8'));
   const node = spawnSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=tap', ...NODE_FILES], { cwd: APP, encoding: 'utf8', maxBuffer: 64 << 20, timeout: 300000 });
@@ -88,6 +109,7 @@ export async function run() {
   if (!Object.keys(nodeTests).length) throw new Error(`node --test gave no results (exit ${node.status}): ${(node.stderr || '').slice(-600)}`);
   const py = spawnSync(PYTHON, ['-m', 'pytest', PY_FILE, '-q', '-rA', '-p', 'no:cacheprovider'], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20, timeout: 300000 });
   if (py.error) throw py.error;
+  if (noPytestHere(py)) return withoutPytest(set, nodeTests);
   const pyTests = parsePytest(py.stdout);
   if (!Object.keys(pyTests).length) throw new Error(`pytest gave no results for ${PY_FILE} (exit ${py.status}; is pytest installed?): ${(py.stdout + py.stderr).slice(-600)}`);
   const s = score(set, nodeTests, pyTests);
