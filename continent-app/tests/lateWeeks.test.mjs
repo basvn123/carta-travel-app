@@ -201,8 +201,8 @@ test("the late fill: busiest first, every week once, never over the minute, the 
   const all = [];
   let s = { credit: 1e9, at: 0, since: TEN };
   for (let i = 0; i < 20; i += 1) {
-    const f = lateFill(list, order, s, TEN, 28, 1000, none);
-    assert.ok(f.jobs.length <= MINUTE_CAP - 28);
+    const f = lateFill(list, order, s, TEN, 14, 1000, none);
+    assert.ok(f.jobs.length <= MINUTE_CAP - 14);
     all.push(...f.jobs); s = { ...s, at: f.at };
   }
   assert.equal(all.length, 3 * LATE_WEEKS, "each once, then it waits for its next turn");
@@ -210,7 +210,7 @@ test("the late fill: busiest first, every week once, never over the minute, the 
   const ahead = all.slice(0, LATE_WEEKS).map((x) => Math.floor((Date.parse(x.job.date) - Math.floor(TEN / DAY) * DAY) / DAY / 7) - 2);
   assert.deepEqual(ahead, Array.from({ length: LATE_WEEKS }, (_, w) => FAR_WEEKS + w));
   const n = (credit, used, today) => lateFill(list, order, { credit, at: 0, since: TEN }, TEN, used, today, none).jobs.length;
-  assert.deepEqual([n(3.9, 0, 0), n(-1, 0, 0), n(99, 36, 0), n(99, 41, 0), n(99, 0, LATE_DAY_CAP - 2), n(99, 0, LATE_DAY_CAP + 5)], [3, 0, 2, 0, 2, 0]);
+  assert.deepEqual([n(3.9, 0, 0), n(-1, 0, 0), n(99, MINUTE_CAP - 2, 0), n(99, MINUTE_CAP + 3, 0), n(99, 0, LATE_DAY_CAP - 2), n(99, 0, LATE_DAY_CAP + 5)], [3, 0, 2, 0, 2, 0]);
   const again = lateFill(list, order, { credit: 5, at: 3 * LATE_WEEKS, since: TEN - LATE_TURN_DAYS * DAY }, TEN, 0, 0, none);
   assert.deepEqual([again.jobs[0].at, again.since], [0, TEN]);
   assert.equal(lateFill(list, order, { credit: 5, at: 0, since: TEN }, TEN, 0, 0, () => "empty").jobs.length, 0);

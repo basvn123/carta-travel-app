@@ -15,7 +15,7 @@ The old "no flight" days need no job of their own. The new Worker leaves them ou
 
 ## Check afterwards
 - `curl https://data.carta-europetravel.com/data/flights/BRU.json`: a `none` block is there within an hour, fares have 7 values, no `null` is left.
-- `/status` of the Worker: `lastHour.failed` goes up (failed pages were counted as empty before), `lastHour.blocked` stays 0. Missed minutes are made up now, so `lastHour.jobs` can reach about 2,200 after a pause, was about 1,500. If refusals get more frequent than before, lower `MINUTE_CAP` in `plan.mjs` to 30 and deploy again.
+- `/status` of the Worker: `lastHour.failed` goes up (failed pages were counted as empty before), `lastHour.blocked` stays 0. Missed minutes are made up now, so `lastHour.jobs` can reach about 2,200 after a pause, was about 1,500. If refusals get more frequent than before, lower `MINUTE_CAP` in `plan.mjs` (26 since 2026-12-26) and deploy again.
 
 ## Undo
 `npx wrangler rollback -c workers/flight-sweep/wrangler.toml`. No table changed. Rows the new Worker wrote stay readable; the two keys `owed` and `swept_to` in the table `state` are then ignored.

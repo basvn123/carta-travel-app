@@ -104,10 +104,12 @@ export const FIND_MIN_KM = 150; // closer than this nobody flies
 // summer route fell asleep in winter within three weeks and stayed asleep.
 export const DORMANT_AFTER = 6;
 export const countsAsMiss = (tier) => tier === 'far';
-// l9: what a minute may carry with owed searches added, about the busiest
-// minute of the plan itself (41), so Google never sees a faster minute than
-// it already does; and how long a missed minute is still worth searching.
-export const MINUTE_CAP = 38;
+// l9: how full owed searches (and the late weeks) may make a minute; and how
+// long a missed minute is still worth searching. It does not hold back the
+// plan's own minutes (25 on average, 41 at most). D10, 2026-12-26: 26, was 38.
+// After a pause every minute ran at 38, and Google refused the sweep after 41
+// minutes of that. The price: a pause is made up slower.
+export const MINUTE_CAP = 26;
 export const OWED_DAYS = 7;
 export const OWED_NEAR_DAYS = 1; // a near turn comes back in 3 days by itself
 export const OWED_LOOK = 6; // owed minutes planned at once

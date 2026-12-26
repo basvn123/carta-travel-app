@@ -26,7 +26,7 @@ Replays of 62 days on the real code, learning from zero. Share of route-weeks wi
 
 ## What stops it
 
-- `MINUTE_CAP` 38 a minute, no late search on a day past 29,250 searches, and nothing at all past `DAY_STOP` 40,000 a day (works with the switch off too, and `_health.json` says so). These are our own politeness, not a limit of the Cloudflare plan.
+- `MINUTE_CAP` 26 a minute for what is added to the plan (the replays above were made with 38, so with the switch on the far weeks fill slower than the table says), no late search on a day past 29,250 searches, and nothing at all past `DAY_STOP` 40,000 a day (works with the switch off too, and `_health.json` says so). These are our own politeness, not a limit of the Cloudflare plan.
 - A pause, the stop rule and half pace work as before; at half pace and at night no late search is asked. Only a normal page of Google teaches that a weekday is empty: a refused, odd, dead or unfinished answer teaches nothing (test "a dead or refused minute teaches nothing, nor does the search for new routes").
 
 ## What it takes of the Cloudflare plan
