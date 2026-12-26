@@ -117,7 +117,7 @@ script belongs to which task without grepping the 2,672-line file.
 | poi_significance | `apply_rating_layer.py`, `dedupe_pois.py`, `harvest_pageviews.py`, `harvest_poi_wikidata.py`, `harvest_wikivoyage_listings.py`, `normalize_poi_kinds.py`, `score_significance.py` |
 | staytiers | `apply_stay_tiers.py`, `harvest_hostelworld.py`, `harvest_hotels_liteapi.py` |
 | guide | `apply_wikivoyage.py`, `harvest_wikivoyage.py` |
-| hero_audit | `audit_hero_images.py` |
+| hero_audit | `audit_hero_images.py`, `apply_image_dims.py` |
 | audit | `audit_quality.py` |
 | beaches | `beaches/build_beaches.py` |
 | coverage | `build_place_candidates.py`, `harvest_place_signals.py`, `score_place_candidates.py` |
@@ -136,7 +136,7 @@ script belongs to which task without grepping the 2,672-line file.
 | bathing_water | `harvest_bathing_water.py` |
 | flight_times | `harvest_flight_times.py` |
 | geonames | `harvest_geonames.py` |
-| images | `harvest_images.py` |
+| images | `harvest_images.py`, `apply_image_dims.py` |
 | parking | `harvest_parking.py` |
 | overture | `harvest_pois_overture.py` |
 | poi_images_wikidata | `harvest_pois_wikidata_images.py` |
