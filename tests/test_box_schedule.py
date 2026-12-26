@@ -121,7 +121,8 @@ def test_reboot_window_waits_for_follow_up_jobs():
 
 def test_lock_is_taken_before_the_code_update():
     text = (CAX11 / "weekly.sh").read_text(encoding="utf-8")
-    assert text.index('flock -w "$lock_wait" 9') < text.index("reset -q --hard")
+    assert text.index('flock -w "$lock_wait" 9') < text.index('"$HERE/update_code.py"')
+    assert "reset --hard FETCH_HEAD" not in text and "reset -q --hard" not in text
     assert "export CARTA_RUN_LOCKED=1" in text
     rps = (CAX11 / "run_pipeline.sh").read_text(encoding="utf-8")
     assert 'CARTA_RUN_LOCKED:-0}" = "1"' in rps

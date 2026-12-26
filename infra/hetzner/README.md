@@ -70,8 +70,9 @@ x86_64 (manylinux_2_28): all 71 resolve, at identical versions.
 
 `weekly.sh` is the job the timer runs. It loads the secrets file through
 `load-env.sh`, writes one "cron fired" line to `/home/carta/logs/weekly.log`
-and, only when its service sets `CARTA_PIPELINE_ENABLED=1`, runs
-`run_pipeline.sh`: the venv re-sync, the R2 pull of the master, the fare
+and, only when its service sets `CARTA_PIPELINE_ENABLED=1`, brings the code to
+the newest main (`update_code.py`, which keeps the wire files the box made) and
+runs `run_pipeline.sh`: the venv re-sync, the R2 pull of the master, the fare
 history and the state file when missing, `run_pipeline.py` at the
 `CARTA_MAX_CADENCE` ceiling (weekly by default, T048-h), the encrypted dumps,
 the pushes, and, once `VITE_DATA_BASE` is set, the upload of the week's data to

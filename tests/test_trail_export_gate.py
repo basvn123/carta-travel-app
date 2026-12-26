@@ -378,7 +378,7 @@ def test_a_rated_walk_that_turns_into_a_listed_one_loses_its_v5(tmp_path):
 
 
 def test_other_files_put_in_the_place_of_the_export_are_seen(whole):
-    """The publish gate restores, and weekly.sh puts git's walks back at every start."""
+    """The publish gate restores, and weekly.sh takes main's walks when main changed them too."""
     _, out, _, run, first = whole
     old = tree(out)
     assert run({i: cc for i, cc in first.items() if i > 1}, "BE,NL") == 0 and eg.standing_refusal() is None
