@@ -3,9 +3,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "stays"))
+# Three folders carry a `common.py`. In a full run another one can already sit in
+# sys.modules, so it steps aside for these imports and comes back after them.
+_other = sys.modules.pop("common", None)
 import apply_stays  # noqa: E402
 import home_extra  # noqa: E402
 import home_guess  # noqa: E402
+if _other is not None:
+    sys.modules["common"] = _other
 
 DESTS = [{"id": i, "iso2": "GB"} for i in ("home", "hotel", "dorm", "none", "LHR", "LGW")]
 

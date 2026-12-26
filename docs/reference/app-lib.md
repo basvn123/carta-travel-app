@@ -3175,7 +3175,7 @@ What a price shows, in the traveller's view (T694, plan rule 4): per person, or 
 | function | `bedIsGuess` | True when the bed price is an estimate from the town's other kinds: no hotel of the class asked for priced it. The opened price always says so (the owner's yes of 2026-12-25). |
 | const | `bedWord` |  |
 | const | `bedIsEstimate` | True when the bed price is any estimate: worked out from the town's other kinds, or resting on too few or undated prices of the town itself (`est` on the wire). The opened price says so once, at the bed; a card in a list does not (owner not |
-| const | `stayIsGuess` | The same for a trip's stop (price/stay.js quoteStay): never where the traveller filled in their own price. |
+| const | `stayIsGuess` | The same for a trip's stop (price/stay.js quoteStay): any estimate, since a trip opens its price by itself. Never where the traveller filled in their own price. |
 | function | `includedParts` | The parts the day figure holds, from the engine's own lines (T698, B11: the short line names what is in the price): every included line that has an amount, in line order. Local transport joins by itself once F8 prices it; a line the travell |
 
 ## `src/lib/price/doPrice.js`

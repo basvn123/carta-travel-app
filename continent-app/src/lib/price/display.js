@@ -121,8 +121,9 @@ export const bedWord = (row) => FROM_WORD[(row?.lines || []).find((l) => l.key =
  *  in a list does not (owner note 97), and it stands apart from the notes of flag E3. */
 export const bedIsEstimate = (row) => bedIsGuess(row) || bedIsModelled(row);
 
-/** The same for a trip's stop (price/stay.js quoteStay): never where the traveller filled in their own price. */
-export const stayIsGuess = (stay) => !!stay && !stay.ownAccom && bedIsGuess(stay.day);
+/** The same for a trip's stop (price/stay.js quoteStay): any estimate, since a trip opens its price by itself.
+ *  Never where the traveller filled in their own price. */
+export const stayIsGuess = (stay) => !!stay && !stay.ownAccom && bedIsEstimate(stay.day);
 
 // The day lines that name a part of the day sentence (lib/dayIncludes.js).
 const DAY_PART_OF = { bed: 'bed', food: 'food', transport: 'transport' };

@@ -104,6 +104,19 @@ test('flights: a swept fare from the home airport, with bags, for the party', ()
   assert.throws(() => priceTrip(data, { ...input, flights: { from: 'A1' } }), ToolError);
 });
 
+test('a town without a bed price: null and named, never a free bed', () => {
+  const dests = { ...cat.destinations, 'gem:ghent': { ...cat.destinations['gem:ghent'], accommodation: undefined } };
+  const gap = { ...data, catalogue: () => ({ ...data.catalogue(), destinations: dests }) };
+  const input = { stops: [{ id: 'gem:bruges', nights: 3 }, { id: 'gem:ghent', nights: 2 }], adults: 2, stay: 'hotel3' };
+  const r = priceTrip(gap, input);
+  assert.deepEqual(r.stops.map((s) => s.beds_eur === null), [false, true]);
+  assert.deepEqual(r.unpriced_stops, ['gem:ghent']);
+  assert.match(r.excludes, /unpriced_stops/);
+  const full = priceTrip(data, input);
+  assert.deepEqual([full.unpriced_stops, /unpriced_stops/.test(full.excludes)], [[], false]);
+  assert.ok(near(full.total_eur - r.total_eur, full.stops[1].beds_eur));
+});
+
 test('errors: unknown place and empty stops', () => {
   assert.throws(() => priceTrip(data, { stops: [{ id: 'nope', nights: 1 }] }), ToolError);
   assert.throws(() => priceTrip(data, { stops: [] }), ToolError);

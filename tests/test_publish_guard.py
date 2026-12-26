@@ -119,10 +119,11 @@ def test_a_measured_beds_drop_fails(guard, tmp_path, capsys):
     (85, 0, False),
     (85, 20, False),   # 65% measured: under the floor of the scraped rule, above its own
     (85, 23, True),    # 62% measured: estimates do not stand in for measured prices
+    (83, 0, True),     # one point under the floor of the scraped rule, where main refused too
     (80, 0, True),     # 80% scraped and all of it measured: a scrape that lost places
 ])
 def test_both_bed_floors_refuse_in_their_own_way(guard, tmp_path, scraped, estimated, refused):
-    """D10: measured under 63% or scraped under 82% stops a publish, and it is one fault with one name."""
+    """D10: measured under 63% or scraped under 84% stops a publish, and it is one fault with one name."""
     pub = make_public(tmp_path / "pub", measured=scraped)
     data = json.loads((pub / "app_data.json").read_text(encoding="utf-8"))
     for d in list(data["destinations"].values())[:estimated]:

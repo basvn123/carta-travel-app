@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { setStayRecords } from "../src/lib/staysData.js";
 import { quoteTrip } from "../src/lib/price/trip.js";
 import { bedEur } from "../src/lib/price/gaps.js";
+import { stayIsGuess } from "../src/lib/price/display.js";
 import { tripPriceView, tripHasDay } from "../src/planner/trip/tripPrice.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
 import { tripStays } from "../src/browse/stopBeds.js";
@@ -34,6 +35,19 @@ test("a trip page never prints a missing bed as zero, nor spreads the other beds
   assert.ok(tripPriceView(quote("x"), { people: 2, nights: 3 }).apart.includes("stay"), "no bed at all reads Not yet, never Not needed");
   assert.equal(budgetCheck(part, { kind: "total", eur: 9000 }, { party: 2, nights: 6 }), null);
   assert.equal(budgetCheck(part, { kind: "total", eur: 10 }, { party: 2, nights: 6 }).over, true);
+  setStayRecords({});
+});
+
+test("a trip says estimate at a bed resting on too few prices, as the place page does, and not at a measured one", () => {
+  const thin = { ...RECORD, src: { ...RECORD.src, bnb_home: { q: "modelled", n: 2 } } };
+  setStayRecords({ x: thin, y: RECORD });
+  const at = (id, i, est) => ({ ...place(est ? { ...BLOCK, est: ["bnb_home"] } : BLOCK), id, city: id, country: "France", lat: 45 + i, lon: 5 + i, costs });
+  const destinations = { x: at("x", 0, true), y: at("y", 1) };
+  for (const tripStart of ["2027-05-11", undefined]) {
+    const q = quoteTrip({ groupSize: 2, stops: ["x", "y"].map((destinationId) => ({ destinationId, nights: 3 })), tripStart }, { data: { destinations } });
+    assert.deepEqual(q.stayCosts.map(stayIsGuess), [true, false], String(tripStart));
+    assert.equal(stayIsGuess({ ...q.stayCosts[0], ownAccom: true }), false);
+  }
   setStayRecords({});
 });
 

@@ -6,6 +6,7 @@ import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
 import { bedFallback, bedWord, stayIsGuess } from '../lib/price/display.js';
 import { bedEur } from '../lib/price/gaps.js';
+import NotYet from '../components/NotYet.jsx';
 import { TripNotes } from './trip/TripNotes.jsx';
 import { NotesSwitch } from './trip/TripBookings.jsx';
 import { DocWallet } from './trip/DocWallet.jsx';
@@ -1059,7 +1060,7 @@ export function TripItinerary({
                           <span className="itin-lodging-fig">
                             {sc.ownAccom
                               ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
-                              : bedEur(sc) == null ? t('pf.stay.noPrice')
+                              : bedEur(sc) == null ? <NotYet />
                               : stayIsGuess(sc)
                                 ? <span className="plan-line-yours"><Money value={sc.accomTotal} est precision="cents" /><small>{t(bedWord(sc.day))}</small></span>
                                 : <Money value={sc.accomTotal} est precision="cents" />}

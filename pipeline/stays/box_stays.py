@@ -13,15 +13,19 @@ the box:
   3. runs build_stays.py --gate (scrape only)
   4. on a passed gate, publishes the country files to data/stays-live/v1/,
      which the app already reads (staysData keeps whichever copy is newer),
-     so no app deploy is needed; on a failed gate the live files stay
+     so new prices need no app deploy; on a failed gate the live files stay.
+     The one exception is the first build of a new price method (`model` in the
+     manifest): the app must know the method first, or it compares the new
+     prices with the old ones and adds fees twice. That build is refused until
+     --app-is-live says that the app was deployed
   5. writes the same build into the box master and the served copy
      (apply_stays.write_all), so the next wire carries it (D10, wave 1)
 
-Exit codes: 0 published, 2 gate failed (nothing published), 1 an rclone step
+Exit codes: 0 published, 2 gate failed or a new method without --app-is-live (nothing published), 1 an rclone step
 failed or apply_stays refused (measured beds would drop). Needs the rclone remote `r2` (CARTA_RCLONE names another binary):
 on the box, `set -a; . ~/.config/carta/env; set +a` first.
 
-Usage:  python pipeline/stays/box_stays.py [--dry-run]
+Usage:  python pipeline/stays/box_stays.py [--dry-run] [--app-is-live]
 """
 
 import argparse
@@ -52,6 +56,8 @@ def run(cmd, dry=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="print the rclone steps, publish nothing")
+    ap.add_argument("--app-is-live", action="store_true",
+                    help="the first build of a new price method only: the app that knows the method is deployed")
     a = ap.parse_args()
     STATE.mkdir(parents=True, exist_ok=True)
     if run([RCLONE, "copyto", JOURNAL_R2, str(JOURNAL_SCRAPE)], a.dry_run):
@@ -72,6 +78,11 @@ def main():
     gate = (read_json(V / "manifest.json") or {}).get("gate") or {}
     if not gate.get("passed") or files_hash(V) != gate.get("hash"):
         print("box_stays: the build carries no passed gate stamp; nothing published")
+        sys.exit(2)
+    was, now = ((read_json(d / "manifest.json") or {}).get("model", 1) for d in (PREV, V))
+    if was != now and not a.app_is_live:
+        print(f"box_stays: this build has a new price method (model {was} -> {now}); nothing published. "
+              "Deploy the app first, then run this once with --app-is-live (docs/owner/stays-box.md)")
         sys.exit(2)
     if run([RCLONE, "sync", str(V), LIVE_R2, *HEADERS], a.dry_run):
         sys.exit("box_stays: the publish failed")

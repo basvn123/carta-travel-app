@@ -40,6 +40,7 @@ import { FlightRow, AirlineMark } from '../components/flights/Flights.jsx';
 import { homeFlightSetup, openJawNear, backDate, withEnds } from './cartaFlight.js';
 import { useDayView } from '../hooks/useDayView.js';
 import { tripStays } from './stopBeds.js';
+import NotYet from '../components/NotYet.jsx';
 import { useStaysVersion } from '../lib/staysData.js';
 
 /**
@@ -975,7 +976,7 @@ export function TripPage({
                           {line.airline && <><AirlineMark code={line.airline} size="sm" />{' '}</>}
                           {line.label}
                         </span>
-                        <b className="mono">{line.eur == null ? t('pf.stay.noPrice') : costFig(line.eur, line.est, t)}</b>
+                        <b className="mono">{line.eur == null ? <NotYet /> : costFig(line.eur, line.est, t)}</b>
                       </li>
                     ))}
                     <li className="itin-cost-sum">

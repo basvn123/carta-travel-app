@@ -141,6 +141,8 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
 .xf-fig { font-size: var(--text-xf-155); font-weight: 800; line-height: 1.1; color: var(--umber-700); white-space: nowrap; font-variant-numeric: normal; }
 .xf-fig small { margin-left: 5px; font-size: var(--text-xf-12); font-weight: 500; color: var(--x-sub); }
 .xf-card > .xf-fig { position: absolute; left: 14px; bottom: 13px; pointer-events: none; }
+/* The words are longer than any figure: at the unit's size they stay inside a 158 px card (a 360 px phone). */
+.xf-card:not(.is-wide) > .xf-fig .not-yet { font-size: var(--text-xf-12); }
 /* The private room that stands in for a missing home or hotel price says its name under the figure (D10). */
 .xf-fig small.xf-room { display: block; margin: 3px 0 0; line-height: 1.1; }
 .xf-card:not(.is-wide) > .xf-hit:has(~ .xf-fig .xf-room) .xf-foot { padding-bottom: 38px; }

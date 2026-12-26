@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import apply_stays as A  # noqa: E402
@@ -104,6 +106,36 @@ def test_stays_task_writes_the_master():
     from tasks.prices import TASKS
     stays = next(t for t in TASKS if t["key"] == "stays")
     assert stays["writes_app_data"] is True
+
+
+@pytest.mark.parametrize("live, build, flag, published", [
+    ({}, {"model": 2}, False, False),            # the live app does not know the method
+    ({}, {"model": 2}, True, True),
+    ({"model": 2}, {"model": 2}, False, True),   # every month after it
+])
+def test_a_new_price_method_waits_for_the_app(tmp_path, monkeypatch, live, build, flag, published):
+    import box_stays
+    v, prev = tmp_path / "v1", tmp_path / "prev"
+    v.mkdir()
+    prev.mkdir()
+    (v / "BE.json").write_text(json.dumps({"v": 1, "cc": "BE", "dests": {"l0": _rec()}}), encoding="utf-8")
+    (v / "manifest.json").write_text(json.dumps({**build, "gate": {"passed": True, "hash": B.files_hash(v)}}), encoding="utf-8")
+    (prev / "manifest.json").write_text(json.dumps(live), encoding="utf-8")
+    ran, applied = [], []
+    for k, x in {"V": v, "PREV": prev, "STATE": tmp_path, "run": lambda cmd, dry=False: ran.append(cmd) or 0}.items():
+        monkeypatch.setattr(box_stays, k, x)
+    monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    monkeypatch.setattr(A, "write_all", lambda *a, **k: applied.append(1))
+    monkeypatch.setattr(A, "load_records", lambda: {})
+    monkeypatch.setattr(sys, "argv", ["box_stays.py"] + ["--app-is-live"] * flag)
+    if published:
+        box_stays.main()
+    else:
+        with pytest.raises(SystemExit) as e:
+            box_stays.main()
+        assert e.value.code == 2
+    sent = any(c[1] == "sync" and c[2] == str(v) for c in ran)
+    assert (sent, bool(applied)) == (published, published)
 
 
 def test_box_stays_applies_to_the_master(tmp_path, monkeypatch):

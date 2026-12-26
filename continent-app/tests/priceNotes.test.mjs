@@ -87,7 +87,10 @@ test('a bed priced at another kind than the one asked for is named by the kind i
 
 test('the found trip says estimate at its stay, and at each bed it offers instead', async () => {
   const m = await load();
-  m.setStayRecords(FX.stays);
+  // The fixture's own hotel prices are estimates; here the 4-star is a price we found.
+  const rec = JSON.parse(JSON.stringify(FX.stays.LIS));
+  rec.src.hotel4 = { q: 'measured', n: 30 };
+  m.setStayRecords({ ...FX.stays, LIS: rec });
   const { stay } = await vite.ssrLoadModule('/src/lib/recommend/adapters/stay.js');
   const { quoteStay } = await vite.ssrLoadModule('/src/lib/price/stay.js');
   const { buildSlots, chooseOption } = await vite.ssrLoadModule('/src/lib/recommend/slots.js');

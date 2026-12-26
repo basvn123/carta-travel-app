@@ -25,7 +25,7 @@ Proposed: **option 3**, for exactly 22 places (`pipeline/stays/airbnb_homes.json
 - Good: seven big cities and 15 small places keep a day price, and the traveller sees whose it is.
 - Bad: two kinds of price side by side. Airbnb's is the middle listing, ours the home at 30% from the cheapest, so a city with this price looks somewhat dearer than its neighbours. That is why nothing compares them.
 - The price ages. The first home or hotel our scrape finds in the place replaces it, without anyone doing anything.
-- To take it out: empty `SOURCES` of its entry in `pipeline/stays/home_extra.py` and build again, or revert its commit.
+- To take it out: empty `SOURCES` of its entry in `pipeline/stays/home_extra.py` and build again, then the 22 places get an estimate or no price yet. A plain `git revert` of its commit conflicts with later work on the same files.
 
 ## How we'll know it works
 The list of 22 gets shorter with each scrape. A build prints how many it still used (`home_extra`).

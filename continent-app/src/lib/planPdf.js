@@ -143,7 +143,7 @@ export async function downloadPlanPdf({
         s.arriveDate ? t('plan.dateRange', { a: longDate(s.arriveDate, lang), b: longDate(s.departDate, lang) }) : ''].filter(Boolean).join(', '),
       { size: 9.5, color: C.text2, after: 0.6 },
     );
-    if (sc) kit.moneyRow(t('plan.lineBeds'), sc.ownAccom ? `${money(sc.accomTotal)} (${t('plan.yours')})` : bedEur(sc) == null ? t('pf.stay.noPrice') : est(sc.accomTotal, stayIsGuess(sc)));
+    if (sc) kit.moneyRow(t('plan.lineBeds'), sc.ownAccom ? `${money(sc.accomTotal)} (${t('plan.yours')})` : bedEur(sc) == null ? t('data.notYet') : est(sc.accomTotal, stayIsGuess(sc)));
     const leg = i < stops.length - 1 ? priced.legs[i] : null;
     if (leg && leg.mode && !leg.no_road) {
       kit.moneyRow(
