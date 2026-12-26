@@ -68,28 +68,31 @@ function typed(id, eur) {
 }
 const STAY = (people) => 100 * NIGHTS * people;
 
-test("E4c: by plane the card's total is its own plate and the stay, where the place needs a car", () => {
-  for (const [id, people, hire] of [["PMI", 2, 102], ["gem:annecy", 2, 160], ["PMI", 4, 102]]) {
+test("E4c: by plane the card's total is its own plate and the stay, and no hire car is guessed into either", () => {
+  for (const [id, people] of [["PMI", 2], ["gem:annecy", 2], ["PMI", 4], ["LIS", 2]]) {
     const c = card({ id, people });
-    assert.ok(c.plane.hireShare > 0, `${id} needs a car`);
+    assert.ok(id === "LIS" || destinations[id].local_transport.car_needed, `${id}: its category words ask for a car`);
     assert.ok(Math.abs(c.total - STAY(people) - c.plane.perPerson * people) <= 1, `${id} for ${people}: ${c.total} against plate ${c.plane.perPerson * people} and stay ${STAY(people)}`);
-    assert.equal(c.hire.length, 1, "one hire line");
-    assert.equal(c.hire[0].eur, hire);
+    assert.equal(c.hire.length, 0, "no hire line");
     assert.equal(c.rows.filter((r) => r.eur != null && !/^Total/.test(r.text)).reduce((n, r) => n + r.eur, 0), c.total, "the lines add up");
   }
 });
 
-test("E4c: the hire stands beside a fare the traveller typed, with the baby in a car seat once E2 is on", () => {
-  const c = card({ id: "PMI", fare: 300 });
-  assert.equal(c.total, STAY(2) + 300 + 102);
-  assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300, flags: { E2: "new" } }).total, STAY(4) + 300 + 153, "a car for five, one class up");
-  assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300 }).total, STAY(4) + 300 + 102);
+test("E4c: a fare the traveller typed is the whole way there", () => {
+  assert.equal(card({ id: "PMI", fare: 300 }).total, STAY(2) + 300);
+  assert.equal(card({ id: "PMI", people: 4, babies: 1, fare: 300, flags: { E2: "new" } }).total, STAY(4) + 300);
 });
 
-test("E4c: no hire by another way, without a flight in the total, or where no car is needed", () => {
-  assert.equal(card({ id: "gem:annecy", mode: "train" }).hire.length, 0);
-  assert.equal(card({ id: "PMI", excluded: ["flight"] }).hire.length, 0);
-  assert.equal(card({ id: "LIS" }).hire.length, 0);
+test("E4: a dearer way than the cheapest says why it stands open: the hours, or that the traveller chose it", () => {
+  const any = card({ id: "gem:annecy", mode: "any" });
+  const { pick, cheapest } = any.ways;
+  assert.notEqual(pick, cheapest, "Annecy opens on a dearer way");
+  assert.match(any.html, /door to door, against/);
+  assert.ok(!any.html.includes("way-yours"));
+  const mine = card({ id: "gem:annecy", mode: "plane" });
+  assert.equal(mine.ways.pick, "plane");
+  assert.match(mine.html, /way-yours[^>]*>Plane: your choice\./);
+  assert.ok(!card({ id: "gem:annecy", mode: "plane", flags: { E4: "old" } }).html.includes("way-yours"));
 });
 
 test("E4: with the flag at old the card has no hire line and no line about the way", () => {

@@ -17,6 +17,10 @@
  *      price a person plus `eur_per_hour` for every door-to-door hour, there
  *      and back, wins.
  *
+ *   4. With E4 on: a flight that a ground way beats on the clock is picked only
+ *      when it is the cheapest of all. Saving EUR 35 on the train to York by
+ *      travelling 40 minutes longer is no reason to fly.
+ *
  * The pick is a default, never a filter: every way stays on the screen with
  * its own price, and the cheapest keeps its "Cheapest" mark. Without a fare
  * no flight is offered, so the rule never prefers a plane it cannot price.
@@ -26,6 +30,7 @@
  */
 import { haversineKm } from './nearby.js';
 import { rule } from './price/config.js';
+import { isOn } from './flags.js';
 
 const cfg = () => rule('way.choice');
 
@@ -106,7 +111,8 @@ export function chooseWay(ways, { km = null, transferMinutes = null } = {}) {
   if (rows.length === 1) return out(rows[0].mode, 'only');
 
   const plane = rows.find((w) => w.mode === 'plane');
-  if (plane && Number.isFinite(km) && km >= c.fly_km) {
+  const outrun = isOn('E4') && !!plane && plane.mode !== cheapest && timed.some((w) => w.mode !== 'plane' && w.doorHours < plane.doorHours);
+  if (plane && !outrun && Number.isFinite(km) && km >= c.fly_km) {
     const beats = rows.filter((w) => w.mode !== 'plane' && w.doorHours != null && plane.doorHours != null
       && w.doorHours <= plane.doorHours && w.perPerson <= plane.perPerson);
     return beats.length ? out(lowest(beats, 'score').mode, 'beats_flight') : out('plane', 'distance');
@@ -114,5 +120,5 @@ export function chooseWay(ways, { km = null, transferMinutes = null } = {}) {
   // A way with unknown hours cannot be weighed on time; with none known the
   // cheapest stays the pick, as before.
   if (!timed.length) return out(cheapest, 'time_cost');
-  return out(lowest(timed, 'score').mode, 'time_cost');
+  return out(lowest(outrun ? timed.filter((w) => w !== plane) : timed, 'score').mode, 'time_cost');
 }

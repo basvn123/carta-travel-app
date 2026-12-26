@@ -22,9 +22,8 @@ import { cheapestFlight } from '../lib/price/flight.js';
 import { groundReturn, flightPerSeat, wholeWays, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
 import { isOn } from '../lib/flags.js';
-import { hireFor, planeRoutes, planeWay, pricedRoute } from '../lib/price/planeWay.js';
+import { planeRoutes, planeWay, pricedRoute } from '../lib/price/planeWay.js';
 import { carReach, onLandmass } from '../lib/price/car.js';
-import { round2 } from '../lib/math.js';
 
 const hhmm = (s) => {
   const m = typeof s === 'string' ? /^(\d{1,2}):(\d{2})/.exec(s) : null;
@@ -33,24 +32,12 @@ const hhmm = (s) => {
 
 export { legDuration };
 
-/**
- * The hire car in the place card's total (E4c, D13), for the party: what the plane plate already holds, so the total and
- * the plate are one price. `row` is the plane way picked (waysThere), or null when the traveller typed a fare the sweep
- * has no flight for: the hire is then worked out for the stay. 0 by any other way, where no car is needed, behind a ferry
- * (planeWay) and with E4 at old.
- */
-export function cardHire({ dest, allDests = null, mode, row = null, party, nights, start = null } = {}) {
-  if (!isOn('E4') || mode !== 'plane') return 0;
-  if (row) return round2((row.hireShare || 0) * party.seats);
-  return planeRoutes(dest, allDests)[0]?.ferry ? 0 : hireFor(dest, nights, party.seats, start, party.babies)?.total || 0;
-}
-
 export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = null, home: homeIn = null, party = null, flights = null, request = null, bagKey } = {}) {
   if (!dest) return null;
   const home = onLandmass(homeIn, allDests);
   const rows = [];
   // E4c (B-14): with the catalogue the airport is the one Places flies to, so a place with no anchor of its own still
-  // has a plane way (with the hire where the place needs one), and the airport named is the priced one. l9: without a fare
+  // has a plane way, and the airport named is the priced one. l9: without a fare
   // there, the nearest airport that has one.
   // fixes-r1 E3: the card's own source (lib/price/flight.js cheapestFlight):
   // the same checked pair, else the same typical fare, from every home
@@ -62,12 +49,12 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
   const anchor = isOn('E4') && allDests ? route?.airport || null : anchorIn;
   const f = priced ? priced.fare : anchor ? cheapestFlight(files, anchor, req) : null;
   if (f) {
-    const pw = route ? planeWay(dest, { route, party, fare: f.perSeat, nights: request?.nights, start: f.typical ? null : f.out?.date }) : null;
+    const pw = route ? planeWay({ route, party, fare: f.perSeat }) : null;
     const pp = pw ? pw.perPerson : flightPerSeat(f.perSeat, party);
     if (pp > 0) {
       rows.push({
         mode: 'plane', perPerson: pp, minutes: legDuration(f.out),
-        ...(pw ? { hireShare: pw.hireShare, transferMinutes: pw.transferMinutes } : {}),
+        ...(pw ? { transferMinutes: pw.transferMinutes } : {}),
         ...(pw?.ferry ? { ferry: true } : {}),
         dep: hhmm(f.out.dep), arr: hhmm(f.out.arr), airline: f.out.airline || null, iata: anchor,
         ...(f.typical ? { typical: true } : {}), from: f.from,

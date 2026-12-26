@@ -27,6 +27,7 @@ import { chooseWay, wayKm, transferMinutesOf } from './wayChoice.js';
 import { rule } from './price/config.js';
 import { onLandmass } from './price/car.js';
 import { shoreOf } from './price/ferry.js';
+import { landmassOf, trainOverHours } from './countryTransport.js';
 
 export { partyOf, foodShare, ticketShare, flightPerSeat, BABY_LAP_FEE_LEG } from './party.js';
 
@@ -91,15 +92,19 @@ export function homePoint(choices, data) {
  * party: { mode, perPerson, total, hours } or null when that way does not
  * reach the place (a sea crossing, no railway, too long a ride). With the
  * catalogue (`allDests`, E4) a place a short ferry away is priced to the
- * shore town and marked `ferry: true` (price/ferry.js).
+ * shore town and marked `ferry: true` (price/ferry.js), but not by a way that
+ * goes over itself: the train to Sicily rides onto the ferry.
  */
 export function groundReturn(dest, home, mode, party, allDests = null) {
   if (!dest || !finite(home) || !GROUND_MODES.includes(mode)) return null;
-  const shore = shoreOf(dest, home, allDests);
-  if (shore) {
-    const r = groundReturn(shore, home, mode, party);
-    return r && { ...r, ferry: true };
-  }
+  const whole = rideTo(dest, home, mode, party);
+  const goesOver = mode === 'train' && trainOverHours(landmassOf(home), landmassOf(dest)) != null;
+  const shore = whole || goesOver ? null : shoreOf(dest, home, allDests);
+  const r = shore && rideTo(shore, home, mode, party);
+  return r ? { ...r, ferry: true } : whole;
+}
+
+function rideTo(dest, home, mode, party) {
   const p = party || partyOf(null);
   let leg;
   try {
@@ -136,11 +141,11 @@ export const wholeWays = (ways) => {
 export function wayFor(dest, mode, { home, party, flight = null, ground = null, allDests = null } = {}) {
   const found = [];
   if ((mode === 'plane' || mode === 'any') && flight?.perSeat > 0) {
-    // E4c (D13): `flight.door` is planeWay's hire share and the minutes into town (never money, owner note 86).
+    // E4c (D13): `flight.door` is the airport flown to and the minutes into town (never money, owner note 86).
     const door = flight.door || null;
     found.push({
-      mode: 'plane', perPerson: flightPerSeat(flight.perSeat, party) + (door ? door.hireShare : 0), airline: flight.airline || null,
-      ...(door ? { airport: door.airport, hireShare: door.hireShare, transferMinutes: door.transferMinutes } : {}),
+      mode: 'plane', perPerson: flightPerSeat(flight.perSeat, party), airline: flight.airline || null,
+      ...(door ? { airport: door.airport, transferMinutes: door.transferMinutes } : {}),
       ...(door?.ferry ? { ferry: true } : {}),
       ...(Number.isFinite(flight.minutes) ? { minutes: flight.minutes } : {}),
       // G12: a route's median fare, not a fare for any date; the price

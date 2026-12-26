@@ -10,6 +10,7 @@ import { rule } from "../src/lib/price/config.js";
 import { wayFor, partyOf } from "../src/lib/travelWay.js";
 import { waysThere } from "../src/browse/placeWays.js";
 import { FLY_KM } from "../src/lib/gettingThere.js";
+import { withFlags } from "../src/lib/flags.js";
 import { runPairs, fixtureFlights, FIXTURE_FARE } from "../scripts/way_choice_pairs.mjs";
 import { setStayRecords } from "../src/lib/staysData.js";
 import { quoteComposed } from "../src/lib/price/compose.js";
@@ -139,6 +140,21 @@ test("50 origin and destination pairs: far flies, near weighs time and cost", ()
   assert.notEqual(rows.find((r) => r.from === "Munich" && r.id === "INN").after, "plane");
   // The fixture fare is a stand-in, stated as one.
   assert.equal(FIXTURE_FARE(1000), 140);
+});
+
+test("E4: a flight slower door to door than the train opens a place only as the cheapest of all (York)", () => {
+  const york = (plane) => [
+    { mode: "plane", perPerson: plane, minutes: 75 }, { mode: "train", perPerson: 263, hours: 5.5 },
+    { mode: "bus", perPerson: 116, hours: 13.9 }, { mode: "car", perPerson: 176, hours: 9.5 },
+  ];
+  const at = { km: 506, transferMinutes: 115 };
+  const pick = (flag, plane, where = at) => withFlags({ E4: flag }, () => chooseWay(york(plane), where).pick);
+  assert.equal(pick("old", 228), "plane", "the clock and the euros alone: EUR 35 for 40 minutes");
+  assert.equal(pick("new", 228), "train");
+  assert.equal(pick("new", 100), "plane", "the cheapest of all may be slower");
+  assert.equal(pick("new", 228, { km: 506, transferMinutes: 30 }), "plane", "nothing on the ground is faster");
+  assert.equal(pick("new", 228, { km: 900, transferMinutes: 115 }), "train", "far away too");
+  assert.equal(pick("old", 228, { km: 900, transferMinutes: 115 }), "plane");
 });
 
 test("Places (any way): a route with no fare in the sweep is not the cheapest way by leaving the flight out", () => {

@@ -138,6 +138,12 @@ export function islandAt(point) {
   return id;
 }
 
+/** The hours a passenger train adds to ride onto a ferry between two landmasses, or null: none does (config/islands.json, E4). */
+export function trainOverHours(a, b) {
+  if (!isOn('E4') || a === b) return null;
+  return ISLANDS.train_over.find(({ between }) => between.includes(a) && between.includes(b))?.hours ?? null;
+}
+
 /** Landmass id for a stop: 'continent', or a shared island id. Two stops can
  *  be joined overland iff their landmass ids are equal. */
 export function landmassOf(dest) {

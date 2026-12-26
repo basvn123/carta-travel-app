@@ -11,7 +11,7 @@ import { groundReturn, partyOf, wayFor } from "../src/lib/travelWay.js";
 import { wayRowsFor } from "../src/lib/settings/ways.js";
 import { priceFigure, priceSortValue } from "../src/lib/settings/prices.js";
 import { receiptLines, wayLegNote } from "../src/lib/price/priceSheet.js";
-import { cardHire, waysThere } from "../src/browse/placeWays.js";
+import { waysThere } from "../src/browse/placeWays.js";
 import { quoteTrip, tripLines } from "../src/lib/tripTotal.js";
 import { costTiles, tileNotYet } from "../src/lib/price/tiles.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
@@ -22,6 +22,7 @@ import { totalUnit } from "../src/planner/finder/priceCard.js";
 import { airportThatFlies, airportsLeft } from "../src/browse/otherAirport.js";
 import { atDates, DEFAULT_PRICE_REQUEST } from "../src/lib/price/request.js";
 import { rule } from "../src/lib/price/config.js";
+import { legTransportOptions } from "../src/lib/transport.js";
 
 const NEW = (fn) => withFlags({ E4: "new" }, fn);
 const OLD = (fn) => withFlags({ E4: "old" }, fn);
@@ -39,6 +40,8 @@ const DESTS = Object.fromEntries([
   place("helder", "Den Helder", "NL", 52.96, 4.76),
   place("texel", "De Koog", "NL", 53.1, 4.76, { airports: [near("AMS", 105)] }),
   place("hydra", "Hydra", "GR", 37.35, 23.47, { local_transport: { road_connected: false }, airports: [near("ATH", 94)] }),
+  place("reggio", "Reggio Calabria", "IT", 38.11, 15.65),
+  place("milazzo", "Milazzo", "IT", 38.22, 15.24),
   place("cefalu", "Cefalù", "IT", 38.04, 14.02, { airports: [near("PMO", 60)] }),
   place("bonifacio", "Bonifacio", "FR", 41.39, 9.16, { airports: [near("OLB", 90)] }),
   place("nuoro", "Nuoro", "IT", 40.32, 9.33, { airports: [near("OLB", 80)] }),
@@ -97,21 +100,39 @@ test("Hydra and Texel have a price again, marked, and it is the price to the sho
   assert.equal(OLD(() => rowOf("texel", "car")).cost.way.ferry, undefined, "the old path knows no mark");
 });
 
-test("behind a ferry no hire car is counted, also beside a typed fare: it may not cross", () => {
-  const needs = { ...DESTS.hydra, local_transport: { ...DESTS.hydra.local_transport, car_needed: true } };
-  const party = { seats: 2, babies: 0 };
+test("behind a ferry the plane way is the fare alone, and marked", () => {
   NEW(() => {
-    const [route] = planeRoutes(needs, DESTS);
-    const way = planeWay(needs, { route, party, fare: 200 });
-    assert.deepEqual([way.perPerson, way.hire, way.ferry], [200, null, true]);
-    assert.ok(planeWay(needs, { route: { ...route, ferry: undefined }, party, fare: 200 }).hireShare > 0, "without the water it is");
-    assert.equal(cardHire({ dest: needs, allDests: DESTS, mode: "plane", party, nights: 7 }), 0);
+    const [route] = planeRoutes(DESTS.hydra, DESTS);
+    const way = planeWay({ route, party: { seats: 2, babies: 0 }, fare: 200 });
+    assert.deepEqual([way.perPerson, way.ferry], [200, true]);
+  });
+});
+
+test("the train to Sicily rides on the ferry: a whole way; the coach and the car stop at the shore, and no train goes to Texel", () => {
+  const rome = { lat: 41.9, lon: 12.5, name: "Rome", iso2: "IT" };
+  const go = (id, mode) => groundReturn(DESTS[id], rome, mode, TWO, DESTS);
+  NEW(() => {
+    const train = go("milazzo", "train");
+    assert.ok(train.perPerson > 0);
+    assert.equal(train.ferry, undefined);
+    const dry = legTransportOptions(rome, { ...DESTS.milazzo, landmass: "continent" }, 2).modes.train;
+    assert.ok(Math.abs(train.hours - dry.hours - 1) < 0.02, "the rails and an hour for the ferry");
+    for (const mode of ["bus", "car"]) assert.equal(go("milazzo", mode).ferry, true, mode);
+    assert.equal(groundReturn(DESTS.milazzo, HOME, "train", TWO, DESTS), null, "from Brussels it is over the cap, never a price to the strait");
+    const leg = legTransportOptions(DESTS.reggio, DESTS.milazzo, 2);
+    assert.deepEqual([Object.keys(leg.modes), leg.no_road, leg.recommended], [["train"], false, "train"], "a planned hop too");
+    assert.equal(groundReturn(DESTS.texel, HOME, "train", TWO, DESTS).ferry, true);
+    assert.equal(legTransportOptions(DESTS.OLB, DESTS.reggio, 2).no_road, true, "Sardinia has no such train");
+  });
+  OLD(() => {
+    const leg = legTransportOptions({ ...DESTS.reggio }, { ...DESTS.PMO, local_transport: { road_connected: false } }, 2);
+    assert.deepEqual([leg.no_road, leg.modes], [true, {}], "the old path knows no such train");
   });
 });
 
 test("a way that stops at the shore never beats a whole one", () => {
   NEW(() => {
-    const flight = { perSeat: 400, door: { hireShare: 0, airport: "XXX", transferMinutes: 30 } };
+    const flight = { perSeat: 400, door: { airport: "XXX", transferMinutes: 30 } };
     const ground = (mode) => (mode === "car" ? { mode, perPerson: 50, hours: 3, ferry: true } : null);
     const pick = wayFor(DESTS.texel, "any", { home: HOME, party: TWO, flight, ground });
     assert.equal(pick.mode, "plane");

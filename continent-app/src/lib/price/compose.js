@@ -15,16 +15,23 @@ import { rule } from './config.js';
 import { atDates, priceRequest } from './request.js';
 import { priceDay } from './priceDay.js';
 import { isOn } from '../flags.js';
-import { hireFor, planeWay } from './planeWay.js';
-import { onLandmass } from './car.js';
+import { planeWay } from './planeWay.js';
+import { carHire, onLandmass } from './car.js';
 import { extrasFor, hasExtras } from './extras.js';
 import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.js';
 
 /** Hiring a car at a destination that needs one (local_transport.car_needed)
  *  for a composed plane trip: the engine's car (lib/price/car.js) for the
  *  party, or null. Was runtime_pricing.js rentalEstimate, the second hire
- *  table (T702: one hire model). */
-const needHire = (dest, nights, groupSize, departDate, babies) => hireFor(dest, nights, groupSize, departDate, babies);
+ *  table (T702: one hire model). With E4 on no hire is counted: see planeWay. */
+function needHire(dest, nights, groupSize, departDate) {
+  if (isOn('E4') || !dest?.local_transport?.car_needed) return null;
+  const h = carHire(dest.iso2, Math.max(1, nights || 1), departDate, groupSize);
+  return h && {
+    cars: h.cars, days: h.days, rate: round2(h.eur_per_day / h.cars),
+    total: round2(h.eur_total), per_person: round2(h.eur_total / Math.max(1, groupSize)),
+  };
+}
 
 /** Full trip cost for these dates + choices. Prices the trip two ways and picks
  *  the one in `choices.transport_mode` ('plane' | 'car'):
@@ -75,7 +82,7 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
 
   // --- Plane option, and a rental if a car is needed there.
   const { route, via: viaAirport } = airRoute(dest, choices, allDests);
-  const rental = needHire(dest, nights, groupSize, departDate, choices.babies); // null if not needed
+  const rental = needHire(dest, nights, groupSize, departDate); // null if not needed
   const rentalTotal = rental ? rental.total : 0;
 
   // The return flight (T518): out near the first day, home near the last,
@@ -89,10 +96,10 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
   const flightTotal = flightRt ? flightRt.total : 0;
 
   // E4c (D13, B-3, A-16): the plane way is planeWay's price, the same one Explore and the place page show: the fare,
-  // the baby's lap fee and the hire. The way into town only weighs the ways on time (K1, note 86).
-  const pw = isOn('E4') && route ? planeWay(dest, {
+  // and the baby's lap fee. The way into town only weighs the ways on time (K1, note 86).
+  const pw = isOn('E4') && route ? planeWay({
     route: { airport: route.anchor_airport, transferMinutes: route.ground_minutes || 0, via: viaAirport },
-    party: { seats: groupSize, babies: choices.babies || 0 }, fare: flightRt ? flightRt.perSeat : null, nights, start: departDate,
+    party: { seats: groupSize, babies: choices.babies || 0 }, fare: flightRt ? flightRt.perSeat : null,
   }) : null;
   const lapTotal = pw ? round2(pw.lapFee * groupSize) : 0;
   const planeGrand = route ? flightTotal + lapTotal + rentalTotal + stayTotal : null;

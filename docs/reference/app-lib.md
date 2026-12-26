@@ -868,6 +868,7 @@ countryTransport.js, per-country ground-transport profiles. The old leg estimato
 | function | `legRailQuality` | A leg is only as good as its weaker rail network: 'excellent' Vienna -> 'poor' Belgrade rides the Serbian half too. Returns the lower tier. |
 | const | `RAIL_SCORE_BONUS` | How much the value-of-time score should favour (or distrust) the train on this leg, EUR-equivalent. Frequency, comfort and centre-to-centre arrival are real value that a bare price + hours score misses; a skeletal network (delays, transfers |
 | function | `islandAt` | The island a point stands on by its position (config/islands.json), or null: the mainland, or an island with no box. |
+| function | `trainOverHours` | The hours a passenger train adds to ride onto a ferry between two landmasses, or null: none does (config/islands.json, E4). |
 | function | `landmassOf` | Landmass id for a stop: 'continent', or a shared island id. Two stops can be joined overland iff their landmass ids are equal. |
 
 ## `src/lib/coverageCases.js`
@@ -3307,8 +3308,7 @@ The plane way there, door to door, one price for every screen (E4c, ROADMAP D13,
 | function | `planeRoutes` | Every airport a place can be priced from, the best first: its own (planeRoute), then the ones the catalogue lists near it (`dest.airports`), the quickest into town first. One across the water counts only for a place no airport on its own sh |
 | function | `pricedRoute` | The route a place is priced on: its own airport while that has a fare, else the nearest one that has (l9). Before, a town read "no fare" while the airport an hour further had one every day, and the trip finder (gatewayFor) already flew ther |
 | const | `pricedAirport` | The airport the plane is priced to, for a screen that holds no plane row (the car won there); null when none reaches the place. |
-| function | `hireFor` | The hire car of a place that needs one: the engine's hire for the trip's nights, or null. |
-| function | `planeWay` | The plane way for a party, door to door. dest the place ctx route planeRoute's answer (the airport and the minutes into town) party partyOf fare the return fare a seat with the bag (cheapestFlight's perSeat), or null: no fare nights, start |
+| function | `planeWay` | The plane way for a party, door to door. route planeRoute's answer (the airport and the minutes into town) party partyOf fare the return fare a seat with the bag (cheapestFlight's perSeat), or null: no fare -> { perPerson, fare, lapFee, air |
 
 ## `src/lib/price/priceDay.js`
 

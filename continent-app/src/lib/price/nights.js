@@ -43,17 +43,12 @@ const round2 = (v) => Math.round(v * 100) / 100;
  * return (browse/placeWays.js). It stands where the flight would, so the
  * total is the trip by that way; without it the flight (typed or Viantra's) is
  * the way there, as before.
- *
- * `hire` (E4c, D13): the hire car of a place that needs one, in euros for the
- * party (browse/placeWays.js cardHire, 0 with E4 at old). It stands as the
- * receipt's `car` line beside a flight, so the total holds the plane way the
- * card's own plate shows; it is a trip choice, never in the day figure.
  */
 const bedOf = (row) => (row?.lines || []).find((l) => l.key === 'bed');
 // E3: the tier a bed fell to when the town lacks the one asked for (the same read as display.js bedFallback, kept here so this file stays import free).
 const bedFallback = (row) => { const b = bedOf(row); return b?.basis?.tierFallback && b.basis.tierAsked && b.basis.tier ? { asked: b.basis.tierAsked, tier: b.basis.tier } : null; };
 
-export function quoteNights(costRow, nights, people, fare = null, carta = null, activities = [], way = null, hire = 0) {
+export function quoteNights(costRow, nights, people, fare = null, carta = null, activities = [], way = null) {
   if (costRow?.stayEur == null || costRow?.foodEur == null) return null;
   const stay = Number(costRow.stayEur);
   const food = Number(costRow.foodEur);
@@ -79,7 +74,6 @@ export function quoteNights(costRow, nights, people, fare = null, carta = null, 
   if (!off.has('food')) lines.push({ key: 'ground', eur: round2(food * n * p), est: costRow.foodLevel !== 'city' });
   const car = (costRow.lines || []).find((l) => l.key === 'car' && l.status === 'included' && l.eur != null);
   if (car) lines.push({ key: 'car', eur: round2(car.eur * n * p), est: true });
-  else if (hire > 0 && lines.some((l) => l.key === 'flight')) lines.push({ key: 'car', eur: round2(hire), est: true });
   // T714: local transport once the place has a fare (B11).
   const local = (costRow.lines || []).find((l) => l.key === 'transport' && l.status === 'included' && l.eur != null);
   if (local) lines.push({ key: 'transport', eur: round2(local.eur * n * p), est: local.quality !== 'measured' });

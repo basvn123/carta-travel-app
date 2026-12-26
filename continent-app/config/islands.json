@@ -1,6 +1,8 @@
 {
   "_about": "Islands with no road to the mainland, as boxes [lat min, lat max, lon min, lon max]. The first box that holds a point wins, so a small island beside a big one stands first. lib/countryTransport.js landmassOf reads it with flag E4 on: the catalogue's road_connected flag is set on the island airports only, so Taormina and Valldemossa read as mainland without it (E4a, D13). Islands joined by a bridge, a tunnel or a causeway are left out on purpose. A place outside every box keeps its flag.",
   "_source": "Hand drawn on 2026-12-24 around the outlines of public/country_shapes.json and checked on the 3,868 catalogue places: tests/islands.test.mjs holds the towns on both sides of each strait.",
+  "_train_over": "Water a passenger train crosses on a ferry with its travellers aboard, so its fare is the whole way. Between Villa San Giovanni and Messina only, 'the only place in Europe where passenger trains go onto ferries' (seat61.com/Italy.htm, read 2026-12-26; trenitalia.com sells Rome or Milan to Sicily as one train). hours is our estimate: 20 to 30 minutes over the water, and the train on and off the ship. A coach over the strait is not in it: no page we read says its fare holds the ferry.",
+  "train_over": [{"between": ["continent", "sicily"], "hours": 1}],
   "version": 1,
   "bridged": ["Île de Ré", "Lefkada (Porto Katsiki)"],
   "boxes": [

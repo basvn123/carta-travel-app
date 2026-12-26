@@ -148,8 +148,8 @@ function wayMaker({ destinations, files, request, mode, home, party, now }) {
       const anchor = isOn('E4') ? null : destAnchor(d);
       flight = isOn('E4') ? priced?.fare || null : anchor ? fareFor(anchor) : null;
       if (flight && route) {
-        const pw = planeWay(d, { route, party, fare: flight.perSeat, nights: request?.nights, start: flight.dates?.out || null });
-        flight = { ...flight, door: { hireShare: pw.hireShare, airport: pw.airport, transferMinutes: pw.transferMinutes, ferry: pw.ferry } };
+        const pw = planeWay({ route, party, fare: flight.perSeat });
+        flight = { ...flight, door: { airport: pw.airport, transferMinutes: pw.transferMinutes, ferry: pw.ferry } };
       }
     }
     const g = ground && ground(d || p, id);

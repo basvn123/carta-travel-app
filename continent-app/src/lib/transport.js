@@ -12,7 +12,7 @@
  */
 import { haversineKm, withCityCoords } from './runtime_pricing.js';
 import { round2 } from './math.js';
-import { transportProfile, legRailQuality, RAIL_SCORE_BONUS, landmassOf } from './countryTransport.js';
+import { transportProfile, legRailQuality, RAIL_SCORE_BONUS, landmassOf, trainOverHours } from './countryTransport.js';
 import { buildOmioLink } from './omio.js';
 import { resolveGroundFare } from './groundFares.js';
 import { isNum } from '../map/coords.js';
@@ -261,7 +261,9 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   // Britain, Ireland, Sicily etc are each one drivable landmass.
   const lmA = landmassOf(destA);
   const lmB = landmassOf(destB);
-  if (lmA !== lmB) {
+  // E4: a train that rides onto the ferry is the one way over that prices whole (Sicily).
+  const overHours = trainOverHours(lmA, lmB);
+  if (lmA !== lmB && overHours == null) {
     const sea = seaCrossingOptions(lmA, lmB, destA, destB, straightKm, group, { carModel, hasCar, seats });
     if (sea) return sea;
     const irelandContinent = [lmA, lmB].sort().join('|') === 'continent|ireland';
@@ -316,7 +318,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   const train = railQuality === 'none' || !trainFare ? null : {
     eur_pp: round2(trainFare.eur),
     eur_total: round2(trainFare.eur * group),
-    hours: round2(railKm / railKmh + railOverheadH),
+    hours: round2(railKm / railKmh + railOverheadH + (overHours || 0)),
     links: trainLinks,
     note: insA?.rail?.note || null,
     est: trainFare.est,
@@ -391,6 +393,10 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   const trainDropped = !train
     || (poorEnd && railQuality !== 'excellent' && railQuality !== 'good');
   if (trainDropped) delete modes.train;
+  if (overHours != null) { delete modes.car; delete modes.bus; }
+  if (!Object.keys(modes).length) {
+    return { straight_km: Math.round(straightKm), road_km: null, no_road: true, long_haul: false, modes, recommended: null, note: null, estimated: true };
+  }
   const recommended = Object.entries(modes)
     .sort((a, b) => score(a[1], a[0]) - score(b[1], b[0]))[0][0];
 
