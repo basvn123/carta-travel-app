@@ -21,8 +21,34 @@ const DAY_MS = 86400000;
  * the way out: an empty bracket reads as something missing (owner, 2026-12-25).
  */
 export function labelThatFits(widths, room) {
-  const i = widths.findIndex((w) => w > 0 && w <= room);
+  const i = widths.findIndex((w) => w <= room);
   return i < 0 ? widths.length - 1 : i;
+}
+
+export const STRIP_FADE = 56; // px of a strip that scrolls that fade out at an edge with more days (TripSummary.css)
+
+/**
+ * Where a strip that scrolls opens: the chosen day in the middle, or as far
+ * beside it as the name of its town needs to be read whole. Only places where
+ * the strip comes to rest count (it snaps to whole days), so nothing shifts it after.
+ *   client, total   the strip's own width, and that of all its days
+ *   step            from the start of one day to the next
+ *   day, town       { from, to } in px from the strip's own start
+ *   label           what the town's name and nights take, 0 when they do not fit its days
+ *   -> { left, seen }   how far to scroll, and how much of the town is then clear of the edges
+ */
+export function openStrip({ client, total, step, day, town, label }) {
+  const max = Math.max(0, total - client);
+  const middle = (day.from + day.to - client) / 2;
+  const rests = [max];
+  for (let left = 0; left < max; left += step) rests.push(left);
+  const places = rests.map((left) => {
+    const from = left + (left > 1 ? STRIP_FADE : 0);
+    const to = left + client - (left < max - 1 ? STRIP_FADE : 0);
+    return { left, seen: Math.min(town.to, to) - Math.max(town.from, from), day: day.from >= from && day.to <= to };
+  }).sort((a, b) => Math.abs(a.left - middle) - Math.abs(b.left - middle));
+  const { left, seen } = places.find((p) => p.day && p.seen >= label) || places.find((p) => p.day) || places[0];
+  return { left, seen };
 }
 
 function isoPlus(iso, n) {

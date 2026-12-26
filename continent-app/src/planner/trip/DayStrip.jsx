@@ -3,15 +3,16 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useStopNames } from './useStopNames.js';
-import { dayStrip, labelThatFits } from './dayStrip.js';
+import { dayStrip, labelThatFits, openStrip } from './dayStrip.js';
 
 /**
  * A town's bracket under its days. Its words are never cut: the town and its
  * nights, else the nights, else the number with a moon, else the moon. Measured,
  * not guessed: the room and the words change with the width, the language, the
  * font and a name that comes in late. A screen reader always gets the whole.
+ * `seen`: the px of the chosen town that a strip that scrolls opens with.
  */
-function Bracket({ b, on, name, nights }) {
+function Bracket({ b, on, name, nights, seen }) {
   const box = useRef(null);
   const sizes = useRef(null);
   const [fit, setFit] = useState(0);
@@ -26,7 +27,7 @@ function Bracket({ b, on, name, nights }) {
     const all = [...sizes.current.children];
     const measure = () => {
       const css = getComputedStyle(el);
-      const room = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+      const room = Math.min(el.clientWidth, seen) - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
       // One pixel spare: these widths are rounded, and a page that slides in is scaled.
       setFit(labelThatFits(all.map((x) => x.offsetWidth + 1), room));
     };
@@ -35,9 +36,9 @@ function Bracket({ b, on, name, nights }) {
     const ro = new ResizeObserver(measure);
     [el, ...all].forEach((x) => ro.observe(x));
     return () => ro.disconnect();
-  }, []);
+  }, [seen]);
   return (
-    <span ref={box} className={`daystrip-bracket${on ? ' is-on' : ''}${fit === 0 ? ' is-named' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
+    <span ref={box} className={`daystrip-bracket${on ? ' is-on' : ''}${fit === 0 || seen < Infinity ? ' is-start' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
       data-from={b.from} data-to={b.to} data-nights={b.nights}>
       <span className="sr-only">{name}, {nights}</span>
       <span className="daystrip-label" aria-hidden="true">{labels[fit]}</span>
@@ -76,6 +77,9 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   // chosen day starts in view instead of day 1.
   const wrap = useRef(null);
   const [more, setMore] = useState('');
+  const [seen, setSeen] = useState(Infinity);
+  const on = brackets.find((b) => chosen >= b.from && chosen <= b.to);
+  const onName = on ? nameOf(stopDetails[on.stop]) : '';
   const measure = useCallback(() => {
     const el = wrap.current;
     if (!el) return;
@@ -86,21 +90,30 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   useEffect(() => {
     const el = wrap.current;
     if (!el) return undefined;
-    const on = el.querySelector('.daystrip-day.is-on');
-    if (on && el.scrollWidth > el.clientWidth) {
-      const left = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
-      el.scrollLeft = Math.max(0, Math.min(left, el.scrollWidth - el.clientWidth));
+    const day = el.querySelector('.daystrip-day.is-on');
+    let part = Infinity;
+    if (day && el.scrollWidth > el.clientWidth) {
+      // An offset counts from the page's drawer, not from the strip, unless the strip is positioned itself.
+      const start = day.offsetParent === el ? 0 : el.offsetLeft;
+      const span = (x) => ({ from: x.offsetLeft - start, to: x.offsetLeft - start + x.offsetWidth });
+      const [one, two] = el.querySelectorAll('.daystrip-day');
+      const town = el.querySelector('.daystrip-bracket.is-on');
+      const air = town ? parseFloat(getComputedStyle(town).paddingLeft) * 2 + 4 : 0; // its padding, its edges and a pixel spare
+      const label = town ? town.querySelector('.daystrip-sizes > *').offsetWidth + air : 0;
+      const at = openStrip({ client: el.clientWidth, total: el.scrollWidth, step: two.offsetLeft - one.offsetLeft, day: span(day), town: span(town || day), label: town && label <= town.offsetWidth ? label : 0 });
+      el.scrollLeft = at.left;
+      if (town && at.seen < town.offsetWidth) part = at.seen;
     }
+    setSeen(part);
     measure();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     return () => ro?.disconnect();
-  }, [chosen, days.length, measure]);
+  }, [chosen, days.length, onName, measure]);
   if (!days.length) return null;
   const fmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
   };
-  const on = brackets.find((b) => chosen >= b.from && chosen <= b.to);
   const last = days[days.length - 1];
   return (
     <div className={`daystrip-wrap${more}`} ref={wrap} onScroll={measure}>
@@ -126,7 +139,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
           );
         })}
         {brackets.map((b) => (
-          <Bracket key={`${b.stop}-${b.from}`} b={b} on={on === b} name={nameOf(stopDetails[b.stop])}
+          <Bracket key={`${b.stop}-${b.from}`} b={b} on={on === b} name={nameOf(stopDetails[b.stop])} seen={on === b ? seen : Infinity}
             nights={t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })} />
         ))}
         {home && <span className="daystrip-bracket is-home" style={{ gridColumn: last.n }} title={t('itin.secGetHome')}>

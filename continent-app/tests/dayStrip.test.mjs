@@ -3,7 +3,7 @@
 // the day a trip moves on is a travel day, the last day is the way home.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dayStrip, labelThatFits } from "../src/planner/trip/dayStrip.js";
+import { dayStrip, labelThatFits, openStrip, STRIP_FADE } from "../src/planner/trip/dayStrip.js";
 
 const stop = (city, nights) => ({ nights, dest: { city } });
 
@@ -40,5 +40,28 @@ test("a bracket says the longest label that fits whole, and the last when none d
   assert.equal(labelThatFits(widths, 119), 1);
   assert.equal(labelThatFits(widths, 40), 2);
   assert.equal(labelThatFits(widths, 23), 2, "too small for all: the last, never an empty bracket");
-  assert.equal(labelThatFits([0, 40, 24], 100), 1, "a label that is not laid out has not been measured");
+});
+
+test("a strip that scrolls opens with the chosen day and its town's name both clear of the edges", () => {
+  const wide = 46; // px a day
+  const at = (from, to) => ({ from: (from - 1) * wide, to: to * wide });
+  const open = (client, days, day, town, label) => ({ ...openStrip({ client, total: days * wide, step: wide, day: at(day, day), town: at(...town), label }), day: at(day, day), town: at(...town) });
+  for (const client of [328, 358, 390, 700, 1100]) for (const [days, town] of [[15, [1, 14]], [15, [1, 7]], [15, [8, 14]], [22, [9, 15]], [30, [3, 29]]]) for (const label of [90, 150, 210]) {
+    for (let d = town[0]; d <= town[1]; d += 1) {
+      const max = days * wide - client;
+      if (max <= 0) continue;
+      const s = open(client, days, d, town, label);
+      const [l, r] = [s.left + (s.left > 1 ? STRIP_FADE : 0), s.left + client - (s.left < max - 1 ? STRIP_FADE : 0)];
+      const said = `${client} px, day ${d} of ${days}, town ${town}, label ${label}`;
+      assert.ok(s.left >= 0 && s.left <= max, said);
+      assert.ok(s.day.from >= l - 1 && s.day.to <= r + 1, `the day: ${said}`);
+      const rests = Array.from({ length: days }, (_, i) => i * wide).filter((x) => x < max).concat(max);
+      assert.ok(rests.includes(s.left), `at rest on a whole day: ${said}`);
+      const room = Math.max(...rests.map((x) => { const [a, b] = [x + (x > 1 ? STRIP_FADE : 0), x + client - (x < max - 1 ? STRIP_FADE : 0)]; return s.day.from >= a && s.day.to <= b ? Math.min(s.town.to, b) - Math.max(s.town.from, a) : -1; }));
+      if (room >= label) assert.ok(s.seen >= label, `${s.seen} of ${room} px of the town: ${said}`);
+      if (client >= 390) assert.ok(room >= label, `there is room: ${said}`);
+    }
+  }
+  assert.ok(Math.abs(open(390, 30, 15, [3, 29], 150).left - (14.5 * wide - 195)) <= wide / 2, "in the middle when nothing is in the way");
+  assert.ok(open(328, 15, 7, [1, 7], 300).seen < 300, "a name longer than the clear part: the bracket then says less");
 });

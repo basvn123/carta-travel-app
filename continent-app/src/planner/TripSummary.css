@@ -1827,12 +1827,14 @@
   font-size: var(--text-caption);
   font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: clip; /* not hidden: that would make it a scroll box of its own, and its label could not stay in view */
 }
 .daystrip-bracket { position: relative; }
 .daystrip-label { display: inline-flex; align-items: center; gap: var(--space-1); width: max-content; }
-/* A strip that scrolls hides a long bracket's middle, so the name stands at its start, read before anyone scrolls. */
-.daystrip-wrap:is(.has-more-l, .has-more-r) .daystrip-bracket.is-named { justify-content: flex-start; }
+/* A strip that scrolls hides a long bracket's middle, so the name stands at its start, and past the start it stays
+   beside the fade (56 px, STRIP_FADE in dayStrip.js) for as long as its days are in view. */
+.daystrip-wrap:is(.has-more-l, .has-more-r) .daystrip-bracket.is-start { justify-content: flex-start; }
+.daystrip-wrap.has-more-l .daystrip-bracket > .daystrip-label { position: sticky; left: 56px; }
 /* The labels the bracket chooses from, laid out to be measured and never seen (DayStrip.jsx). */
 .daystrip-sizes { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
 .daystrip-bracket b { color: var(--text); font-weight: 800; }
@@ -2000,7 +2002,7 @@
   overflow: hidden;
   /* As wide as its longest word or figure, so 134 days keep the air that 14 have. The painted edge is 12 px. */
   width: min-content;
-  min-width: 66px;
+  min-width: 68px; /* "te gaan" on one line */
   min-height: 0;
   padding: var(--space-2) 6px 7px calc(12px + 6px);
   border-left: 0;
