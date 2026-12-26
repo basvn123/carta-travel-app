@@ -78,6 +78,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   const wrap = useRef(null);
   const [more, setMore] = useState('');
   const [seen, setSeen] = useState(Infinity);
+  const [width, setWidth] = useState(0); // a turned phone or tablet places the strip again; a finger that scrolls does not
   const on = brackets.find((b) => chosen >= b.from && chosen <= b.to);
   const onName = on ? nameOf(stopDetails[on.stop]) : '';
   const measure = useCallback(() => {
@@ -86,6 +87,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
     const max = el.scrollWidth - el.clientWidth;
     const next = max <= 1 ? '' : `${el.scrollLeft > 1 ? ' has-more-l' : ''}${el.scrollLeft < max - 1 ? ' has-more-r' : ''}`;
     setMore((cur) => (cur === next ? cur : next));
+    setWidth(el.clientWidth);
   }, []);
   useEffect(() => {
     const el = wrap.current;
@@ -109,7 +111,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     return () => ro?.disconnect();
-  }, [chosen, days.length, onName, measure]);
+  }, [chosen, days.length, onName, width, measure]);
   if (!days.length) return null;
   const fmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }

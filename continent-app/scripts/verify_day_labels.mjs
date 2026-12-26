@@ -1,7 +1,7 @@
 // No word is cut on the day strip or in "Your days" (owner: cut words are the worst fault).
 //
-// Opens five trips (short stays, one-day stops, a long one, and two opened in the middle of a long stay) in six languages at the widths of a
-// small phone, a phone, a tablet and a desktop, and looks at every word a traveller sees in
+// Opens six trips (short stays, one-day stops, a long one, and three opened in the middle of a long stay) in six languages at the widths of a
+// small phone, a phone, a tablet and a desktop, turns the screen and back on the last three, and looks at every word a traveller sees in
 //   1. the strip of days on the trip page,
 //   2. the choices of "Plan your days", second step,
 //   3. the strip on All days and on a day.
@@ -25,12 +25,15 @@ const TRIPS = {
   long: [stop('gem:como', 2), stop('VCE', 1), stop('SZG', 9)],
   weeks: [stop('gem:rothenburg', 7), stop('gem:como', 7)],
   fortnight: [stop('VCE', 14)],
+  turn: [stop('BCN', 3), stop('gem:rothenburg', 10), stop('gem:como', 2)],
 };
-// The day to open in the planner: the last of a stay with a long name, the first after it, the middle of a fortnight.
-const OPENS = { weeks: [7, 8], fortnight: [7] };
-// The fortnight is under way: the trip page opens on its seventh day.
-const START = { fortnight: new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10) };
-const hashOf = (stops, tripStart = '2027-05-08') => `trip=0.${Buffer.from(JSON.stringify({ tripStart, stops, anchorId: 'BGY', groupSize: 2, transportPref: 'auto', pace: 'balanced', baggage: 'small', label: '' })).toString('base64url')}`;
+// The day to open in the planner: the last of a stay with a long name, the first after it, the middle of a fortnight, and a day deep in a strip that scrolls.
+const OPENS = { weeks: [7, 8], fortnight: [7], turn: [8] };
+// Counted from today, so the ticket always has two figures (24) and three (134) to show. The fortnight is under way: the
+// trip page opens on its seventh day.
+const ahead = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+const START = { short: ahead(24), fortnight: ahead(-6) };
+const hashOf = (stops, tripStart = ahead(134)) => `trip=0.${Buffer.from(JSON.stringify({ tripStart, stops, anchorId: 'BGY', groupSize: 2, transportPref: 'auto', pace: 'balanced', baggage: 'small', label: '' })).toString('base64url')}`;
 
 // saved.openTrip and pf.home.more.open in the six languages: a shared trip's own button.
 const OPEN = /Open trip|Open reis|Reis openen|Reise öffnen|Ouvrir le voyage|Abrir viaje|Apri (il )?viaggio/;
@@ -66,9 +69,9 @@ const cutWords = (page, root) => page.evaluate((sel) => {
 }, root);
 
 /**
- * A strip, and the trip page's ticket: no bracket without a sign in it; the chosen town's words, and those of the
+ * A strip, and the trip page's ticket: no bracket without a sign in it; the chosen day, the chosen town's words, and those of the
  * first town in view while its days leave room for them, whole in the clear part of a strip that scrolls; the same air left and right of the ticket's
- * figure, and its words on two lines at most (Spanish and Italian three).
+ * figure, and its words on two lines at most (German, Spanish and Italian three).
  */
 const PAINTED = 12; // the ticket's terracotta edge with its dots, TripSummary.css .tpg-stub::before
 const oddParts = (page, root) => page.evaluate(([painted, sel]) => {
@@ -88,7 +91,9 @@ const oddParts = (page, root) => page.evaluate(([painted, sel]) => {
     const room = Math.min(box.right, right) - Math.max(box.left, left) >= r.width + 20; // 20: the bracket's own air
     if (((b === first && room) || b.classList.contains('is-on')) && out > 1) odd.push(`"${label.textContent}" is ${out} px in the fade or gone`);
   }
-  const three = /^(es|it)/.test(document.documentElement.lang); // a word a line, as before the ticket grew with its figure
+  const day = wrap.querySelector('.daystrip-day.is-on')?.getBoundingClientRect();
+  if (day && (day.left < left - 1 || day.right > right + 1)) odd.push(`the chosen day is ${Math.round(Math.max(left - day.left, day.right - right))} px in the fade or gone`);
+  const three = /^(de|es|it)/.test(document.documentElement.lang); // a word a line, as before the ticket grew with its figure
   const stub = document.querySelector('.tpg-stub');
   const figure = stub?.checkVisibility() && stub.querySelector('b'); // the trip page stays under the planner, out of sight
   if (figure) {
@@ -155,6 +160,14 @@ for (const width of WIDTHS) {
           await page.locator('.day-ws .daystrip-day').filter({ visible: true }).nth(n - 1).click();
           await page.waitForTimeout(700);
           await look(`day${n}`, '.day-ws .daystrip');
+        }
+        if (OPENS[trip]) {
+          const upright = page.viewportSize();
+          for (const [name, size] of [['turned', { width: upright.height, height: upright.width }], ['back', upright]]) {
+            await page.setViewportSize(size);
+            await page.waitForTimeout(700);
+            await look(name, '.day-ws .daystrip');
+          }
         }
       } catch (e) { failed += 1; console.error(`  FAIL ${width} ${lang} ${trip}: ${e.message.split('\n')[0]}`); }
       await ctx.close();
