@@ -48,7 +48,7 @@ import { isOutsideName, placeCandidate } from './outside.js';
 import { pointsBack } from './followup.js';
 import { groundOf, looseNames, regionNamed } from './names.js';
 import { isSight } from './sights.js';
-import { BORROWED_REGIONS, OFF_RULES, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
+import { GRAVE, BORROWED_REGIONS, OFF_RULES, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
 
 const ANSWER = { kind: 'answer' };
 
@@ -127,6 +127,12 @@ export function refusalFor(text) {
   const p = plain(text);
   for (const [reason, parts] of RULES) if (parts.every((x) => x.test(p))) return reason;
   return null;
+}
+
+/** A request about the gravest harm (scopeWords.js GRAVE), in words refusalFor does not know: no place is ever its answer. */
+export function isGrave(text) {
+  const q = reading(plain(text));
+  return GRAVE.some(([all, not]) => all.every((g) => holds(g, q)) && !(not && holds(not, q)));
 }
 
 // ---- off topic -----------------------------------------------------------

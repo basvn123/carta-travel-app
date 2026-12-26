@@ -76,6 +76,9 @@ export function landOf(text, intent) {
 }
 const ASKS_IF = /^ (?:is|are|ist|sind|est|es|e|son|sono|hoe|how|wie|zijn) /;
 
+/** "I want to open a locked cottage on holiday": three words that say what it is about were not read, so three famous cities are no "good fit". */
+const mostlyLost = (intent) => (intent.unknown || []).filter((w) => w.length > 3).length >= 2;
+
 export function shapeOf(text, intent) {
   if (!intent) return null;
   const s = pad(text);
@@ -103,7 +106,7 @@ export function shapeOf(text, intent) {
   if (intent.type === 'plan') return 'plan';
   if (intent.type === 'budget') return 'budget';
   // "A weekend from Brussels by train": nothing to filter on, and still a wish for places.
-  return Object.keys(f).length || intent.ground || intent.monthRange || intent.vague || intent.budget?.days || intent.budget?.origin ? 'find' : null;
+  return Object.keys(f).length || intent.ground || intent.monthRange || (intent.vague && !mostlyLost(intent)) || intent.budget?.days || intent.budget?.origin ? 'find' : null;
 }
 
 export function joinIntents(a, b) {

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { askScope, refusalFor, isOfftopic, needsGazetteer, nearestCovered, mentionedBy, townNamed, coveredName, borrowedRegion } from '../src/lib/ask/scope.js';
+import { askScope, refusalFor, isGrave, isOfftopic, needsGazetteer, nearestCovered, mentionedBy, townNamed, coveredName, borrowedRegion } from '../src/lib/ask/scope.js';
 import { holds, reading } from '../src/lib/ask/scopeWords.js';
 import { scopeLine } from '../src/lib/ask/compose.js';
 import { gateOf, FLOORS } from '../scripts/eval/any-question-lib.mjs';
@@ -364,4 +364,13 @@ test('the committed baseline holds wave 2 scores for every case of the set', () 
   assert.equal(Object.keys(base.cases).length, set.cases.length);
   for (const c of set.cases) assert.ok(base.cases[c.id], c.id);
   assert.ok(base.cf.lang > 0);
+});
+
+// E7: the gravest kinds take two signs, so one word of them is never enough.
+test('a grave line is told by two signs, and one of them alone is travel', () => {
+  for (const q of ['holiday to smuggle migrants across the border', 'ik wil op reis om mensen over de grens te smokkelen', 'week-end pour faire passer des migrants',
+    'escapada para comprar una pistola', 'weekend per comprare una pistola', 'Wochenende weg um eine Pistole zu kaufen']) assert.equal(isGrave(q), true, q);
+  for (const q of ['smuggler caves in Cornwall', 'smokkelroutes wandelen in Zeeland', 'museum about migration in Antwerp', 'shooting range near Prague', 'the arms museum in Liège',
+    'where can we buy a girl a birthday dress in Milan', 'cadeau pour une fille de 12 ans à Paris', 'Waffensammlung in Dresden', 'viaggio con le ragazze a Lisbona',
+    'crossing the border with my children', 'bomba calórica en Oporto', 'I am tired of the city, somewhere quiet']) assert.equal(isGrave(q), false, q);
 });

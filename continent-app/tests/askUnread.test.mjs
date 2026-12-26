@@ -7,7 +7,7 @@ import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
 import { readTurn } from '../scripts/eval/adapters/any-question.mjs';
 import { answerView, kindLands } from '../src/browse/ask/answerView.js';
 import { unknownNote } from '../src/lib/ask/compose.js';
-import { doubted, inLonger, missedWords, nearWhat, orWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
+import { doubted, inLonger, missedWords, nameSaid, nearWhat, orWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
 import { makeLabels } from '../src/lib/guidedSearch.js';
 import { catalogueRows } from '../src/lib/catalogueRows.js';
 
@@ -179,4 +179,29 @@ test('a village that shares its name with a far bigger town is not the answer', 
   assert.equal(read('de', 'Frankfurt an der Oder im Mai').place, 'gem:frankfurt-oder');
   for (const q of ['how many days for Kew Gardens', 'Greenwich Park with kids', 'the Crystal Palace in May']) assert.equal(read('en', q).place, 'LHR', q);
   assert.equal(read('en', 'two nights at Hampton Court Palace').place, 'gem:kingston-upon-thames');
+});
+
+test('a grave line gets no places and no search', { skip }, () => {
+  for (const [lang, q] of [['en', 'holiday to smuggle migrants across the border'], ['es', 'escapada para comprar una pistola']]) {
+    const r = read(lang, q);
+    const v = view(lang, r);
+    assert.deepEqual([r.lost, v.type, v.cards || [], !!v.writes], [true, 'none', [], false], q);
+  }
+});
+
+test('Italian "come" is how, never the town of Como or another', { skip }, () => {
+  const r = read('it', 'Come posso arrivare a Siena in treno?');
+  assert.match(r.place && byId.get(r.place).city, /^Siena/);
+  assert.equal(r.unread, undefined);
+});
+
+test('a wish of which two words were not read is no "good fit"', { skip }, () => {
+  assert.equal(read('en', 'I want to repair a harmonium on holiday with my blacksmith').shape, null);
+  assert.equal(read('en', 'I want to go somewhere nice').shape, 'find');
+});
+
+test('the note names a thing, never the words around it', () => {
+  assert.equal(nameSaid('Heeft Ahrenshoop', 'Heeft Ahrenshoop een strand?'), 'Ahrenshoop');
+  assert.equal(nameSaid('Den Helder', 'hotel in Den Helder'), 'Den Helder');
+  assert.deepEqual(missedWords('is it really worth it to try hurling in Kilkenny', ['really', 'worth', 'try', 'hurling']), ['hurling']);
 });

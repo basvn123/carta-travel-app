@@ -17,7 +17,7 @@
 import { formatMoney, formatEst } from '../money.js';
 import { budgetReceipt } from '../budgetSearch.js';
 import { stripDashes } from '../format.js';
-import { ASKED, missedWords } from './unread.js';
+import { ASKED, missedWords, nameSaid } from './unread.js';
 
 const clean = (s) => stripDashes(String(s ?? ''));
 const number = (n, lang) => Number(n).toLocaleString(lang);
@@ -219,14 +219,16 @@ export function scopeLine(scope, t) {
 }
 
 /** The same for the names nothing could read (read.js `unread`). */
-export const unreadNote = (read, t) => (read.unread?.length ? clean(t('gs.cant', { word: read.unread.join(', ') })) : null);
+export function unreadNote(read, t) {
+  const names = (read.unread || []).map((x) => nameSaid(x, read.intent?.text)).filter(Boolean);
+  return names.length ? clean(t('gs.cant', { word: names.join(', ') })) : null;
+}
 
 /** "Viantra can't search for X yet", for the words nothing could place. */
 export function unknownNote(intent, t) {
   // Beside a wish we lack, a small word that was missed ("which city has") says nothing.
   const missed = (intent.unknown || []).filter((w) => w.length > (intent.lacks ? 3 : 2) && !ASKED.has(w));
-  // Three words are said as they are; of a longer list only the ones the question hangs on.
-  const near = missed.length > 3 ? missedWords(intent.text, missed) : [];
-  const words = near.length ? near : missed;
+  // Only the words that name a thing: "sorry", "then something" and "how long" are no wish that was missed.
+  const words = intent.text ? missedWords(intent.text, missed) : missed;
   return words.length ? clean(t('gs.cant', { word: words.slice(0, 3).join(' ') })) : null;
 }

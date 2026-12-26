@@ -38,7 +38,7 @@
 import { parseIntent } from './intent.js';
 import { afterNod, asksOn, bindFollowUp, staysNear } from './followup.js';
 import { placeCandidate } from './outside.js';
-import { askScope, mentionedBy, needsGazetteer, plain } from './scope.js';
+import { askScope, mentionedBy, needsGazetteer, plain, isGrave, refusalFor } from './scope.js';
 import { inEnglish, isShared, plus, spelt, withNames } from './names.js';
 import { nearNames, nearPlace } from './nearName.js';
 import { breaksOff, mayLookUp, talkOf } from './talk.js';
@@ -58,7 +58,7 @@ const OWN = ['vibe', 'area', 'country', 'near', 'nb', 'nocar', 'quiet', 'warm', 
 const has = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 
 /** "In which lakes" opens like "in Bangkok", and names no place. */
-const ASKING = new Set('welke welk wat which what welche welchen welchem welcher was quel quels quelle quelles que cual cuales cuáles qué quale quali che cosa'.split(' '));
+const ASKING = new Set('welke welk wat which what welche welchen welchem welcher was quel quels quelle quelles que cual cuales cuáles qué quale quali che cosa come'.split(' '));
 
 /** Two things put right in what the parser gives: a euro sign on its own is
  *  no word the search missed, and "under 30" is 30, not the next step of the
@@ -350,6 +350,11 @@ function readWith(turn, ctx, more) {
   const talks = isOn('ask-talk');
   const talk = talks ? talkOf(q, own, chat) : null;
   if (talk) return declined({ kind: 'talk', talk });
+  // Somebody hurt, a child, people sold, a weapon: "no answer to that yet", and no place beside it.
+  if (!refusalFor(q) && isGrave(q)) {
+    return { q: said, heard, kind: null, size: null, shape: null, scope: null, lookUp: null, outside: null, place: null, about: false, lost: true,
+      intent: { type: 'find', facets: {}, monthRange: null, budget: {}, places: [], compare: [], unknown: [], fragment: '', text: own.text } };
+  }
   const lookUp = gaz === undefined ? needsGazetteer(q, own, words.ref, words) : null;
   const scope = lookUp ? null : askScope(q, own, { ...words, towns: gaz?.towns || null, areas: gaz?.areas || null });
   // Never "Viantra does not have Golem" of a town it has: read as a word, and meant as the place.
