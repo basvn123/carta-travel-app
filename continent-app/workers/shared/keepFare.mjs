@@ -33,11 +33,13 @@ export const lessonRow = (DB, { o, d, date }, fare) => DB.prepare(
 export const wakeRow = (DB, { o, d, date }) => DB.prepare('UPDATE known SET days = days & ~? WHERE k = ?')
   .bind(1 << weekdayNo(date), o + d);
 
+// One fare keeps a weekday off the list; more than one from travellers would weigh nothing extra.
+const flewRow = (DB, { o, d, date }) => DB.prepare('UPDATE weekdays SET fares = MAX(fares, 1) WHERE origin = ? AND dest = ? AND wd = ?')
+  .bind(o, d, weekdayNo(date));
+
 /** What a traveller's own search found, into the sweep: the cheapest flight, when the sweep follows the route. */
 export async function keepFound(DB, { o, d, date }, best, now = Date.now()) {
   const day = { o, d, date };
-  await DB.batch([
-    fareRow(DB, { ...day, ...best }, Math.floor(now / 1000), true),
-    wakeRow(DB, day),
-  ]);
+  await fareRow(DB, { ...day, ...best }, Math.floor(now / 1000), true).run(); // first, and on its own: a batch is all or nothing
+  await DB.batch([wakeRow(DB, day), flewRow(DB, day)]);
 }

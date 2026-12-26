@@ -89,6 +89,8 @@ async function healthOf(env, now) {
   const { alarm, ...pace } = brakeReport(await parsed(env, 'brake'), now);
   Object.assign(sources.worker, pace);
   if (!off) sources.worker.alarm.push(...alarm, ...lowAlarm('worker', await parsed(env, 'page_low'), now));
+  const day = await parsed(env, 'day');
+  if (day?.date === isoDay(now) && day.n >= DAY_STOP) sources.worker.alarm.push(`worker asked ${day.n} searches today and stopped until midnight UTC; no plan asks that many`);
   if (!sources.box.day.asked && !sources.box.paused && !sources.box.alarm.length) delete sources.box;
   return { v: 1, at: new Date(now).toISOString(), alarm: Object.values(sources).flatMap((s) => s.alarm), sources };
 }
@@ -130,14 +132,15 @@ export async function sweepMinute(env, now = Date.now()) {
   const late = env.SWEEP_LATE === 'on' ? await knownEmpties(env) : null;
   const leave = late ? (job) => leftOut(job, late, now) : () => null;
   // An owed place is counted in the whole turn, so what is left out or put off never moves it.
-  const turn = jobsOf(minute).map((job, index) => ({ job, index })).filter((x) => !leave(x.job));
+  const inTurn = jobsOf(minute);
+  const turn = inTurn.map((job, index) => ({ job, index })).filter((x) => !leave(x.job));
   const own = half ? turn.filter((x) => !putOff(x.job, minute)) : turn;
   const sweptTo = Number(await state(env, 'swept_to')) || 0;
   const spans = oweMinutes(JSON.parse((await state(env, 'owed')) || '[]'), sweptTo, minute);
   // Nothing is made up at half pace, nor at night: the plan has no slot there because Google refuses us then (N6).
   const open = !half && slotsAt(minute + 1) > slotsAt(minute);
   const extra = owedJobs(spans, jobsOf, now, open ? MINUTE_CAP - own.length : 0, leave);
-  const saved = late && open ? saveUp(await parsed(env, 'late'), minute, sweptTo, own.filter((x) => x.job.tier !== 'find').length) : null;
+  const saved = late && open ? saveUp(await parsed(env, 'late'), minute, sweptTo, inTurn.length - turn.length) : null;
   const planned = own.length + extra.jobs.length;
   const fill = saved ? lateFill(list, [...denseRoutes(list, data.rank, dormant, LATE_ROUTES)], saved, now, planned, askedToday + planned, leave) : { jobs: [] };
   const jobs = [...own, ...extra.jobs, ...fill.jobs].map((x) => x.job);

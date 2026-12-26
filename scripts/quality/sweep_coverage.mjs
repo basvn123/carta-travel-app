@@ -3,14 +3,15 @@
  * route-weeks with a fare young enough to show, per part of the calendar and
  * per size of route. Reads the published files, asks Google nothing.
  *
- * Used to decide whether weeks 27 to 45 stay (docs/owner/flights-late-weeks-deploy.md):
- * run it on the day before the switch and every day for two weeks after.
+ * Used to decide whether weeks 27 to 45 stay (docs/owner/flights-late-weeks-deploy.md).
+ * The files keep no history, so a daily run with --log makes it.
  *
  *   node scripts/quality/sweep_coverage.mjs                the live files
  *   node scripts/quality/sweep_coverage.mjs --dir <path>   files on disk, with _routes.json
  *   ... --at 2026-12-25T13:10Z                             another moment (for files kept)
+ *   ... --log <file>                                       also add the day as one line, tabs between
  */
-import { readFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const HOST = 'https://data.carta-europetravel.com/data/flights';
@@ -64,10 +65,14 @@ async function main() {
   const share = ([n, has]) => `${((100 * has) / Math.max(1, n)).toFixed(1)}%`.padStart(12);
   console.log(`${new Date(now).toISOString().slice(0, 16)} UTC, ${files} airports, share of route-weeks with a fare that shows`);
   console.log('days'.padEnd(12) + ['all', ...SIZES].map((x) => x.padStart(12)).join(''));
+  const line = [new Date(now).toISOString().slice(0, 16), files];
   BANDS.forEach(([a, b], i) => {
     const all = sum[i].reduce(([n, h], [x, y]) => [n + x, h + y], [0, 0]);
     console.log(`${a} to ${b}`.padEnd(12) + [all, ...sum[i]].map(share).join(''));
+    line.push(share(all).trim(), share(sum[i][0]).trim());
   });
+  // date, airports read, then per part of the calendar: all routes, the busiest 400
+  if (arg('--log')) await appendFile(arg('--log'), `${line.join('\t')}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

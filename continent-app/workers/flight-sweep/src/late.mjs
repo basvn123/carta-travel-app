@@ -12,11 +12,12 @@
  *                   the switch goes on.
  *   one in three    of the busiest routes' days 61 to 104 is left out; the app
  *                   takes the nearest day, and those prices move slowly.
- *   the late fill   what a minute plans under DAY_BUDGET is saved up and spent
- *                   on weeks 27 to 45, busiest routes first, in the room a
- *                   minute has left after its own and its owed searches. After
- *                   LATE_TURN_DAYS it starts at the busiest route again, so as
- *                   many routes are covered as fit, and near days never wait.
+ *   the late fill   what those two leave out is saved up, search for search,
+ *                   and spent on weeks 27 to 45, busiest routes first, in the
+ *                   room a minute has left after its own and its owed
+ *                   searches. So the Worker asks what its plan would, in any
+ *                   season. After LATE_TURN_DAYS it starts at the busiest
+ *                   route again.
  *
  * Pure; index.mjs keeps the state. Measured in .work/2026-11-19-fix-logic4.
  */
@@ -25,9 +26,7 @@ import {
 } from './plan.mjs';
 
 const DAY = 86400000;
-// The searches a day the plan before made on average, without finds.
-export const DAY_BUDGET = 25943;
-// The busiest calm day of the plan before. Above it no late search is added.
+// The busiest calm winter day of the plan. Above it no late search is added: they wait for a quieter day.
 export const LATE_DAY_CAP = 29250;
 // Nothing at all is asked past this. The replays with refusals peaked at 38,900,
 // on the day after a long stop; only a fault gets here.
@@ -66,15 +65,13 @@ export function teaches(r) {
   return r.reason === 'empty-unproven' && r.normal === true ? 0 : null;
 }
 
-/** The saved-up late searches after a minute that planned `own` searches; `s` is { credit, left, at, since }. */
-export function saveUp(s, minute, lastMinute, own) {
-  const share = DAY_BUDGET / (SLOTS_PER_DAY / 2);
+/** The saved-up late searches after a minute that left `freed` of its searches out; `s` is { credit, left, at, since }. */
+export function saveUp(s, minute, lastMinute, freed) {
   const { credit = 0, left = 0 } = s || {};
   // Minutes a pause took were not planned here: they count as the usual minute did.
   const missed = lastMinute > 0 ? Math.min(CREDIT_DAYS * SLOTS_PER_DAY, slotsAt(minute) - slotsAt(lastMinute + 1)) / 2 : 0;
-  const max = Math.max(0, CREDIT_DAYS * left * (SLOTS_PER_DAY / 2));
-  const usual = left + (share - own - left) / 1000;
-  return { ...s, left: usual, credit: Math.max(-SLOTS_PER_DAY / 2, Math.min(Math.max(max, share), credit + share - own + Math.max(0, missed) * left)) };
+  const max = Math.max(MINUTE_CAP, CREDIT_DAYS * left * (SLOTS_PER_DAY / 2));
+  return { ...s, left: left + (freed - left) / 1000, credit: Math.min(max, credit + freed + Math.max(0, missed) * left) };
 }
 
 /**
