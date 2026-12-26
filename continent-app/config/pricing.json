@@ -1489,11 +1489,12 @@
         "plane_taxi_hours": 0.5,
         "unknown_transfer_hours": 1,
         "max_ground_hours": 20,
-        "home_landmass_km": 10
+        "home_landmass_km": 10,
+        "shore_km": 60
       },
-      "unit": "km straight line, EUR a person an hour of door-to-door travel, hours, km/h; max_ground_hours in hours one way; home_landmass_km in km",
+      "unit": "km straight line, EUR a person an hour of door-to-door travel, hours, km/h; max_ground_hours in hours one way; home_landmass_km and shore_km in km",
       "kind": "estimate",
-      "source": "T1100 (D13) estimate, not measured: above fly_km straight line a flight with a fare is the default way there; below it the way with the lowest return price plus eur_per_hour times the door-to-door hours both ways wins. A flight door to door is its air time (or the distance at plane_kmh plus plane_taxi_hours) plus plane_overhead_hours (to the home airport, check-in and security, out at the other end) plus the transfer from the landing airport (unknown_transfer_hours when a place has none stored). fly_km matches the planner prefill (gettingThere.js FLY_KM). home_landmass_km (E4, 2026-12-24), an estimate: a home takes the landmass of the nearest catalogue place within 10 km, counted from the place's town and its airport; short on purpose, so a mainland town that only faces an island is never read as on it",
+      "source": "T1100 (D13) estimate, not measured: above fly_km straight line a flight with a fare is the default way there; below it the way with the lowest return price plus eur_per_hour times the door-to-door hours both ways wins. A flight door to door is its air time (or the distance at plane_kmh plus plane_taxi_hours) plus plane_overhead_hours (to the home airport, check-in and security, out at the other end) plus the transfer from the landing airport (unknown_transfer_hours when a place has none stored). fly_km matches the planner prefill (gettingThere.js FLY_KM). home_landmass_km (E4, 2026-12-24), an estimate: a home takes the landmass of the nearest catalogue place within 10 km, counted from the place's town and its airport; short on purpose, so a mainland town that only faces an island is never read as on it. shore_km (E4, 2026-12-26), an estimate: how far a place across the water may lie from the nearest town on the traveller's own shore for the way there to be priced to that town, without the ferry; further out (Corsica, Crete) the harbour would be a guess",
       "date": "2026-11-06",
       "review": "2027-05-06",
       "test": "tests/wayChoice.test.mjs"

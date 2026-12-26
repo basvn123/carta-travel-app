@@ -34,16 +34,20 @@ export function planeRoute(dest, allDests = null, originPref = 'auto') {
 
 /**
  * Every airport a place can be priced from, the best first: its own (planeRoute), then the ones the catalogue lists near
- * it (`dest.airports`), the quickest into town first. One across the water is left out: its road minutes would be a guess.
+ * it (`dest.airports`), the quickest into town first. One across the water counts only for a place no airport on its own
+ * shore serves (Hydra from Athens), after the rest and marked `ferry`: the fare is real, the crossing is in no figure.
  */
 export function planeRoutes(dest, allDests = null) {
   const own = planeRoute(dest, allDests);
   const land = landmassOf(dest);
-  const near = (dest?.airports || [])
-    .filter((a) => a?.iata && a.iata !== own?.airport && allDests?.[a.iata] && landmassOf(allDests[a.iata]) === land)
-    .map((a) => ({ airport: a.iata, transferMinutes: Number.isFinite(a.transfer_min) ? a.transfer_min : null, via: null, nearby: true }))
+  const listed = (dest?.airports || []).filter((a) => a?.iata && a.iata !== own?.airport && allDests?.[a.iata]);
+  const quickest = (list, more) => list
+    .map((a) => ({ airport: a.iata, transferMinutes: Number.isFinite(a.transfer_min) ? a.transfer_min : null, via: null, nearby: true, ...more }))
     .sort((a, b) => (a.transferMinutes ?? Infinity) - (b.transferMinutes ?? Infinity));
-  return own ? [own, ...near] : near;
+  const ashore = (a) => landmassOf(allDests[a.iata]) === land;
+  const near = quickest(listed.filter(ashore));
+  if (own) return [own, ...near];
+  return near.length ? near : quickest(listed.filter((a) => !ashore(a)), { ferry: true });
 }
 
 /**
@@ -86,7 +90,7 @@ export function hireFor(dest, nights, seats, start = null, babies = 0) {
  *          nights, start  the trip's nights and first night (the hire's days and season)
  *   -> { perPerson, fare, lapFee, hireShare, hire, airport, transferMinutes, noFare }
  *      perPerson is null while no fare is known (E1: never a total with the flight left out);
- *      hireShare is a person's share of the hire.
+ *      hireShare is a person's share of the hire; ferry: true when the airport is across the water (price/ferry.js).
  */
 export function planeWay(dest, { route, party, fare = null, nights = 7, start = null } = {}) {
   if (!route) return null;
@@ -105,6 +109,7 @@ export function planeWay(dest, { route, party, fare = null, nights = 7, start = 
     airport: route.airport,
     via: route.via,
     transferMinutes: route.transferMinutes,
+    ...(route.ferry ? { ferry: true } : {}),
     noFare,
   };
 }

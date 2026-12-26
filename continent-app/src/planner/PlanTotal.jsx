@@ -86,6 +86,7 @@ const LINE_KEY = {
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   bedsMissing: 'plan.lineBedsMissing',
+  ferryMissing: 'plan.lineFerryMissing',
   days: 'plan.lineDays',
   // K1 round 4: the travel style's own extras.
   souvenirs: 'price.item.souvenirs',
@@ -94,8 +95,8 @@ const LINE_KEY = {
 
 function LineValue({ line, lang, t, onAddFare }) {
   if (line.kind === 'missing') {
-    // A stop with no bed price is not a fare the traveller adds here (E1).
-    return onAddFare && line.key !== 'bedsMissing'
+    // A stop with no bed price is not a fare the traveller adds here (E1), nor is a ferry (E4).
+    return onAddFare && line.key !== 'bedsMissing' && line.key !== 'ferryMissing'
       ? <Button variant="quiet" size="sm" className="plan-line-add" onClick={onAddFare}>{t('plan.addYourFare')}</Button>
       : <span className="plan-line-out">{t('plan.notIn')}</span>;
   }
@@ -244,7 +245,8 @@ export function PlanTotal({
       {hasTrip && budget && (
         <p className="plan-total-note">
           {(() => {
-            const line = t(budget.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: formatEst(budget.gap, t('money.est'), { precision: 'whole', locale: lang }) });
+            const gap = t(budget.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: formatEst(budget.gap, t('money.est'), { precision: 'whole', locale: lang }) });
+            const line = budget.noFerry ? `${gap}, ${t('price.noFerry')}` : gap;
             return budget.over ? <WarnLine className="is-over">{line}</WarnLine> : <span>{line}</span>;
           })()}
         </p>
@@ -257,7 +259,7 @@ export function PlanTotal({
             <GroupBar tiles={tiles} />
             {tiles.map((tile) => {
               const mine = lines.filter((l) => tileOfLine(l.key, tile.driving) === tile.key);
-              const head = tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food', extras: 'extras' }[tile.key]}`;
+              const head = tile.key === 'ferry' ? 'tf.slot.ferry' : tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food', extras: 'extras' }[tile.key]}`;
               const isOpen = !folded[tile.key];
               return (
                 <section className={`plan-total-group is-${tile.key}`} key={tile.key} id={`tp-cost-${tile.key}`} tabIndex={-1} aria-labelledby={`${uid}-g-${tile.key}`}>

@@ -95,7 +95,8 @@ export function PricesStep({ model, onChange }) {
   // The whole trip for the group beside it, unless that is what shows.
   const both = prices.span === 'trip' && prices.view === 'group';
   const groupTrip = row && !both && !alone ? model.figure(row, { priceSpan: 'trip', priceView: 'total' }) : null;
-  const wayLine = (f) => (f?.missing?.includes('way') ? t(`settingsSum.notKnown.${f.parts.wayMode || model.way.mode}`) : '');
+  const wayLine = (f) => (f?.missing?.includes('ferry') ? t('plan.lineFerryMissing')
+    : f?.missing?.includes('way') ? t(`settingsSum.notKnown.${f.parts.wayMode || model.way.mode}`) : '');
 
   return (
     <div className="set-step set-prices">

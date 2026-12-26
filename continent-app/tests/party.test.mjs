@@ -15,6 +15,12 @@ import { rentalEstimate, ENGINE_CAR_MODEL } from "../src/lib/price/car.js";
 import { legKg } from "../src/lib/footprint/footprint.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
 import { styleFromChoices } from "../src/lib/travelStyles.js";
+import { decodeState, encodeState, mergeLinkOverMirror } from "../src/lib/urlState.js";
+import { decodeTripShare, encodeTripShare } from "../src/lib/shareLink.js";
+import { quoteTrip, tripParty } from "../src/lib/price/trip.js";
+import { groundReturn } from "../src/lib/travelWay.js";
+import { flightPerSeat } from "../src/lib/party.js";
+import { surfaces } from "../scripts/eval/lib/way-engine.mjs";
 
 const NEW = (fn) => withFlags({ E2: "new" }, fn);
 
@@ -146,4 +152,47 @@ test("E2: a style and the planner give the same party as partyOf for the persona
     assert.deepEqual([style.who.adults, style.who.kids, style.who.babies], [want.adults, want.children, want.babies], `style ${tag}`);
     assert.deepEqual([q.party.adults, q.party.children, q.party.babies], [want.adults, want.children, want.babies], `planner ${tag}`);
   }
+});
+
+// A link carries no count of teens (they travel as adults), so the price must be the same without it: two adults, two
+// teens, a child and a baby at the sender's, "four adults, a child and a baby" at the receiver's.
+const FAMILY = { group_size: 5, children: 1, babies: 1, teens: 2 };
+const PARIS = { lat: 48.86, lon: 2.35, iso2: "FR", country: "France", city: "Paris" };
+const BRUSSELS = { lat: 50.85, lon: 4.35, iso2: "BE", name: "Brussels" };
+/** Everything a price reads off a party: the seats, the cars and what each way costs. */
+const priced = (choices) => {
+  const p = partyOf(choices);
+  const ways = ["train", "bus", "car"].map((mode) => groundReturn(PARIS, BRUSSELS, mode, p)?.total ?? null);
+  return { seats: p.seats, adults: p.adults, children: p.children, babies: p.babies, carSeats: p.carSeats, cars: p.cars, plane: flightPerSeat(100, p), ways };
+};
+
+test("E2: a shared address without the teens prices the same for the sender and for a receiver who has set no party of their own", () => {
+  NEW(() => {
+    const received = decodeState(encodeState({ choices: FAMILY, departDate: "2027-06-12", returnDate: "2027-06-19" }));
+    assert.equal(received.teens, undefined, "the link says nothing of teens");
+    const sender = priced(FAMILY);
+    assert.ok(sender.ways.every((eur) => eur > 0));
+    assert.deepEqual(priced(received), sender);
+    assert.deepEqual(priced(mergeLinkOverMirror(received, decodeState("?sort=price&o=BRU"))), sender);
+    // A receiver who did set one keeps it whole, never a mix of the two (K-1): they see their own price.
+    assert.deepEqual(priced(mergeLinkOverMirror(received, decodeState("?g=3"))), priced({ group_size: 3 }));
+    // What is lost is the word only: with a child in the party both read as a family, without one the receiver reads friends.
+    assert.equal(partyOf(received).kind, partyOf(FAMILY).kind);
+    assert.deepEqual([partyOf({ group_size: 4, teens: 2 }).kind, partyOf({ group_size: 4 }).kind], ["family", "friends"]);
+  });
+});
+
+test("E2: a shared trip without the teens has the same total for the sender and the receiver", async () => {
+  await withFlags({ E2: "new", E4: "new" }, async () => {
+    const seen = surfaces({ from: "BRU", to: "gem:annecy", mode: "car", party: { adults: 4, children: 1, babies: 1 } });
+    assert.ok(seen.planner?.eur > 0, "the drive of this party is priced");
+    const destinations = { annecy: { id: "annecy", city: "Annecy", country: "France", iso2: "FR", lat: 45.9, lon: 6.13, tier: "gem", local_transport: {} } };
+    const draft = { stops: [{ destinationId: "annecy", nights: 7, activities: [] }], tripStart: "2027-06-12", groupSize: 4, children: 1, babies: 1, teens: 2, transportPref: "owncar", baggage: "priority_10kg" };
+    const got = await decodeTripShare(await encodeTripShare(draft));
+    assert.equal(got.teens, undefined);
+    assert.deepEqual(tripParty(got), tripParty(draft));
+    const total = (d) => quoteTrip({ ...d, carHome: BRUSSELS, stayTier: "home" }, { data: { destinations, meta: {} } });
+    assert.ok(total(draft).parts.drive > 0);
+    assert.deepEqual([total(got).parts, total(got).grandTotal], [total(draft).parts, total(draft).grandTotal]);
+  });
 });

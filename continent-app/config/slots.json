@@ -33,6 +33,10 @@
     {
       "id": "extras", "order": 60, "labelKey": "tf.slot.extras", "subKey": "tf.slot.extrasSub", "icon": "EditIcon",
       "adapter": "extras", "pickable": false, "status": "live"
+    },
+    {
+      "id": "ferry", "order": 45, "labelKey": "tf.slot.ferry", "subKey": "tf.slot.ferry", "icon": "FerryIcon",
+      "adapter": "ferry", "pickable": false, "status": "live"
     }
   ]
 }

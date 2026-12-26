@@ -36,6 +36,7 @@ export const RECEIPT_LINE_KEY = {
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   bedsMissing: 'plan.lineBedsMissing',
+  ferryMissing: 'plan.lineFerryMissing',
   days: 'plan.lineDays',
   // K1 round 4: the travel style's own extras.
   souvenirs: 'price.item.souvenirs',

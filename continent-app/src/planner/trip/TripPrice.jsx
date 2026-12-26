@@ -12,8 +12,8 @@ import { BookedSplit } from './CostCard.jsx';
 import { tripHasDay, tripPriceView } from './tripPrice.js';
 
 // K1 round 4: 'extras' is the travel style's own souvenirs and margin (lib/price/tiles.js).
-const ICON = { travel: HouseIcon.wayFly, around: HouseIcon.aroundTransit, stay: HouseIcon.bookedSleep, food: HouseIcon.goalFood, extras: HouseIcon.edit };
-const NAME = { travel: 'tf.pc.getThere', around: 'tp.tile.around', stay: 'tf.pc.theBed', food: 'tp.tile.food', extras: 'tp.tile.extras' };
+const ICON = { travel: HouseIcon.wayFly, around: HouseIcon.aroundTransit, stay: HouseIcon.bookedSleep, food: HouseIcon.goalFood, extras: HouseIcon.edit, ferry: HouseIcon.ferry };
+const NAME = { travel: 'tf.pc.getThere', around: 'tp.tile.around', stay: 'tf.pc.theBed', food: 'tp.tile.food', extras: 'tp.tile.extras', ferry: 'tf.slot.ferry' };
 
 /** A day or the whole trip, kept on the device with the found trip's own choice. */
 const VIEW_KEY = 'viantra.foundPrice.v1';

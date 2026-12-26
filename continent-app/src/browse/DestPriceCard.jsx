@@ -38,6 +38,8 @@ import { stopsText } from '../lib/flights/flightText.js';
 import { useAirlines } from '../lib/flights/useAirlines.js';
 import { homeFlightSetup, withEnds } from './cartaFlight.js';
 import { cardHire } from './placeWays.js';
+import { useOtherAirport } from './otherAirport.js';
+import { homePoint } from '../lib/travelWay.js';
 import { partyOf } from '../lib/party.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { rule } from '../lib/price/config.js';
@@ -167,6 +169,13 @@ export function DestPriceCard({
   const mode = rows.some((w) => w.mode === modePick) ? modePick
     : fare || !rows.length ? 'plane' : (ways.pick || ways.cheapest || rows[0].mode);
   const pickedWay = rows.find((w) => w.mode === mode) || null;
+  // E4 (price/ferry.js): the way picked stops at the shore, so the total and the way both say the ferry is not in them.
+  const noFerry = !flightOff && !!pickedWay?.ferry;
+  // E4: no way there from the airports the traveller ticked: name the one near them that flies there, never nothing.
+  const other = useOtherAirport({
+    wanted: isOn('E4') && !fare && !flightOff && (!rows.length || ways?.chosenMissing === 'plane'),
+    dest, data: ctx?.data, home: homePoint({ drive_home: choices?.drive_home, origin: choices?.origin }, ctx?.data), request,
+  });
   // E4c: the hire inside the plane plate is in the total too, also beside a typed fare (0 with E4 at old).
   const hire = cardHire({
     dest, mode, row: pickedWay, nights, start: from,
@@ -343,7 +352,7 @@ export function DestPriceCard({
           />
           <div className="tcard-total" ref={linesRef}>
             <Plate
-              name={t('place.tripName', { nights: nightsText, people: peopleText })}
+              name={[t('place.tripName', { nights: nightsText, people: peopleText }), noFerry ? t('price.noFerry') : ''].filter(Boolean).join(', ')}
               sub={price.each != null ? t('tc.each', { price: money(price.each) }) : null}
               fig={<Figure value={price.total} mine={mine} still={!mine} delta label={t('place.total')} className="money" />}
             />
@@ -407,6 +416,12 @@ export function DestPriceCard({
           {/* Getting there (T1026): every way that prices, one to pick; the
               pick is the way there in the total. Leg plates (G1); the unit
               is said once, in the head. */}
+          {!rows.length && other && (
+            <div className="tcard-part">
+              <h4 className="tcard-h"><span>{t('detail.gettingThere')}</span></h4>
+              <p className="tcard-note" data-testid="way-other-airport">{t('destx.wayOtherAirport', other)}</p>
+            </div>
+          )}
           {rows.length > 0 && (
             <div className="tcard-part">
               <h4 className="tcard-h" id={`${uid}-ways`}>
@@ -448,6 +463,8 @@ export function DestPriceCard({
               {pickNote && <p className="tcard-note">{pickNote}</p>}
               {ways?.chosenMissing && <p className="tcard-note" data-testid="way-chosen-missing">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
               {ways?.needsFerry && <p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p>}
+              {noFerry && <p className="tcard-note" data-testid="way-no-ferry">{t('destx.wayNoFerry')}</p>}
+              {other && <p className="tcard-note" data-testid="way-other-airport">{t('destx.wayOtherAirport', other)}</p>}
               {Number.isFinite(ways?.km) && (
                 <p className="tcard-fp-note">
                   <a href={methodUrl()} target="_blank" rel="noopener noreferrer">{t('footprint.note')}</a>

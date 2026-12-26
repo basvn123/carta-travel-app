@@ -230,8 +230,8 @@ test("the example answers: every trip carries a match or null, up to 3 reasons a
     for (const r of t.reasons) assert.ok(r.key.startsWith("tf.reason."), r.key);
     assert.ok(t.catch && t.catch.key.startsWith("tf.catch."), `${t.country} has a catch`);
     assert.deepEqual(t.budget, { eur: 1200, kind: "total", delta: t.total.perPerson - 1200 });
-    // No extras in the style: no extras line (tests/finderExtras.test.mjs).
-    assert.deepEqual(t.slots.map((s) => s.id), SLOT_ROWS.filter((r) => r.id !== "extras").map((r) => r.id));
+    // No extras in the style: no extras line (tests/finderExtras.test.mjs); no ferry left out: no ferry line (tests/ferryLeftOut.test.mjs).
+    assert.deepEqual(t.slots.map((s) => s.id), SLOT_ROWS.filter((r) => !["extras", "ferry"].includes(r.id)).map((r) => r.id));
   }
   for (let i = 1; i < trips.length; i++) {
     const [a, b] = [trips[i - 1], trips[i]];

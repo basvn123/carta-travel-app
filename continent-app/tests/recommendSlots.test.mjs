@@ -32,8 +32,8 @@ function trip(ctx = {}, over = {}) {
 }
 const slot = (slots, id) => slots.find((s) => s.id === id);
 
-test("the registry: six slots in order, things to do not yet, the style's extras last", () => {
-  assert.deepEqual(SLOT_ROWS.map((r) => r.id), ["flight", "stay", "food", "local", "activities", "extras"]);
+test("the registry: the slots in order, the unpriced ferry beside getting around, things to do not yet, the style's extras last", () => {
+  assert.deepEqual(SLOT_ROWS.map((r) => r.id), ["flight", "stay", "food", "local", "ferry", "activities", "extras"]);
   assert.equal(SLOT_ROWS.find((r) => r.id === "activities").status, "notYet");
   // K1 round 4: the extras are the style's own figures, never a question 7 pick.
   assert.equal(SLOT_ROWS.find((r) => r.id === "extras").pickable, false);
@@ -52,8 +52,8 @@ test("question 7's answer is the slot's owner", () => {
 
 test("every trip has every slot; things to do is NotYet and out of the sum", { skip }, () => {
   const { slots } = trip();
-  // No extras in the style: no extras line (tests/finderExtras.test.mjs).
-  assert.deepEqual(slots.map((s) => s.id), SLOT_ROWS.filter((r) => r.id !== "extras").map((r) => r.id));
+  // No extras in the style: no extras line (tests/finderExtras.test.mjs); no ferry left out: no ferry line (tests/ferryLeftOut.test.mjs).
+  assert.deepEqual(slots.map((s) => s.id), SLOT_ROWS.filter((r) => !["extras", "ferry"].includes(r.id)).map((r) => r.id));
   const acts = slot(slots, "activities");
   assert.equal(acts.eur, null);
   assert.equal(acts.options, null);

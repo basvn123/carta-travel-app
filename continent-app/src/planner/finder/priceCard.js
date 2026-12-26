@@ -20,8 +20,9 @@ import { dayPrice, groupHead, totalLeavesOut, wholeParts } from './finderText.js
 
 /** The slots the price shows, in order. A trip has an extras slot only when
  *  the style sets souvenirs or a margin (adapters/extras.js); it is in the
- *  total, so it is a printed part too. */
-export const PRICE_SLOTS = Object.freeze(['flight', 'local', 'stay', 'food', 'extras']);
+ *  total, so it is a printed part too. A ferry slot stands only on a trip
+ *  that takes a ferry nothing prices (E4, adapters/ferry.js). */
+export const PRICE_SLOTS = Object.freeze(['flight', 'local', 'stay', 'food', 'extras', 'ferry']);
 
 /** A line this trip does not have: nothing to price in it (adapters/local.js), so it is neither drawn nor "not yet". */
 export const absentSlot = (s) => Boolean(s.absent) && !(s.eurGroup > 0);
@@ -30,13 +31,16 @@ export const absentSlot = (s) => Boolean(s.absent) && !(s.eurGroup > 0);
 export const unpricedSlot = (s) => !absentSlot(s)
   && (s.eurGroup == null || (s.id === 'local' && ['public', 'car'].includes(s.pick?.id) && s.eurGroup === 0));
 
+/** The trip without its ferry line, for the words that mean "without the flight". */
+const withoutFerry = (trip) => ({ ...trip, slots: (trip.slots || []).filter((s) => s.id !== 'ferry') });
+
 /**
  * The word beside a whole trip total, one rule for the list card, the best
  * trip, Compare's postcard and the found trip (judgement trips 5): 'Partial'
- * (without the flight), 'SoFar' (another line Not yet) or '' (all in).
+ * (without the flight), 'SoFar' (another line Not yet, a ferry too) or '' (all in).
  */
 export function totalUnit(trip) {
-  if (totalLeavesOut(trip)) return 'Partial';
+  if (totalLeavesOut(withoutFerry(trip))) return 'Partial';
   return PRICE_SLOTS.some((id) => {
     const s = trip.slots?.find((x) => x.id === id);
     return s ? unpricedSlot(s) : false;
@@ -64,7 +68,7 @@ export function priceCardView(trip, { span = 'trip', group = true } = {}) {
   const slots = PRICE_SLOTS.map((id) => trip.slots.find((s) => s.id === id)).filter((s) => s && !absentSlot(s));
   const apart = slots.filter(unpricedSlot).map((s) => s.id);
   const priced = slots.filter((s) => !unpricedSlot(s));
-  const partial = totalLeavesOut(trip);
+  const partial = totalLeavesOut(withoutFerry(trip));
   const soFar = !partial && apart.length > 0;
   const per = group ? 1 : head;
 

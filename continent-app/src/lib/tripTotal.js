@@ -82,6 +82,8 @@ export function tripLines(priced) {
       cities: noBed.map((m) => priced.stopDetails?.[m.stop]?.dest?.city).filter(Boolean),
     });
   }
+  // E4 (price/ferry.js): a ferry no figure holds is named once, however many the trip takes. Its line exists with E4 on only.
+  if (leftOutOf(priced.missing, 'ferry').length) lines.push({ key: 'ferryMissing', eur: 0, kind: 'missing' });
   return lines;
 }
 

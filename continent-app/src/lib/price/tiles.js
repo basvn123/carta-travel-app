@@ -40,7 +40,8 @@ export function costTiles(priced) {
   const tr = priced.travelSplit || { legacy: false, out: 0, back: 0 };
   // A way there or home with no figure at all (no flight found, not typed).
   const wayMissing = (dir) => {
-    if (driving) return false;
+    // E4: a drive that cannot be priced (over 20 hours, or an island no short ferry serves) is missing, not free.
+    if (driving) return isOn('E4') && !!priced.driveLegs && !priced.driveLegs.own && !priced.driveLegs[dir === 'out' ? 'out' : 'home'] && !(tr[dir] > 0);
     if (tr.legacy) return false;
     if ((tr[dir] || 0) > 0) return false;
     if (cf[dir]?.cost) return false;
@@ -73,6 +74,8 @@ export function costTiles(priced) {
   // K1 round 4: the travel style's own extras (souvenirs, margin) are a
   // fifth tile, only when set, so every trip without them keeps its four.
   if ((p.souvenirs || 0) + (p.margin || 0) > 0) tiles.push(tile('extras', ['souvenirs', 'margin']));
+  // E4 (price/ferry.js): a ferry the trip takes and nothing prices is a part of its own, "Not yet", so no total looks whole.
+  if (leftOutOf(priced.missing, 'ferry').length) tiles.push(tile('ferry', [], { missing: true, empty: false }));
   return tiles;
 }
 
@@ -89,11 +92,12 @@ export function tileNotYet(tile) {
   return Boolean(tile.missing || (tile.key === 'around' && tile.empty && !tile.driving && !tile.absent));
 }
 
-/** Which tile a receipt line (tripLines' key) belongs to. */
+/** Which tile a receipt line (tripLines' key) belongs to; null for the ferry left out, whose tile already says all there is. */
 export function tileOfLine(lineKey, driving = false) {
   if (lineKey === 'out' || lineKey === 'back' || lineKey === 'travel' || lineKey === 'airport') return 'travel';
   if (lineKey === 'drive') return driving ? 'travel' : 'around';
   if (lineKey === 'beds' || lineKey === 'bedsMissing') return 'stay';
+  if (lineKey === 'ferryMissing') return null;
   if (lineKey === 'days') return 'food';
   if (lineKey === 'souvenirs' || lineKey === 'margin') return 'extras';
   return 'around';

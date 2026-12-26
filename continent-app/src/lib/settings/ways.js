@@ -30,7 +30,7 @@ function groundFor(destinations, home, party) {
   if (!destinations || !home) return null;
   let byStart = groundMemo.get(destinations);
   if (!byStart) { byStart = new Map(); groundMemo.set(destinations, byStart); }
-  const key = JSON.stringify([home.lat, home.lon, home.iso2 || null, party ? [party.adults, party.children, party.babies] : null]);
+  const key = JSON.stringify([home.lat, home.lon, home.iso2 || null, party ? [party.adults, party.children, party.babies] : null, isOn('E2'), isOn('E4')]);
   if (!byStart.has(key)) {
     if (byStart.size >= GROUND_STARTS) byStart.delete(byStart.keys().next().value);
     byStart.set(key, new Map());
@@ -38,7 +38,7 @@ function groundFor(destinations, home, party) {
   const memo = byStart.get(key);
   return (dest, id) => (mode) => {
     const k = `${id}|${mode}`;
-    if (!memo.has(k)) memo.set(k, groundReturn(dest, home, mode, party));
+    if (!memo.has(k)) memo.set(k, groundReturn(dest, home, mode, party, destinations));
     return memo.get(k);
   };
 }
@@ -149,7 +149,7 @@ function wayMaker({ destinations, files, request, mode, home, party, now }) {
       flight = isOn('E4') ? priced?.fare || null : anchor ? fareFor(anchor) : null;
       if (flight && route) {
         const pw = planeWay(d, { route, party, fare: flight.perSeat, nights: request?.nights, start: flight.dates?.out || null });
-        flight = { ...flight, door: { hireShare: pw.hireShare, airport: pw.airport, transferMinutes: pw.transferMinutes } };
+        flight = { ...flight, door: { hireShare: pw.hireShare, airport: pw.airport, transferMinutes: pw.transferMinutes, ferry: pw.ferry } };
       }
     }
     const g = ground && ground(d || p, id);

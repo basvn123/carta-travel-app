@@ -52,6 +52,10 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
   const share = has && Number.isFinite(spent) ? Math.min(1, spent / budget.eur) : 0;
   // K1 step D, stage 5: inside the price card every figure is whole euros.
   const money = (v, p = compact ? 'whole' : 'cents') => formatMoney(v, { precision: p, locale: lang });
+  // E4: a trip that takes a ferry nobody priced says so beside the money left.
+  const gapText = check
+    ? [t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') }), check.noFerry ? t('price.noFerry') : ''].filter(Boolean).join(', ')
+    : '';
   const save = () => {
     const n = Math.round(Number(String(eur).replace(',', '.')) || 0);
     onSave({ ...(budget || {}), kind, mode, eur: Math.max(0, Math.min(100000, n)) });
@@ -84,7 +88,7 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
             <span className={`tpbud-ring${check.over ? ' is-over' : ''}`} role="img" style={{ '--p': Math.round(share * 100) }}
               aria-label={t('tp.bud.barAria', { spent: money(spent), budget: money(budget.eur, 'whole') })} />
             <span className="tpbud-txt">
-              <b className={`tpbud-gap${check.over ? ' is-over' : ''}`}>{t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') })}</b>
+              <b className={`tpbud-gap${check.over ? ' is-over' : ''}`}>{gapText}</b>
               <small>{t(budget.kind === 'total' ? 'tp.bud.ofTrip' : 'tp.bud.ofDay', { spent: money(spent), budget: money(budget.eur, 'whole') })}</small>
             </span>
           </div>
@@ -103,7 +107,7 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
           <p className="tpbud-line">
             <span>{t(budget.kind === 'total' ? 'tp.bud.ofTrip' : 'tp.bud.ofDay', { spent: money(spent), budget: money(budget.eur, 'whole') })}</span>
             <span className={`tpbud-gap${check.over ? ' is-over' : ''}`}>
-              {t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') })}
+              {gapText}
             </span>
           </p>
           {left && (

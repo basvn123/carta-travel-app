@@ -15,15 +15,16 @@ const cents = (v) => Math.round(v * 100) / 100;
  *   span      'day' | 'trip'; group, n, nights
  *   bed       { eur, each }  eur in the basis; each: a night (trip only)
  *   food      { eur, each }  eur in the basis; each: a day (trip only)
- *   way       { eur, inTotal, missing, off, mode, typical, estimated }
+ *   way       { eur, inTotal, missing, off, mode, typical, estimated, ferry }
  *             the return, for the view's people; inside the total on a
  *             trip, apart on a day. typical: the route's median fare;
  *             estimated: a ground estimate for a way with no fare (the
- *             price chain, lib/settings/prices.js); the receipt names each
+ *             price chain, lib/settings/prices.js); ferry: it stops at the
+ *             shore (E4, lib/price/ferry.js); the receipt names each
  *   sum       the total again, in cents, for the receipt's Total line
  *             (the lines add up to it: the cents the rounding leaves stand on
  *             the largest line, owner 2026-12-22, no "Rounding" line)
- *   notKnown  part of the trip has no figure yet (the way)
+ *   notKnown  part of the trip has no figure yet (the way, or its ferry)
  */
 export function receiptLines(row, model) {
   const g = grandTotal(row, model);
@@ -33,7 +34,7 @@ export function receiptLines(row, model) {
   const food = { eur: trip ? f.parts.food : g.food, each: trip ? g.food : null };
   const way = {
     eur: g.way, inTotal: trip, missing: g.wayMissing, off: g.wayOff, mode: g.wayMode,
-    typical: !g.wayMissing && g.wayTypical, estimated: !g.wayMissing && g.wayEstimated,
+    typical: !g.wayMissing && g.wayTypical, estimated: !g.wayMissing && g.wayEstimated, ...(g.wayFerry ? { ferry: true } : {}),
   };
   // K1 round 4: the style's own extras (souvenirs, margin), each its own
   // line in the same basis as the bed and the food, so the lines still add
@@ -64,11 +65,13 @@ export function receiptLines(row, model) {
  * D10, owner 2026-11-20: the card shows no sign, the receipt says which),
  * as [i18n key] or [null]: the route's typical fare, a ground estimate for a
  * way with no fare (by the way it priced), or a way not priced yet (the
- * total is the stay alone). A dated fare or a way switched off says nothing.
+ * total is the stay alone). A ferry the way leaves out comes first: it is
+ * what the total lacks. A dated fare or a way switched off says nothing.
  */
 export function wayLegNote(way) {
   if (!way || way.off) return [null];
   if (way.missing) return ['price.receipt.wayNotPriced'];
+  if (way.ferry) return ['plan.lineFerryMissing'];
   if (way.estimated && ['train', 'bus', 'car'].includes(way.mode)) return [`price.receipt.est.${way.mode}`];
   if (way.typical) return ['price.receipt.typical'];
   return [null];

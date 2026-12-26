@@ -322,7 +322,7 @@ function usePriceView() {
 
 /** Each part's circle: its icon and its name for a screen reader. */
 // Food as a fork and knife, as the comp draws it.
-const PART_ICON = { stay: HouseIcon.bed, food: DiningIcon, local: HouseIcon.aroundTransit, extras: HouseIcon.souvenirs, activities: HouseIcon.pickActivities };
+const PART_ICON = { stay: HouseIcon.bed, food: DiningIcon, local: HouseIcon.aroundTransit, extras: HouseIcon.souvenirs, ferry: HouseIcon.ferry, activities: HouseIcon.pickActivities };
 const PART_NAME = { stay: 'tf.pc.theBed', food: 'tp.tile.food', local: 'tp.tile.around', extras: 'tp.tile.extras' };
 
 /** The way there as the card has it: "2 h 40, direct", or the drive's time. */

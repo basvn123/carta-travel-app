@@ -81,6 +81,8 @@ const LINE_LABEL = {
   activities: 'sp.cat_activities', other: 'sp.cat_other',
   // K1 round 4: the travel style's own souvenirs and margin.
   extras: 'tp.tile.extras',
+  // E4: a ferry the trip takes and nothing prices.
+  ferry: 'tf.slot.ferry',
 };
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -461,6 +463,7 @@ export function CostsTab({
     if (l.key === 'travel') return l.driving ? <CarIcon size={20} /> : <HouseIcon.wayFly size={20} />;
     if (l.key === 'stay') return <HouseIcon.bookedSleep size={20} />;
     if (l.key === 'food') return <HouseIcon.goalFood size={20} />;
+    if (l.key === 'ferry') return <HouseIcon.ferry size={20} />;
     return <HouseIcon.aroundTransit size={20} />;
   };
   // A part paid in the plan itself (a booked price) reads paid. A part with

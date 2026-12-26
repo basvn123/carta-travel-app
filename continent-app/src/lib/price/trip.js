@@ -34,6 +34,7 @@ import { isOn } from '../flags.js';
 import { rule } from './config.js';
 import { carHire, carLocalCost, carModelOf, onLandmass } from './car.js';
 import { vignetteBook } from './tolls.js';
+import { ferryLeftOut, shoreOf } from './ferry.js';
 import { tripRequest, quoteStay } from './stay.js';
 import { sumParts } from './gaps.js';
 import { extrasFor, hasExtras } from './extras.js';
@@ -226,6 +227,31 @@ function buyVignettesOnce({ driveLegs, legs, dayTrips, groupSize, seats }) {
     };
   }
   drive('home');
+}
+
+/**
+ * The stops a trip reaches by a ferry no figure holds (E4, price/ferry.js), as `missing` entries: the way there and home
+ * across the water from the airport flown to or the home driven from, and a hop between two islands the traveller has
+ * not priced. A figure the traveller typed for a train, a coach or a ferry is the whole way, so it leaves none out.
+ */
+function ferriesLeftOut({ stopDetails, legs, transportPref, ownFlight, ownOut, ownBack, cartaFlight, flight, home, destinations }) {
+  if (!isOn('E4') || !stopDetails.length) return [];
+  const last = stopDetails.length - 1;
+  const by = ownFlight?.mode || 'fly';
+  const drives = transportPref === 'owncar';
+  const across = (stop, dir, typed) => {
+    const dest = stopDetails[stop].dest;
+    if (drives) return !typed && ferryLeftOut(home, dest);
+    if (ownFlight && by !== 'fly') return false;
+    const airport = dir === 'out' ? cartaFlight?.inAirport : cartaFlight?.outAirport;
+    const landed = destinations[airport] || destinations[dir === 'out' ? flight?.in_from_id : flight?.out_from_id];
+    return ferryLeftOut(landed, dest);
+  };
+  const stops = new Set();
+  if (across(0, 'out', ownOut)) stops.add(0);
+  if (across(last, 'back', ownBack)) stops.add(last);
+  legs.forEach((l, i) => { if (l?.no_road && !l.own) stops.add(i + 1); });
+  return [...stops].sort((a, b) => a - b).map((stop) => ({ kind: 'ferry', stop }));
 }
 
 export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
@@ -491,14 +517,17 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
 
   // ---- Their own car, from their own door --------------------------------
   let driveLegs = null;
+  let driveHome = null;
   if (transportPref === 'owncar' && stopDetails.length) {
     const home = onLandmass((carHome && carHome.lat != null ? carHome : null)
       || originHome(data, data?.meta?.selected_origin) || data?.meta?.home || null, destinations);
+    driveHome = home;
     if (home) {
       const model = { ...(carModel || {}), max_drive_km: CAR.max_drive_km };
       const half = (dest) => {
         if (!dest) return null;
-        const rt = drivingEstimate(dest, home, { group_size: seats }, model, data?.meta?.home || null);
+        // An island a short ferry away is driven to its shore (E4); the total then names the ferry (ferriesLeftOut).
+        const rt = drivingEstimate(shoreOf(dest, home, destinations) || dest, home, { group_size: seats }, model, data?.meta?.home || null);
         if (!rt) return null;
         // One way of a round trip is half of it, but the vignettes are bought once (below), so they stand apart.
         const vig = rt.vignette_total || 0;
@@ -606,7 +635,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   // bed (or food) price adds 0 to the parts above, so it is named here and
   // never read as complete. A bed the traveller typed is a price. The way
   // there and home keep their own states (costTiles `missing`, tripLines).
-  const { leftOut: missing } = sumParts(stopDetails.flatMap((s, i) => {
+  const { leftOut: unpriced } = sumParts(stopDetails.flatMap((s, i) => {
     if (!s.dest || !(s.nights > 0)) return [];
     const c = stayCosts[i];
     if (!c) return [{ kind: 'bed', stop: i, eur: null }, { kind: 'food', stop: i, eur: null }];
@@ -615,6 +644,9 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
       { kind: 'food', stop: i, eur: c.groundMissing ? null : 0 },
     ];
   }));
+  const missing = [...unpriced, ...ferriesLeftOut({
+    stopDetails, legs, transportPref, ownFlight, ownOut, ownBack, cartaFlight, flight, home: driveHome, destinations,
+  })];
 
   // The way there and the way home, apart (T432 critique: a fare typed one
   // way made "there and home" read as settled while the way back was not in

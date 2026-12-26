@@ -159,10 +159,13 @@ export function usePlaceFigure(cost) {
     const f = priceFigure({ cost }, model || {});
     const [key, args] = f.basis;
     const mode = f.parts.wayMode || cost?.way?.mode || 'any';
-    const missing = f.notKnown && f.eur != null ? t(`settingsSum.notKnown.${mode}`) : '';
+    // E4: a way that stops at the shore says so on the card, for the figure looks whole otherwise.
+    const noFerry = f.missing.includes('ferry') ? t('price.noFerry') : '';
+    const missing = f.notKnown && f.eur != null && !noFerry ? t(`settingsSum.notKnown.${mode}`) : '';
     // A group basis ("a day for 2") is short already.
     const shortKey = SHORT_BASIS[key];
-    return { model, f, basis: t(key, args), short: t(shortKey || key, args), missing };
+    const say = (k) => [t(k, args), noFerry].filter(Boolean).join(', ');
+    return { model, f, basis: say(key), short: say(shortKey || key), missing };
   }, [cost, model, t]);
 }
 

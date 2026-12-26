@@ -117,8 +117,8 @@ test("the example answers give 6 to 24 priced trips, each with every slot", { sk
   const trips = buildTrips(input(example()));
   assert.ok(trips.length >= 6 && trips.length <= 24, `${trips.length} trips`);
   for (const t of trips) {
-    // No extras in the style: no extras line (tests/finderExtras.test.mjs).
-    assert.deepEqual(t.slots.map((s) => s.id), SLOT_ROWS.filter((r) => r.id !== "extras").map((r) => r.id));
+    // No extras in the style: no extras line (tests/finderExtras.test.mjs); no ferry left out: no ferry line (tests/ferryLeftOut.test.mjs).
+    assert.deepEqual(t.slots.map((s) => s.id), SLOT_ROWS.filter((r) => !["extras", "ferry"].includes(r.id)).map((r) => r.id));
     assert.equal(t.slots.find((s) => s.id === "activities").eur, null);
     assert.equal(t.places.reduce((n, p) => n + p.nights, 0), t.nights);
     assert.ok(t.places.length >= 1 && t.places.length <= 3);

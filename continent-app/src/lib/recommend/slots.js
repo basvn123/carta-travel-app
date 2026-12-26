@@ -34,6 +34,7 @@ import { local } from './adapters/local.js';
 import { activities } from './adapters/activities.js';
 import { normalizeExtras } from '../price/extras.js';
 import { extras } from './adapters/extras.js';
+import { ferry } from './adapters/ferry.js';
 
 export const QUALITIES = Object.freeze(['live', 'measured', 'modelled', 'missing']);
 const STATUSES = new Set(['live', 'notYet']);
@@ -53,7 +54,7 @@ function checkRows(rows) {
 export const SLOT_ROWS = checkRows(SLOTS.slots);
 
 /** The adapters by name. A row naming one that is missing prices as missing. */
-export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities, extras });
+export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities, extras, ferry });
 
 /** The slot ids question 7 ticks by default: every pickable slot that is live. */
 export function defaultPick(rows = SLOT_ROWS) {

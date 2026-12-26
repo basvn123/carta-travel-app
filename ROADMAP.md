@@ -697,6 +697,7 @@ docs/
 
 **D13. Getting there mode choice**
 - Today the card can show a car to Bergen or a 512 euro train to Taormina while flights exist. Compare modes on door-to-door time and cost; set a distance above which flight is the default when a fare exists.
+- Built behind `E2` and `E4`, both `old` (2026-12-26): five seats in a car, tolls along the road that is driven, and island places priced to the shore with the ferry named as missing (`docs/HANDBOOK.md` "One way there"). The owner decides on the switch. Open: island ferry fares have no source, and the Places list shows no price for these islands.
 
 **D15. Catalogue gaps: add and prune places** (added 2026-11-06)
 - Input: D6's parity table (places per region and per 1,000 km2, completeness and rating spread per country). A region far below its neighbours, or a country behind the rest, is a gap.

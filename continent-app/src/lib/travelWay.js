@@ -26,6 +26,7 @@ import { isOn } from './flags.js';
 import { chooseWay, wayKm, transferMinutesOf } from './wayChoice.js';
 import { rule } from './price/config.js';
 import { onLandmass } from './price/car.js';
+import { shoreOf } from './price/ferry.js';
 
 export { partyOf, foodShare, ticketShare, flightPerSeat, BABY_LAP_FEE_LEG } from './party.js';
 
@@ -88,10 +89,17 @@ export function homePoint(choices, data) {
 /**
  * The return journey by train, coach or car from `home` to `dest` for the
  * party: { mode, perPerson, total, hours } or null when that way does not
- * reach the place (a sea crossing, no railway, too long a ride).
+ * reach the place (a sea crossing, no railway, too long a ride). With the
+ * catalogue (`allDests`, E4) a place a short ferry away is priced to the
+ * shore town and marked `ferry: true` (price/ferry.js).
  */
-export function groundReturn(dest, home, mode, party) {
+export function groundReturn(dest, home, mode, party, allDests = null) {
   if (!dest || !finite(home) || !GROUND_MODES.includes(mode)) return null;
+  const shore = shoreOf(dest, home, allDests);
+  if (shore) {
+    const r = groundReturn(shore, home, mode, party);
+    return r && { ...r, ferry: true };
+  }
   const p = party || partyOf(null);
   let leg;
   try {
@@ -110,6 +118,12 @@ export function groundReturn(dest, home, mode, party) {
   return { mode, perPerson: total / p.seats, total, hours: m.hours };
 }
 
+/** The ways that go all the way; the ones that stop at the shore (`ferry`) only when there is no other. */
+export const wholeWays = (ways) => {
+  const whole = ways.filter((w) => !w.ferry);
+  return whole.length ? whole : ways;
+};
+
 /**
  * The way a card shows for one place under the chosen mode.
  *   flight  the cheapest return flight a seat from the sweep ({ perSeat, airline, minutes? }) or null
@@ -117,15 +131,17 @@ export function groundReturn(dest, home, mode, party) {
  * 'any' weighs every way that reaches the place on door-to-door time and
  * cost, and flies above a distance when a fare exists (T1100, D13,
  * lib/wayChoice.js); it used to be the cheapest, which put a car to Bergen.
+ * A way that stops at the shore (`ferry`, E4) stands only where no whole way does.
  */
-export function wayFor(dest, mode, { home, party, flight = null, ground = null } = {}) {
-  const ways = [];
+export function wayFor(dest, mode, { home, party, flight = null, ground = null, allDests = null } = {}) {
+  const found = [];
   if ((mode === 'plane' || mode === 'any') && flight?.perSeat > 0) {
     // E4c (D13): `flight.door` is planeWay's hire share and the minutes into town (never money, owner note 86).
     const door = flight.door || null;
-    ways.push({
+    found.push({
       mode: 'plane', perPerson: flightPerSeat(flight.perSeat, party) + (door ? door.hireShare : 0), airline: flight.airline || null,
       ...(door ? { airport: door.airport, hireShare: door.hireShare, transferMinutes: door.transferMinutes } : {}),
+      ...(door?.ferry ? { ferry: true } : {}),
       ...(Number.isFinite(flight.minutes) ? { minutes: flight.minutes } : {}),
       // G12: a route's median fare, not a fare for any date; the price
       // sheet labels it. `from` is the home airport it was priced from.
@@ -138,9 +154,10 @@ export function wayFor(dest, mode, { home, party, flight = null, ground = null }
     if (mode !== g && mode !== 'any') continue;
     // `ground` (G12): a memo of groundReturn for this start and party, so a
     // date change does not re-run 3,868 leg estimates (lib/settings/ways.js).
-    const r = ground ? ground(g) : groundReturn(dest, home, g, party);
-    if (r) ways.push({ mode: g, perPerson: r.perPerson, hours: r.hours });
+    const r = ground ? ground(g) : groundReturn(dest, home, g, party, allDests);
+    if (r) found.push({ mode: g, perPerson: r.perPerson, hours: r.hours, ...(r.ferry ? { ferry: true } : {}) });
   }
+  const ways = wholeWays(found);
   if (!ways.length) return null;
   const doorMinutes = ways.find((w) => w.mode === 'plane')?.transferMinutes;
   const choice = chooseWay(ways, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });

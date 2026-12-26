@@ -49,7 +49,7 @@ function wayPart(cost, excluded) {
   if (!way) return { eur: null, why: 'none' };
   if (way.notKnown || !(way.perPerson > 0)) return { eur: null, why: 'notKnown', mode: way.mode };
   return {
-    eur: way.perPerson, typical: !!way.typical, estimated: !!way.estimated, mode: way.mode, from: way.from || null,
+    eur: way.perPerson, typical: !!way.typical, estimated: !!way.estimated, mode: way.mode, from: way.from || null, ferry: !!way.ferry,
   };
 }
 
@@ -86,6 +86,7 @@ export function grandTotal(row, choices) {
     wayOff: w.why === 'off',
     wayMode: w.mode || cost?.way?.mode || null,
     wayFrom: w.from || null,
+    wayFerry: !!w.ferry,
   };
 }
 
@@ -109,8 +110,9 @@ function basisOf(g) {
  *   span      'day' | 'trip'; group: the figure is the group's
  *   typical   the figure holds a typical fare (whole trip only)
  *   estimated the figure holds a ground estimate for a way with no fare
- *   notKnown  part of the figure has no number yet (missing names it):
- *             the stay alone, never the best value, sorted last
+ *   notKnown  part of the figure has no number yet (missing names it): the
+ *             'way' (the stay alone) or the 'ferry' to an island (E4,
+ *             lib/price/ferry.js); never the best value, sorted last
  *   parts     { bed, food, way, nights, n }: the wagons, each in the same
  *             span and view as eur, so they add up to it (way null on a day)
  */
@@ -120,6 +122,7 @@ export function priceFigure(row, choices) {
   const missing = [];
   if (g.day == null) missing.push('day');
   if (trip && g.wayMissing) missing.push('way');
+  if (trip && g.wayFerry) missing.push('ferry');
   const k = trip ? g.nights : 1;
   const scale = (v) => (v == null ? null : cents(v * k));
   const unit = trip

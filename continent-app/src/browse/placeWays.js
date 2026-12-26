@@ -9,7 +9,8 @@
  *   waysThere({ dest, anchor, home, party, flights, request, bagKey })
  *     -> { from, rows: [{ mode, perPerson, minutes?, hours?, dep?, arr?,
  *          airline?, iata?, doorHours }], cheapest, fastest, pick, reason }
- *        or null when no mode is priced
+ *        or null when no mode is priced. A row with `ferry: true` stops at the
+ *        shore (price/ferry.js): the ferry is not in its price.
  *
  * T1100 (D13): `pick` is the way the card opens on, by door-to-door time and
  * cost and the flight above a distance (lib/wayChoice.js); `fastest` counts
@@ -18,7 +19,7 @@
  * Pure: no fetching, no React.
  */
 import { cheapestFlight } from '../lib/price/flight.js';
-import { groundReturn, flightPerSeat, GROUND_MODES } from '../lib/travelWay.js';
+import { groundReturn, flightPerSeat, wholeWays, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
 import { isOn } from '../lib/flags.js';
 import { hireFor, planeRoutes, planeWay, pricedRoute } from '../lib/price/planeWay.js';
@@ -66,6 +67,7 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
       rows.push({
         mode: 'plane', perPerson: pp, minutes: legDuration(f.out),
         ...(pw ? { hireShare: pw.hireShare, transferMinutes: pw.transferMinutes } : {}),
+        ...(pw?.ferry ? { ferry: true } : {}),
         dep: hhmm(f.out.dep), arr: hhmm(f.out.arr), airline: f.out.airline || null, iata: anchor,
         ...(f.typical ? { typical: true } : {}), from: f.from,
       });
@@ -73,12 +75,15 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
   }
   if (home) {
     for (const mode of GROUND_MODES) {
-      const r = groundReturn(dest, home, mode, party);
-      if (r && r.perPerson > 0) rows.push({ mode, perPerson: r.perPerson, hours: r.hours });
+      const r = groundReturn(dest, home, mode, party, allDests);
+      if (r && r.perPerson > 0) rows.push({ mode, perPerson: r.perPerson, hours: r.hours, ...(r.ferry ? { ferry: true } : {}) });
     }
   }
-  const doorMinutes = rows.find((w) => w.mode === 'plane')?.transferMinutes;
-  const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
+  // A way that stops at the shore stands beside a whole one only when the traveller chose it, as the Explore card prices it.
+  const whole = wholeWays(rows);
+  const shown = rows.filter((w) => whole.includes(w) || w.mode === chosen);
+  const doorMinutes = shown.find((w) => w.mode === 'plane')?.transferMinutes;
+  const choice = chooseWay(shown, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
   if (!choice) return null;
   // E4c (K-2, K-11): the way the traveller chose is the way the card opens on and prices; when it cannot be priced for this place
   // the card says so (`chosenMissing`) and shows the way it does price, never one swapped in silently.
