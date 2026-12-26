@@ -194,8 +194,8 @@ test("a minute without one normal page ends after 5, keeps the fares and is aske
   assert.ok(wanted.every((j) => has.get(j.o, j.d, j.date).n === 1), "every search of the dead minute was made after all");
 });
 
-test("the live setting is the strict rule: runs needs the owner's yes", () => {
-  assert.match(read("../workers/flight-sweep/wrangler.toml"), /^SWEEP_STOP = "pages"\r?$/m);
+test("the live setting is runs, the owner's yes of 2026-12-26", () => {
+  assert.match(read("../workers/flight-sweep/wrangler.toml"), /^SWEEP_STOP = "runs"\r?$/m);
 });
 
 test("a dead minute counts all its searches as odd pages, the ones it left out too", async () => {
