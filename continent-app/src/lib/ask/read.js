@@ -73,23 +73,27 @@ function scoped(intent, on, { vocab, lang, now }) {
   return intent;
 }
 
-const onlyHelp = (q, need, cc) => ({ q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope: { kind: 'need', need, cc }, lookUp: null, outside: null, place: null, about: false });
+const onlyHelp = (q, need, cc, back = false) => ({ q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope: { kind: 'need', need, cc, back }, lookUp: null, outside: null, place: null, about: false });
 
 /**
  * Somebody in need is seen before anything else (need.js). A sure line gets the
  * help alone. After one the help stays the answer, unless the line is plainly
  * about a trip (needTalk.js): then the answer, with the help beside it. Not
  * sure: the answer, with the help beside it. `cc`: the country they say they are in.
+ * `back`: the help stays because of an earlier line, so one line under it asks
+ * for the answer after all; that tap makes the turn `trip`, and the help stays on top.
  */
 export function readQuestion(turn, ctx) {
   const need = needOf(turn.q);
   const before = turn.after && turn.after.kind !== 'perhaps' ? turn.after : null;
   const cc = need || before ? [...(before?.said || []), turn.q].reduce((was, q) => whereIs(q, ctx) || was, null) : null;
-  if (need?.sure) return onlyHelp(turn.q, before && before.kind !== need.kind ? 'both' : need.kind, cc);
+  const kind = !before ? need?.kind : need?.sure && need.told && need.kind !== before.kind ? 'both' : before.kind;
+  if (turn.trip && kind) return { ...readTravel(turn, ctx), help: kind, cc, onTop: true };
+  if (need?.sure) return onlyHelp(turn.q, kind, cc, !!before && !need.told);
   const r = readTravel(turn, ctx);
   if (before) {
     const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length });
-    return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, before.kind, cc);
+    return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, before.kind, cc, true);
   }
   if (need) return { ...r, help: need.kind, cc };
   return turn.after || perhapsNeed(turn.q) ? { ...r, perhaps: true } : r;

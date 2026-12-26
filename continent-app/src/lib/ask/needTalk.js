@@ -72,6 +72,13 @@ const QUESTION = each(
   'che|chi|cosa|cos|qual[ei]?|dove|quando|come|quant[oaie]',
 );
 /** These open a statement as well, so they need the question mark: "hay un hombre", "c'è un uomo". */
+/** The best of something is asked for, never said of oneself: "best beaches for kids on Mallorca". */
+const BEST = each(
+  '(?:the )?(?:best|top|nicest|prettiest|most beautiful|cheapest)(?! (?:way|friend|friends|man|thing|if))', '(?:de |het )?(?:beste|mooiste|leukste|goedkoopste|mooie|leuke)(?! (?:manier|vriend|vriendin))', '(?:die |der |das )?(?:beste|besten|schonste|schonsten|schone|gunstigste\\w*)(?! (?:art|weg|freund|freundin))',
+  '(?:les |la |le )?(?:meilleure?s?|plus belles?|plus beaux|plus beau|jolie?s?)(?! (?:facon|moyen|ami|amie))', '(?:las? |los |el )?(?:mejor(?:es)?|playas|pueblos|rutas?|alguna ruta)(?! (?:manera|forma|amig[oa]))', '(?:i |le |la |il )?(?:miglior[ei]?|spiagge|borghi|piu bell[oaie])(?! (?:modo|amic[oa]))',
+);
+/** These three languages turn the words round only for a question: "is Istanbul doable in three days". */
+const TURNED = each('is|are|does|do', 'is|zijn', 'ist|sind', '(?!)', '(?!)', '(?!)');
 const WITH_MARK = each('is|are|do|does', 'is|zijn', 'ist|sind', 'il y a|on peut|c est', 'hay|es|son|necesito|puedo|se puede', 'c e|ci sono|e|serve|mi serve|posso|si puo');
 const LOOK = each(
   '(?:please )?(?:show|find|book|plan|compare|suggest|recommend|give me|search|look for)|(?:can|could) you (?:show|find|book|plan|compare|suggest|recommend|help me (?:plan|find|book))|(?:(?:my|our) \\w+ and )?(?:i|we) (?:want|would like|d like|need) (?:to )?(?:go (?:\\w+ ){0,2}to|visit|see|book|travel|plan|find|know|spend)|(?:i|we) (?:m|am|re|are) (?:looking for|planning)|looking for|tell me about|help me plan',
@@ -98,8 +105,8 @@ const CARE = each(
 );
 /** So does whoever asks these, unless a month, a number of days or a budget says it is a trip. */
 const LOST = each(
-  'alone|what (?:do|should|must) (?:i|we) do', 'alleen|wat moet (?:ik|we)', 'alleine?|was soll (?:ich|man)|was mache ich',
-  'seule?|que (?:dois|faire)|quoi faire|qu est ce que je (?:fais|dois)', 'sol[oa]|que hago|que debo hacer', 'sol[oa]|(?:cosa|che) (?:devo fare|faccio)',
+  'alone|what (?:do|should|must) (?:i|we) do|where (?:do|should|can) (?:i|we) (?:even )?go(?: now)?(?= $)', 'alleen|wat moet (?:ik|we)|waar moet (?:ik|we) (?:\\w+ ){0,3}heen', 'alleine?|was soll (?:ich|man)|was mache ich|wo(?:hin)? soll (?:ich|ich denn|ich jetzt|wir) (?:\\w+ ){0,2}hin',
+  'seule?|que (?:dois|faire)|quoi faire|qu est ce que je (?:fais|dois)|ou (?:je vais|aller) (?:\\w+ ){0,1}maintenant', 'sol[oa]|que hago|que debo hacer|a ?donde voy', 'sol[oa]|(?:cosa|che) (?:devo fare|faccio)|dove (?:vado|devo andare)(?: \\w+)?(?= $)',
 );
 /** Somebody else in the question itself: "when will he be in Porto". "He's gone, when is the next train to Basel?" is a question about a train. */
 const THEM = each('he|him|she|her|they', 'hij|hem|zij', 'ihn|ihm|er', 'lui|elle|ils', 'ella|ellos', 'lui|lei|loro');
@@ -119,10 +126,14 @@ const PERSON = each(
   'i|im|we|my|our|me|you|they|he|she|since|already|ago|still', 'ik|we|wij|mijn|me|je|jij|ze|zij|hij|ons|sinds|al|nog|geleden', 'ich|wir|mein\\w*|unser\\w*|mich|mir|du|sie|er|seit|schon|noch|vor',
   'je|j|m|mon|ma|mes|nous|on|tu|vous|il|elle|ils|depuis|deja|encore', 'yo|estoy|estamos|mi|me|tu|el|ella|desde|ya|hace', 'io|sono|siamo|mi|mio|mia|tu|lui|lei|gia|ancora|fa',
 );
+/** "Ich bin 67" is no budget of 67 euros. */
+const AGE = re('(?:i m|i am|im|ik ben|ich bin|j ai|tengo|ho|aged|leeftijd|years old|jaar oud|jahre alt|ans|anos|anni) \\d{1,2}', '\\d{1,2} (?:years|jaar|jahre|ans|anos|anni)');
 const SELF = re('i|ik|ich|je|j|yo|io|estoy|estamos|siamo');
 
 /** A month, days or a budget: nobody names those who is not planning. */
-const plans = (read) => { const it = read?.intent || {}; return !!(it.facets?.month || it.monthRange || it.facets?.budget || it.budget?.days || it.budget?.total || it.budget?.perDay); };
+const plans = (read) => { const it = read?.intent || {}; return !!(it.facets?.month || it.monthRange || it.budget?.days || (MONEY.test(it.text || read?.q || '') && (it.facets?.budget || it.budget?.total || it.budget?.perDay))); };
+/** "Room 14" and "Zimmer 208" are read as amounts, and are where somebody lies. */
+const MONEY = /[\u20ac$\u00a3]|\b(?:eur(?:os?)?|pounds?|pond|pfund|livres|libras|sterline|dollars?|budget|presupuesto|under|below|max(?:imum|imaal|imal|imo)?|onder|unter|moins|menos|meno|sotto|cheap|goedkoop|billig|barat[oa]|economic[oa])\b|pas cher/iu;
 /** Something to look for, as the parser reads it. A calm place, a warm one and one without a car are no trip by themselves. */
 const FOUND = ['vibe', 'nb', 'area', 'country'];
 function looksFor(read) {
@@ -139,19 +150,20 @@ export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null,
   const mayLook = looksFor(read);
   if (JOKE.test(p) && !NO_JOKE.test(p)) return placed || mayLook;
   if (!placed && (NOW.test(p) || !mayLook)) return false;
-  const needy = (langs) => holds(CARE, langs, p) || (!plans(read) && holds(LOST, langs, p)) || (kind !== 'afraid' && holds(MEANS, langs, p));
+  const needy = (langs) => holds(CARE, langs, p) || ((!plans(read) || AGE.test(p)) && holds(LOST, langs, p)) || (kind !== 'afraid' && holds(MEANS, langs, p));
   // Read in the language it is asked in: any of the six, whatever the page's own. "I'm in Prague, what can I do" asks nothing about Prague.
   const who = (line) => SELF.test(line) || holds(PERSON, [lang], line);
   const marked = /[?¿]/.test(text);
-  const asks = (l, c) => (opens(QUESTION[l], c.p) || opens(LOOK[l], c.p) || (marked && opens(WITH_MARK[l], c.p))) && !holds(THEM, [l], c.p) && (c.placed || !placed || plans(read) || !clauses.some((d) => d.placed && who(d.p)));
+  const asks = (l, c) => (opens(QUESTION[l], c.p) || opens(LOOK[l], c.p) || opens(BEST[l], c.p) || (c.placed && opens(TURNED[l], c.p)) || (marked && opens(WITH_MARK[l], c.p))) && !holds(THEM, [l], c.p) && (c.placed || !placed || plans(read) || !clauses.some((d) => d.placed && who(d.p)));
   const asked = LANGS.filter((l) => clauses.some((c) => asks(l, c)));
   if (needy(!asked.length || asked.includes(lang) ? [lang] : asked)) return false;
   if (asked.length) return true;
   if (who(p) || NOW.test(p)) return false;
   // "Napoli è sicura di notte?", "beste tijd voor Split?"
   if (marked && placed && p.trim().split(' ').length > 2) return true;
-  // "And in June?" goes on from a travel answer; "Rome in May" and "cheap weekend by the sea" hold two things of a trip.
-  return goesOn || (mayLook && (placed || re(TRIP).test(p)));
+  // "And in June?" goes on from a travel answer. Else a place alone is where somebody is ("room 14, the hostel in Cork"),
+  // so without a question it takes a month, days or a budget: "Rome in May", "Lisbon under 500 euros".
+  return goesOn || (plans(read) && !AGE.test(p) && (placed || re(TRIP).test(p)));
 }
 
 /** "Rome in May" opens with its place, where no word stands before it. */
@@ -168,6 +180,8 @@ function bareStart(clause, vocab) {
 const AM = re('i m|im|i am|we re|we are|we r|ik ben|ik zit|ik sta|ik lig|we zijn|wij zijn|we zitten|ich bin|ich sitze|ich stehe|ich liege|wir sind|je suis|j suis|nous sommes|on est|estoy|estamos|me encuentro|sono|siamo|mi trovo|ci troviamo|here|hier|ici|aqui|qui');
 const NOT_HERE = re('not|niet|nicht|pas|no|non|was|were|waren|war|wahr|etais|etait|estaba|ero|eravamo|train|bus|way to|going|driving|flying|trein|onderweg|zug|unterwegs|fahre|route|vais|va|voy|vamos|tren|camino|treno|vado|andando|viaggio|tomorrow|morgen|demain|manana|domani|born|geboren|nee?|nacid[oa]|nat[oa]');
 
+const SOMEBODY = re('he|she|they|him|her|husband|wife|boyfriend|girlfriend|partner|ex|hij|zij|ze|hem|man|vrouw|vriend|vriendin|er|sie|mann|frau|freund|freundin|il|elle|ils|mari|femme|copain|copine|el|ella|ellos|marido|mujer|novio|novia|lui|lei|loro|marito|moglie|fidanzat[oa]|compagn[oa]');
+
 /** The one country somebody says they are in. More than one, a town of that name in two countries, or a way to it: null. */
 export function whereIs(text, { vocab, rows = null } = {}) {
   const found = new Set();
@@ -177,6 +191,8 @@ export function whereIs(text, { vocab, rows = null } = {}) {
     if (!names.length || NOT_HERE.test(p)) continue;
     // "I'm in Prague", or "in Prague" as the whole reply.
     if (!AM.test(p) && names[0].i > 1) continue;
+    // "I'm scared, he hit me in Prague": there it happened, and nobody says they still are.
+    if (SOMEBODY.test(p)) continue;
     for (const { list } of names) for (const e of list) {
       if (e.kind === 'area') continue;
       const cc = e.kind === 'country' ? e.value : (rows || []).find((r) => r.id === e.value)?.iso2;

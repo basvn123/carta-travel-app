@@ -364,7 +364,7 @@ function budgetView({ facts, answer, read }, ctx, w) {
 function scopeView(scope, ctx, w) {
   const { t, lang, byId, trip } = ctx;
   // Somebody in need gets the help and no next question.
-  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc, follow: [] };
+  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc, follow: [], back: scope.back };
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);
@@ -377,9 +377,14 @@ function scopeView(scope, ctx, w) {
   return { type: 'none', say, cards: near.map((p) => townCard(p, ctx)), follow: near.length ? [] : others };
 }
 
+/** The help that stays above an answer the traveller asked for after all. */
+export const helpOnTop = (read, ctx) => (read?.onTop ? { say: needLine(read.help, read.cc, ctx.t, ctx.lang), cc: read.cc } : null);
+
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
-  const { help, cc, saidBefore, perhaps, scope } = made.read;
+  const { help, cc, saidBefore, perhaps, scope, onTop } = made.read;
+  // The traveller asked for the answer after all: the help already stands above it (AskTurn.jsx).
+  if (onTop) return { ...view, writes: false };
   // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
   if (!help && !(perhaps && !scope && (view.type === 'none' || view.unread))) return view;
   const say = (key) => needLine(key, cc, ctx.t, ctx.lang);

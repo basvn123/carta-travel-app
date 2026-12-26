@@ -143,19 +143,25 @@ function Body({ turn, view, ctx }) {
   }
 }
 
-function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
+function Turn({ turn, ctx, latest, view, top = null, written = null, writing = false }) {
   const { t } = ctx;
   const { land, isNew } = useArrival(turn, !!view, ctx.onLand);
   const words = written?.state === 'done' ? replyText(written.sentences) : '';
   const notes = [...(view?.notes || []), ...(turn.within ? [t('askChat.within', { filters: turn.within })] : [])];
+  // The tapped line is gone: the focus goes to the help, and the answer comes under it.
+  const topRef = React.useRef(null);
+  const tapped = React.useRef(false);
+  React.useEffect(() => { if (top && tapped.current) { tapped.current = false; topRef.current?.focus({ preventScroll: true }); } }, [top]);
   return (
     <li className={`xc-t${isNew ? ' is-new' : ''}`} data-type={land ? view.type : undefined}>
       <p className="xc-me"><span className="sr-only">{t('askChat.you')}: </span>{turn.q}</p>
+      {top && <div className="xc-a xc-top" ref={topRef} tabIndex={-1}><Say say={top.say} cc={top.cc} /></div>}
       {!land && <Walk t={t} />}
       {land && (
         <div className="xc-a">
           <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} cc={view.helpCc} />
           {view.help && <p className="xc-tx xc-help">{withHelpLink(view.help, view.helpCc)}</p>}
+          {view.back && <Pressable className="xc-b xc-back" haptic="tick" onClick={() => { tapped.current = true; ctx.onView?.(turn.id, { trip: true, v: null, subject: null }); }}>{t('askNeed.trip')}</Pressable>}
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}
           {writing && <Walk t={t} small />}
@@ -173,7 +179,7 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
 }
 
 function AnswerTurn({ turn, vocab, ctx, latest, after }) {
-  const { view, written, writing } = useAnswer(turn, vocab, ctx, after);
+  const { view, top, written, writing } = useAnswer(turn, vocab, ctx, after);
   const { onView } = ctx;
   const subject = view?.subject || null;
   const type = view?.type || '';
@@ -184,7 +190,7 @@ function AnswerTurn({ turn, vocab, ctx, latest, after }) {
     const next = subject ? { id: subject.id, city: subject.city } : null;
     if (turn.v !== type || (turn.subject?.id || null) !== (next?.id || null)) onView?.(turn.id, { v: type, subject: next });
   }, [type, subject, turn.v, turn.subject, turn.id, onView]);
-  return <Turn turn={turn} ctx={ctx} latest={latest} view={view} written={written} writing={writing} />;
+  return <Turn turn={turn} ctx={ctx} latest={latest} view={view} top={top} written={written} writing={writing} />;
 }
 
 /** Turns kept from before this round: a place picked from a list, and "Not

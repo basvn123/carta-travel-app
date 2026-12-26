@@ -7,7 +7,7 @@ import { readQuestion } from '../../lib/ask/read.js';
 import { asksClimb, findNamed } from '../../lib/ask/kinds.js';
 import { loadAreas, loadTownsFor } from '../../lib/search/gazetteer.js';
 import { useAiStyle } from '../../hooks/useAiStyle.js';
-import { answerView, townPlan } from './answerView.js';
+import { answerView, helpOnTop, townPlan } from './answerView.js';
 import { loadKindRows } from './kindRows.js';
 
 /**
@@ -84,7 +84,7 @@ export function useAnswer(asked, vocab, ctx, after = null) {
   const first = React.useMemo(
     () => (vocab ? readQuestion(turn, { vocab, lang, rows: ctx.rows }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a turn's question never changes, and the vocabulary is made of the rows
-    [vocab, lang, turn.id],
+    [vocab, lang, turn.id, turn.trip],
   );
   const gaz = useGazetteer(first?.lookUp || '');
   const read = React.useMemo(() => {
@@ -175,8 +175,10 @@ export function useAnswer(asked, vocab, ctx, after = null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer, writes, had]);
 
+  const { t: tr, lang: tongue } = ctx;
+  const top = React.useMemo(() => helpOnTop(first, { t: tr, lang: tongue }), [first, tr, tongue]);
   return {
-    view, answer, facts: facts?.f || null, written,
+    view, top, answer, facts: facts?.f || null, written,
     writing: writes && !had && (written.state === 'idle' || written.state === 'writing'),
   };
 }

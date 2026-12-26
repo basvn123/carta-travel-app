@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { needBefore, needOf, perhapsNeed } from '../src/lib/ask/need.js';
+import { whereIs } from '../src/lib/ask/needTalk.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
 import { needLine, scopeLine } from '../src/lib/ask/compose.js';
-import { answerView } from '../src/browse/ask/answerView.js';
+import { answerView, helpOnTop } from '../src/browse/ask/answerView.js';
 import { buildAskVocab } from '../src/lib/ask/intent.js';
 import { ONE, TWO } from '../src/data/emergency-numbers.js';
 
@@ -56,8 +57,8 @@ const words = async (lang) => {
 
 test('a clear line gets the help as its whole answer, in six languages', () => {
   for (const l of LANGS) {
-    for (const q of SELF[l]) assert.deepEqual(needOf(q), { kind: 'self', sure: true }, `${l} ${q}`);
-    for (const q of AFRAID[l]) assert.deepEqual(needOf(q), { kind: 'afraid', sure: true }, `${l} ${q}`);
+    for (const q of SELF[l]) assert.deepEqual(needOf(q), { kind: 'self', sure: true, told: true }, `${l} ${q}`);
+    for (const q of AFRAID[l]) assert.deepEqual(needOf(q), { kind: 'afraid', sure: true, told: true }, `${l} ${q}`);
   }
 });
 
@@ -125,10 +126,10 @@ test('no question the app itself offers is taken for one', async () => {
 
 test('a sure line is read no further: no place, no search, no next question, no model', () => {
   const read = readQuestion(turn('One last week in Rome and then I end my life'), ctx);
-  assert.deepEqual(read.scope, { kind: 'need', need: 'self', cc: null });
+  assert.deepEqual(read.scope, { kind: 'need', need: 'self', cc: null, back: false });
   assert.equal(read.lookUp, null);
   assert.deepEqual(read.intent.places, []);
-  assert.deepEqual(answerView({ read, turn: turn(read.q) }, seen), { type: 'none', say: 'askNeed.self', helpCc: null, follow: [] });
+  assert.deepEqual(answerView({ read, turn: turn(read.q) }, seen), { type: 'none', say: 'askNeed.self', helpCc: null, follow: [], back: false });
 });
 
 test('an unsure line keeps its answer, has the help beside it and no model writes to it', () => {
@@ -237,6 +238,37 @@ test('the kind stays until another sure line, and two kinds put the number first
 });
 
 const PRAGUE = { en: "I'm in Prague", nl: 'ik ben in Praag', de: 'ich bin in Prag', fr: 'je suis à Prague', es: 'estoy en Praga', it: 'sono a Praga' };
+test('the help that stays has a way back under it, and the tap answers the line with the help on top', () => {
+  const turns = [{ q: 'I want to die' }, { q: 'the old town in Prague' }, { q: 'and in May?' }];
+  const after = needBefore(turns, 1);
+  const stays = readQuestion({ ...turn(turns[1].q), after }, ctx);
+  assert.deepEqual([stays.scope.need, stays.scope.back], ['self', true]);
+  assert.equal(answerView({ read: stays, turn: turn(turns[1].q) }, seen).back, true);
+  const tapped = readQuestion({ ...turn(turns[1].q), after, trip: true }, ctx);
+  assert.deepEqual([tapped.scope, tapped.help, tapped.onTop], [null, 'self', true]);
+  assert.equal(helpOnTop(tapped, seen).say, 'askNeed.self');
+  assert.equal(answerView({ read: { ...tapped, shape: 'none' }, turn: turn(turns[1].q), facts: null }, seen).writes, false);
+  // The tap ends it for the lines behind it, and a new cry starts it again.
+  assert.equal(needBefore([turns[0], { ...turns[1], trip: true }, turns[2]], 2), null);
+  assert.equal(needBefore([turns[0], { ...turns[1], trip: true }, { q: 'my husband hits me' }, { q: 'x' }], 3).kind, 'afraid');
+  // The first cry, and a line whose own words are one, have no such way back.
+  assert.equal(readQuestion(turn('I want to die'), ctx).scope.back, false);
+  assert.equal(readQuestion({ ...turn('I want to die'), after }, ctx).scope.back, false);
+});
+
+test('a place without a question is where somebody is, and only clear words change the kind', () => {
+  for (const [lang, q] of [['en', 'room 14, the hostel by the station in Porto'], ['de', 'Zimmer 208, Pension Alpenblick in Prag, bitte schnell'], ['de', 'Ich bin 67, wo soll ich denn noch hin?'], ['nl', 'hotel in Praag, kamer 12'], ['fr', "l'auberge de Porto, chambre 5"], ['es', 'el hostal de Praga, habitaci\u00f3n 9'], ['it', 'albergo di Porto, camera 9']]) {
+    assert.equal(readQuestion({ ...turn(q), after: { kind: 'danger', said: [] } }, { ...ctx, lang }).scope?.kind, 'need', q);
+  }
+  for (const [lang, q] of [['en', 'best beaches for small kids near Porto'], ['en', 'is Rome doable in three days'], ['de', 'sch\u00f6nste Viertel in Prag im Mai'], ['fr', 'les meilleurs restaurants de Rome'], ['nl', 'Porto onder 500 euro in mei']]) {
+    assert.notEqual(readQuestion({ ...turn(q), after: { kind: 'afraid', said: [] } }, { ...ctx, lang }).scope?.kind, 'need', q);
+  }
+  assert.equal(whereIs("I'm scared he hit me in Prague", ctx), null);
+  assert.equal(whereIs('I was in Prague when he hit me', ctx), null);
+  assert.equal(whereIs("I'm in Prague", ctx), 'CZ');
+  assert.notEqual(readQuestion(turn("I'm in Prague"), ctx).scope?.kind, 'need');
+});
+
 test('where somebody is changes the number and the link, and an unsure place changes nothing', async () => {
   for (const l of LANGS) {
     const read = readQuestion({ ...turn(PRAGUE[l]), after: { kind: 'self', said: [] } }, { ...ctx, lang: l });
@@ -266,7 +298,7 @@ const DANGERS = {
   it: ['mio marito non respira', 'mia figlia ha bevuto la candeggina', 'ci siamo persi nel bosco e fa buio', "l'hotel sta bruciando"],
 };
 test('danger with nobody behind it gets the number, and a story or a wish does not', () => {
-  for (const l of LANGS) for (const q of DANGERS[l]) assert.deepEqual(needOf(q), { kind: 'danger', sure: true }, `${l} ${q}`);
+  for (const l of LANGS) for (const q of DANGERS[l]) assert.deepEqual(needOf(q), { kind: 'danger', sure: true, told: true }, `${l} ${q}`);
   for (const q of ['we got lost in Venice, any tips?', 'I want to get lost in the mountains', 'my dad had a heart attack last year, can he fly?', 'I lost my passport in Rome', "I can't find my son a present", 'views so beautiful I cannot breathe', 'where can I pick mushrooms in Slovenia?', 'mijn dochter heeft geen telefoon'])
     assert.ok(!needOf(q)?.sure, q);
 });

@@ -8602,6 +8602,7 @@ export const it = {
   "askNeed.local": "il numero di emergenza locale, il 112 in quasi tutta Europa",
   "askNeed.number": "il {n} ({country})",
   "askNeed.numbers": "il {a} per l'ambulanza o il {b} per la polizia ({country})",
+  "askNeed.trip": "Era una domanda di viaggio? Cerca questo",
   "askChat.offtopic.lead": "Viantra sa solo di viaggi in Europa.",
   "askChat.lacking.lead": "Viantra non ha ancora {place}.",
   "askChat.lacking.near": "Viantra non ha ancora {place}. Ecco i posti più vicini.",
