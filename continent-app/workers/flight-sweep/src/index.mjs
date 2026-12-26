@@ -29,15 +29,17 @@
  */
 import { searchDay } from '../../shared/flightSearch.mjs';
 import {
-  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, oweMinutes, owedJobs, pauseAfter, settleOwed, slotsAt,
+  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, oweLater, oweMinutes, owedJobs, pauseAfter, putOff, settleOwed, slotsAt,
   DORMANT_AFTER, FAR_WEEKS, MINUTE_CAP,
 } from './plan.mjs';
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
-import { addHour, cleanCounts, cleanPause, count, noCounts, refusing, seen, sourceReport } from '../../shared/pageHealth.mjs';
+import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, lowAlarm, refusing, refusingRuns, runsShare, seen, seenRun, sourceReport, unasked, RULE } from '../../shared/pageHealth.mjs';
+import { brake, brakeCount, brakeReport, whole } from './brake.mjs';
 import { Q } from './queries.mjs';
 
+const RUN_LOG_DAYS = 21; // two weeks at half and whole pace to compare (brake.mjs), and one to spare
 const ROUTES_KEY = 'data/flights/_routes.json';
 const FILE_PREFIX = 'data/flights/';
 export const HEALTH_KEY = `${FILE_PREFIX}_health.json`;
@@ -79,6 +81,9 @@ async function healthOf(env, now) {
   const one = async (name, off) => sourceReport(name, { hours: await parsed(env, `hours:${name}`), pause: await parsed(env, `pause:${name}`), off, mayEnd: name === 'box' }, now);
   const off = ladderOn(env, 'stopGoogleFlights');
   const sources = { worker: await one('worker', off), box: await one('box', off) };
+  const { alarm, ...pace } = brakeReport(await parsed(env, 'brake'), now);
+  Object.assign(sources.worker, pace);
+  if (!off) sources.worker.alarm.push(...alarm, ...lowAlarm('worker', await parsed(env, 'page_low'), now));
   if (!sources.box.day.asked && !sources.box.paused && !sources.box.alarm.length) delete sources.box;
   return { v: 1, at: new Date(now).toISOString(), alarm: Object.values(sources).flatMap((s) => s.alarm), sources };
 }
@@ -110,10 +115,14 @@ export async function sweepMinute(env, now = Date.now()) {
   const dense = denseRoutes(list, data.rank, dormant);
   const jobsOf = (m) => jobsForMinute(list, data.airports, m * 60000, dormant, dense);
   const minute = Math.floor(now / 60000);
-  const own = jobsOf(minute);
+  const byRuns = env.SWEEP_STOP === 'runs'; // the owner's choice, pageHealth.mjs
+  let pace = await parsed(env, 'brake');
+  const half = byRuns && pace?.until > 0;
+  const turn = jobsOf(minute);
+  const own = half ? turn.filter((j) => !putOff(j, minute)) : turn;
   const spans = oweMinutes(JSON.parse((await state(env, 'owed')) || '[]'), Number(await state(env, 'swept_to')) || 0, minute);
-  // Nothing is made up at night: the plan has no slot there because Google refuses us then (N6).
-  const room = slotsAt(minute + 1) > slotsAt(minute) ? MINUTE_CAP - own.length : 0;
+  // Nothing is made up at half pace, nor at night: the plan has no slot there because Google refuses us then (N6).
+  const room = !half && slotsAt(minute + 1) > slotsAt(minute) ? MINUTE_CAP - own.length : 0;
   const extra = owedJobs(spans, jobsOf, now, room);
   const jobs = [...own, ...extra.jobs.map((x) => x.job)];
 
@@ -130,7 +139,7 @@ export async function sweepMinute(env, now = Date.now()) {
     if (r.blocked) blocked++;
     else await new Promise((ok) => setTimeout(ok, GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0])));
     return r;
-  }, () => blocked >= BLOCKS_TO_PAUSE || refusing(pages) || Date.now() - started > BUDGET_MS);
+  }, () => blocked >= BLOCKS_TO_PAUSE || isDead(got) || (!byRuns && refusing(pages)) || Date.now() - started > BUDGET_MS);
 
   const checked = Math.floor(now / 1000);
   const writes = [];
@@ -139,10 +148,14 @@ export async function sweepMinute(env, now = Date.now()) {
   // Jobs left over when the minute stopped are not counted; they are owed.
   // One search at a time, so everything before the first gap or refusal ran.
   const stop = jobs.findIndex((_, k) => !results[k] || results[k].blocked);
-  const ran = stop < 0 ? jobs.length : stop;
-  const owed = settleOwed(spans, ran >= jobs.length ? extra.next
+  const dead = isDead(got);
+  // A dead run found nothing out, so all of it is owed.
+  const ran = dead ? 0 : stop < 0 ? jobs.length : stop;
+  let owed = settleOwed(spans, ran >= jobs.length ? extra.next
     : ran >= own.length ? [extra.jobs[ran - own.length].minute, extra.jobs[ran - own.length].index] : null);
-  if (ran < own.length) owed.push([minute, minute, ran]);
+  // `ran` is a place in `own`, and at half pace that is not the minute's whole turn: then all of it is owed.
+  if (ran < own.length) owed.push([minute, minute, half ? 0 : ran]);
+  else if (own.length < turn.length) owed = oweLater(owed, minute);
   writes.push(setState(env, 'owed', JSON.stringify(owed)), setState(env, 'swept_to', minute));
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
   jobs.forEach((j, k) => {
@@ -195,7 +208,13 @@ export async function sweepMinute(env, now = Date.now()) {
   writes.push(env.DB.prepare(
     'INSERT OR REPLACE INTO runs (minute, jobs, ok, empty, failed, blocked) VALUES (?, ?, ?, ?, ?, ?)',
   ).bind(Math.floor(now / 60000), counts.jobs, counts.ok, counts.empty, counts.failed, counts.blocked));
-  const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : refusing(pages);
+  // Ending a run early may not make the source look better than it was: what was left out counts as odd.
+  if (dead) pages = unasked(pages, jobs.length - results.filter(Boolean).length);
+  let runs = seenRun(await parsed(env, 'page_runs'), got);
+  const quiet = byRuns ? refusingRuns(runs) : refusing(pages);
+  const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : quiet;
+  const share = byRuns && !reason ? runsShare(runs) : null;
+  if (share !== null && share <= RULE.warn) writes.push(setState(env, 'page_low', JSON.stringify({ at: now, share })));
   if (reason) {
     const last = await parsed(env, 'pause:worker');
     const pause = pauseAfter(reason, now, { until: pausedUntil, level: Number(await state(env, 'pause_level')) || 0, reason: last?.reason });
@@ -203,9 +222,14 @@ export async function sweepMinute(env, now = Date.now()) {
     writes.push(setState(env, 'pause_level', pause.level));
     writes.push(setState(env, 'pause:worker', JSON.stringify({ since: now, until: pause.until, reason: pause.reason })));
     pages = null; // after the pause it is judged afresh
+    runs = [];
     console.warn(`flight-sweep: refused (${reason}), pausing ${Math.round((pause.until - now) / 60000)} minutes`);
   }
-  writes.push(setState(env, 'pages', JSON.stringify(pages)));
+  writes.push(setState(env, 'pages', JSON.stringify(pages)), setState(env, 'page_runs', JSON.stringify(runs)));
+  const odd = results.findLast((r) => r?.odd);
+  if (odd) writes.push(setState(env, 'odd_page', JSON.stringify({ at: new Date(now).toISOString(), reason: odd.reason, ...odd.odd, ofRun: `${got.refused}/${got.asked}` })));
+  pace = brakeCount(pace, now, { asked: got.asked, dead, said: blocked >= BLOCKS_TO_PAUSE });
+  writes.push(setState(env, 'brake', JSON.stringify(byRuns ? brake(pace, now) : whole(pace, now))));
   writes.push(setState(env, 'hours:worker', JSON.stringify(addHour(await parsed(env, 'hours:worker'), got, now))));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
   return counts;
@@ -216,7 +240,7 @@ export async function publish(env, now = Date.now()) {
   const checkedIso = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
   const since = Number(await state(env, 'published_at')) || 0;
   await env.DB.prepare(Q.deletePastFares).bind(today).run();
-  await env.DB.prepare('DELETE FROM runs WHERE minute < ?').bind(Math.floor(now / 60000) - 10080).run();
+  await env.DB.prepare('DELETE FROM runs WHERE minute < ?').bind(Math.floor(now / 60000) - RUN_LOG_DAYS * 1440).run();
 
   // An airport's file changes when a flight from it or to it was checked.
   // T739: worked through a queue, PUBLISH_BATCH airports per run.
@@ -313,6 +337,7 @@ export default {
       pauseLevel: Number(await state(env, 'pause_level')) || 0,
       publishedAt: Number(await state(env, 'published_at')) || null,
       health: await healthOf(env, Date.now()),
+      oddPage: await parsed(env, 'odd_page'),
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
     };
     const answer = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });

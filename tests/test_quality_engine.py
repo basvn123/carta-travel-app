@@ -110,6 +110,22 @@ def test_a_hard_floor_fails_without_history(eng, tmp_path):
     assert "under the floor 99%" in data["gate"]["failures"][0]["why"]
 
 
+def test_a_build_whose_heroes_lost_their_size_fails(eng, tmp_path):
+    shipped = next(r for r in eng.load_rules()["rules"] if r["id"] == "imagery.image.w")
+    rules = soft_rules(eng, tmp_path, **{"imagery.image.w": {k: shipped[k] for k in ("level", "kind", "min")}})
+    pub = make_public(tmp_path / "pub")
+    wire = pub / "app_data.json"
+    data = json.loads(wire.read_text(encoding="utf-8"))
+    for size, code in (({"w": 4000, "h": 3000}, 0), ({}, 1)):
+        for d in data["destinations"].values():
+            d["image"] = {"url": "https://upload.wikimedia.org/a.jpg", **size}
+        wire.write_text(json.dumps(data), encoding="utf-8")
+        (tmp_path / "novalid").mkdir(exist_ok=True)
+        rc, out = eng.run(pub, NOW, tmp_path / f"out{code}", rules, snapshot=None, validation=tmp_path / "novalid")
+        assert rc == code, out["gate"]["failures"]
+    assert [f["id"] for f in out["gate"]["failures"]] == ["imagery.image.w"]
+
+
 def test_a_failed_run_is_never_the_baseline(eng, tmp_path):
     rules = soft_rules(eng, tmp_path, **{"core.blurb": {"level": "must_see", "kind": "hard", "min": 0.5}})
     out = tmp_path / "out"
