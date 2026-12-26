@@ -20,7 +20,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SIZE = {"NEED": 32768, "KIND": 16384}
+SIZE = {"NEED": 65536, "KIND": 16384}
 C = {"NEED": 3, "KIND": 1}
 
 

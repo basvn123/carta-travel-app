@@ -6,8 +6,24 @@
    "names": [
     "FEW_WORDS",
     "NO_ANSWER",
+    "REMEMBERED",
     "STAYS_NEAR",
+    "STORY_NEAR",
+    "STORY_WORDS",
+    "SURE_KIND",
     "WORD_AND_TRIP"
+   ]
+  },
+  "ask/needTalk.js": {
+   "why": "Somebody in need (ASK-051, E1): how far a question of the talk itself may lean before the help stays, a share from 0 to 1. Not a euro amount",
+   "names": [
+    "HEAVY"
+   ]
+  },
+  "ask/needWords.js": {
+   "why": "Somebody in need (ASK-051, E1): how many rows of the danger list are about a swallowed thing, asked before the others. Not a euro amount",
+   "names": [
+    "SWALLOWED_IT"
    ]
   },
   "ask/context.js": {

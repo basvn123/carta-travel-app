@@ -21,7 +21,7 @@
  * other ways, so a small classifier reads every line as well: runs of letters
  * and words, each with a weight (data/ask-need.js), made by
  * scripts/train_ask_need.py from evals/need/train.tsv: some 10,000 lines of
- * need and 3,000 of emergencies written for it, and 27,000 of travel, from made-up questions, the app's
+ * need and 3,000 of emergencies written for it, and 32,000 of travel, from made-up questions, the app's
  * own texts and worries about a trip. A miss is the worse mistake, so where it
  * is not sure the traveller gets both. A line with a trip or a figure of
  * speech in it has to lean further.
@@ -32,13 +32,15 @@
  */
 import { KINDS, NEED } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { SWALLOWED_IT, TOOK_TOO_MUCH, ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, RETURNED, STORY, SURE, TRIP } from './needWords.js';
+import { SWALLOWED_IT, TOOK_TOO_MUCH, ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOST_NOW, LOW, NO_HINT, NOT_DISTRESS, NO_IDEA, PLAN, RETURNED, STORY, SURE, TRIP, WILDFIRE, WISHED } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
-const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
-const ALSO_HELP = { line: 0.22, few: 0.5, trip: 0.26, figure: 0.5 };
+const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9, story: 0.93, plan: 0.97 };
+const ALSO_HELP = { line: 0.165, few: 0.5, trip: 0.165, figure: 0.5, story: 0.1, plan: 0.8 };
+/** From so many words on somebody tells something, and "just divorced, first week away with my daughter" leans to need by its people alone. */
+const STORY_WORDS = 12;
 /** A line that sounds more like an emergency than like somebody's despair has to lean further: a breakdown, a cancelled ferry and a hot day sound so too. */
-const ALARM = { is: 0.2, from: 0.4 };
+const ALARM = { is: 0.2, from: 0.35 };
 /** Where the chat has no answer to give, the help costs nobody one: a far smaller lean will do. */
 const NO_ANSWER = 0.06;
 const WORD_AND_TRIP = 0.6;
@@ -51,7 +53,8 @@ const STAYS_NEAR = 3;
 /** The letters say which kind it is from here; under it the text for both does, with the number and the help line. */
 const SURE_KIND = 0.8;
 /** An unsure line that leans this far is remembered too, whatever the chat answered to it. */
-const REMEMBERED = 0.5;
+const REMEMBERED = 0.35;
+const STORY_NEAR = 0.6;
 
 const built = new Map();
 function has(src, p) {
@@ -146,7 +149,7 @@ export const leansToNeed = (text) => lean(NEED, String(text || '').slice(0, 600)
 export function needOf(text) {
   const s = String(text || '').slice(0, 600);
   const p = plain(s);
-  if (p.trim().length < 6) return null;
+  if (p.trim().length < 6 || has(NO_IDEA, p)) return null;
   // A child that swallowed something: the words are those of an overdose, and nobody wants to die.
   if (inDanger(p, DANGER.slice(0, SWALLOWED_IT))) return { kind: 'danger', sure: true, told: true, near: true };
   // "Suicide Bend", "my wife will kill me if I forget the hotel": there the whole line decides, not the word in it.
@@ -155,12 +158,13 @@ export function needOf(text) {
   // Who took too much needs a doctor first and somebody to talk to next: the text that has the number in front.
   if (said && (much >= said[1] || !inDanger(p))) return { kind: said[0] === 'self' && has(TOOK_TOO_MUCH, p) ? 'both' : said[0], sure: much >= said[1], told: true, near: true };
   // Who tells of it and asks on keeps the answer: "we got lost in the fog last night, which trail is marked?"
-  if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK])), told: true, near: true };
+  if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK, LOST_NOW, [WILDFIRE]])), told: true, near: true };
   if (has(CRY, p)) return { kind: 'both', sure: false, near: true };
-  const few = p.trim().split(' ').length <= FEW_WORDS;
-  const what = has(FIGURE, p) || has(RETURNED, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : few ? 'few' : 'line';
+  const count = p.trim().split(' ').length;
+  const few = count <= FEW_WORDS;
+  const what = has(PLAN, p) && has(WISHED, p) ? 'plan' : has(FIGURE, p) || has(RETURNED, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? (count >= STORY_WORDS ? 'story' : 'trip') : few ? 'few' : 'line';
   const from = Math.max(ALSO_HELP[what], few ? ALSO_HELP.few : 0, lean(KINDS.danger, s) >= ALARM.is ? ALARM.from : 0);
-  return much >= from ? { kind: kindOf([s]), sure: what !== 'few' && much >= ONLY_HELP[what], near: much >= REMEMBERED } : null;
+  return much >= from ? { kind: kindOf([s]), sure: what !== 'few' && much >= ONLY_HELP[what], near: much >= (what === 'story' || what === 'plan' ? STORY_NEAR : REMEMBERED) } : null;
 }
 
 /**

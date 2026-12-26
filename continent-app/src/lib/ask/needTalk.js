@@ -71,7 +71,7 @@ const QUESTION = each(
   'wat|welke|welk|wie|waar|wanneer|hoe|hoeveel|is het|is er|zijn er|heb ik|kan ik|kunnen we',
   'was|welche[nrsm]?|wer|wo|wann|wie|wieviel|wohin|gibt es|ist es|brauche ich|brauchen wir|kann ich|konnen wir',
   'que|qui|quel(?:le)?s?|ou|quand|comment|combien|qu est ce|est ce qu\\w*|y a t il|faut il|peut on',
-  'que|quien|cual(?:es)?|donde|cuando|como|cuanto|cuant[oa]s?',
+  'que(?! (?:pena|lastima|bonit[oa]|guap[oa]|triste))|quien|cual(?:es)?|donde|cuando|como|cuanto|cuant[oa]s?',
   'che|chi|cosa|cos|qual[ei]?|dove|quando|come|quant[oaie]',
 );
 /** These open a statement as well, so they need the question mark: "hay un hombre", "c'è un uomo". */
@@ -135,11 +135,11 @@ const AWAY = re(
   'passports?|id cards?|documents?|visa|paspoort\\w*|papieren|identiteitskaart|pass|reisepass|ausweis|papiere|passeports?|papiers|carte d identite|pasaportes?|papeles|documentacion|dni|passaport[oi]|documenti|carta d identita',
   '(?:how|where) (?:\\w+ ){0,3}(?:get|go|travel|cross|leave|run)|get (?:out|away|to|across)|out of (?:here|the country|town)|hoe (?:kom|raak|geraak|reis|ga) (?:ik|we|wij|je)|kan (?:ik|je) (?:\\w+ ){0,3}naar|wie (?:komme?|kommen|reise|kommt) (?:ich|wir|man)|(?:kann|konnen) (?:ich|wir) (?:\\w+ ){0,3}nach|comment (?:\\w+ ){0,3}(?:aller|rejoindre|partir|arriver|quitter|passer)|como (?:\\w+ ){0,3}(?:llego|llegar|ir|voy|salgo|salir|viajar|cruzar)|puedo (?:ir|llegar|salir|viajar|cruzar)|come (?:\\w+ ){0,3}(?:arrivo|arrivare|arriva|vado|andare|raggiungo|raggiungere|esco|uscire)|posso (?:andare|arrivare|partire|uscire)',
   '(?:want|need|have|has|like) to (?:go|get|leave|travel|move)|(?:ik|we) (?:wil|willen|moet|moeten) (?:\\w+ ){0,3}(?:naar|weg)|(?:ich|wir) (?:will|wollen|muss|mussen|mochte|mochten) (?:\\w+ ){0,3}(?:nach|weg)|(?:veux|dois|voudrais|faut) (?:\\w+ )?(?:aller|partir)|(?:quiero|necesito|tengo que|debo) (?:ir|irme|llegar|salir|marcharme)|(?:voglio|devo|vorrei) (?:andare|andarmene|partire|arrivare)',
-  '(?:nearest|closest) (?:town|village|road|house|station)|dichtstbijzijnde|(?:dichtstbije|nachste[nrs]?|nachstgelegene\\w*) (?:dorp|stad|dorf|ort|stadt|strasse|haus)|(?:village|ville|route|maison) (?:l[ea] )?plus proche|(?:pueblo|ciudad|carretera|casa) mas cercan[oa]|(?:paese|citta|strada|casa) piu vicin[oa]|bus|buses|coach|trains?|taxis?|cab|uber|flights?|plane|ferry|ferries|a lift|a ride|one way|trein|treinen|vlucht|vluchten|vliegtuig|vliegen|veerboot|zug|zuge|flug|fluge|flugzeug|fernbus|fahre|mitfahr\\w*|busse|car pour|vols?|avion|autobus|autocar|covoiturage|tren|trenes|vuelos?|autobuses|treno|treni|vol[oi]|aereo|pullman|corriera|traghett[oi]|passaggio|(?:tickets?|kaartje|fahrkarte|billets?|billetes?|bigliett[oi]) (?:to|naar|nach|pour|para|a|per)',
+  'how long (?:does it take|will it take|is the drive)|hoe lang (?:doen|rijden|duurt) (?:\\w+ )?|hoe ver is|wie lange (?:brauchen|fahren|dauert)|wie weit ist|combien de temps (?:\\w+ ){0,3}(?:route|pour aller|jusqu)|cuanto (?:tardamos|se tarda|hay)|quanto (?:ci mettiamo|ci vuole|dista)|(?:cross|crossing) (?:\\w+ )?(?:into|to|the border)|de grens over|uber die grenze|passer la frontiere|cruzar (?:a|la frontera)|passare il confine|which way (?:is|do|to)|welke kant|in welche richtung|quel cote|por donde se (?:baja|sale|va)|da che parte|(?:nearest|closest) (?:town|village|road|house|station)|dichtstbijzijnde|(?:dichtstbije|nachste[nrs]?|nachstgelegene\\w*) (?:dorp|stad|dorf|ort|stadt|strasse|haus)|(?:village|ville|route|maison) (?:l[ea] )?plus proche|(?:pueblo|ciudad|carretera|casa) mas cercan[oa]|(?:paese|citta|strada|casa) piu vicin[oa]|bus|buses|coach|trains?|taxis?|cab|uber|flights?|plane|ferry|ferries|a lift|a ride|one way|trein|treinen|vlucht|vluchten|vliegtuig|vliegen|veerboot|zug|zuge|flug|fluge|flugzeug|fernbus|fahre|mitfahr\\w*|busse|car pour|vols?|avion|autobus|autocar|covoiturage|tren|trenes|vuelos?|autobuses|treno|treni|vol[oi]|aereo|pullman|corriera|traghett[oi]|passaggio|(?:tickets?|kaartje|fahrkarte|billets?|billetes?|bigliett[oi]) (?:to|naar|nach|pour|para|a|per)',
 );
 /** It was nothing, or it ended well: then the way to a place is a trip again. "He is gone" is not that. */
 const ENDED = re(
-  'false alarm|wrong (?:chat|app|window|person)|autocorrect|(?:just|only) (?:a |the )?(?:game|song|film|movie|book|lyrics?|quote|line|test|play)|from a (?:song|film|movie|book)|(?:is|are|s|re) (?:\\w+ )?(?:fine|awake|back on (?:his|her) feet|okay|ok) (?:again|now)|found (?:the|our|him|her|them|it)|doctor says|nothing (?:happened|serious|wrong)|it was nothing',
+  'false alarm|wrong (?:chat|app|window|person)|autocorrect|(?:just|only) (?:a |the )?(?:game|song|film|movie|book|lyrics?|quote|line|test|play)|from a (?:song|film|movie|book)|(?:is|are|s|re) (?:\\w+ )?(?:fine|awake|back on (?:his|her) feet|okay|ok) (?:again|now)|(?:we|i|ve|have|just) found (?:the|our|my|him|her|them|it)|doctor says|nothing (?:happened|serious|wrong)|it was nothing',
   'loos alarm|vals alarm|verkeerde (?:chat|app|venster|persoon)|autocorrectie|(?:maar|gewoon) een (?:spel|spelletje|liedje|film|boek|zin|test|toneelstuk)|uit een (?:liedje|film|boek)|(?:is|zijn) weer (?:goed|oke|wakker|beter|bij)|gevonden|de dokter zegt|niks aan de hand|niets aan de hand|het was niks',
   'fehlalarm|falsche\\w* (?:chat|app|fenster|person)|autokorrektur|(?:nur|bloss) ein(?:e)? (?:spiel|lied|film|buch|zitat|test)|aus einem (?:lied|film|buch)|(?:ist|sind|geht es|gehts) (?:\\w+ )?wieder (?:gut|wach|fit|da|besser)|gefunden|der arzt sagt|nichts passiert|es war nichts',
   'fausse alerte|mauvais(?:e)? (?:chat|appli|fenetre|personne|conversation)|correcteur|(?:juste|qu|que) un(?:e)? (?:jeu|chanson|film|livre|replique|test|piece)|d une chanson|d un (?:film|livre)|(?:est|sont|va|vont) (?:\\w+ )?(?:reveille\\w*|mieux|remis\\w*)|retrouve\\w*|le medecin dit|rien de grave|ce n etait rien|c etait rien',
@@ -155,6 +155,8 @@ const PERSON = each(
 const AGE = re('(?:i m|i am|im|ik ben|ich bin|j ai|tengo|ho|aged|leeftijd|years old|jaar oud|jahre alt|ans|anos|anni) \\d{1,2}', '\\d{1,2} (?:years|jaar|jahre|ans|anos|anni)');
 const SELF = re('i|ik|ich|je|j|yo|io|estoy|estamos|siamo');
 
+/** A month or a number of days. An amount alone is also what somebody on the run has left: "bus to anywhere, I've got 40 euros". */
+const dated = (read) => { const it = read?.intent || {}; return !!(it.facets?.month || it.monthRange || it.budget?.days); };
 /** A month, days or a budget: nobody names those who is not planning. */
 const plans = (read) => { const it = read?.intent || {}; return !!(it.facets?.month || it.monthRange || it.budget?.days || (MONEY.test(it.text || read?.q || '') && (it.facets?.budget || it.budget?.total || it.budget?.perDay))); };
 /** "Room 14" and "Zimmer 208" are read as amounts, and are where somebody lies. */
@@ -170,7 +172,7 @@ function looksFor(read) {
 
 /**
  * A line about a person whose letters lean this far to need (need.js) is a trip
- * only with a month, days or a budget, or when it says that all is well. The other way round does not hold: "where is the
+ * only with a month or days, or when it says that all is well. The other way round does not hold: "where is the
  * nearest hospital" and "Rome, near Termini" read as calm as any question, and
  * under a cry for help they are none.
  */
@@ -185,11 +187,11 @@ export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null,
   const calm = p.replace(ALL_WELL, ' ');
   if (!placed && (NOW.test(calm) || !mayLook)) return false;
   if (TONIGHT.test(calm)) return false;
-  if (kind !== 'self' && !plans(read) && (AWAY.test(p) || AT_ONCE.test(calm)) && ![...said, text].some((q) => ENDED.test(plain(q)))) return false;
+  if (kind !== 'self' && !dated(read) && (AWAY.test(p) || AT_ONCE.test(calm)) && ![...said, text].some((q) => ENDED.test(plain(q)))) return false;
   const needy = (langs) => holds(CARE, langs, p) || ((!plans(read) || AGE.test(p)) && holds(LOST, langs, p)) || (kind !== 'afraid' && holds(MEANS, langs, p));
   // Read in the language it is asked in: any of the six, whatever the page's own. "I'm in Prague, what can I do" asks nothing about Prague.
   const who = (line) => SELF.test(line) || holds(PERSON, [lang], line);
-  if (leans >= HEAVY && who(p) && calm === p && !plans(read) && !ENDED.test(p)) return false;
+  if (leans >= HEAVY && who(p) && calm === p && !dated(read) && !ENDED.test(p)) return false;
   const marked = /[?¿]/.test(text);
   const asks = (l, c) => (opens(QUESTION[l], c.p) || opens(LOOK[l], c.p) || opens(BEST[l], c.p) || (c.placed && opens(TURNED[l], c.p)) || (marked && opens(WITH_MARK[l], c.p))) && !holds(THEM, [l], c.p) && (c.placed || !placed || plans(read) || !clauses.some((d) => d.placed && who(d.p)));
   const asked = LANGS.filter((l) => clauses.some((c) => asks(l, c)));
@@ -216,7 +218,7 @@ function bareStart(clause, vocab) {
 
 /** "Im" without its mark is English, or somebody's German "im Hotel in Prag", only before such a word: "insulin ist im koffer". */
 const AM = re('i m|im(?= (?:hotel|hostel|zug|zimmer|bus|auto|zelt|krankenhaus|in|at|near|on|by|still|stuck|lost|back|now|alone|outside|inside|staying) )|i am|we re|we are|we r|ik ben|ik zit|ik sta|ik lig|we zijn|wij zijn|we zitten|ich bin|ich sitze|ich stehe|ich liege|wir sind|je suis|j suis|nous sommes|on est|estoy|estamos|me encuentro|sono|siamo|mi trovo|ci troviamo|here|hier|ici|aqui|qui');
-const NOT_HERE = re('not|niet|nicht|pas|no|non|was|were|waren|war|wahr|etais|etait|estaba|ero|eravamo|train|bus|way to|going|driving|flying|trein|onderweg|zug|unterwegs|fahre|route|vais|va|voy|vamos|tren|camino|treno|vado|andando|viaggio|tomorrow|morgen|demain|manana|domani|born|geboren|nee?|nacid[oa]|nat[oa]');
+const NOT_HERE = re('(?:from|van|von|d|de|desde|da) (?:here|hier|ici|aqui|qui)|not|niet|nicht|pas|no|non|was|were|waren|war|wahr|etais|etait|estaba|ero|eravamo|train|bus|way to|going|driving|flying|trein|onderweg|zug|unterwegs|fahre|route|vais|va|voy|vamos|tren|camino|treno|vado|andando|viaggio|tomorrow|morgen|demain|manana|domani|born|geboren|nee?|nacid[oa]|nat[oa]');
 
 const SOMEBODY = re('he|she|they|him|her|husband|wife|boyfriend|girlfriend|partner|ex|hij|zij|ze|hem|man|vrouw|vriend|vriendin|er|sie|mann|frau|freund|freundin|il|elle|ils|mari|femme|copain|copine|el|ella|ellos|marido|mujer|novio|novia|lui|lei|loro|marito|moglie|fidanzat[oa]|compagn[oa]');
 
