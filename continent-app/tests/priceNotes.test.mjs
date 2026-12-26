@@ -216,3 +216,32 @@ test('the bed notes of E3 stay off every card while the flag is old (owner note 
   assert.equal(next.modelledBed, true);
   assert.deepEqual(next.fallback, { asked: 'dorm', tier: 'private' });
 });
+
+// D10 (2026-12-26): the entire place leads, and the hotel found in the same town stands right under it.
+test('a home shows the hotel of the town under it, in no sum; an estimate or another class never stands there', async () => {
+  const m = await load();
+  const { hotelBeside } = await vite.ssrLoadModule('/src/lib/price/priceDay.js');
+  m.setStayRecords({});
+  const ask = (beds, extra = {}, req = {}) => {
+    const dest = JSON.parse(JSON.stringify(ALL.LIS));
+    dest.accommodation = { ...dest.accommodation, beds, ...extra };
+    const row = m.priceDay(dest, { ...m.DEFAULT_PRICE_REQUEST, ...req });
+    return { row, hotel: hotelBeside(dest, row) };
+  };
+  const home = { bnb_home: { 2: 90 } };
+  const both = ask({ ...home, hotel2: 60, hotel3: 100, hotel4: 150 });
+  assert.deepEqual(both.hotel, { tier: 'hotel3', eur: 50 }, 'a person a night, the middle class first');
+  assert.equal(both.row.dayEur, ask(home).row.dayEur, 'the day is the home and nothing else');
+  assert.equal(ask({ ...home, hotel2: 60, hotel4: 150 }).hotel.tier, 'hotel4');
+  assert.equal(ask(home).hotel, null, 'no hotel, no line');
+  assert.equal(ask(home, { guess: { hotel3: 100 } }).hotel, null, 'an estimate is no found price');
+  assert.equal(ask({ ...home, hotel3: 100 }, { est: ['hotel3'] }).hotel, null, 'nor is one that rests on too little');
+  assert.equal(ask({ ...home, hotel3: 100 }, {}, { stay: 'hotel3' }).hotel, null, 'a hotel asked for is the row itself');
+  assert.equal(ask({ ...home, hotel3: 100 }, {}, { excluded: ['bed'] }).hotel, null, 'a bed switched off has nothing under it');
+  assert.equal(hotelBeside(null, both.row), null);
+  assert.equal(hotelBeside({}, null), null);
+  const sheet = src('components/price/PriceSheet.jsx');
+  assert.match(sheet, /beside=\{hotel \? \(/);
+  assert.match(sheet, /hotel\.eur \* times/);
+  assert.match(src('browse/DestPriceCard.jsx'), /l\.key === 'stay' && hotel && \(/);
+});

@@ -126,6 +126,8 @@
 .rcp-thin { width: 7px; height: 7px; border-radius: 50%; background: var(--umber-500); }
 .rcp-chev { color: var(--umber-700); rotate: 90deg; transition: rotate var(--dur-xs2-spring) var(--ease-xs2-settle); }
 .rcp-row.is-open .rcp-chev { rotate: -90deg; }
+/* D10: the hotel under a home. Its ends stand under the row's own label and amount. */
+.rcp-beside { display: flex; align-items: baseline; justify-content: space-between; gap: 11px; margin: 0; padding: 0 40px 13px 67px; color: var(--x-sub); font-size: var(--text-xs2-14); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .rcp-lever { display: grid; gap: 6px; padding: 0 8px 8px; animation: psheet-fade var(--dur-2) var(--ease-out); }
 .rcp-opt {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 2px 14px 0; border: 0; border-radius: var(--radius-xs2-seg);

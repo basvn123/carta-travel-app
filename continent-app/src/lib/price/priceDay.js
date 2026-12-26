@@ -279,6 +279,29 @@ export function priceDay(dest, req = DEFAULT_PRICE_REQUEST, destinations = null)
   return answerFor(dest, ctx, r);
 }
 
+// The classes a found hotel price is looked for in, the middle one first.
+const HOTELS = ['hotel3', 'hotel4', 'hotel2', 'hotel5'];
+
+/**
+ * D10 (2026-12-26): the hotel night that stands under a home in the opened price. The entire place leads
+ * everywhere, also where few homes back it, so a traveller who opens the price sees what a hotel there costs.
+ * `row` is the place's own answer. Only where its bed is priced at the entire place, and only a hotel price
+ * found in the town itself: never an estimate, another class standing in, or a borrowed price. It is no line
+ * of the day and in no sum.
+ *
+ *   -> { tier, eur } euros a person a night, or null
+ */
+export function hotelBeside(dest, row) {
+  const bed = (row?.lines || []).find((l) => l.key === 'bed');
+  if (!dest || row?.standIn || bed?.status !== 'included' || bed.eur == null || bed.basis?.tier !== 'home') return null;
+  for (const tier of HOTELS) {
+    if (!(dest.accommodation?.beds?.[tier] > 0)) continue;
+    const a = priceDay(dest, { ...DEFAULT_PRICE_REQUEST, ...row.request, stay: tier });
+    if (a.stayEur > 0 && !a.tierFallback && !a.stayGuess && a.stayMeasured) return { tier, eur: a.stayEur };
+  }
+  return null;
+}
+
 /**
  * The food line item by item (dinners, lunches, ...), euros per person over
  * `days` at the request's lifestyle and child share: the same figures the

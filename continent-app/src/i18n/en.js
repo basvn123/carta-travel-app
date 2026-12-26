@@ -8960,6 +8960,7 @@ export const en = {
   "price.bedGuess": "Estimate",
   "price.bedGuessSub": "{bed}, estimate",
   "price.noteBedGuess": "Bed price: an estimate",
+  "price.orBed": "Or: {bed}",
   "price.bedThin": "Few listings measured",
   "price.noteBed": "Bed price: few listings measured",
   "price.noteBedModelled": "Bed price: not yet measured",
