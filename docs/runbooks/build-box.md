@@ -37,7 +37,7 @@ Each unit sets `CARTA_TIER` (wins over `CARTA_MAX_CADENCE` in the secrets file) 
 
 ```bash
 ssh carta@<box>
-cd ~/carta && git fetch -q origin main && git reset -q --hard FETCH_HEAD   # the code with T1107
+cd ~/carta && python3 infra/hetzner/cax11/update_code.py --repo ~/carta   # the newest main; keeps the wire files the box made
 ~/venv/bin/python infra/hetzner/cron/schedule.py --dry-run --check          # every task in a tier, units match
 CARTA_TIER=quarterly CARTA_AUTO_UPDATE=0 CARTA_PIPELINE_ENABLED=1 bash infra/hetzner/cax11/weekly.sh --dry-run
 sudo bash infra/hetzner/cron/install.sh --dry-run                           # read what it will install
@@ -69,7 +69,7 @@ What still needs the laptop, and why: the trails lab and its curator review UI u
 
 ## Before a run that could replace the walks (D7, D24)
 
-After a change to the trail tasks or a rebuilt lab, ask the gate first. A scheduled run pulls the code and starts in one go, so do this by hand before the next timer (`systemctl list-timers 'carta-*'`), and pull first: `cd ~/carta && git fetch --depth 1 origin main && git reset --hard FETCH_HEAD` (the same as `weekly.sh` does; not while a run is going). The dry run reads the lab and the live files and changes no walk:
+After a change to the trail tasks or a rebuilt lab, ask the gate first. A scheduled run pulls the code and starts in one go, so do this by hand before the next timer (`systemctl list-timers 'carta-*'`), and pull first: `cd ~/carta && python3 infra/hetzner/cax11/update_code.py --repo ~/carta` (the same as `weekly.sh` does; not while a run is going). Never `git reset --hard` here: it puts git's older version of the wire files back over the ones the box made. The dry run reads the lab and the live files and changes no walk:
 
 `load-env.sh` gives your shell the lab's password. The command prints nothing for about 14 minutes (2026-12-26: one big question to the lab), so give it no time limit.
 
@@ -105,11 +105,11 @@ Undo: `lab.sh push` first if reviews were made on the box, then `lab.sh down`, b
 
 Disk (root disk 38 GB; 2026-11-13 it filled and stopped the app build): the dumps go to `CARTA_DUMP_DIR=/mnt/trailslab/dumps` on the lab volume and are deleted locally once pushed; `weekly.sh` prunes `.git` past 2 GB; raw mirrors keep one dated folder per source (T992). A build needs about 2 GB for `dist/` and `dist-data/`. Check: `df -h / /mnt/trailslab`, `du -sh ~/archive-out ~/carta/data/raw ~/carta/.git`.
 
-Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, or a bad argument or `CARTA_MAX_CADENCE`), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 6 the run did its work and the data went out, but a known quality state is red or a writer refused and kept its old files, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
+Check it: `tail -n 20 ~/logs/weekly.log` on the box. Exit codes, from `infra/hetzner/cax11/weekly.sh` and `infra/hetzner/cax11/run_pipeline.sh`: 1 a task failed, 2 the run refused (a guard, a bad argument or `CARTA_MAX_CADENCE`, or a code update that stopped halfway: the next start finishes it, also after `CARTA_AUTO_UPDATE=0`; when it cannot, because `update_code.py` itself is broken, `git -C ~/carta checkout refs/carta/updating -- infra` brings the updater back), 3 the pipeline was fine but an archive, publish or deploy step failed, 4 the venv could not sync, 5 no venv, no repo or `npm ci` failed, 6 the run did its work and the data went out, but a known quality state is red or a writer refused and kept its old files, 75 a run was already going (the `flock` lock). On any non-zero exit `weekly.sh` pings `CARTA_HEARTBEAT_URL/fail` when that variable is set.
 
 ## Rerun by hand
 
-`CARTA_PIPELINE_ENABLED=1 bash ~/carta/infra/hetzner/cax11/weekly.sh` (add `CARTA_TIER=monthly` or `quarterly` for that tier). Do not edit code on the box: fixes go through a task branch and the box pulls `main` itself (`weekly.sh` runs `git fetch` and `git reset --hard` to `origin/main` before each run unless `CARTA_AUTO_UPDATE=0`). The service has `TimeoutStartSec=48h` (`infra/hetzner/cron/carta-weekly.service`).
+`CARTA_PIPELINE_ENABLED=1 bash ~/carta/infra/hetzner/cax11/weekly.sh` (add `CARTA_TIER=monthly` or `quarterly` for that tier). Do not edit code on the box: fixes go through a task branch and the box pulls `main` itself (`weekly.sh` runs `infra/hetzner/cax11/update_code.py` before each run unless `CARTA_AUTO_UPDATE=0`: code as on `origin/main`, and the wire files under `continent-app/public` that the box made stay unless main changed the same file; the weekly log says which). The service has `TimeoutStartSec=48h` (`infra/hetzner/cron/carta-weekly.service`).
 
 ## Heavy jobs
 
