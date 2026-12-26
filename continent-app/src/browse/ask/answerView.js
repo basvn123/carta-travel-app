@@ -384,7 +384,8 @@ export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
   const { help, cc, saidBefore, perhaps, scope, onTop } = made.read;
   // The traveller asked for the answer after all: the help already stands above it (AskTurn.jsx).
-  if (onTop) return { ...view, writes: false };
+  // Where there is none, no other trips under it either.
+  if (onTop) return { ...view, writes: false, ...(view.type === 'none' && !view.cards?.length ? { notes: [], follow: [] } : {}) };
   // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
   if (!help && !(perhaps && !scope && (view.type === 'none' || view.unread))) return view;
   const say = (key) => needLine(key, cc, ctx.t, ctx.lang);

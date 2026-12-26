@@ -453,6 +453,7 @@ test('the table of states: kind, sure or not, message 2 to 4, country, tap', () 
     const kind = how.startsWith('unsure of the kind') && [read.help, read.scope?.need].includes('danger') ? 'danger' : began;
     if (tap) {
       assert.deepEqual([read.onTop, read.help, read.cc, view.writes], [true, kind, cc, false], where);
+      assert.deepEqual([view.notes, view.follow], [[], []], `${where}: no other trips under a tap without an answer`);
       assert.equal(helpOnTop(read, seen).say, `askNeed.${kind}`, where);
       assert.equal(needBefore([...turns, { q: 'x' }], at + 1), null, where);
     } else {
