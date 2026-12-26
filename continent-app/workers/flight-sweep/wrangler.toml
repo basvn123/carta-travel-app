@@ -27,5 +27,16 @@ database_id = "96e6ba1d-68de-4aab-9455-07bdda7cfb95"
 binding = "DATA"
 bucket_name = "carta"
 
+# When the sweep stops for pages without Google's data (shared/pageHealth.mjs):
+# "pages": 20 in a row, also inside one minute. "runs": under one in five normal
+# over the last 15 minutes that asked, and half pace after a day with too many
+# minutes without data (src/brake.mjs). "runs" only after the owner's yes.
+[vars]
+SWEEP_STOP = "pages"
+# "on": known empty weekdays are asked one time in four, and weeks 27 to 45 take
+# the room that leaves (src/late.mjs). First the tables, then the deploy:
+# docs/owner/flights-late-weeks-deploy.md. "off" is the way back.
+SWEEP_LATE = "off"
+
 [observability]
 enabled = true

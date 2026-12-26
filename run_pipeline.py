@@ -899,13 +899,30 @@ def run_dry_probes(plan):
 # The engine's red with nothing in it but rules.yaml known_states (see the end of main).
 KNOWN_QUALITY = "quality (known states)"
 RC_KNOWN_QUALITY = 6
+# The exit code of a writer whose own gate said no before it wrote anything (pipeline/trails/export_gate.py).
+RC_REFUSED = 7
+KEPT_OLD = "kept the old files: "
+
+
+def walks_kept(ran):
+    """Why a run that touched the walks left the live ones as they were, or None.
+    An export that skips one country ends well, so without this nobody would see
+    that the walks stand still (D7, pipeline/trails/export_gate.py)."""
+    reads_the_lab = ("trails/export_wire.py", "trails/attach.py", "pipeline/nature_tiers.py")
+    if not any(name in str(part) for key in ran for c in TASK_BY_KEY[key].get("cmds") or []
+               for part in c for name in reads_the_lab):
+        return None
+    sys.path.insert(0, str(ROOT / "pipeline" / "trails"))
+    import export_gate
+    return export_gate.standing_refusal()
 
 
 def exit_code(failed):
-    """0 when nothing failed, RC_KNOWN_QUALITY when a known quality state is all that failed, else 1."""
+    """0 when nothing failed; RC_KNOWN_QUALITY when all that is red is a known quality state or a writer that
+    refused and left its old files whole, so the rest may be published; else 1."""
     if not failed:
         return 0
-    return RC_KNOWN_QUALITY if failed == [KNOWN_QUALITY] else 1
+    return RC_KNOWN_QUALITY if all(f == KNOWN_QUALITY or f.startswith(KEPT_OLD) for f in failed) else 1
 
 
 def main():
@@ -1016,7 +1033,7 @@ def main():
 
     ctx = {"dest_count": dest_count(), "state": state}
     backed_up = False
-    ran, skipped, failed, soft_failed = [], [], [], []
+    ran, skipped, failed, soft_failed, refused = [], [], [], [], []
     run_t0 = time.time()
     deferred = []
     held_by_run = []   # rescore holds this run wrote; released however it ends
@@ -1089,6 +1106,11 @@ def main():
                                 partial = True
                                 log(f"  cmd stopped incomplete (rc={rc}); the rest of "
                                     "the task runs, and the task stays due")
+                                break
+                            if rc == RC_REFUSED:
+                                # The same data gives the same answer: no retry, and red at the end of the run.
+                                refused.append(KEPT_OLD + t["key"])
+                                ok = False
                                 break
                             attempt += 1
                             if attempt > retries:
@@ -1204,6 +1226,14 @@ def main():
         known = engine_rc == 1 and run_cmd([sys.executable, "-I", str(quality / "publish_guard.py"),
                                             "--engine-known-only", "--since", str(engine_start)]) == 0
         failed.append(KNOWN_QUALITY if known else "quality")
+    # Added after the ship: the old files are whole, so the rest of the run goes out, but the run ends red.
+    for name in refused:
+        log(f"  ! {name.removeprefix(KEPT_OLD)} was refused by its own gate; the files that are live stay")
+    failed += refused
+    why = None if refused else walks_kept(ran)
+    if why:
+        log(f"  ! the walks stand still: {why}")
+        soft_failed.append("trail walks kept")
 
     # Evals (F6, T1201 from row T1181-j): every offline eval through the one
     # runner, results to data/reports/evals/ (or CARTA_EVAL_OUT) and the

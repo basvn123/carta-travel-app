@@ -142,8 +142,17 @@ export async function searchDay(q) {
   const { page, ...answer } = await search(q);
   if (page == null) return answer;
   const useful = !!(answer.none || answer.flights?.length || answer.selfTransfer);
-  return { ...answer, normal: !answer.blocked && (useful || hasSession(pageData(page))) };
+  const data = useful ? null : pageData(page); // reading it costs time, and a price is proof enough
+  const normal = !answer.blocked && (useful || hasSession(data));
+  return normal ? { ...answer, normal } : { ...answer, normal, odd: oddPage(page, data) };
 }
+
+/** What a page that was not normal looked like, so nobody has to guess later: never the page itself. */
+const oddPage = (page, data) => ({
+  title: (/<title[^>]*>([^<]*)/i.exec(page)?.[1] || '').trim().slice(0, 80),
+  length: page.length,
+  data: Array.isArray(data),
+});
 
 /** The search itself; `page` is the text it was read from, null when none came. */
 async function search({ from, to, date, fetchImpl, directOnly = false, whole = false, timeoutMs = 15000, max = MAX_FLIGHTS }) {

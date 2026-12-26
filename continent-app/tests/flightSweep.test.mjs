@@ -417,7 +417,7 @@ test("the dense tier takes the busiest routes in rank order, skipping dormant an
   const at = (k) => list.findIndex(([o, d]) => o + d === k);
   assert.deepEqual([...denseRoutes(list, ["LISBRU", "XXXYYY", "BRUBCN", "BCNBRU"], new Set(["BRUBCN"]), 2)], [at("LISBRU"), at("BCNBRU")]);
   assert.equal(denseRoutes(list, undefined).size, 0);
-  assert.equal(realRoutes.rank.length, 2000);
+  assert.ok(realRoutes.rank.length >= 2000, "5,000 from the next monthly route list on");
   assert.ok(realRoutes.rank.every((k) => realRoutes.routes[k.slice(0, 3)]?.[k.slice(3)] !== undefined), "every ranked route is a route");
 });
 

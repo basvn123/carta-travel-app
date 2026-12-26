@@ -54,7 +54,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      `source_header` must be `cf-connecting-ip`. That also closes T068-c.
 
-4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, applied 2026-12-24).** On 2026-12-25 the live project has 001 to 078 and 080 to 089 and 092 (there is no 090 or 091 yet); 079, 093, 094 and 095 are open. 079 stays separate, because nothing in the app needs it yet and its privacy line (K1-079-e) comes first. Neither needs the other.
+4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, applied 2026-12-24).** On 2026-12-25 the live project has 001 to 078, 080 to 089, 092, 094 and 095 (there is no 090 or 091 yet); 079 and 093 are open. 079 stays separate, because nothing in the app needs it yet and its privacy line (K1-079-e) comes first. Neither needs the other.
    Before: `main` holds 088, and you are in the main checkout. Note the time, so the check below can tell old rows from new. Apply the migration, then deploy the functions:
    ```
    supabase db query --linked -f supabase/migrations/088_ai_hygiene.sql
@@ -120,12 +120,10 @@ The sweep could not apply migrations or write secrets: the session's permission 
 
    | Live | A photo whose account or circle is deleted | "Download my data" |
    |---|---|---|
-   | Nothing (today) | The file stays, and nothing lists it | Fails for everybody until 095 (step 8) |
-   | 093 alone | The file is listed for removal **and is still there** | Fails for everybody until 095 (step 8) |
-   | 095 and 094 | As today | The circles are in it (schema 5). 094 cannot be applied before 095 |
-   | 093, 095 and 094 | Listed, and still there | The circles are in it |
-   | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | The circles are in it only with 095 and 094 |
-   | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | The circles are in it only with 095 and 094 |
+   | 095 and 094 (today) | The file stays, and nothing lists it | The circles are in it (schema 5) |
+   | 093 as well | The file is listed for removal **and is still there** | As above |
+   | 093 and step 11, without step 1 | Listed, and still there: `upload-scan` answers 503 without its secret and nothing calls it | As above |
+   | 093, step 11 and step 1 | Removed at the next run of `upload-scan`, every 15 minutes | As above |
 
    `upload-scan` is deployed today in an older version. It has no secret and no schedule yet (step 1 here, `docs/owner/uploads.md` step 1). Doing step 1 without step 11 removes no circle photo either: the older version does not know the list.
    - Look first. It answers `true` and `0`: the chat is there, and the list is not:
@@ -149,8 +147,8 @@ The sweep could not apply migrations or write secrets: the session's permission 
      Not one-way: the files that wait are kept in the private schema `archive`, and applying 093 again puts them back. Without 093 the photos stay for good again. To roll back 087, undo 093 first.
    - Good to know: when somebody leaves a circle, their messages and photos stay in it. That was so before 093 and does not change. They go with the account or the circle.
    - Tested on 2026-12-25 on a throwaway local PostgreSQL 18.1 cluster, stopped and deleted afterwards: `T093 all passed`, and part 6 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`. It used stand-ins for `auth` and Storage, not Supabase itself. To repeat it on a scratch cluster, never the live project: `psql -h 127.0.0.1 -p 55493 -U postgres -d postgres -f supabase/diagnostics/093_circle_photos_test.sql`.
-8. **First 095, then 094: "Download my data" works again, and holds the circles (ROADMAP C4, C9 and K1; written 2026-12-25, both NOT applied).**
-   Found on 2026-12-25: **the download fails today for every signed-in traveller** (error 42703, `content_overrides.note` is gone). Two old files, 024 and 034, were pasted again after newer ones, so four functions run an old body. 094 could not go on top; its own check stopped it and nothing changed.
+8. **First 095, then 094: "Download my data" works again, and holds the circles (ROADMAP C4, C9 and K1; written and applied 2026-12-25).** Nothing is left to do here but one look: sign in, open the Account panel and choose "Download my data" (the last check of 8b). The steps stay for the record.
+   Found on 2026-12-25: **the download failed for every signed-in traveller** (error 42703, `content_overrides.note` is gone). Two old files, 024 and 034, had been pasted again after newer ones, so four functions ran an old body. 094 could not go on top; its own check stopped it and nothing changed.
 
    **Never paste an old migration again without the later ones that change the same functions.** `python -I scripts/quality/live_functions.py` tells which functions are not the newest; its first lines say how to run it. It only reads.
 
@@ -164,10 +162,10 @@ The sweep could not apply migrations or write secrets: the session's permission 
      supabase db query --linked -f supabase/migrations/095_repair_reverted_functions.sql
      ```
      Applying it twice is safe. It runs in one transaction and tries the export once before it is done: on an error nothing has changed.
-   - Check. The query above now answers `false` and `1`. Then compare every function with this repo, in Git Bash (PowerShell writes the file in a form the script does not read). It names nothing and ends with "0 not as in"; 079, 093 and 094 are left out because they are not live:
+   - Check. The query above now answers `false` and `1`. Then compare every function with this repo, in Git Bash (PowerShell writes the file in a form the script does not read). It names nothing and ends with "0 not as in". 079, 093 and 094 were left out because they were not live at that moment; since 094 is live, use `--without=079,093`:
      ```
      supabase db query --linked -o json "$(python -I scripts/quality/live_functions.py --sql)" > live.json
-     python -I scripts/quality/live_functions.py live.json --without=079,093,094
+     python -I scripts/quality/live_functions.py live.json --without=079,093
      rm live.json
      ```
      When it does name a function, change nothing: give the list to a session. The repair is finished only at "0 not as in".
@@ -197,6 +195,7 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      Not one-way: it puts the function of before 094 back word for word, and no row changes.
    - Good to know: applying 069 again later puts the old export back, with those ids. Apply 094 again after it. To undo both, undo 094 first and 069 after it. In the other order the export also keeps working, at schema 3.
+   - Applied on 2026-12-25 at 19:48 (095) and 19:49 (094). Every check gave the answer above, the comparison found 0 of 206 functions different, and the export ran for each of the 8 accounts there are: schema 5, the right owner, no id of another account. No account has a shared cost yet, so that part is proven by the tests only.
    - Not in the file, also after 094: price alerts and their consent (073), and the traveller's share of a cost they neither typed nor paid. That is open in ROADMAP C9.
    - Tested on 2026-12-25 on a throwaway local cluster, not on Supabase itself, with parts 7 to 9 of `continent-app/scripts/admin/test_privacy_gdpr.mjs`: two travellers in each other's circles; 094 on exactly the migrations that are live; and three people in one trip, one of whom left, with nothing of the other two in anybody's file. Today's function fails that last search.
 9. **Count the photos left behind so far (after step 7; reads only).** This lists nothing and deletes nothing:

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { searchDay } from "../workers/shared/flightSearch.mjs";
 import { nextPause, pauseAfter } from "../workers/flight-sweep/src/plan.mjs";
 import {
-  RULE, addHour, cleanCounts, cleanPause, count, isQuiet, noCounts, refusing, seen, sourceReport,
+  RULE, addHour, cleanCounts, cleanPause, count, isDead, isQuiet, lowAlarm, noCounts, refusing, refusingRuns, seen, seenRun, sourceReport, unasked,
 } from "../workers/shared/pageHealth.mjs";
 
 // fli refuses a past travel date, so the clock stands before the oldest saved page (flightSearch.test.mjs).
@@ -199,4 +199,51 @@ test("the alarm: a stop is no silence, and a source switched off for good is sil
   assert.equal(sourceReport("worker", { hours: old }, NOW).alarm.length, 1, "the Worker's silence is said for as long as it lasts");
   assert.equal(sourceReport("box", { hours: old, mayEnd: true }, NOW).alarm.length, 0);
   assert.equal(alarm({ mayEnd: true }), 1);
+});
+
+test("a run is dead after 5 pages without data and none with, and what it left out still counts as odd", () => {
+  const c = (normal, refused, failed = 0) => ({ ...noCounts(), asked: normal + refused + failed, normal, refused, failed });
+  assert.deepEqual([c(0, 5), c(0, 4), c(1, 5), c(0, 4, 9)].map(isDead), [true, false, false, false]);
+  assert.equal(refusing(unasked(run("00000"), 15)), "no-normal-pages");
+  assert.equal(refusing(unasked(run("00000"), 14)), null);
+  assert.equal(unasked(null, 0), null);
+});
+
+test("what a dead run left out counts in the last 60 too: the stop comes at the same page as if it was asked", () => {
+  const goodInFour = "0001".repeat(15);
+  const [asked, left] = [run("0".repeat(14)), unasked(run("00000"), 9)];
+  assert.deepEqual(left, asked);
+  const at = (s) => { for (let i = 0; i < goodInFour.length; i += 1) { s = seen(s, goodInFour[i] === "1"); if (refusing(s)) return [i, refusing(s)]; } return null; };
+  assert.deepEqual(at(left), [45, "few-normal-pages"], "14 and 46 are the 60");
+  assert.equal(unasked(run("1".repeat(60)), 30).last.length, RULE.last);
+});
+
+test("the last 15 runs are a refusal together under one normal page in five, a run of timeouts says nothing", () => {
+  const runs = (list) => list.reduce((s, [normal, refused]) => seenRun(s, { normal, refused }), null);
+  const dead = Array(14).fill([0, 5]);
+  assert.equal(refusingRuns(runs(dead)), null, "14 runs are too few");
+  assert.equal(refusingRuns(runs([...dead, [0, 5]])), "few-normal-pages");
+  assert.equal(refusingRuns(runs([...dead, [18, 2]])), null, "18 of 90 is one in five");
+  assert.equal(refusingRuns(runs([...dead, [17, 3]])), "few-normal-pages");
+  assert.equal(runs([...dead, [0, 0]]).length, 14);
+  assert.equal(runs(Array(40).fill([3, 0])).length, RULE.runs);
+});
+
+test("the warning before that stop is said for three hours", () => {
+  const low = { at: NOW - 2 * HOUR, share: 0.23 };
+  assert.deepEqual(lowAlarm("worker", low, NOW), ["worker came close to a stop: 23% normal pages over its last 15 runs at 2026-12-25 10:30 UTC, it stops under 20%"]);
+  assert.deepEqual(lowAlarm("worker", low, NOW + HOUR), []);
+  assert.deepEqual(lowAlarm("worker", null, NOW), []);
+});
+
+test("a page without data is described in a few words, a normal one and a timeout are not", async () => {
+  const q = { from: "BRU", to: "BCN", date: "2026-11-18" };
+  const odd = await searchDay({ ...q, fetchImpl: serve("<html><title> A  very odd page </title>") });
+  assert.deepEqual([odd.normal, odd.odd], [false, { title: "A  very odd page", length: 39, data: false }]);
+  const long = await searchDay({ ...q, fetchImpl: serve(`<title>${"x".repeat(200)}</title>`) });
+  assert.equal(long.odd.title, "x".repeat(80));
+  const bare = alter(saved("gflights-failed-BRU-NCL-2027-04-17.txt"), (d) => { d[0][4] = null; });
+  assert.equal((await searchDay({ from: "BRU", to: "NCL", date: "2027-04-17", fetchImpl: serve(bare) })).odd.data, true, "Google's data, but no session id");
+  assert.equal((await searchDay({ ...q, fetchImpl: serve(saved("gflights-BRU-BCN-2026-11-18.txt")) })).odd, undefined);
+  assert.equal((await searchDay({ ...q, fetchImpl: async () => { throw new Error("timeout"); } })).odd, undefined);
 });

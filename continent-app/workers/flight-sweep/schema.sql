@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS found (
   PRIMARY KEY (origin, dest)
 );
 
--- One row per sweep minute, kept a week, for GET /status.
+-- One row per sweep minute, kept three weeks, for GET /status and to compare paces.
 CREATE TABLE IF NOT EXISTS runs (
   minute INTEGER PRIMARY KEY,
   jobs INTEGER, ok INTEGER, empty INTEGER, failed INTEGER, blocked INTEGER

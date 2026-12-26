@@ -36,7 +36,7 @@ Task keys are in `run_pipeline.py` (`python run_pipeline.py --list`); the `after
 10. `curate.py` (`trails_curate`). The selection. Hard gates, then a region quota; see next section. `forests.py` (`trails_forests`) and `scenic.py` (`trails_scenic`) follow.
 11. `scenic.py`: Overpass features within `HIGHLIGHT_M = 250` m of the line (density corridor `DENSITY_M = 600`, `HIGHLIGHTS_MAX = 12` per route, per-kind weights in `KINDS`: peak, viewpoint, waterfall and glacier 1.0, village 0.0).
 12. `trail_images.py` (`trails_images`, Commons photographs on the line), `way_tags.py` (`trails_way_tags`, member way tags, SAC, surface), `attributes.py` (`trails_attributes`, the six published filters).
-13. `rate.py` then `export_wire.py` (`trails_rate`, the last step). `export_top.py` runs at the end of `export_wire.py`.
+13. `rate.py`, then `export_wire.py`, which also computes `v5` (`trails_rate`). `export_top.py` runs at the end of `export_wire.py`. The export first asks `export_gate.py`: over `MAX_LOST_SHARE = 0.02` of the live walks gone, or `v5` gone or not to be computed for the new set, and it writes nothing (exit 7; handbook, "The gate in front of the export").
 14. After: `transit_stops.py`, `derived_activities.py`, `node_networks.py`, `attach.py` (`routes_attach`) write `data/derived/routes_attach.json` and `data/derived/node_networks.json`, read by the dossier build; `pipeline/outdoor/derive_outdoor_pages.py` (`outdoor_pages`) and `pipeline/nature_tiers.py` (`rating_v5_profile`) post-process the wire.
 
 Not part of the wire chain: `compose_daytrips.py`, `compose_citytrips.py`, `market_demand.py` (day and city trips, manual), `smoke_test.py`, `crosscheck_portals.py`, `repair.py` (manual).
