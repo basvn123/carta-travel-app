@@ -487,7 +487,9 @@ export function destPage(dos, ctx) {
   const costLine = day
     ? (measured
       ? `A day in ${name} costs about ${day} for one person: a bed measured from ${cost.listings ? `${n0(cost.listings)} stays in the town` : 'stays in the town'} and a day of food.`
-      : `A day in ${name} costs about ${day} for one person, from ${cost.stayLevel === 'region' ? 'the nearest measured town' : 'national figures'} rather than stays measured in the town.`)
+      : cost.stayBasis === 'modelled'
+        ? `A day in ${name} costs about ${day} for one person, an estimate: ${bedEstimate(cost)}, and a day of food.`
+        : `A day in ${name} costs about ${day} for one person, from ${cost.stayLevel === 'region' ? 'the nearest measured town' : 'national figures'} rather than stays measured in the town.`)
     : null;
   // A shared first place is not "Rated 1 of 300" (E11): five places of Spain said so.
   const ranked = isNum(v.country_rank) && isNum(v.country_n) && (v.country_rank > 1 || v.country_tied === 1);
@@ -518,7 +520,7 @@ export function destPage(dos, ctx) {
     ...((dos.highlights || []).length ? { includesAttraction: dos.highlights.slice(0, 8).map((h) => ({ '@type': 'TouristAttraction', name: clean(h.name) })) } : {}),
     ...(cost?.dayEur != null ? {
       additionalProperty: [prop('Day cost for one person, bed and food', Math.round(cost.dayEur), 'EUR',
-        measured ? 'measured from stays in the town' : 'estimate from national figures')],
+        measured ? 'measured from stays in the town' : cost.stayBasis === 'modelled' ? `estimate: ${bedEstimate(cost)}` : 'estimate from national figures')],
     } : {}),
   };
   return {
@@ -538,7 +540,7 @@ export function destPage(dos, ctx) {
       best.length ? { label: s('bestMonths'), value: listIn(lang, best) } : null,
     ].filter(Boolean) : [
       day ? { label: measured ? 'A day for one person' : 'A day for one person, estimated', value: day, num: true } : null,
-      cost?.stayEur != null ? { label: 'Bed, a night', value: `€${n0(cost.stayEur)}`, num: true } : null,
+      cost?.stayEur != null ? { label: measured ? 'Bed, a night' : 'Bed, a night, estimated', value: `€${n0(cost.stayEur)}`, num: true } : null,
       cost?.foodEur != null ? { label: 'Food, a day', value: `€${n0(cost.foodEur)}`, num: true } : null,
       isNum(v.score) ? { label: 'Viantra score', value: `${d1(v.score)} of 10`, num: true } : null,
       isNum(pl.visit_h) ? { label: 'Time to see it', value: fmtHours(pl.visit_h), num: true } : null,
@@ -613,7 +615,12 @@ const approx = (v, measured) => `${measured ? '' : '~'}${eur0(v)}`;
 
 // Who the bed prices come from (schema v18, T534), said the same way on every
 // page that prints one.
-const BED_CREDIT = 'Bed prices from TripAdvisor via Xotelo, Inside Airbnb and sampled Booking.com and Hostelworld lists';
+const BED_CREDIT = 'Bed prices sampled from Booking.com and Hostelworld lists, or from Inside Airbnb';
+
+/** What an estimated bed rests on: never "national figures" for a price of the town itself (D10). */
+const bedEstimate = (cost) => (cost.stayGuess
+  ? "the bed worked out from other kinds of stay in the town"
+  : 'the bed rests on stays in the town that nothing else confirms yet');
 
 /**
  * A week for one person as receipt lines: the bed for seven nights, then the
@@ -750,7 +757,8 @@ export function costPage(dos, ctx) {
       ...(image ? { image: imageNode(image) } : {}),
       additionalProperty: [
         prop('Week cost for one person, bed and food, no flights', Math.round(week.total), 'EUR',
-          estimateWord === 'measured' ? 'measured: bed from dated hotel, hostel and Airbnb prices, food from Numbeo' : 'estimate: at least one part is a national or nearby figure'),
+          estimateWord === 'measured' ? 'measured: bed from dated hotel, hostel and Airbnb prices, food from Numbeo'
+            : `estimate: ${[cost.stayBasis === 'modelled' ? bedEstimate(cost) : !bedMeasured ? 'the bed is a national or nearby figure' : '', !foodMeasured ? 'the food is a national or nearby figure' : ''].filter(Boolean).join(', ')}`),
         prop('Day cost for one person, bed and food', Math.round(week.perDay), 'EUR', estimateWord === 'measured' ? 'measured' : 'estimate'),
       ],
     },
@@ -1223,7 +1231,7 @@ export function countryPage(cc, ctx) {
   const sections = ctx.sectionsOf(cc);
   const lead = sentence(`What a day costs in ${plural(priced.length, 'place')} in ${where}${median != null ? `, with a middle figure of €${n0(median)} for one person's bed and food` : ''}`);
   const honest = priced.length
-    ? `${n0(measured)} of the ${n0(priced.length)} day costs are measured from stays in the town; the rest borrow national or nearby figures and are marked as estimates.`
+    ? `${n0(measured)} of the ${n0(priced.length)} day costs are measured from stays in the town; the rest are marked as estimates: stays in the town that nothing else confirms yet, or national and nearby figures.`
     : `Viantra has no priced places in ${where} yet.`;
   return {
     kind: 'country',

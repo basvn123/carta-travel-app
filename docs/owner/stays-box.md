@@ -54,7 +54,7 @@ The code is on `main` once this file is. It needs a sandbox key, then one comman
 4. **Run the test** in the same window:
 
    ```powershell
-   python scripts/quality/liteapi_trial.py --out liteapi-trial.json
+   python scripts/quality/liteapi_trial.py --out "$HOME\liteapi-trial.json"
    ```
 
    The pauses alone take about 10 minutes; how long LiteAPI takes to answer is not known. Then close the window, or run `Remove-Item Env:LITEAPI_KEY`.
@@ -80,4 +80,4 @@ The code is on `main` once this file is. It needs a sandbox key, then one comman
 
 ### Done when
 
-The test has run and its text is with Claude, and the question is sent. Until LiteAPI says yes in writing, no price of theirs is stored or shown: the switch `may_store` in `continent-app/config/refresh.json` stays off and the daily refresh stays on hold. If they say no, delete `liteapi-trial.json`.
+The test has run and its text is with Claude, and the question is sent. Until LiteAPI says yes in writing, no price of theirs is stored or shown: the switch `may_store` in `continent-app/config/refresh.json` stays off and the daily refresh stays on hold. If they say no, delete `liteapi-trial.json` from your home folder.

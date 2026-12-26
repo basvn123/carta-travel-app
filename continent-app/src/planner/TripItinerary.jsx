@@ -4,7 +4,7 @@ import { PartnerMark } from '../components/PartnerMark.jsx';
 import { eur, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
-import { stayIsGuess } from '../lib/price/display.js';
+import { bedFallback, stayIsGuess } from '../lib/price/display.js';
 import { TripNotes } from './trip/TripNotes.jsx';
 import { NotesSwitch } from './trip/TripBookings.jsx';
 import { DocWallet } from './trip/DocWallet.jsx';
@@ -917,7 +917,10 @@ export function TripItinerary({
                 const legOwn = leg?.modes?.[leg?.mode]?.own;
                 const canDrag = Boolean(stopEdit && stopDetails.length > 1);
                 const stayOpts = stopEdit?.stayOptions || [];
+                // Priced at another kind where the town lacks the one asked for: name the kind the price is for.
+                const pricedAt = bedFallback(sc?.day)?.tier;
                 const stayKind = !sc ? '' : sc.ownAccom ? t('trip.sum.ownStay')
+                  : pricedAt ? t(`stay.${pricedAt}`)
                   : (s.stayTier && stayOpts.find((o) => o.tier === s.stayTier)?.label) || stopEdit?.tripStayLabel || t(`stay.${s.stayTier || tripStayTier || 'home'}`);
                 const details = (
                   <>
@@ -954,8 +957,7 @@ export function TripItinerary({
                           {(() => {
                             const opts = stopEdit?.stayOptions || [];
                             const pick = opts.length > 1;
-                            const kind = sc.ownAccom ? t('trip.sum.ownStay')
-                              : (s.stayTier && opts.find((o) => o.tier === s.stayTier)?.label) || stopEdit?.tripStayLabel || t(`stay.${s.stayTier || tripStayTier || 'home'}`);
+                            const kind = stayKind;
                             return (
                               <span className={`itin-lodging-kind${pick ? ' is-pick' : ''}`}>
                                 <BedIcon size={16} aria-hidden="true" />
