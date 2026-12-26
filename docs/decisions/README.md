@@ -31,4 +31,4 @@ Each file here records one decision that still matters, so nobody has to guess l
 | [0018](0018-name-viantra.md) | The product is renamed Viantra | accepted | 2026-11-26 |
 | [0019](0019-picture-first.md) | Picture first: a target image leads, the look bans become tools | accepted | 2026-11-28 |
 | [0020](0020-ai-cheapest-layer-first.md) | AI: cheapest layer first, proven by paired tests | accepted | 2026-11-19 |
-| [0021](0021-airbnb-price-for-towns-without-a-bed.md) | An Airbnb price for the 22 towns where we found no bed, source named | proposed | 2026-12-26 |
+| [0021](0021-airbnb-price-for-towns-without-a-bed.md) | An Airbnb price for the 22 towns where we found no bed, source named | accepted | 2026-12-26 |

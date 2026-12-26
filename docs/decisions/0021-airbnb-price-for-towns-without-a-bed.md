@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-26
-decided-by: (waits for Bas: the pictures of the bed wave)
+decided-by: Bas, after the pictures of the bed wave
 ---
 
 # 0021 · An Airbnb price for the towns where we found no bed
@@ -15,10 +15,11 @@ Since 2026-11-03 (T1021) bed prices come from our own scrape of Booking and Host
 3. **The Airbnb price we already serve, with its source beside it.** Measured in the town itself, dated 2026-10-21 where the date is known, licensed CC BY 4.0 through Inside Airbnb.
 
 ## Decision
-Proposed: **option 3**, for exactly 22 places (`pipeline/stays/airbnb_homes.json`), and only while our own scrape has neither a home nor a hotel there.
+**Option 3**, for exactly 22 places (`pipeline/stays/airbnb_homes.json`), and only while our own scrape has neither a home nor a hotel there.
 - The opened price names the source: "Price on Airbnb". A card in a list shows the figure alone, as for every estimate.
 - Airbnb's price leaves cleaning and service out, so the app adds them as it always did for Airbnb.
 - It is no price we found: it counts in no median, usual day, country figure, "costs less nearby" list, Ask comparison or measured share.
+- Bas's words on 2026-12-26 were "Ja op alles", to four questions of which the first was "Mogen de bedprijzen live zodra de keuring goed is, met de woning bovenaan en de hotelprijs eronder?" The pictures seen before it showed Stockholm with "prijs op Airbnb" and said that 22 places get it.
 - Nothing new is downloaded from Airbnb or Inside Airbnb. T1021 stands for every other place.
 
 ## Consequences
