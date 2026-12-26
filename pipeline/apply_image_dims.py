@@ -75,7 +75,7 @@ BATCH = 50
 DELAY_S = 0.25
 BACKOFFS = [5, 15, 30]
 HEADERS = {
-    "User-Agent": "CartaTravelApp/1.0 (portfolio project; contact data@carta-europetravel.com)",
+    "User-Agent": "CartaTravelApp/1.0 (https://carta-europetravel.com; Viantra)",
     "Accept": "application/json",
 }
 
