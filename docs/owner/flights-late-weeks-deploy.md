@@ -53,7 +53,7 @@ First `p15-logic4-lateweeks` is merged into main (`--no-ff`), and everything bel
 2. The Worker with the switch off: `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`. From now on it learns which weekdays are empty; what it asks stays the same.
 3. From the same day, once a day, until three weeks after step 5: `node scripts/quality/sweep_coverage.mjs --log <file>`, from the repo root, always the same file. Nothing starts it by itself, and each run adds one line, so run it once a day. The published files keep no history: a day that is skipped is gone, and without this log number 1 below cannot be judged. The ten values of a line, in this order: the time, the airports counted, then the share with a fare for all routes and for the busiest 400: days 1 to 14 (3 and 4), 15 to 90 (5 and 6), 91 to 182 (7 and 8), 183 to 314 (9 and 10). If value 2 is clearly lower than the day before, some files did not load: take that line out and run it again.
 4. The app with the next ship: a traveller's search that finds a flight is kept for everybody (`SWEEP_DB` in `continent-app/wrangler.toml`).
-5. When the log of step 3 holds 14 days and the last three full days had under 18% dead minutes: first run the query of number 2 for the 14 days before today and write the answer down, because the table keeps three weeks and later those days are gone. Then set `SWEEP_LATE` to "on", as under "Changing the switch", and deploy the Worker again. The dead minutes of the last three days: the same query, with those days filled in.
+5. Not before 22 January 2027 (see "What the log should show"), when the log of step 3 holds the 14 days before it and the last three full days had under 18% dead minutes: first run the query of number 2 for the 14 days before today and write the answer down, because the table keeps three weeks and later those days are gone. Then set `SWEEP_LATE` to "on", as under "Changing the switch", and deploy the Worker again. The dead minutes of the last three days: the same query, with those days filled in.
 6. The longer list of busiest routes (5,000, was 2,000) comes with the next monthly route list. Until then weeks 27 to 45 go to 2,000 routes at most; the table above is for 5,000. After that list is in, the way back also needs the count in its test (`realRoutes.rank.length` in `continent-app/tests/flightSweep.test.mjs`) put to the new number.
 7. Read the numbers below: number 2 between day 14 and day 21 after step 5, numbers 1 and 3 on day 21. Write `knownTested` down before you ever switch off, because `/status` shows it only while the switch is on or "known".
 
@@ -65,15 +65,35 @@ For every value ("on", "known" or "off"): change `SWEEP_LATE` in `continent-app/
 
 | Number | Where | It stays when |
 |---|---|---|
-| 1. The near days do not pay | the log of step 3, values 3 and 5 (all routes): mean of the 14 days before step 5 against days 8 to 21 after it | days 1 to 14 no more than 4 points lower, days 15 to 90 no more than 2 (in March to May 4.2) |
+| 1. The near days do not pay | the log of step 3, values 3 and 5 (all routes): mean of the 14 days before step 5 against days 8 to 21 after it | days 1 to 14 no more than 4 points lower, days 15 to 90 not lower at all (in March to May no more than 4.2 lower) |
 | 2. Google's answer | the query below: the answer written down at step 5 against the 14 days after it, read between day 14 and day 21 | the dead share is no more than a third higher (19 to 25 December: 8.3 to 13.9% a day) |
 | 3. What it brings, and what it gets wrong | three weeks after step 5: the log, value 10 (days 183 to 314, busiest 400); and `late.knownTested` on the Worker's `/status` (address in `docs/owner/flights-dense-deploy.md`) | busiest 400 at 60% or more; and at most 10% of the known empties that were asked had a flight (`flew` of `asked`) |
 
-- Number 1: days 1 to 14 swing by themselves. In the replay of today's plan alone they fell by up to 3.9 points between two such spans, so 2 points would have been a false alarm in 6 of 22 cases; 4 and 2 gave none. That is a winter: in the April replay with many refusals, which starts without fares, today's plan alone fell more than 2 points on days 15 to 90 in 13 of 28 such spans (worst 4.2), so if days 8 to 21 fall in spring, days 15 to 90 may be 4.2 lower instead of 2.
+- Number 1: days 1 to 14 swing by themselves. In the replay of today's plan alone they fell by up to 3.9 points between two such spans, so 2 points would have been a false alarm in 6 of 22 cases; 4 and 2 gave none. That is a winter: in the April replay with many refusals, which starts without fares, today's plan alone fell more than 2 points on days 15 to 90 in 13 of 28 such spans (worst 4.2), so if days 8 to 21 fall in spring, days 15 to 90 may be 4.2 lower. In winter they may not be lower at all, because today's plan by itself still climbs about 2 points in that time (1.8 to 3.7 in the replays): a loss of 2 would show as no change.
 - Number 2, from `continent-app`: `npx wrangler d1 execute carta_flights --remote --command="SELECT 100.0 * SUM(jobs >= 5 AND ok + empty = 0) / SUM(jobs >= 5) AS dead FROM runs WHERE minute >= <from> AND minute < <to>"` (a minute is the seconds since 1970 divided by 60; the table keeps three weeks and gives no error when older days are asked). The column `blocked` holds refusals and odd pages together, so it cannot stand for the 429s, and a minute that a 429 ends holds too few searches to count here. The 429s show in `halfBefore` on `/status`: three of them within a day bring half pace.
 - Number 3: the replay gave 3.4 to 3.6% in April and 7.2 to 7.8% in winter over the whole run and up to 13.5% (33 of 245) in the first week, when little is learned. Over 10%: known empties go off (`SWEEP_LATE` to "off", the late weeks with them) and we look at their age. `knownTested` never starts again by itself: after switching off and on, note where it stood. In the winter replays the busiest 400 stood at 77 and 84% after three weeks, and never under 69% in the two weeks after that, so 60% leaves room for a bad week.
 
 One of the three fails: back to today's plan.
+
+## What the log should show before the switch
+
+The log starts on 26 December 2026, in the pause, with the sweep still catching up. The days of the pause and of the catching up must not count as "before": they are low, so every later number looks like a gain. From 8 January the replay is nearly level, so "before" is 8 to 21 January and the switch is on 22 January at the earliest.
+
+Today's plan in the replay, share of route-weeks with a fare, all routes (value 3, 5, 7 and 9), calm and with the refusals of 19 to 25 December repeated:
+
+| Day of the log, about 10:00 UTC | 1 to 14: calm, refusals | 15 to 90: calm, refusals | 91 to 182: calm, refusals | 183 to 314: both |
+|---|---|---|---|---|
+| 26 December (measured) | 54.1 | 34.2 | 47.6 | 33.3 |
+| 27 December | 48, 45 | 34, 33 | 45, 45 | 30 |
+| 28 December | 59, 39 | 38, 33 | 46, 44 | 29 |
+| 30 December | 69, 43 | 41, 39 | 46, 45 | 26 |
+| 1 January | 70, 60 | 47, 47 | 48, 48 | 23 |
+| 4 January | 70, 68 | 51, 49 | 48, 46 | 19 |
+| 8 January | 69, 56 | 59, 57 | 50, 49 | 13 |
+| 14 January | 69, 45 | 60, 58 | 50, 48 | 4 |
+| 22 January | 70, 49 | 62, 61 | 56, 54 | 0 |
+
+Days 1 to 14 swing with the refusals (37 to 71), so one low day says little there. Days 15 to 90 hardly do: they are the ones to watch. More than 5 points under both figures for three days in a row means that the real sweep does not do what the replay says.
 
 ## Way back
 
