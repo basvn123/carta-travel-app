@@ -14,14 +14,23 @@ extension, so the inner ".svg" is a word and counts. The place's own name is
 taken out first, so a beach called "President", a town called "Map" or a
 "Plaza Mayor" does not trip a ban.
 
+A file from the Wikipedia of one language (not from Commons) is banned too,
+unless local_wiki_files.json holds the licence that was read on its own page:
+such a Wikipedia may keep a "fair use" file, which we may not show.
+
 Pure and stdlib only: the pipeline, the box and the scorecard import it by
 path.
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 from urllib.parse import unquote
+
+LICENCES_READ = frozenset(json.loads((Path(__file__).resolve().parent / "local_wiki_files.json").read_text(encoding="utf-8"))["files"])
+_LOCAL = re.compile(r"upload\.wikimedia\.org/wikipedia/(?!commons/)([a-z\-]+)/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/?]+)")
 
 # (tag, words): a phrase is its words in order, with anything between
 # non-word characters. Tags are the audit's, so a ban reads the same as a
@@ -59,6 +68,12 @@ def stem_words(name_or_url: str) -> list[str]:
     return words(s)
 
 
+def local_file(url: str) -> str:
+    """"en:Casa de la Vall 4.JPG" for a file on one Wikipedia, "" for one on Commons."""
+    m = _LOCAL.search(url or "")
+    return f"{m[1]}:{unquote(m[2]).replace('_', ' ')}" if m else ""
+
+
 def banned(name_or_url: str, subject: str = "") -> list[str]:
     """The ban tags a file trips, [] when it is clean. `subject` is the
     place's name: its own words are not read."""
@@ -71,6 +86,9 @@ def banned(name_or_url: str, subject: str = "") -> list[str]:
     for tag, phrases in BANS:
         if any(" " + p + " " in line for p in phrases) and tag not in tags:
             tags.append(tag)
+    local = local_file(name_or_url)
+    if local and local not in LICENCES_READ:
+        tags.append("local_wiki")
     return tags
 
 

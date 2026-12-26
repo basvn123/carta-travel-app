@@ -1,0 +1,18 @@
+{
+ "about": "Photos from a Wikipedia of one language, not from Commons, whose licence was read on their own file page. Such a Wikipedia also holds fair use files (Grazie showed an album cover until 2026-12-26), so a file that is not here is no photo for a place. Key: language, colon, file name. by is null where the page names nobody.",
+ "read": "2026-12-26",
+ "files": {
+  "en:Blue Lagoon Main Building.JPG": {"licence": "CC BY-SA 3.0", "by": "Ivan Sabljak"},
+  "en:Campli, Italia.jpg": {"licence": "CC BY-SA 3.0", "by": "Krzellitti"},
+  "en:Carennac skyline.jpg": {"licence": "Public domain", "by": "Daniel Montin"},
+  "en:Casa de la Vall 4.JPG": {"licence": "CC BY-SA 4.0", "by": "Boigandorra"},
+  "en:Craiova - Prefectura judetului Dolj02.jpg": {"licence": "CC BY-SA 3.0", "by": "Mvelam"},
+  "en:Mijas street.jpg": {"licence": "Public domain", "by": null},
+  "en:San Lorenzo 3 001.jpg": {"licence": "CC BY-SA 3.0", "by": "Jmz1902"},
+  "en:Spain-calella-beach.jpg": {"licence": "CC BY-SA 2.5", "by": null},
+  "en:The White Bridge and Šnipiškės district in Vilnius in 2023 by Augustas Didžgalvis.jpg": {"licence": "CC BY-SA 4.0", "by": "Augustas Didžgalvis"},
+  "en:Town-of-peratallada.jpg": {"licence": "CC BY-SA 3.0", "by": "imcarthur"},
+  "en:View of Bugnara at sunset.jpg": {"licence": "CC BY 3.0", "by": "Genzana"},
+  "en:Windhill.jpg": {"licence": "Public domain", "by": null}
+ }
+}
