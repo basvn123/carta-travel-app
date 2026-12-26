@@ -23,7 +23,7 @@ extract trimmed to ~160 chars (plain text), wiki = canonical article URL.
 pop: Wikimedia pageviews REST API, per-article monthly, all-access/user,
 last 12 full months, averaged per day, int.
 
-Politeness: single User-Agent with contact address, <= 8 concurrent workers
+Politeness: single User-Agent naming the app and site, <= 8 concurrent workers
 (and only for the per-item phases; title lookups are batched + serial),
 backoff on 429/5xx honoring Retry-After.
 
@@ -60,7 +60,7 @@ DATA = ROOT / "app_data" / "app_data.json"
 CACHE = ROOT / "app_data" / "enrich_cache.json"
 
 UA = ("CartaTravelApp-enrich/1.0 "
-      "(https://github.com/basvn123; contact: data@carta-europetravel.com)")
+      "(https://carta-europetravel.com; Viantra)")
 HEADERS = {"User-Agent": UA, "Accept": "application/json"}
 
 WIKI_MATCH_KM = 30          # POI <-> article max distance for a name match
