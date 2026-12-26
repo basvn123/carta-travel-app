@@ -14,6 +14,24 @@
     "WAIT_MS"
    ]
   },
+  "ask/things.js": {
+   "why": "The note \"can't search for X yet\" (ASK-049, E1): how sure the letters of a word must be that it names a thing, a share from 0 to 1. Not a euro amount",
+   "names": [
+    "SURE"
+   ]
+  },
+  "ask/wish.js": {
+   "why": "The same note (ASK-049, E1): from how many words on a line is a story and only its asking part counts. Not a euro amount",
+   "names": [
+    "STORY"
+   ]
+  },
+  "ask/wishes.js": {
+   "why": "The same note (ASK-049, E1): how many first letters of a word are enough to know a wish by. Not a euro amount",
+   "names": [
+    "SHORTEST"
+   ]
+  },
   "ask/context.js": {
    "why": "Ask prompt, retrieval and chat limits (character, token, time and count caps); not a euro amount",
    "names": [

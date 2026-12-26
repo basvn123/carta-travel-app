@@ -6850,6 +6850,7 @@ export const en = {
   "gs.openPage": "Open the page",
   "gs.applyAll": "Search",
   "gs.cant": "Viantra can't search for \"{word}\" yet.",
+  "gs.cantPart": "Viantra didn't use part of your question.",
   "gs.canHelp": "Try a vibe, an area, a country, a place, a month or a budget.",
   "gs.noMatch": "Nothing matches all of these. Remove one to widen the search.",
   "gs.clear": "Clear",

@@ -23,6 +23,8 @@
  */
 import { words } from '../guidedSearch.js';
 import { OPENERS } from './names.js';
+import { isVerb, whoTheyAre, wishIn } from './wish.js';
+import { isThing } from './things.js';
 
 const MOST = 2;
 const set = (s) => new Set(s.split(' '));
@@ -39,6 +41,9 @@ const orOf = (lang) => `(?:or|oder|ou|o|vs|versus${lang === 'nl' ? '|of' : ''})`
 const behindOr = (s, lang) => new RegExp(`(?:^|[^\\p{L}])${orOf(lang)}\\s+${THE}$`, 'iu').test(s);
 const beforeOr = (s, lang) => new RegExp(`^\\s*${orOf(lang)}\\s+\\p{Lu}`, 'iu').test(s);
 const DE_BARE = /(?:^|[^\p{L}])(?:bei|nach|von|um|in|für|zu|über)\s+$/iu;
+
+/** Whether a German name stands where a place does: "bei Gilgamesch", "Rom oder Gilgamesch". */
+export const placeBefore = (said, text) => { const at = String(text).indexOf(said); return at > 0 && (DE_BARE.test(text.slice(0, at)) || behindOr(text.slice(0, at), 'de')) || (at >= 0 && beforeOr(text.slice(at + said.length), 'de')); };
 
 /** Words a question is asked with, never what it was missed on: German writes "Tage" and "Reise" like a name. */
 export const ASKED = set('monday tuesday wednesday thursday friday saturday sunday exactly whereabouts europe europa europas european want would like without rushing love adore stay sleep sleeping close days nights day night need trip travel holiday where spend looking '
@@ -186,35 +191,42 @@ export function orWhat(text, unknown, { lang = 'en' } = {}) {
 }
 /** The missed words the question hangs on, in its own order: those written with a capital, those behind "near", else the first that hold a word with a meaning of its own ("beekeepers in Slovenia where I may look in the hive"). */
 export function missedWords(text, unknown, things = false, lang = 'en') {
+  const as = new Map((unknown || []).map((w) => [fold(w), w]));
+  const who = new Set(whoTheyAre(text));
+  const left = new Set([...as.keys()].filter((w) => w.length > 2 && !ASKED.has(w) && !who.has(w) && !isVerb(w, lang)));
+  // Of a story only the part that asks: who travels and what happened before is no wish.
+  const asked = wishIn(text);
   // A name kept whole (withUnread) is the answer itself.
   const whole = (unknown || []).find((w) => /\s/.test(w));
-  if (whole) return [whole];
-  const as = new Map((unknown || []).map((w) => [fold(w), w]));
-  const left = new Set([...as.keys()].filter((w) => w.length > 2 && !ASKED.has(w)));
-  const typed = tokensOf(String(text || ''));
+  if (whole) return !text || asked.includes(whole) ? [whole] : [];
+  const typed = tokensOf(asked);
   const capital = new Set(typed.filter((x) => x.up && !x.opens).flatMap((x) => x.f.split(' ')));
   // A word that names no thing ("sorry meant not", "dann irgendwas") is no wish that was missed, unless it is part of a name ("The Big Lebowski").
-  const noun = (w) => !SEEK.has(fold(w)) || (lang !== 'de' && capital.has(fold(w)));
+  const named = (w) => lang !== 'de' && capital.has(w);
+  const noun = (w) => (named(fold(w)) ? fold(w).length > 2 : says(fold(w)));
   const runs = [];
   let run = null;
   let lead = '';
-  for (const w of words(text)) {
+  // A run of words ends with its sentence.
+  for (const w of asked.split(/[.,;:!?]+/).flatMap((c) => [...words(c), ''])) {
     if (left.has(w) && noun(as.get(w))) { if (!run) runs.push(run = { list: [], at: AT.has(lead), led: FOR.has(lead) }); run.list.push(as.get(w)); if (capital.has(w)) run.up = true; }
     else if (!(run && INSIDE.has(w))) { run = null; lead = w; }
   }
   // "Samstag" with a capital is still no wish: a filler counts only inside a longer name.
-  const real = runs.filter((x) => x.list.some((w) => !SEEK.has(fold(w))));
+  const real = runs.filter((x) => x.list.some((w) => says(fold(w)) || (named(fold(w)) && !SEEK.has(fold(w)))));
   if (things) {
     // German writes its things with a capital, so the other words are none, unless nothing was typed with one.
     const upper = new Set(typed.filter((x) => x.up).flatMap((x) => x.f.split(' ')));
-    const thing = (w) => !SEEK.has(fold(w)) && (lang !== 'de' || upper.size < 2 || upper.has(fold(w)));
+    const thing = (w) => (says(fold(w)) || (named(fold(w)) && !SEEK.has(fold(w)))) && (lang !== 'de' || upper.size < 2 || upper.has(fold(w)));
     return real.find((x) => x.list.some((w) => fold(w).length > 4 && thing(w)))?.list.filter(thing) || [];
   }
   return (real.find((x) => x.up) || real.find((x) => x.at) || real.find((x) => x.list.some((w) => fold(w).length > 4)) || real.find((x) => x.led) || real.sort((a, b) => b.list.length - a.list.length)[0])?.list || [];
 }
 const AT = set('near from to in at around bij van naar rond nahe bei von nach cerca vicino');
 /** Words that ask for a thing and are not the thing, and words about time, money and company that name none. */
-const SEEK = set('aan aankomen aankomst aanraden aanrader abajo abbastanza abbiamo abend abends aber abierta abierto about above abre abren abrir abroad absolument absolut absolutely absoluut abuela abuelo abuelos aburrido aca acaba '
+/** A word the note may say: its letters name a thing (things.js), and it is on no list of words that ask. */
+const says = (w) => !SEEK.has(w) && isThing(w);
+export const SEEK = set('aan aankomen aankomst aanraden aanrader abajo abbastanza abbiamo abend abends aber abierta abierto about above abre abren abrir abroad absolument absolut absolutely absoluut abuela abuelo abuelos aburrido aca acaba '
   + 'acabar accanto achete acheter acht achtzig aconsejas actually additional ademas adesso ado adolescente adolescentes adolescenti adonde adore ados adult adulte adultes adulto adultos adults after again against ahead ahi '
   + 'ahnlich ahnliches ahora ailleurs aime aimer aimerais aimerait ait algemeen algo alguien algun alguna algunas algunos all alla alle allebei allein alleine allemaal allen aller alles allez allgemein alli allons allora '
   + 'allowed almost alojamiento alone alors alquilar already als also alt alta alte alten alter alternativas altijd alto altra altre altri altro always alweer amazing american ami amica amiche amici amico amie amies amiga '

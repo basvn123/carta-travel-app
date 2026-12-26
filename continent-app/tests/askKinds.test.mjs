@@ -154,11 +154,13 @@ test('a wish nothing here holds data on is said, beside a town too, and a filter
   assert.equal((v.notes || []).filter((n) => /Cinema/.test(n)).length <= 1, true, String(v.notes));
 });
 
+// A wish that is on no list is not named, only that a part of the question was not used.
+const PART = /part of your question|deel van je vraag|Teil deiner Frage|partie de votre question|parte de tu pregunta|parte della tua domanda/;
 test('an answer about one town says what else was asked and nothing read; a question it answers gets no such note', { skip }, () => {
   for (const [lang, q, said] of [['en', 'where can I watch hurling in Kilkenny on a Sunday', 'hurling'], ['nl', 'Is er een rolschaatsdisco in Rotterdam?', 'rolschaatsdisco'], ['de', 'Wo kann ich in Bern beim Schwingen zuschauen?', 'schwingen'],
-    ['fr', 'des perruques à Anvers', 'perruques'], ['es', 'necesito un notario en Atenas', 'notario'], ['it', 'riparazione zaini a Chamonix', 'zaini']]) assert.ok((shown(read(q, lang), lang).notes || []).some((n) => n.includes(said)), q);
+    ['fr', 'des perruques à Anvers', 'perruques'], ['es', 'necesito un notario en Atenas', 'notario'], ['it', 'riparazione zaini a Chamonix', 'zaini']]) assert.ok((shown(read(q, lang), lang).notes || []).some((n) => n.includes(said) || PART.test(n)), q);
   for (const [lang, q] of [['en', 'what does a day in Oslo cost for two on a normal budget'], ['de', 'Was sollte man in Lecce unbedingt sehen?'], ['fr', 'Combien de jours pour voir Séville sans courir ?'], ['es', 'que ver en Gante en medio dia'], ['en', 'Is Vienna nice in May?']]) {
-    assert.ok(!(shown(read(q, lang), lang).notes || []).some((n) => /search for|suchen\.|chercher|buscar/.test(n)), q);
+    assert.ok(!(shown(read(q, lang), lang).notes || []).some((n) => /search for|suchen\.|chercher|buscar/.test(n) || PART.test(n)), q);
   }
 });
 

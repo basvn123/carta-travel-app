@@ -142,7 +142,7 @@ export function useAnswer(turn, vocab, ctx) {
       t, lang, labels: { ...labels, month: labels.monthInline || labels.month, place: (id) => byId.get(id)?.city || id },
     });
     // A question about one place was understood by its shape: "wat kost" is no missed word.
-    const cant = ['versus', 'when', 'cost', 'trip', 'about'].includes(read.shape) ? null : unknownNote(facts.intent, t);
+    const cant = ['versus', 'when', 'cost', 'trip', 'about'].includes(read.shape) ? null : unknownNote(facts.intent, t, lang);
     if (cant) a.notes.unshift(cant);
     return a;
   }, [facts, read, t, lang, labels, byId]);

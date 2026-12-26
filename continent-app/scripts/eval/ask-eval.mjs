@@ -236,7 +236,7 @@ async function runCase(c, retriever, env) {
     ? { ...raw, facets: { ...found.slots, ...raw.facets }, semantic: true, unknown: [] } : raw;
   const facts = answerFacts(intent, { ...ctx, price: ctx.price || { dests: ctx.dests }, today, limit: CARDS, retrieved: found?.retrieved || null });
   const answer = composeAnswer(facts, intent, { t, lang: c.lang, labels });
-  const cant = unknownNote(intent, t);
+  const cant = unknownNote(intent, t, c.lang);
   if (cant) answer.notes.unshift(cant);
   const monthsText = (d) => (d.climate?.best || []).map((m) => labels.month(m)).join(', ');
   const pick6 = { ...facts, picks: facts.picks.slice(0, SHOWN) };

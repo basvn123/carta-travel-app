@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 import { catalogueAvailable, offlineKit } from '../scripts/eval/ask-eval.mjs';
 import { readTurn } from '../scripts/eval/adapters/any-question.mjs';
 import { answerView, kindLands } from '../src/browse/ask/answerView.js';
-import { unknownNote } from '../src/lib/ask/compose.js';
+import { missedNote, unknownNote } from '../src/lib/ask/compose.js';
+import { isVerb, whoTheyAre, wishIn } from '../src/lib/ask/wish.js';
+import { isThing } from '../src/lib/ask/things.js';
+import { isWish } from '../src/lib/ask/wishes.js';
 import { doubted, inLonger, missedWords, nameSaid, nearWhat, orWhat, pairIn, unreadNames, wholeName } from '../src/lib/ask/unread.js';
 import { makeLabels } from '../src/lib/guidedSearch.js';
 import { catalogueRows } from '../src/lib/catalogueRows.js';
@@ -204,4 +207,32 @@ test('the note names a thing, never the words around it', () => {
   assert.equal(nameSaid('Heeft Ahrenshoop', 'Heeft Ahrenshoop een strand?'), 'Ahrenshoop');
   assert.equal(nameSaid('Den Helder', 'hotel in Den Helder'), 'Den Helder');
   assert.deepEqual(missedWords('is it really worth it to try hurling in Kilkenny', ['really', 'worth', 'try', 'hurling']), ['hurling']);
+});
+
+test('a common word is no wish, in six languages, and a thing is', () => {
+  for (const w of ['destination', 'maintenant', 'bestemming', 'tochter', 'andarci', 'really', 'somehwere']) assert.ok(!isThing(w), w);
+  for (const w of ['bookbinding', 'poterie', 'wadlopen', 'imkerkurs', 'buceo', 'falconeria', 'pushchair', 'raduno']) assert.ok(isThing(w), w);
+  assert.ok(isVerb('fuir', 'fr') && isVerb('celebrarlo', 'es') && isVerb('portarci', 'it'));
+  assert.ok(!isVerb('nager', 'fr') && !isVerb('taller', 'es') && !isVerb('cantiere', 'it') && !isVerb('boiler', 'en'));
+});
+
+test('only a wish of the list or a name is named, for the rest one plain sentence', () => {
+  const t = (key, v) => (v ? `${key} ${v.word}` : key);
+  const note = (q, words, lang = 'en') => missedNote(words, t, { text: q, lang });
+  assert.equal(note('beekeeping in Slovenia', ['beekeeping']), 'gs.cant beekeeping');
+  assert.equal(note('a week near Ahrenshoop', ['Ahrenshoop']), 'gs.cant Ahrenshoop');
+  // The word is a thing, and no wish: who drives lorries all year wants no lorry.
+  assert.equal(note('I drive lorries all year, one place with good food', ['lorries']), 'gs.cantPart');
+  assert.equal(note('Unser Umzug nach Kiel, wohin am Wochenende', ['Umzug'], 'de'), 'gs.cantPart');
+  assert.equal(note('all was read', []), null);
+  for (const w of ['boekbindcursus', 'peluqueria', 'rollstuhl', 'padel', 'agriturismo']) assert.ok(isWish(w), w);
+  for (const w of ['dinner', 'coaches', 'studio', 'telephone', 'service', 'golf', 'pont']) assert.ok(!isWish(w), w);
+});
+
+test('of a story only the part that asks is said', () => {
+  const story = 'My wife is a nurse, we did the Camino del Norte last year and loved it. Now we want a week with bookbinding, not far from home.';
+  assert.ok(wishIn(story).includes('bookbinding') && !/nurse|Camino/.test(wishIn(story)));
+  assert.equal(wishIn('beekeeping in Slovenia'), 'beekeeping in Slovenia');
+  assert.deepEqual(whoTheyAre('ik ben fotograaf en hou van mist'), ['fotograaf']);
+  assert.deepEqual(whoTheyAre("I'm vegan"), []);
 });

@@ -6228,6 +6228,7 @@ export const fr = {
   "gs.openPage": "Ouvrir la page",
   "gs.applyAll": "Chercher",
   "gs.cant": "Viantra ne sait pas encore chercher « {word} ».",
+  "gs.cantPart": "Viantra n'a pas utilisé une partie de votre question.",
   "gs.canHelp": "Essayez une ambiance, une région, un pays, un lieu, un mois ou un budget.",
   "gs.noMatch": "Rien ne correspond à tout cela. Retirez un critère pour élargir.",
   "gs.clear": "Effacer",

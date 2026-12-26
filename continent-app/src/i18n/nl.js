@@ -6239,6 +6239,7 @@ export const nl = {
   "gs.openPage": "Open de pagina",
   "gs.applyAll": "Zoeken",
   "gs.cant": "Viantra kan nog niet zoeken op \"{word}\".",
+  "gs.cantPart": "Een deel van je vraag heeft Viantra niet gebruikt.",
   "gs.canHelp": "Probeer een sfeer, een gebied, een land, een plek, een maand of een budget.",
   "gs.noMatch": "Niets past bij al deze keuzes. Haal er een weg om breder te zoeken.",
   "gs.clear": "Wissen",

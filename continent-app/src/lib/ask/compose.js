@@ -17,7 +17,10 @@
 import { formatMoney, formatEst } from '../money.js';
 import { budgetReceipt } from '../budgetSearch.js';
 import { stripDashes } from '../format.js';
-import { ASKED, missedWords, nameSaid } from './unread.js';
+import { ASKED, missedWords, nameSaid, placeBefore, SEEK } from './unread.js';
+import { wishIn } from './wish.js';
+import { isWish } from './wishes.js';
+import { words as wordsOf } from '../guidedSearch.js';
 
 const clean = (s) => stripDashes(String(s ?? ''));
 const number = (n, lang) => Number(n).toLocaleString(lang);
@@ -219,16 +222,33 @@ export function scopeLine(scope, t) {
 }
 
 /** The same for the names nothing could read (read.js `unread`). */
-export function unreadNote(read, t) {
-  const names = (read.unread || []).map((x) => nameSaid(x, read.intent?.text)).filter(Boolean);
-  return names.length ? clean(t('gs.cant', { word: names.join(', ') })) : null;
+export function unreadNote(read, t, lang) {
+  // Of a longer story only what is asked for: "meine Tochter" and last year's town are no wish.
+  const text = read.intent?.text || '';
+  const asked = text && wishIn(text).toLowerCase();
+  const names = (read.unread || []).filter((x) => !text || (asked.includes(x.toLowerCase()) && !wordsOf(x).every((w) => SEEK.has(w)))).map((x) => nameSaid(x, text)).filter(Boolean);
+  if (!names.length) return null;
+  // "Meine Tochter hat Abi": German writes every noun so, and one alone is a name only where a place stands.
+  const sure = lang !== 'de' || !text ? names : names.filter((x) => /[\s-]/.test(x) || wordsOf(x).some(isWish) || placeBefore(x, text));
+  return clean(sure.length ? t('gs.cant', { word: sure.join(', ') }) : t('gs.cantPart'));
 }
 
-/** "Viantra can't search for X yet", for the words nothing could place. */
-export function unknownNote(intent, t) {
+/** A name typed with a capital inside the line; German writes every noun so. */
+const named = (w, text, lang) => lang !== 'de' && /^\p{Lu}/u.test(w) && text.includes(` ${w}`);
+/** The words that were missed: named when they are a wish of the list or a name, else one plain sentence, because the wrong word named is worse than none. */
+export function missedNote(words, t, { text = '', lang = 'en' } = {}) {
+  if (!words.length) return null;
+  const typed = words.flatMap((w) => text.match(new RegExp(`(?<![\\p{L}])${w.replace(/[^\p{L}\p{N}]/gu, '.')}(?![\\p{L}])`, 'iu'))?.[0] || w);
+  return clean(words.some((w) => wordsOf(w).some(isWish)) || typed.some((w) => named(w, text, lang)) ? t('gs.cant', { word: words.slice(0, 3).join(' ') }) : t('gs.cantPart'));
+}
+
+/** What the note says for the words nothing could place. */
+export function unknownNote(intent, t, lang) {
   // Beside a wish we lack, a small word that was missed ("which city has") says nothing.
   const missed = (intent.unknown || []).filter((w) => w.length > (intent.lacks ? 3 : 2) && !ASKED.has(w));
   // Only the words that name a thing: "sorry", "then something" and "how long" are no wish that was missed.
-  const words = intent.text ? missedWords(intent.text, missed) : missed;
-  return words.length ? clean(t('gs.cant', { word: words.slice(0, 3).join(' ') })) : null;
+  const words = intent.text ? missedWords(intent.text, missed, false, lang) : missed;
+  // The parser found it to be a wish of its own: that is named.
+  if (words.length && (!intent.text || (intent.lacks && words.includes(intent.lacks)))) return clean(t('gs.cant', { word: words.slice(0, 3).join(' ') }));
+  return missedNote(words, t, { text: intent.text, lang });
 }

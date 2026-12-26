@@ -194,14 +194,14 @@ export async function observeScreen(c, { read = null, env = null } = {}) {
   const kindRows = kind ? [...new Map((lands.length > 1 ? [...lands, ''] : lands.length ? lands : ['']).flatMap((cc) => kindRowsFor(kind, cc)).map((x) => [x.id ?? x, x])).values()] : null;
   const item = climb ? code.findNamed(r.q, [{ kind: 'mountains', rows: kindRowsFor('mountains') }]) : null;
 
-  const cant = r.scope ? null : code.unknownNote(r.intent, t);
+  const cant = r.scope ? null : code.unknownNote(r.intent, t, lang);
   let plan = null; let facts = null; let answer = null;
   if (!r.scope && !r.kind && !item && r.shape !== 'style') {
     plan = code.townPlan(r, { rows, guided, today, t, lang, byId });
     const f = code.answerFacts(plan.intent, { rows: plan.rows, byId, guided, today, limit: LIMIT, price: { dests: kit.cat.dests } });
     facts = { f, intent: plan.intent, semantic: false, dense: false };
     answer = code.composeAnswer(f, plan.intent, { t, lang, labels });
-    const missed = ['versus', 'when', 'cost', 'trip', 'about'].includes(r.shape) ? null : code.unknownNote(plan.intent, t);
+    const missed = ['versus', 'when', 'cost', 'trip', 'about'].includes(r.shape) ? null : code.unknownNote(plan.intent, t, lang);
     if (missed) answer.notes.unshift(missed);
   }
   const v = code.answerView({ read: r, turn, plan, facts, answer, kindRows, item, today }, { t, lang, byId, labels, model: null, trip: null, rows, guided });
@@ -254,7 +254,7 @@ export function observe(c, kit, today, code = HERE) {
   }
   const facts = code.answerFacts(intent, { rows: cat.rows, byId, guided: cat.guided, today, limit: SHOWN, price: { dests: cat.dests } });
   const answer = code.composeAnswer(facts, intent, { t, lang: c.lang, labels });
-  const cant = code.unknownNote(intent, t);
+  const cant = code.unknownNote(intent, t, c.lang);
   const picks = facts.picks.slice(0, SHOWN).map((p) => ({ id: p.id, cc: p.dest.iso2 }));
   const places = [...new Set([...picks.map((p) => p.id), facts.when?.id, ...(facts.compare || []).map((p) => p.id), ...(facts.plan?.order || [])].filter(Boolean))];
   const months = [...new Set([...monthsOf(intent), facts.query?.month].filter(Boolean))];

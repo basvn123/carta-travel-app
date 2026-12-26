@@ -26,7 +26,7 @@ import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js'
 import { kmBetween, matchGuided } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
-import { planLead, scopeLine, unknownNote, unreadNote } from '../../lib/ask/compose.js';
+import { missedNote, planLead, scopeLine, unknownNote, unreadNote } from '../../lib/ask/compose.js';
 import { plain } from '../../lib/ask/scope.js';
 import { missedWords } from '../../lib/ask/unread.js';
 import { mayLookUp } from '../../lib/ask/talk.js';
@@ -502,16 +502,16 @@ export function answerView(made, ctx) {
   const sights = (made.read.sights || []).filter((x) => byId.get(x.id)).map((x) => ({ sight: x.said, place: nameOf(byId.get(x.id), lang) }))
     .filter((x) => !plain(x.sight).includes(plain(x.place).trim())).map((x) => t('askv.sightAt', x));
   // A name nothing could read is said under every answer, in place of the other words that were missed.
-  const cant = made.item ? null : unreadNote(made.read, t);
-  const rest = (view.notes || []).filter((n) => !cant || n !== unknownNote(made.read.intent, t));
+  const cant = made.item ? null : unreadNote(made.read, t, lang);
+  const rest = (view.notes || []).filter((n) => !cant || n !== unknownNote(made.read.intent, t, lang));
   // A town's own answer says nothing of the ice rink that was asked for, unless this does. "The opera of Paris" is a sight, and answered.
   const lacks = made.read.scope || (made.read.unread || []).some((x) => x.includes(made.read.intent?.lacks)) || sights.some((x) => x.includes(made.read.intent?.lacks)) ? null : made.read.intent?.lacks;
   const it = made.read.intent;
   const asks = asksOf(it?.text || '');
   // Asked when, how long, what it costs or how to get there: that is what the answer gives.
   const said = lacks || made.read.scope || cant || made.item || asks.first || asks.practical || it?.budget?.days ? [] : missedWords(it?.text, it?.unknown, true, lang);
-  const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : ONE_TOWN.has(made.read.shape) && said.length ? unknownNote({ unknown: said }, t) : null;
-  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !(lacks ? rest.some((n) => n.includes(lacks)) : rest.includes(unknownNote(made.read.intent, t))) ? [missing] : [])];
+  const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : ONE_TOWN.has(made.read.shape) && said.length ? missedNote(said, t, { text: it?.text, lang }) : null;
+  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !(lacks ? rest.some((n) => n.includes(lacks)) : rest.includes(unknownNote(made.read.intent, t, lang)) || rest.includes(missing)) ? [missing] : [])];
   return first.length ? { ...view, notes: [...first, ...rest] } : view;
 }
 
