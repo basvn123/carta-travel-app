@@ -28,13 +28,25 @@ import { dataUrl } from './dataHost.js';
 
 // The published records and their version, replaced (never mutated) at a
 // publish. Figures read only this.
-let snapshot = { version: 0, records: new Map() };
+let snapshot = { version: 0, records: new Map(), models: new Map() };
 const pending = new Map();      // dest id -> record, arrived, not yet published
+const pendingModels = new Map(); // cc -> the `model` its file was built with, published with the records
 const loaded = new Map();       // cc -> Promise
 const listeners = new Set();
 let liveBase = null;
 let liveBuilt = null;   // Promise of the live copy's `built`, or null
 let bakedVersion = null;
+// The first version that holds every country's file. A slow line publishes in batches, and until the last
+// one a place can still show the price of the older block (price/stayMethod.js).
+let completeFrom = Infinity;
+
+/** The way the pipeline made the bed prices of `version` (build_stays.py `model`), or null while a country
+ *  is missing or when the files were not all made the same way. A file without the mark is model 1. */
+export function staysModel(version = snapshot.version) {
+  if (version < completeFrom) return null;
+  const all = new Set(snapshot.models.values());
+  return all.size > 1 ? null : [...all][0] ?? 1;
+}
 
 // A publish waits until the files stop arriving for PUBLISH_IDLE_MS, but never
 // more than PUBLISH_MAX_MS after the first unpublished one, so a slow network
@@ -80,7 +92,9 @@ export function publishStays() {
   const records = new Map(snapshot.records);
   for (const [id, rec] of pending) records.set(id, rec);
   pending.clear();
-  snapshot = { version: snapshot.version + 1, records };
+  const models = new Map([...snapshot.models, ...pendingModels]);
+  pendingModels.clear();
+  snapshot = { version: snapshot.version + 1, records, models };
   // One mark per publish: scripts/perf_explore.mjs counts them.
   globalThis.performance?.mark?.('carta:stays-publish');
   // A transition: the re-price it causes may be interrupted by a tap or a key.
@@ -120,6 +134,7 @@ export function loadStays(cc) {
     if (!files.length) { loaded.delete(cc); return 0; }
     const best = files.sort((a, b) => String(b.built || '').localeCompare(String(a.built || '')))[0];
     for (const [id, rec] of Object.entries(best.dests)) pending.set(id, rec);
+    pendingModels.set(cc, best.model ?? 1);
     schedulePublish();
     return Object.keys(best.dests).length;
   });
@@ -128,11 +143,14 @@ export function loadStays(cc) {
 }
 
 /** Load every country of a destination map, in the background. The last
- *  file in publishes at once rather than waiting for the idle timer. */
+ *  file in publishes at once rather than waiting for the idle timer. A
+ *  country that failed leaves the records incomplete for this visit. */
 export function loadStaysFor(destinations) {
   const ccs = new Set();
   for (const d of Object.values(destinations || {})) if (d?.iso2) ccs.add(d.iso2);
   return Promise.all([...ccs].map(loadStays)).then((counts) => {
+    // Set before the publish, so the render it causes already reads it.
+    if (counts.length && counts.every((n) => n > 0)) completeFrom = Math.min(completeFrom, snapshot.version + (pending.size ? 1 : 0));
     publishStays();
     return counts;
   });
@@ -168,11 +186,13 @@ export function useStayRecord(id) {
 /** Seed the records directly: the node builds (prerender, OG cards) read the
  *  baked files from disk with this, and the tests use it. Synchronous: the
  *  records are readable as soon as it returns. */
-export function setStayRecords(map) {
+export function setStayRecords(map, model = 1) {
   pending.clear();
+  pendingModels.clear();
   if (publishTimer) clearTimeout(publishTimer);
   publishTimer = null;
-  snapshot = { version: snapshot.version + 1, records: new Map(Object.entries(map || {})) };
+  snapshot = { version: snapshot.version + 1, records: new Map(Object.entries(map || {})), models: new Map([['all', model]]) };
+  completeFrom = snapshot.version;
 }
 
 /** The records of a list of stays files ({dests}), merged, for setStayRecords. */

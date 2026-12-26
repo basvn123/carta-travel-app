@@ -14,6 +14,7 @@
  * never twice for the same place at the same or a higher price.
  */
 import { rule } from './price/config.js';
+import { sameMethod, stayMethod } from './price/stayMethod.js';
 
 export const DROP_MIN_EUR = rule('alerts.drop_min_eur');
 export const DROP_MIN_SHARE = 0.1;
@@ -31,17 +32,19 @@ export function isClearDrop(was, now) {
  * The saved destinations whose day price now is a clear drop against the
  * price at save time, cheapest drop first by share.
  *   favorites     Set of favourite keys ('dest:LIS')
- *   meta          savedLists meta { [key]: { eur, gone } }
+ *   meta          savedLists meta { [key]: { eur, method, gone } }
  *   priceOf(id)   today's day price a person, whole euros, or null
  *   nameOf(id)    the place's name
  *   asked         { [key]: eur last reported } from this device
+ *   method        the way priceOf's beds are priced: a save made another way is
+ *                 left out, since our own correction is no drop
  */
-export function findDrops({ favorites, meta, priceOf, nameOf, asked = {} }) {
+export function findDrops({ favorites, meta, priceOf, nameOf, asked = {}, method = stayMethod() }) {
   const out = [];
   for (const key of favorites || []) {
     if (!String(key).startsWith('dest:')) continue;
     const m = meta?.[key];
-    if (!m || Number.isFinite(m.gone) || !Number.isFinite(m.eur)) continue;
+    if (!m || Number.isFinite(m.gone) || !Number.isFinite(m.eur) || !sameMethod(m, method)) continue;
     const id = key.slice(5);
     const now = priceOf(id);
     if (!Number.isFinite(now)) continue;
@@ -72,10 +75,10 @@ export function mayAsk(now = Date.now()) {
  * missing function, a signed-out traveller or a network failure does
  * nothing visible. Answers the number of places reported.
  */
-export async function reportPriceDrops({ favorites, meta, priceOf, nameOf, now = Date.now() }) {
+export async function reportPriceDrops({ favorites, meta, priceOf, nameOf, now = Date.now(), method = stayMethod() }) {
   if (!mayAsk(now)) return 0;
   const ask = readAsk();
-  const items = findDrops({ favorites, meta, priceOf, nameOf, asked: ask.keys || {} });
+  const items = findDrops({ favorites, meta, priceOf, nameOf, asked: ask.keys || {}, method });
   if (!items.length) return 0;
   // Loaded here, not at the top, so the rule above stays testable in node.
   const supabase = await import('./supabaseClient.js').then((m) => m.getSupabase()).catch(() => null);

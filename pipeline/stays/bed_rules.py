@@ -98,8 +98,13 @@ MIN_PROPS = 3           # properties behind a tier; fewer is a thin sample
 OUTLIER_X = 3.0         # a tier this many times the country median is wrong
 WELL, WELL_X = 8, 2     # see DORM_PAIRS below
 # A private room is under twice the 3-star in all 48 places where 8 or more properties
-# price it, a whole home for two under twice the 4-star in 93% (n 2,598, build of 2026-12-25).
+# price it. A whole home over twice a hotel room is a house for a group (Conwy: 566 beside 44).
 ROOM_X = HOME_X = 2.0
+# What a home is held against, the first the place has.
+HOME_ROOMS = ("hotel3", "hotel2", "private", "hotel4")
+# A 4-star class on fewer than FEW_STARS hotels and over THIN_STAR_X times the place's own 3-star is
+# one dear house, not the class (Munich: 3 hotels). In the large cities the two stand 1.4 apart.
+FEW_STARS, THIN_STAR_X = 5, 1.9
 MIN_COUNTRY_PLACES = 5  # no country median from fewer places
 STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # The dorm figure is the doubtful one against these (wave 1: Hostelworld lists
@@ -111,8 +116,7 @@ STARS = ("hotel2", "hotel3", "hotel4", "hotel5")
 # mostly one listing that sells a room for four or five (Andorra la Vella 886 euro).
 # Without a 4-star it is held against ROOM_X times the 3-star: a "private room" of 250 euro
 # beside a 3-star of 57 is a whole house (Koprivshtitsa).
-# bnb_home is a whole home and is not ordered against hotels; only one that rests on a thin
-# sample is held against them (thin_dear_home).
+# bnb_home is a whole home and is not ordered against hotels; group_home holds it against a room.
 DORM_PAIRS = (("dorm", "private"), ("dorm", "hotel3"))
 
 
@@ -147,14 +151,25 @@ def order_violations(beds):
     return out
 
 
-def thin_dear_home(beds, src):
-    """True when a whole home rests on fewer than MIN_PROPS properties and costs over HOME_X
-    times the 4-star, or the 3-star without one (Berlin: 370 euro from two homes beside a
-    4-star of 127). thin_tiers keeps such a home when it is labelled an estimate; at this
-    price two homes say more about themselves than about the town."""
-    home, n = _tier_value(beds.get("bnb_home")), ((src or {}).get("bnb_home") or {}).get("n")
-    hotel = _tier_value(beds.get("hotel4")) or _tier_value(beds.get("hotel3"))
-    return bool(home and hotel and _num(n) and n < MIN_PROPS and home > HOME_X * hotel)
+def own_room(beds):
+    """The price of the place's own room for two that its homes are held against, or None."""
+    return next((v for v in (_tier_value((beds or {}).get(t)) for t in HOME_ROOMS) if v is not None), None)
+
+
+def group_home(beds, medians=None):
+    """True when the home costs over HOME_X times a hotel room: the place's own, or without one the
+    country's middle 3-star. The app then shows the place's hotel."""
+    home, room = _tier_value(beds.get("bnb_home")), own_room(beds)
+    if room is None:
+        room = (medians or {}).get("hotel3")
+    return bool(home and room and home > HOME_X * room)
+
+
+def thin_dear_star(beds, src):
+    """True when the 4-star price rests on a few hotels and stands far above the place's own 3-star."""
+    three, four = _tier_value(beds.get("hotel3")), _tier_value(beds.get("hotel4"))
+    n = ((src or {}).get("hotel4") or {}).get("n")
+    return bool(three and four and _num(n) and n < FEW_STARS and four > THIN_STAR_X * three)
 
 
 def under_floor(beds):
@@ -204,8 +219,9 @@ def clean_all(rec_or_beds, medians=None):
 
     In order: thin sample (from `src`, when the record has it), under the
     floor, above OUTLIER_X times `medians` (the country's {tier: median}),
-    then tiers out of order (dorm_pairs and the star chain, see above) and a
-    thin home far above the hotels, until nothing more drops. A
+    then tiers out of order (dorm_pairs and the star chain, see above) until
+    nothing more drops, a thin 4-star far above the 3-star, and last a home far
+    above a room, held against what is left. A
     dropped tier also leaves `month` and `src`. Pure: the input is not
     changed, and cleaning the output again drops nothing."""
     is_rec = isinstance(rec_or_beds, dict) and isinstance(rec_or_beds.get("beds"), dict)
@@ -243,8 +259,10 @@ def clean_all(rec_or_beds, medians=None):
                 drop(lo, "order")
             if not (n_hi >= WELL and n_hi >= WELL_X * n_lo):
                 drop(hi, "order")
-        if thin_dear_home(beds, src):
-            drop("bnb_home", "thin_dear")
+        if thin_dear_star(beds, src):
+            drop("hotel4", "thin_dear")
+    if group_home(beds, medians):
+        drop("bnb_home", "group_home")
     if not is_rec:
         return beds, dropped
     out = dict(rec_or_beds)

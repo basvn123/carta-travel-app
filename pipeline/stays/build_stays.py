@@ -30,6 +30,11 @@ Method, per destination and bed type:
      ratio measured in the towns both sites cover. Nothing is borrowed from
      other towns. A tier with only a few properties (bed_model.FEW) says
      q "modelled", so the app calls it an estimate.
+     A home is not the median but the home at 30 percent from the cheapest
+     (bed_model.HOME_POINT), since Booking lists group houses for two as well.
+     It is out when it costs over twice a hotel room, or stands far above the
+     homes nearby, and reads as an estimate without a hotel room of its own to
+     confirm it, on under 8 homes, and in bed_model.HOME_UNSURE.
   3. A month the scrape did not price takes the nearest scraped month before
      or after it in the same year (a tie goes to the earlier month); season_q
      marks the scraped months 'm' and the borrowed ones 'f'.
@@ -37,7 +42,9 @@ Method, per destination and bed type:
   5. Hotels by star: hotel2..5 where at least MIN_STAR_PROPS hotels of that
      class were priced, else no figure for that class.
   6. Entire place: Booking apartments searched for two, as bnb_home {"2": ...}.
-     The app books as many places as the group needs.
+     The app books as many places as the group needs. src.bnb_home.charges is
+     "out" when the source leaves taxes and charges out; then the app adds
+     cleaning and service, and only then.
   7. A destination the scrape did not reach gets no record: the app shows
      "Not available yet" rather than a borrowed price.
 
@@ -61,8 +68,9 @@ from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, MASTER, OUT, RO
                     SERVED, STATE, UNITS, journal, load_destinations, median, now_iso,
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
-from bed_rules import clean_many, country_medians  # noqa: E402
+from bed_rules import clean_many, country_medians, own_room  # noqa: E402
 import bed_model as pm  # noqa: E402
+import home_extra  # noqa: E402
 import kind_guess  # noqa: E402
 import list_proof as lp  # noqa: E402
 
@@ -81,7 +89,7 @@ V = OUT / "v1"
 # The first build after a change of method (bed_model.MODEL): prices move everywhere at once, so
 # the per-town limits say nothing about the scrape. These wider ones still stop a broken one.
 METHOD_COUNTRY_X = 2.0        # a country's tier median may at most double or halve
-METHOD_LOOSE = ("dorm", "private")   # the tiers the method re-prices; the others keep JUMP_COUNTRY
+METHOD_LOOSE = ("dorm", "private", "bnb_home")   # the tiers the method re-prices; the others keep JUMP_COUNTRY
 METHOD_TOWNS = 5              # a country tier with fewer towns is too thin to judge
 METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose, overall and per country
 METHOD_LOSES = ("private",)   # except where the method drops towns on purpose (real_hostel)
@@ -239,6 +247,12 @@ def bed_key(o):
 
 # ------------------------------------------------------------ per bed type -- #
 
+def charges_out(obs):
+    """True when most rows say the price leaves taxes and charges out."""
+    said = [o.get("tax_included") for o in obs if o.get("tax_included") is not None]
+    return bool(said) and sum(1 for v in said if v == 0) * 2 > len(said)
+
+
 def is_weekend_probe(day):
     return day.weekday() == 4
 
@@ -294,7 +308,7 @@ LEVEL_KEYS = {"dorm": "dorm", "private": "private", "hotel2": "hotel2", "hotel3"
 
 def price_levels(by_dest):
     """({town: {wire tier: (level, properties, own share)}}, the source factors).
-    The level is the town's own median; nothing is borrowed from other towns. The
+    The level is the town's own median, for a home its HOME_POINT; nothing is borrowed from other towns. The
     own share leaves out the undated "from" prices (raised by a ratio, they are an estimate)
     and the rows of a list that did not prove its place (`proven` False)."""
     raw = {d: {w: property_levels(groups[k]) for k, w in LEVEL_KEYS.items() if groups.get(k)}
@@ -304,7 +318,7 @@ def price_levels(by_dest):
     own = {}
     for d, tiers in raw.items():
         for t, by in tiers.items():
-            lvl, n, _ = pm.pool(by, factors.get(t, 1.0))
+            lvl, n, _ = pm.pool(by, factors.get(t, 1.0), pm.HOME_POINT if t == "bnb_home" else 0.5)
             if lvl:
                 # Only a property with a price for a night, on a proven list, counts toward "measured".
                 sure = {o["key"] for o in by_dest[d][wire_key[t]] if o["src"] != pm.UNDATED
@@ -443,6 +457,8 @@ def _records(dests, obs, proof):
             flags_any = [a or b for a, b in zip(flags_any, fl)]
             rec["month"][wire] = [round(lvl * (c or 1.0)) for c in filled]
             rec["src"][wire] = {"q": "measured" if own >= pm.OWN_SHARE_MEASURED else "modelled", "n": n}
+            if wire == "bnb_home" and charges_out(groups[k]):
+                rec["src"][wire]["charges"] = "out"
 
         for k in LEVEL_KEYS:
             if groups.get(k):
@@ -470,6 +486,7 @@ def _records(dests, obs, proof):
     # one place the thin-sample rule can act; the country median needs every
     # record, hence a second pass. apply_stays runs the same clean_all.
     records, _dropped = clean_many(records, iso_of)
+    doubt_homes(records, dests, iso_of)
     if KIND_GUESS:
         seen = {i: {k for k in kind_guess.KINDS if g.get(k)} for i, g in by_dest.items()}
         made = kind_guess.add(records, seen, iso_of, country_medians({i: r["beds"] for i, r in records.items()}, iso_of))
@@ -486,6 +503,24 @@ def _records(dests, obs, proof):
             "bnb": "bnb_home" in rec["beds"],
         }
     return records
+
+
+def doubt_homes(records, dests, iso_of):
+    """What only the whole build can say about a home: out when it stands far above the homes nearby,
+    an estimate when no hotel room of its own place confirms it or its country is not confirmed.
+    After clean_many, so a room that was thrown out confirms nothing."""
+    where = {d["id"]: (d["lat"], d["lon"]) for d in dests if d.get("lat") is not None}
+    homes = {i: (r["beds"]["bnb_home"]["2"], (r["src"].get("bnb_home") or {}).get("n") or 0, own_room(r["beds"]) is not None)
+             for i, r in records.items() if "bnb_home" in r["beds"]}
+    lone = pm.lone_homes(homes, where, iso_of)
+    for i in lone:
+        for part in ("beds", "month", "src"):
+            records[i][part].pop("bnb_home", None)
+    if lone:
+        print(f"homes far above the homes nearby, left out: {', '.join(f'{i} x{x}' for i, x in sorted(lone.items()))}")
+    for i, (_, _, own) in homes.items():
+        if i not in lone and (not own or iso_of.get(i) in pm.HOME_UNSURE):
+            records[i]["src"]["bnb_home"]["q"] = "modelled"
 
 
 # ------------------------------------------------------------ gate + write -- #
@@ -748,6 +783,9 @@ def main():
         for f in fails[:20]:
             print("GATE FAILED:", f)
         sys.exit(2)
+    # After the gate and the counts: they judge what the scrape found, and these are not that.
+    extra = home_extra.add(records, dests, slots({d["id"]: d for d in dests}).values())
+    print("homes from outside the scrape:", {k: len(v) for k, v in extra.items()})
     by_cc = defaultdict(dict)
     for d in dests:
         if d["id"] in records:
@@ -756,7 +794,7 @@ def main():
         if old.name != "manifest.json":
             old.unlink()
     for cc, recs in by_cc.items():
-        write_json(V / f"{cc}.json", {"v": 1, "cc": cc, "built": manifest["built"],
+        write_json(V / f"{cc}.json", {"v": 1, "model": pm.MODEL, "cc": cc, "built": manifest["built"],
                                       "dests": recs}, compact=True)
     # The gate stamp (T646): apply_stays and the box publish only files whose
     # hash is the one a passed gate stamped here.

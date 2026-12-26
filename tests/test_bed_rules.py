@@ -98,18 +98,40 @@ def test_without_a_4_star_a_private_room_above_twice_the_3_star_goes():
     assert out == {"hotel3": 80} and clean_all(out)[1] == [] and ("private", "order") in dropped
 
 
-def test_a_thin_home_far_above_the_hotels_goes():
-    def rec(n, home, **hotels):
-        beds = {"bnb_home": {"2": home}, **hotels}
-        return {"beds": beds, "month": {}, "src": {"bnb_home": {"n": n, "q": "modelled"}, **{t: {"n": 9} for t in hotels}}}
-    # Berlin: two homes at 370 euro beside a 4-star of 127.
-    out, dropped = clean_all(rec(2, 370, hotel3=90, hotel4=127))
-    assert dropped == [("bnb_home", "thin_dear")] and "bnb_home" not in out["src"]
-    assert clean_all(rec(2, 254, hotel4=127))[1] == []          # twice is not over twice
-    assert clean_all(rec(3, 370, hotel4=127))[1] == []          # enough homes: the town is dear
-    assert clean_all(rec(1, 200, hotel3=90))[1] == [("bnb_home", "thin_dear")]      # no 4-star: the 3-star
-    assert clean_all(rec(1, 370))[1] == []                      # nothing to hold it against
-    assert clean_all({"bnb_home": {"2": 370}, "hotel4": 127})[1] == []              # the master knows no sample
+def test_a_home_over_twice_a_hotel_room_is_a_group_house_and_goes():
+    gone = [("bnb_home", "group_home")]
+
+    def rec(home, **rooms):
+        return {"beds": {"bnb_home": {"2": home}, **rooms}, "month": {"bnb_home": [home] * 12},
+                "src": {"bnb_home": {"n": 40, "q": "measured"}, **{t: {"n": 9} for t in rooms}}}
+    # Conwy: 566 euro beside a room at 44, however many such houses there are.
+    out, dropped = clean_all(rec(566, hotel3=44))
+    assert dropped == gone and "bnb_home" not in out["src"] and "bnb_home" not in out["month"]
+    assert clean_all(rec(180, hotel3=90))[1] == []              # twice is not over twice
+    # The 3-star speaks first, then the 2-star, the private room and the 4-star.
+    assert clean_all(rec(200, hotel3=90, hotel4=180))[1] == gone
+    assert clean_all(rec(200, hotel2=70, private=110))[1] == gone
+    assert clean_all(rec(200, private=110, hotel4=90))[1] == [("private", "order"), *gone]
+    assert clean_all(rec(200, dorm=20))[1] == []                # a dorm bed is no room for two
+    # Without a room of its own: the country's middle 3-star, and nothing without that.
+    assert clean_all(rec(200), {"hotel3": 90})[1] == gone
+    assert clean_all(rec(200))[1] == []
+    # A room of its own goes before the country's.
+    assert clean_all(rec(200, hotel3=101), {"hotel3": 90})[1] == []
+    # The master block, without a sample, is held to the same rule.
+    assert clean_all({"bnb_home": {"2": 370}, "hotel4": 127}) == ({"hotel4": 127}, gone)
+    assert clean_all(out)[1] == []
+
+
+def test_a_4_star_price_of_a_few_dear_hotels_goes():
+    def rec(n, three, four):
+        return {"beds": {"hotel3": three, "hotel4": four}, "month": {}, "src": {"hotel3": {"n": 6}, "hotel4": {"n": n}}}
+    # Munich: three 4-star hotels at 332 beside a 3-star of 158.
+    out, dropped = clean_all(rec(3, 158, 332))
+    assert out["beds"] == {"hotel3": 158} and dropped == [("hotel4", "thin_dear")]
+    assert clean_all(rec(5, 158, 332))[1] == []                 # five hotels are the class
+    assert clean_all(rec(3, 100, 190))[1] == []                 # 1.9 is not over 1.9
+    assert clean_all({"hotel3": 158, "hotel4": 332})[1] == []   # the master knows no sample
 
 
 def test_a_figure_under_the_floor_is_dropped_bnb_home_too():

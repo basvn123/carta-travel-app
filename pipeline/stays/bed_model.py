@@ -20,6 +20,10 @@ Three faults this repairs, all measured on the journal of 2026-10 (743,916 rows,
    four to seven differ by 22 percent. The price is still those properties' own
    median (owner, 2026-12-24: measured, nothing estimated); `own_share` decides
    from their number whether the tier may read "measured".
+4. Booking shows two adults homes of every size, so the middle home of a town is often a
+   group house: 1.44 times Airbnb's homes for two in the middle of 117 towns (2026-12-25).
+   `HOME_POINT` takes the home at 30 percent from the cheapest, 1.09 times there, bed_rules
+   leaves out a home over twice a hotel room, and `lone_homes` one far above its neighbours.
 
 Pure and stdlib only: the box build, the tests and the replay call the same code.
 """
@@ -49,11 +53,24 @@ TOWN_MIN = 5
 
 # How many properties count as few, per tier: with this many, what the country and the town's other
 # tiers say helped the held-out price as much as the town's own median did (large towns cut down to
-# a few properties, small towns split in two).
-FEW = {"dorm": 4.0, "private": 4.0, "hotel2": 6.0, "hotel3": 8.0, "hotel4": 6.0, "hotel5": 6.0, "bnb_home": 4.0}
+# a few properties, small towns split in two). A home needs 8: with fewer the point below is shaky
+# (20 such places have an outside price, too few to pass our own bar of 30).
+FEW = {"dorm": 4.0, "private": 4.0, "hotel2": 6.0, "hotel3": 8.0, "hotel4": 6.0, "hotel5": 6.0, "bnb_home": 12.0}
 # Under this share the tier reads "modelled", which the app calls an estimate.
 OWN_SHARE_MEASURED = 0.4
 TIERS = tuple(FEW)
+
+# The point of a town's home prices that is a home for two. Chosen on 59 towns with Airbnb's price
+# for one or two people, read once on 117 others: 19.4 percent off in the middle, the median 43.9.
+# In words: 3 in 10 homes cost this or less. A cheaper than average home, never "typical".
+HOME_POINT = 0.3
+# In these countries the point stayed 12 to 61 percent above Airbnb on 5 to 18 towns each, so a home
+# there reads as an estimate until something confirms it.
+HOME_UNSURE = ("ES", "FR", "PT", "CH")
+# A home with no hotel room in its own place is held against the homes nearby: the middle of up to
+# LONE_NEAR of them within FAR_KM, whose own hotels confirm them, at least LONE_MIN. In places where
+# the own room tells the truth this bound finds 72 of 116 group houses and wrongly drops 81 of 1,914.
+LONE_X, LONE_NEAR, LONE_MIN = 1.5, 8, 4
 
 
 HOSTEL_NAME = re.compile(r"host[ae]l|albergue|ostello|jugend|youth|backpack|auberge-de-jeun|schronisko", re.I)
@@ -182,7 +199,15 @@ def source_factors(levels):
     return out
 
 
-def pool(by_source, factor=1.0):
+def at(values, share):
+    """The value at `share` from the lowest, between two neighbours by distance (0.5 is the median)."""
+    xs = sorted(values)
+    x = share * (len(xs) - 1)
+    i = int(x)
+    return xs[i] + (x - i) * (xs[min(i + 1, len(xs) - 1)] - xs[i])
+
+
+def pool(by_source, factor=1.0, share=0.5):
     """(level, properties, undated share) of one town and tier: every property one vote."""
     ps, undated = [], 0
     for s, xs in by_source.items():
@@ -191,7 +216,25 @@ def pool(by_source, factor=1.0):
         undated += len(xs) if s == UNDATED else 0
     if not ps:
         return None, 0, 0.0
-    return st.median(ps), len(ps), undated / len(ps)
+    return at(ps, share), len(ps), undated / len(ps)
+
+
+def lone_homes(homes, where, country_of):
+    """{place: home price over the homes nearby} for homes no hotel room of their own confirms, over LONE_X.
+
+    `homes`: {place: (price, properties, True when the place has a hotel room of its own)}."""
+    sure = {}
+    for i, (price, n, own) in homes.items():
+        if own and n >= 8 and where.get(i):
+            sure.setdefault(country_of.get(i), []).append((where[i], price))
+    out = {}
+    for i, (price, _, own) in homes.items():
+        if own or not where.get(i):
+            continue
+        near = sorted((d, p) for w, p in sure.get(country_of.get(i), ()) if (d := _km(where[i], w)) <= FAR_KM)[:LONE_NEAR]
+        if len(near) >= LONE_MIN and price > LONE_X * st.median(p for _, p in near):
+            out[i] = round(price / st.median(p for _, p in near), 2)
+    return out
 
 
 def own_share(n, tier):

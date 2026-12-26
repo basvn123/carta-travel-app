@@ -43,6 +43,33 @@ def test_a_card_of_the_hostel_search_must_be_a_hostel():
 def test_few_properties_do_not_read_measured():
     assert pm.own_share(2, "hotel3") < pm.OWN_SHARE_MEASURED <= pm.own_share(8, "hotel3")
     assert all(pm.own_share(8, t) >= pm.OWN_SHARE_MEASURED > pm.own_share(2, t) for t in pm.TIERS)
+    assert pm.own_share(7, "bnb_home") < pm.OWN_SHARE_MEASURED      # a home price needs 8
+
+
+def test_a_home_is_the_one_at_30_percent_from_the_cheapest():
+    homes = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 900]
+    assert pm.pool({"booking": homes}, share=pm.HOME_POINT)[:2] == (80, 11)
+    assert pm.pool({"booking": homes})[0] == 100                    # every other kind keeps its median
+    assert pm.at([10, 20], 0.3) == 13 and pm.at([7], 0.3) == 7 and pm.at([3, 1, 2], 0.5) == 2
+
+
+def test_a_home_without_a_room_is_held_against_the_homes_nearby():
+    where = {"x": (45.0, 10.0), "far": (47.0, 10.0), **{f"t{i}": (45.0 + i / 20, 10.0) for i in range(9)}}
+    land = dict.fromkeys(where, "IT")
+    near = {f"t{i}": (100, 20, True) for i in range(4)}
+    assert pm.lone_homes({"x": (151, 20, False), **near}, where, land) == {"x": 1.51}
+    assert pm.lone_homes({"x": (150, 20, False), **near}, where, land) == {}
+    assert pm.lone_homes({"x": (400, 20, True), **near}, where, land) == {}         # its own room speaks
+    assert pm.lone_homes({"far": (400, 20, False), **near}, where, land) == {}      # nobody within 60 km
+    assert pm.lone_homes({"x": (400, 20, False), **dict(list(near.items())[:3])}, where, land) == {}
+    # A neighbour counts with a room of its own, 8 homes and the same country.
+    for other in ((100, 20, False), (100, 7, True)):
+        assert pm.lone_homes({"x": (400, 20, False), **near, "t3": other}, where, land) == {}
+    assert pm.lone_homes({"x": (400, 20, False), **near}, where, {**land, "t3": "CH"}) == {}
+    # Only the eight nearest: a ninth, dear and further away, does not lift the middle.
+    eight = {f"t{i}": (100 if i < 4 else 300, 20, True) for i in range(8)}
+    assert pm.lone_homes({"x": (301, 20, False), **eight}, where, land) == {"x": 1.5}
+    assert pm.lone_homes({"x": (301, 20, False), **eight, "t8": (300, 20, True)}, where, land) == {"x": 1.5}
 
 
 # -- another town's hotels ---------------------------------------------------

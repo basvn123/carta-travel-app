@@ -11,10 +11,19 @@
       },
       "unit": "percent / fraction of a night / nights",
       "kind": "estimate",
-      "source": "Viantra estimate of Airbnb guest fees (T534); the stays wire ships the same table as meta.stays.fees",
+      "source": "Viantra estimate of Airbnb guest fees (T534); the stays wire ships the same table as meta.stays.fees. The two fees go only on a home price that leaves them out (stayPrice.js chargesIn, 2026-12-26): the scraped price holds them already",
       "date": "2026-10-21",
       "review": "2027-04-24",
       "test": "tests/stayPrice.test.mjs"
+    },
+    "stay.method": {
+      "value": 2,
+      "unit": "version",
+      "kind": "sourced",
+      "source": "Viantra rule (D10): the version of how the app prices a bed, kept with every saved price so our own correction is never read as a market move (price/stayMethod.js). Raise it with each change in the app that moves bed prices; the bed files carry their own (build_stays.py model). 1 until 2026-12-25, 2 since a home price that holds its charges gets no fee",
+      "date": "2026-12-26",
+      "review": "2027-04-24",
+      "test": "tests/stayMethod.test.mjs"
     },
     "stay.home_caps": {
       "value": [

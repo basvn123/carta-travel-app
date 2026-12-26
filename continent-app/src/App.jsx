@@ -75,6 +75,7 @@ import { usePlaceRows } from './hooks/usePlaceRows.js';
 import { readFavList, isFav, favDestIds, favKey, toggleFav as toggleFavKey } from './lib/favorites.js';
 import { noteSaved, noteUnsaved, loadSavedLists } from './lib/savedLists.js';
 import { basisOf } from './lib/price/priceView.js';
+import { stayMethod } from './lib/price/stayMethod.js';
 import { trackFunnel, stepOfTab } from './lib/funnelCounts.js';
 import { readTripShareFromUrl, decodeTripShare, readDayShareFromUrl } from './lib/shareLink.js';
 import { readShareTokenFromUrl, stripShareTokenFromUrl } from './auth/tripShares.js';
@@ -1087,6 +1088,7 @@ function TravelApp() {
   const favoritesRef = useRef(favorites);
   favoritesRef.current = favorites;
   const dayPricesRef = useRef(null);
+  const bedMethodRef = useRef(null);
   // The save records the basis its price stood on (month, stay style, lifestyle).
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
@@ -1094,7 +1096,7 @@ function TravelApp() {
     const key = favKey(kind, id, cc);
     if (key) {
       if (favoritesRef.current?.has(key)) noteUnsaved(key);
-      else noteSaved(key, kind === 'dest' ? dayPricesRef.current?.get?.(id)?.dayEur ?? null : null, Date.now(), basisOf(choicesRef.current));
+      else noteSaved(key, kind === 'dest' ? dayPricesRef.current?.get?.(id)?.dayEur ?? null : null, Date.now(), basisOf(choicesRef.current), bedMethodRef.current);
     }
     setFavorites((prev) => toggleFavKey(prev, kind, id, cc));
   }, []);
@@ -1672,6 +1674,9 @@ function TravelApp() {
   // while a re-price runs), for the screens that show both.
   const pricedRequest = priced?.request ?? request;
   dayPricesRef.current = exploreIndices;
+  // The way the figures on screen priced their beds: they trail the stays files while a re-price runs.
+  const bedMethod = stayMethod(priced?.staysVersion ?? 0);
+  bedMethodRef.current = bedMethod;
   // T944: a saved place whose day price fell clearly since it was saved is
   // reported to the notify function, only for an account with price drops
   // on, at most once a day from this device (lib/priceDrop.js). Quiet.
@@ -1686,10 +1691,11 @@ function TravelApp() {
         meta: loadSavedLists().meta,
         priceOf: (id) => exploreIndices.get?.(id)?.dayEur ?? null,
         nameOf: (id) => data.destinations[id]?.city || '',
+        method: bedMethod,
       });
     }, 4000);
     return () => { live = false; clearTimeout(timer); };
-  }, [user?.id, exploreIndices, data, favorites]);
+  }, [user?.id, exploreIndices, data, favorites, bedMethod]);
   // The catalogue as rows, for the country and region pages (T498), computed
   // only while one of them shows.
   const placeRows = usePlaceRows(data, exploreIndices, !!(countryPage || pendingRegion));
@@ -1698,9 +1704,9 @@ function TravelApp() {
   // given once here, so the destination page and the trip page price the
   // same trip from the same inputs without a prop chain through each tab.
   const firstRun = useMemo(() => ({
-    data, choices, setChoices, setOrigin, indices: exploreIndices, priceRequest: pricedRequest,
+    data, choices, setChoices, setOrigin, indices: exploreIndices, bedMethod, priceRequest: pricedRequest,
     departDate, returnDate, setDepartDate, setReturnDate, defaultDates, dateBounds,
-  }), [data, choices, setOrigin, exploreIndices, pricedRequest, departDate, returnDate, defaultDates, dateBounds]);
+  }), [data, choices, setOrigin, exploreIndices, bedMethod, pricedRequest, departDate, returnDate, defaultDates, dateBounds]);
 
   // The settings line's values (T381, components/SettingsLine.jsx): every
   // global input a price depends on, given once so any surface can show or

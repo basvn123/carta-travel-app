@@ -434,6 +434,10 @@
           "x-presence": "some",
           "description": "app_data.json block; Schema v18. `some` until ROADMAP D10 fills bed prices for the 515 places that lack them (T1057); then back to `every`",
           "properties": {
+            "charges": {
+              "type": "string",
+              "description": "\"out\" when the home price leaves cleaning and service out, so the app adds them; absent when they are in (D10)"
+            },
             "est": {
               "type": "array",
               "items": {

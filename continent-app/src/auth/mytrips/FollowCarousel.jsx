@@ -7,7 +7,7 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { ArrowDownIcon, ArrowUpIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { hapticDrag } from '../../lib/haptics.js';
-import { deltaSinceStart, followOrder, latest } from '../../lib/watchStore.js';
+import { deltaSinceStart, followOrder, latest, samePts } from '../../lib/watchStore.js';
 
 /* Prices you follow (K1, reel tabs v2, checkpoint E, commit 7,
    `mytrips-saved.png`, `mytrips-saved-swiped.png`): one card a followed
@@ -68,7 +68,7 @@ export function FollowMark({ item, img = null, size = 40 }) {
 
 function FollowCard({ item, img, onOpen }) {
   const { t } = useI18n();
-  const pts = item.pts || [];
+  const pts = samePts(item);
   const now = latest(item)?.eur;
   const delta = deltaSinceStart(item) || 0;
   const one = pts.length < 2;

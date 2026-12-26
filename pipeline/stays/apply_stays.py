@@ -1,7 +1,8 @@
 """Write the stays build into app_data and bake the fallback wire (layer since schema v18).
 
   dest.accommodation   becomes the compact block every first paint needs:
-                       {beds (annual medians, EUR), q, captured, supply}; a
+                       {beds (annual medians, EUR), q, captured, supply,
+                       charges only when the source leaves them out}; a
                        destination the scrape did not price loses it (T1021)
                        The month curves, weekend and peak factors stay in the
                        stays wire (stays/v1/{cc}.json), which the app fetches.
@@ -72,16 +73,24 @@ def compact(rec, medians=None):
     `guess` carries the prices of the classes that were seen but not priced (kind_guess.py),
     apart from `beds`, so nothing here takes them for a price we found."""
     rec, _ = clean_all(rec, medians)
-    if not rec["beds"]:
+    # A place with nothing found may still carry a home from outside the scrape (home_extra.py).
+    if not rec["beds"] and "bnb_home" not in (rec.get("guess") or {}):
         return None
     block = {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
              "supply": rec.get("supply", {})}
+    # Without the mark the app reads the price as complete and adds no cleaning or service.
+    charges = ((rec.get("src") or {}).get("bnb_home") or {}).get("charges")
+    if charges and "bnb_home" in rec["beds"]:
+        block["charges"] = charges
     est = [k for k in rec["beds"] if ((rec.get("src") or {}).get(k) or {}).get("q") == "modelled"]
     if est:
         block["est"] = est
     guess = {k: g["eur"] for k, g in (rec.get("guess") or {}).items() if k not in rec["beds"]}
     if guess:
         block["guess"] = guess
+        named = {k: rec["guess"][k]["from"] for k in guess if rec["guess"][k].get("from")}
+        if named:
+            block["guess_from"] = named
     return block
 
 
@@ -111,7 +120,7 @@ def apply_build(data, records, manifest):
     records, _dropped = clean_many({i: r for i, r in records.items() if r}, iso_of)
     for did, d in data["destinations"].items():
         rec = records.get(did)
-        block = compact(rec) if rec and rec.get("beds") else None
+        block = compact(rec) if rec else None
         if block:
             d["accommodation"] = block
             n += 1

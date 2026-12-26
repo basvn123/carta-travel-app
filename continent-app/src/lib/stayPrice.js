@@ -51,6 +51,7 @@ const WIRE = { dorm: 'dorm', private: 'private', room: 'bnb_room', home: 'bnb_ho
 // Airbnb's own charges on top of the nightly price; the pipeline ships the
 // same numbers as meta.stays.fees, which win when present. T690: every rule
 // below is read from config/pricing.json (lib/price/config.js).
+// Only for a price that leaves them out: see chargesIn.
 export const DEFAULT_FEES = rule('stay.fees');
 
 const HOME_CAPS = rule('stay.home_caps');
@@ -70,6 +71,22 @@ export function normaliseTier(t) {
  *  block, q measured but with no capture date, is not a measurement we can date. */
 export function isMeasured(acc) {
   return !!acc && typeof acc === 'object' && acc.q === 'measured' && !!acc.beds && Object.keys(acc.beds).length > 0 && !!acc.captured;
+}
+
+/**
+ * D10 (2026-12-26): does this home price already hold cleaning and service? `part` is the block or the
+ * stays record the price was read from.
+ *   scraped (it has a capture date)   yes: Booking shows the total. 328,654 of the 329,934 home rows that
+ *                                     say anything (99.6%) say "Includes taxes and charges"
+ *   an Airbnb block, from before it   no: the nightly price, before its fees. It has no capture date, or it
+ *                                     still has an Airbnb private room, which the scrape never prices
+ * A build whose source leaves them out says so itself: `charges: 'out'` (build_stays.py). Until this rule
+ * the fees went on top of every home, so a scraped one read a third too dear over three nights.
+ */
+export function chargesIn(part) {
+  const says = part?.src?.bnb_home?.charges ?? part?.charges;
+  if (says) return says !== 'out';
+  return !!part?.captured && !(part.beds?.bnb_room > 0);
 }
 
 /** What stands behind one tier's price here: the stays wire's own label once it is loaded, before
@@ -165,20 +182,29 @@ function parseDay(s) {
  * The price of one night for the whole party, at one tier.
  *   ms       a night's date (UTC ms), or null for "a month" / "any time"
  *   month    1..12 when there is no date; null for the annual figure
- * Returns { rate, unit, units, night, season } where rate is the listed price
- * of one unit (bed, room or place) and night is what the party pays.
+ * Returns { rate, unit, units, night, season, charged } where rate is the listed price
+ * of one unit (bed, room or place), night is what the party pays, and charged is false
+ * for a home whose price leaves its fees out (chargesIn).
  */
 function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null) {
   const key = WIRE[tier];
   const m = ms != null ? new Date(ms).getUTCMonth() + 1 : month;
   let base, annual, units, unit;
+  let charged = true; // only a home can have fees on top
   if (tier === 'home') {
     const homes = dest.accommodation.beds.bnb_home || {};
     const b = homeBucket(homes, people);
     annual = b.night;
     const curve = rec?.month?.bnb_home;
-    const four = homes['4'] || annual;
-    base = m && curve?.[m - 1] && four ? (curve[m - 1] / four) * annual : annual;
+    // The curve is the price of one size of place: four sleepers in an Airbnb record, two in a scraped one
+    // (the scrape asks for two and has no other size). Read as four, a couple paid the measured price
+    // times what a place for two cost against one for four, about a fifth too little.
+    const sizes = rec?.beds?.bnb_home;
+    const size = !sizes || sizes['4'] > 0 ? 4 : HOME_CAPS.find((c) => sizes[String(c)] > 0) || 4;
+    const level = homes[String(size)] || annual;
+    const measured = m && curve?.[m - 1] && level;
+    base = measured ? (curve[m - 1] / level) * annual : annual;
+    charged = chargesIn(measured ? rec : dest.accommodation);
     // T1021: the scrape prices a place for two; a bigger group books as many
     // of the largest measured place as it fills.
     units = b.cap ? Math.max(1, Math.ceil(people / b.cap)) : 1;
@@ -204,7 +230,7 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null
     const pk = peakOf(ms);
     if (pk && rec?.peak?.[pk] > 1) rate *= rec.peak[pk];
   }
-  return { rate, unit, units, night: rate * units, season: rate / annual };
+  return { rate, unit, units, night: rate * units, season: rate / annual, charged };
 }
 
 /**
@@ -226,7 +252,8 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null
  *   { total, perPerson, perNight, nightlyPp, rate, unit, units, tier,
  *     tierRequested, fallback, season, cleaning, service, weeklyDiscount,
  *     q, guess, from, km, n, captured, basis }
- * total is what the party pays for every night including Airbnb fees;
+ * total is what the party pays for every night, a home's cleaning and service included: in the
+ * price already, or added where the price leaves them out (chargesIn);
  * basis is 'dated' | 'month' | 'annual'. guess: the price is worked out from the town's other
  * kinds, no hotel of this class priced it; every screen that opens a price says so.
  */
@@ -272,8 +299,10 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     if (n >= (f.min_nights_for_weekly || 7)) weekly = 1 - (f.weekly_discount_pct || 0) / 100;
     lodging *= weekly;
     // E3 (A-3): every place the party books is cleaned; before, the fee was charged once.
-    cleaning = (f.cleaning_fee_frac_of_night || 0) * annualRate(dest, 'home', people) * (e3 ? first.units : 1);
-    service = (lodging + cleaning) * ((f.service_fee_pct || 0) / 100);
+    if (!first.charged) {
+      cleaning = (f.cleaning_fee_frac_of_night || 0) * annualRate(dest, 'home', people) * (e3 ? first.units : 1);
+      service = (lodging + cleaning) * ((f.service_fee_pct || 0) / 100);
+    }
   }
   const total = lodging + cleaning + service;
   const src = (guess == null && rec?.src?.[WIRE[t]]) || {};

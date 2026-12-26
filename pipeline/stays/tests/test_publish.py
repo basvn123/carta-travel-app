@@ -74,6 +74,16 @@ def test_the_block_names_its_modelled_tiers():
     assert "est" not in A.compact(rec)
 
 
+def test_the_block_keeps_the_charges_mark_only_when_the_record_has_it():
+    rec = {**_rec(bnb_home={"2": 100}), "src": {"bnb_home": {"q": "measured", "n": 40, "charges": "out"}}}
+    assert A.compact(rec)["charges"] == "out"
+    # The mark speaks of the home price, so it goes with it.
+    assert "charges" not in A.compact({**rec, "beds": {"bnb_home": {"2": 900}, "hotel3": 80}})
+    rec["src"]["bnb_home"].pop("charges")
+    assert "charges" not in A.compact(rec)
+    assert "charges" not in A.compact(_rec())
+
+
 def test_a_partial_build_is_refused(tmp_path, monkeypatch):
     path = tmp_path / "app_data.json"
     path.write_text(json.dumps(_master(n_measured=4)), encoding="utf-8")

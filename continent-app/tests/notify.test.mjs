@@ -104,9 +104,9 @@ test('price drops: cleaned, at most one email a day, a place once a week', () =>
 
 test('the page finds drops on saved places only, and not twice at the same price', () => {
   const favorites = new Set(['dest:LIS', 'dest:OPO', 'dest:FCO', 'trail:PT/x']);
-  const meta = { 'dest:LIS': { eur: 62 }, 'dest:OPO': { eur: 50 }, 'dest:FCO': { eur: 90, gone: 1 }, 'trail:PT/x': { eur: 40 } };
+  const meta = { 'dest:LIS': { eur: 62, method: 2 }, 'dest:OPO': { eur: 50, method: 2 }, 'dest:FCO': { eur: 90, gone: 1, method: 2 }, 'trail:PT/x': { eur: 40 } };
   const prices = { LIS: 51.4, OPO: 49, FCO: 60 };
-  const args = { favorites, meta, priceOf: (id) => prices[id] ?? null, nameOf: (id) => ({ LIS: 'Lisbon', OPO: 'Porto', FCO: 'Rome' }[id]) };
+  const args = { method: 2, favorites, meta, priceOf: (id) => prices[id] ?? null, nameOf: (id) => ({ LIS: 'Lisbon', OPO: 'Porto', FCO: 'Rome' }[id]) };
   assert.deepEqual(findDrops(args), [{ key: 'dest:LIS', city: 'Lisbon', was: 62, now: 51 }]);
   assert.equal(findDrops({ ...args, asked: { 'dest:LIS': 51 } }).length, 0);
   assert.equal(findDrops({ ...args, asked: { 'dest:LIS': 55 } }).length, 1);
