@@ -13,6 +13,7 @@ import { usualDayEur } from "../src/lib/price/styleDay.js";
 import { compareCountries } from "../src/lib/countryCompare.js";
 import { nearestPricedDest } from "../src/lib/firstRun.js";
 import { comparisonNotes } from "../src/lib/ask/context.js";
+import { answerFacts } from "../src/lib/ask/rank.js";
 
 const FX = JSON.parse(readFileSync(new URL("./fixtures/price/destinations.json", import.meta.url), "utf8"));
 const FEES = { service_fee_pct: 14, cleaning_fee_frac_of_night: 0.5, weekly_discount_pct: 8, min_nights_for_weekly: 7 };
@@ -105,4 +106,15 @@ test("the opened price names Airbnb where the price is Airbnb's, in six language
   }
   for (const f of ["browse/styles/DayTiles.jsx", "browse/styles/sheet/StylePane.jsx", "browse/styles/sheet/placeDay.js", "components/price/PriceSheet.jsx", "components/PriceNotes.jsx"]) assert.match(src(f), /bedWord\(/, f);
   assert.match(src("browse/DestPriceCard.jsx"), /<GuessBedNote row=\{costRow\} \/>/);
+});
+
+test("Ask under a sum of money leaves a place without a price out, never as free, and says so", () => {
+  const row = (id, dayEur, extra = {}) => ({ id, city: id, iso2: "FR", lat: 45 + id.length, lon: 2, rating: { score: 8 }, cost: { dayEur }, ...extra });
+  const rows = [row("a", 60), row("bb", 70), row("ccc", 80), row("dddd", 200), row("eeeee", null)];
+  const ask = (facets, list = rows) => answerFacts({ type: "find", facets }, { rows: list, byId: new Map(list.map((p) => [p.id, p])), guided: { d: {} }, today: new Date("2026-12-26") });
+  const cheap = ask({ country: "FR", budget: 100 });
+  assert.deepEqual(cheap.picks.map((p) => p.id).sort(), ["a", "bb", "ccc"]);
+  assert.ok(cheap.notes.includes("noPrice"));
+  assert.ok(!ask({ country: "FR" }).notes.includes("noPrice"), "no sum asked, nothing left out");
+  assert.ok(!ask({ country: "FR", budget: 100 }, rows.slice(0, 4)).notes.includes("noPrice"), "every place has a price");
 });

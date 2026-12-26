@@ -357,6 +357,14 @@ export function planFacts(intent, ctx) {
   };
 }
 
+/** Did a sum of money keep places out only because they have no price yet (D10)? The answer then says so. */
+function leavesUnpriced(intent, ctx, relaxed = []) {
+  const total = intent.type === 'budget';
+  if (!total && (!['find', 'near'].includes(intent.type) || !intent.facets.budget || relaxed.includes('budget'))) return false;
+  const rest = predicateOf(intent, ctx, new Set(['budget', ...relaxed, ...(total ? ['month'] : [])]));
+  return ctx.rows.some((p) => p.cost?.dayEur == null && rest(p));
+}
+
 /** The facts of one answer, by the question's type. */
 export function answerFacts(intent, ctx) {
   const run = {
@@ -367,5 +375,6 @@ export function answerFacts(intent, ctx) {
   const notes = [...(out.notes || [])];
   if (intent.unknown?.length) notes.push('unknown');
   if (intent.type === 'budget' && intent.budget.mode !== 'fly') notes.push('thereUnpriced');
+  if (leavesUnpriced(intent, ctx, out.relaxed)) notes.push('noPrice');
   return { type: intent.type, facets: intent.facets, ...out, notes };
 }

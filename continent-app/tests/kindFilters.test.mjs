@@ -65,6 +65,16 @@ test('one of a group is enough, facts all have to hold, an unknown value is out 
   assert.equal(ids(applyFilters(TRAILS, 'trails', on('trails', 'easy', 'alpine'))), 'ac');
 });
 
+// D10: a place without a price is never in a price range, and the pane says how many it leaves out.
+test('a range counts the rows it leaves out for having no value, and only those it alone keeps out', () => {
+  const rows = [trail('a', 'AL', 4, 'easy'), { ...trail('b', 'AL', 9, 'easy'), distance_m: null }, { ...trail('c', 'IT', 9, 'easy'), distance_m: null }, trail('d', 'AL', 30, 'easy')];
+  const short = setRange(emptyState(), 'km', [null, 12]);
+  assert.equal(ids(applyFilters(rows, 'trails', short)), 'a');
+  assert.equal(counts(rows, 'trails', short).blank.km, 2);
+  assert.equal(counts(rows, 'trails', toggleCountry(short, 'AL')).blank.km, 1);
+  assert.equal(counts(rows, 'trails', emptyState()).blank.km, 0, 'nothing asked, nothing left out');
+});
+
 // 488 of the 17,404 published walks are drawn summit to valley (2026-12-25); their small ascent put them among the flat ones.
 test('a walk drawn downhill is filtered on the climb its card prints', () => {
   const korab = { ...trail('k', 'AL', 9, 'hard', { up: 7 }), descent_m: 1423 };

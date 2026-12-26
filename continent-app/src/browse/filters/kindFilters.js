@@ -294,6 +294,7 @@ export function applyFilters(rows, kind, state, ctx = {}) {
  *   option    per option, what the list would hold with it on (inside an
  *             any-group: what that option by itself would leave)
  *   bars      per range, the rows in each step, this range's own limits aside
+ *   blank     per range that is set, the rows it keeps out for having no value
  *   country   Map(cc -> rows), the countries chosen aside
  *   filled    the options any row at all can answer
  *   only      per filter, the rows it alone keeps out (dropOne reads it)
@@ -337,15 +338,18 @@ export function counts(rows, kind, state, ctx = {}) {
     } else option[id] = all[o.bit] + (o.group >= 0 ? own[o.group][o.bit] : 0);
   }
   const bars = {};
+  const blank = {};
   for (const id of def.ranges.keys()) {
     const col = ix.cols[id];
     const h = new Array(col.edges.length).fill(0);
     bars[id] = h;
+    blank[id] = 0;
     if (col.monthly && !month) continue;
     const c = conOf(id);
     const step = col.monthly ? 12 : 1;
     for (let i = 0, j = col.monthly ? month - 1 : 0; i < n; i += 1, j += step) {
       if (col.b[j] !== NONE && (bad[i] === 0 || (c && bad[i] === 1 && who[i] === c))) h[col.b[j]] += 1;
+      else if (col.b[j] === NONE && c && bad[i] === 1 && who[i] === c) blank[id] += 1;
     }
   }
   const per = new Int32Array(ix.cs.length);
@@ -354,7 +358,7 @@ export function counts(rows, kind, state, ctx = {}) {
     if (ix.cc[i] !== NONE && (bad[i] === 0 || (cc && bad[i] === 1 && who[i] === cc))) per[ix.cc[i]] += 1;
   }
   return {
-    total, option, bars, month,
+    total, option, bars, blank, month,
     country: new Map(ix.cs.map((code, i) => [code, per[i]])),
     filled: ix.filled,
     only: cons.map((c, i) => ({ drops: c.drops, n: only[i + 1] })),
