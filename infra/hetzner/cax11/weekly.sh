@@ -84,12 +84,14 @@ export CARTA_RUN_LOCKED=1
 # the wire files again, so the reset put git's older version of everything a
 # monthly task had made (2026-12-25: 3,867 place pages) back before the publish.
 # It writes its own lines in weekly.log. After a failed fetch the run goes on
-# with the code as it is; only an update that stopped halfway (3, or killed)
-# starts no run, because the code is then part old, part new.
-local updated=0 rc=0
+# with the code as it is; only an update that stopped halfway (3, killed, or its
+# mark refs/carta/updating still there) starts no run, because the code is then
+# part old, part new. The mark counts whatever the updater says: on a full disk
+# the updater itself can be one of the broken files.
+local updated=0 rc=0 repo
+repo="$(cd "$HERE/../../.." && pwd)"
 if [ "${CARTA_AUTO_UPDATE:-1}" = "1" ]; then
-  local repo branch
-  repo="$(cd "$HERE/../../.." && pwd)"
+  local branch
   branch="${CARTA_REPO_BRANCH:-main}"
   python3 "$HERE/update_code.py" --repo "$repo" --branch "$branch" >> "$LOG_DIR/weekly.log" 2>&1 || updated=$?
   # Each shallow fetch leaves the replaced commits' objects behind, and the
@@ -108,9 +110,10 @@ if [ "${CARTA_AUTO_UPDATE:-1}" = "1" ]; then
   fi
 fi
 
-if [ "$updated" -eq 3 ] || [ "$updated" -gt 128 ]; then
+if [ "$updated" -eq 3 ] || [ "$updated" -gt 128 ] \
+   || git -C "$repo" rev-parse -q --verify refs/carta/updating >/dev/null 2>&1; then
   rc=2
-  printf '%s %s run NOT started: the code update stopped halfway (update_code.py ended as %d); its tasks stay due\n' \
+  printf '%s %s run NOT started: the code update stopped halfway, or an earlier one did (update_code.py ended as %d); its tasks stay due\n' \
     "$(date -Is)" "${CARTA_TIER:-weekly}" "$updated" >> "$LOG_DIR/weekly.log"
 else
   bash "$HERE/run_pipeline.sh" "$@"

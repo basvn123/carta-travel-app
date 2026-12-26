@@ -51,7 +51,11 @@ class GitError(Exception):
 
 
 def say(text):
-    print(f"{datetime.now().astimezone().isoformat(timespec='seconds')} {text}", flush=True)
+    """One line for the log. A log on a full disk must not change how the update ends."""
+    try:
+        print(f"{datetime.now().astimezone().isoformat(timespec='seconds')} {text}", flush=True)
+    except OSError:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")   # else Python fails on it again as it exits
 
 
 def git(repo, *args, stdin=None, timeout=None):
@@ -119,6 +123,21 @@ def check_locks(repo):
         say(f"code update: removed {lock.name}, left by a git that was stopped over an hour ago")
 
 
+def on_disk(repo, path):
+    return Path(repo, os.fsdecode(path))
+
+
+def in_the_way(repo, path):
+    """What the box has where main adds a file: that file, the files in a folder of that name, or a file
+    where the new file's own folder must come."""
+    here = on_disk(repo, path)
+    if here.is_dir() and not here.is_symlink():
+        found = [p for p in here.rglob("*") if p.is_symlink() or not p.is_dir()]
+    else:
+        found = [p for p in (here, *here.parents) if p.is_relative_to(Path(repo, WIRE)) and (p.is_symlink() or p.is_file())]
+    return {os.fsencode(p.relative_to(repo).as_posix()) for p in found}
+
+
 def plan(repo, old, new, tried=None):
     """(what main changed, what the box changed, the paths both did) inside WIRE."""
     main = changed(repo, old, new)
@@ -126,7 +145,9 @@ def plan(repo, old, new, tried=None):
         for path in changed(repo, old, tried):
             main.setdefault(path, "M")
     box = changed(repo, old)
-    both = {p for p in main if p in box or (main[p] == "A" and Path(repo, p.decode("utf-8", "surrogateescape")).exists())}
+    both = {p for p in main if p in box}
+    for path in (p for p in main if main[p] == "A"):
+        both |= {p for p in in_the_way(repo, path) if p in box or main.get(p) in (None, "A")}
     return main, box, both
 
 
@@ -139,8 +160,9 @@ def apply(repo, new, main):
         git(repo, "--literal-pathspecs", "restore", f"--source={new}", "--worktree",
             "--pathspec-from-file=-", "--pathspec-file-nul", stdin=b"\0".join(take))
     for path in main:
-        if path not in in_new:
-            Path(repo, path.decode("utf-8", "surrogateescape")).unlink(missing_ok=True)
+        here = on_disk(repo, path)
+        if path not in in_new and (here.is_symlink() or here.is_file()):   # it may be a folder in main now
+            here.unlink()
     git(repo, "read-tree", "--reset", new)      # the index only: what the box made stays on disk
     git(repo, "update-ref", "-m", "update_code.py", "HEAD", new)
     git(repo, "update-ref", "-d", TRYING)

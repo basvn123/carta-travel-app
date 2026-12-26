@@ -330,6 +330,106 @@ def test_a_step_that_fails_halfway_says_that_nothing_may_run(world, monkeypatch,
     assert world.update() == 0 and world.changes() == [], world.out
 
 
+def test_a_full_disk_that_holds_the_log_too(world):
+    """The log line fails as well: the update still says 3, and an update that did its work still says 0."""
+    if not os.path.exists("/dev/full"):
+        pytest.skip("needs /dev/full")
+    world.push({"pipeline/a.py": "a 2\n"})
+    stop = ("import importlib.util, sys\n"
+            f"s = importlib.util.spec_from_file_location('uc', {str(SCRIPT)!r})\n"
+            "uc = importlib.util.module_from_spec(s); s.loader.exec_module(uc)\n"
+            "real = uc.git\n"
+            "def full(repo, *a, **k):\n"
+            "    if a[0] == 'read-tree': raise uc.GitError('No space left on device')\n"
+            "    return real(repo, *a, **k)\n"
+            "uc.git = full\nsys.exit(uc.main())\n")
+    with open("/dev/full", "w") as full:
+        assert subprocess.run([sys.executable, "-c", stop, "--repo", str(world.box)], stdout=full).returncode == 3
+        assert git(world.box, "for-each-ref", "refs/carta")
+        assert subprocess.run([sys.executable, str(SCRIPT), "--repo", str(world.box)], stdout=full).returncode == 0
+    assert world.changes() == []
+
+
+def test_a_log_that_cannot_be_written_changes_nothing(world, monkeypatch):
+    class Full:
+        def write(self, _):
+            raise OSError(28, "No space left on device")
+
+        def flush(self):
+            raise OSError(28, "No space left on device")
+    new = world.push({"pipeline/a.py": "a 2\n"})
+    monkeypatch.setattr(sys, "stdout", Full())
+    monkeypatch.setattr(sys, "argv", ["update_code.py", "--repo", str(world.box)])
+    assert uc.main() == 0
+    assert world.head() == new and world.changes() == []
+
+
+@pytest.mark.parametrize("trouble", ["the plan fails", "another git at work"])
+def test_an_earlier_half_update_that_cannot_be_finished_still_stops_the_run(tmp_path, monkeypatch, capsys, trouble):
+    world = World(tmp_path)
+    world.push({"pipeline/a.py": "a 2\n"})
+    die_at(monkeypatch, world.box, "read-tree")
+    real = uc.git
+
+    def no_diff(repo, *args, **kw):
+        if args[0] == "diff":
+            raise uc.GitError("git diff ended as 128: bad object")
+        return real(repo, *args, **kw)
+    if trouble == "the plan fails":
+        monkeypatch.setattr(uc, "git", no_diff)
+    else:
+        (world.box / ".git" / "index.lock").write_text("", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["update_code.py", "--repo", str(world.box)])
+    assert uc.main() == 3 and "an earlier one stopped halfway" in capsys.readouterr().out
+    assert git(world.box, "for-each-ref", "refs/carta")
+
+
+@pytest.mark.parametrize("server", ["gives them", "refuses"])
+def test_the_lfs_files_come_before_anything_is_touched(world, monkeypatch, capsys, server):
+    git(world.box, "config", "filter.lfs.process", "none")
+    write(world.box, {W + "data/dossier/x.json": "x box\n"})
+    new = world.push({"pipeline/a.py": "a 2\n"})
+    before, real, asked = everything(world.box), uc.git, []
+
+    def no_lfs_here(repo, *args, **kw):
+        if args[0] == "lfs":
+            asked.append(args)
+            assert everything(world.box) == before
+            if server == "refuses":
+                raise uc.GitError("git lfs ended as 2: batch response")
+            return b""
+        return real(repo, *args, **kw)
+    monkeypatch.setattr(uc, "git", no_lfs_here)
+    monkeypatch.setattr(sys, "argv", ["update_code.py", "--repo", str(world.box)])
+    assert uc.main() == (1 if server == "refuses" else 0)
+    assert asked == [("lfs", "fetch", "origin", new)]
+    if server == "refuses":
+        assert "no file touched" in capsys.readouterr().out
+        assert everything(world.box) == before and not git(world.box, "for-each-ref", "refs/carta")
+
+
+def test_a_wire_file_that_becomes_a_folder(world):
+    write(world.box, {W + "data/dossier/y.json": "y box\n", W + "data/loose": "loose box\n"})
+    world.push({W + "data/dossier/x.json": None, W + "data/dossier/y.json": None})
+    new = world.push({W + "data/dossier/x.json/a.json": "a\n", W + "data/dossier/y.json/a.json": "a\n",
+                      W + "data/loose/a.json": "a\n"})
+    assert world.update() == 0, world.out
+    assert world.head() == new and world.changes() == []
+    assert read(world.box, W + "data/dossier/x.json/a.json") == "a\n"
+    assert "took main's version of 2 file(s) the box had changed too: data/dossier/y.json, data/loose" in world.out
+
+
+def test_a_wire_folder_that_becomes_a_file(world):
+    write(world.box, {W + "data/dossier/own.json": "own\n", W + "data/dossier/x.json": "x box\n"})
+    names = [n for n in START if n.startswith(W + "data/dossier/")]
+    world.push(dict.fromkeys(names))
+    shutil.rmtree(world.main / W / "data/dossier", ignore_errors=True)
+    new = world.push({W + "data/dossier": "one file\n"})
+    assert world.update() == 0, world.out
+    assert world.head() == new and world.changes() == [] and read(world.box, W + "data/dossier") == "one file\n"
+    assert "took main's version of 2 file(s) the box had changed too: data/dossier/own.json, data/dossier/x.json" in world.out
+
+
 def test_a_full_disk_while_files_are_written(world, monkeypatch, capsys):
     """git itself fails after it wrote a part of the files; the next update ends it and loses nothing."""
     write(world.box, {W + "data/dossier/x.json": "x box\n", W + "data/dossier/y.json": "y box\n"})
@@ -427,6 +527,18 @@ def test_weekly_starts_nothing_on_half_an_update(weekly, ending):
     rc, log = weekly.start(CARTA_HEARTBEAT_URL="http://127.0.0.1:9/none")
     assert rc == 2 and weekly.ran() is None and "run NOT started: the code update stopped halfway" in log, log
     assert "heartbeat /fail" in log
+
+
+@pytest.mark.parametrize("ending", ["sys.exit(0)", "sys.exit(1)", "sys.exit(2)", "", "not python", "switched off"])
+def test_weekly_reads_the_mark_of_a_half_update_whatever_the_updater_says(weekly, ending):
+    git(weekly.box, "update-ref", "refs/carta/updating", "HEAD")
+    if ending != "switched off":
+        write(weekly.box, {"infra/hetzner/cax11/update_code.py": f"import sys\n{ending}\n"})
+    rc, log = weekly.start(CARTA_AUTO_UPDATE="0" if ending == "switched off" else "1")
+    assert rc == 2 and weekly.ran() is None and "run NOT started" in log, log
+    write(weekly.box, {"infra/hetzner/cax11/update_code.py": SCRIPT.read_text(encoding="utf-8")})
+    rc, log = weekly.start()
+    assert rc == 0 and weekly.ran() == "ran a 1\n", log
 
 
 def test_weekly_leaves_a_checkout_alone_when_told(weekly):
