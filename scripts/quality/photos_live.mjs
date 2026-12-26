@@ -22,7 +22,8 @@ export function says({ places, pages, list }) {
   const file = (img) => commonsFilename(img?.url) || img?.url || '';
   const want = (r) => (list.on ? r.hero : r.was || r.hero);
   const cards = rows.filter(([id, r]) => places[id] && file(places[id].image) === file(want(r)));
-  const refused = (r) => (list.on ? r.was : r.hero);
+  // No `was`: the photo of before was not free, so the way back leaves the new one there.
+  const refused = (r) => (list.on ? r.was : r.was && r.hero);
   const old = rows.filter(([id, r]) => refused(r) && (pages[id]?.gallery || []).some((g) => file(g) === file(refused(r)))).map(([id]) => id);
   const ok = cards.length === rows.length && old.length === 0;
   const wrong = rows.filter((x) => !cards.includes(x)).map(([id]) => id);

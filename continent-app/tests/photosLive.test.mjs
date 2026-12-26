@@ -22,4 +22,9 @@ test('with the list off the photos of before must be back', () => {
   const old = { lagos: { image: at('Nigeria.jpg', 960) }, siano: { image: at('Flag.png', 960) } };
   assert.equal(says({ places: old, pages: {}, list: list(false) }).ok, true);
   assert.equal(says({ places, pages: {}, list: list(false) }).ok, false);
+  // Bacau's old photo was not free: it keeps the new one, on the card and on its page.
+  const l = list(false);
+  l.places.bacau = { hero: at('Bacau.jpg', 960) };
+  const r = says({ places: { ...old, bacau: { image: at('Bacau.jpg', 960) } }, pages: { bacau: { gallery: [at('Bacau.jpg', 500)] } }, list: l });
+  assert.deepEqual([r.ok, r.cards, r.all, r.old], [true, 3, 3, []]);
 });
