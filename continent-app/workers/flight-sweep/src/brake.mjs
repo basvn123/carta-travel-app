@@ -16,7 +16,7 @@
  * after them fell from 62 to 5% (replay, 2026-12-26), every second turn keeps
  * a share of every day.
  *
- * Always counted, only used with SWEEP_STOP "runs" (the owner's yes). Pure;
+ * Always counted, only used with SWEEP_STOP "runs" (the owner's yes of 2026-12-26). Pure;
  * index.mjs keeps the state:
  * { hours: { 'YYYY-MM-DDTHH': [runs, dead ones] }, said: [ms], from, until,
  *   why: 'dead' | 'said', past: [[from, to, why]] }.
