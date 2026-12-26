@@ -1709,7 +1709,7 @@ Planning is everything that turns "I want to go somewhere" into a dated, priced 
 **What it does.** About four thousand generated 2 to 14 day trips across Europe, each one checked before it ships. Explore's itineraries list the ones for a country and a number of days, and each opens on its own page with stops, legs, day trips and photos; "Open in planner" hands it to Plan through `openPlan` (G12). The trip wizard's Trips step also listed them until the wizard was folded (G12 L14, 2026-11-25); no trip was lost, the layer is unchanged.
 
 **How it works.**
-1. `python run_pipeline.py trips` runs `pipeline/trips/build_trips.py` in three cached, deterministic stages: harvest, compose, export.
+1. `python run_pipeline.py trips` runs `pipeline/trips/build_trips.py` in three cached, deterministic stages: harvest, compose, export. A timer on the box leaves the live trips as they are until `CARTA_TRIPS=1` is set there.
 2. Harvest (`harvest_routes.py`) reads Wikivoyage: the "Go next" links as a graph of real onward journeys, the "Get in" section as a coarse mode check (rail, ferry, road), and itinerary articles as human routes to corroborate against. Only links, classes and coordinates are stored, never prose.
 3. Compose (`compose_trips.py`) builds three shapes:
    - base: one bed, day trips out, `BASE_DAYS = [2, 3, 4, 5, 6]`

@@ -3,6 +3,8 @@
 Part of the task registry (pipeline/tasks/__init__.py, ROADMAP A2, T1207).
 List order is run order; run_pipeline.py runs the domains in DOMAINS order."""
 
+import os
+
 from pipeline.tasks._base import APP_DATA, CACHE, PUBLISH, PY, ROOT, guard_trailslab_up
 
 # D25, 2026-11-22: the three quarterly rebuilds publish through the gate,
@@ -128,7 +130,14 @@ def guard_trips(ctx=None):
     guarded on purpose: the layer ships without it, composing on distance and
     quality alone, and the trips it produces then carry no editorialRoute
     reason. That is a documented, visible degradation rather than a failure,
-    and the harvest inside build_trips.py rebuilds it anyway."""
+    and the harvest inside build_trips.py rebuilds it anyway.
+
+    A timer (it sets CARTA_TIER) builds no trips by itself: the live ones date
+    from 2026-09-15, so its first build replaces all of them at once, on new
+    scores and new bed prices. Somebody looks at that first, and then
+    CARTA_TRIPS=1 in the box's env file lets the timers build them again."""
+    if os.environ.get("CARTA_TIER") and os.environ.get("CARTA_TRIPS") != "1":
+        return False, "a timer leaves the live trips as they are until CARTA_TRIPS=1 (docs/owner/data-and-pipeline-runs.md, step 23)"
     missing = [s for s in ("trip_sources.py", "trip_model.py",
                            "harvest_routes.py", "compose_trips.py",
                            "validate_trips.py", "export_trips.py",
