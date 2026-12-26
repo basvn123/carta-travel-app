@@ -338,6 +338,30 @@ def _wrong_hero_tokens(data: dict, now: datetime, public: Path | None = None):
     return n if places else None
 
 
+def _article_module():
+    spec = importlib.util.spec_from_file_location("quality_place_article", ROOT / "pipeline" / "photos" / "place_article.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _article_of_two_places(data: dict, now: datetime, public: Path | None = None):
+    """Places whose photo article is also the article of a place more than
+    AREA_KM away: it cannot be about both (D17: Morley and Holt both carried
+    "United Kingdom", photo and readers). Needs no network, so it runs on every
+    build; the rule itself (pipeline/photos/place_article.py) runs at harvest."""
+    art = _article_module()
+    by_article: dict = {}
+    for did, d in (data.get("destinations") or {}).items():
+        pair = art.pair_of((d.get("image") or {}).get("page")) if isinstance(d, dict) and not d.get("gateway_of") else None
+        at = (d.get("city_lat") or d.get("lat"), d.get("city_lon") or d.get("lon")) if pair else (None, None)
+        if None not in at:
+            by_article.setdefault(pair, []).append(at)
+    if not by_article:
+        return None
+    return sum(any(art.km_between(*a, *b) > art.AREA_KM for b in ats) for ats in by_article.values() for a in ats)
+
+
 def _must_see_square_mislabelled(data: dict, now: datetime, public: Path | None = None):
     """Must-see POIs filed as kind "Square" whose name has no "square" in it
     (Manneken Pis is a statue; the kind came from an OSM place=square tag on
@@ -362,6 +386,7 @@ INVARIANT_CHECKS = {"dorm_above_hotel3": _dorm_above_hotel3,
                     "generated_at_age_days": _generated_at_age_days,
                     "rated_without_taste": _rated_without_taste,
                     "wrong_hero_tokens": _wrong_hero_tokens,
+                    "article_of_two_places": _article_of_two_places,
                     "must_see_square_mislabelled": _must_see_square_mislabelled}
 
 

@@ -166,7 +166,9 @@ invariants:
   - {id: beds.dorm_above_hotel3, check: dorm_above_hotel3, max: 0, kind: hard}  # 35
   - {id: wire.generated_at_age_days, check: generated_at_age_days, max: 16, kind: hard}  # 165 (T1099-d: app_data 16 days)
   - {id: place.taste_on_rated, check: rated_without_taste, max: 0, kind: hard, on: wire}  # 0
-  - {id: hero.wrong_tokens, check: wrong_hero_tokens, max: 0, kind: soft, on: wire}  # 29 (hero_bans.py)
+  - {id: hero.wrong_tokens, check: wrong_hero_tokens, max: 0, kind: soft, on: wire}  # 31 (hero_bans.py)
+  # Both hero lines turn hard in the commit that switches pipeline/photos/place_articles.json on (D17); before that they would hold every publish.
+  - {id: hero.article_of_two_places, check: article_of_two_places, max: 0, kind: soft, on: wire}  # 18
   - {id: poi.must_see_square, check: must_see_square_mislabelled, max: 0, kind: soft, on: wire}  # see checks.md
 # Known states: faults that are already live, named here with an end date. Read
 # by publish_guard.py ONLY: the engine, the evals job and the floors above do

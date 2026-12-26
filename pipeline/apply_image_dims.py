@@ -1,6 +1,6 @@
 """
 
-Tier: Manual
+Tier: Scheduled (run_pipeline tasks images and hero_audit)
 
 apply_image_dims.py - the shape of every hero photograph, into the master.
 

@@ -31,11 +31,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import enrich_activities as ea
+import harvest_images
 from pipeline_io import atomic_write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "app_data" / "app_data.json"
 DEST_CACHE = ROOT / "cache" / "dest_pageviews.json"
+
+ART = harvest_images.ART        # photos/place_article.py: which article is about the place (D17)
 
 MAX_WORKERS = 8
 ITEM_DELAY_S = 0.05
@@ -72,6 +75,20 @@ def _load(path):
     return {}
 
 
+def article_of(did, dest, resolved, reg):
+    """The article whose readers are this place's, or None.
+
+    What a person decided comes first, then the overrides above, the article the
+    photo came from, and the one resolve_dest_articles.py found."""
+    row = ART.decided(did, reg)
+    if row and "article" in row:
+        return row["article"]
+    page = (dest.get("image") or {}).get("page")
+    if not ART.pair_of(page):
+        page = None              # a Commons File: page is a photo, not an article
+    return FAME_ARTICLE_OVERRIDES.get(did) or page or (resolved.get(did) or {}).get("url")
+
+
 def harvest_dests(data):
     cache = _load(DEST_CACHE)
     # Fallback articles for destinations with no photograph. `image.page` is a
@@ -79,15 +96,11 @@ def harvest_dests(data):
     # article either and was skipped outright - not measured as obscure, just
     # never asked. resolve_dest_articles.py finds those by geosearch.
     articles = _load(ROOT / "cache" / "dest_articles.json")
+    reg = ART.registry()
     todo = []
     skipped_no_url = 0
     for did, d in data["destinations"].items():
-        page = (d.get("image") or {}).get("page")
-        if page and (".wikipedia.org/wiki/" not in page
-                     or "commons.wikimedia.org" in page):
-            page = None      # a Commons File: page is a photo, not an article
-        url = (FAME_ARTICLE_OVERRIDES.get(did) or page
-               or (articles.get(did) or {}).get("url"))
+        url = article_of(did, d, articles, reg)
         if not url:
             skipped_no_url += 1
             continue

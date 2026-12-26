@@ -25,7 +25,9 @@ Three routes are tried in order, because no single one covers Europe:
 Every candidate is verified against the destination's own coordinates before
 it is accepted, because route 2 will cheerfully offer "Stamford Bridge, East
 Riding of Yorkshire" for Stamford in Lincolnshire, and "United Kingdom" for
-Rugby. Geography is the referee; the name only proposes.
+Rugby. Geography is the referee; the name only proposes. The winner of a route
+then passes the rule every photo's article passes (photos/place_article.py,
+D17): a station or a castle that bears the town's name is not the town.
 
 Writes cache/dest_articles.json, which harvest_pageviews reads as a fallback.
 
@@ -45,6 +47,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from harvest_images import ART
 from pipeline_io import atomic_write_json, load_json
 
 if sys.platform == "win32":
@@ -267,14 +270,20 @@ def main():
     for n, (did, d, lat, lon) in enumerate(todo, 1):
         lang = COUNTRY_WIKI.get(d.get("iso2"), "en")
         city, country = d.get("city"), d.get("country")
-        best, route = pick(city, lat, lon, by_title(city, lang), "title"), "title"
-        if not best:
-            best = pick(city, lat, lon, by_search(city, country, lang), "search")
-            route = "search"
-        if not best:
-            best = pick(city, lat, lon, geosearch(lat, lon, lang), "geo")
-            route = "geo"
-        if best and best.get("url"):
+        best = route = None
+        try:
+            for route, find in (("title", lambda: by_title(city, lang)),
+                                ("search", lambda: by_search(city, country, lang)),
+                                ("geo", lambda: geosearch(lat, lon, lang))):
+                best = pick(city, lat, lon, find(), route)
+                if best and best.get("url") and ART.about(d, [best["url"]]):
+                    break
+                best = None
+        except ART.Refused as exc:
+            _api_errors.append(str(exc))
+            print(f"  STOPPED at {n} of {len(todo)}: {exc}")
+            break
+        if best:
             out[did] = {"url": best["url"], "title": best["title"],
                         "wiki": lang, "via": route}
             hits += 1

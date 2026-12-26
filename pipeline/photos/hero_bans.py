@@ -29,8 +29,11 @@ from urllib.parse import unquote
 BANS = (
     ("portrait", ("portrait", "official portrait", "prime minister", "official photo",
                   "member of parliament", "constituency")),
-    ("emblem", ("flag", "coat of arms", "badge", "wappen", "emblem", "seal of", "blason")),
-    ("map", ("map", "locator", "location map", "postcode", "dialling", "dialing")),
+    ("emblem", ("flag", "coat of arms", "badge", "wappen", "emblem", "seal of", "blason",
+                "armoiries", "drapeau", "escudo", "bandera", "stemma", "bandiera", "bandeira", "brasao",
+                "flagge", "vaakuna", "vapen", "gemeentewapen")),
+    ("map", ("map", "locator", "location map", "postcode", "dialling", "dialing",
+             "situacion", "satellite")),
     ("svg", ("svg",)),
     ("animal", ("grizzly", "bear")),
     ("not_photo", ("logo", "signature", "stamp", "banknote", "coin")),
