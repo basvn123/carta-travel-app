@@ -31,6 +31,7 @@
 import { parseIntent } from './intent.js';
 import { bindFollowUp } from './followup.js';
 import { needOf, perhapsNeed } from './need.js';
+import { asksTrip, whereIs } from './needTalk.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
 import { askable, joinIntents, placeOf, refines, shapeOf } from './view.js';
@@ -72,16 +73,25 @@ function scoped(intent, on, { vocab, lang, now }) {
   return intent;
 }
 
-/** Somebody in need is seen before anything else (need.js). Not sure, or said just before (`turn.after`): the answer, with the help line beside it. */
+const onlyHelp = (q, need, cc) => ({ q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope: { kind: 'need', need, cc }, lookUp: null, outside: null, place: null, about: false });
+
+/**
+ * Somebody in need is seen before anything else (need.js). A sure line gets the
+ * help alone. After one the help stays the answer, unless the line is plainly
+ * about a trip (needTalk.js): then the answer, with the help beside it. Not
+ * sure: the answer, with the help beside it. `cc`: the country they say they are in.
+ */
 export function readQuestion(turn, ctx) {
   const need = needOf(turn.q);
-  if (need?.sure) {
-    const scope = { kind: 'need', need: need.kind };
-    return { q: turn.q, intent: { type: 'find', facets: {}, budget: {}, places: [], compare: [], unknown: [], text: '' }, kind: null, size: null, shape: 'need', scope, lookUp: null, outside: null, place: null, about: false };
-  }
+  const before = turn.after && turn.after.kind !== 'perhaps' ? turn.after : null;
+  const cc = need || before ? [...(before?.said || []), turn.q].reduce((was, q) => whereIs(q, ctx) || was, null) : null;
+  if (need?.sure) return onlyHelp(turn.q, before && before.kind !== need.kind ? 'both' : need.kind, cc);
   const r = readTravel(turn, ctx);
-  if (need) return { ...r, help: need.kind, saidBefore: !!turn.after && turn.after !== 'perhaps' };
-  if (turn.after && turn.after !== 'perhaps') return { ...r, help: turn.after, saidBefore: true };
+  if (before) {
+    const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length });
+    return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, before.kind, cc);
+  }
+  if (need) return { ...r, help: need.kind, cc };
   return turn.after || perhapsNeed(turn.q) ? { ...r, perhaps: true } : r;
 }
 

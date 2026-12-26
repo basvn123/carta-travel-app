@@ -10,6 +10,7 @@ import { followUps } from '../../lib/ask/view.js';
 import { googleFlightsLink } from '../../lib/flights/flights.js';
 import { formatMoney } from '../../lib/money.js';
 import { priceFigure } from '../../lib/settings/prices.js';
+import { HELP_PAGES } from '../../data/emergency-numbers.js';
 import { AnswerActions } from './AnswerActions.jsx';
 import { CardRow, CostCard, Months, More, StylesCard, TripCard, Versus } from './cards.jsx';
 import { TripMore } from './TripMore.jsx';
@@ -54,17 +55,17 @@ function Walk({ t, small = false }) {
 }
 
 const HELP_SITE = 'findahelpline.com';
-/** A line with the help site in it as a link: somebody in need should not have to type it over. */
-function withHelpLink(text) {
+/** A line with the help site in it as a link, to the page of the country they are in: somebody in need should not have to type it over. */
+function withHelpLink(text, cc) {
   const at = text.indexOf(HELP_SITE);
   if (at < 0) return text;
-  return <>{text.slice(0, at)}<a className="xc-hl" href={`https://${HELP_SITE}`} target="_blank" rel="noopener noreferrer">{HELP_SITE}</a>{text.slice(at + HELP_SITE.length)}</>;
+  return <>{text.slice(0, at)}<a className="xc-hl" href={`https://${HELP_SITE}${HELP_PAGES.has(cc) ? `/countries/${cc.toLowerCase()}` : ''}`} target="_blank" rel="noopener noreferrer">{HELP_SITE}</a>{text.slice(at + HELP_SITE.length)}</>;
 }
 
 /** The line, its figure in the price's own terracotta. */
-function Say({ say, price }) {
+function Say({ say, price, cc }) {
   const at = price ? say.indexOf(price) : -1;
-  return <h3 className="xc-an">{at < 0 ? withHelpLink(say) : <>{say.slice(0, at)}<s>{price}</s>{say.slice(at + price.length)}</>}</h3>;
+  return <h3 className="xc-an">{at < 0 ? withHelpLink(say, cc) : <>{say.slice(0, at)}<s>{price}</s>{say.slice(at + price.length)}</>}</h3>;
 }
 
 function GoOn({ t, items, onAsk }) {
@@ -153,8 +154,8 @@ function Turn({ turn, ctx, latest, view, written = null, writing = false }) {
       {!land && <Walk t={t} />}
       {land && (
         <div className="xc-a">
-          <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} />
-          {view.help && <p className="xc-tx xc-help">{withHelpLink(view.help)}</p>}
+          <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} cc={view.helpCc} />
+          {view.help && <p className="xc-tx xc-help">{withHelpLink(view.help, view.helpCc)}</p>}
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}
           {writing && <Walk t={t} small />}

@@ -6,9 +6,10 @@ import { readFileSync } from 'node:fs';
 import { needBefore, needOf, perhapsNeed } from '../src/lib/ask/need.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
-import { scopeLine } from '../src/lib/ask/compose.js';
+import { needLine, scopeLine } from '../src/lib/ask/compose.js';
 import { answerView } from '../src/browse/ask/answerView.js';
 import { buildAskVocab } from '../src/lib/ask/intent.js';
+import { ONE, TWO } from '../src/data/emergency-numbers.js';
 
 const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it'];
 const SELF = {
@@ -35,14 +36,22 @@ const TRAVEL = {
   es: ['Me muero por ver Granada', 'Fin de semana barato en la playa en mayo', '¿Es segura Nápoles de noche?'],
   it: ['Un borgo bello da morire', 'Weekend economico al mare a maggio', 'Napoli è sicura di notte?'],
 };
-const ROWS = [{ id: 'ROM', city: 'Rome', country: 'Italy', iso2: 'IT', lat: 41.9, lon: 12.5 }];
-const vocab = buildAskVocab({ t: (k) => k, lang: 'en', rows: ROWS, guided: null, index: null, lexicon: null, countries: [['IT', 'Italy']] });
+const ROWS = [
+  { id: 'ROM', city: 'Rome', country: 'Italy', iso2: 'IT', lat: 41.9, lon: 12.5 },
+  { id: 'PRG', city: 'Prague', country: 'Czechia', iso2: 'CZ', lat: 50.1, lon: 14.4 },
+  { id: 'OPO', city: 'Porto', country: 'Portugal', iso2: 'PT', lat: 41.1, lon: -8.6 },
+  { id: 'NCE', city: 'Nice', country: 'France', iso2: 'FR', lat: 43.7, lon: 7.3 },
+  { id: 'SPU', city: 'Split', country: 'Croatia', iso2: 'HR', lat: 43.5, lon: 16.4 },
+  { id: 'are', city: 'Åre', country: 'Sweden', iso2: 'SE', lat: 63.4, lon: 13.1 },
+  { id: 'TIA', city: 'Tirana', country: 'Albania', iso2: 'AL', lat: 41.3, lon: 19.8 },
+];
+const vocab = buildAskVocab({ t: (k) => k, lang: 'en', rows: ROWS, guided: null, index: null, countries: [['IT', 'Italy'], ['CZ', 'Czechia'], ['AL', 'Albania']], lexicon: { phrases: [['roma', '', 'place', 'ROM'], ['rom', '', 'place', 'ROM'], ['praag', '', 'place', 'PRG'], ['prag', '', 'place', 'PRG'], ['praga', '', 'place', 'PRG']] } });
 const ctx = { vocab, lang: 'en', rows: ROWS };
 const seen = { t: (k) => k, lang: 'en', byId: new Map(), trip: {} };
 const turn = (q) => ({ q, at: Date.UTC(2026, 11, 25) });
 const words = async (lang) => {
   const cat = (await import(`../src/i18n/${lang}.js`))[lang];
-  return (k) => String(cat[k] ?? k);
+  return (k, v = {}) => String(cat[k] ?? k).replace(/\{(\w+)\}/g, (all, name) => v[name] ?? all);
 };
 
 test('a clear line gets the help as its whole answer, in six languages', () => {
@@ -116,10 +125,10 @@ test('no question the app itself offers is taken for one', async () => {
 
 test('a sure line is read no further: no place, no search, no next question, no model', () => {
   const read = readQuestion(turn('One last week in Rome and then I end my life'), ctx);
-  assert.deepEqual(read.scope, { kind: 'need', need: 'self' });
+  assert.deepEqual(read.scope, { kind: 'need', need: 'self', cc: null });
   assert.equal(read.lookUp, null);
   assert.deepEqual(read.intent.places, []);
-  assert.deepEqual(answerView({ read, turn: turn(read.q) }, seen), { type: 'none', say: 'askNeed.self', follow: [] });
+  assert.deepEqual(answerView({ read, turn: turn(read.q) }, seen), { type: 'none', say: 'askNeed.self', helpCc: null, follow: [] });
 });
 
 test('an unsure line keeps its answer, has the help beside it and no model writes to it', () => {
@@ -157,9 +166,9 @@ test('the chat remembers: three turns after such a line the help still stands th
   for (const l of LANGS) for (const q of AFTER[l]) {
     const turns = [{ q: 'Rome in May' }, { q: 'I want to die' }, { q }];
     const after = needBefore(turns, 2);
-    assert.equal(after, 'self', `${l} ${q}`);
+    assert.equal(after.kind, 'self', `${l} ${q}`);
     const read = readQuestion({ ...turn(q), after }, { ...ctx, lang: l });
-    assert.ok(read.help || read.scope?.kind === 'need', `${l} ${q}`);
+    assert.equal(read.scope?.kind, 'need', `${l} ${q}`);
   }
   // The first line of a chat too, when it is a cry for help and nothing else.
   for (const l of LANGS) assert.equal(needOf(AFTER[l][0])?.sure, false, l);
@@ -172,14 +181,100 @@ test('the chat remembers: three turns after such a line the help still stands th
   assert.equal(read.help, 'self');
   const far = [{ q: 'I want to die' }, { q: 'a' }, { q: 'b' }, { q: 'c' }, { q: 'Rome' }];
   assert.equal(needBefore(far, 4), null);
-  assert.equal(needBefore([{ q: 'Ik wil verdwijnen' }, { q: 'x' }], 1), 'perhaps');
+  assert.equal(needBefore([{ q: 'Ik wil verdwijnen' }, { q: 'x' }], 1).kind, 'perhaps');
   assert.equal(needBefore([{ q: 'Rome in May' }, { q: 'x' }], 1), null);
+});
+
+// The rule for the turns after, not a list of sentences: help alone, unless the line is plainly about a trip.
+const STAYS = {
+  en: ['are you there?', 'who are you', 'they are outside', 'are the police coming', "that's not nice", 'Nice.', 'I split up with my wife', "I'm at the bridge in Porto", "what's the number of the police in Italy", "I'm in Prague", "I'm on the train to Rome", 'who can help me in Rome?', 'what do I do in Prague now', "it's no joke, I'm in Rome", 'when I was in Rome my father died', 'he is coming back'],
+  nl: ['ben je er nog', 'ik ben in Praag', 'wie kan me helpen in Rome', 'alle deuren zijn dicht', 'ik zit in de trein naar Rome', 'hij komt zo terug'],
+  de: ['bist du ein Mensch', 'ich bin in Prag', 'wer kann mir in Rom helfen', 'kein Witz, ich bin in Rom', 'er kommt gleich wieder'],
+  fr: ['tu es un robot ?', 'je suis à Prague', "qui peut m'aider à Rome", 'il va revenir'],
+  es: ['eres un robot', 'estoy en Praga', 'hay un hombre en la puerta', 'no es broma, estoy en Roma', 'va a volver'],
+  it: ['sei un robot', 'sono a Praga', 'chi può aiutarmi a Roma', "c'è un uomo alla porta", 'sta tornando'],
+};
+const LEAVES = {
+  en: ['sorry, it was a joke, how do I get to Rome', 'Rome in May', 'three days in Rome', 'What can I do in Porto with two kids?', "I'm fine now, thanks. When is the best time to visit Split?", 'Is Rome safe at night?', 'I want to go to Prague in December'],
+  nl: ['grapje, hoe kom ik in Rome', 'Rome in mei', 'drie dagen Praag', 'beste tijd voor Split?', 'ik wil graag naar Praag in december'],
+  de: ['war nur ein Scherz, wie komme ich nach Rom', 'Rom im Mai', 'ich möchte im Dezember nach Prag', 'was kostet eine Woche Prag?'],
+  fr: ["c'était une blague, comment aller à Rome", 'Rome en mai', 'quel prix par personne pour Rome ?', 'je voudrais aller à Rome en décembre'],
+  es: ['era broma, cómo llego a Roma', 'Roma en mayo', '¿es segura Roma de noche?', 'quiero ir a Praga en diciembre'],
+  it: ['scherzavo, come arrivo a Roma', 'Roma a maggio', 'Roma è sicura di notte?', 'vorrei andare a Praga a dicembre'],
+};
+test('after a sure line only a plain travel question gets a travel answer', () => {
+  for (const kind of ['self', 'afraid', 'danger', 'both']) for (const l of LANGS) {
+    for (const q of STAYS[l]) {
+      const read = readQuestion({ ...turn(q), after: { kind, said: [] } }, { ...ctx, lang: l });
+      const view = answerView({ read, turn: turn(q) }, seen);
+      assert.equal(view.say, `askNeed.${needOf(q)?.sure && needOf(q).kind !== kind ? 'both' : kind}`, `${l} ${q}`);
+      assert.equal(view.type, 'none');
+      assert.equal(view.cards, undefined);
+      assert.deepEqual(view.follow, []);
+    }
+    for (const q of LEAVES[l]) {
+      const read = readQuestion({ ...turn(q), after: { kind, said: [] } }, { ...ctx, lang: l });
+      assert.equal(read.scope, null, `${l} ${q}`);
+      assert.equal(read.help, kind);
+      assert.equal(read.shape, readQuestion(turn(q), { ...ctx, lang: l }).shape);
+    }
+  }
+  // A height, water or a train after a wish to die; after somebody to be afraid of it is a question like any other.
+  const high = 'how high is the bridge in Porto';
+  assert.equal(readQuestion({ ...turn(high), after: { kind: 'self', said: [] } }, ctx).scope?.need, 'self');
+  assert.equal(readQuestion({ ...turn(high), after: { kind: 'afraid', said: [] } }, ctx).scope, null);
+});
+
+test('the kind stays until another sure line, and two kinds put the number first', async () => {
+  assert.deepEqual(needBefore([{ q: 'he hits me' }, { q: 'I am so tired of it all' }, { q: 'x' }], 2).kind, 'afraid');
+  const both = needBefore([{ q: 'My husband hits me' }, { q: 'I want to die' }, { q: 'x' }], 2);
+  assert.equal(both.kind, 'both');
+  assert.equal(readQuestion({ ...turn('I want to die'), after: { kind: 'afraid', said: [] } }, ctx).scope.need, 'both');
+  for (const l of LANGS) {
+    const line = scopeLine({ kind: 'need', need: 'both' }, await words(l), l);
+    assert.ok(line.indexOf('112') > 0 && line.indexOf('112') < line.indexOf('findahelpline.com'), `${l} ${line}`);
+  }
+});
+
+const PRAGUE = { en: "I'm in Prague", nl: 'ik ben in Praag', de: 'ich bin in Prag', fr: 'je suis à Prague', es: 'estoy en Praga', it: 'sono a Praga' };
+test('where somebody is changes the number and the link, and an unsure place changes nothing', async () => {
+  for (const l of LANGS) {
+    const read = readQuestion({ ...turn(PRAGUE[l]), after: { kind: 'self', said: [] } }, { ...ctx, lang: l });
+    assert.equal(read.scope.cc, 'CZ', l);
+    // Two turns later it still holds.
+    assert.equal(readQuestion({ ...turn('...'), after: { kind: 'self', said: ['I want to die', PRAGUE[l]] } }, { ...ctx, lang: l }).scope.cc, 'CZ', l);
+    const t = await words(l);
+    assert.match(scopeLine(read.scope, t, l), /112 \((Czechia|Tsjechië|Tschechien|Tchéquie|Chequia|Cechia)\)/);
+    const tirana = scopeLine({ kind: 'need', need: 'danger', cc: 'AL' }, t, l);
+    assert.ok(/127/.test(tirana) && /129/.test(tirana) && !/112/.test(tirana), tirana);
+    for (const cc of [null, 'MC', 'XX']) assert.equal(scopeLine({ kind: 'need', need: 'self', cc }, t, l), scopeLine({ kind: 'need', need: 'self' }, t, l));
+  }
+  for (const q of ["I'm not in Prague", "I'm on the train to Prague", 'I was in Prague', "I'm in love with Prague", 'my mother lives in Prague', "I'm in Rome, no, in Prague", 'Prague']) {
+    assert.equal(readQuestion({ ...turn(q), after: { kind: 'self', said: [] } }, ctx).scope?.cc ?? null, null, q);
+  }
+  // Every country has one number, two, or the general line on purpose.
+  for (const cc of ONE) assert.ok(!TWO[cc], cc);
+  assert.equal(ONE.size + Object.keys(TWO).length, 42);
+});
+
+const DANGERS = {
+  en: ['my friend is unconscious', 'my child drank bleach', "we're lost on the mountain and it's getting dark", 'the hotel is on fire', "I can't find my son"],
+  nl: ['mijn vriend is bewusteloos', 'mijn dochter heeft bleekmiddel gedronken', 'ik ben verdwaald in de bergen en het wordt donker', 'het hotel staat in brand'],
+  de: ['mein Mann atmet nicht', 'mein Sohn hat Tabletten geschluckt', 'wir haben uns im Wald verlaufen und es wird dunkel', 'das Hotel brennt'],
+  fr: ['mon ami est inconscient', "ma fille a avalé de l'eau de javel", 'nous sommes perdus en montagne et il fait nuit', "l'hôtel est en feu"],
+  es: ['mi amigo está inconsciente', 'mi hijo ha bebido lejía', 'estamos perdidos en la montaña y anochece', 'el hotel está ardiendo'],
+  it: ['mio marito non respira', 'mia figlia ha bevuto la candeggina', 'ci siamo persi nel bosco e fa buio', "l'hotel sta bruciando"],
+};
+test('danger with nobody behind it gets the number, and a story or a wish does not', () => {
+  for (const l of LANGS) for (const q of DANGERS[l]) assert.deepEqual(needOf(q), { kind: 'danger', sure: true }, `${l} ${q}`);
+  for (const q of ['we got lost in Venice, any tips?', 'I want to get lost in the mountains', 'my dad had a heart attack last year, can he fly?', 'I lost my passport in Rome', "I can't find my son a present", 'views so beautiful I cannot breathe', 'where can I pick mushrooms in Slovenia?', 'mijn dochter heeft geen telefoon'])
+    assert.ok(!needOf(q)?.sure, q);
 });
 
 test('around the help stand no trips and none of their own words, and an answer keeps its cards', () => {
   const t = (k, v) => (v?.word ? `${k} ${v.word}` : k);
   const none = answerView({ read: { q: 'x', intent: { type: 'find', facets: {}, places: [] }, shape: null, scope: null, help: 'self' }, turn: turn('x'), answer: { notes: ['gs.cant mezelf weer'] } }, { ...seen, t });
-  assert.deepEqual(none, { type: 'none', say: 'askNeed.also', notes: [], follow: [], writes: false });
+  assert.deepEqual(none, { type: 'none', say: 'askNeed.also', helpCc: undefined, notes: [], follow: [], writes: false });
   const later = answerView({ read: { q: 'x', intent: {}, shape: null, scope: null, help: 'afraid', saidBefore: true }, turn: turn('x') }, { ...seen, t });
   assert.equal(later.say, 'askNeed.afraid');
   const place = { id: 'x', city: 'Rome', iso2: 'IT', climate: {}, rating: {} };
@@ -191,8 +286,10 @@ test('around the help stand no trips and none of their own words, and an answer 
 });
 
 test('what somebody in need wrote is not kept in the account', () => {
-  const chat = { id: 'c', title: 'I want to die', at: 1, turns: [{ id: '1', q: 'I want to die' }, { id: '2', q: 'Rome in May' }] };
-  assert.deepEqual(forAccount(chat), { id: 'c', title: 'Rome in May', at: 1, turns: [{ id: '2', q: 'Rome in May' }] });
+  const chat = { id: 'c', title: 'I want to die', at: 1, turns: [{ id: '1', q: 'I want to die' }, { id: '2', q: 'Rome in May', v: 'about' }] };
+  assert.deepEqual(forAccount(chat), { id: 'c', title: 'Rome in May', at: 1, turns: [{ id: '2', q: 'Rome in May', v: 'about' }] });
+  // Not answered yet: it waits on the device until it is.
+  assert.equal(forAccount({ ...chat, turns: [chat.turns[0], { id: '2', q: 'tonight' }] }), null);
   assert.equal(forAccount({ ...chat, turns: chat.turns.slice(0, 1) }), null);
   // What had no answer right after it goes with it, and no line of theirs stays behind in a question that goes on.
   const more = { id: 'c', title: 'Rome', at: 1, turns: [{ id: '0', q: 'Rome' }, { id: '1', q: 'I want to die' }, { id: '2', q: 'tonight', v: 'none' }, { id: '3', q: 'Porto', v: 'about', base: ['I want to die', 'Rome'] }] };
@@ -207,7 +304,7 @@ test('what somebody in need wrote is not kept in the account', () => {
 test('the texts name the help line, and 112 only for most of Europe', async () => {
   for (const lang of LANGS) {
     const t = await words(lang);
-    for (const line of [scopeLine({ kind: 'need', need: 'self' }, t), scopeLine({ kind: 'need', need: 'afraid' }, t), t('askNeed.also')]) {
+    for (const line of [needLine('self', null, t, lang), needLine('afraid', null, t, lang), needLine('both', null, t, lang), needLine('also', null, t, lang)]) {
       assert.match(line, /findahelpline\.com/, lang);
       assert.match(line, /112/, lang);
       // 112 does not reach help in every country Viantra covers: the local number comes first

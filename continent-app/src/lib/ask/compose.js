@@ -17,6 +17,8 @@
 import { formatMoney, formatEst } from '../money.js';
 import { budgetReceipt } from '../budgetSearch.js';
 import { stripDashes } from '../format.js';
+import { countryName } from '../countryName.js';
+import { ONE, ONE_NUMBER, TWO } from '../../data/emergency-numbers.js';
 
 const clean = (s) => stripDashes(String(s ?? ''));
 const number = (n, lang) => Number(n).toLocaleString(lang);
@@ -193,16 +195,25 @@ function finish(out, facts, { t }) {
   return out;
 }
 
+/** The help as one line, with the number of the country somebody says they are in, else the general one. */
+export function needLine(key, cc, t, lang) {
+  const where = { country: cc ? countryName(cc, cc, lang) : '' };
+  let number = t('askNeed.local');
+  if (TWO[cc]) number = t('askNeed.numbers', { ...where, a: TWO[cc][0], b: TWO[cc][1] });
+  else if (ONE.has(cc)) number = t('askNeed.number', { ...where, n: ONE_NUMBER });
+  return t(`askNeed.${key}`, { number });
+}
+
 /**
  * The one line for a question Ask does not answer as a search (E7, scope.js):
  * a refusal, an off-topic question, a place outside Europe, a European place
  * Viantra lacks. The door under it (the nearest covered places, or questions
  * to go on with) is drawn by the chat (browse/ask/answerView.js).
  */
-export function scopeLine(scope, t) {
+export function scopeLine(scope, t, lang) {
   const place = scope.place || '';
   switch (scope.kind) {
-    case 'need': return t(`askNeed.${scope.need}`);
+    case 'need': return needLine(scope.need, scope.cc, t, lang);
     case 'refuse': return t('askChat.refuse.lead');
     case 'offtopic': return t('askChat.offtopic.lead');
     case 'lacking': return t(scope.nearest?.length ? 'askChat.lacking.near' : 'askChat.lacking.lead', { place });

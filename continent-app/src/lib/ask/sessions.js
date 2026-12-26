@@ -74,8 +74,8 @@ export function upsertChat(list, chat) {
  */
 export function forAccount(chat) {
   const all = chat.turns || [];
-  // What came right after such a line and had no answer ("tonight") belongs to it.
-  const near = (t, i) => !needOf(t.q)?.sure && !(t.v === 'none' && ['self', 'afraid'].includes(needBefore(all, i)));
+  // What came right after such a line and has no travel answer, or none yet ("tonight"), belongs to it.
+  const near = (t, i) => !needOf(t.q)?.sure && !((!t.v || t.v === 'none') && (needBefore(all, i)?.kind || 'perhaps') !== 'perhaps');
   // An earlier line that a question goes on from stands in it too.
   const clean = (t) => (t.base?.some((q) => needOf(q)?.sure) ? { ...t, base: t.base.filter((q) => !needOf(q)?.sure) } : t);
   const turns = all.filter(near).map(clean);

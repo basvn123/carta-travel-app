@@ -25,7 +25,7 @@ import { figureWords, outdoorVm, placeVm } from '../explore/front/viewModels.js'
 import { kmBetween } from '../../lib/guidedSearch.js';
 import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
-import { scopeLine, unknownNote } from '../../lib/ask/compose.js';
+import { needLine, scopeLine, unknownNote } from '../../lib/ask/compose.js';
 import {
   asksCar, countLine, followUps, nounOf, tripLine, versusLine, whenLine,
 } from '../../lib/ask/view.js';
@@ -364,7 +364,7 @@ function budgetView({ facts, answer, read }, ctx, w) {
 function scopeView(scope, ctx, w) {
   const { t, lang, byId, trip } = ctx;
   // Somebody in need gets the help and no next question.
-  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t), follow: [] };
+  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc, follow: [] };
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);
@@ -379,14 +379,16 @@ function scopeView(scope, ctx, w) {
 
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
-  const { help, saidBefore, perhaps, scope } = made.read;
+  const { help, cc, saidBefore, perhaps, scope } = made.read;
   // Perhaps somebody in need: the help stands right under the headline, and no model writes to the line.
   if (!help && !(perhaps && !scope && (view.type === 'none' || view.unread))) return view;
-  const also = ctx.t('askNeed.also');
+  const say = (key) => needLine(key, cc, ctx.t, ctx.lang);
+  // Out in the dark a help line is no use, the number is.
+  const also = say(help === 'danger' ? 'danger' : 'also');
   // Nothing to show: no trips to go on with, and not their own words handed back as a word we lack.
-  if (view.type === 'none' && !view.cards?.length) return { type: 'none', ...(help ? { say: saidBefore ? ctx.t(`askNeed.${help}`) : also } : { say: view.say, help: also }), notes: [], follow: [], writes: false };
+  if (view.type === 'none' && !view.cards?.length) return { type: 'none', ...(help ? { say: saidBefore ? say(help) : also } : { say: view.say, help: also }), helpCc: cc, notes: [], follow: [], writes: false };
   const cant = help && made.facts ? unknownNote(made.facts.intent, ctx.t) : null;
-  return { ...view, help: also, writes: false, ...(cant ? { notes: (view.notes || []).filter((n) => n !== cant) } : {}) };
+  return { ...view, help: also, helpCc: cc, writes: false, ...(cant ? { notes: (view.notes || []).filter((n) => n !== cant) } : {}) };
 }
 
 function viewOf(made, ctx) {

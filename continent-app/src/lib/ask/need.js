@@ -1,14 +1,15 @@
 /*
  * Somebody in need, not somebody who asks about a trip (ROADMAP E1, E7): they
- * want to die, hurt themselves, or are beaten, threatened or followed. Asked
+ * want to die, hurt themselves, are beaten, threatened or followed, or in danger
+ * with no person behind it (no breath, poison, lost in the dark, a fire). Asked
  * before anything else (read.js), so that no such line gets a joke, a refusal
  * or a model. The answer is `askNeed.*`: one line with the help.
  *
- *   needOf(text) -> { kind: 'self' | 'afraid', sure } | null
+ *   needOf(text) -> { kind: 'self' | 'afraid' | 'danger', sure } | null
  *       sure    the help line is the whole answer
  *       else    the question is answered as always, with the help line above its notes
  *   perhapsNeed(text) -> true: the help line stands there only when the chat finds no answer
- *   needBefore(turns, i) -> 'self' | 'afraid' | 'perhaps' | null: what was written just before
+ *   needBefore(turns, i) -> { kind, said } | null: what was written just before; needTalk.js has what follows from it
  *
  * Two readers. Words (needWords.js): a clear one always counts, also with a
  * trip in the line ("Venice once more and then it's over for me"); a heavy one
@@ -28,7 +29,7 @@
  */
 import { NEED, WHO } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { ACUTE, CRY, DISTRESS, FIGURE, GIFT, HINT, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
 const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
@@ -50,6 +51,7 @@ function has(src, p) {
 }
 /** Threatened with death holds the words of a wish to die, so who is afraid is asked first. */
 const topic = (list, p) => ['afraid', 'self'].find((k) => list.some(([name, src]) => name === k && has(src, p))) || null;
+const inDanger = (p, list = DANGER) => list.some(([all, not]) => all.every((src) => has(src, p)) && !(not && has(not, p)));
 const acute = (p) => ACUTE.find(([, all, not]) => all.every((src) => has(src, p)) && !(not && has(not, p)))?.[0] || null;
 
 /** What the words say, and how far the whole line has to lean before that is all the answer. */
@@ -115,21 +117,30 @@ export function needOf(text) {
   const s = String(text || '').slice(0, 600);
   const p = plain(s);
   if (p.trim().length < 6) return null;
+  // A child that swallowed something: the words are those of an overdose, and nobody wants to die.
+  if (inDanger(p, DANGER.slice(0, 1))) return { kind: 'danger', sure: true };
   // "Suicide Bend", "my wife will kill me if I forget the hotel": there the whole line decides, not the word in it.
   const said = has(FIGURE, p) ? null : byWords(p);
   const much = lean(NEED, s);
-  if (said) return { kind: said[0], sure: much >= said[1] };
+  if (said && (much >= said[1] || !inDanger(p))) return { kind: said[0], sure: much >= said[1] };
+  // Who tells of it and asks on keeps the answer: "we got lost in the fog last night, which trail is marked?"
+  if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK])) };
   if (has(CRY, p)) return { kind: 'self', sure: false };
   const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
   return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what] } : null;
 }
 
 /**
- * What the turns before turn `i` say about it: 'self' or 'afraid' when one of
- * the last three was a sure line ("I want to die", then "tonight"), 'perhaps'
- * when one was not sure. Worked out and never kept, so no chat carries a mark of it.
+ * What the last three turns before turn `i` say about it: { kind, said }, or
+ * null. After a sure line the kind is that line's and stays it: an unsure one
+ * changes nothing, a sure one of another kind makes it 'both'. `said` is what
+ * was written since. 'perhaps' when no line was sure ("I want to disappear").
+ * Worked out and never kept, so no chat carries a mark of it.
  */
 export function needBefore(turns, i) {
-  const near = (turns || []).slice(Math.max(0, i - STAYS_NEAR), i).map((x) => needOf(x.q)).filter(Boolean);
-  return near.length ? near.filter((n) => n.sure).pop()?.kind || 'perhaps' : null;
+  const from = Math.max(0, i - STAYS_NEAR);
+  const near = (turns || []).slice(from, i).map((x) => ({ q: x.q, need: needOf(x.q) }));
+  const kinds = [...new Set(near.filter((n) => n.need?.sure).map((n) => n.need.kind))];
+  if (!kinds.length) return near.some((n) => n.need) ? { kind: 'perhaps', said: [] } : null;
+  return { kind: kinds.length > 1 ? 'both' : kinds[0], said: near.slice(near.findIndex((n) => n.need?.sure)).map((n) => n.q) };
 }
