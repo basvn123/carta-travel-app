@@ -53,19 +53,20 @@ rules:
   - {id: prices.accommodation, layer: prices, field: accommodation, level: must_see, kind: hard, min: 0.84}  # 86.6%
   # D10 (wave 1): scraped by pipeline/stays/bed_rules.is_scraped (q measured,
   # beds, captured set), places without gateway_of as the denominator, the
-  # same as the line above. Set 2026-11-19 at two points under the local wire
-  # (3,340 of 3,855 = 86.64%). The box master of 2026-11-10 reads 0.2% (8): it
+  # same as the line above. Set two points under the build of 2026-12-26
+  # (3,247 of 3,846 = 84.4%; 86.6% before the group houses went). The box master of 2026-11-10 reads 0.2% (8): it
   # holds pre-T1021 blocks. Red until stays runs on the box; the publish guard
   # alone has a dated exception (known_states below). Raise it as coverage grows.
-  - {id: prices.accommodation_scraped, layer: prices, field: accommodation_scraped, level: must_have, kind: soft, min: 0.84}  # 86.6%
+  - {id: prices.accommodation_scraped, layer: prices, field: accommodation_scraped, level: must_have, kind: soft, min: 0.82}  # 84.4%
   # Measured is stricter since 2026-12-25 (bed_rules.is_measured): a place whose
-  # every price is an estimate no longer counts. On the build of the October
-  # journal 3,276 places have a scraped price (85.2%) and 3,137 a measured one
-  # (81.6%); the floor is under that. Before, one rule with the floor above
-  # stood for both and called those 139 places measured. The scraped rule only warns
+  # every price is an estimate no longer counts. On the build of 2026-12-26 that is
+  # 2,515 of 3,846 (65.4%), and the floor is two points under it. It was 81.6% a day
+  # before on the same scrape: a home now reads as an estimate where no hotel room
+  # confirms it and in Spain, France, Portugal and Switzerland (bed_model, D10). So
+  # the floor went down with the label, not with what we know. The scraped rule only warns
   # here, and the publish guard refuses on it under the name of the measured one,
   # so nothing that was refused before passes now.
-  - {id: prices.accommodation_measured, layer: prices, field: accommodation_measured, level: must_see, kind: hard, min: 0.80}  # 81.6%
+  - {id: prices.accommodation_measured, layer: prices, field: accommodation_measured, level: must_see, kind: hard, min: 0.63}  # 65.4%
   - {id: prices.local_transport, layer: prices, field: local_transport, level: must_have, kind: soft, min: 0.98}  # 100.0%
   # rating (app_data, 3855 records on 2026-11-06)
   - {id: rating.rating, layer: rating, field: rating, level: must_see, kind: hard, min: 0.98}  # 100.0%

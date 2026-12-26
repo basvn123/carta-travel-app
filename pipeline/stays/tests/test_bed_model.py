@@ -238,5 +238,12 @@ def test_a_new_method_does_not_hide_a_broken_scrape():
     few = dict(list(_world().items())[:3])
     fails = B.gates(few, ISO, {}, old, _man())[0]
     assert any("method places" in f for f in fails) and any("method coverage" in f for f in fails)
+    said = lambda n: B.gates(few, ISO, {}, old, _man(), explain=[{"key": "all:places", "old": 12, "new": n}])[0]
+    assert not any("method places" in f for f in said(3)) and any("method coverage" in f for f in said(3))
+    assert any("method places" in f for f in said(4)), "another number is another loss"
+    many, was = {f"PT{i}": _world()["PT0"] for i in range(3246)}, _man() | {"n": 3353}
+    real = [{"key": "all:places", "old": 3353, "new": 3269}]
+    lost = [f for f in B.gates(many, dict.fromkeys(many, "PT"), {}, old, was, explain=real)[0] if "method places" in f]
+    assert lost == ["method places: 3353 -> 3246"], "without the hostel run the named loss does not hold"
     gone = {"ES0": _world()["PT0"]}
     assert any("lost every price" in f for f in B.gates(gone, dict(ISO, ES0="ES"), {}, old, _man())[0])

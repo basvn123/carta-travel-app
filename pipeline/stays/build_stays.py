@@ -94,6 +94,7 @@ METHOD_TOWNS = 5              # a country tier with fewer towns is too thin to j
 METHOD_COVERAGE_DROP = 0.35   # share of the towns one tier may lose, overall and per country
 METHOD_LOSES = ("private",)   # except where the method drops towns on purpose (real_hostel)
 METHOD_PLACES_DROP = 0.02     # share of the places with any price
+METHOD_PLACES_NAMED = 0.003   # a named loss holds for this number: a build without the hostel run is 23 places short
 # The labels of a tier the town's own scraped properties stand behind.
 PRICED = ("measured", "modelled")
 SOURCES = ("booking", "hostelworld")
@@ -571,10 +572,10 @@ def load_prev():
     return None, m, str(V / "manifest.json") if m else None
 
 
-def explained(explain, key, new):
+def explained(explain, key, new, within=EXPLAIN_TOLERANCE):
     """A move passes when the explain file names it: same key, same new value (2%)."""
     return any(e.get("key") == key and e.get("new") is not None
-               and abs(e["new"] - new) <= EXPLAIN_TOLERANCE * max(abs(new), 1) for e in explain)
+               and abs(e["new"] - new) <= within * max(abs(new), 1) for e in explain)
 
 
 def move(old, new):
@@ -707,7 +708,8 @@ def method_change(fails, notes, rep, levels, p_levels, records, prev_manifest, c
                 and not (now and explained(explain, f"all:{k}:places", now))):
             hard.append(f"method coverage {k}: {before} -> {now}")
     n = prev_manifest.get("n") or 0
-    if n and len(records) < n * (1 - METHOD_PLACES_DROP):
+    if n and len(records) < n * (1 - METHOD_PLACES_DROP) and not explained(
+            explain, "all:places", len(records), METHOD_PLACES_NAMED):
         hard.append(f"method places: {n} -> {len(records)}")
     rep.append(f"\n## 5. New method (model {prev_manifest.get('model', 1)} -> {pm.MODEL}): "
                f"{len(soft)} moves are notes this once, {len(hard)} blocking\n")

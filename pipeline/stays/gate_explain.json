@@ -80,6 +80,14 @@
   "date": "2026-12-25"
  },
  {
+  "key": "all:places",
+  "old": 3353,
+  "new": 3269,
+  "reason": "84 places lose every price. 55 for the reasons counted on 2026-12-25 (a hotel list of another town, or a price no bed can have). 29 because the only price was the middle home of a list of group houses (Bridport 652 euro a night, Helston 630, Skipton 608). 52 of the 84 get an estimate or Airbnb's price in their place, 32 show no price yet",
+  "who": "data4 session, for the owner to read",
+  "date": "2026-12-26"
+ },
+ {
   "key": "SK:dorm:towns",
   "old": 9,
   "new": 5,
