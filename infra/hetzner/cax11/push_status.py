@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "pipeline" / "archive" / "manifest.yml"
 DERIVED = ROOT / "data" / "derived"
 # Box-local copies live in logs/status/ (gitignored; logs/ is never cleaned
-# wholesale), so weekly.sh's git reset leaves them and git status stays clean.
+# wholesale), so weekly.sh's code update leaves them and git status stays clean.
 STATUS_DIR = ROOT / "logs" / "status"
 WIRES_OUT = STATUS_DIR / "freshness_wires.json"
 LAST_RUN = STATUS_DIR / "last_run.json"

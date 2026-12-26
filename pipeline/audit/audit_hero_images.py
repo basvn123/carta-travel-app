@@ -87,7 +87,7 @@ BACKOFFS = [5, 15, 30]
 BATCH = 50                      # titles per API call (the anonymous limit)
 
 HEADERS = {
-    "User-Agent": "CartaTravelApp/1.0 (portfolio project; contact data@carta-europetravel.com)",
+    "User-Agent": "CartaTravelApp/1.0 (open-data destination catalogue)",
     "Accept": "application/json",
 }
 
@@ -447,17 +447,18 @@ def _km_pts(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(math.sqrt(h))
 
 
-def _hero_bans():
-    """The one ban list (D17), loaded by path: this file runs as a script, as
-    a module and from tests, and `photos` may not be importable as a package."""
+def _by_path(name):
+    """The ban list and the article rule (D17), loaded by path: this file runs as a
+    script, as a module and from tests, and `photos` may not be importable as a package."""
     import importlib.util as _u
-    spec = _u.spec_from_file_location("carta_hero_bans", Path(__file__).resolve().parents[1] / "photos" / "hero_bans.py")
+    spec = _u.spec_from_file_location("carta_" + name, Path(__file__).resolve().parents[1] / "photos" / (name + ".py"))
     mod = _u.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-HERO_BANS = _hero_bans()
+HERO_BANS = _by_path("hero_bans")
+ART = _by_path("place_article")
 
 
 def classify(file_title, meta, url=None, dest=None):
@@ -816,8 +817,13 @@ def lead_image(lang, en_title):
     return file_title_from_url(src)
 
 
-def best_replacement(d, meta_cache, exclude=(), coords_only=False):
+def best_replacement(d, meta_cache, exclude=(), coords_only=False, row=None):
     """The best photograph we can find for this destination, or None.
+
+    Only articles that are about the place are read (photos/place_article.py):
+    the one a person decided (`row`), else the place's own and the stored one
+    where they pass the rule. When none does, the coordinates decide. Raises
+    ART.Refused when the articles could not be asked.
 
     `exclude` is a set of File: titles this destination may not be given. It
     is how the dupes pass stops a place being handed back the photograph it is
@@ -844,11 +850,17 @@ def best_replacement(d, meta_cache, exclude=(), coords_only=False):
     # own article had no API-exposed lead image, and a region's photographs are
     # of somewhere else in it.
     own_title = re.sub(r"\s*\(.*?\)\s*", "", city or "").strip()
-    titles = [t for t in dict.fromkeys([own_title, stored_title]) if t]
+    titles, chosen = [], ART.pair_of((row or {}).get("article"))
+    if chosen and chosen[0] == "en":
+        titles = [chosen[1]]
+    elif not coords_only:
+        links = {f"https://en.wikipedia.org/wiki/{urllib.parse.quote(t.replace(' ', '_'), safe='/')}": t
+                 for t in (own_title, stored_title) if t}
+        titles = [links[u] for u in ART.about(d, list(links))]
     lat = d.get("city_lat") if d.get("city_lat") is not None else d.get("lat")
     lon = d.get("city_lon") if d.get("city_lon") is not None else d.get("lon")
 
-    if coords_only:
+    if coords_only or not titles:
         # Distance order IS the ranking here, so it is passed as `rank`: the
         # nearest photograph of a place is the likeliest to be of that place.
         # Deliberately not a wide net. Widening it to 9 km and 120 files was
@@ -864,7 +876,8 @@ def best_replacement(d, meta_cache, exclude=(), coords_only=False):
     #    "Views of Ronda" is a view of Ronda, decided by a human, and that is
     #    the whole question a hero has to get right. This did not exist before
     #    and it is why the ladder starts at 0.
-    views = view_candidates(city)
+    #    Only where the bare name is this place's: "Views of Lagos" is Nigeria.
+    views = view_candidates(city) if own_title in titles else []
 
     # 1. The lead image of the local-language article, then the English one.
     leads = []
@@ -1003,6 +1016,8 @@ def fix(dests, report, dry_run=False, limit=None, only=None, force_coord=False):
         named = [t for t in only if t in dests]
         targets = [t for t in targets if t in only] + [
             t for t in named if t not in targets]
+    reg = ART.registry()
+    targets = [t for t in targets if not ART.hero_decided(t, reg)]
     if limit:
         targets = targets[:limit]
     print(f"Looking for better heroes: {len(targets)} destinations")
@@ -1029,7 +1044,12 @@ def fix(dests, report, dry_run=False, limit=None, only=None, force_coord=False):
         if not d:
             continue
         old = (d.get("image") or {}).get("url")
-        rep = best_replacement(d, meta_cache, coords_only=did in by_coord)
+        try:
+            rep = best_replacement(d, meta_cache, coords_only=did in by_coord, row=ART.decided(did, reg))
+        except ART.Refused as exc:
+            print(f"  STOPPED at {n} of {len(targets)}: {exc}. The rest waits for the next audit.")
+            targets = targets[:n - 1]
+            break
         if not rep:
             kept.append(did)
             print(f"  [{n}/{len(targets)}] --   {d.get('city')}: nothing better found")
@@ -1143,6 +1163,8 @@ def dupes(dests, dry_run=False, only=None):
                 continue                   # same place, two spellings
             losers.append((i, keeper, url))
 
+    reg = ART.registry()
+    losers = [row for row in losers if not ART.hero_decided(row[0], reg)]
     if only:
         losers = [row for row in losers if row[0] in only]
     if not losers:
