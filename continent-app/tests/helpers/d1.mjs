@@ -19,5 +19,10 @@ export function d1() {
     };
     return s;
   };
-  return { db, DB: { prepare, batch: async (list) => list.forEach((s) => s.exec()) } };
+  // As on D1: all of a batch, or nothing.
+  const batch = async (list) => {
+    db.exec("BEGIN");
+    try { list.forEach((s) => s.exec()); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; }
+  };
+  return { db, DB: { prepare, batch } };
 }

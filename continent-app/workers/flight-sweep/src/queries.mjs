@@ -28,6 +28,19 @@ export const Q = {
   dormantKeys: 'SELECT origin || dest AS k FROM misses WHERE n >= ?',
   dormantPairs: 'SELECT origin, dest FROM misses WHERE n >= ?',
   dormantCount: 'SELECT COUNT(*) AS n FROM misses WHERE n >= ?',
+  // sweep: the known empties every minute, and once a day the list made anew.
+  // A weekday is on it when it never gave a fare and was asked three times, or
+  // once on a route that is empty four times out of five that half year.
+  known: 'SELECT k, days FROM known',
+  forgetKnown: 'DELETE FROM known',
+  learnKnown:
+    `INSERT INTO known (k, days)
+     SELECT w.origin || w.dest, SUM(1 << w.wd) FROM weekdays w
+     JOIN (SELECT origin, dest, wd >= 7 AS summer, SUM(asked) AS asked, SUM(fares) AS fares
+           FROM weekdays GROUP BY origin, dest, wd >= 7) r
+       ON r.origin = w.origin AND r.dest = w.dest AND r.summer = (w.wd >= 7)
+     WHERE w.fares < 0.5 AND (w.asked >= 3 OR (r.asked >= 5 AND r.fares <= 0.2 * r.asked))
+     GROUP BY w.origin, w.dest`,
   // GET /status with the token (by hand) and GET /have (the box, once per late-sweep pass)
   fareCount: 'SELECT COUNT(*) AS n FROM fares',
   faresFromDay: 'SELECT COUNT(*) AS n FROM fares WHERE date >= ?',
