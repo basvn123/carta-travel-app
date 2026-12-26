@@ -49,6 +49,20 @@ CREATE TABLE IF NOT EXISTS runs (
   jobs INTEGER, ok INTEGER, empty INTEGER, failed INTEGER, blocked INTEGER
 );
 
+-- D10 (2026-12-25): how often a route's weekday was asked and gave a fare, wd
+-- 0 to 6 (Sunday first) in winter and 7 to 13 from April to October, and once a
+-- day the ones that keep coming back empty, as bits per route (src/late.mjs).
+-- Undo: schema-down-2026-12-25.sql.
+CREATE TABLE IF NOT EXISTS weekdays (
+  origin TEXT NOT NULL,
+  dest TEXT NOT NULL,
+  wd INTEGER NOT NULL,
+  asked REAL NOT NULL,
+  fares REAL NOT NULL,
+  PRIMARY KEY (origin, dest, wd)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS known (k TEXT PRIMARY KEY, days INTEGER NOT NULL) WITHOUT ROWID;
+
 CREATE TABLE IF NOT EXISTS state (k TEXT PRIMARY KEY, v TEXT);
 
 -- Airlines seen in results (T516): name from Google; logo 1 = copied to R2
