@@ -2,7 +2,7 @@
 
 Since T1107 the box runs every pipeline task on a schedule, so a data run is no longer an owner step: the checks Claude does after each box run are in ROADMAP H9, and the data-lane exports that still need code are in ROADMAP D7, D10, D11 and D18 (owner sweep 2026-11-12, `.work/2026-11-12-owner-box/report.md`). Paid runs are in `docs/owner/paid-runs.md`. What is left here needs a person, a phone or a drive. When a step is done, delete it here (docs/decisions/0003-open-items-owner-steps-and-roadmap.md).
 
-Rows: 24 (22 numbered, 2 in the table), recounted on 2026-12-26.
+Rows: 25 (23 numbered, 2 in the table), recounted on 2026-12-26.
 
 ## Steps
 
@@ -54,6 +54,8 @@ Data wave 4 (2026-11-23), in code and not yet on the box. Do 16 after step 5 (th
     4. Any time later: our own copies, with the image job for the layers `dest` and `dossier` (`infra/hetzner/jobs/image_transcode.sh`), then `python pipeline/photos/hero_ladder.py --manifests <copy of img/manifest>` and an app deploy.
 
     The way back: `"on": false` in `pipeline/photos/place_articles.json` on `main`, both hero lines in `scripts/quality/rules.yaml` back to `kind: soft` (31 of the old photos break them), then step 2 again. Every place gets its old photo back, except Bacău and Grazie: theirs were not free. Not run on the box; tried on a copy of the live data.
+
+23. **The ready-made trips wait for a look.** The live ones (3,994 files) were made on 2026-09-15. The first monthly run on the box, 2027-01-02 at 03:00, would make all of them again on new scores and new bed prices, and nobody has seen that result. So a timer now leaves them as they are; the run says "a timer leaves the live trips as they are until CARTA_TRIPS=1". Nothing to do to keep today's trips. After you said yes to a new build: put `CARTA_TRIPS=1` in the box's `~/.config/carta/env`, then `bash infra/hetzner/cax11/run_pipeline.sh -- --only trips`, or leave it to the next monthly run. The way back is an empty `CARTA_TRIPS=`; the old trips themselves then need the copy of before (`r2:carta/data/trips/`, make one first).
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 
