@@ -734,7 +734,8 @@ def apply(report, public=PUBLIC):
     since the report was written is left alone."""
     todo = [r for r in report["results"] if r["action"] == "replace"]
     done = {}
-    dests = [r for r in todo if r["layer"] == "dest"]
+    reg = AUDIT.ART.registry()      # a photo a person decided stays (D17)
+    dests = [r for r in todo if r["layer"] == "dest" and not AUDIT.ART.hero_decided(r["id"], reg)]
     if dests:
         path = Path(public) / "app_data.json"
         blob = _load(path, {})

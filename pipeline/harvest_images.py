@@ -27,6 +27,7 @@ Run:  python harvest_images.py            # harvest then patch (resumes cache)
 
 Everything ASCII-clean (no emoji/dingbats) per project convention.
 """
+import http.client
 import json
 import re
 import sys
@@ -47,16 +48,17 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _hero_bans():
+def _by_path(name):
     # By file path: `photos` is not a package on the box's sys.path (D17).
     import importlib.util
-    spec = importlib.util.spec_from_file_location("carta_hero_bans", ROOT / "pipeline" / "photos" / "hero_bans.py")
+    spec = importlib.util.spec_from_file_location("carta_" + name, ROOT / "pipeline" / "photos" / (name + ".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-HERO_BANS = _hero_bans()
+HERO_BANS = _by_path("hero_bans")
+ART = _by_path("place_article")
 CACHE =ROOT / "cache" / "wiki_images.json"
 TARGETS = [
     ROOT / "app_data" / "app_data.json",                  # real dataset
@@ -71,7 +73,7 @@ BACKOFFS = [5, 15, 30]
 IMAGE_MODEL = "wikipedia_pageimage_v1"
 
 HEADERS = {
-    "User-Agent": "CartaTravelApp/1.0 (portfolio project; contact data@carta-europetravel.com)",
+    "User-Agent": "CartaTravelApp/1.0 (open-data destination catalogue)",
     "Accept": "application/json",
 }
 
@@ -81,6 +83,8 @@ def load_json(path):
 
 
 def fetch(params):
+    """One question to Wikipedia. No answer raises ART.Refused and is never a miss: a 429, a 403 or an
+    error with status 200 at once, a slow or broken line after the tries in BACKOFFS (D17)."""
     url = API + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers=HEADERS)
     for i, back in enumerate([0] + BACKOFFS):
@@ -88,12 +92,14 @@ def fetch(params):
             time.sleep(back)
         try:
             with urllib.request.urlopen(req, timeout=25) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-            if i == len(BACKOFFS):
-                print(f"    ! give up: {e}")
-                return None
-    return None
+                data = json.loads(r.read().decode("utf-8"))
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            if i == len(BACKOFFS) or getattr(e, "code", None) in (403, 429):
+                raise ART.Refused(f"en.wikipedia.org: {e}") from e
+            continue
+        if data.get("error"):
+            raise ART.Refused(f"en.wikipedia.org: {data['error'].get('code') or 'error'}")
+        return data
 
 
 def _page_image(p):
@@ -119,8 +125,6 @@ def by_exact_title(title):
         "prop": "pageimages|info|pageprops", "inprop": "url",
         "piprop": "thumbnail|original", "pithumbsize": str(THUMB_PX),
     })
-    if not data:
-        return None
     pages = (data.get("query") or {}).get("pages") or []
     if not pages:
         return None
@@ -143,8 +147,10 @@ def by_rest_summary(title):
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
             data = json.loads(r.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
-        return None
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        if getattr(e, "code", None) == 404:       # there is no such page
+            return None
+        raise ART.Refused(f"en.wikipedia.org: {e}") from e
     if data.get("type") == "disambiguation":
         return None
     thumb = (data.get("thumbnail") or {}).get("source")
@@ -161,41 +167,32 @@ def by_rest_summary(title):
 
 
 def by_search(query):
-    """Fallback: best-matching article for a free-text query."""
+    """Fallback: the best five articles with a picture for a free-text query, best first."""
     data = fetch({
         "action": "query", "format": "json", "formatversion": "2",
-        "generator": "search", "gsrsearch": query, "gsrlimit": "1",
+        "generator": "search", "gsrsearch": query, "gsrlimit": "5",
         "gsrnamespace": "0",
         "prop": "pageimages|info", "inprop": "url",
         "piprop": "thumbnail|original", "pithumbsize": str(THUMB_PX),
         "redirects": "1",
     })
-    if not data:
-        return None
     pages = (data.get("query") or {}).get("pages") or []
-    return _page_image(pages[0]) if pages else None
+    return [hit for hit in map(_page_image, sorted(pages, key=lambda p: p.get("index") or 0)) if hit]
 
 
 # Ambiguous / compound names where the plain city string resolves to a
 # disambiguation page or the wrong place. Maps city -> the exact Wikipedia title
-# of the best lead-image article.
+# to try first; it passes the same rule as any other. An article that is not
+# about the place itself needs a row in photos/place_articles.json (D17).
 TITLE_OVERRIDES = {
-    # Alghero & Spis Castle have no API-exposed lead image; fall back to their
-    # region / the paired UNESCO town, which do.
-    "Alghero": "Sardinia",
-    "Kerry": "Ring of Kerry",
     "Newcastle": "Newcastle upon Tyne",
     "St Ives": "St Ives, Cornwall",
-    "Auschwitz / Wieliczka": "Wieliczka Salt Mine",
     "Spis Castle & Levoca": "Levoca",
     "Spiš Castle & Levoča": "Levoča",
     # Nordic / parenthetical names whose plain string hits a disambiguation page
     # or an article with no API-exposed lead image; point at the real one.
     "Roros": "Røros (town)",
-    "Fort William (Glencoe)": "Ben Nevis",
     "Glen Coe": "Glencoe, Highland",
-    "Tarifa": "Baelo Claudia",                 # town article has no API lead image
-    "Camargue": "Saintes-Maries-de-la-Mer",    # park article has no lead image
 }
 
 
@@ -205,35 +202,67 @@ def clean_city(dest):
     return re.sub(r"\s*\(.*?\)\s*", "", city).strip() or city
 
 
-def best_page(dest):
-    """Exact city article first (most reliable), then a city+country search."""
+def _wrong_picture(dest, hit):
+    """A flag, a coat of arms, a map, a portrait: never a hero, also not for a place without one (D17)."""
+    return HERO_BANS.is_banned(hit.get("original") or hit.get("thumb") or hit.get("title") or "",
+                               dest.get("city") or dest.get("name") or "")
+
+
+def best_page(dest, row=None):
+    """The lead image of the first article that is about this place, or None.
+
+    The bare name is tried first, then the name with its country, then a search.
+    Every article passes the rule in photos/place_article.py before its picture
+    counts: "Lagos" is a city in Nigeria (D17). `row` is what a person decided.
+    Raises ART.Refused when the articles could not be asked."""
+    chosen = ART.pair_of((row or {}).get("article"))
+    if chosen and chosen[0] == "en":
+        hit = by_exact_title(chosen[1]) or by_rest_summary(chosen[1])
+        return hit if hit and not _wrong_picture(dest, hit) else None
     raw_city = (dest.get("city") or "").strip()
     city = clean_city(dest)
     country = (dest.get("country") or "").strip()
     override = TITLE_OVERRIDES.get(raw_city) or TITLE_OVERRIDES.get(city)
-    if override:
-        hit = by_exact_title(override) or by_rest_summary(override)
-        if hit:
-            return hit
     # Compound names ("Auschwitz / Wieliczka") - try the leading part too.
     head = re.split(r"\s*[\/&]\s*|\s+and\s+", city)[0].strip()
-    return (by_exact_title(city)
-            or by_rest_summary(city)               # pages with no pageimages lead
-            or by_exact_title(f"{city}, {country}")
-            or by_search(f"{city} {country}")
-            or (by_exact_title(head) if head != city else None)
-            or (by_rest_summary(head) if head != city else None)
-            or (by_search(f"{head} {country}") if head != city else None))
+    steps = [lambda: [by_exact_title(city)],
+             lambda: [by_rest_summary(city)],      # pages with no pageimages lead
+             lambda: [by_exact_title(f"{city}, {country}")],
+             lambda: by_search(f"{city} {country}")]
+    if override:
+        steps = [lambda: [by_exact_title(override)], lambda: [by_rest_summary(override)], *steps]
+    if head != city:
+        steps += [lambda: [by_exact_title(head)], lambda: [by_rest_summary(head)],
+                  lambda: by_search(f"{head} {country}")]
+    asked = set()
+    for step in steps:
+        hits = [h for h in step() if h and h.get("url") and h["url"] not in asked and not _wrong_picture(dest, h)]
+        asked |= {h["url"] for h in hits}
+        right = ART.about(dest, [h["url"] for h in hits])
+        if right:
+            return next(h for h in hits if h["url"] == right[0])
+    return None
 
 
-def harvest(dests, resume=True):
-    cache = {}
-    if resume and CACHE.exists():
-        cache = load_json(CACHE)
-    todo = [(i, d) for i, d in dests.items() if i not in cache or cache[i] is None]
+def harvest(dests, refresh=False):
+    """Ask for the places without a photo. `refresh` asks for the others again
+    too, but not for the picks of audit_hero_images.py (no harvest can find
+    those again). An old record stands until its place was asked: then the new
+    answer takes its place, also when no article about the place has a photo.
+    A refusal ends the run and changes nothing for the places not asked yet."""
+    cache = load_json(CACHE) if CACHE.exists() else {}
+    todo = [(i, d) for i, d in dests.items()
+            if not cache.get(i) or (refresh and cache[i].get("source") != "commons_audit")]
     print(f"Harvesting Wikipedia images: {len(todo)} to fetch, {len(cache)} cached")
+    reg = ART.registry()
     for n, (did, d) in enumerate(todo, 1):
-        res = best_page(d)
+        if ART.hero_decided(did, reg):
+            continue
+        try:
+            res = best_page(d, ART.decided(did, reg))
+        except ART.Refused as exc:
+            print(f"  STOPPED at {n} of {len(todo)}: {exc}. The rest is asked in a next run.")
+            break
         cache[did] = res
         tag = "ok " if res else "MISS"
         print(f"  [{n}/{len(todo)}] {tag} {d.get('city')}, {d.get('country')}"
@@ -254,17 +283,6 @@ def harvest(dests, resume=True):
     return cache
 
 
-def keeps_existing_hero(dest, rec):
-    """True when the harvested file is a banned hero (flag, map, portrait...,
-    D17) and the place already has a hero: the old one stays and the place is
-    left for the hero audit (T1198-f). A place with no hero yet takes the file,
-    a banned hero is still better shown than none until the audit swaps it."""
-    url = rec.get("original") or rec.get("thumb") or rec.get("title") or ""
-    if not (dest.get("image") or {}).get("url"):
-        return False
-    return HERO_BANS.is_banned(url, dest.get("city") or dest.get("name") or "")
-
-
 def patch(cache=None):
     if cache is None:
         cache = load_json(CACHE) if CACHE.exists() else {}
@@ -277,7 +295,7 @@ def patch(cache=None):
         n_img = banned_kept = 0
         for did, d in dests.items():
             rec = cache.get(did)
-            if rec and keeps_existing_hero(d, rec):
+            if rec and _wrong_picture(d, rec):     # the hero audit looks for a photograph
                 banned_kept += 1
                 rec = None
             if rec:
@@ -295,6 +313,8 @@ def patch(cache=None):
             # else: not in this cache run (e.g. a partial/resumed harvest).
             # Leave any existing image untouched - wiping it to None here would
             # destroy images for every dest a partial cache doesn't cover.
+        reg = ART.registry()
+        changed, empty = ART.apply(dests, reg)
         data.setdefault("meta", {})["image_model"] = {
             "source": IMAGE_MODEL,
             "provider": "Wikipedia REST/action API (pageimages)",
@@ -305,7 +325,9 @@ def patch(cache=None):
         data["meta"]["schema_version"] = max(10, data["meta"].get("schema_version", 0))
         atomic_write_json(path, data)
         if banned_kept:
-            print(f"  {path.name}: {banned_kept} banned harvested heroes not applied (kept the old hero)")
+            print(f"  {path.name}: {banned_kept} banned harvested heroes not applied (the place stays as it was)")
+        print(f"  {path.name}: decided photos {'on' if reg['on'] else 'off'}, {len(changed)} put in place, "
+              f"{len(empty)} place(s) without a photo by decision")
         print(f"  {path.name}: {n_img}/{len(dests)} dests have an image "
               f"({path.stat().st_size / 1024 / 1024:.2f} MB)")
 
@@ -314,21 +336,8 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
     data = load_json(PRIMARY)
     dests = data.get("destinations", {})
-    if cmd == "refresh" and CACHE.exists():
-        # A refresh re-fetches every Wikipedia lead image, and for hundreds of
-        # small towns that lead image is the locator map or the coat of arms
-        # audit_hero_images.py already replaced. Those picks are kept: they are
-        # the only records here that no re-harvest can reproduce.
-        keep = {did: rec for did, rec in (load_json(CACHE) or {}).items()
-                if isinstance(rec, dict) and rec.get("source") == "commons_audit"}
-        CACHE.unlink()
-        if keep:
-            atomic_write_json(CACHE, keep)
-            print(f"  refresh: kept {len(keep)} audited heroes, dropped the rest")
     if cmd in ("all", "harvest", "refresh"):
-        # resume=True on a refresh too: the cache now holds only the audited
-        # picks, and those are exactly what must survive the re-harvest.
-        cache = harvest(dests, resume=True)
+        cache = harvest(dests, refresh=cmd == "refresh")
     else:
         cache = None
     if cmd in ("all", "patch", "refresh"):

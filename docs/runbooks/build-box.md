@@ -71,7 +71,9 @@ What still needs the laptop, and why: the trails lab and its curator review UI u
 
 After a change to the trail tasks or a rebuilt lab, ask the gate first. A scheduled run pulls the code and starts in one go, so do this by hand before the next timer (`systemctl list-timers 'carta-*'`), and pull first: `cd ~/carta && python3 infra/hetzner/cax11/update_code.py --repo ~/carta` (the same as `weekly.sh` does; not while a run is going). Never `git reset --hard` here: it puts git's older version of the wire files back over the ones the box made. The dry run reads the lab and the live files and changes no walk:
 
-`cd ~/carta && ~/venv/bin/python pipeline/trails/export_wire.py --dry-run --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO`
+`load-env.sh` gives your shell the lab's password. The command prints nothing for about 14 minutes (2026-12-26: one big question to the lab), so give it no time limit.
+
+`cd ~/carta && . infra/hetzner/cax11/load-env.sh && ~/venv/bin/python pipeline/trails/export_wire.py --dry-run --countries AL,AD,AT,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GB,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MK,MT,MD,MC,ME,NL,NO,PL,PT,RO,RS,SK,SI,ES,SE,CH,SM,FO`
 
 - `REFUSED trail gate rows_lost: ...` and exit 7: the lab holds another set than the live walks. The refusal is noted (the only file this dry run writes), with the walks that would leave.
 - `dry run: nothing promoted, nothing written` and exit 0: a real export would get past the first check; `v5` is checked only in the real one.

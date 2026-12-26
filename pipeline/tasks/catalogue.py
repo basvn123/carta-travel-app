@@ -31,9 +31,9 @@ def _fame_measurable():
     sys.path.insert(0, str(ROOT / "pipeline"))
     try:
         import harvest_pageviews as _hp
-        overrides = set(_hp.FAME_ARTICLE_OVERRIDES)
+        reg = _hp.ART.registry()
     except Exception:
-        overrides = set()
+        return 0, 0
     try:
         dests = _json.loads((ROOT / "app_data" / "app_data.json")
                             .read_text(encoding="utf-8"))["destinations"]
@@ -46,11 +46,7 @@ def _fame_measurable():
         articles = {}
     ok = 0
     for did, d in dests.items():
-        page = (d.get("image") or {}).get("page") or ""
-        is_article = (".wikipedia.org/wiki/" in page
-                      and "commons.wikimedia.org" not in page)
-        if did in overrides or is_article or (articles.get(did) or {}).get("url"):
-            ok += 1
+        ok += bool(_hp.article_of(did, d, articles, reg))
     return len(dests), ok
 
 
@@ -88,7 +84,7 @@ def fame_step(ctx):
     # the better of the two failures.
     total, measurable = _fame_measurable()
     pv = CACHE / "dest_pageviews.json"
-    if measurable >= total - FAME_CLEAR_TOLERANCE:
+    if total and measurable >= total - FAME_CLEAR_TOLERANCE:
         if pv.exists():
             try:
                 pv.unlink()
