@@ -33,8 +33,8 @@ bucket_name = "carta"
 # minutes without data (src/brake.mjs). "runs" since the owner's yes of 2026-12-26.
 [vars]
 SWEEP_STOP = "runs"
-# "on": known empty weekdays are asked one time in four, and weeks 27 to 45 take
-# the room that leaves (src/late.mjs). First the tables, then the deploy:
+# "on": known empty weekdays are asked on one date in four, and weeks 27 to 45 take
+# the room that leaves (src/late.mjs). "known": the room is left empty, so it asks less. First the tables, then the deploy:
 # docs/owner/flights-late-weeks-deploy.md. "off" is the way back.
 SWEEP_LATE = "off"
 

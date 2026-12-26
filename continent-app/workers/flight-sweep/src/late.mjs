@@ -3,7 +3,8 @@
  * box's late sweep is off, and the Worker takes those weeks over without
  * asking Google more than it does today).
  *
- * Three parts, all off until SWEEP_LATE is "on" (wrangler.toml):
+ * Three parts, all off until SWEEP_LATE is "on" (wrangler.toml). "known" does the
+ * first two and not the third, so it asks 6 to 9% less:
  *
  *   known empties   a route's weekday that keeps coming back without a flight
  *                   is asked on one date in four. Summer and winter are kept
@@ -33,7 +34,7 @@ export const LATE_DAY_CAP = 29250;
 export const DAY_STOP = 40000;
 // One day under flights.max_age_days.late (32), so a fare is renewed in time.
 export const LATE_TURN_DAYS = 31;
-export const LATE_ROUTES = 5000; // more than fit; the turn decides how many
+export const LATE_ROUTES = 5000; // reached only in a calm spring; the turn decides how many
 export const CREDIT_MAX = 10000; // left out and not yet spent: about a week in winter, four days in spring
 const FILL_LOOK = 400; // places in the list looked at in one minute
 

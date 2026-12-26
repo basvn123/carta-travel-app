@@ -32,7 +32,7 @@ How to use it:
 | `docs/owner/stays-box.md` | the monthly stay-price rebuild on the box (no steps left) | 0 |
 | `docs/owner/maps-refresh.md` | the basemap the box refreshes monthly; check its log (G12) | procedure, 2 steps |
 | `docs/owner/flights-dense-deploy.md` | deploy the denser flight sweep: route rank, Worker, app, box restart; watch refusals; roll back (D10, T855) | open, 5 steps |
-| `docs/owner/flights-late-weeks-deploy.md` | known empties and weeks 27 to 45 in the Worker: two tables, deploy with the switch off, switch, the three numbers that decide, way back (D10) | open, 5 steps |
+| `docs/owner/flights-late-weeks-deploy.md` | known empties and weeks 27 to 45 in the Worker: two tables, deploy with the switch off, switch, the three numbers that decide, way back (D10) | open, 6 steps |
 | `docs/owner/flights-d1-indexes.md` | how the Cloudflare bill is kept small: alerts, Workers limit, roll back (D10) | done 2026-12-22 |
 | `docs/owner/explore-data-runs.md` | what the Monday explore data run does (no steps left) | procedure |
 | `docs/owner/uploads.md` | switching on the upload path | procedure |

@@ -95,6 +95,8 @@ async function healthOf(env, now) {
   return { v: 1, at: new Date(now).toISOString(), alarm: Object.values(sources).flatMap((s) => s.alarm), sources };
 }
 
+const LEAVES_OUT = new Set(['on', 'known']); // SWEEP_LATE, late.mjs
+
 async function pool(items, size, fn, stop) {
   const out = [];
   let i = 0;
@@ -129,7 +131,8 @@ export async function sweepMinute(env, now = Date.now()) {
   const byRuns = env.SWEEP_STOP === 'runs'; // the owner's choice, pageHealth.mjs
   let pace = await parsed(env, 'brake');
   const half = byRuns && pace?.until > 0;
-  const late = env.SWEEP_LATE === 'on' ? await knownEmpties(env) : null;
+  // "known" leaves out what "on" does and adds no late week: the way to ask less.
+  const late = LEAVES_OUT.has(env.SWEEP_LATE) ? await knownEmpties(env) : null;
   const leave = late ? (job) => leftOut(job, late, now) : () => null;
   // An owed place is counted in the whole turn, so what is left out or put off never moves it.
   const inTurn = jobsOf(minute);
@@ -140,7 +143,7 @@ export async function sweepMinute(env, now = Date.now()) {
   // Nothing is made up at half pace, nor at night: the plan has no slot there because Google refuses us then (N6).
   const open = !half && slotsAt(minute + 1) > slotsAt(minute);
   const extra = owedJobs(spans, jobsOf, now, open ? MINUTE_CAP - own.length : 0, leave);
-  const saved = late && open ? (await parsed(env, 'late')) || {} : null;
+  const saved = env.SWEEP_LATE === 'on' && open ? (await parsed(env, 'late')) || {} : null;
   const planned = own.length + extra.jobs.length;
   const fill = saved ? lateFill(list, [...denseRoutes(list, data.rank, dormant, LATE_ROUTES)], saved, now, planned, askedToday + planned, leave) : { jobs: [] };
   const jobs = [...own, ...extra.jobs, ...fill.jobs].map((x) => x.job);
@@ -172,16 +175,17 @@ export async function sweepMinute(env, now = Date.now()) {
   const ran = dead ? 0 : stop < 0 ? jobs.length : stop;
   let owed = settleOwed(spans, ran >= planned ? extra.next
     : ran >= own.length ? [extra.jobs[ran - own.length].minute, extra.jobs[ran - own.length].index] : null);
-  // A place in half a turn says nothing about the put-off searches before it: then all of it is owed.
-  if (ran < own.length) owed.push([minute, minute, half || dead ? 0 : own[ran].index]);
+  // A place in half a turn says nothing about the put-off searches before it, and a run that found nothing out has none: then all of it is owed.
+  if (ran < own.length) owed.push([minute, minute, half || !ran ? 0 : own[ran].index]);
   else if (own.length < turn.length) owed = oweLater(owed, minute);
   writes.push(setState(env, 'owed', JSON.stringify(owed)), setState(env, 'swept_to', minute));
   writes.push(setState(env, 'day', JSON.stringify({ date: today, n: askedToday + got.asked })));
   if (saved) {
     const filled = Math.max(0, Math.min(fill.jobs.length, ran - planned));
     const at = filled < fill.jobs.length ? fill.jobs[filled].at : fill.at;
-    // What was left out is free for the late weeks once its minute is behind us: a cut minute is owed, and counts then.
-    const freed = (ran >= own.length ? inTurn.length - turn.length : 0) + (ran >= planned ? extra.left : 0);
+    // What was left out is free for the late weeks once its place is behind us; what comes after a cut is owed, and counts then.
+    const cut = ran < own.length ? (ran && own[ran].index - ran) : inTurn.length - turn.length;
+    const freed = cut + (ran >= planned ? extra.left : ran >= own.length ? extra.jobs[ran - own.length].left : 0);
     writes.push(setState(env, 'late', JSON.stringify({ credit: Math.min(CREDIT_MAX, (saved.credit || 0) - filled + freed), at, since: fill.since })));
   }
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
@@ -389,7 +393,7 @@ export default {
       oddPage: await parsed(env, 'odd_page'),
       today: await parsed(env, 'day'),
       // at / LATE_WEEKS is the number of routes this turn of weeks 27 to 45 has reached.
-      late: env.SWEEP_LATE === 'on' ? { ...(await parsed(env, 'late')), knownTested: await parsed(env, 'known_tested') } : null,
+      late: LEAVES_OUT.has(env.SWEEP_LATE) ? { ...(await parsed(env, 'late')), knownTested: await parsed(env, 'known_tested') } : null,
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
     };
     const answer = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });

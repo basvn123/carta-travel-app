@@ -17,10 +17,11 @@ Replays of 62 days on the real code, learning from zero. Share of route-weeks wi
 
 - **It asks no more than today.** What was asked and what was still owed after 62 days, together: 1,349,600 against 1,353,344 with today's plan (winter, refusals), and 1,637,714 against 1,637,173 (winter, calm: 541 more, 0.03%). In the row above the winter with refusals shows 214 a day more: that is today's plan caught up sooner (15,379 owed at the end against 32,357), not extra work. In that replay 9,101 searches were still saved up at the end; if all of them are spent it is 0.4% above today's plan.
 - **What it costs.** Without refusals days 1 to 14 lose 0.2 to 0.5 points and days 15 to 90 lose 0.3 to 0.4; the share of right prices there loses 0.2. With refusals no fares are lost there; right prices lose 0.3 points in winter and gain 3.7 in April.
-- **What it brings.** Weeks 27 to 45 come back for the busiest routes first: 1,500 to 5,000 of about 10,500 routes in a turn of a month. The other routes show no swept fare there.
+- **What it brings.** Weeks 27 to 45 come back for the busiest routes first: 400 to 5,000 of about 10,500 routes in a turn of a month. The other routes show no swept fare there.
 - **After a week with many refusals in spring it brings little** (2.7%, in brackets 18.3%): what is owed is asked first and fills the room.
+- The season outside these replays: 40 calm days from July, by the judge: weeks 27 to 45 from 0 to 32.9 (65.8), 0.04% more searches, days 1 to 14 lose 0.7 and days 15 to 90 lose 0.4.
 - After three days without an answer in winter: days 1 to 14 at 55.1 (79.8), days 15 to 90 at 62.4, 91 to 182 at 56.8 and 183 to 314 at 10.6 (39.8). Today's plan then gives 53.9, 62.1, 55.4 and 0.
-- 0.1 to 0.8% of the route-weeks that do have a flight show nothing because the weekday was taken for empty. A date on such a weekday is still asked one time in four. The first flight found, also by a traveller's own search, takes the weekday off the list at once and keeps it off.
+- 0.1 to 0.9% of the route-weeks that do have a flight show nothing because the weekday was taken for empty. On such a weekday one date in four is still asked, always the same dates; the other three are not. The first flight found, also by a traveller's own search, takes the weekday off the list at once and keeps it off.
 - The busiest minute stays at 41 searches, the busiest day of all replays was 35,077 searches (today's plan: 35,426). One day may be a little busier than today's: in the calm winter 34,650 against 34,295.
 
 ## What stops it
@@ -41,7 +42,7 @@ We are on Workers Paid. Amounts a month from Cloudflare's pages, read 2026-12-26
 | R2 writes (class A) | 1 million | 2,920 | 2,920 | 8,928 | 9%, 27% |
 
 - The CPU figures come from this laptop (9.3 ms a page, up to 20 ms planning a minute), not from Cloudflare. The far weeks' own part is about 3%.
-- Visitors and ships use the same amounts; that part was not measured. Nothing here passes 70%. The first to reach a ceiling would be the CPU; then the known empties stay and the late fill goes off first (`SWEEP_LATE`).
+- Visitors and ships use the same amounts; that part was not measured. Nothing here passes 70%. The first to reach a ceiling would be the CPU; then `SWEEP_LATE = "known"`: what is left out stays left out and no late week is added, about 1,500 searches a day less in winter and 2,800 in April (6 to 9%, of the CPU too).
 - With the switch off the Worker already learns: about 17,100 small rows a day at the stop rule "runs" (16,400 at the strict one), and at most 5,400 for the list. While the sweep is paused it learns nothing, and silence never makes a weekday empty.
 
 ## Steps, in this order, from `continent-app/`
@@ -50,8 +51,8 @@ We are on Workers Paid. Amounts a month from Cloudflare's pages, read 2026-12-26
 2. The Worker with the switch off: `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`. From now on it learns which weekdays are empty; what it asks stays the same.
 3. The same day: start the daily count, from the repo root, `node scripts/quality/sweep_coverage.mjs --log <file>`. It adds one line a day. The published files keep no history, so without it number 1 below cannot be judged.
 4. The app with the next ship: a traveller's search that finds a flight is kept for everybody (`SWEEP_DB` in `continent-app/wrangler.toml`).
-5. After three full days with under 18% dead minutes: `SWEEP_LATE = "on"`, deploy the Worker again.
-6. The longer list of busiest routes (5,000, was 2,000) comes with the next monthly route list. Until then weeks 27 to 45 go to 2,000 routes at most.
+5. When the log of step 3 has 14 lines and the last three full days had under 18% dead minutes: `SWEEP_LATE = "on"`, deploy the Worker again.
+6. The longer list of busiest routes (5,000, was 2,000) comes with the next monthly route list. Until then weeks 27 to 45 go to 2,000 routes at most; the table above is for 5,000. After that list is in, the way back also needs the count in its test (`rank.length === 2000`) put to the new number.
 
 ## The three numbers that decide
 
@@ -62,8 +63,8 @@ We are on Workers Paid. Amounts a month from Cloudflare's pages, read 2026-12-26
 | 3. What it brings, and what it gets wrong | three weeks after step 5: the log, days 183 to 314, busiest 400; and `late.knownTested` on the Worker's `/status` | busiest 400 at 60% or more; and at most 10% of the known empties that were asked had a flight (`flew` of `asked`) |
 
 - Number 1: days 1 to 14 swing by themselves. In the replay of today's plan alone they fell by up to 3.9 points between two such spans, so 2 points would have been a false alarm in 6 of 22 cases; 4 and 2 gave none.
-- Number 2: `SELECT 100.0 * SUM(jobs >= 5 AND ok + empty = 0) / SUM(jobs >= 5) AS dead FROM runs WHERE minute >= <from> AND minute < <to>` (minutes since 1970; the table keeps three weeks). The column `blocked` holds refusals and odd pages together, so it cannot stand for the 429s.
-- Number 3: the replay gave 3.4 to 3.6% in April and 7.2 to 7.8% in winter over the whole run and up to 13.5% (33 of 245) in the first week, when little is learned. Over 10%: known empties go off and we look at their age. In the winter replays the busiest 400 stood at 77 and 84% after three weeks, and never under 69% in the two weeks after that, so 60% leaves room for a bad week.
+- Number 2: `SELECT 100.0 * SUM(jobs >= 5 AND ok + empty = 0) / SUM(jobs >= 5) AS dead FROM runs WHERE minute >= <from> AND minute < <to>` (minutes since 1970; the table keeps three weeks). The column `blocked` holds refusals and odd pages together, so it cannot stand for the 429s, and a minute that a 429 ends holds too few searches to count here. The 429s show in `halfBefore` on `/status`: three of them within a day bring half pace.
+- Number 3: the replay gave 3.4 to 3.6% in April and 7.2 to 7.8% in winter over the whole run and up to 13.5% (33 of 245) in the first week, when little is learned. Over 10%: known empties go off (`SWEEP_LATE = "off"`, the late weeks with them) and we look at their age. `knownTested` never starts again by itself: after switching off and on, note where it stood. In the winter replays the busiest 400 stood at 77 and 84% after three weeks, and never under 69% in the two weeks after that, so 60% leaves room for a bad week.
 
 One of the three fails: back to today's plan.
 
