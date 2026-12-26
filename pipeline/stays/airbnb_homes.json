@@ -1,0 +1,30 @@
+{
+  "about": "A night in an entire home for two on Airbnb, EUR, before cleaning and service: the middle listing of the town, as Inside Airbnb measured it. Used by home_extra.py only where our own scrape found no home and no hotel.",
+  "source": "Inside Airbnb (insideairbnb.com), CC BY 4.0, snapshot of 2026-10-21 where the date is known",
+  "read": "2026-12-25, from the prices the live site already served; nothing new was downloaded",
+  "decision": "docs/decisions/0021-airbnb-price-for-towns-without-a-bed.md",
+  "places": {
+    "FCO": 162,
+    "MXP": 141,
+    "VCE": 223,
+    "CDG": 157,
+    "LHR": 200,
+    "ARN": 131,
+    "OSL": 140,
+    "gem:antiparos": 264,
+    "gem:kea": 113,
+    "gem:sifnos": 80,
+    "gem:amorgos": 106,
+    "gem:nisyros": 103,
+    "gem:agrigento-valle-dei-templi": 83,
+    "gem:skalanion": 142,
+    "gem:lido-di-castel-fusano": 97,
+    "gem:el-port-de-la-selva": 109,
+    "gem:agira": 39,
+    "gem:bleggio-superiore": 95,
+    "gem:san-marco-d-alunzio": 106,
+    "gem:pietramontecorvino": 70,
+    "gem:enfield": 128,
+    "gem:san-lorenzo-dorsino": 147
+  }
+}

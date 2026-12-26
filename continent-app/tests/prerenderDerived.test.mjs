@@ -42,6 +42,8 @@ test("D10: an estimated bed of the town itself is never called a national figure
   assert.match(own, /Bed, a night, estimated/);
   assert.doesNotMatch(own, /national/);
   assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true })), /worked out from other kinds of stay in the town/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true, stayUnits: { tier: "home" } })), /worked out from what homes in similar places cost/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true, stayGuessFrom: "airbnb", stayUnits: { tier: "home" } })), /what a home for two costs on Airbnb/);
   assert.match(all(page({ stayLevel: "country", stayBasis: null })), /from national figures rather than/);
   assert.match(all(page({ stayLevel: "region", stayBasis: null })), /the nearest measured town/);
   const sure = all(page({ stayLevel: "city", stayBasis: "measured" }));

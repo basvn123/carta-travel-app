@@ -8380,6 +8380,8 @@ export const nl = {
   "price.bedGuessSub": "{bed}, schatting",
   "price.noteBedGuess": "Bedprijs: een schatting",
   "price.orBed": "Of: {bed}",
+  "price.bedAirbnb": "Prijs op Airbnb",
+  "price.bedAirbnbSub": "{bed}, prijs op Airbnb",
   "price.bedThin": "Weinig aanbod gemeten",
   "price.noteBed": "Bedprijs: weinig aanbod gemeten",
   "price.noteBedModelled": "Bedprijs: nog niet gemeten",

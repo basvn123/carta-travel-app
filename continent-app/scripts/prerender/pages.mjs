@@ -619,7 +619,7 @@ const BED_CREDIT = 'Bed prices sampled from Booking.com and Hostelworld lists, o
 
 /** What an estimated bed rests on: never "national figures" for a price of the town itself (D10). */
 const bedEstimate = (cost) => (cost.stayGuess
-  ? (cost.stayUnits?.tier === 'home' ? 'the bed worked out from what homes in similar places cost' : 'the bed worked out from other kinds of stay in the town')
+  ? cost.stayGuessFrom === 'airbnb' ? 'the bed is what a home for two costs on Airbnb' : (cost.stayUnits?.tier === 'home' ? 'the bed worked out from what homes in similar places cost' : 'the bed worked out from other kinds of stay in the town')
   : 'the bed rests on stays in the town that nothing else confirms yet');
 
 /**

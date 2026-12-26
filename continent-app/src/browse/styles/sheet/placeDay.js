@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { useSettings } from '../../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
 import { foodBreakdown, priceDay } from '../../../lib/price/priceDay.js';
-import { bedIsGuess, shownCost } from '../../../lib/price/display.js';
+import { bedIsGuess, bedWord, shownCost } from '../../../lib/price/display.js';
 import { DEFAULT_PRICE_REQUEST, priceRequest } from '../../../lib/price/request.js';
 import { PROFILES } from '../../../lib/lifestyleProfiles.js';
 import { dayOf } from './dayOf.js';
@@ -52,7 +52,8 @@ export function usePlaceDay(place) {
     return {
       id, dest, cost, day, name: dest.city || dest.name || '',
       bed: (tier) => { const a = at(tier); return a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * times : null; },
-      guess: (tier) => bedIsGuess(at(tier)),
+      // The word beside a price nobody found here (its i18n key), or null.
+      guess: (tier) => (bedIsGuess(at(tier)) ? bedWord(at(tier)) : null),
       eat: (name) => memo(eats, name, () => {
         const f = foodBreakdown(dest, { ...request, lifestyle: PROFILES[name] }, 1);
         return f?.total > 0 ? f.total * times : null;

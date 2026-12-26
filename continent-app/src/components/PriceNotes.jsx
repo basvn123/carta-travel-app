@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '../i18n/index.jsx';
+import { bedWord } from '../lib/price/display.js';
 import { hasPriceNotes, priceNotes } from '../lib/price/notes.js';
 import { InfoIcon } from './Icons.jsx';
 import '../styles/86-price-items.css';
@@ -17,7 +18,8 @@ import '../styles/86-price-items.css';
  *
  *   ThinBedNote       the short note under a bed figure (a row's own note)
  *   GuessBedNote      the same slot, for a bed price that is an estimate from
- *                     the town's other kinds (the owner's yes of 2026-12-25)
+ *                     the town's other kinds (the owner's yes of 2026-12-25),
+ *                     or another site's price, named (`row`, bedWord)
  *   NotMeasuredValue  the value in a part's row ("Not yet measured")
  *   PriceNotes        a compact block for a card: one caption line, from a
  *                     row, a list of rows, or an already computed `notes`;
@@ -29,9 +31,9 @@ export function ThinBedNote({ className = '' }) {
   return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-thin">{t('price.bedThin')}</small>;
 }
 
-export function GuessBedNote({ className = '' }) {
+export function GuessBedNote({ row = null, className = '' }) {
   const { t } = useI18n();
-  return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-guess">{t('price.bedGuess')}</small>;
+  return <small className={`tcard-thin${className ? ` ${className}` : ''}`} data-testid="price-guess">{t(bedWord(row))}</small>;
 }
 
 export function NotMeasuredValue({ className = '' }) {

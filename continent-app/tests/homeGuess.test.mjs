@@ -8,7 +8,7 @@ import { bedPrice, tierQuality, tiersAt } from "../src/lib/stayPrice.js";
 import { setStayRecords } from "../src/lib/staysData.js";
 import { hotelBeside, priceDay, priceDays, typicalNight } from "../src/lib/price/priceDay.js";
 import { DEFAULT_PRICE_REQUEST } from "../src/lib/price/request.js";
-import { bedIsGuess, bedTier } from "../src/lib/price/display.js";
+import { bedIsGuess, bedTier, bedWord } from "../src/lib/price/display.js";
 import { usualDayEur } from "../src/lib/price/styleDay.js";
 import { compareCountries } from "../src/lib/countryCompare.js";
 import { nearestPricedDest } from "../src/lib/firstRun.js";
@@ -88,4 +88,21 @@ test("Ask never calls a place cheaper on an estimate", () => {
   assert.doesNotMatch(says("compare", pick("A", 60, true), pick("B", 90)), /cost/);
   assert.match(says("find", pick("A", 60), pick("B", 90)), /A costs the least a day/);
   assert.doesNotMatch(says("find", pick("A", 60), pick("B", 90), pick("C", 40, true)), /costs the least/);
+});
+
+test("the opened price names Airbnb where the price is Airbnb's, in six languages, and nothing else does", async () => {
+  setStayRecords({});
+  const at = (extra) => priceDay(place(only(extra)), DEFAULT_PRICE_REQUEST);
+  assert.equal(bedWord(at({ guess_from: { bnb_home: "airbnb" } })), "price.bedAirbnb");
+  assert.equal(bedWord(at({})), "price.bedGuess");
+  assert.equal(bedWord(at({ guess_from: { bnb_home: "elsewhere" } })), "price.bedGuess", "a source without a word of its own is an estimate");
+  assert.equal(bedWord(null), "price.bedGuess");
+  const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  for (const l of ["en", "nl", "de", "fr", "es", "it"]) {
+    const m = src(`i18n/${l}.js`);
+    assert.match(m, /"price\.bedAirbnb": "[^"]*Airbnb"/, l);
+    assert.match(m, /"price\.bedAirbnbSub": "\{bed\}, [^"]*Airbnb"/, l);
+  }
+  for (const f of ["browse/styles/DayTiles.jsx", "browse/styles/sheet/StylePane.jsx", "browse/styles/sheet/placeDay.js", "components/price/PriceSheet.jsx", "components/PriceNotes.jsx"]) assert.match(src(f), /bedWord\(/, f);
+  assert.match(src("browse/DestPriceCard.jsx"), /<GuessBedNote row=\{costRow\} \/>/);
 });

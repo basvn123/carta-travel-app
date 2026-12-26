@@ -2,7 +2,9 @@
 
 Each kind of outside price has one file and one entry in SOURCES, so one can go without the other:
 
-  (none yet)
+  airbnb   airbnb_homes.json: another site's price for a home for two, from the measured prices the app
+           already served (Inside Airbnb). Its name stands beside it, and it leaves cleaning and service
+           out, so the app adds them. docs/decisions/0021
 
 These prices stand where kind_guess.py puts its estimates, in the record's `guess` and never in
 `beds`, `month` or `src`: no gate, share, median, trip or ranking takes them for a price we found.
@@ -18,7 +20,7 @@ import kind_guess  # noqa: E402
 
 FOUND = ("bnb_home", "hotel2", "hotel3", "hotel4", "hotel5")
 # In order: the first source with a price for a place speaks. (name, file, what the guess carries)
-SOURCES = ()
+SOURCES = (("airbnb", "airbnb_homes.json", {"from": "airbnb", "charges": "out"}),)
 
 
 def _empty(place):

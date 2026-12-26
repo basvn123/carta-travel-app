@@ -115,8 +115,8 @@ test('the found trip says estimate at its stay, and at each bed it offers instea
 
 test('every screen that opens a bed price prints the word', () => {
   assert.match(src('browse/DestPriceCard.jsx'), /l\.guess \|\| l\.modelled \? <GuessBedNote/);
-  assert.match(src('components/price/PriceSheet.jsx'), /bedIsEstimate\(s\.cost\) \? t\('price\.bedGuessSub'/);
-  assert.match(src('components/price/PriceSheet.jsx'), /o\.guess \? t\('price\.bedGuess'\)/);
+  assert.match(src('components/price/PriceSheet.jsx'), /bedIsEstimate\(s\.cost\) \? t\(`\$\{bedWord\(s\.cost\)\}Sub`/);
+  assert.match(src('components/price/PriceSheet.jsx'), /o\.guess \? t\(o\.guess\)/);
   for (const f of ['planner/trip/TripPrice.jsx', 'planner/trip/ReadyToBook.jsx', 'planner/TripItinerary.jsx', 'browse/TripPage.jsx',
     'lib/planPdf.js', 'lib/tripExport.js', 'lib/tripTotal.js']) assert.match(src(f), /stayIsGuess/, f);
   for (const f of ['components/PriceParts.jsx', 'browse/explore/HouseParts.jsx', 'lib/destinationPdf.js', 'browse/styles/sheet/placeDay.js',

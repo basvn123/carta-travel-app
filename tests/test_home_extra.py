@@ -43,3 +43,12 @@ def test_the_first_source_speaks_and_a_city_with_more_airports_shares_it():
 
 def test_a_place_without_anything_still_has_no_block():
     assert apply_stays.compact(home_extra._empty("none")) is None
+
+
+def test_the_airbnb_list_is_the_one_the_decision_names():
+    """0021: 22 places, each with its source and the mark that cleaning and service come on top."""
+    got = {name: (prices, carries) for name, prices, carries in home_extra.load()}
+    prices, carries = got["airbnb"]
+    assert len(prices) == 22 and carries == {"from": "airbnb", "charges": "out"}
+    assert all(isinstance(v, int) and 30 <= v <= 300 for v in prices.values())
+    assert {"LHR", "CDG", "FCO", "MXP", "VCE", "ARN", "OSL"} <= set(prices)

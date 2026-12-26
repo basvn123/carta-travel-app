@@ -103,7 +103,8 @@ export function StayTab({ draft, set, stayTiers, prices }) {
     if (!prices) return null;
     const v = prices.bed(tier);
     if (v == null) return notYet(t);
-    return prices.guess?.(tier) ? t('price.bedGuessSub', { bed: whole(v) }) : whole(v);
+    const word = prices.guess?.(tier);
+    return word ? t(`${word}Sub`, { bed: whole(v) }) : whole(v);
   };
   const setCount = (key, v) => set('priced', { ...draft, lifestyle: { ...ls, cadence: own, [key]: toCadence({ cadence: per, [key]: v }, own)[key] } });
   return (

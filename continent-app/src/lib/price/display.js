@@ -111,6 +111,11 @@ export function bedIsGuess(row) {
   return (row?.lines || []).find((l) => l.key === 'bed')?.guess === true;
 }
 
+/** The word beside a bed price that is no price we found in the town, as its i18n key: the site it is a price
+ *  on (decision 0021), else "Estimate". With "Sub" behind it: the same word after the bed's name. */
+const FROM_WORD = { airbnb: 'price.bedAirbnb' };
+export const bedWord = (row) => FROM_WORD[(row?.lines || []).find((l) => l.key === 'bed')?.guessFrom] || 'price.bedGuess';
+
 /** True when the bed price is any estimate: worked out from the town's other kinds, or resting on too few or
  *  undated prices of the town itself (`est` on the wire). The opened price says so once, at the bed; a card
  *  in a list does not (owner note 97), and it stands apart from the notes of flag E3. */

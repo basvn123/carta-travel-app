@@ -8369,6 +8369,8 @@ export const de = {
   "price.bedGuessSub": "{bed}, Schätzung",
   "price.noteBedGuess": "Bettpreis: eine Schätzung",
   "price.orBed": "Oder: {bed}",
+  "price.bedAirbnb": "Preis auf Airbnb",
+  "price.bedAirbnbSub": "{bed}, Preis auf Airbnb",
   "price.bedThin": "Wenige Angebote gemessen",
   "price.noteBed": "Bettpreis: wenige Angebote gemessen",
   "price.noteBedModelled": "Bettpreis: noch nicht gemessen",
