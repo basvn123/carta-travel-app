@@ -155,7 +155,7 @@ function Turn({ turn, ctx, latest, view, top = null, written = null, writing = f
   return (
     <li className={`xc-t${isNew ? ' is-new' : ''}`} data-type={land ? view.type : undefined}>
       <p className="xc-me"><span className="sr-only">{t('askChat.you')}: </span>{turn.q}</p>
-      {top && <div className="xc-a xc-top" ref={topRef} tabIndex={-1}><Say say={top.say} cc={top.cc} /></div>}
+      {top && <div className="xc-a xc-stay" ref={topRef} tabIndex={-1}><Say say={top.say} cc={top.cc} /></div>}
       {!land && <Walk t={t} />}
       {land && (
         <div className="xc-a">
