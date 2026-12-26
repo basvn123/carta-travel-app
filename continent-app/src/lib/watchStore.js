@@ -6,7 +6,7 @@
  * On the device under carta.watch.v1:
  *   { v: 1, owner: userId | null, items: { [id]: item }, removed: { [id]: ms } }
  *   item { id, kind: 'stay'|'flight'|'day', ref, label, placeKey, unitNote,
- *          source, pts: [{ at: ISO, eur }], alert: boolean, at: ms }
+ *          source, pts: [{ at: ISO, eur, method? }], alert: boolean, at: ms }
  * `at` is the item's last change, the merge's clock.
  *
  * Signed in, the items also live in account_things under kind 'watch'
@@ -16,7 +16,9 @@
  *
  * A point is added only when Viantra measures a price that differs from the
  * last point or falls on a new day; a price that did not move on the same
- * day is the same observation.
+ * day is the same observation. A bed or day point keeps the way Viantra priced
+ * the bed (price/stayMethod.js): a correction of ours is not a market move, so
+ * only points priced as the latest one are compared or drawn (D10, 2026-12-25).
  */
 
 export const WATCH_KEY = 'carta.watch.v1';
@@ -44,24 +46,31 @@ export function appendPoint(item, point) {
   if (!item || !Number.isFinite(eur) || eur <= 0 || !toMs(point.at)) return item;
   const pts = item.pts || [];
   const last = pts[pts.length - 1];
-  if (last && last.eur === eur && dayOf(last.at) === dayOf(point.at)) return item;
+  if (last && last.eur === eur && last.method === point.method && dayOf(last.at) === dayOf(point.at)) return item;
   if (last && toMs(point.at) < toMs(last.at)) return item;
-  let next = [...pts, { at: point.at, eur }];
+  let next = [...pts, { at: point.at, eur, ...(point.method == null ? {} : { method: point.method }) }];
   if (next.length > MAX_POINTS) next = [next[0], ...next.slice(next.length - MAX_POINTS + 1)];
   return { ...item, pts: next, at: toMs(point.at) };
+}
+
+/** The points that compare with the latest one: priced the same way. */
+export function samePts(item) {
+  const pts = item?.pts || [];
+  const method = pts[pts.length - 1]?.method;
+  return pts.filter((p) => p.method === method);
 }
 
 /** Euros moved since the traveller started following: negative is cheaper.
  *  Null without a point. */
 export function deltaSinceStart(item) {
-  const pts = item?.pts || [];
+  const pts = samePts(item);
   if (!pts.length) return null;
   return Math.round((pts[pts.length - 1].eur - pts[0].eur) * 100) / 100;
 }
 
 /** The lowest price seen and when (its first time): { eur, at } or null. */
 export function lowest(item) {
-  const pts = item?.pts || [];
+  const pts = samePts(item);
   return pts.reduce((lo, p) => (!lo || p.eur < lo.eur ? p : lo), null);
 }
 
@@ -99,8 +108,8 @@ export function listWatched(storage = browserStorage()) {
 export function followOrder(items) {
   const moved = (it) => Math.abs(deltaSinceStart(it) || 0);
   return (items || []).map((it, i) => ({ it, i })).sort((a, b) => {
-    const la = (a.it.pts?.length || 0) >= 2 ? 0 : 1;
-    const lb = (b.it.pts?.length || 0) >= 2 ? 0 : 1;
+    const la = samePts(a.it).length >= 2 ? 0 : 1;
+    const lb = samePts(b.it).length >= 2 ? 0 : 1;
     if (la !== lb) return la - lb;
     if (!la && moved(b.it) !== moved(a.it)) return moved(b.it) - moved(a.it);
     return a.i - b.i;
@@ -119,7 +128,7 @@ export function watch(item, { storage = browserStorage(), now = Date.now() } = {
     id, kind: item.kind, ref: item.ref, label: item.label || '', placeKey: item.placeKey || null,
     unitNote: item.unitNote || '', source: item.source || '', pts: [], alert: !!item.alert, at: now,
   };
-  if (Number.isFinite(item.eur)) next = appendPoint(next, { at: new Date(now).toISOString(), eur: item.eur });
+  if (Number.isFinite(item.eur)) next = appendPoint(next, { at: new Date(now).toISOString(), eur: item.eur, method: item.method });
   st.items[id] = { ...next, at: now };
   delete st.removed[id];
   writeWatchState(storage, st);

@@ -377,12 +377,14 @@ function TripFigure({ trip, settings, destinations, t, lang, onLine, onGround, d
   const sizes = circleSizes(r.parts);
   const slotOf = (id) => trip.slots.find((s) => s.id === id);
   const opens = (id) => { const s = slotOf(id); return Boolean(s && (s.options?.length || s.id === 'flight')); };
-  const sub = (id) => {
+  const plainSub = (id) => {
     if (r.day) return t(id === 'stay' ? 'ft.r2.aNight' : 'ft.r2.aDay');
     if (id === 'stay') return t('tf.keep.nights', { n: trip.nights });
     if (id === 'food') return t('tf.pc.days', { n: trip.nights });
     return t(PART_NAME[id] || slotOf(id)?.labelKey || id);
   };
+  // A bed price worked out from the town's other kinds says so, as the flight's estimate does.
+  const sub = (id) => (slotOf(id)?.guess ? t('price.bedGuessSub', { bed: plainSub(id) }) : plainSub(id));
   // The fig's own change note after a line was swapped (useTotalDelta), on the group's whole trip only.
   const showDelta = !r.day && r.group && delta != null && Math.abs(delta) >= 1;
 

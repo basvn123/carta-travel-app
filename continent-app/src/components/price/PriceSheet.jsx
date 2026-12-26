@@ -31,10 +31,10 @@ import { useI18n } from '../../i18n/index.jsx';
 import { useDayView } from '../../hooks/useDayView.js';
 import { formatMoney } from '../../lib/money.js';
 import { minutesText } from '../../lib/journeys.js';
-import { priceDay } from '../../lib/price/priceDay.js';
+import { hotelBeside, priceDay } from '../../lib/price/priceDay.js';
 import { usualDayEur } from '../../lib/price/styleDay.js';
 import { dayInsight, receiptLines, wayLegNote } from '../../lib/price/priceSheet.js';
-import { bedIsThin } from '../../lib/price/display.js';
+import { bedIsEstimate, bedIsGuess, bedIsThin, bedTier, bedWord } from '../../lib/price/display.js';
 import { offeredStayTiers, DEFAULT_LIFESTYLE } from '../../lib/runtime_pricing.js';
 import { partyOf } from '../../lib/party.js';
 import { destAnchor } from '../../lib/origins.js';
@@ -201,8 +201,10 @@ function Receipt({ s, data, onPlan, t }) {
   const r = useMemo(() => receiptLines({ cost: s.cost }, model || {}), [s.cost, model]);
   const [open, setOpen] = useState(null);
   const usual = useUsualDay(ctx?.choices, data?.destinations);
-  const insight = dayInsight(s.cost?.dayEur, usual, r.group ? r.n : 1);
+  // A private room that stands in (D10) is not weighed against a usual day in another kind of bed.
+  const insight = s.cost?.standIn ? null : dayInsight(s.cost?.dayEur, usual, r.group ? r.n : 1);
   const [bKey, bArgs] = r.basis;
+  const basis = s.cost?.standIn ? t('price.basisRoom', { basis: t(bKey, bArgs) }) : t(bKey, bArgs);
   const toggle = (k) => setOpen((v) => (v === k ? null : k));
 
   const plan = () => {
@@ -221,7 +223,7 @@ function Receipt({ s, data, onPlan, t }) {
       <div className="rcp-top">
         <p className="rcp-total">
           {r.total == null ? <NotYet className="rcp-big" /> : <Money value={r.total} className="rcp-big" />}
-          {r.total != null && <span className="rcp-basis">{t(bKey, bArgs)}</span>}
+          {r.total != null && <span className="rcp-basis">{basis}</span>}
         </p>
         {insight && (
           <p className={`rcp-insight is-${insight.dir}`}>
@@ -288,9 +290,9 @@ function BasisChips({ t }) {
 /**
  * One receipt row: its clay picture, what it is (and the choice behind it), the
  * amount (and a night or a day under it on a trip), and a chevron. A press
- * opens its lever under it.
+ * opens its lever under it. `beside` stands under the row, in no sum.
  */
-function Row({ kind, pic, title, sub, amount, each, mark = null, open, onToggle, children, t }) {
+function Row({ kind, pic, title, sub, amount, each, mark = null, beside = null, open, onToggle, children, t }) {
   const id = useId();
   return (
     <li className={`rcp-row is-${kind}${open ? ' is-open' : ''}`} data-row={kind}>
@@ -306,6 +308,7 @@ function Row({ kind, pic, title, sub, amount, each, mark = null, open, onToggle,
         </span>
         <HouseIcon.next size={16} className="rcp-chev" />
       </Pressable>
+      {beside}
       {open && (
         <div className="rcp-lever" id={`${id}-lever`} role="group" aria-label={t(`price.lever.${kind}`)}>
           {children}
@@ -344,9 +347,14 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
   const view = useDayView();
   const set = useTripSet(ctx);
   const tier = tierOf(ctx?.choices?.stay_tier);
+  // The kind the night is priced at, which is another than the one asked for where the town lacks that.
+  const priced = bedTier(s.cost, tier);
   const thin = bedIsThin(s.cost);
   const tiers = useMemo(() => offeredStayTiers(data?.meta), [data?.meta]);
   const dest = destOf(data, s);
+  // D10: the hotel under a home, in the basis of the row above it.
+  const hotel = useMemo(() => hotelBeside(dest, s.cost), [dest, s.cost]);
+  const times = r.n * (r.span === 'trip' ? r.nights : 1);
   // This place's night at every bed the data prices, for the view's people;
   // worked out when the row opens.
   const nights = useMemo(() => {
@@ -354,17 +362,24 @@ function BedRow({ s, r, data, ctx, open, onToggle, t }) {
     return tiers.map((k) => {
       const a = priceDay(dest, { ...view.request, stay: k }, data.destinations);
       const eur = a && !a.tierFallback && a.stayEur > 0 ? a.stayEur * (r.group ? r.n : 1) : null;
-      return { tier: k, eur };
+      return { tier: k, eur, guess: eur != null && bedIsGuess(a) ? bedWord(a) : null };
     }).filter((o) => o.eur != null || o.tier === tier);
   }, [open, dest, tiers, view.request, data, r.group, r.n, tier]);
   return (
-    <Row kind="bed" pic={bedClay(tier)} title={t('price.item.bed')} sub={t(`stay.${tier}`)}
+    <Row kind="bed" pic={bedClay(priced)} title={t('price.item.bed')}
+      sub={bedIsEstimate(s.cost) ? t(`${bedWord(s.cost)}Sub`, { bed: t(`stay.${priced}`) }) : t(`stay.${priced}`)}
       amount={cents(r.bed.eur) ?? <NotYet />}
       each={r.bed.each != null ? t('price.perNight', { price: formatMoney(r.bed.each) }) : null}
       mark={thin ? <span className="rcp-thin" role="img" aria-label={t('price.bedThin')} title={t('price.bedThin')} /> : null}
+      beside={hotel ? (
+        <p className="rcp-beside" data-testid="price-hotel-beside">
+          <span>{t('price.orBed', { bed: t(`stay.${hotel.tier}`) })}</span>
+          <Money value={hotel.eur * times} precision="cents" />
+        </p>
+      ) : null}
       open={open} onToggle={onToggle} t={t}>
       {nights.map((o) => (
-        <Option key={o.tier} on={o.tier === tier} label={t(`stay.${o.tier}`)} eur={o.eur}
+        <Option key={o.tier} on={o.tier === tier} label={t(`stay.${o.tier}`)} sub={o.guess ? t(o.guess) : null} eur={o.eur}
           onPick={() => o.tier !== tier && set((prev) => ({ ...prev, stay_tier: o.tier }))} />
       ))}
     </Row>

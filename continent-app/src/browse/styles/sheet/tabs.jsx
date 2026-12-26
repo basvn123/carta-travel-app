@@ -76,7 +76,7 @@ const COUNTS = [
 const NOTE_KEY = { self_catered_days_per_week: 'price.perDay', club_nights_per_week: 'xst.evening' };
 const BED_PICTURE = { hostel: 'bunk', home: 'house', hotel: 'hotel' };
 
-/** 2. Slapen en eten. `prices` (a place on top): { bed(tier), eat(name), each(key) }. */
+/** 2. Slapen en eten. `prices` (a place on top): { bed(tier), guess(tier), eat(name), each(key) }. */
 export function StayTab({ draft, set, stayTiers, prices }) {
   const { t } = useI18n();
   const id = useId();
@@ -102,7 +102,9 @@ export function StayTab({ draft, set, stayTiers, prices }) {
   const bedNote = (tier) => {
     if (!prices) return null;
     const v = prices.bed(tier);
-    return v == null ? notYet(t) : whole(v);
+    if (v == null) return notYet(t);
+    const word = prices.guess?.(tier);
+    return word ? t(`${word}Sub`, { bed: whole(v) }) : whole(v);
   };
   const setCount = (key, v) => set('priced', { ...draft, lifestyle: { ...ls, cadence: own, [key]: toCadence({ cadence: per, [key]: v }, own)[key] } });
   return (

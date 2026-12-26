@@ -15,7 +15,10 @@
  * the options as before.
  */
 import { quoteStay } from '../../price/stay.js';
+import { stayIsGuess } from '../../price/display.js';
+import { tierQuality } from '../../stayPrice.js';
 import { rule } from '../../price/config.js';
+import { leftOutOf } from '../../price/gaps.js';
 import { SLEEP_GROUPS } from '../../sleepGroups.js';
 import { tradeoffsOf } from '../../../planner/flow/tripSettings.js';
 
@@ -49,21 +52,23 @@ export function stayOptions(options, pickId, hostel) {
   });
 }
 
-/** The beds of every stop at one tier, the party, all nights; null when a stop has no bed price. */
+/** The beds of every stop at one tier, the party, all nights, and whether a stop's price is an estimate; null when a stop has no bed price. */
 function bedsAt(quote, tier, destinations) {
   const req = { ...quote.request, stay: tier };
   let sum = 0;
+  let guess = false;
   for (const s of quote.stopDetails) {
     if (!s.dest || !s.nights) continue;
     const q = quoteStay(s.dest, s.nights, s.arriveDate, req, destinations);
     if (!q?.accom) return null;
     sum += q.accomTotal;
+    guess = guess || stayIsGuess(q);
   }
-  return sum;
+  return { eurGroup: sum, ...(guess ? { guess } : {}) };
 }
 
-const qualityOf = (quote) => {
-  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => s.dest.accommodation?.q);
+const qualityOf = (quote, tier) => {
+  const qs = quote.stopDetails.filter((s) => s.dest && s.nights).map((s) => tierQuality(s.dest, tier));
   return qs.length && qs.every((q) => q === 'measured') ? 'measured' : 'modelled';
 };
 
@@ -72,26 +77,28 @@ export const stay = {
     return { ...state, stayTier: stayTierFor(ctx, row) };
   },
   price({ row, quote, state, ctx }) {
-    if (!quote.stayCosts.some((s) => s?.accom)) return null;
+    // One town without a bed price and the sum is not the trip's beds: no figure, as in bedsAt.
+    if (leftOutOf(quote.missing, 'bed').length || !quote.stayCosts.some((s) => s?.accom)) return null;
     const tier = state.stayTier;
     const nights = quote.plannedNights;
     const facts = (id) => ({ tier: id, nights, places: quote.stopDetails.length });
     const destinations = ctx.data?.destinations || null;
     const ids = [...new Set([tier, ...(row.options || []).map((o) => o.id)])].filter((id) => TIERS.has(id));
+    const own = { eurGroup: quote.parts.beds, ...(quote.stayCosts.some(stayIsGuess) ? { guess: true } : {}) };
     const options = ids
       .map((id) => ({
         id,
         labelKey: `tf.opt.stay.${id}`,
         facts: facts(id),
-        eurGroup: id === tier ? quote.parts.beds : bedsAt(quote, id, destinations),
+        ...(id === tier ? own : bedsAt(quote, id, destinations)),
       }))
       .filter((o) => o.eurGroup != null);
     return {
-      eurGroup: quote.parts.beds,
+      ...own,
       pick: { id: tier, labelKey: `tf.opt.stay.${tier}`, facts: facts(tier), eurGroup: quote.parts.beds },
       options: stayOptions(options, tier, hostelOk(ctx)),
       because: ctx.stayTier && TIERS.has(ctx.stayTier) ? `sleep:${tier}` : `priority:${ctx.priority || 'balance'}`,
-      quality: qualityOf(quote),
+      quality: qualityOf(quote, tier),
     };
   },
 };

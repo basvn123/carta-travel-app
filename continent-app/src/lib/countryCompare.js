@@ -56,7 +56,8 @@ export function compareCountries({
   const picked = names.slice(0, MAX_COMPARE);
   const rows = picked.map((country) => {
     const ids = Object.keys(destinations).filter((id) => destinations[id]?.country === country);
-    const costs = ids.map((id) => dayCosts.get(id)).filter(Boolean);
+    // D10: countries are held against each other on prices found, never on an estimate or another site's price.
+    const costs = ids.map((id) => dayCosts.get(id)).filter((c) => c && !c.stayGuess);
     const days = costs.map((c) => c.dayEur);
     const day = median(days);
     const dayMin = days.filter(Number.isFinite).length ? Math.min(...days.filter(Number.isFinite)) : null;

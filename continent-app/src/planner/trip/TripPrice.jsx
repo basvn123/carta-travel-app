@@ -6,6 +6,8 @@ import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
 import { formatMoney } from '../../lib/money.js';
+import { stayIsGuess } from '../../lib/price/display.js';
+import { cityLabel } from '../../lib/placeName.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { countWord } from '../finder/finderText.js';
 import { BookedSplit } from './CostCard.jsx';
@@ -77,6 +79,7 @@ export function TripPrice({
   const cf = priced?.cartaFlight || {};
   const carriers = [...new Set(['out', 'back'].map((d) => cf[d]?.airline).filter(Boolean))];
   const marks = bookedSplit(priced)?.marks || [];
+  const guess = (priced?.stayCosts || []).some(stayIsGuess);
 
   const row = (key, eur, part, i) => {
     const drive = key === 'travel' && v.driving;
@@ -89,8 +92,10 @@ export function TripPrice({
       sub = day
         ? ({ stay: t('tf.pc.aNight'), food: t('tf.pc.aDay'), travel: drive ? '' : t('tf.pc.thereBack'), around: t('tf.pc.aroundOnce') }[key] || '')
         : key === 'travel' ? (drive ? '' : t('tf.pc.thereBack'))
-          : key === 'stay' ? t('tf.keep.nights', { n: nights })
+          : key === 'stay' ? (v.noBed?.length ? t('plan.lineBedsMissing', { city: v.noBed.map((c) => cityLabel(c)).join(', ') }) : t('tf.keep.nights', { n: nights }))
             : key === 'food' ? t('tf.pc.days', { n: nights }) : '';
+      // Beside a town without a bed the word would read as if that town were estimated; the stop's own row says it.
+      if (key === 'stay' && guess && !v.noBed?.length) sub = t('price.bedGuessSub', { bed: sub });
       if (marks.includes(key)) sub = [sub, t('tp.booked.paidMark')].filter(Boolean).join(', ');
     }
     // The pick behind the row (the airline, the bed, how you eat) is one tap

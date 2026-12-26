@@ -15,6 +15,7 @@ import { FollowSheet } from './FollowSheet.jsx';
 import { NAME_OF } from './atlas/plateData.js';
 import { countryName } from '../../lib/countryName.js';
 import { inUnit, moveInUnit, basisOf, sameBasis } from '../../lib/price/priceView.js';
+import { bedIsGuess } from '../../lib/price/display.js';
 import {
   PlusIcon, ArrowDownIcon, ArrowUpIcon, RouteIcon, PencilIcon, BookmarkIcon, CheckIcon, FriendsIcon, ShareIcon,
   ArrowLeftIcon, ChevronDownIcon,
@@ -192,7 +193,7 @@ function SavedCard({
           <PriceMove move={move} date={change ? sinceDay(change.at) : ''} />
           {row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
           <PriceMeter rank={rank} />
-          {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+          {cost ? <DaySplit day={fig} bed={bed} guess={bedIsGuess(cost)} /> : <TrailStats stats={stats} />}
         </>
       )}
       notes={{ n: noteN, onOpen: () => setNotesOpen(true), label: noteN ? `${t('mt.notes')}: ${meta.note}` : t('mt.addNote') }}

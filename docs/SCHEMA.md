@@ -1103,7 +1103,10 @@ old scripts are in `pipeline/archive/`.
   unit, measured per month), `weekend` (Friday and Saturday factor), `peak`
   (`xmas`, `easter`, `aug15` factors), `single.hotel` (1-adult room ratio),
   `season_q` (one letter per month: `m` measured, `f` filled), `src[bed]`
-  (`q`, `from`, `km`, `n`, `scaled`). The old optional `xk` (Xotelo property keys for a live price)
+  (`q`, `from`, `km`, `n`, `scaled`; `src.bnb_home.charges` is `"out"` only when the source
+  leaves cleaning and service out of the price, absent when they are in, as on Booking; the
+  place then carries `accommodation.charges`). `month` and `beds` hold the median, for `bnb_home` the
+  home at 30% from the cheapest (`bed_model.HOME_POINT`). The old optional `xk` (Xotelo property keys for a live price)
   was removed in T1082: nothing writes or reads it. The app keeps the newer of the baked copy
   (`public/stays/v1/`) and the monthly refresh (`meta.stays.url`).
 - **Observation contract (T643):** every journal row says `currency`, `unit`
@@ -1111,7 +1114,9 @@ old scripts are in `pipeline/archive/`.
   keeps the page's `price_text` and `per_text`. `build_stays.py` rejects a row
   with an unknown unit or a currency other than EUR and counts rejections per
   source; rows from before the contract take their source's known behaviour
-  (`LEGACY`) and count as legacy. Hostelworld's private prices are per person
+  (`LEGACY`) and count as legacy. The manifest's `model` is the version of the price
+  method (`bed_model.MODEL`), on every country file too, so the app can tell our own
+  correction from a price that moved (`price/stayMethod.js`); a file without it was built by method 1. Hostelworld's private prices are per person
   (B4 sample, `scripts/hw_unit_sample.py`) and are doubled into a room.
 - **One publish path (T645, T646):** `python run_pipeline.py --only stays`.
   `build_stays.py --gate` runs the gate (contract rejections over 5% per source,
@@ -1127,6 +1132,35 @@ old scripts are in `pipeline/archive/`.
   reason lands in `meta.stays.override`. Food prices gate inside
   `apply_food_prices.py` (a country basket moving over 25%, key `food:CC` in the
   same explain file) before anything is written.
+  The first build after a change of method (`model` in the manifest differs from
+  `bed_model.MODEL`) is judged once by other limits, because every price moves:
+  the moves and losses above become notes, all of them listed in the report, and
+  it blocks when a country's dorm, private or home median more than doubles or halves,
+  another tier with 5 or more towns moves over 25%, a country loses over 35% of
+  the towns of such a tier (private rooms excepted), or 2% of the places
+  (`build_stays.method_change`, D10, 2026-12-24).
+- **`src[bed].q`:** `measured` means enough properties of the town itself, with a
+  dated price, in a list that proved its place (`bed_model.OWN_SHARE_MEASURED`,
+  `list_proof.py`). `modelled` means few properties, or resting on Hostelworld's
+  undated price, or a list that did not prove its place, or a home that no hotel room of
+  the place confirms or that stands in a country of `bed_model.HOME_UNSURE`. Nothing is borrowed from
+  other towns or tiers. `dest.accommodation.est` lists the
+  modelled tiers, absent when there are none, so a screen without the stays wire
+  does not call them measured (`stayPrice.tierQuality`).
+- **`guess[bed]`** (D10, 2026-12-25): a two, three or four star class that stands in
+  the place but has no price we trust, estimated from the place's other kinds
+  (`kind_guess.py`): `{eur, month: [12], err}`, `err` a share. On the place it is
+  `dest.accommodation.guess = {hotel3: 120}`. It is never in `beds`, `month` or `src`
+  and counts for no gate, share or median. Only `stayPrice.bedPrice` reads it, for the
+  class the traveller asked for, and answers `guess: true`, which the opened price
+  prints as "Estimate". Absent when there is none.
+- **`guess.bnb_home`** (D10, 2026-12-26): a home for two where the scrape found neither
+  a home nor a hotel (`home_extra.py`): `{eur, month: [12]}`, with `from` when it is
+  another site's price and `charges: "out"` when that price leaves cleaning and service
+  out, so the app adds them. On the place: `accommodation.guess.bnb_home`, a number, and
+  `accommodation.guess_from.bnb_home`. Such a place may have `beds: {}`. It follows the
+  rules of `guess[bed]`, and no median, usual day, country figure, "costs less nearby" or
+  Ask comparison takes it.
 - **Versioned fetch (T646):** the app asks for each country file as
   `stays/v1/{cc}.json?b={built}` (the baked copy with `meta.stays.built`, the
   live copy with its manifest's `built`), so a fixed build reaches browsers at

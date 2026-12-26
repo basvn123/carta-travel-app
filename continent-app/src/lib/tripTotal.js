@@ -19,8 +19,8 @@
  */
 import { addDays } from './dates.js';
 import { MAX_PARTY, PLANNER_BAG } from './price/trip.js';
-import { isOn } from './flags.js';
 import { leftOutOf } from './price/gaps.js';
+import { stayIsGuess } from './price/display.js';
 import { stopParts } from './plan/stopParts.js';
 
 // T702: the trip price lives in the engine (lib/price/trip.js); the names
@@ -67,15 +67,15 @@ export function tripLines(priced) {
   if (parts.daytrips > 0) lines.push({ key: 'daytrips', eur: parts.daytrips, kind: 'est' });
   const bedRows = stayCosts.filter(Boolean);
   const bedsOwn = bedRows.length > 0 && bedRows.every((s) => s.ownAccom);
-  lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom) });
+  lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom), ...(bedRows.some(stayIsGuess) ? { guess: true } : {}) });
   lines.push({ key: 'days', eur: parts.days, kind: 'est' });
   // K1 round 4: the travel style's own extras, the traveller's figures.
   if (parts.souvenirs > 0) lines.push({ key: 'souvenirs', eur: parts.souvenirs, kind: 'yours' });
   if (parts.margin > 0) lines.push({ key: 'margin', eur: parts.margin, kind: 'yours' });
-  // E1 (price/gaps.js): a stop with no bed price added nothing to the beds line
+  // D10 (2026-12-25), whatever E1 says: a place the scrape lacks has no bed price any more. A stop with no bed price added nothing to the beds line
   // above, so the receipt names it ("Without beds in {city}") and the total
   // reads as partial. The figure itself stays the engine's (V1).
-  const noBed = isOn('E1') ? leftOutOf(priced.missing, 'bed') : [];
+  const noBed = leftOutOf(priced.missing, 'bed');
   if (noBed.length) {
     lines.push({
       key: 'bedsMissing', eur: 0, kind: 'missing', stops: noBed.map((m) => m.stop),

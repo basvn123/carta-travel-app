@@ -12,6 +12,13 @@
  *   stays wire record    month[bed][12] measured prices, weekend factor, peak
  *                        factors, single-room ratio, sources (staysData.js,
  *                        fetched per country from the monthly refresh)
+ *   guess                in both, apart from the prices: what a two, three or
+ *                        four star room probably costs where such hotels stand
+ *                        but none could be priced (pipeline/stays/kind_guess.py),
+ *                        and what a home for two costs where the scrape found no
+ *                        home and no hotel (home_extra.py; `from` names a source).
+ *                        Only bedPrice() reads it, only for the class the
+ *                        traveller asked for, and it says `guess: true`
  *
  * Tiers, cheapest to priciest. 'home' (an entire Airbnb place) and 'room' (an
  * Airbnb private room) keep the short ids the URL state and accounts store;
@@ -33,7 +40,7 @@
 import { stayRecord } from './staysData.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
-import { pickTier, roomsFor, dormBeds } from './price/ladder.js';
+import { pickTier, standIns, roomsFor, dormBeds } from './price/ladder.js';
 
 export const STAY_TIERS = ['dorm', 'private', 'room', 'home', 'hotel2', 'hotel3', 'hotel4', 'hotel5'];
 
@@ -46,6 +53,7 @@ const WIRE = { dorm: 'dorm', private: 'private', room: 'bnb_room', home: 'bnb_ho
 // Airbnb's own charges on top of the nightly price; the pipeline ships the
 // same numbers as meta.stays.fees, which win when present. T690: every rule
 // below is read from config/pricing.json (lib/price/config.js).
+// Only for a price that leaves them out: see chargesIn.
 export const DEFAULT_FEES = rule('stay.fees');
 
 const HOME_CAPS = rule('stay.home_caps');
@@ -66,6 +74,44 @@ export function normaliseTier(t) {
 export function isMeasured(acc) {
   return !!acc && typeof acc === 'object' && acc.q === 'measured' && !!acc.beds && Object.keys(acc.beds).length > 0 && !!acc.captured;
 }
+
+/**
+ * D10 (2026-12-26): does this home price already hold cleaning and service? `part` is the block or the
+ * stays record the price was read from.
+ *   scraped (it has a capture date)   yes: Booking shows the total. 328,654 of the 329,934 home rows that
+ *                                     say anything (99.6%) say "Includes taxes and charges"
+ *   an Airbnb block, from before it   no: the nightly price, before its fees. It has no capture date, or it
+ *                                     still has an Airbnb private room, which the scrape never prices
+ * A build whose source leaves them out says so itself: `charges: 'out'` (build_stays.py). Until this rule
+ * the fees went on top of every home, so a scraped one read a third too dear over three nights.
+ */
+export function chargesIn(part) {
+  const says = part?.src?.bnb_home?.charges ?? part?.charges;
+  if (says) return says !== 'out';
+  return !!part?.captured && !(part.beds?.bnb_room > 0);
+}
+
+/** What stands behind one tier's price here: the stays wire's own label once it is loaded, before
+ *  that the block's `est` list (apply_stays.py compact), else the block's label. */
+export function tierQuality(dest, tier) {
+  const wire = WIRE[normaliseTier(tier)];
+  if (guessAt(dest, normaliseTier(tier)) != null) return 'modelled';
+  const own = stayRecord(dest?.id)?.src?.[wire]?.q;
+  if (own) return own;
+  const a = dest?.accommodation;
+  return a?.est?.includes(wire) ? 'modelled' : a?.q || null;
+}
+
+/** The estimated night of a kind of bed the scrape could not price here, or null: a hotel class the town has
+ *  (kind_guess.py), or a home for two (home_extra.py). */
+function guessAt(dest, tier) {
+  const a = dest?.accommodation;
+  const v = a?.guess?.[WIRE[tier]];
+  return v > 0 && a.beds && a.beds[WIRE[tier]] == null ? v : null;
+}
+
+/** The outside source an estimate comes from ('airbnb'), or null when it is worked out. */
+const guessFromOf = (dest, tier) => dest?.accommodation?.guess_from?.[WIRE[tier]] || null;
 
 /** The annual nightly of a tier at a destination (EUR, per bed for a dorm,
  *  per room for rooms, per place for 'home' at `cap` sleepers), or null. */
@@ -142,27 +188,45 @@ function parseDay(s) {
  * The price of one night for the whole party, at one tier.
  *   ms       a night's date (UTC ms), or null for "a month" / "any time"
  *   month    1..12 when there is no date; null for the annual figure
- * Returns { rate, unit, units, night, season } where rate is the listed price
- * of one unit (bed, room or place) and night is what the party pays.
+ * Returns { rate, unit, units, night, season, annual, charged } where rate is the listed price
+ * of one unit (bed, room or place), night is what the party pays, annual is that unit's price over
+ * the year, and charged is false for a home whose price leaves its fees out (chargesIn).
  */
-function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
+function nightFor(dest, rec, tier, people, ms, month, rooms = null, guess = null) {
   const key = WIRE[tier];
   const m = ms != null ? new Date(ms).getUTCMonth() + 1 : month;
   let base, annual, units, unit;
-  if (tier === 'home') {
+  let charged = true; // only a home can have fees on top
+  if (tier === 'home' && guess != null) {
+    // A home for two from outside the scrape. Its own record says when it leaves the fees out; before that
+    // record is here the block's source does (an Airbnb price is the night alone).
+    const own = rec?.guess?.bnb_home;
+    annual = guess;
+    base = (m && own?.month?.[m - 1]) || annual;
+    charged = own ? own.charges !== 'out' : guessFromOf(dest, tier) !== 'airbnb';
+    units = Math.max(1, Math.ceil(people / 2));
+    unit = 'place';
+  } else if (tier === 'home') {
     const homes = dest.accommodation.beds.bnb_home || {};
     const b = homeBucket(homes, people);
     annual = b.night;
     const curve = rec?.month?.bnb_home;
-    const four = homes['4'] || annual;
-    base = m && curve?.[m - 1] && four ? (curve[m - 1] / four) * annual : annual;
+    // The curve is the price of one size of place: four sleepers in an Airbnb record, two in a scraped one
+    // (the scrape asks for two and has no other size). Read as four, a couple paid the measured price
+    // times what a place for two cost against one for four, about a fifth too little.
+    const sizes = rec?.beds?.bnb_home;
+    const size = !sizes || sizes['4'] > 0 ? 4 : HOME_CAPS.find((c) => sizes[String(c)] > 0) || 4;
+    const level = homes[String(size)] || annual;
+    const measured = m && curve?.[m - 1] && level;
+    base = measured ? (curve[m - 1] / level) * annual : annual;
+    charged = chargesIn(measured ? rec : dest.accommodation);
     // T1021: the scrape prices a place for two; a bigger group books as many
     // of the largest measured place as it fills.
     units = b.cap ? Math.max(1, Math.ceil(people / b.cap)) : 1;
     unit = 'place';
   } else {
-    annual = dest.accommodation.beds[key];
-    const curve = rec?.month?.[key];
+    annual = guess ?? dest.accommodation.beds[key];
+    const curve = guess == null ? rec?.month?.[key] : rec?.guess?.[key]?.month;
     base = m && curve?.[m - 1] ? curve[m - 1] : annual;
     if (tier === 'dorm') { units = people; unit = 'bed'; } else {
       units = rooms ?? Math.ceil(people / PEOPLE_PER_ROOM);
@@ -181,7 +245,7 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
     const pk = peakOf(ms);
     if (pk && rec?.peak?.[pk] > 1) rate *= rec.peak[pk];
   }
-  return { rate, unit, units, night: rate * units, season: rate / annual };
+  return { rate, unit, units, night: rate * units, season: rate / annual, annual, charged };
 }
 
 /**
@@ -198,22 +262,28 @@ function nightFor(dest, rec, tier, people, ms, month, rooms = null) {
  *   month     1..12 when there is no start date (the Explore month filter)
  *   fees      meta.stays.fees
  *
- * Returns null when the destination has no bed price at all, else
+ * Returns null when the destination has no bed price at all, or only of a kind that may not stand in for
+ * the one asked for (a hostel for a hotel or an entire place: price/ladder.js standIns), else
  *   { total, perPerson, perNight, nightlyPp, rate, unit, units, tier,
  *     tierRequested, fallback, season, cleaning, service, weeklyDiscount,
- *     q, from, km, n, captured, basis }
- * total is what the party pays for every night including Airbnb fees;
- * basis is 'dated' | 'month' | 'annual'.
+ *     q, guess, guessFrom, from, km, n, captured, basis }
+ * total is what the party pays for every night, a home's cleaning and service included: in the
+ * price already, or added where the price leaves them out (chargesIn);
+ * basis is 'dated' | 'month' | 'annual'. guess: the scrape found no price of this kind here, the
+ * price is worked out, or comes from the source `guessFrom` names; every screen that opens a price
+ * says so, and no median or comparison takes it.
  */
 export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, start = null,
   month = null, fees = null } = {}) {
   if (!dest?.accommodation?.beds) return null;
   const want = normaliseTier(tier);
-  const offered = tiersAt(dest);
+  const offered = standIns(want, tiersAt(dest));
   const e3 = isOn('E3');
   // E3 (A-2, G-6): a tier the town lacks falls down the declared ladder (config stay.fallback_order),
   // the entire place last; before, it was the entire place, else whatever came first.
-  const t = e3 ? pickTier(want, offered)?.tier
+  // An estimate stands in only for the class asked for, never as what another class falls down to.
+  const guess = offered.includes(want) ? null : guessAt(dest, want);
+  const t = guess != null ? want : e3 ? pickTier(want, offered)?.tier
     : offered.includes(want) ? want
       : offered.includes('home') ? 'home' : offered[0];
   if (!t) return null;
@@ -232,7 +302,7 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
   const count = Math.max(1, n);
   for (let i = 0; i < count; i += 1) {
     const ms = startMs != null ? startMs + i * DAY : null;
-    const one = nightFor(dest, rec, t, people, ms, month, rooms);
+    const one = nightFor(dest, rec, t, people, ms, month, rooms, guess);
     if (!one) return null;
     if (!first) first = one;
     if (i < n) lodging += one.night;
@@ -245,11 +315,13 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     if (n >= (f.min_nights_for_weekly || 7)) weekly = 1 - (f.weekly_discount_pct || 0) / 100;
     lodging *= weekly;
     // E3 (A-3): every place the party books is cleaned; before, the fee was charged once.
-    cleaning = (f.cleaning_fee_frac_of_night || 0) * annualRate(dest, 'home', people) * (e3 ? first.units : 1);
-    service = (lodging + cleaning) * ((f.service_fee_pct || 0) / 100);
+    if (!first.charged) {
+      cleaning = (f.cleaning_fee_frac_of_night || 0) * first.annual * (e3 ? first.units : 1);
+      service = (lodging + cleaning) * ((f.service_fee_pct || 0) / 100);
+    }
   }
   const total = lodging + cleaning + service;
-  const src = rec?.src?.[WIRE[t]] || {};
+  const src = (guess == null && rec?.src?.[WIRE[t]]) || {};
   return {
     total: round2(total),
     perPerson: round2(total / heads),
@@ -265,9 +337,12 @@ export function bedPrice({ dest, tier, adults = 2, children = 0, nights = 1, sta
     cleaning: round2(cleaning),
     service: round2(service),
     weeklyDiscount: weekly < 1,
-    q: src.q || dest.accommodation.q || null,
-    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture date.
-    measured: isMeasured(dest.accommodation),
+    q: guess != null ? 'modelled' : tierQuality(dest, t),
+    guess: guess != null,
+    guessFrom: guess != null ? guessFromOf(dest, t) : null,
+    // REQ-data-2: the pipeline's own test (bed_rules.is_measured): q measured, beds present, a capture
+    // date; and the tier itself is not a modelled one.
+    measured: guess == null && isMeasured(dest.accommodation) && tierQuality(dest, t) !== 'modelled',
     from: src.from || null,
     km: src.km ?? null,
     n: src.n ?? null,

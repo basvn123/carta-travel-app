@@ -157,6 +157,8 @@
 .tpg.tpg-reel .itin-stop-city { color: var(--text); font-family: inherit; font-size: var(--text-figure); font-weight: 900; line-height: 23px; }
 .tpg.tpg-reel .itin-stop-sub { margin: 0; color: var(--tt-mute); font-family: inherit; font-size: var(--text-body); font-weight: 750; line-height: 18px; }
 .tpg.tpg-reel .itin-stop-top > .itin-lodging-fig { flex: none; margin-left: auto; font-size: var(--text-figure); font-weight: 900; letter-spacing: normal; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Words in the figure's place: two short lines, so the stop keeps its room (D10). */
+.tpg.tpg-reel .itin-lodging-fig .not-yet { display: block; max-width: 7em; font-size: var(--text-body); line-height: 18px; white-space: normal; }
 .tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more { flex: none; width: var(--tap); height: var(--tap); margin: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
 /* On a phone and a tablet the whole row opens the stay's sheet: the button
    lies over it and draws nothing, so the row stays as the comp has it. */

@@ -267,15 +267,16 @@ export function PriceMeter({ rank }) {
  * rows, the icon on the left and the amounts lined up on the right. The parts
  * are whole units that add up to the day figure exactly.
  */
-export function DaySplit({ day, bed }) {
+export function DaySplit({ day, bed, guess = false }) {
   const { t } = useI18n();
   if (!Number.isFinite(day) || !Number.isFinite(bed)) return null;
   const total = Math.round(day);
   const b = Math.min(Math.max(Math.round(bed), 0), total);
   const f = total - b;
+  const said = guess ? t('price.bedGuessSub', { bed: t('mt.partBed') }) : t('mt.partBed');
   return (
     <p className="mte-lc-parts">
-      <Fig icon="bed"><b className="num">{formatMoney(b)}</b><span className="sr-only">{t('mt.partBed')}</span></Fig>
+      <Fig icon="bed"><b className="num">{formatMoney(b)}</b><span className="sr-only">{said}</span></Fig>
       <Fig icon="food"><b className="num">{formatMoney(f)}</b><span className="sr-only">{t('mt.partFood')}</span></Fig>
     </p>
   );

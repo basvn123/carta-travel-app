@@ -12,18 +12,29 @@
 import { rule } from './config.js';
 
 /**
+ * The kinds that may stand in for the one asked for. A hostel bed or a hostel room is no answer to a
+ * question about a hotel or an entire place, and a bed in a dorm none to a question about a room: where
+ * nothing else is priced there is no price (D10). Used with and without flag E3.
+ */
+export function standIns(want, offered) {
+  const out = want === 'dorm' ? [] : want === 'private' || want === 'room' ? ['dorm'] : ['dorm', 'private'];
+  return offered.filter((t) => t === want || !out.includes(t));
+}
+
+/**
  * The tier a request is priced at, and whether that is a fallback.
  *   want     the tier asked for (a STAY_TIERS id)
  *   offered  the tiers the town can price (stayPrice tiersAt)
  * Walks stay.fallback_order[want] and takes the first offered tier. The entire
  * place ('home') stands last on the cheap ladders, so it is the answer only
  * when nothing cheaper is there. A tier that is in no ladder, or a town that
- * offers none of its ladder, falls to the first tier the town offers, the one
- * thing that is left, and still says it fell back.
+ * offers none of its ladder, falls to the first tier that may stand in
+ * (standIns), and still says it fell back.
  * Returns { tier, fallback, step } (step = how far down the ladder) or null.
  */
-export function pickTier(want, offered) {
-  if (!offered?.length) return null;
+export function pickTier(want, all) {
+  const offered = standIns(want, all || []);
+  if (!offered.length) return null;
   const ladder = rule('stay.fallback_order')[want] || [want];
   for (let i = 0; i < ladder.length; i += 1) {
     if (offered.includes(ladder[i])) return { tier: ladder[i], fallback: ladder[i] !== want, step: i };

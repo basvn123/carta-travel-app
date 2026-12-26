@@ -113,7 +113,7 @@ function Bars({ bars, from, to, set }) {
   return <canvas ref={canvas} className="xg-bars" aria-hidden="true" />;
 }
 
-const Range = React.memo(function Range({ range, name, bars, span, put, words }) {
+const Range = React.memo(function Range({ range, name, bars, blank = 0, span, put, words }) {
   const { t } = words;
   const track = React.useRef(null);
   const low = React.useRef(null);
@@ -216,6 +216,7 @@ const Range = React.memo(function Range({ range, name, bars, span, put, words })
         {handle(0)}
         {range.one ? null : handle(1)}
       </div>
+      {blank ? <p className="xg-blank">{t(countKey(words.lang, blank, 'kf.noPrice1', 'kf.noPriceN'), { n: new Intl.NumberFormat(words.lang).format(blank) })}</p> : null}
     </div>
   );
 });
@@ -439,7 +440,7 @@ export function FilterSheet({ kind: asked, rows, ctx = NO_CTX, state = NO_STATE,
     || ((!(o.wait || b.wait) || tally.filled.has(o.id)) && (o.live !== 'fitOf' || !!ctx.fitOf));
 
   const rangeOf = (r) => (
-    <Range range={r} name={t(r.id === 'e' && ctx.aTrip ? 'filters.aTrip' : r.labelKey)} bars={tally.bars[r.id]} span={mine.r[r.id]} put={put} words={words} />
+    <Range range={r} name={t(r.id === 'e' && ctx.aTrip ? 'filters.aTrip' : r.labelKey)} bars={tally.bars[r.id]} blank={r.id === 'e' ? tally.blank.e : 0} span={mine.r[r.id]} put={put} words={words} />
   );
   const block = (b) => {
     if (b.months) {

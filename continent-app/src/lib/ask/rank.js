@@ -173,7 +173,7 @@ export function reasonsFor(p, intent, ctx) {
   const m = monthFor(p, intent, ctx);
   const row = m ? monthRow(p, m) : null;
   if (row) out.push({ k: f.warm ? 'warm' : 'month', ...row });
-  if (p.cost?.dayEur != null) out.push({ k: 'cost', dayEur: Math.round(p.cost.dayEur), est: p.cost.stayLevel !== 'measured' });
+  if (p.cost?.dayEur != null) out.push({ k: 'cost', dayEur: Math.round(p.cost.dayEur), est: p.cost.stayLevel !== 'measured', ...(p.cost.stayGuess ? { guess: true } : {}) });
   if (f.quiet && quietOk(p)) out.push({ k: 'quiet' });
   if (f.nocar && noCarOk(p)) out.push({ k: 'nocar', transit: p.local_transport?.transit_quality });
   if (p.rating?.score != null) out.push({ k: 'rating', score: p.rating.score, band: bandOf(p.rating) });
@@ -357,6 +357,14 @@ export function planFacts(intent, ctx) {
   };
 }
 
+/** Did a sum of money keep places out only because they have no price yet (D10)? The answer then says so. */
+function leavesUnpriced(intent, ctx, relaxed = []) {
+  const total = intent.type === 'budget';
+  if (!total && (!['find', 'near'].includes(intent.type) || !intent.facets.budget || relaxed.includes('budget'))) return false;
+  const rest = predicateOf(intent, ctx, new Set(['budget', ...relaxed, ...(total ? ['month'] : [])]));
+  return ctx.rows.some((p) => p.cost?.dayEur == null && rest(p));
+}
+
 /** The facts of one answer, by the question's type. */
 export function answerFacts(intent, ctx) {
   const run = {
@@ -367,5 +375,6 @@ export function answerFacts(intent, ctx) {
   const notes = [...(out.notes || [])];
   if (intent.unknown?.length) notes.push('unknown');
   if (intent.type === 'budget' && intent.budget.mode !== 'fly') notes.push('thereUnpriced');
+  if (leavesUnpriced(intent, ctx, out.relaxed)) notes.push('noPrice');
   return { type: intent.type, facets: intent.facets, ...out, notes };
 }

@@ -23,7 +23,7 @@
  *             internal views only (rule 5); a traveller sees the amount.
  *   request   the request the row was priced for
  */
-import { COST_SLICE, costContext, costContextSteps, costRow, dayBandOf, runSteps } from '../costIndex.js';
+import { COST_SLICE, costContext, costContextSteps, costRow, dayBandOf, roomRow, runSteps } from '../costIndex.js';
 import { isOn } from '../flags.js';
 import { groundSpendPerPerson } from '../runtime_pricing.js';
 import { foodShare, ticketShare } from '../party.js';
@@ -116,6 +116,7 @@ function linesOf(row, req, iso2, dest = null) {
       key: 'bed', status: st('bed', 'included'), eur: num(row.stayEur), quality: bedQuality(row),
       ...(row.stayEur != null && bedQuality(row) === 'modelled' ? { modelled: true } : {}),
       thin: isThin(row.stayN),
+      ...(row.stayEur != null && row.stayGuess ? { guess: true, ...(row.stayGuessFrom ? { guessFrom: row.stayGuessFrom } : {}) } : {}),
       basis: { tier: row.stayTier, tierAsked: row.stayTier, tierFallback: !!row.tierFallback, nights: req.nights, seats: seatsOf(req),
         when: req.when.kind, observations: row.stayN ?? null, ...(row.stayUnits || {}) },
       provenance: { level: row.stayLevel, source: row.stayBasis, from: row.source, km: row.stayKm,
@@ -200,6 +201,15 @@ function answer(row, req, iso2 = null, dest = null) {
   };
 }
 
+/** A place's answer, with the town's private room beside it (`room`) where no home and no hotel has a price. */
+function answerFor(dest, ctx, req) {
+  const row = costRow(dest, ctx);
+  const out = answer(row, req, dest.iso2, dest);
+  const room = roomRow(dest, ctx, row);
+  if (room) out.room = answer(room, { ...req, stay: 'private' }, dest.iso2, dest);
+  return out;
+}
+
 /**
  * Every destination's day price for one request: Map id -> answer. Compute
  * once per request (useMemo) and hand around.
@@ -217,7 +227,7 @@ function* priceDaysSteps(destinations, req) {
   let n = 0;
   for (const [id, d] of Object.entries(destinations || {})) {
     if (++n % COST_SLICE === 0) yield;
-    out.set(id, answer(costRow(d, ctx), r, d.iso2, d));
+    out.set(id, answerFor(d, ctx, r));
   }
   return out;
 }
@@ -266,7 +276,30 @@ export function priceDay(dest, req = DEFAULT_PRICE_REQUEST, destinations = null)
   if (!dest) return null;
   const r = req || DEFAULT_PRICE_REQUEST;
   const ctx = costContext(destinations || { [dest.id]: dest }, costChoices(r));
-  return answer(costRow(dest, ctx), r, dest.iso2, dest);
+  return answerFor(dest, ctx, r);
+}
+
+// The classes a found hotel price is looked for in, the middle one first.
+const HOTELS = ['hotel3', 'hotel4', 'hotel2', 'hotel5'];
+
+/**
+ * D10 (2026-12-26): the hotel night that stands under a home in the opened price. The entire place leads
+ * everywhere, also where few homes back it, so a traveller who opens the price sees what a hotel there costs.
+ * `row` is the place's own answer. Only where its bed is priced at the entire place, and only a hotel price
+ * found in the town itself: never an estimate, another class standing in, or a borrowed price. It is no line
+ * of the day and in no sum.
+ *
+ *   -> { tier, eur } euros a person a night, or null
+ */
+export function hotelBeside(dest, row) {
+  const bed = (row?.lines || []).find((l) => l.key === 'bed');
+  if (!dest || row?.standIn || bed?.status !== 'included' || bed.eur == null || bed.basis?.tier !== 'home') return null;
+  for (const tier of HOTELS) {
+    if (!(dest.accommodation?.beds?.[tier] > 0)) continue;
+    const a = priceDay(dest, { ...DEFAULT_PRICE_REQUEST, ...row.request, stay: tier });
+    if (a.stayEur > 0 && !a.tierFallback && !a.stayGuess && a.stayMeasured) return { tier, eur: a.stayEur };
+  }
+  return null;
 }
 
 /**
@@ -298,7 +331,8 @@ const median = (xs) => {
  * countries when given, else the catalogue), of the engine's bed a person a
  * night (priceDay's stayEur, any time of year, for the party and the
  * nights), a person and for the group. Places that cannot price the tier
- * itself (the engine falls back to another) are left out. Null when none can.
+ * itself (the engine falls back to another, or estimates it) are left out.
+ * Null when none can.
  *
  *   -> { perPerson, perNight, n }
  */
@@ -311,7 +345,7 @@ export function typicalNight(destinations, tier, { adults = 2, children = 0, nig
     if (!d?.accommodation?.beds) continue;
     if (want && !want.has(d.iso2) && !want.has(d.country)) continue;
     const day = priceDay(d, req, destinations);
-    if (!day || day.tierFallback || !(day.stayEur > 0)) continue;
+    if (!day || day.tierFallback || day.stayGuess || !(day.stayEur > 0)) continue;
     pp.push(day.stayEur);
   }
   const night = median(pp);

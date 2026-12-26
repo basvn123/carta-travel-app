@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { withFlags } from "../src/lib/flags.js";
 import { bedPrice, isMeasured } from "../src/lib/stayPrice.js";
-import { pickTier, roomsFor, dormBeds } from "../src/lib/price/ladder.js";
+import { pickTier, standIns, roomsFor, dormBeds } from "../src/lib/price/ladder.js";
 import { rule } from "../src/lib/price/config.js";
 import { TOWNS } from "../scripts/eval/lib/stay-engine.mjs";
 
@@ -42,6 +42,9 @@ test("E3: children get one bed each in a dorm", () => {
 });
 
 test("E3: cleaning grows with the number of units", () => {
+  // Only a price that leaves the fees out has any (stayPrice.js chargesIn).
+  const MAD = { ...TOWNS.MAD, accommodation: { ...TOWNS.MAD.accommodation, charges: "out" } };
+  const bed = (_, tier, adults, children = 0) => bedPrice({ dest: MAD, tier, adults, children, nights: 3 });
   const couple = NEW(() => bed("MAD", "home", 2));
   const eight = NEW(() => bed("MAD", "home", 4, 4));
   assert.ok(eight.cleaning > couple.cleaning);
@@ -60,6 +63,39 @@ test("E3: the entire place stands last on a cheap ladder and a dear request neve
   assert.deepEqual(pickTier("dorm", ["home"]), { tier: "home", fallback: true, step: 4 });
   assert.equal(pickTier("dorm", []), null);
   assert.equal(NEW(() => bed("GOT", "home", 2, 2)).tier, "hotel3", "no Airbnb: the 3-star, not a dorm");
+});
+
+// D10: the ten cities of the hostel run (December 2026) had a dorm bed and a private room and nothing else, and a
+// hotel or an entire place there was priced as the dorm (Rome at 105 euro a day under "3 stars").
+const HOSTEL_ONLY = { Paris: [37, 81], London: [33, 91], Reykjavik: [56, 130], Rome: [43, 104], Milan: [30, 80],
+  Venice: [29, 88], Oslo: [71, 124], Warsaw: [22, 47], Bucharest: [19, 39], Stockholm: [32, 64] };
+
+test("D10: a hotel or an entire place never gets a hostel's price, with and without E3", () => {
+  for (const [city, [dorm, priv]] of Object.entries(HOSTEL_ONLY)) {
+    const dest = { id: `T-${city}`, city, iso2: "IT", accommodation: { beds: { dorm, private: priv }, q: "measured", est: ["dorm", "private"], captured: "2026-12-14" } };
+    for (const flag of [OLD, NEW]) {
+      const at = (tier) => flag(() => bedPrice({ dest, tier, adults: 2, nights: 3 }));
+      for (const tier of ["home", "hotel2", "hotel3", "hotel4", "hotel5"]) assert.equal(at(tier), null, `${city}, ${tier}: no price, not a hostel's`);
+      assert.equal(at("dorm").total, dorm * 2 * 3, city);
+      assert.equal(at("private").total, priv * 3, city);
+    }
+  }
+});
+
+test("D10: an estimate still stands in for the class asked for where a town has hostels only", () => {
+  const dest = { id: "T-EST", city: "Castrogeriz", iso2: "ES", accommodation: { beds: { dorm: 16, private: 127 }, guess: { hotel3: 54 }, q: "measured", captured: "2026-10-23" } };
+  const r = bedPrice({ dest, tier: "hotel3", adults: 2, nights: 1 });
+  assert.deepEqual([r.tier, r.guess, r.rate], ["hotel3", true, 54]);
+  assert.equal(bedPrice({ dest, tier: "hotel4", adults: 2, nights: 1 }), null);
+});
+
+test("D10: which kinds may stand in for which, and every ladder of E3 keeps to it", () => {
+  const all = ["dorm", "private", "room", "home", "hotel2", "hotel3"];
+  assert.deepEqual(standIns("dorm", all), all);
+  assert.deepEqual(standIns("private", all), all.slice(1));
+  assert.deepEqual(standIns("home", all), all.slice(2));
+  assert.deepEqual(standIns("hotel3", ["dorm", "private"]), []);
+  for (const [want, ladder] of Object.entries(rule("stay.fallback_order"))) assert.deepEqual(standIns(want, ladder), ladder, want);
 });
 
 test("E3: occupancy and the dorm weight come from config", () => {

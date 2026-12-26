@@ -31,8 +31,9 @@ export function Photo({ vm, w = 320, sizes = '160px', eager = true }) {
 }
 
 function PlacePrice({ place }) {
-  const { f, basis } = usePlaceFigure(place.cost);
-  if (f.eur == null) return <em className="is-word"><NotYet /></em>;
+  const { f, basis, cost } = usePlaceFigure(place.cost);
+  // No room for a word here, so a private room that stands in is left out (D10).
+  if (f.eur == null || cost?.standIn) return <em className="is-word"><NotYet /></em>;
   return <em>{formatMoney(f.eur)}<span className="sr-only"> {basis}</span></em>;
 }
 

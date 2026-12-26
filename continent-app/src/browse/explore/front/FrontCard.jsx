@@ -50,14 +50,15 @@ function Land({ vm, prefix = '' }) {
 
 /** What a place's price says: the figure, its short unit and the whole of it
  *  for a screen reader. Per day and per person reads "per day" on the card;
- *  any other basis says itself. */
+ *  any other basis says itself. `room`: the kind that stands in for a town
+ *  without a home or hotel price (D10), on its own line under the figure. */
 function usePriceWords(place) {
   const { t } = useI18n();
   const fig = usePlaceFigure(place?.cost);
   const eur = fig.f.eur;
   const unit = fig.f.basis[0] === 'price.basis.day' ? t('card.unitDay') : fig.short;
   const spoken = [eur == null ? notYet(t) : `${formatMoney(eur)} ${fig.basis}`, fig.missing].filter(Boolean).join('. ');
-  return { eur, unit, spoken };
+  return { eur, unit, spoken, room: eur != null && fig.cost?.standIn ? t('price.roomName') : null };
 }
 
 function PriceText({ words, unit = true }) {
@@ -65,6 +66,7 @@ function PriceText({ words, unit = true }) {
     <span className="xf-fig" aria-hidden="true">
       {words.eur == null ? <NotYet /> : <Money value={words.eur} />}
       {unit && words.eur != null && <small>{words.unit}</small>}
+      {words.room && <small className="xf-room">{words.room}</small>}
     </span>
   );
 }

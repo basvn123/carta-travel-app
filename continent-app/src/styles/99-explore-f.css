@@ -141,6 +141,17 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
 .xf-fig { font-size: var(--text-xf-155); font-weight: 800; line-height: 1.1; color: var(--umber-700); white-space: nowrap; font-variant-numeric: normal; }
 .xf-fig small { margin-left: 5px; font-size: var(--text-xf-12); font-weight: 500; color: var(--x-sub); }
 .xf-card > .xf-fig { position: absolute; left: 14px; bottom: 13px; pointer-events: none; }
+/* The words are longer than any figure: at the unit's size they stay inside a 158 px card (a 360 px phone). */
+.xf-card:not(.is-wide) > .xf-fig .not-yet { font-size: var(--text-xf-12); }
+/* The private room that stands in for a missing home or hotel price says its name under the figure (D10). */
+.xf-fig small.xf-room { display: block; margin: 3px 0 0; line-height: 1.1; }
+.xf-card:not(.is-wide) > .xf-hit:has(~ .xf-fig .xf-room) .xf-foot { padding-bottom: 38px; }
+@media (min-width: 1280px) {
+  .xf-card:not(.is-wide) > .xf-fig .xf-room { display: inline; margin: 0; }
+  .xf-card:not(.is-wide) > .xf-fig .xf-room::before { content: ', '; }
+  .xf-card:not(.is-wide) > .xf-hit:has(~ .xf-fig .xf-room) .xf-foot { padding-bottom: 22px; }
+}
+.xf-rowprice .xf-room { max-width: 84px; margin-left: auto; white-space: normal; }
 .xf-price { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-xf-foot); background: none; cursor: pointer; }
 .xf-card.is-wide .xf-foot { padding-right: 112px; padding-bottom: 0; }
 .xf-card.is-wide .xf-foot b { font-size: var(--text-xf-22); }
@@ -148,6 +159,8 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
   position: absolute; left: auto; right: 14px; bottom: 13px; display: grid; align-content: center; justify-items: end; height: 43px;
   font-size: var(--text-xf-22); letter-spacing: -0.02em;
 }
+/* Three lines grow upwards, so the name keeps the line the other cards have. */
+.xf-card.is-wide > .xf-fig:has(.xf-room) { height: auto; }
 .xf-card.is-wide .xf-foot .xf-fig { right: 0; bottom: 0; }
 .xf-card.is-wide .xf-fig small { margin: 2px 0 0; line-height: 1.1; }
 .xf-price.is-wide { left: auto; width: 120px; height: 62px; }

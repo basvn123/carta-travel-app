@@ -36,7 +36,8 @@ quoteTrip's parts, unchanged). Input:
   A direction nothing could price is listed in `unpriced_flights`.
 
 Without `flights` the way there and home (flights, transfers) is left out of `total_eur`
-and `excludes` says so. Activities and tickets are never included.
+and `excludes` says so. A town without a bed price for this kind of stay has `beds_eur: null`
+and stands in `unpriced_stops`: the total is then a floor. Activities and tickets are never included.
 
 Test: `npm test` (fixtures in `tests/fixtures`). `tests/price_trip.test.mjs` holds the
 parity test against `quoteTrip` and the eval of expected figures

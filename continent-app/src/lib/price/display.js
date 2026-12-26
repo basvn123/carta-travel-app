@@ -89,10 +89,41 @@ export function bedFallback(row) {
   return x?.basis?.tierFallback && x.basis.tierAsked && x.basis.tier ? { asked: x.basis.tierAsked, tier: x.basis.tier } : null;
 }
 
+/** The tier the bed is priced at: the one asked for, or the one that stands in for it where the town lacks it. */
+export const bedTier = (row, asked = 'home') => row?.standIn || bedFallback(row)?.tier || asked;
+
+/**
+ * The row a screen draws: the row itself, or the town's private room where it has no home and no hotel price
+ * (`room`, lib/costIndex.js roomRow), marked `standIn: 'private'`. Only for a screen that names the room
+ * beside the price; everything else keeps the row, which has no price.
+ */
+export const shownCost = (row) => (row?.room && row.dayEur == null && row.room.dayEur != null
+  ? { ...row.room, way: row.way, standIn: 'private' } : row);
+
 /** True when the bed price rests on few scraped properties (stay.thin_obs or fewer). */
 export function bedIsThin(row) {
   return !!(row?.lines || []).find((l) => l.key === 'bed')?.thin;
 }
+
+/** True when the bed price is an estimate from the town's other kinds: no hotel of the class asked for priced
+ *  it. The opened price always says so (the owner's yes of 2026-12-25). */
+export function bedIsGuess(row) {
+  return (row?.lines || []).find((l) => l.key === 'bed')?.guess === true;
+}
+
+/** The word beside a bed price that is no price we found in the town, as its i18n key: the site it is a price
+ *  on (decision 0021), else "Estimate". With "Sub" behind it: the same word after the bed's name. */
+const FROM_WORD = { airbnb: 'price.bedAirbnb' };
+export const bedWord = (row) => FROM_WORD[(row?.lines || []).find((l) => l.key === 'bed')?.guessFrom] || 'price.bedGuess';
+
+/** True when the bed price is any estimate: worked out from the town's other kinds, or resting on too few or
+ *  undated prices of the town itself (`est` on the wire). The opened price says so once, at the bed; a card
+ *  in a list does not (owner note 97), and it stands apart from the notes of flag E3. */
+export const bedIsEstimate = (row) => bedIsGuess(row) || bedIsModelled(row);
+
+/** The same for a trip's stop (price/stay.js quoteStay): any estimate, since a trip opens its price by itself.
+ *  Never where the traveller filled in their own price. */
+export const stayIsGuess = (stay) => !!stay && !stay.ownAccom && bedIsEstimate(stay.day);
 
 // The day lines that name a part of the day sentence (lib/dayIncludes.js).
 const DAY_PART_OF = { bed: 'bed', food: 'food', transport: 'transport' };

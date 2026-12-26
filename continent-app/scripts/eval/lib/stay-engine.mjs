@@ -37,7 +37,9 @@ const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 
 /** One golden case, answered by whatever flag E3 is now. */
 function answer(c) {
-  const dest = TOWNS[c.town];
+  // `charges`: a case may say its price leaves cleaning and service out (stayPrice.js chargesIn).
+  const town = TOWNS[c.town];
+  const dest = c.charges ? { ...town, accommodation: { ...town.accommodation, charges: c.charges } } : town;
   const b = bedPrice({ dest, tier: c.tier, adults: c.adults, children: c.children || 0, nights: c.nights || 3 });
   if (!b) return { tier: null };
   if (c.kind === 'row') {

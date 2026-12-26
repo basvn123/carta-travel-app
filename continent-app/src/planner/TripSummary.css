@@ -2374,7 +2374,7 @@
 .tpc-row .btn-icon { grid-column: 4; grid-row: 1; color: var(--text-3); }
 @media (hover: hover) { .tpc-row.btn:hover { background: var(--plan-hair); } }
 .tpc-ic { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); --icon-cut: var(--plan-disc-bg); }
-.tpc-name { display: grid; gap: 2px; min-width: 0; line-height: var(--leading-ui); }
+.tpc-name { display: grid; gap: 2px; min-width: 0; white-space: normal; line-height: var(--leading-ui); }
 .tpc-name b { font-size: var(--text-lead); font-weight: 800; }
 .tpc-name small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
 .tpc-fig { font-size: var(--text-lead); font-weight: 900; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }

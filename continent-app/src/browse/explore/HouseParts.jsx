@@ -3,6 +3,7 @@ import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { ratingWords } from '../../lib/rating.js';
 import { formatApprox, formatMoney } from '../../lib/money.js';
+import { bedIsGuess, shownCost } from '../../lib/price/display.js';
 import { useDayView } from '../../hooks/useDayView.js';
 import { Money } from '../../components/ui/Money.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -92,10 +93,11 @@ function PlainFormation({ cost, t, figRef, weighted, className }) {
     );
   }
 
-  const part = (key, kind, eur, est, Icon, spokenKey) => {
+  const part = (key, kind, eur, est, Icon, spokenKey, guess = false) => {
     if (!Number.isFinite(eur)) return null;
     const shown = view.day(eur);
-    const spoken = t(spokenKey, { price: say(shown, est) });
+    const said = t(spokenKey, { price: say(shown, est) });
+    const spoken = guess ? t('price.bedGuessSub', { bed: said }) : said;
     return (
       <span className={`hs-wagon is-${kind} pparts-part`} data-part={key} title={spoken}
         style={weighted ? { '--ww': Math.max(1, Math.round(shown)) } : undefined}>
@@ -105,7 +107,7 @@ function PlainFormation({ cost, t, figRef, weighted, className }) {
       </span>
     );
   };
-  const bed = part('bed', 'bed', cost?.stayEur, cost?.stayLevel !== 'city', HouseIcon.bed, 'card.bedSpoken');
+  const bed = part('bed', 'bed', cost?.stayEur, cost?.stayLevel !== 'city', HouseIcon.bed, 'card.bedSpoken', bedIsGuess(cost));
   const food = part('food', 'food', cost?.foodEur, cost?.foodLevel !== 'city', HouseIcon.food, 'card.foodSpoken');
 
   return (
@@ -146,24 +148,29 @@ const SHORT_BASIS = {
  * section 1): priceFigure over the Settings model, the same call the
  * receipt makes, so a card and its receipt cannot disagree. Explore's
  * Settings context holds the model the figures were priced with.
- *   -> { model, f, basis, short, missing }  basis: the words; short: the
+ *   -> { model, f, cost, named, basis, short, missing }  cost: the row the figure is
+ *      of (lib/price/display.js shownCost); named: adds the private room to
+ *      a unit (`short` comes without it); basis: the words; short: the
  *      same basis abbreviated for a row or card beside the sheet head that
  *      says it in full ("a day, each", "pro Tag, p. P."); missing: the
  *      spoken name of a way with no figure yet when the figure leaves it out
  */
 // eslint-disable-next-line react-refresh/only-export-components -- a hook beside the parts that draw it
-export function usePlaceFigure(cost) {
+export function usePlaceFigure(asked) {
   const { t } = useI18n();
   const model = useSettings()?.model || null;
   return React.useMemo(() => {
+    const cost = shownCost(asked);
+    // The kind that is priced stands beside the figure where it is not the one asked for (D10).
+    const named = (basis) => (cost?.standIn ? t('price.basisRoom', { basis }) : basis);
     const f = priceFigure({ cost }, model || {});
     const [key, args] = f.basis;
     const mode = f.parts.wayMode || cost?.way?.mode || 'any';
     const missing = f.notKnown && f.eur != null ? t(`settingsSum.notKnown.${mode}`) : '';
     // A group basis ("a day for 2") is short already.
     const shortKey = SHORT_BASIS[key];
-    return { model, f, basis: t(key, args), short: t(shortKey || key, args), missing };
-  }, [cost, model, t]);
+    return { model, f, cost, named, basis: named(t(key, args)), short: t(shortKey || key, args), missing };
+  }, [asked, model, t]);
 }
 
 /**
@@ -214,10 +221,10 @@ export function FigureAmount({ fig, figRef = null, className = '' }) {
 export function PlaceFigure({ place, t, figRef = null, className = '', short = false }) {
   const fig = usePlaceFigure(place?.cost);
   return (
-    <ReceiptButton place={place} cost={place?.cost} model={fig.model}
+    <ReceiptButton place={place} cost={fig.cost} model={fig.model}
       className={`xprice xfig hs-formation-day ${className}`.trim()}>
       <FigureAmount fig={fig} figRef={figRef} />
-      {fig.f.eur != null && <span className="xfig-basis">{short ? fig.short : fig.basis}</span>}
+      {fig.f.eur != null && <span className="xfig-basis">{short ? fig.named(fig.short) : fig.basis}</span>}
       <span className="sr-only">{[localTownName(place?.id, place?.city, t.lang) || place?.name, fig.missing].filter(Boolean).join('. ')}</span>
     </ReceiptButton>
   );

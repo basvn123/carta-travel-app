@@ -11,6 +11,7 @@ import { packingList, packMonth } from '../lib/packing.js';
 import { useStaysVersion } from '../lib/staysData.js';
 import { seasonCurve } from '../lib/stayPrice.js';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
+import { bedTier, shownCost } from '../lib/price/display.js';
 import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
@@ -139,7 +140,8 @@ function photoFile(url) {
 /** The Where to stay data (T534): beds, the measured month shape and the
  *  neighbourhood medians, or null when there is none of it. */
 function destSleep(destination, d, version) {
-  const beds = destination?.accommodation?.beds || null;
+  const found = destination?.accommodation?.beds;
+  const beds = found && Object.keys(found).length ? found : null;
   const curve = version >= 0 ? seasonCurve(destination) : null;
   const hoods = d?.sleep?.neighbourhoods || destination?.accommodation?.neighbourhoods || null;
   return beds || curve || hoods?.length
@@ -468,7 +470,7 @@ export function DestinationPage({
   const profileKey = matchProfile(choices?.lifestyle || {});
   const lifestyleLine = t('cost.atLifestyle', {
     profile: profileKey ? t(PROFILE_LABEL_KEYS[profileKey]) : t('lifestyle.custom'),
-    stay: t(`stay.${costRow?.stayTier || choices?.stay_tier || 'home'}`).toLowerCase(),
+    stay: t(`stay.${bedTier(costRow, costRow?.stayTier || choices?.stay_tier || 'home')}`).toLowerCase(),
   });
   const exportPdf = async () => {
     if (pdfBusy || !d) return;
@@ -588,7 +590,10 @@ export function DestinationPage({
     noCar: getting?.car_needed === false,
   }, t, lang);
 
-  const dayEur = costRow?.dayEur;
+  // A town with no home and no hotel price shows its private room, by name (D10).
+  const shown = shownCost(costRow);
+  const dayEur = shown?.dayEur;
+  const unitOf = (unit) => (shown?.standIn ? t('price.basisRoom', { basis: unit }) : unit);
   const price = {
     value: Number.isFinite(dayEur) ? <Money value={view.day(dayEur)} /> : t('money.onRequest'),
     label: t('destx.dayCosts'),
@@ -668,8 +673,8 @@ export function DestinationPage({
       onWhy={() => setRatingOpen(true)}
       tabs={tabs}
       loading={!settled}
-      foot={{ price: { ...price, unit: view.total ? view.unit : t('cost.perDay') }, go: plan }}
-      aside={<FrameCard price={{ ...price, unit: view.unit }} go={plan}>{tile({ compact: true })}</FrameCard>}
+      foot={{ price: { ...price, unit: unitOf(view.total ? view.unit : t('cost.perDay')) }, go: plan }}
+      aside={<FrameCard price={{ ...price, unit: unitOf(view.unit) }} go={plan}>{tile({ compact: true })}</FrameCard>}
       onBack={onClose}
       backLabel={backLabel || t('detail.backToList')}
       skipEscapeWhen={skipEscape}

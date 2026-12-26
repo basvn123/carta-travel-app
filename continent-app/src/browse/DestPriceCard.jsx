@@ -6,8 +6,9 @@ import { tripDaysBetween } from '../lib/runtime_pricing.js';
 import { addDays, fmtDate } from '../lib/dates.js';
 import { quoteNights } from '../lib/price/nights.js';
 import { priceNotes } from '../lib/price/notes.js';
+import { hotelBeside } from '../lib/price/priceDay.js';
 import { printedLines } from '../lib/price/printedLines.js';
-import { NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
+import { GuessBedNote, NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
 import { useSettledFigure } from '../lib/figureChange.js';
 import {
   Button, Money, Segmented, Plate, PlateGroup, Formation, Figure, CostRow, CostSum,
@@ -181,7 +182,10 @@ export function DestPriceCard({
     [costRow, nights, people, fare, carta, flightOff, chosenActs, mode, pickedWay, hire],
   );
   // Re-render when a country's stays arrive (T1074: the live Xotelo ask is gone).
-  useStaysVersion();
+  const staysAt = useStaysVersion();
+  // D10: a home leads, and the hotel found in the same town stands under it, outside the sum.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- staysAt: the month curves come after the first paint
+  const hotel = React.useMemo(() => hotelBeside(dest, costRow), [dest, costRow, staysAt]);
 
   const dayRef = React.useRef(null);
   useSettledFigure(dayRef, price ? `${dest.id}:${Math.round(price.dayEur)}` : '');
@@ -330,6 +334,7 @@ export function DestPriceCard({
           {/* G12 (decision 6): Volgen on the day figure, the stay and the swept fare. */}
           <WatchChips
             placeKey={`dest:${dest.id}`}
+            bedMethod={ctx.bedMethod ?? null}
             saved={saved}
             onSave={onSave}
             items={[
@@ -490,20 +495,26 @@ export function DestPriceCard({
               under it, outside the sum. */}
           <dl className="tcard-lines costrows has-leaders">
             {price.lines.map((l, i) => (
-              <CostRow key={l.key} kind={lineKind(l)} className="tcard-line"
-                label={opensStyleSpend(l) ? (
-                  <button type="button" className="tcard-line-btn" aria-haspopup="dialog" onClick={onOpenStyleSpend}>
-                    {lineLabel(l)}
-                    <small>{lineSub(l)}<PencilIcon size={12} /></small>
-                  </button>
-                ) : lineLabel(l)}
-                value={(
-                  <>
-                    <Money value={printed[i]} />
-                    {l.thin && <ThinBedNote />}
-                  </>
+              <React.Fragment key={l.key}>
+                <CostRow kind={lineKind(l)} className="tcard-line"
+                  label={opensStyleSpend(l) ? (
+                    <button type="button" className="tcard-line-btn" aria-haspopup="dialog" onClick={onOpenStyleSpend}>
+                      {lineLabel(l)}
+                      <small>{lineSub(l)}<PencilIcon size={12} /></small>
+                    </button>
+                  ) : lineLabel(l)}
+                  value={(
+                    <>
+                      <Money value={printed[i]} />
+                      {l.guess || l.modelled ? <GuessBedNote row={costRow} /> : l.thin && <ThinBedNote />}
+                    </>
+                  )}
+                />
+                {l.key === 'stay' && hotel && (
+                  <CostRow className="tcard-line is-beside" label={t('price.orBed', { bed: t(`stay.${hotel.tier}`) })}
+                    value={<Money value={hotel.eur * price.nights * price.people} />} />
                 )}
-              />
+              </React.Fragment>
             ))}
             <CostSum className="tcard-line is-total" label={t('place.total')} value={<Money value={price.total} />} live={false} />
             {/* T1075 (D10): a part with no figure yet says so in words; the

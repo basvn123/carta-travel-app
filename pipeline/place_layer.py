@@ -187,7 +187,8 @@ def base01(dest, cls, depth):
 
     # Lodging we can actually quote at this place rather than borrowed from
     # the country average.
-    lodging = 1.0 if acc.get("level") == "city" else 0.45 if acc else 0.2
+    # A block with no beds holds only an estimate from elsewhere (stays/home_extra.py).
+    lodging = 1.0 if acc.get("level") == "city" else 0.45 if acc.get("beds") else 0.2
 
     # Getting around: a place needing a hire car is a weaker base.
     tq = lt.get("transit_quality")

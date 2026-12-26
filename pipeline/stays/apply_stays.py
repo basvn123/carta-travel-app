@@ -1,7 +1,8 @@
 """Write the stays build into app_data and bake the fallback wire (layer since schema v18).
 
   dest.accommodation   becomes the compact block every first paint needs:
-                       {beds (annual medians, EUR), q, captured, supply}; a
+                       {beds (annual medians, EUR), q, captured, supply,
+                       charges only when the source leaves them out}; a
                        destination the scrape did not price loses it (T1021)
                        The month curves, weekend and peak factors stay in the
                        stays wire (stays/v1/{cc}.json), which the app fetches.
@@ -64,12 +65,33 @@ def compact(rec, medians=None):
 
     A build made before bed_rules (or by hand) may carry tiers out of order, a
     figure under the floor or a country outlier; the block every first paint
-    reads never does. Same clean_all as build_stays.build()."""
+    reads never does. Same clean_all as build_stays.build().
+
+    `est` names the tiers with few properties, or resting on Hostelworld's undated
+    price, or from a list that did not prove its place (src[tier].q "modelled"), so
+    the first paint, which has no stays wire yet, does not call them measured.
+    `guess` carries the prices of the classes that were seen but not priced (kind_guess.py),
+    apart from `beds`, so nothing here takes them for a price we found."""
     rec, _ = clean_all(rec, medians)
-    if not rec["beds"]:
+    # A place with nothing found may still carry a home from outside the scrape (home_extra.py).
+    if not rec["beds"] and "bnb_home" not in (rec.get("guess") or {}):
         return None
-    return {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
-            "supply": rec.get("supply", {})}
+    block = {"beds": rec["beds"], "q": rec["q"], "captured": rec.get("captured"),
+             "supply": rec.get("supply", {})}
+    # Without the mark the app reads the price as complete and adds no cleaning or service.
+    charges = ((rec.get("src") or {}).get("bnb_home") or {}).get("charges")
+    if charges and "bnb_home" in rec["beds"]:
+        block["charges"] = charges
+    est = [k for k in rec["beds"] if ((rec.get("src") or {}).get(k) or {}).get("q") == "modelled"]
+    if est:
+        block["est"] = est
+    guess = {k: g["eur"] for k, g in (rec.get("guess") or {}).items() if k not in rec["beds"]}
+    if guess:
+        block["guess"] = guess
+        named = {k: rec["guess"][k]["from"] for k in guess if rec["guess"][k].get("from")}
+        if named:
+            block["guess_from"] = named
+    return block
 
 
 TIER_OF = {"dorm": "dorm", "private": "private", "bnb_room": "room", "bnb_home": "home",
@@ -77,10 +99,11 @@ TIER_OF = {"dorm": "dorm", "private": "private", "bnb_room": "room", "bnb_home":
 
 
 def loss_problem(before, after):
-    """Why this apply loses too many measured places, or None."""
-    if after["measured_share"] < before["measured_share"] - MAX_MEASURED_LOSS:
-        return (f"measured beds would fall from {before['measured_share']:.1%} "
-                f"({before['measured']}) to {after['measured_share']:.1%} ({after['measured']}), "
+    """Why this apply loses too many places with a scraped price, or None. Not the measured
+    share: a master from before `est` counts thin prices as measured, so the two do not compare."""
+    if after["scraped_share"] < before["scraped_share"] - MAX_MEASURED_LOSS:
+        return (f"places with a scraped bed price would fall from {before['scraped_share']:.1%} "
+                f"({before['scraped']}) to {after['scraped_share']:.1%} ({after['scraped']}), "
                 f"more than {MAX_MEASURED_LOSS:.0%} points")
     return None
 
@@ -97,7 +120,7 @@ def apply_build(data, records, manifest):
     records, _dropped = clean_many({i: r for i, r in records.items() if r}, iso_of)
     for did, d in data["destinations"].items():
         rec = records.get(did)
-        block = compact(rec) if rec and rec.get("beds") else None
+        block = compact(rec) if rec else None
         if block:
             d["accommodation"] = block
             n += 1
@@ -127,7 +150,7 @@ def patch(path, records, manifest):
                  "Nothing was written. --override \"reason\" to apply anyway.")
     if problem:
         print(f"OVERRIDE ({problem}): {OVERRIDE}")
-    print(f"{path.name}: measured {before['measured_share']:.1%} -> {after['measured_share']:.1%}, "
+    print(f"{path.name}: scraped {before['scraped_share']:.1%} -> {after['scraped_share']:.1%}, measured {before['measured_share']:.1%} -> {after['measured_share']:.1%}, "
           f"dorm above hotel3 {before['dorm_above_hotel3']} -> {after['dorm_above_hotel3']}")
     write_json(path, data, compact=path == SERVED)
     return n

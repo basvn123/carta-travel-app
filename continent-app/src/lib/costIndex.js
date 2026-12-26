@@ -64,7 +64,7 @@
 import {
   DEFAULT_LIFESTYLE, CLUB_DRINKS_PER_NIGHT, groundSpendPerPerson,
 } from './runtime_pricing.js';
-import { bedPrice, cheapestMonths, isMeasured } from './stayPrice.js';
+import { bedPrice, cheapestMonths, isMeasured, normaliseTier } from './stayPrice.js';
 import { isOn } from './flags.js';
 import { staysDataVersion } from './staysData.js';
 import { foodShare, partyOf } from './party.js';
@@ -280,7 +280,10 @@ function* countryStayMediansSteps(destinations, tier, party, when) {
     const at = stayAtTier(d, tier, party, when);
     atById.set(id, at);
     const v = at.eur;
-    if (v == null || !d.iso2) continue;
+    // D10: a town without the tier shows another tier's price (at.fallback), so it says nothing about
+    // this one. Counted in, 463 of 591 French towns turned the dorm median into a private room (471).
+    // Nor does an estimate: a price nobody found repairs no other town.
+    if (v == null || at.fallback || at.bed?.guess || !d.iso2) continue;
     if (!byCc.has(d.iso2)) byCc.set(d.iso2, []);
     byCc.get(d.iso2).push(v);
   }
@@ -398,6 +401,10 @@ export function costRow(d, ctx) {
     stayKm: repaired ? null : (at.bed?.km ?? null),
     stayN: repaired ? null : (at.bed?.n ?? null),
     stayScaled: !!at.bed?.scaled,
+    // The kind asked for has no price of its own here: worked out (kind_guess.py, home_extra.py), or from the
+    // outside source stayGuessFrom names.
+    stayGuess: !repaired && !!at.bed?.guess,
+    stayGuessFrom: (!repaired && at.bed?.guessFrom) || null,
     // T662: what the engine (lib/price/) reports as each line's basis.
     stayRepaired: repaired,
     // REQ-data-2: the one rule, the pipeline's is_measured (stayPrice.isMeasured): q measured, beds, a capture date.
@@ -405,6 +412,20 @@ export function costRow(d, ctx) {
     stayMeasured: !repaired && isMeasured(a) && levelOf(at.bed?.q || a.q, false) === 'city',
     stayUnits: at.bed ? { unit: at.bed.unit, units: at.bed.units, tier: at.bed.tier, basis: at.bed.basis } : null,
   };
+}
+
+/**
+ * The private room of a town that has no home and no hotel price (D10: London, Paris, Rome and seven more
+ * cities until their hotels are measured again), as a row of its own, or null. It never becomes the row's
+ * price: a sort, a filter, a median, a trip total and Ask see no bed price there. Only a screen that can
+ * name it shows it (lib/price/display.js shownCost). A dorm bed never stands in. The first home or hotel
+ * price the town gets ends it by itself.
+ */
+export function roomRow(d, ctx, row) {
+  if (row.stayEur != null || !(d.accommodation?.beds?.private > 0)) return null;
+  if (!['home', 'hotel2', 'hotel3', 'hotel4', 'hotel5'].includes(normaliseTier(ctx.stayTier))) return null;
+  const room = costRow(d, { ...ctx, stayTier: 'private', scale: bandScale(ctx.lifestyle, 'private'), atById: null, medians: new Map() });
+  return room.stayEur != null ? room : null;
 }
 
 /** The seven things a place prices (a coffee, a meal), in display order. */

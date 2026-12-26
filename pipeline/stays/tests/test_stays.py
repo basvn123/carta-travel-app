@@ -134,7 +134,7 @@ def test_model_season_weekend_and_stars():
     assert h3[7] > 2 * h3[0]                          # August vs January
     assert h3[6] == h3[7] and h3[11] == h3[9]         # Jul takes Aug, Dec takes Oct
     assert rec["season_q"] == "mfmfmffmfmff"
-    assert rec["src"]["hotel3"] == {"q": "measured", "n": 3}
+    assert rec["src"]["hotel3"] == {"q": "modelled", "n": 3}   # three hotels: the peers carry most of it
     assert rec["beds"]["hotel4"] > rec["beds"]["hotel3"]
     assert "hotel5" not in rec["beds"] and "hotel2" not in rec["beds"]   # never scaled in
     assert rec["weekend"] > 1.1
@@ -148,6 +148,69 @@ def test_apartments_are_the_place_for_two():
     assert set(rec["beds"]["bnb_home"]) == {"2"}
     assert rec["month"]["bnb_home"][7] > rec["month"]["bnb_home"][0]
     assert "bnb_room" not in rec["beds"]
+
+
+def _homes(dest, prices, **over):
+    return [{**_obs(dest, f"{dest}-a{j}", "apartment", "home", day, p), **over}
+            for day in SCRAPE_DAYS for j, p in enumerate(prices)]
+
+
+def _town(dest, lat, lon, homes, room=None, iso="IT", **over):
+    """(place, its rows, a proven list): `homes` prices and, with `room`, eight 3-star hotels at it."""
+    rows = _homes(dest, homes, **over)
+    if room:
+        rows += [_obs(dest, f"{dest}-h{j}", "hotel", "room", day, room, 3) for day in SCRAPE_DAYS for j in range(8)]
+    return {**_dest(dest, lat, lon), "iso2": iso}, rows, {dest: {"word": "right"}}
+
+
+def _built(*towns):
+    dests, rows, proofs = zip(*towns)
+    return B.build(list(dests), [o for r in rows for o in r], {k: v for p in proofs for k, v in p.items()})
+
+
+def test_a_home_price_is_measured_only_with_a_room_and_eight_homes_to_confirm_it():
+    ten = [60, 70, 80, 90, 100, 110, 120, 130, 140, 400]
+
+    def home(*a, **k):
+        r = _built(_town("PMI", 39.57, 2.65, *a, **k))["PMI"]
+        return r["beds"].get("bnb_home"), (r["src"].get("bnb_home") or {}).get("q")
+    assert home(ten, room=80) == ({"2": 87}, "measured")            # 30 percent from the cheapest, not 105
+    assert home(ten[:7], room=80)[1] == "modelled"                  # seven homes
+    assert home(ten) == ({"2": 87}, "modelled")                     # no room of its own
+    for cc in ("ES", "FR", "PT", "CH"):
+        assert home(ten, room=80, iso=cc)[1] == "modelled"
+    assert home([3 * p for p in ten], room=80) == (None, None)      # over twice the room: a group house
+
+
+def test_a_home_far_above_its_neighbours_goes_only_without_a_room_of_its_own():
+    ten = [100] * 10
+    near = [_town(f"T{i}", 45 + i / 20, 10, ten, room=80) for i in range(4)]
+    out = _built(_town("X", 45.1, 10.1, [155] * 10), *near)
+    assert "X" not in out and out["T0"]["src"]["bnb_home"]["q"] == "measured"
+    assert _built(_town("X", 45.1, 10.1, [150] * 10), *near)["X"]["src"]["bnb_home"]["q"] == "modelled"
+    assert _built(_town("X", 45.1, 10.1, [155] * 10, room=100), *near)["X"]["beds"]["bnb_home"] == {"2": 155}
+
+
+def test_a_home_price_says_when_it_leaves_its_charges_out():
+    """The app adds cleaning and service only where the record says so."""
+    def src(tax):
+        return _built(_town("PMI", 39.57, 2.65, [90] * 9, room=80, tax_included=tax))["PMI"]["src"]
+    assert "charges" not in src(1)["bnb_home"] and "charges" not in src(None)["bnb_home"]
+    assert src(0)["bnb_home"]["charges"] == "out" and "charges" not in src(0)["hotel3"]
+
+
+def test_a_thin_dear_4_star_becomes_the_estimate(monkeypatch):
+    """Munich: three 4-star hotels at 332 beside a 3-star of 158 say nothing about the class."""
+    monkeypatch.setattr(B, "KIND_GUESS", True)
+    towns = []
+    for i in range(9):
+        d, rows, p = _town(f"T{i}", 45 + i, 10, [90] * 9, room=80 + i)
+        rows += [_obs(d["id"], f"{d['id']}-f{j}", "hotel", "room", day, 120 + i, 4) for day in SCRAPE_DAYS for j in range(8)]
+        towns.append((d, rows, p))
+    d, rows, p = _town("MUC", 60, 10, [150] * 9, room=158)
+    rows += [_obs("MUC", f"MUC-f{j}", "hotel", "room", day, 332, 4) for day in SCRAPE_DAYS for j in range(3)]
+    rec = _built(*towns, (d, rows, p))["MUC"]
+    assert "hotel4" not in rec["beds"] and 200 < rec["guess"]["hotel4"]["eur"] < 260
 
 
 def test_an_unscraped_place_has_no_record():

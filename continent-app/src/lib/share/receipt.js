@@ -19,6 +19,7 @@
  */
 import { plannerStateFromPlan, tripFigure, nightsBetween } from '../myTrips.js';
 import { quoteTrip, tripLines } from '../tripTotal.js';
+import { leftOutOf } from '../price/gaps.js';
 import { wrapText, checkFigures } from './draw.js';
 
 export const RECEIPT_W = 1080;
@@ -106,7 +107,7 @@ export function receiptModel(plan, { data, stayTier = 'home', lifestyle = null }
   const party = priced.party?.head || 1;
   const stops = (plan.stops || []).filter((s) => s.destination_id);
   const cities = stops.map((s) => data.destinations[s.destination_id]?.city || s.city || s.destination_id);
-  const lines = tripLines(priced).map((l) => ({ key: l.key, kind: l.kind, eur: Number.isFinite(l.eur) ? l.eur : 0 }));
+  const lines = tripLines(priced).map((l) => ({ key: l.key, kind: l.kind, eur: Number.isFinite(l.eur) ? l.eur : 0, ...(l.guess ? { guess: true } : {}) }));
   const start = stops[0]?.arrive_date || plan.start_date || null;
   const end = stops.at(-1)?.depart_date || plan.end_date || null;
   return {
@@ -118,7 +119,7 @@ export function receiptModel(plan, { data, stayTier = 'home', lifestyle = null }
     lines,
     total,
     perPerson: priced.perPerson,
-    perPersonDay: priced.perPerson / nights,
+    perPersonDay: leftOutOf(priced.missing, 'bed').length ? null : priced.perPerson / nights,
   };
 }
 
@@ -129,7 +130,7 @@ export function receiptExpected(plan, opts = {}) {
   if (!f || !m) return null;
   const out = {
     total: Math.round(f.total),
-    perPersonDay: Math.round(f.perPersonDay),
+    ...(f.perPersonDay == null ? {} : { perPersonDay: Math.round(f.perPersonDay) }),
     nights: f.nights,
     party: f.party,
   };
@@ -188,7 +189,7 @@ export function receiptOps(model, { t, money, dateText = () => '', pricedOn = ''
   y += 28 + 72;
   const step = Math.round(Math.min(84, (dates ? 480 : 520) / Math.max(1, model.lines.length)));
   for (const l of model.lines) {
-    const label = t(RECEIPT_LINE_KEY[l.key] || 'plan.lineBetween', { city: (l.cities || []).join(', ') }) + (l.kind === 'yours' ? ` (${t('plan.yours')})` : '');
+    const label = t(RECEIPT_LINE_KEY[l.key] || 'plan.lineBetween', { city: (l.cities || []).join(', ') }) + (l.kind === 'yours' ? ` (${t('plan.yours')})` : l.guess ? ` (${t('price.bedGuess')})` : '');
     // The line's wagon: a pill in its formation colour; a line without a
     // figure is the dashed wagon, outside the sum.
     const missing = l.kind === 'missing';
@@ -220,8 +221,9 @@ export function receiptOps(model, { t, money, dateText = () => '', pricedOn = ''
   });
   ops.push({ t: 'text', x: R - 24, y: y + 78, text: money(total), size: 64, weight: 800, fill: 'neutral-0', anchor: 'end', fig: { key: 'total', value: total, money: true } });
   y += 112 + 52;
+  // A day figure only when every night has its bed in it.
   const day = Math.round(model.perPersonDay);
-  ops.push({ t: 'text', x: L, y, text: t('share.receiptPerDay', { price: money(day) }), size: 28, weight: 700, fill: 'umber-700', fig: { key: 'perPersonDay', value: day, money: true } });
+  if (model.perPersonDay != null) ops.push({ t: 'text', x: L, y, text: t('share.receiptPerDay', { price: money(day) }), size: 28, weight: 700, fill: 'umber-700', fig: { key: 'perPersonDay', value: day, money: true } });
 
   // The foot: what the figures are, from when, and where to plan one.
   ops.push({ t: 'rect', x: X0, y: 1150, w: W, h: 140, r: 28, fill: 'umber-50' });

@@ -19,7 +19,7 @@
     {
       "name": "Spain solo in dorms by public transport",
       "input": { "stops": [{ "id": "BCN", "nights": 2 }, { "id": "MAD", "nights": 2 }, { "id": "gem:ronda", "nights": 2 }], "adults": 1, "stay": "dorm", "legs_by": "public" },
-      "expect": { "total_eur": 770.51, "parts": { "beds": 410.4, "days": 284.12, "between": 75.99 }, "legs": [["train", 40.92], ["train", 35.07]] }
+      "expect": { "total_eur": 682.11, "parts": { "beds": 322, "days": 284.12, "between": 75.99 }, "legs": [["train", 40.92], ["train", 35.07]] }
     },
     {
       "name": "Barcelona to Madrid, the bus chosen for the hop",

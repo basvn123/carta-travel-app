@@ -8,10 +8,11 @@
  *   lists  [{ id, name, keys: [favKey], at }] in the traveller's order. A key
  *          may sit in several lists; "All saved" is every favourite and is
  *          not stored.
- *   meta   { [favKey]: { at, eur, basis, note, gone } }: when it was saved (ms),
+ *   meta   { [favKey]: { at, eur, basis, method, note, gone } }: when it was saved (ms),
  *          the day price Viantra showed at that moment (whole euros a person
  *          a day, only where Viantra prices that kind), the basis it stood on
- *          (priceView.basisOf: month, stay style, lifestyle), the traveller's own
+ *          (priceView.basisOf: month, stay style, lifestyle), the way beds were
+ *          priced (price/stayMethod.js), the traveller's own
  *          note, and when it was last unsaved (so an Undo keeps the price it
  *          was saved at instead of taking today's).
  *
@@ -21,6 +22,7 @@
  * this device's copy back. No new table and no migration.
  */
 import { useEffect, useState } from 'react';
+import { sameMethod, stayMethod } from './price/stayMethod.js';
 
 const KEY = 'carta.savedLists.v1';
 const listeners = new Set();
@@ -50,6 +52,7 @@ function clean(raw) {
       if (Number.isFinite(m.at)) row.at = m.at;
       if (Number.isFinite(m.eur) && m.eur > 0) row.eur = Math.round(m.eur);
       if (row.eur && typeof m.basis === 'string' && m.basis) row.basis = m.basis.slice(0, 200);
+      if (row.eur && Number.isFinite(m.method)) row.method = m.method;
       if (typeof m.note === 'string' && m.note.trim()) row.note = m.note.slice(0, MAX_NOTE);
       if (Number.isFinite(m.gone)) row.gone = m.gone;
       if (Object.keys(row).length) meta[k] = row;
@@ -80,7 +83,7 @@ export function savedListsForSync() { return read(); }
  * REVIVE_MS keeps its first price, so Undo never resets the "since you saved
  * it" figure.
  */
-export function noteSaved(key, eur = null, now = Date.now(), basis = '') {
+export function noteSaved(key, eur = null, now = Date.now(), basis = '', method = stayMethod()) {
   if (!key) return read();
   const cur = read();
   const was = cur.meta[key];
@@ -89,7 +92,7 @@ export function noteSaved(key, eur = null, now = Date.now(), basis = '') {
     ? { ...was, gone: undefined }
     : {
       at: now,
-      ...(Number.isFinite(eur) && eur > 0 ? { eur: Math.round(eur), ...(basis ? { basis: String(basis) } : {}) } : {}),
+      ...(Number.isFinite(eur) && eur > 0 ? { eur: Math.round(eur), ...(basis ? { basis: String(basis) } : {}), ...(method != null ? { method } : {}) } : {}),
       ...(was?.note ? { note: was.note } : {}),
     };
   return write({ ...cur, meta: { ...cur.meta, [key]: row } });
@@ -191,7 +194,7 @@ export function mergeSavedLists(local, incoming) {
     const o = meta[k];
     if (!o) { meta[k] = m; continue; }
     const first = (o.at ?? Infinity) < (m.at ?? Infinity) ? o : m;
-    meta[k] = { ...o, ...m, at: first.at, eur: first.eur, basis: first.basis, note: m.note || o.note };
+    meta[k] = { ...o, ...m, at: first.at, eur: first.eur, basis: first.basis, method: first.method, note: m.note || o.note };
   }
   return clean({ lists, meta });
 }
@@ -204,10 +207,12 @@ export function mergeSavedListsIntoDevice(incoming) {
 /**
  * How a saved thing's day price moved since it was saved: { diff, at } in
  * whole euros (negative is cheaper), or null when no price was recorded at
- * save time, there is none now, or it moved by less than a euro.
+ * save time, there is none now, it moved by less than a euro, or beds were
+ * priced another way then: that is our correction, not the market. The basis
+ * cannot carry this, since a save without one counts as the same.
  */
-export function priceChange(meta, nowEur) {
-  if (!meta || !Number.isFinite(meta.eur) || !Number.isFinite(nowEur)) return null;
+export function priceChange(meta, nowEur, method = stayMethod()) {
+  if (!meta || !Number.isFinite(meta.eur) || !Number.isFinite(nowEur) || !sameMethod(meta, method)) return null;
   const diff = Math.round(nowEur) - meta.eur;
   if (Math.abs(diff) < 1) return null;
   return { diff, at: meta.at || null };

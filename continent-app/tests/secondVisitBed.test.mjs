@@ -23,6 +23,27 @@ test("the price field of the second visit writes that visit's own bed", async ()
   assert.deepEqual(typed, [["BCN", 400], ["VLC", 401], ["BCN#2", 402]]);
 });
 
+test("D10: a stop priced at another kind than the one asked for names that kind, and still searches for the asked one", async () => {
+  const { bookRows } = await vite.ssrLoadModule("/src/planner/trip/ReadyToBook.jsx");
+  const berlin = { destinationId: "BER", dest: { city: "Berlin", country: "Germany", iso2: "DE" }, nights: 3, arriveDate: "2027-03-06", departDate: "2027-03-09" };
+  const bed = (tier) => ({ accomTotal: 381, day: { lines: [{ key: "bed", basis: { tier, tierAsked: "home", tierFallback: tier !== "home" } }] } });
+  // One stop and no flight: the stay is the only row.
+  const row = (sc) => bookRows({
+    tripStart: "2027-03-06", tripEnd: "2027-03-09", flight: { driving: true }, party: { adults: 2 },
+    stopDetails: [berlin], stayCosts: [sc], stayTier: "home",
+  }, { t: (k) => k, lang: "en", airlines: null })[0];
+  const four = row(bed("hotel4"));
+  assert.match(four.sub, /^stay\.hotel4/);
+  assert.equal(four.pass.what, "stay.hotel4");
+  assert.equal(four.link.href, row(bed("home")).link.href, "the link looks for the entire place that was asked for");
+  assert.match(row(bed("home")).sub, /^stay\.home/);
+  assert.match(row({ ...bed("hotel4"), ownAccom: true }).sub, /^trip\.sum\.ownStay/, "an own stay keeps its own name");
+  const page = readFileSync(new URL("../src/planner/TripItinerary.jsx", import.meta.url), "utf8");
+  assert.match(page, /const pricedAt = bedFallback\(sc\?\.day\)\?\.tier;/);
+  assert.match(page, /: pricedAt \? t\(`stay\.\$\{pricedAt\}`\)/);
+  assert.match(page, /const kind = stayKind;/);
+});
+
 test("the trip's own bed field uses the same key", () => {
   const src = readFileSync(new URL("../src/planner/TripItinerary.jsx", import.meta.url), "utf8");
   assert.match(src, /const bedKeys = ownStayKeys\(stopDetails\.map\(\(s\) => s\.destinationId\)\);/);

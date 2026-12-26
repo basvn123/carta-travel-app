@@ -179,10 +179,12 @@ export function priceTrip(data, input) {
   q.stopDetails.forEach((s, i) => {
     const c = q.stayCosts[i];
     if (!c) { missing.push(s.destinationId); return; }
+    // No bed price for this town and this kind of stay (D10): null, never a free bed.
+    if (c.accomMissing) missing.push(s.destinationId);
     stopRows.push({
       id: s.destinationId, name: safeText(s.dest?.city, 80), nights: s.nights,
       arrive: s.arriveDate || null, depart: s.departDate || null,
-      beds_eur: r2(c.accomTotal), days_eur: r2(c.groundTotal), total_eur: r2(c.total),
+      beds_eur: c.accomMissing ? null : r2(c.accomTotal), days_eur: r2(c.groundTotal), total_eur: r2(c.total),
     });
   });
 
@@ -196,6 +198,7 @@ export function priceTrip(data, input) {
     transfers_eur: parts.transfers,
     total_eur: r2(GETTING_THERE.reduce((a, k) => a + (q.parts[k] || 0), 0)),
   } : null;
+  const noBeds = missing.length ? '; the beds at the places in unpriced_stops, so the total is a floor' : '';
   const unpricedFlights = withFlights ? ['out', 'back'].filter((d) => !typed(d) && !cf?.[d]?.cost) : [];
 
   return {
@@ -216,8 +219,8 @@ export function priceTrip(data, input) {
       ? 'beds and days at each stop, the legs between stops, and the way there and home (typed fares, Viantra flights from the home airport, transfers), for the whole party'
       : 'beds and days at each stop and the legs between stops, for the whole party',
     excludes: withFlights
-      ? 'activities and tickets; a flight direction listed in unpriced_flights'
-      : 'flights and the way there and home (pass flights to include them), activities and tickets',
+      ? `activities and tickets; a flight direction listed in unpriced_flights${noBeds}`
+      : `flights and the way there and home (pass flights to include them), activities and tickets${noBeds}`,
   };
 }
 

@@ -2,11 +2,13 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 STAYS = str(Path(__file__).resolve().parents[1] / "pipeline" / "stays")
 sys.path.insert(0, STAYS)
 
 from bed_rules import (bed_stats, clean_all, clean_beds, clean_many, country_medians,  # noqa: E402
-                       dorm_above_hotel3, is_measured, order_violations, under_floor)
+                       dorm_above_hotel3, home_confirmed, is_measured, is_scraped, order_violations, under_floor)
 
 # The Brussels block in the box master of 2026-11-10: q says measured, but
 # nothing dated it (pre-T1021 writer).
@@ -21,6 +23,14 @@ def test_legacy_block_is_not_measured():
     assert not is_measured({"q": "measured", "captured": "2026-10-30", "beds": {}})
     assert not is_measured(None)
     assert is_measured(FRESH)
+
+
+def test_a_place_with_only_estimates_is_not_measured():
+    some, all_of = {**FRESH, "est": ["dorm"]}, {**FRESH, "est": ["dorm", "hotel3"]}
+    assert is_measured(some) and is_scraped(some)
+    assert is_scraped(all_of) and not is_measured(all_of)
+    s = bed_stats({"a": {"accommodation": some}, "b": {"accommodation": all_of}})
+    assert (s["measured"], s["scraped"], s["legacy"]) == (1, 2, 0)
 
 
 def test_dorm_above_hotel3_flagged_and_cleaned():
@@ -49,7 +59,7 @@ def test_bed_stats_skips_gateways():
         "gw": {"gateway_of": "a", "accommodation": FRESH},
     }
     s = bed_stats(dests)
-    assert s == {"places": 4, "measured": 2, "measured_share": 0.5, "dorm_above_hotel3": 1, "legacy": 1,
+    assert s == {"places": 4, "measured": 2, "measured_share": 0.5, "scraped": 2, "scraped_share": 0.5, "dorm_above_hotel3": 1, "legacy": 1,
                  "out_of_order": 1, "under_floor": 0}
     assert bed_stats({})["measured_share"] == 0.0
 
@@ -69,7 +79,61 @@ def test_a_dorm_dearer_than_a_private_room_or_hotel3_drops_the_dorm_only():
     assert clean_all({"dorm": 90, "private": 60, "hotel3": 120}) == ({"private": 60, "hotel3": 120}, [("dorm", "order")])
     assert order_violations({"dorm": 90, "private": 60, "hotel3": 80}) == [("dorm", "private"), ("dorm", "hotel3")]
     # A private room under a 2-star is a room for two, not an error; equal is in order.
+    # A private room may undercut a 2-star, but not cost more than a 4-star.
+    assert clean_all({"private": 886, "hotel3": 78, "hotel4": 102}) == ({"hotel3": 78, "hotel4": 102}, [("private", "order")])
+    assert clean_all({"private": 95, "hotel3": 78, "hotel4": 102})[1] == []
+    # A 4-star that goes itself takes no private room with it.
+    assert clean_all({"private": 95, "hotel3": 120, "hotel4": 90}) == ({"private": 95}, [("hotel3", "order"), ("hotel4", "order")])
     assert order_violations({"private": 70, "hotel2": 90, "hotel3": 90, "bnb_home": {"2": 40}}) == []
+
+
+def test_without_a_4_star_a_private_room_above_twice_the_3_star_goes():
+    # Koprivshtitsa: one whole house sold as a hostel's private room.
+    assert clean_all({"private": 250, "hotel2": 45, "hotel3": 57}) == ({"hotel2": 45, "hotel3": 57}, [("private", "order")])
+    assert clean_all({"private": 114, "hotel3": 57})[1] == []
+    # With a 4-star that one decides, as before; without any hotel nothing contradicts the room.
+    assert clean_all({"private": 130, "hotel3": 57, "hotel4": 140})[1] == []
+    assert clean_all({"private": 250, "dorm": 30})[1] == []
+    # Two stars that cancel each other leave the room to the 3-star, and a second pass drops nothing.
+    beds = {"private": 200, "hotel3": 80, "hotel4": 260, "hotel5": 250}
+    out, dropped = clean_all(beds)
+    assert out == {"hotel3": 80} and clean_all(out)[1] == [] and ("private", "order") in dropped
+
+
+def test_a_home_over_twice_a_hotel_room_is_a_group_house_and_goes():
+    gone = [("bnb_home", "group_home")]
+
+    def rec(home, **rooms):
+        return {"beds": {"bnb_home": {"2": home}, **rooms}, "month": {"bnb_home": [home] * 12},
+                "src": {"bnb_home": {"n": 40, "q": "measured"}, **{t: {"n": 9} for t in rooms}}}
+    # Conwy: 566 euro beside a room at 44, however many such houses there are.
+    out, dropped = clean_all(rec(566, hotel3=44))
+    assert dropped == gone and "bnb_home" not in out["src"] and "bnb_home" not in out["month"]
+    assert clean_all(rec(180, hotel3=90))[1] == []              # twice is not over twice
+    # The 3-star speaks first, then the 2-star, the private room and the 4-star.
+    assert clean_all(rec(200, hotel3=90, hotel4=180))[1] == gone
+    assert clean_all(rec(200, hotel2=70, private=110))[1] == gone
+    assert clean_all(rec(200, private=110, hotel4=90))[1] == [("private", "order"), *gone]
+    assert clean_all(rec(200, dorm=20))[1] == []                # a dorm bed is no room for two
+    # Without a room of its own: the country's middle 3-star, and nothing without that.
+    assert clean_all(rec(200), {"hotel3": 90})[1] == gone
+    assert clean_all(rec(200))[1] == []
+    # A room of its own goes before the country's.
+    assert clean_all(rec(200, hotel3=101), {"hotel3": 90})[1] == []
+    # The master block, without a sample, is held to the same rule.
+    assert clean_all({"bnb_home": {"2": 370}, "hotel4": 127}) == ({"hotel4": 127}, gone)
+    assert clean_all(out)[1] == []
+
+
+def test_a_4_star_price_of_a_few_dear_hotels_goes():
+    def rec(n, three, four):
+        return {"beds": {"hotel3": three, "hotel4": four}, "month": {}, "src": {"hotel3": {"n": 6}, "hotel4": {"n": n}}}
+    # Munich: three 4-star hotels at 332 beside a 3-star of 158.
+    out, dropped = clean_all(rec(3, 158, 332))
+    assert out["beds"] == {"hotel3": 158} and dropped == [("hotel4", "thin_dear")]
+    assert clean_all(rec(5, 158, 332))[1] == []                 # five hotels are the class
+    assert clean_all(rec(3, 100, 190))[1] == []                 # 1.9 is not over 1.9
+    assert clean_all({"hotel3": 158, "hotel4": 332})[1] == []   # the master knows no sample
 
 
 def test_a_figure_under_the_floor_is_dropped_bnb_home_too():
@@ -141,3 +205,24 @@ def test_a_fully_reversed_star_chain_leaves_no_pair_out_of_order():
     mixed = {"hotel2": 80, "hotel3": 120, "hotel4": 100, "hotel5": 300}
     cleaned, dropped = clean_all(mixed)
     assert cleaned == {"hotel2": 80, "hotel5": 300} and order_violations(cleaned) == []
+
+
+def test_a_well_measured_star_tier_does_not_fall_with_a_thin_one():
+    beds = {"hotel3": 120, "hotel4": 100}
+    def rec(a, b):
+        return {"beds": dict(beds), "month": {}, "src": {"hotel3": {"q": "measured", "n": a}, "hotel4": {"q": "modelled", "n": b}}}
+    assert clean_all(rec(20, 2))[0]["beds"] == {"hotel3": 120}
+    assert clean_all(rec(3, 9))[0]["beds"] == {"hotel4": 100}
+    # Nothing says which is right: both thin, or both well measured.
+    assert clean_all(rec(4, 3))[0]["beds"] == {} and clean_all(rec(12, 10))[0]["beds"] == {}
+
+
+@pytest.mark.parametrize("room, q, home, yes", [
+    ({"hotel3": 100}, "measured", 199, True),     # a room we found says so up to the bound
+    ({"hotel3": 100}, "modelled", 169, True),     # an estimated room does under 1.7 times
+    ({"hotel3": 100}, "modelled", 170, False),    # Serifos, Neath
+    ({"dorm": 30}, "measured", 60, False),        # a dorm bed is no room for two
+])
+def test_a_home_close_under_the_bound_needs_a_room_we_found(room, q, home, yes):
+    rec = {"beds": {**room, "bnb_home": {"2": home}}, "src": {t: {"q": q} for t in room}}
+    assert home_confirmed(rec) is yes

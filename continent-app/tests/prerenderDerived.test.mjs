@@ -34,6 +34,23 @@ test("English destination page is unchanged: the intro still leads", () => {
   assert.ok(p.lead.join(" ").includes(INTRO));
 });
 
+test("D10: an estimated bed of the town itself is never called a national figure", () => {
+  const page = (cost) => destPage(dos, { ...ctx("en"), costOf: () => ({ dayEur: 80, stayEur: 50, foodEur: 30, ...cost }) });
+  const all = (p) => JSON.stringify([p.lead, p.facts, p.subject]);
+  const own = all(page({ stayLevel: "country", stayBasis: "modelled" }));
+  assert.match(own, /the bed rests on stays in the town that nothing else confirms yet/);
+  assert.match(own, /Bed, a night, estimated/);
+  assert.doesNotMatch(own, /national/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true })), /worked out from other kinds of stay in the town/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true, stayUnits: { tier: "home" } })), /worked out from what homes in similar places cost/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: "modelled", stayGuess: true, stayGuessFrom: "airbnb", stayUnits: { tier: "home" } })), /what a home for two costs on Airbnb/);
+  assert.match(all(page({ stayLevel: "country", stayBasis: null })), /from national figures rather than/);
+  assert.match(all(page({ stayLevel: "region", stayBasis: null })), /the nearest measured town/);
+  const sure = all(page({ stayLevel: "city", stayBasis: "measured" }));
+  assert.match(sure, /a bed measured from stays in the town/);
+  assert.doesNotMatch(sure, /estimate/);
+});
+
 for (const lang of ["de", "es", "fr", "it", "nl"]) {
   test(`${lang} destination page: derived lead, no English intro or fact`, () => {
     const p = destPage(dos, ctx(lang));

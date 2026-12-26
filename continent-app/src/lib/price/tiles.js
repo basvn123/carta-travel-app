@@ -5,7 +5,6 @@
 // no price yet says so (`missing`), and a tile with nothing in it says it is
 // not needed rather than showing €0 as a price.
 
-import { isOn } from '../flags.js';
 import { leftOutOf } from './gaps.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -59,10 +58,10 @@ export function costTiles(priced) {
   const travel = tile('travel', travelParts);
   travel.missing = wayMissing('out') || wayMissing('back');
   travel.empty = travel.eur <= 0 && !travel.missing;
-  // E1: the stay tile keeps its figure and names the stops with no bed price
+  // The stay tile keeps its figure and names the stops with no bed price
   // (`leftOut`, city names), so a partial stay never reads as the whole stay.
   const stay = tile('stay', ['beds']);
-  const noBed = isOn('E1') ? leftOutOf(priced.missing, 'bed') : [];
+  const noBed = leftOutOf(priced.missing, 'bed');
   stay.leftOut = noBed.map((m) => priced.stopDetails?.[m.stop]?.dest?.city).filter(Boolean);
   const tiles = [
     travel,
@@ -78,14 +77,15 @@ export function costTiles(priced) {
 
 /**
  * Whether a tile reads "Not yet" (K1, reel tabs v2, judgement trips 2): its
- * way there or home has no price, or Getting around is empty on a trip that
- * does not drive. Nothing in getting around there means no fare was found
+ * way there or home has no price, no stop has a bed price, or Getting around
+ * is empty on a trip that does not drive. Nothing in getting around there means no fare was found
  * for the buses and trains, so the trip page says what the found trip says;
  * a part with nothing to price (`absent`) misses no fare. Display only: the
  * tiles and their sums stay.
  */
 export function tileNotYet(tile) {
   if (!tile) return false;
+  if (tile.key === 'stay' && tile.empty && tile.leftOut?.length) return true;
   return Boolean(tile.missing || (tile.key === 'around' && tile.empty && !tile.driving && !tile.absent));
 }
 

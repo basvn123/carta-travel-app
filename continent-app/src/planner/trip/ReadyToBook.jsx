@@ -5,6 +5,8 @@ import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
+import { bedTier, bedWord, stayIsGuess } from '../../lib/price/display.js';
+import { bedEur } from '../../lib/price/gaps.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { ownStayKeys } from '../../lib/plan/ownStays.js';
 import { PaidField } from '../PlanTotal.jsx';
@@ -94,6 +96,8 @@ export function bookRows({
     const sc = stayCosts[i] || {};
     const city = cityLabel(s.dest.city || '');
     const tier = s.stayTier || stayTier;
+    // The kind the price is for: a town without the one asked for is priced at another. The link still looks for the asked one.
+    const kind = sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${bedTier(sc.day, tier || 'home')}`);
     const isBooked = bookedStays.has(s.destinationId);
     const find = !isBooked && !sc.ownAccom ? stayBookLinks({
       tier, city: s.dest.city, country: s.dest.country, checkin: s.arriveDate, checkout: s.departDate, adults, children,
@@ -102,17 +106,17 @@ export function bookRows({
       key: `stay-${i}`,
       icon: <BedIcon size={18} />,
       title: t('tp.rb.stay', { city, nights: t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights }) }),
-      sub: [sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`), s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
+      sub: [kind, stayIsGuess(sc) ? t(bedWord(sc.day)) : '', s.arriveDate ? t('plan.dateRange', { a: fmtDate(s.arriveDate, true), b: fmtDate(s.departDate, true) }) : ''].filter(Boolean).join(', '),
       pass: {
         kind: 'stay', city, nights: s.nights, checkin: s.arriveDate || '', checkout: s.departDate || '',
-        what: sc.ownAccom ? t('trip.sum.ownStay') : t(`stay.${tier || 'home'}`),
+        what: kind,
       },
-      eur: sc.accomTotal ?? null,
+      eur: bedEur(sc),
       yours: Boolean(sc.ownAccom),
       booked: isBooked,
       link: find ? { href: find.href, label: t('plan.findOn', { provider: find.provider }) } : null,
       paid: book?.onOwnStay ? (
-        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal ?? sc.accomTotal}
+        <PaidField id={`rtb-paid-bed-${i}`} value={sc.ownAccom ? sc.accomTotal : 0} estimate={sc.estAccomTotal || bedEur(sc)}
           label={t('plan.bookingPrice')} addLabel={t('travel.addWhatYouPaid')} onChange={(n) => book.onOwnStay(bedKeys[i], n)} folded hint={false} />
       ) : null,
     });

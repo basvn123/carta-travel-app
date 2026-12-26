@@ -56,6 +56,8 @@
 .xg-bars { display: block; width: calc(100% - 28px); height: 76px; margin: 16px 14px 0; cursor: pointer; }
 .xg-track { position: relative; height: 44px; margin: -20px 14px -10px; cursor: pointer; touch-action: none; }
 .xg-track::before { content: ""; position: absolute; inset: 20px -14px auto; height: 4px; border-radius: var(--radius-pill); background: var(--xg-rail); }
+/* What a price range leaves out for having no price: said, never silent (D10). */
+.xg-blank { margin: 14px 14px 0; color: var(--xg-sub); font-size: var(--text-xg-tile); font-weight: 600; line-height: 1.35; }
 .xg-track u { position: absolute; top: 20px; height: 4px; border-radius: var(--radius-pill); background: var(--action); }
 .xg-body .xg-knob { position: absolute; top: 0; width: 44px; height: 44px; margin-left: -22px; padding: 0; background: none; touch-action: none; }
 .xg-body .xg-knob:active { transform: none; }

@@ -37,6 +37,7 @@
 
 import { createPdf, clean, fileSlug, monthSpan as spanOf, M, W } from './pdfKit.js';
 import { formatMoney } from './money.js';
+import { bedIsEstimate, bedWord } from './price/display.js';
 import { activityLink } from './activityAffiliates.js';
 import { cleanBlurb } from './format.js';
 import { parkingTruth } from './parkingTruth.js';
@@ -186,7 +187,7 @@ export async function downloadDestinationPdf({
     const sights = cost.sightsEur ?? cost.activitiesEur ?? null;
     const around = cost.localEur ?? cost.transportEur ?? null;
     const parts = [
-      { label: T('cost.bed'), value: cost.stayEur },
+      { label: bedIsEstimate(cost) ? T(`${bedWord(cost)}Sub`, { bed: T('cost.bed') }) : T('cost.bed'), value: cost.stayEur },
       { label: T('cost.food'), value: cost.foodEur },
       { label: T('pdf.factVisit'), value: sights },
       { label: T('pdf.costAround'), value: around },

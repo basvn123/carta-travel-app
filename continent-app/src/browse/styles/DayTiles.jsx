@@ -1,10 +1,11 @@
 import React from 'react';
 import { useSettings } from '../../components/SettingsLine.jsx';
-import NotYet, { notYet } from '../../components/NotYet.jsx';
+import { notYet } from '../../components/NotYet.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { formatMoney } from '../../lib/money.js';
+import { bedIsEstimate, bedTier, bedWord, shownCost } from '../../lib/price/display.js';
 import { loadPane } from './sheet/loadPane.js';
 import { dayOf } from './sheet/dayOf.js';
 import { bedClay, bedLine, eatClay, eatWord } from './sheet/styleWords.jsx';
@@ -26,12 +27,13 @@ export function DayTiles({ id, cost = null, compact = false }) {
   const { t } = useI18n();
   const ctx = useFirstRun();
   const model = useSettings()?.model || null;
-  const row = cost || ctx?.indices?.get?.(id) || null;
+  const row = shownCost(cost || ctx?.indices?.get?.(id) || null);
   const day = dayOf(row, model);
-  const stay = row?.tierFallback ? 'home' : ctx?.choices?.stay_tier || 'home';
+  const stay = bedTier(row, ctx?.choices?.stay_tier || 'home');
   const ls = ctx?.choices?.lifestyle;
+  const bed = bedLine(t, stay);
   const tiles = [
-    { key: 'bed', eur: day.bedEur, src: bedClay(stay), word: bedLine(t, stay) },
+    { key: 'bed', eur: day.bedEur, src: bedClay(stay), word: bedIsEstimate(row) ? t(`${bedWord(row)}Sub`, { bed }) : bed },
     { key: 'food', eur: day.foodEur, src: eatClay(ls), word: eatWord(t, ls) },
   ];
   return (
@@ -46,7 +48,8 @@ export function DayTiles({ id, cost = null, compact = false }) {
               onClick={() => openStyleSheet({ dest: id, step: 'stay' })}>
               <img src={x.src} alt="" decoding="async" draggable="false" />
               <span className="xs2-day-txt">
-                <b>{price ?? <NotYet />}</b>
+                {/* The page hides .not-yet, and a tile without a figure read as an empty space (D10). */}
+                <b>{price ?? t('money.onRequest')}</b>
                 <small>{x.word}</small>
               </span>
             </Pressable>

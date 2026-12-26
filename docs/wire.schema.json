@@ -434,6 +434,31 @@
           "x-presence": "some",
           "description": "app_data.json block; Schema v18. `some` until ROADMAP D10 fills bed prices for the 515 places that lack them (T1057); then back to `every`",
           "properties": {
+            "charges": {
+              "type": "string",
+              "description": "\"out\" when the home price leaves cleaning and service out, so the app adds them; absent when they are in (D10)"
+            },
+            "est": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "the bed tiers that read as an estimate: few properties, or resting on Hostelworld's undated price, or a list that did not prove its place (D10); absent when there are none"
+            },
+            "guess": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "description": "EUR a night for a hotel class (hotel2, hotel3, hotel4) that stands in the place but has no price we trust: an estimate from its other kinds (D10); or for a home for two (bnb_home) where neither a home nor a hotel was found. Never a bed price: beds holds those; absent when there are none"
+            },
+            "guess_from": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "the other site a guess is the price of, per bed (D10); absent for a guess we worked out"
+            },
             "_src": {
               "$ref": "#/$defs/src"
             },

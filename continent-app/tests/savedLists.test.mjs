@@ -16,13 +16,15 @@ const {
   noteSaved, noteUnsaved, loadSavedLists, priceChange, createList, toggleInList, moveList,
   deleteList, restoreList, renameList, setNote, mergeSavedLists, REVIVE_MS,
 } = await import('../src/lib/savedLists.js');
+const { setStayRecords } = await import('../src/lib/staysData.js');
+setStayRecords({}); // the bed files are in, so a price can be compared (tests/stayMethod.test.mjs)
 
 test('priceChange: none without a save price, whole euros, under a euro is no news', () => {
   assert.equal(priceChange(null, 90), null);
   assert.equal(priceChange({ at: 1 }, 90), null);
-  assert.deepEqual(priceChange({ eur: 96, at: 5 }, 90.4), { diff: -6, at: 5 });
-  assert.equal(priceChange({ eur: 90, at: 5 }, 90.4), null);
-  assert.equal(priceChange({ eur: 90 }, null), null);
+  assert.deepEqual(priceChange({ eur: 96, at: 5, method: 2 }, 90.4), { diff: -6, at: 5 });
+  assert.equal(priceChange({ eur: 90, at: 5, method: 2 }, 90.4), null);
+  assert.equal(priceChange({ eur: 90, method: 2 }, null), null);
 });
 
 test('noteSaved records the price; an Undo inside a minute keeps it, a later save takes today\'s', () => {
