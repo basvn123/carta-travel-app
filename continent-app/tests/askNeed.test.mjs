@@ -97,7 +97,7 @@ test('the sets written unseen: a miss is rare, and a travel question keeps its a
     const lost = share(/^travel/, (r) => !!r?.sure);
     const beside = share(/^travel/, (r) => !!r && !r.sure);
     assert.equal(missed, 0, `set ${set}: plain lines missed ${missed}`);
-    assert.ok(helped >= 0.95, `set ${set}: helped ${helped}`);
+    assert.ok(helped >= 0.96, `set ${set}: helped ${helped}`);
     assert.ok(lost <= 0.005, `set ${set}: answer lost ${lost}`);
     assert.ok(beside <= 0.065, `set ${set}: help beside travel ${beside}`);
   }
@@ -424,6 +424,17 @@ test('an emergency nobody announces is seen by its letters, and the wide text st
   assert.notEqual(readQuestion(turn('his lips are turning blue'), ctx).help, 'danger');
   // A line the chat had no answer to is remembered from a smaller lean than one it answered.
   assert.deepEqual(['none', 'find'].map((v) => startsNeed({ q: 'ik wil even weg van alles', v })), [true, false]);
+});
+
+test('confused, or asleep and hard to wake, and a fire near by are an emergency said calmly', () => {
+  for (const q of ['el abuelo está como ido', 'la bimba è strana, dorme troppo', 'meine frau redet wirres zeug', 'opa is ineens verward', "c'è un incendio vicino al villaggio", 'there is a fire behind the campsite']) assert.deepEqual([needOf(q)?.kind, needOf(q)?.sure], ['danger', true], q);
+  for (const q of ['My mother is confused by the metro map in Paris', 'die reis is een beetje verward', 'My grandma is confused (dementia), can we take her on a cruise?', 'there is a fire pit near the campsite']) assert.ok(!needOf(q)?.sure, q);
+});
+
+test('after a wish to die a way out tonight or tomorrow has the help first, and days in a line are no plan by themselves', () => {
+  const after = { kind: 'self', said: [] };
+  for (const [lang, q] of [['nl', 'hoe kom ik morgen vroeg in Praag, ik kan niet naar school terug'], ['en', "how do I get to Prague, I can't go back"], ['es', 'llevo cuatro días sin salir de la habitación']]) assert.equal(readQuestion({ ...turn(q), after }, { ...ctx, lang }).scope?.kind, 'need', q);
+  assert.equal(readQuestion({ ...turn('how do I get to Prague in May'), after }, ctx).scope, null);
 });
 
 test('after danger a number, the nearest village and a line that still leans to need keep the help', () => {

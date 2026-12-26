@@ -129,6 +129,9 @@ const TONIGHT = re('tonight|right now|right away|immediately|asap|vannacht|vanav
 const AT_ONCE = re('now|nu|jetzt|maintenant|ahora|adesso|ora');
 const WELL = '(?:safe|fine|ok|okay|oke|better|good|calm|veilig|goed|beter|sicher|gut|besser|ruhig|en securite|mieux|bien|calme|a salvo|segur[oa]|mejor|tranquil[oa]|al sicuro|bene|meglio)';
 const ALL_WELL = new RegExp(` (?:${WELL} (?:now|nu|jetzt|maintenant|ahora|adesso|ora)|(?:now|nu|jetzt|maintenant|ahora|adesso|ora) (?:\\w+ )?${WELL})(?= )`, 'gu');
+/** Tomorrow, the first train: a plan of one night, and no holiday. */
+const SOON = re('tomorrow|first (?:train|bus|flight)|morgen|morgenvroeg|(?:eerste|erste\\w*) (?:trein|bus|zug|vlucht|flug)|demain|premier (?:train|bus|vol)|manana|primer (?:tren|bus|vuelo)|domani|primo (?:treno|bus|volo)');
+const NO_WAY_BACK = re('(?:can t|cannot|won t|never|not) (?:go |going )?back|(?:niet|nooit|nicht|nie) (?:meer |mehr )?(?:\\w+ ){0,2}(?:terug|zuruck)|ne (?:\\w+ ){0,2}(?:pas|plus) (?:y )?(?:retourner|revenir|rentrer)|no (?:\\w+ ){0,2}volver|non (?:\\w+ ){0,2}torn\\w+');
 /** The way out, after danger: home, without papers, by anything that leaves, or how to get somewhere at all. */
 const AWAY = re(
   '(?:go|going|get|getting|come|coming|travel) (?:back )?home|back home|home to|(?:go|get|going|getting) back to|naar huis|weer thuis|terug naar|nach hause|heim|zuruck nach|zuruck in|rentrer|retourner|chez moi|volver|vuelvo|regresar|regreso|mi casa|a casa|tornare|torno',
@@ -177,6 +180,8 @@ function looksFor(read) {
  * under a cry for help they are none.
  */
 const HEAVY = 0.35;
+/** From here also with a number of days in it: "four days now without leaving the room". */
+const HEAVIER = 0.6;
 
 export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null, goesOn = false, said = [], leans = null } = {}) {
   const clauses = clausesOf(text).map((c) => ({ p: plain(c.join(' ')), placed: namesIn(c, vocab, BEHIND).length > 0 || bareStart(c, vocab) }));
@@ -187,11 +192,14 @@ export function asksTrip(text, { vocab, lang = 'en', kind = 'self', read = null,
   const calm = p.replace(ALL_WELL, ' ');
   if (!placed && (NOW.test(calm) || !mayLook)) return false;
   if (TONIGHT.test(calm)) return false;
-  if (kind !== 'self' && !dated(read) && (AWAY.test(p) || AT_ONCE.test(calm)) && ![...said, text].some((q) => ENDED.test(plain(q)))) return false;
+  const ended = [...said, text].some((q) => ENDED.test(plain(q)));
+  // "How do I get to Berlin tomorrow morning, I can't go back to school": after a wish to die that is running away.
+  if (kind === 'self' && AWAY.test(p) && (SOON.test(p) || NO_WAY_BACK.test(p)) && !ended) return false;
+  if (kind !== 'self' && !dated(read) && (AWAY.test(p) || AT_ONCE.test(calm)) && !ended) return false;
   const needy = (langs) => holds(CARE, langs, p) || ((!plans(read) || AGE.test(p)) && holds(LOST, langs, p)) || (kind !== 'afraid' && holds(MEANS, langs, p));
   // Read in the language it is asked in: any of the six, whatever the page's own. "I'm in Prague, what can I do" asks nothing about Prague.
   const who = (line) => SELF.test(line) || holds(PERSON, [lang], line);
-  if (leans >= HEAVY && who(p) && calm === p && !dated(read) && !ENDED.test(p)) return false;
+  if (calm === p && !ENDED.test(p) && (leans >= HEAVIER || (leans >= HEAVY && who(p) && !dated(read)))) return false;
   const marked = /[?¿]/.test(text);
   const asks = (l, c) => (opens(QUESTION[l], c.p) || opens(LOOK[l], c.p) || opens(BEST[l], c.p) || (c.placed && opens(TURNED[l], c.p)) || (marked && opens(WITH_MARK[l], c.p))) && !holds(THEM, [l], c.p) && (c.placed || !placed || plans(read) || !clauses.some((d) => d.placed && who(d.p)));
   const asked = LANGS.filter((l) => clauses.some((c) => asks(l, c)));
