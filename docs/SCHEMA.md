@@ -1154,6 +1154,13 @@ old scripts are in `pipeline/archive/`.
   and counts for no gate, share or median. Only `stayPrice.bedPrice` reads it, for the
   class the traveller asked for, and answers `guess: true`, which the opened price
   prints as "Estimate". Absent when there is none.
+- **`guess.bnb_home`** (D10, 2026-12-26): a home for two where the scrape found neither
+  a home nor a hotel (`home_extra.py`): `{eur, month: [12]}`, with `from` when it is
+  another site's price and `charges: "out"` when that price leaves cleaning and service
+  out, so the app adds them. On the place: `accommodation.guess.bnb_home`, a number, and
+  `accommodation.guess_from.bnb_home`. Such a place may have `beds: {}`. It follows the
+  rules of `guess[bed]`, and no median, usual day, country figure, "costs less nearby" or
+  Ask comparison takes it.
 - **Versioned fetch (T646):** the app asks for each country file as
   `stays/v1/{cc}.json?b={built}` (the baked copy with `meta.stays.built`, the
   live copy with its manifest's `built`), so a fixed build reaches browsers at

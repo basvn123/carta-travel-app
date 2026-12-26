@@ -121,7 +121,7 @@ export function CountryPage({
   const inBest = new Set(badged.map((p) => p.id));
   const cities = mine.filter((p) => !inBest.has(p.id) && ['metro', 'city'].includes(kindOf(p))).slice(0, 12);
 
-  const dayCosts = mine.map((p) => p.cost).filter((c) => c && c.dayEur != null);
+  const dayCosts = mine.map((p) => p.cost).filter((c) => c && c.dayEur != null && !c.stayGuess);
   const day = median(dayCosts.map((c) => c.dayEur));
   // The figure is an estimate when most of the places it is drawn from are.
   const dayEst = dayCosts.length > 0 && dayCosts.filter((c) => isNational(c)).length * 2 >= dayCosts.length;

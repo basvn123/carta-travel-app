@@ -270,7 +270,8 @@ export function nearestPricedDest(destinations, lat, lon, maxKm = 30) {
   if (!destinations || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   let best = null;
   for (const [id, d] of Object.entries(destinations)) {
-    if (!d || d._lite || !d.costs || !d.accommodation) continue;
+    // D10: a town with an estimate alone prices no trip nearby.
+    if (!d || d._lite || !d.costs || !d.accommodation || (d.accommodation.guess && !Object.keys(d.accommodation.beds || {}).length)) continue;
     const dl = d.city_lat ?? d.lat;
     const dn = d.city_lon ?? d.lon;
     if (!Number.isFinite(dl) || !Number.isFinite(dn)) continue;

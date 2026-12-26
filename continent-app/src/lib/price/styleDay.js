@@ -113,7 +113,8 @@ function medianOf(answers) {
     // (tierFallback); counting it priced a dorm at a hotel's rate, so a
     // hostel read dearer than a 3-star (flow-1 M1). Left out, as
     // typicalNight in priceDay.js leaves it out.
-    if (!a || a.tierFallback) continue;
+    // D10: nor does a price nobody found in the town count in a median.
+    if (!a || a.tierFallback || a.stayGuess) continue;
     if (a.stayEur == null || a.foodEur == null) continue;
     const v = a.stayEur + a.foodEur;
     if (Number.isFinite(v)) days.push({ v, bed: a.stayEur, food: a.foodEur });

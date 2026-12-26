@@ -149,7 +149,8 @@ export function buildCountryBriefs(destinations, insights = null, lifestyle = nu
     const themeRows = new Map();
     for (const { id, d } of rows) {
       const day = days.get(id);
-      if (day?.stayEur != null) stays.push(day.stayEur);
+      // D10: a country's middle is made of prices found, never of an estimate or another site's price.
+      if (day?.stayEur != null && !day.stayGuess) stays.push(day.stayEur);
       if (day?.foodEur != null) foods.push(day.foodEur);
       const cats = new Set(d.categories || []);
       for (const g of THEME_GROUPS) {

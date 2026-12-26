@@ -401,8 +401,10 @@ export function costRow(d, ctx) {
     stayKm: repaired ? null : (at.bed?.km ?? null),
     stayN: repaired ? null : (at.bed?.n ?? null),
     stayScaled: !!at.bed?.scaled,
-    // The hotel class asked for has no price of its own here: worked out from the other kinds (kind_guess.py).
+    // The kind asked for has no price of its own here: worked out (kind_guess.py, home_extra.py), or from the
+    // outside source stayGuessFrom names.
     stayGuess: !repaired && !!at.bed?.guess,
+    stayGuessFrom: (!repaired && at.bed?.guessFrom) || null,
     // T662: what the engine (lib/price/) reports as each line's basis.
     stayRepaired: repaired,
     // REQ-data-2: the one rule, the pipeline's is_measured (stayPrice.isMeasured): q measured, beds, a capture date.

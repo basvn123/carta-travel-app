@@ -619,7 +619,7 @@ const BED_CREDIT = 'Bed prices sampled from Booking.com and Hostelworld lists, o
 
 /** What an estimated bed rests on: never "national figures" for a price of the town itself (D10). */
 const bedEstimate = (cost) => (cost.stayGuess
-  ? "the bed worked out from other kinds of stay in the town"
+  ? (cost.stayUnits?.tier === 'home' ? 'the bed worked out from what homes in similar places cost' : 'the bed worked out from other kinds of stay in the town')
   : 'the bed rests on stays in the town that nothing else confirms yet');
 
 /**
@@ -672,7 +672,7 @@ export function costPage(dos, ctx) {
   const foodMeasured = cost.foodLevel === 'city';
   const a = row?.accommodation || {};
   // computeCosts prices a party of two: an entire place for two, shared.
-  const shared = cost.stayLevel !== 'region' && cost.stayTier === 'home' && !!a.beds?.bnb_home;
+  const shared = cost.stayLevel !== 'region' && cost.stayTier === 'home' && !!(a.beds?.bnb_home || a.guess?.bnb_home);
   const sleeps = 2;
   const peers = ctx.pricedOf(cc);
   const median = peers.length ? peers[peers.length >> 1].week : null;

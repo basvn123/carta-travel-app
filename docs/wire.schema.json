@@ -450,7 +450,14 @@
               "additionalProperties": {
                 "type": "number"
               },
-              "description": "EUR a night for a hotel class (hotel2, hotel3, hotel4) that stands in the place but has no price we trust: an estimate from its other kinds (D10). Never a bed price: beds holds those; absent when there are none"
+              "description": "EUR a night for a hotel class (hotel2, hotel3, hotel4) that stands in the place but has no price we trust: an estimate from its other kinds (D10); or for a home for two (bnb_home) where neither a home nor a hotel was found. Never a bed price: beds holds those; absent when there are none"
+            },
+            "guess_from": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "the other site a guess is the price of, per bed (D10); absent for a guess we worked out"
             },
             "_src": {
               "$ref": "#/$defs/src"

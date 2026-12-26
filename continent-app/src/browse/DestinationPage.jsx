@@ -140,7 +140,8 @@ function photoFile(url) {
 /** The Where to stay data (T534): beds, the measured month shape and the
  *  neighbourhood medians, or null when there is none of it. */
 function destSleep(destination, d, version) {
-  const beds = destination?.accommodation?.beds || null;
+  const found = destination?.accommodation?.beds;
+  const beds = found && Object.keys(found).length ? found : null;
   const curve = version >= 0 ? seasonCurve(destination) : null;
   const hoods = d?.sleep?.neighbourhoods || destination?.accommodation?.neighbourhoods || null;
   return beds || curve || hoods?.length

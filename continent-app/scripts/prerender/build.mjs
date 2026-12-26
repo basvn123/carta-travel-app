@@ -193,7 +193,8 @@ const NEAR_PLACE_KM = 100;
 const destsByCc = new Map();
 for (const d of dests.values()) { if (!destsByCc.has(d.cc)) destsByCc.set(d.cc, []); destsByCc.get(d.cc).push(d); }
 for (const d of dests.values()) {
-  if (!d.hasCost) continue;
+  // D10: a country's list, middle and "costs less nearby" hold prices found in the town, never an estimate or another site's.
+  if (!d.hasCost || costs.get(d.id)?.stayGuess) continue;
   if (!pricedBy.has(d.cc)) pricedBy.set(d.cc, []);
   pricedBy.get(d.cc).push(d);
 }

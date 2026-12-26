@@ -91,7 +91,8 @@ export function comparisonNotes(facts, { estWord = 'est.', monthName = monthEn }
     for (const [a, b] of pairs.slice(0, 3)) {
       const A = a.dest.city; const B = b.dest.city;
       const ca = dayOf(a); const cb = dayOf(b);
-      if (ca && cb) {
+      // D10: only bed prices found in the place are held against each other, never an estimate.
+      if (ca && cb && !ca.guess && !cb.guess) {
         out.push(ca.dayEur === cb.dayEur
           ? `${A} and ${B} cost the same a person a day: ${est(ca.dayEur, ca.est, estWord)}.`
           : ca.dayEur < cb.dayEur
@@ -124,7 +125,7 @@ export function comparisonNotes(facts, { estWord = 'est.', monthName = monthEn }
       ? `The route visits ${names.join(', then ')}.`
       : `Viantra lists these places best match first: ${names.join(', ')}.`);
     const costed = picks.slice(0, 6).map((p) => [p, dayOf(p)]).filter(([, c]) => c);
-    if (costed.length >= 2) {
+    if (costed.length >= 2 && costed.every(([, c]) => !c.guess)) {
       const lo = costed.reduce((x, y) => (y[1].dayEur < x[1].dayEur ? y : x));
       const hi = costed.reduce((x, y) => (y[1].dayEur > x[1].dayEur ? y : x));
       if (lo[1].dayEur !== hi[1].dayEur) {

@@ -116,7 +116,7 @@ function linesOf(row, req, iso2, dest = null) {
       key: 'bed', status: st('bed', 'included'), eur: num(row.stayEur), quality: bedQuality(row),
       ...(row.stayEur != null && bedQuality(row) === 'modelled' ? { modelled: true } : {}),
       thin: isThin(row.stayN),
-      ...(row.stayEur != null && row.stayGuess ? { guess: true } : {}),
+      ...(row.stayEur != null && row.stayGuess ? { guess: true, ...(row.stayGuessFrom ? { guessFrom: row.stayGuessFrom } : {}) } : {}),
       basis: { tier: row.stayTier, tierAsked: row.stayTier, tierFallback: !!row.tierFallback, nights: req.nights, seats: seatsOf(req),
         when: req.when.kind, observations: row.stayN ?? null, ...(row.stayUnits || {}) },
       provenance: { level: row.stayLevel, source: row.stayBasis, from: row.source, km: row.stayKm,
@@ -331,7 +331,8 @@ const median = (xs) => {
  * countries when given, else the catalogue), of the engine's bed a person a
  * night (priceDay's stayEur, any time of year, for the party and the
  * nights), a person and for the group. Places that cannot price the tier
- * itself (the engine falls back to another) are left out. Null when none can.
+ * itself (the engine falls back to another, or estimates it) are left out.
+ * Null when none can.
  *
  *   -> { perPerson, perNight, n }
  */
@@ -344,7 +345,7 @@ export function typicalNight(destinations, tier, { adults = 2, children = 0, nig
     if (!d?.accommodation?.beds) continue;
     if (want && !want.has(d.iso2) && !want.has(d.country)) continue;
     const day = priceDay(d, req, destinations);
-    if (!day || day.tierFallback || !(day.stayEur > 0)) continue;
+    if (!day || day.tierFallback || day.stayGuess || !(day.stayEur > 0)) continue;
     pp.push(day.stayEur);
   }
   const night = median(pp);
