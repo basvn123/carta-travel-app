@@ -207,6 +207,16 @@ def test_no_ok_candidate_keeps_the_hero_for_review(wire):
     assert any(x["id"] == "gem:sao-jorge" for x in run_fixture(pub, session)["review"])
 
 
+def test_apply_leaves_a_photo_a_person_decided(wire, monkeypatch):
+    pub, session = wire
+    rep = run_fixture(pub, session)
+    before = json.loads((pub / "app_data.json").read_text())["destinations"]["gem:fur"]["image"]
+    monkeypatch.setattr(PC.AUDIT.ART, "registry", lambda: {"on": True, "places": {"gem:fur": {"hero": before}}})
+    PC.apply(rep, pub)
+    d = json.loads((pub / "app_data.json").read_text())["destinations"]
+    assert d["gem:fur"]["image"] == before and d["gem:tiverton"]["image"]["source"] == "photo_check"
+
+
 def test_apply_moves_the_replacement_to_the_front(wire):
     pub, session = wire
     rep = run_fixture(pub, session)

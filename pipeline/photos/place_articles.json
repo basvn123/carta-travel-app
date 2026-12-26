@@ -1,0 +1,5 @@
+{
+ "about": "Per place id: the right article, the file that was refused and the hero in its place (null: no photo). See place_article.py. Nothing happens while on is false.",
+ "on": false,
+ "places": {}
+}
