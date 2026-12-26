@@ -5,6 +5,8 @@ import { AiMark, AiReport } from '../../components/AiMark.jsx';
 import { placeVm } from '../explore/front/viewModels.js';
 import { localTownName } from '../../lib/townNames.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
+import { helpParts } from '../../lib/ask/compose.js';
+import { haptic } from '../../lib/haptics.js';
 import { replyText } from '../../lib/ask/reply.js';
 import { followUps } from '../../lib/ask/view.js';
 import { googleFlightsLink } from '../../lib/flights/flights.js';
@@ -54,18 +56,21 @@ function Walk({ t, small = false }) {
   );
 }
 
-const HELP_SITE = 'findahelpline.com';
-/** A line with the help site in it as a link, to the page of the country they are in: somebody in need should not have to type it over. */
-function withHelpLink(text, cc) {
-  const at = text.indexOf(HELP_SITE);
-  if (at < 0) return text;
-  return <>{text.slice(0, at)}<a className="xc-hl" href={`https://${HELP_SITE}${HELP_PAGES.has(cc) ? `/countries/${cc.toLowerCase()}` : ''}`} target="_blank" rel="noopener noreferrer">{HELP_SITE}</a>{text.slice(at + HELP_SITE.length)}</>;
+/** Where a number can be called with one tap. On a desktop it stays text. */
+const canCall = () => window.matchMedia?.('(pointer: coarse)').matches;
+/** A line of help: its site opens on the page of the country they are in, its number calls. */
+function helpLine(text, cc) {
+  return helpParts(text, cc).map((x, i) => {
+    if (x.call) return canCall() ? <a key={i} className="xc-call" href={`tel:${x.call}`} onClick={() => haptic('confirm')}>{x.call}</a> : x.call;
+    if (x.site) return <a key={i} className="xc-hl" href={`https://${x.site}${HELP_PAGES.has(cc) ? `/countries/${cc.toLowerCase()}` : ''}`} target="_blank" rel="noopener noreferrer">{x.site}</a>;
+    return x;
+  });
 }
 
-/** The line, its figure in the price's own terracotta. */
+/** The line, its figure in the price's own terracotta. A line of help (`cc` is given, null for an unknown country) opens and calls. */
 function Say({ say, price, cc }) {
   const at = price ? say.indexOf(price) : -1;
-  return <h3 className="xc-an">{at < 0 ? withHelpLink(say, cc) : <>{say.slice(0, at)}<s>{price}</s>{say.slice(at + price.length)}</>}</h3>;
+  return <h3 className="xc-an">{at < 0 ? (cc === undefined ? say : helpLine(say, cc)) : <>{say.slice(0, at)}<s>{price}</s>{say.slice(at + price.length)}</>}</h3>;
 }
 
 function GoOn({ t, items, onAsk }) {
@@ -159,8 +164,8 @@ function Turn({ turn, ctx, latest, view, top = null, written = null, writing = f
       {!land && <Walk t={t} />}
       {land && (
         <div className="xc-a">
-          <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} cc={view.helpCc} />
-          {view.help && <p className="xc-tx xc-help">{withHelpLink(view.help, view.helpCc)}</p>}
+          <Say say={view.say} price={view.price && typeof view.price === 'string' ? view.price : null} cc={view.help ? undefined : view.helpCc} />
+          {view.help && <p className="xc-tx xc-help">{helpLine(view.help, view.helpCc)}</p>}
           {view.back && <Pressable className="xc-b xc-back" haptic="tick" onClick={() => { tapped.current = true; ctx.onView?.(turn.id, { trip: true, v: null, subject: null }); }}>{t('askNeed.trip')}</Pressable>}
           <Body turn={turn} view={view} ctx={ctx} />
           {latest && <GoOn t={t} items={view.follow} onAsk={ctx.onAsk} />}

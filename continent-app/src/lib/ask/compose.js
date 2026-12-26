@@ -204,6 +204,14 @@ export function needLine(key, cc, t, lang) {
   return t(`askNeed.${key}`, { number });
 }
 
+const HELP_SITE = 'findahelpline.com';
+/** A help line cut into what can be opened: [text, { site }, { call: "112" }, ...], so nobody in need has to type a number over. */
+export function helpParts(line, cc) {
+  const calls = TWO[cc] || [ONE_NUMBER];
+  return line.split(new RegExp(`(${[HELP_SITE, ...calls].map((x) => x.replace('.', '\\.')).join('|')})`)).filter(Boolean)
+    .map((x) => (x === HELP_SITE ? { site: x } : calls.includes(x) ? { call: x } : x));
+}
+
 /**
  * The one line for a question Ask does not answer as a search (E7, scope.js):
  * a refusal, an off-topic question, a place outside Europe, a European place

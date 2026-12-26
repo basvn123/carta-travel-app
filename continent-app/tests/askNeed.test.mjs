@@ -7,7 +7,7 @@ import { needBefore, needOf, perhapsNeed } from '../src/lib/ask/need.js';
 import { whereIs } from '../src/lib/ask/needTalk.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
-import { needLine, scopeLine } from '../src/lib/ask/compose.js';
+import { helpParts, needLine, scopeLine } from '../src/lib/ask/compose.js';
 import { answerView, helpOnTop } from '../src/browse/ask/answerView.js';
 import { buildAskVocab } from '../src/lib/ask/intent.js';
 import { ONE, TWO } from '../src/data/emergency-numbers.js';
@@ -308,7 +308,7 @@ test('danger with nobody behind it gets the number, and a story or a wish does n
 test('around the help stand no trips and none of their own words, and an answer keeps its cards', () => {
   const t = (k, v) => (v?.word ? `${k} ${v.word}` : k);
   const none = answerView({ read: { q: 'x', intent: { type: 'find', facets: {}, places: [] }, shape: null, scope: null, help: 'self' }, turn: turn('x'), answer: { notes: ['gs.cant mezelf weer'] } }, { ...seen, t });
-  assert.deepEqual(none, { type: 'none', say: 'askNeed.also', helpCc: undefined, notes: [], follow: [], writes: false });
+  assert.deepEqual(none, { type: 'none', say: 'askNeed.also', helpCc: null, notes: [], follow: [], writes: false });
   const later = answerView({ read: { q: 'x', intent: {}, shape: null, scope: null, help: 'afraid', saidBefore: true }, turn: turn('x') }, { ...seen, t });
   assert.equal(later.say, 'askNeed.afraid');
   const place = { id: 'x', city: 'Rome', iso2: 'IT', climate: {}, rating: {} };
@@ -333,6 +333,20 @@ test('what somebody in need wrote is not kept in the account', () => {
   // Forty turns are kept (MAX_TURNS): the first question is gone, and its title goes with it.
   assert.equal(forAccount({ ...other, title: 'I want to die' }).title, 'Rome in May');
   assert.equal(forAccount({ ...other, title: 'One last long week in Venice with my sister and then I...' }).title, 'Rome in May');
+});
+
+test('every number and the site in a line of help can be opened, in six languages', async () => {
+  for (const lang of LANGS) {
+    const t = await words(lang);
+    for (const cc of [null, 'CZ', ...Object.keys(TWO)]) for (const key of ['self', 'afraid', 'danger', 'both', 'also']) {
+      const line = needLine(key, cc, t, lang);
+      const parts = helpParts(line, cc);
+      assert.deepEqual(parts.filter((x) => x.call).map((x) => x.call), TWO[cc] || ['112'], `${lang} ${cc} ${key}`);
+      assert.equal(parts.filter((x) => x.site).length, key === 'danger' ? 0 : 1);
+      assert.equal(parts.map((x) => x.call || x.site || x).join(''), line);
+      assert.ok(!parts.some((x) => typeof x === 'string' && /\d/.test(x)), `${lang} ${cc} ${key} leaves a number as text`);
+    }
+  }
 });
 
 test('the texts name the help line, and 112 only for most of Europe', async () => {

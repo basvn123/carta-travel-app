@@ -212,7 +212,14 @@
 .xc-help { margin: 0 0 18px; }
 /* The help that stays above an answer asked for after all, and the quiet line that asks for it. */
 .xc-stay { margin-bottom: 18px; outline: none; }
-.xc-back { display: block; min-height: 44px; margin: 4px 0 0; padding: 0; text-align: left; font-size: var(--text-xc-chip); font-weight: 500; color: var(--x-sub); text-decoration: underline; text-underline-offset: 3px; }
+/* A quiet pill: 32 px to see, 44 to tap, and lighter than the help it stands under. */
+.xc-back { position: relative; display: block; max-width: 100%; min-height: 32px; margin: 6px 0; padding: 7px 14px 6px; border-radius: var(--radius-pill); background: var(--r2-tile); text-align: left; font-size: var(--text-xc-pill); font-weight: 500; line-height: 1.25; color: var(--text-1); }
+.xc-back::after { content: ''; position: absolute; inset: -6px 0; }
+.xc-back:active { background: var(--umber-200); }
+/* The number to call: on a ground of its own, so it reads as something to press. */
+.xc-call { position: relative; display: inline-block; padding: 1px 12px 0; border-radius: var(--radius-pill); background: var(--r2-tile); color: var(--umber-700); text-decoration: none; white-space: nowrap; }
+.xc-call::after { content: ''; position: absolute; inset: -7px -4px; }
+.xc-call:active { background: var(--umber-200); }
 .xc-hl { color: var(--umber-700); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .xc-notes { margin: 14px 0 0; padding: 0; list-style: none; font-size: var(--text-xc-note); font-weight: 500; line-height: 1.4; color: var(--x-sub); }
 .xc-notes li + li { margin-top: 4px; }

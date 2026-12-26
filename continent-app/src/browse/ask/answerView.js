@@ -364,7 +364,7 @@ function budgetView({ facts, answer, read }, ctx, w) {
 function scopeView(scope, ctx, w) {
   const { t, lang, byId, trip } = ctx;
   // Somebody in need gets the help and no next question.
-  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc, follow: [], back: scope.back };
+  if (scope.kind === 'need') return { type: 'none', say: scopeLine(scope, t, lang), helpCc: scope.cc ?? null, follow: [], back: scope.back };
   const near = (scope.nearest || []).map((x) => byId.get(x.id)).filter(Boolean);
   const say = scopeLine({ ...scope, nearest: near }, t);
   const others = followUps('none', {}, w);
@@ -378,7 +378,7 @@ function scopeView(scope, ctx, w) {
 }
 
 /** The help that stays above an answer the traveller asked for after all. */
-export const helpOnTop = (read, ctx) => (read?.onTop ? { say: needLine(read.help, read.cc, ctx.t, ctx.lang), cc: read.cc } : null);
+export const helpOnTop = (read, ctx) => (read?.onTop ? { say: needLine(read.help, read.cc, ctx.t, ctx.lang), cc: read.cc ?? null } : null);
 
 export function answerView(made, ctx) {
   const view = viewOf(made, ctx);
@@ -391,9 +391,9 @@ export function answerView(made, ctx) {
   // Out in the dark a help line is no use, the number is.
   const also = say(help === 'danger' ? 'danger' : 'also');
   // Nothing to show: no trips to go on with, and not their own words handed back as a word we lack.
-  if (view.type === 'none' && !view.cards?.length) return { type: 'none', ...(help ? { say: saidBefore ? say(help) : also } : { say: view.say, help: also }), helpCc: cc, notes: [], follow: [], writes: false };
+  if (view.type === 'none' && !view.cards?.length) return { type: 'none', ...(help ? { say: saidBefore ? say(help) : also } : { say: view.say, help: also }), helpCc: cc ?? null, notes: [], follow: [], writes: false };
   const cant = help && made.facts ? unknownNote(made.facts.intent, ctx.t) : null;
-  return { ...view, help: also, helpCc: cc, writes: false, ...(cant ? { notes: (view.notes || []).filter((n) => n !== cant) } : {}) };
+  return { ...view, help: also, helpCc: cc ?? null, writes: false, ...(cant ? { notes: (view.notes || []).filter((n) => n !== cant) } : {}) };
 }
 
 function viewOf(made, ctx) {
