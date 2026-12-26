@@ -28,7 +28,7 @@ import {
 const DAY = 86400000;
 // The busiest calm winter day of the plan. Above it no late search is added: they wait for a quieter day.
 export const LATE_DAY_CAP = 29250;
-// Nothing at all is asked past this. The replays with refusals peaked at 38,900,
+// Nothing at all is asked past this. The replays with refusals peaked at 35,400,
 // on the day after a long stop; only a fault gets here.
 export const DAY_STOP = 40000;
 // One day under flights.max_age_days.late (32), so a fare is renewed in time.
