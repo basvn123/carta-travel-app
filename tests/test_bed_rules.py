@@ -2,11 +2,13 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 STAYS = str(Path(__file__).resolve().parents[1] / "pipeline" / "stays")
 sys.path.insert(0, STAYS)
 
 from bed_rules import (bed_stats, clean_all, clean_beds, clean_many, country_medians,  # noqa: E402
-                       dorm_above_hotel3, is_measured, is_scraped, order_violations, under_floor)
+                       dorm_above_hotel3, home_confirmed, is_measured, is_scraped, order_violations, under_floor)
 
 # The Brussels block in the box master of 2026-11-10: q says measured, but
 # nothing dated it (pre-T1021 writer).
@@ -213,3 +215,14 @@ def test_a_well_measured_star_tier_does_not_fall_with_a_thin_one():
     assert clean_all(rec(3, 9))[0]["beds"] == {"hotel4": 100}
     # Nothing says which is right: both thin, or both well measured.
     assert clean_all(rec(4, 3))[0]["beds"] == {} and clean_all(rec(12, 10))[0]["beds"] == {}
+
+
+@pytest.mark.parametrize("room, q, home, yes", [
+    ({"hotel3": 100}, "measured", 199, True),     # a room we found says so up to the bound
+    ({"hotel3": 100}, "modelled", 169, True),     # an estimated room does under 1.7 times
+    ({"hotel3": 100}, "modelled", 170, False),    # Serifos, Neath
+    ({"dorm": 30}, "measured", 60, False),        # a dorm bed is no room for two
+])
+def test_a_home_close_under_the_bound_needs_a_room_we_found(room, q, home, yes):
+    rec = {"beds": {**room, "bnb_home": {"2": home}}, "src": {t: {"q": q} for t in room}}
+    assert home_confirmed(rec) is yes

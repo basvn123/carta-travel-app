@@ -14,24 +14,31 @@ the box:
   4. on a passed gate, publishes the country files to data/stays-live/v1/,
      which the app already reads (staysData keeps whichever copy is newer),
      so new prices need no app deploy; on a failed gate the live files stay.
-     The one exception is the first build of a new price method (`model` in the
-     manifest): the app must know the method first, or it compares the new
-     prices with the old ones and adds fees twice. That build is refused until
-     --app-is-live says that the app was deployed
+     The one exception is a build of a price method (`model` in the manifest)
+     that the live site does not know: it would add fees twice and call our own
+     correction a price move. The site says what it knows in its first page
+     (<meta name="bed-prices">), and until it does nothing is published. The
+     files that a new method replaces are kept first, for --back
   5. writes the same build into the box master and the served copy
      (apply_stays.write_all), so the next wire carries it (D10, wave 1)
 
-Exit codes: 0 published, 2 gate failed or a new method without --app-is-live (nothing published), 1 an rclone step
+Exit codes: 0 published, 2 gate failed or the live site does not know the method (nothing published), 1 an rclone step
 failed or apply_stays refused (measured beds would drop). Needs the rclone remote `r2` (CARTA_RCLONE names another binary):
 on the box, `set -a; . ~/.config/carta/env; set +a` first.
 
-Usage:  python pipeline/stays/box_stays.py [--dry-run] [--app-is-live]
+Usage:  python pipeline/stays/box_stays.py [--dry-run]
+        python pipeline/stays/box_stays.py --back    the way back after an app rollback; CARTA_STAYS_BACK=1 says
+                                                     the same to a whole run, which also publishes the wire
 """
 
 import argparse
+import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -40,6 +47,10 @@ from common import JOURNAL_SCRAPE, OUT, ROOT, STATE, read_json  # noqa: E402
 RCLONE = os.environ.get("CARTA_RCLONE", "rclone")
 JOURNAL_R2 = "r2:carta-stays-state/state/journal_scrape.sqlite"
 LIVE_R2 = "r2:carta/data/stays-live/v1/"
+BAKED_R2 = "r2:carta/data/stays/v1/"           # the copy the wire carries; the app takes the newer of the two
+KEPT_R2 = "r2:carta-stays-state/state/stays-before-method/"
+BLOCKS = "master.blocks"                        # beside those files: the beds the master had then
+SITE = os.environ.get("CARTA_APP_URL", "https://www.carta-europetravel.com") + "/"
 PREV = STATE / "live_prev"
 V = OUT / "v1"
 HEADERS = ["--header-upload", "Content-Type: application/json",
@@ -53,13 +64,68 @@ def run(cmd, dry=False):
     return subprocess.run(cmd, cwd=ROOT).returncode
 
 
+def site_knows():
+    """The newest price method the live site can read, 1 for a site from before the mark, None without an answer."""
+    try:
+        req = urllib.request.Request(SITE, headers={"User-Agent": "stays-build/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            page = r.read().decode("utf-8", "replace")
+    except OSError as e:
+        print(f"box_stays: the live site did not answer: {e}")
+        return None
+    if '<div id="root"' not in page:
+        return None
+    mark = re.search(r'<meta name="bed-prices" content="(\d+)"', page)
+    return int(mark.group(1)) if mark else 1
+
+
+def master_blocks(path):
+    """{place: its bed block} and meta.stays of a master or a served copy, as they stand."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {"blocks": {i: d["accommodation"] for i, d in data["destinations"].items() if d.get("accommodation")},
+            "stays": (data.get("meta") or {}).get("stays")}
+
+
+def back(dry):
+    """What stood before the newest price method, back in both folders the app reads and in the box master."""
+    import apply_stays
+    kept = STATE / "live_kept"
+    if run([RCLONE, "sync", KEPT_R2, str(kept)], dry):
+        sys.exit("box_stays: could not download the kept files")
+    if dry:
+        return
+    manifest = read_json(kept / "manifest.json") or {}
+    was = read_json(kept / BLOCKS)
+    if not manifest.get("built") or not was or len(list(kept.glob("*.json"))) < 2:
+        sys.exit(f"box_stays: {KEPT_R2} holds no build; nothing changed")
+    (kept / BLOCKS).unlink()          # the master's, no file of the site
+    for folder in (LIVE_R2, BAKED_R2):
+        if run([RCLONE, "sync", str(kept), folder, *HEADERS]):
+            sys.exit(f"box_stays: could not put the files back in {folder}")
+    for path in (apply_stays.MASTER, apply_stays.SERVED):
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for did, d in data["destinations"].items():
+            d.pop("accommodation", None)
+            if did in was["blocks"]:
+                d["accommodation"] = was["blocks"][did]
+        data.setdefault("meta", {})["stays"] = was["stays"]
+        apply_stays.write_json(path, data, compact=path == apply_stays.SERVED)
+    shutil.rmtree(apply_stays.PUBLIC, ignore_errors=True)
+    shutil.copytree(kept, apply_stays.PUBLIC)          # what the next wire bakes
+    print(f"box_stays: the build of {manifest['built']} is back in both folders and in the master")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="print the rclone steps, publish nothing")
-    ap.add_argument("--app-is-live", action="store_true",
-                    help="the first build of a new price method only: the app that knows the method is deployed")
+    ap.add_argument("--back", action="store_true",
+                    help="put the files back that the newest price method replaced (docs/owner/stays-box.md)")
     a = ap.parse_args()
     STATE.mkdir(parents=True, exist_ok=True)
+    if a.back or os.environ.get("CARTA_STAYS_BACK") == "1":
+        return back(a.dry_run)
     if run([RCLONE, "copyto", JOURNAL_R2, str(JOURNAL_SCRAPE)], a.dry_run):
         sys.exit("box_stays: could not download the scrape journal")
     if run([RCLONE, "sync", LIVE_R2, str(PREV)], a.dry_run):
@@ -80,10 +146,19 @@ def main():
         print("box_stays: the build carries no passed gate stamp; nothing published")
         sys.exit(2)
     was, now = ((read_json(d / "manifest.json") or {}).get("model", 1) for d in (PREV, V))
-    if was != now and not a.app_is_live:
-        print(f"box_stays: this build has a new price method (model {was} -> {now}); nothing published. "
-              "Deploy the app first, then run this once with --app-is-live (docs/owner/stays-box.md)")
+    knows = site_knows()
+    # Unreachable is no reason to hold back a build made the way the live one was.
+    if (was != now) if knows is None else (knows < now):
+        print(f"box_stays: this build is of price method {now} and the live site "
+              f"{'did not answer' if knows is None else f'knows {knows}'}; nothing published, the live files stay. "
+              "Deploy the app first (docs/owner/stays-box.md)")
         sys.exit(2)
+    if was != now:
+        import apply_stays
+        if apply_stays.MASTER.exists() and not a.dry_run:
+            (PREV / BLOCKS).write_text(json.dumps(master_blocks(apply_stays.MASTER), ensure_ascii=False), encoding="utf-8")
+        if run([RCLONE, "sync", str(PREV), KEPT_R2], a.dry_run):
+            sys.exit("box_stays: could not keep a copy of what this build replaces")
     if run([RCLONE, "sync", str(V), LIVE_R2, *HEADERS], a.dry_run):
         sys.exit("box_stays: the publish failed")
     print(f"box_stays: published {len(list(V.glob('*.json')))} files to {LIVE_R2}")

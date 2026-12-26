@@ -61,14 +61,14 @@ rules:
   - {id: prices.accommodation_scraped, layer: prices, field: accommodation_scraped, level: must_have, kind: soft, min: 0.84}  # 84.4%
   # Measured is stricter since 2026-12-25 (bed_rules.is_measured): a place whose
   # every price is an estimate no longer counts. On the build of 2026-12-26 that is
-  # 2,515 of 3,846 (65.4%), and the floor is two points under it. It was 81.6% a day
+  # 2,496 of 3,846 (64.9%), and the floor is two points under it. It was 81.6% a day
   # before on the same scrape: a home now reads as an estimate where no hotel room
   # confirms it and in Spain, France, Portugal and Switzerland (bed_model, D10). By the
   # word of before that build has 84.4% against its floor of 84%; by the
-  # new word 65.4% against 63%. The scraped rule above keeps the old
+  # new word 64.9% against 63%. The scraped rule above keeps the old
   # word and the old floor; it only warns here, and the publish guard refuses on it
   # under the name of the measured one.
-  - {id: prices.accommodation_measured, layer: prices, field: accommodation_measured, level: must_see, kind: hard, min: 0.63}  # 65.4%
+  - {id: prices.accommodation_measured, layer: prices, field: accommodation_measured, level: must_see, kind: hard, min: 0.63}  # 64.9%
   - {id: prices.local_transport, layer: prices, field: local_transport, level: must_have, kind: soft, min: 0.98}  # 100.0%
   # rating (app_data, 3855 records on 2026-11-06)
   - {id: rating.rating, layer: rating, field: rating, level: must_see, kind: hard, min: 0.98}  # 100.0%

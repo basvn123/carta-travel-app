@@ -4,7 +4,10 @@ Run:  python -m pytest pipeline/stays/tests -q
 """
 
 import json
+import shutil
 import sys
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -108,34 +111,149 @@ def test_stays_task_writes_the_master():
     assert stays["writes_app_data"] is True
 
 
-@pytest.mark.parametrize("live, build, flag, published", [
-    ({}, {"model": 2}, False, False),            # the live app does not know the method
-    ({}, {"model": 2}, True, True),
-    ({"model": 2}, {"model": 2}, False, True),   # every month after it
-])
-def test_a_new_price_method_waits_for_the_app(tmp_path, monkeypatch, live, build, flag, published):
-    import box_stays
-    v, prev = tmp_path / "v1", tmp_path / "prev"
-    v.mkdir()
-    prev.mkdir()
-    (v / "BE.json").write_text(json.dumps({"v": 1, "cc": "BE", "dests": {"l0": _rec()}}), encoding="utf-8")
-    (v / "manifest.json").write_text(json.dumps({**build, "gate": {"passed": True, "hash": B.files_hash(v)}}), encoding="utf-8")
-    (prev / "manifest.json").write_text(json.dumps(live), encoding="utf-8")
-    ran, applied = [], []
-    for k, x in {"V": v, "PREV": prev, "STATE": tmp_path, "run": lambda cmd, dry=False: ran.append(cmd) or 0}.items():
-        monkeypatch.setattr(box_stays, k, x)
-    monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
-    monkeypatch.setattr(A, "write_all", lambda *a, **k: applied.append(1))
-    monkeypatch.setattr(A, "load_records", lambda: {})
-    monkeypatch.setattr(sys, "argv", ["box_stays.py"] + ["--app-is-live"] * flag)
-    if published:
-        box_stays.main()
-    else:
-        with pytest.raises(SystemExit) as e:
-            box_stays.main()
-        assert e.value.code == 2
-    sent = any(c[1] == "sync" and c[2] == str(v) for c in ran)
-    assert (sent, bool(applied)) == (published, published)
+class Remote:
+    """R2 as folders on this disk, and the live site as a page a local server answers with."""
+
+    def __init__(self, tmp, monkeypatch, page):
+        import box_stays
+        self.box, self.tmp, self.page = box_stays, tmp, page
+        self.live, self.baked = tmp / "r2" / "live", tmp / "r2" / "baked"
+        monkeypatch.setattr(box_stays, "V", tmp / "v1")
+        monkeypatch.setattr(box_stays, "PREV", tmp / "prev")
+        monkeypatch.setattr(box_stays, "STATE", tmp)
+        for name, folder in (("LIVE_R2", self.live), ("BAKED_R2", self.baked), ("KEPT_R2", tmp / "r2" / "kept")):
+            monkeypatch.setattr(box_stays, name, str(folder))
+        monkeypatch.setattr(box_stays, "run", self.rclone)
+        monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+        monkeypatch.setattr(A, "V", tmp / "v1")
+        monkeypatch.setattr(A, "OVERRIDE", "")
+        monkeypatch.setattr(A, "ROOT", tmp)
+        monkeypatch.setattr(A, "MASTER", tmp / "app_data.json")
+        monkeypatch.setattr(A, "SERVED", tmp / "absent.json")
+        monkeypatch.setattr(A, "PUBLIC", tmp / "public_stays")
+        A.MASTER.write_text(json.dumps(_master(n_measured=0, legacy=1)), encoding="utf-8")
+        outer = self
+
+        class Page(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(outer.page.encode())
+
+            def log_message(self, *a):
+                pass
+        self.server = HTTPServer(("127.0.0.1", 0), Page)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        monkeypatch.setattr(box_stays, "SITE", f"http://127.0.0.1:{self.server.server_port}/")
+
+    def rclone(self, cmd, dry=False):
+        if cmd[1] == "sync":
+            src, dst = Path(cmd[2]), Path(cmd[3])
+            files = {f.name: f.read_bytes() for f in src.glob("*")} if src.exists() else {}
+            shutil.rmtree(dst, ignore_errors=True)
+            dst.mkdir(parents=True)
+            for name, data in files.items():
+                (dst / name).write_bytes(data)
+        return 0
+
+    @staticmethod
+    def write(folder, price, **manifest):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "BE.json").write_text(json.dumps({"v": 1, "cc": "BE", "dests": {"l0": _rec(hotel3=price)}}), encoding="utf-8")
+        m = {"gate": {"passed": True, "hash": B.files_hash(folder)}, **manifest}
+        (folder / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
+
+    def price(self, folder):
+        return json.loads((folder / "BE.json").read_text(encoding="utf-8"))["dests"]["l0"]["beds"]["hotel3"]
+
+    def master(self):
+        return json.loads(A.MASTER.read_text(encoding="utf-8"))["destinations"]["l0"].get("accommodation", {}).get("beds", {}).get("hotel3")
+
+    def call(self, monkeypatch, *args):
+        monkeypatch.setattr(sys, "argv", ["box_stays.py", *args])
+        self.box.main()
+
+
+OLD_APP = '<html><div id="root"></div></html>'
+NEW_APP = '<html><meta name="bed-prices" content="2" /><div id="root"></div></html>'
+
+
+@pytest.fixture
+def remote(tmp_path, monkeypatch):
+    r = Remote(tmp_path, monkeypatch, OLD_APP)
+    r.write(r.live, 100, built="2026-11-03")
+    r.write(r.baked, 100, built="2026-11-03")
+    r.write(tmp_path / "v1", 150, built="2027-01-02", model=2)
+    yield r
+    r.server.shutdown()
+
+
+def test_a_new_price_method_waits_for_the_app_and_can_go_back(remote, monkeypatch):
+    before = json.loads(A.MASTER.read_text(encoding="utf-8"))
+    with pytest.raises(SystemExit) as e:
+        remote.call(monkeypatch)
+    assert e.value.code == 2 and remote.price(remote.live) == 100
+    assert json.loads(A.MASTER.read_text(encoding="utf-8")) == before
+    remote.page = NEW_APP
+    remote.call(monkeypatch)
+    assert remote.price(remote.live) == 150 and remote.master() == 150
+    # The next wire carries the new copy too, then the app is rolled back.
+    remote.write(remote.baked, 150, built="2027-01-02", model=2)
+    remote.page = OLD_APP
+    monkeypatch.setenv("CARTA_STAYS_BACK", "1")
+    remote.call(monkeypatch)
+    assert [remote.price(f) for f in (remote.live, remote.baked, A.PUBLIC)] == [100, 100, 100]
+    assert not list(remote.live.glob("master*")) and not list(A.PUBLIC.glob("master*"))
+    now = json.loads(A.MASTER.read_text(encoding="utf-8"))
+    assert now["destinations"] == before["destinations"] and now["meta"].get("stays") == before.get("meta", {}).get("stays")
+    monkeypatch.delenv("CARTA_STAYS_BACK")
+    with pytest.raises(SystemExit):          # and the next month does not undo it
+        remote.call(monkeypatch)
+    assert remote.price(remote.live) == 100
+
+
+def test_a_later_month_goes_out_and_a_silent_site_holds_only_a_new_method(remote, monkeypatch):
+    monkeypatch.setattr(remote.box, "SITE", "http://127.0.0.1:9/")
+    with pytest.raises(SystemExit):
+        remote.call(monkeypatch)
+    assert remote.price(remote.live) == 100
+    remote.write(remote.live, 140, built="2026-12-01", model=2)
+    remote.call(monkeypatch)
+    assert remote.price(remote.live) == 150
+
+
+def test_the_way_back_without_kept_files_changes_nothing(remote, monkeypatch):
+    with pytest.raises(SystemExit):
+        remote.call(monkeypatch, "--back")
+    assert remote.price(remote.live) == 100 and remote.price(remote.baked) == 100
+
+
+def test_the_app_says_it_reads_the_method_of_this_build():
+    page = (Path(__file__).resolve().parents[3] / "continent-app" / "index.html").read_text(encoding="utf-8")
+    assert f'<meta name="bed-prices" content="{B.pm.MODEL}" />' in page
+
+
+def test_a_refused_bed_build_does_not_stop_the_monthly_run(tmp_path, monkeypatch):
+    """The path of carta-monthly.timer: run_pipeline.py takes the stays task as it is registered."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import run_pipeline as RP
+    stays = {**next(t for t in RP.TASKS if t["key"] == "stays")}
+    after = next(t for t in RP.TASKS if t.get("writes_app_data") and t["key"] != "stays" and t.get("cmds"))
+    ran, saved = [], {}
+
+    def cmd(c, **k):
+        ran.append(" ".join(map(str, c)))
+        return 2 if "box_stays.py" in ran[-1] else 0
+    for k, v in {"select_tasks": lambda a, s: [stays, {**after, "guard": None, "cmds": [["next-task"]]}], "run_cmd": cmd, "load_state": dict,
+                 "save_state": saved.update, "backup_master": lambda: None, "heartbeat": lambda *a: None, "LOGS": tmp_path,
+                 "LOCK": tmp_path / "lock", "other_python_running": list, "chain_followups": lambda *a: [], "held_back": lambda *a: [],
+                 "report_pipeline_run": lambda *a: None, "build_freshness_report": lambda *a: {}, "print_freshness_summary": lambda *a: None,
+                 "walks_kept": lambda *a: None, "dest_count": lambda: 1}.items():
+        monkeypatch.setattr(RP, k, v)
+    monkeypatch.setattr(sys, "argv", ["run_pipeline.py", "--max-cadence", "monthly"])
+    assert RP.main() == 0
+    assert "next-task" in ran and any("run build" in c for c in ran), ran     # the rest ran and shipped
+    assert "stays" not in saved and after["key"] in saved                      # still due next month
 
 
 def test_box_stays_applies_to_the_master(tmp_path, monkeypatch):
@@ -151,6 +269,7 @@ def test_box_stays_applies_to_the_master(tmp_path, monkeypatch):
     monkeypatch.setattr(box_stays, "PREV", tmp_path / "prev")
     monkeypatch.setattr(box_stays, "STATE", tmp_path)
     monkeypatch.setattr(box_stays, "run", lambda cmd, dry=False: 0)
+    monkeypatch.setattr(box_stays, "site_knows", lambda: 1)
     monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
     monkeypatch.setattr(A, "V", v)
     monkeypatch.setattr(A, "MASTER", master)

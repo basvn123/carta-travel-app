@@ -100,6 +100,10 @@ WELL, WELL_X = 8, 2     # see DORM_PAIRS below
 # A private room is under twice the 3-star in all 48 places where 8 or more properties
 # price it. A whole home over twice a hotel room is a house for a group (Conwy: 566 beside 44).
 ROOM_X = HOME_X = 2.0
+# Close under that bound a home needs a room we found to stand beside: where the room is an estimate
+# itself, the home reads as one too. Below it an estimated room confirms as well as a found one
+# (within a quarter of Airbnb's price at 59 of 73 towns, against 38 of 45; 2026-12-26).
+HOME_NEAR_X = 1.7
 # What a home is held against, the first the place has.
 HOME_ROOMS = ("hotel3", "hotel2", "private", "hotel4")
 # A 4-star class on fewer than FEW_STARS hotels and over THIN_STAR_X times the place's own 3-star is
@@ -154,6 +158,16 @@ def order_violations(beds):
 def own_room(beds):
     """The price of the place's own room for two that its homes are held against, or None."""
     return next((v for v in (_tier_value((beds or {}).get(t)) for t in HOME_ROOMS) if v is not None), None)
+
+
+def home_confirmed(rec):
+    """True when a room of the place itself says its home price is one for two."""
+    beds, src = rec["beds"], rec.get("src") or {}
+    tier = next((t for t in HOME_ROOMS if _tier_value(beds.get(t)) is not None), None)
+    if tier is None:
+        return False
+    return ((src.get(tier) or {}).get("q") != "modelled"
+            or _tier_value(beds.get("bnb_home")) < HOME_NEAR_X * _tier_value(beds.get(tier)))
 
 
 def group_home(beds, medians=None):

@@ -68,7 +68,7 @@ from common import (BED_TYPES, CONTRACT_COLUMNS, JOURNAL_SCRAPE, MASTER, OUT, RO
                     SERVED, STATE, UNITS, journal, load_destinations, median, now_iso,
                     read_json, write_json)
 from booking.page import per_ok  # noqa: E402
-from bed_rules import clean_many, country_medians, own_room  # noqa: E402
+from bed_rules import clean_many, country_medians, home_confirmed, own_room  # noqa: E402
 import bed_model as pm  # noqa: E402
 import home_extra  # noqa: E402
 import kind_guess  # noqa: E402
@@ -508,7 +508,7 @@ def _records(dests, obs, proof):
 
 def doubt_homes(records, dests, iso_of):
     """What only the whole build can say about a home: out when it stands far above the homes nearby,
-    an estimate when no hotel room of its own place confirms it or its country is not confirmed.
+    an estimate when no hotel room of its own place confirms it (bed_rules.home_confirmed) or its country is not confirmed.
     After clean_many, so a room that was thrown out confirms nothing."""
     where = {d["id"]: (d["lat"], d["lon"]) for d in dests if d.get("lat") is not None}
     homes = {i: (r["beds"]["bnb_home"]["2"], (r["src"].get("bnb_home") or {}).get("n") or 0, own_room(r["beds"]) is not None)
@@ -519,8 +519,8 @@ def doubt_homes(records, dests, iso_of):
             records[i][part].pop("bnb_home", None)
     if lone:
         print(f"homes far above the homes nearby, left out: {', '.join(f'{i} x{x}' for i, x in sorted(lone.items()))}")
-    for i, (_, _, own) in homes.items():
-        if i not in lone and (not own or iso_of.get(i) in pm.HOME_UNSURE):
+    for i in homes:
+        if i not in lone and (not home_confirmed(records[i]) or iso_of.get(i) in pm.HOME_UNSURE):
             records[i]["src"]["bnb_home"]["q"] = "modelled"
 
 
