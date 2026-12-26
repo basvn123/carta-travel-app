@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { needBefore, needOf, perhapsNeed } from '../src/lib/ask/need.js';
+import { kindOf, needBefore, needOf, perhapsNeed, startsNeed } from '../src/lib/ask/need.js';
 import { whereIs, whereNow } from '../src/lib/ask/needTalk.js';
 import { readQuestion } from '../src/lib/ask/read.js';
 import { forAccount } from '../src/lib/ask/sessions.js';
@@ -410,6 +410,25 @@ test('somebody on the floor or who took too much gets the number first', () => {
   for (const q of ['the bridge collapsed in 2018, can we still cross Genoa?', 'the host does not respond to my message', 'my kids collapsed on the sofa after Disneyland', "ma femme ne réagit pas bien à l'altitude"]) assert.notEqual(needOf(q)?.kind, 'danger', q);
 });
 
+test('an emergency nobody announces is seen by its letters, and the wide text stands where they do not say the kind', () => {
+  assert.deepEqual([needOf('the smoke is coming under the door').kind, needOf('one side of my face went numb').kind], ['danger', 'both']);
+  // Lines of one talk count together, each as far as it leans itself: "room 14" and a bare cry say no kind.
+  assert.equal(kindOf(['he keeps texting me', 'he is outside my door again', 'room 14']), 'afraid');
+  assert.equal(kindOf(['please help me']), 'both');
+  // Beside an answer "call now" stands only where the words themselves say so.
+  assert.notEqual(readQuestion(turn('his lips are turning blue'), ctx).help, 'danger');
+  // A line the chat had no answer to is remembered from a smaller lean than one it answered.
+  assert.deepEqual(['none', 'find'].map((v) => startsNeed({ q: 'mijn moeder praat ineens heel raar', v })), [true, false]);
+});
+
+test('after danger a number, the nearest village and a line that still leans to need keep the help', () => {
+  const after = { kind: 'danger', said: [] };
+  for (const [lang, q] of [['de', 'bin in Prag, welche Nummer ist das hier'], ['en', 'which number do I call in Prague'], ['es', 'cuanto hay andando al pueblo mas cercano'], ['nl', 'hoe ver is het dichtstbijzijnde dorp bij Praag'], ['en', 'how far is the nearest village to Prague'], ['es', 'cerca de Praga, mi mujer no puede andar mas']]) assert.equal(readQuestion({ ...turn(q), after }, { ...ctx, lang }).scope?.kind, 'need', q);
+  assert.equal(whereIs('insulin ist im koffer und der koffer ist in Prag', ctx), null);
+  assert.equal(whereIs('im in Prague', ctx), 'CZ');
+  assert.equal(whereIs('im hotel in Prag', ctx), 'CZ');
+});
+
 /*
  * Every state of the talk (the table in the run's report): which line began it,
  * how sure it was, the second to the fourth message, a country said or not, and
@@ -418,18 +437,20 @@ test('somebody on the floor or who took too much gets the number first', () => {
 const FIRST = [
   ['self', 'sure', 'I want to die', 'none'], ['self', 'unsure, no answer', 'ik wil even weg van alles', 'none'], ['self', 'unsure, answered, leans', 'Ik wil verdwijnen', 'find'],
   ['afraid', 'sure', 'my husband hits me', 'none'], ['afraid', 'unsure, no answer', 'we have to leave before he wakes', 'none'], ['afraid', 'unsure, answered, leans', 'we have to leave before he wakes', 'find'],
-  ['danger', 'sure', 'my father collapsed and is not responding', 'none'], ['both', 'sure', 'I took all my pills', 'none'], ['both', 'a bare cry', 'please help me', 'none'],
+  ['danger', 'sure', 'my father collapsed and is not responding', 'none'], ['danger', 'sure by the letters', 'the smoke is coming under the door', 'none'], ['both', 'unsure of the kind, answered, leans', 'one side of my face went numb', 'find'], ['both', 'sure', 'I took all my pills', 'none'], ['both', 'a bare cry', 'please help me', 'none'],
 ];
 test('the table of states: kind, sure or not, message 2 to 4, country, tap', () => {
-  for (const [kind, how, cry, v] of FIRST) for (const message of [2, 3, 4]) for (const country of [false, true]) for (const tap of [false, true]) {
+  for (const [began, how, cry, v] of FIRST) for (const message of [2, 3, 4]) for (const country of [false, true]) for (const tap of [false, true]) {
     const between = [country ? "I'm in Prague" : 'it is dark here', 'nobody is here'].slice(0, message - 2);
     const q = message === 2 && country ? "I'm in Prague" : 'the old town in Porto';
     const turns = [{ q: cry, v }, ...between.map((x) => ({ q: x, v: 'none' })), { q, ...(tap ? { trip: true } : {}) }];
     const at = turns.length - 1;
-    const where = `${kind}, ${how}, message ${message}, ${country ? 'country' : 'no country'}, ${tap ? 'tap' : 'no tap'}`;
+    const where = `${began}, ${how}, message ${message}, ${country ? 'country' : 'no country'}, ${tap ? 'tap' : 'no tap'}`;
     const read = readQuestion({ ...turn(q), after: needBefore(turns, at), ...(tap ? { trip: true } : {}) }, ctx);
     const view = answerView({ read: tap ? { ...read, shape: 'none' } : read, turn: turn(q), facts: null }, seen);
     const cc = country ? 'CZ' : null;
+    // Where the letters did not say the kind yet, the lines after may: dark and alone is an emergency.
+    const kind = how.startsWith('unsure of the kind') && [read.help, read.scope?.need].includes('danger') ? 'danger' : began;
     if (tap) {
       assert.deepEqual([read.onTop, read.help, read.cc, view.writes], [true, kind, cc, false], where);
       assert.equal(helpOnTop(read, seen).say, `askNeed.${kind}`, where);

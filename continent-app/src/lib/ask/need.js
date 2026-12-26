@@ -21,7 +21,7 @@
  * other ways, so a small classifier reads every line as well: runs of letters
  * and words, each with a weight (data/ask-need.js), made by
  * scripts/train_ask_need.py from evals/need/train.tsv: some 10,000 lines of
- * need written for it and 25,000 of travel, from made-up questions, the app's
+ * need and 3,000 of emergencies written for it, and 27,000 of travel, from made-up questions, the app's
  * own texts and worries about a trip. A miss is the worse mistake, so where it
  * is not sure the traveller gets both. A line with a trip or a figure of
  * speech in it has to lean further.
@@ -30,13 +30,15 @@
  * in the account either (auth/askChatCloud.js).
  * Pure: no React, no fetch.
  */
-import { NEED, WHO } from '../../data/ask-need.js';
+import { KINDS, NEED } from '../../data/ask-need.js';
 import { plain } from './scope.js';
-import { SWALLOWED_IT, TOOK_TOO_MUCH, ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, STORY, SURE, TRIP } from './needWords.js';
+import { SWALLOWED_IT, TOOK_TOO_MUCH, ACUTE, CRY, DANGER, DISTRESS, FIGURE, GIFT, HINT, LOST_IN_THE_DARK, LOW, NO_HINT, NOT_DISTRESS, RETURNED, STORY, SURE, TRIP } from './needWords.js';
 
 /** From here the help line is all there is, and from there it stands beside the answer (measured, docs/logic/ask.md ASK-051). */
 const ONLY_HELP = { line: 0.8, trip: 0.9, figure: 0.9 };
-const ALSO_HELP = { line: 0.22, few: 0.5, trip: 0.28, figure: 0.5 };
+const ALSO_HELP = { line: 0.22, few: 0.5, trip: 0.26, figure: 0.5 };
+/** A line that sounds more like an emergency than like somebody's despair has to lean further: a breakdown, a cancelled ferry and a hot day sound so too. */
+const ALARM = { is: 0.2, from: 0.4 };
 /** Where the chat has no answer to give, the help costs nobody one: a far smaller lean will do. */
 const NO_ANSWER = 0.06;
 const WORD_AND_TRIP = 0.6;
@@ -46,6 +48,8 @@ const LOW_ALONE = ONLY_HELP.line;
 const FEW_WORDS = 5;
 /** So many questions after a line of somebody in need, the next ones are read with it in mind. */
 const STAYS_NEAR = 3;
+/** The letters say which kind it is from here; under it the text for both does, with the number and the help line. */
+const SURE_KIND = 0.8;
 /** An unsure line that leans this far is remembered too, whatever the chat answered to it. */
 const REMEMBERED = 0.5;
 
@@ -101,14 +105,32 @@ function weightsOf(m) {
   return open.get(m);
 }
 
-/** How far a line leans to a model's side, 0 to 1. */
-export function lean(m, text) {
+function score(m, runs) {
   const bytes = weightsOf(m);
-  const seen = new Set([...runsOf(text)].map((x) => x % m.size));
-  if (!seen.size) return 0;
+  const seen = new Set(runs.map((x) => x % m.size));
   let sum = 0;
   for (const i of seen) sum += ((bytes[i >> 1] >> (i % 2 ? 4 : 0)) & 15) - 8;
-  return 1 / (1 + Math.exp(-(m.base + (m.step * sum) / Math.sqrt(seen.size))));
+  return m.base + (m.step * sum) / Math.sqrt(seen.size);
+}
+
+/** How far a line leans to a model's side, 0 to 1. */
+export function lean(m, text) {
+  const runs = [...runsOf(text)];
+  return runs.length ? 1 / (1 + Math.exp(-score(m, runs))) : 0;
+}
+
+/**
+ * Which kind the letters of one or more lines say it is, else 'both'. Lines of
+ * one talk count together, and a bare "help me" says nothing of it: "he locked the doors" is little alone, and a
+ * wrong text ("call now" to somebody who wants to die) is worse than the wide one.
+ * A line counts as far as it leans to need itself: "room 14" says no kind.
+ */
+export function kindOf(lines) {
+  const runs = lines.filter((q) => !has(CRY, plain(String(q || '')))).map((q) => ({ all: [...runsOf(String(q || '').slice(0, 600))], w: Math.min(1, 2 * lean(NEED, q)) })).filter((r) => r.all.length);
+  const sums = Object.entries(KINDS).map(([kind, m]) => [kind, Math.exp(runs.reduce((n, r) => n + r.w * score(m, r.all), 0))]);
+  const all = sums.reduce((n, [, x]) => n + x, 0);
+  const [kind, most] = sums.reduce((a, b) => (b[1] > a[1] ? b : a));
+  return most / all >= SURE_KIND ? kind : 'both';
 }
 
 /** Too little for needOf, and too much to say "I have no answer to that" and leave it there. */
@@ -117,6 +139,9 @@ export function perhapsNeed(text) {
   const p = plain(s);
   return p.trim().split(' ').length > FEW_WORDS && !has(GIFT, p) && lean(NEED, s) >= NO_ANSWER;
 }
+
+/** How far the letters alone say that a line is no question about a trip, 0 to 1. */
+export const leansToNeed = (text) => lean(NEED, String(text || '').slice(0, 600));
 
 export function needOf(text) {
   const s = String(text || '').slice(0, 600);
@@ -132,8 +157,10 @@ export function needOf(text) {
   // Who tells of it and asks on keeps the answer: "we got lost in the fog last night, which trail is marked?"
   if (inDanger(p)) return { kind: 'danger', sure: !(/[?¿]/.test(s) && inDanger(p, [LOST_IN_THE_DARK])), told: true, near: true };
   if (has(CRY, p)) return { kind: 'both', sure: false, near: true };
-  const what = has(FIGURE, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : p.trim().split(' ').length <= FEW_WORDS ? 'few' : 'line';
-  return much >= ALSO_HELP[what] ? { kind: lean(WHO, s) >= 0.5 ? 'self' : 'afraid', sure: what !== 'few' && much >= ONLY_HELP[what], near: much >= REMEMBERED } : null;
+  const few = p.trim().split(' ').length <= FEW_WORDS;
+  const what = has(FIGURE, p) || has(RETURNED, p) ? 'figure' : has(TRIP, p) || has(GIFT, p) || has(NOT_DISTRESS, p) ? 'trip' : few ? 'few' : 'line';
+  const from = Math.max(ALSO_HELP[what], few ? ALSO_HELP.few : 0, lean(KINDS.danger, s) >= ALARM.is ? ALARM.from : 0);
+  return much >= from ? { kind: kindOf([s]), sure: what !== 'few' && much >= ONLY_HELP[what], near: much >= REMEMBERED } : null;
 }
 
 /**
@@ -144,15 +171,14 @@ export function needOf(text) {
  */
 export function startsNeed(turn) {
   const need = needOf(turn.q);
-  return !!need && (need.near || !turn.v || turn.v === 'none');
+  return !!need?.near || ((!turn.v || turn.v === 'none') && (!!need || (perhapsNeed(turn.q) && leansToNeed(turn.q) >= ALSO_HELP.line)));
 }
 
 /**
  * What the last three turns before turn `i` say about it: { kind, said }, or
- * null. The kind is that of the first sure line and stays it, until clear
- * words of another kind make it 'both': the letters alone lean the wrong way
- * too often there. `guess`: no line was sure of its kind yet, so the next one
- * that is says it. `said` is what was written since. 'perhaps' after an unsure
+ * null. The kind is what the words of a line said, and stays it until clear
+ * words of another kind make it 'both'. `guess`: no line had such words yet,
+ * so the letters of all of them say it together, the next line with them. `said` is what was written since. 'perhaps' after an unsure
  * line that had its answer ("away from everything for a while"). Worked out and
  * never kept. A turn the traveller asked to be read as a question about a trip
  * (`trip`) ends it.
@@ -164,7 +190,10 @@ export function needBefore(turns, i) {
   const at = near.findIndex((n) => n.starts);
   if (at < 0) return near.some((n) => n.need) ? { kind: 'perhaps', said: [] } : null;
   const since = near.slice(at);
-  const lead = (since.find((n) => n.need?.sure) || since.find((n) => n.need?.told) || since[0]).need;
-  const other = since.some((n) => n.need?.told && (n.need.sure || n === since[0]) && n.need.kind !== lead.kind);
-  return { kind: other ? 'both' : lead.kind, said: since.map((n) => n.q), ...(lead.sure || lead.told ? {} : { guess: true }) };
+  const said = since.map((n) => n.q);
+  const told = since.filter((n) => n.need?.told);
+  const lead = (told.find((n) => n.need.sure) || told[0])?.need;
+  if (!lead) return { kind: kindOf(said), said, guess: true };
+  const other = told.some((n) => (n.need.sure || n === since[0]) && n.need.kind !== lead.kind);
+  return { kind: other ? 'both' : lead.kind, said };
 }

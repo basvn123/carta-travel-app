@@ -30,7 +30,7 @@
  */
 import { parseIntent } from './intent.js';
 import { bindFollowUp } from './followup.js';
-import { needOf, perhapsNeed } from './need.js';
+import { kindOf, leansToNeed, needOf, perhapsNeed } from './need.js';
 import { asksTrip, whereNow } from './needTalk.js';
 import { askScope, needsGazetteer, plain } from './scope.js';
 import { asksClimb, isReadWord, readKind, saysClimb, sizeWord } from './kinds.js';
@@ -87,16 +87,18 @@ export function readQuestion(turn, ctx) {
   const need = needOf(turn.q);
   const before = turn.after && turn.after.kind !== 'perhaps' ? turn.after : null;
   const cc = need || before ? whereNow([...(before?.said || []), turn.q], ctx) : null;
-  // A line sure of its kind says it where the one before only leaned; two that are sure put the number first.
-  const kind = !before || (before.guess && need?.sure) ? need?.kind : need?.sure && need.told && need.kind !== before.kind ? 'both' : before.kind;
+  // Clear words say the kind where the lines before only leaned; two kinds in clear words put the number first.
+  const told = need?.sure && need.told ? need.kind : null;
+  const kind = !before ? need?.kind : before.guess ? told || kindOf([...before.said, turn.q]) : told && told !== before.kind ? 'both' : before.kind;
   if (turn.trip && kind) return { ...readTravel(turn, ctx), help: kind, cc, onTop: true };
   if (need?.sure) return onlyHelp(turn.q, kind, cc, !!before && !need.told);
   const r = readTravel(turn, ctx);
   if (before) {
-    const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length, said: before.said });
-    return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, before.kind, cc, true);
+    const trip = asksTrip(turn.q, { vocab: ctx.vocab, lang: ctx.lang, kind: before.kind, read: r, goesOn: !!turn.base?.length, said: before.said, leans: leansToNeed(turn.q) });
+    return trip ? { ...r, help: before.kind, cc, saidBefore: true } : onlyHelp(turn.q, kind, cc, true);
   }
-  if (need) return { ...r, help: need.kind, cc };
+  // "Call now" beside an answer only where the words themselves say so.
+  if (need) return { ...r, help: need.kind === 'danger' && !need.told ? 'both' : need.kind, cc };
   return turn.after || perhapsNeed(turn.q) ? { ...r, perhaps: true } : r;
 }
 

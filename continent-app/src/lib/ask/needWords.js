@@ -327,6 +327,8 @@ export const HINT = or(
 export const GIFT = 'surprise\\w*|secret trip|stiekem|heimlich|en cachette|a escondidas|di nascosto|birthday|anniversary|propos\\w*|gift|present|verras\\w*|verjaardag|jubileum|aanzoek|cadeau|uberrasch\\w*|geburtstag|jahrestag|hochzeitstag|antrag|geschenk|anniversaire|demande en mariage|sorpresa|sorprender\\w*|cumpleanos|aniversario|pedida|regalo|compleanno|anniversario|proposta|sorprendere';
 /** A gift, a party, a pet: then it is about that. */
 export const NO_HINT = `${GIFT}|visa|embassy|airline|dog|cat|hond|kat|hund|katze|chien|chat|perro|gato|cane|gatto|baby|kids?|website|app`;
+/** "My boss gave me my passport back": what was kept is theirs again, so the letters have to lean as far as for a figure of speech. */
+export const RETURNED = '(?:gave|given|give|got|have|handed) (?:\\w+ ){1,4}back|(?:geeft|gaf|kreeg|heb|kregen) (?:\\w+ ){1,4}terug|teruggegeven|teruggekregen|zuruckgegeben|zuruckbekommen|(?:a|ont) rendu|recupere|devuelto|devolvio|restituit[oa]|ridato|riavut[oa]';
 /*
  * Nothing but a cry for help, or how somebody feels who just asked for it.
  * It may be about the app, so it never takes an answer away.
