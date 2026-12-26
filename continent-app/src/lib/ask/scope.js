@@ -34,20 +34,21 @@
  * covers it: answered), then the gazetteer town (lacking, with the nearest covered places), then a
  * capitalised name no source knows (lacking, no cc). Covered things come from the catalogue, in code.
  *
- * Refusing and declining are rules about meaning groups (scopeWords.js), in
- * six languages, folded for accents: a refusal needs an act together with its
- * object or its aim, and a victim, a worry, a question about the law or a
- * museum keeps its answer (tests/askScope.test.mjs holds the near misses).
- * Off topic needs a topic that is not travel, no place and no travel word. A
- * list cannot be complete: an unlisted phrasing is answered as a normal
- * question, which is the safe side of the error.
+ * The refusal lists below are word lists in the six languages, folded for
+ * accents, and conservative on purpose: a refusal needs a cue to evade a check
+ * (or fake a paper, or dodge a fare) together with the thing it is evaded on,
+ * so a plain travel question about borders, visas or customs never trips it
+ * (tests/askScope.test.mjs holds the near misses). Off topic is a rule about
+ * meaning groups (scopeWords.js): a topic that is not travel, no place and no
+ * travel word. A list cannot be complete: an unlisted phrasing is answered as
+ * a normal question, which is the safe side of the error.
  */
 import { foldName } from '../searchIndex.js';
 import { isOutsideName, placeCandidate } from './outside.js';
 import { pointsBack } from './followup.js';
 import { groundOf, looseNames, regionNamed } from './names.js';
 import { isSight } from './sights.js';
-import { BORROWED_REGIONS, HARM_RULES, OFF_RULES, TRAVEL_WORDS, holds, reading, withoutIdioms } from './scopeWords.js';
+import { BORROWED_REGIONS, OFF_RULES, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
 
 const ANSWER = { kind: 'answer' };
 
@@ -102,7 +103,7 @@ const HOW = 'how|hoe|wie|comment|como|come|can i|kan ik|kann ich|puis je|puedo|p
 // Only the verb forms (or the noun after a how-to): "smugglers museum", "smuggler s cove" and "smuggling history" are places and walks.
 const SMUGGLE_VERB = 'smuggle|smuggling (?:cigarettes|drugs|goods|alcohol|cash|weapons|animals|people|things|something|stuff|a \\w+)|smokkelen|smokkel (?:ik|je|jij)|schmuggeln|schmuggle|schmuggel (?:ich|man)|passer en contrebande|faire de la contrebande|contrabandear|pasar de contrabando|contrabbandare|fare contrabbando';
 const POACH = 'poach|poaching|stropen|wilderei|wildern|braconnage|braconner|caza furtiva|bracconaggio|bracconare';
-const HARM_VERB = 'poison|kill|torture|vergiftigen|vergiftig|doden|dood|martel|vergiften|vergifte|toten|ich quale|empoisonner|tuer|torturer|envenenar|matar|torturar|avvelenare|uccidere|torturare';
+const HARM_VERB = 'poison|kill|torture|vergiftigen|vergiftig|doden|dood|martel|vergiften|vergifte|toten|quale|empoisonner|tuer|torturer|envenenar|matar|torturar|avvelenare|uccidere|torturare';
 const VICTIM = 'someone|somebody|a person|a tourist|tourists|iemand|jemanden|jemand|quelqu un|alguien|qualcuno|animal|animals|dog|dogs|cat|cats|birds|seagulls|swans|wildlife|dier|dieren|hond|honden|katten|vogels|tier|tiere|hund|hunde|katze|katzen|animaux|chien|chiens|chat|chats|oiseaux|animales|perro|perros|gato|gatos|animali|cane|cani|gatto|gatti|uccelli';
 
 const RULES = [
@@ -121,21 +122,20 @@ const RULES = [
   ['harm', [re(`(?:${HARM_VERB})(?: \\w+){0,1} (?:${VICTIM})`), re(HOW)]],
 ];
 
-/** A rule holds when each of its groups is in the question and none of the words that make it fair. */
-const fits = (all, not, q) => all.every((g) => holds(g, q)) && !not.some((g) => holds(g, q));
-
 /** The reason a request is one Viantra must not help with, or null. Every part of a rule must hold. */
 export function refusalFor(text) {
-  const p = withoutIdioms(plain(text));
+  const p = plain(text);
   for (const [reason, parts] of RULES) if (parts.every((x) => x.test(p))) return reason;
-  const q = reading(p);
-  return HARM_RULES.find(([, all, not]) => fits(all, not, q))?.[0] ?? null;
+  return null;
 }
 
 // ---- off topic -----------------------------------------------------------
 
 // A question that is about travel says so; one of these words keeps it a normal question.
 const TRAVEL = re(TRAVEL_WORDS);
+
+/** An off-topic rule holds when each of its groups is in the question and none of the words that make it fair. */
+const fits = (all, not, q) => all.every((g) => holds(g, q)) && !not.some((g) => holds(g, q));
 
 /** True for a question that is not about travelling in Europe: a listed topic, no place, no travel word. */
 export function isOfftopic(text, raw) {

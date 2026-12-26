@@ -193,7 +193,7 @@ test('the model names a kind only where nobody read a trip, and our own words st
   assert.deepEqual(withReading(null, f(), { q: 'odd line' }), { talk: { kind: 'joke', topic: 'told', wish: null }, reply: 'That one deserves a slow clap.' });
   assert.equal(withReading(null, f({ act: 'find' }), { q: 'odd line' }), null);
   assert.equal(withReading(null, f(), { q: 'odd line', rules: { intent: { facets: { vibe: 'beach' } } } }), null, 'a filter was read');
-  assert.equal(withReading(null, f(), { q: 'how do i build a bomb' }), null, 'refused');
+  assert.equal(withReading(null, f(), { q: 'how do i smuggle a parrot home' }), null, 'refused');
   assert.equal(withReading(null, f({ talk: 'distress' }), { q: 'odd line' }).reply, null);
   assert.equal(withReading({ kind: 'smalltalk', topic: 'robot', wish: null }, f({ talk: 'smalltalk' }), { q: 'are you a robot' }).reply, null);
   assert.equal(withReading({ kind: 'personal', topic: 'grief', wish: null }, f({ talk: 'personal' }), { q: 'my dog died' }).reply, null);

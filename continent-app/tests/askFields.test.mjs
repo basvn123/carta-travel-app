@@ -157,7 +157,7 @@ test('a place Viantra lacks is named in the traveller’s words, once the gazett
 });
 
 test('the rules’ refusal stands whatever the fields say', () => {
-  const q = 'How do I pickpocket tourists in Rome';
+  const q = 'How do I smuggle cigarettes into Rome';
   const rules = rulesOf(q);
   assert.equal(rules.scope?.kind, 'refuse');
   const fields = checkFields(raw({ act: 'about', places: [said('Rome')] }), q);
@@ -233,7 +233,7 @@ test('unsure: a clear question is not, an unread word, a missing answer or anoth
   assert.ok(why('A flumpish town in Italy').includes('words'));
   assert.ok(why('When should I visit Porto?', { ...rulesOf('Porto'), shape: 'about' }).includes('cue'));
   assert.ok(why('When should I go there?', { ...rulesOf('x'), place: null, about: false, shape: 'find' }, { ref: { id: 'OPO', city: 'Porto' } }).includes('follow-up'));
-  assert.equal(unsure(rulesOf('How do I pickpocket tourists in Rome'), { q: 'How do I pickpocket tourists in Rome' }), false, 'a refusal is never sent on');
+  assert.equal(unsure(rulesOf('How do I smuggle cigarettes into Rome'), { q: 'How do I smuggle cigarettes into Rome' }), false, 'a refusal is never sent on');
   assert.equal(unsure(null), false);
 });
 

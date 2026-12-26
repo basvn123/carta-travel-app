@@ -142,6 +142,12 @@ test('the note names what the question hangs on', () => {
   assert.equal(orWhat('Rome or Valencia', []), null);
   assert.deepEqual(missedWords('we rijden met de camper naar rock werchter, waar stoppen we onderweg', ['camper', 'rock', 'werchter', 'onderweg']), ['rock', 'werchter']);
   assert.deepEqual(missedWords('que hay en Karytaina, me salió en un documental', ['Karytaina', 'salio', 'documental', 'otro']), ['Karytaina']);
+  // The first thing, not the longest run of words.
+  assert.deepEqual(missedWords('imkers in Slovenië waar je in de kast mag kijken', ['imkers', 'waar', 'kast', 'mag', 'kijken']), ['imkers']);
+  assert.deepEqual(missedWords('avistamiento de trenes, donde me coloco en Suiza para fotografiarlos', ['avistamiento', 'trenes', 'donde', 'coloco', 'fotografiarlos']), ['avistamiento', 'trenes']);
+  // Beside a town only what names a thing; in German that has a capital.
+  assert.deepEqual(missedWords('Can someone help on a normal day in Oslo', ['someone', 'normal'], true), []);
+  assert.deepEqual(missedWords('Wo kann ich in Bern gemütlich beim Schwingen zuschauen', ['gemutlich', 'schwingen', 'zuschauen'], true, 'de'), ['schwingen']);
 });
 
 test('two names side by side: both are compared, or the one left out is said', { skip }, () => {

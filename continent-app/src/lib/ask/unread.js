@@ -176,8 +176,8 @@ export function orWhat(text, unknown, { lang = 'en' } = {}) {
   }
   return null;
 }
-/** The missed words the question hangs on, in its own order: those written with a capital, those behind "near" or "for", else the longest run of them. */
-export function missedWords(text, unknown) {
+/** The missed words the question hangs on, in its own order: those written with a capital, those behind "near", else the first that hold a word with a meaning of its own ("beekeepers in Slovenia where I may look in the hive"). */
+export function missedWords(text, unknown, things = false, lang = 'en') {
   // A name kept whole (withUnread) is the answer itself.
   const whole = (unknown || []).find((w) => /\s/.test(w));
   if (whole) return [whole];
@@ -191,9 +191,35 @@ export function missedWords(text, unknown) {
     if (left.has(w)) { if (!run) runs.push(run = { list: [], at: AT.has(lead), led: FOR.has(lead) }); run.list.push(as.get(w)); if (capital.has(w)) run.up = true; }
     else if (!(run && INSIDE.has(w))) { run = null; lead = w; }
   }
-  return (runs.find((x) => x.up) || runs.find((x) => x.at) || runs.find((x) => x.led) || runs.sort((a, b) => b.list.length - a.list.length)[0])?.list || [];
+  const thing = (x) => x.list.some((w) => fold(w).length > 4 && !SEEK.has(fold(w)));
+  if (things) {
+    // German writes its things with a capital, so the other words are none, unless nothing was typed with one.
+    const typed = new Set(tokensOf(String(text || '')).filter((x) => x.up).flatMap((x) => x.f.split(' ')));
+    const noun = (w) => !SEEK.has(fold(w)) && (lang !== 'de' || typed.size < 2 || typed.has(fold(w)));
+    return runs.find((x) => x.list.some((w) => fold(w).length > 4 && noun(w)))?.list.filter(noun) || [];
+  }
+  return (runs.find((x) => x.up) || runs.find((x) => x.at) || runs.find(thing) || runs.find((x) => x.led) || runs.sort((a, b) => b.list.length - a.list.length)[0])?.list || [];
 }
 const AT = set('near from to in at around bij van naar rond nahe bei von nach cerca vicino');
+/** Words that ask for a thing and are not the thing, and words about time, money and company that name none. */
+const SEEK = set('stretch bored lunch between before after quickest fastest easiest toughest longest sooner later plenty fortune death already though maybe suits burns whole either rather rammed packed quiet busy warm alone '
+  + 'helemaal altijd zeker niet alles nooit alweer steeds bijna gewone beide allebei bestaat staat drukte kinderen mannen vrienden familie zoon dochter volgende laatste eerste zonder '
+  + 'alles beides trotzdem immer schon nochmal genauso lieber reicht anfanger freunde kinder familie samstag sonntag stressig aufteilen halbwegs bequem '
+  + 'toujours encore bonne bonnes jamais inverse changer entrer feriez dormir enfants copines amis famille vraiment pendant pleut pourquoi '
+  + 'siempre nunca nada frente cuenta bajar subir sigue siendo imposible mitad orden estar vivir entero amigos amigas familia ninos gente sobrado '
+  + 'sempre parto parte partire quanto sapere figlio figlia amici amiche bimbi ragazzi famiglia prima volevo portare portarmi ancora lungo '
+  + 'direct directly normal average cheap cheaply worth enough whole hours minutes really spend spending someone person persons people couple together myself without around every still first eating drink walking driving women '
+  + 'persoon personen ongeveer gemiddeld gemiddelde normaal rechtstreeks overstappen duurt genoeg samen lopen zonder uurtje middag ochtend avond straat keer vrouw heeft rijdt zuinig lekker mooie mooiste leuke leuks lekkers '
+  + 'dauert unbedingt sparsam direkt umsteigen ungefahr durchschnittlich normal genug zusammen stunden minuten zuhause person personen meinen meiner meinem beim ganzen ganze schone schonste laden restaurant abends morgens lerne '
+  + 'courir heures minutes direct normal environ moyenne assez ensemble personne personnes matin soir journee sans boutique garder depenser marcher correspondance belle belles beau beaux jolie jolis '
+  + 'hacen falta medio media normal directo directa transbordo horas minutos gasta gastar persona personas juntos bastante algun alguna manana tarde noche andando bonito bonita bonitos bonitas mejores rompieron ponen yendo '
+  + 'spesa media medio normale diretto diretta cambiare notturno mangia mangiare troppo fredda freddo caldo abbastanza insieme persona persone mattina sera notte girare piedi bello bella belli belle guarda durante '
+  + 'where which would could there exist exists offer offers somewhere someone looking search searching finding rents serves within holiday anyone while '
+  + 'zoeken zoekt vinden vindt bestaan bestaat moeten mogen willen kunnen kunt gewoon ergens iemand huren kopen leren kijken bekijken onderweg wanneer waarom echte helpt '
+  + 'suche suchen finde finden kaufen bekomme bekommen mochte mochten konnte irgendwo jemand urlaub unterwegs macht lernen anschauen welcher welche welches '
+  + 'cherche chercher trouver trouve existe existent acheter louer apprendre quelqu assister reserve reserver quinze sejour peuvent voudrais aimerais pendant lequel '
+  + 'busco buscar donde encuentro encontrar encuentran quiero quisiera alguien puedo pueden podemos hacer comprar compran alquilar existe existen aprender organiza celebran alojamiento '
+  + 'cerco cercare trovo trovare trovano esistono esiste vorrei qualcuno posso possono comprare vendono noleggia imparare piacerebbe fanno organizza conviene');
 const FOR = set('for is voor fur ist pour est para es per di e waar de du a en da');
 
 export function nearWhat(text, unknown) {

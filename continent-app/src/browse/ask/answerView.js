@@ -28,6 +28,7 @@ import { monthRow } from '../../lib/ask/rank.js';
 import { kindTails, nearKm, placeState, tailsOf } from '../../lib/ask/kinds.js';
 import { planLead, scopeLine, unknownNote, unreadNote } from '../../lib/ask/compose.js';
 import { plain } from '../../lib/ask/scope.js';
+import { missedWords } from '../../lib/ask/unread.js';
 import { mayLookUp } from '../../lib/ask/talk.js';
 import { talkView } from './talkView.js';
 import {
@@ -62,6 +63,8 @@ function wordsOf({ t, lang, byId, labels }) {
 
 /** A named shape asks about one place, whatever type the parser gave it. */
 const ONE_PLACE = new Set(['cost', 'trip', 'about']);
+/** The answers about one place: they also say the first thing in the question that nothing here searches for. */
+const ONE_TOWN = new Set(['trip', 'about', 'when', 'mean', 'near']);
 
 /** "Umbria" and not Italy: the rows of the part of a country that was named (names.js, scope.js). */
 const onGround = (rows, ground) => { const ids = new Set(ground.ids); return rows.filter((p) => ids.has(p.id)); };
@@ -503,8 +506,12 @@ export function answerView(made, ctx) {
   const rest = (view.notes || []).filter((n) => !cant || n !== unknownNote(made.read.intent, t));
   // A town's own answer says nothing of the ice rink that was asked for, unless this does. "The opera of Paris" is a sight, and answered.
   const lacks = made.read.scope || (made.read.unread || []).some((x) => x.includes(made.read.intent?.lacks)) || sights.some((x) => x.includes(made.read.intent?.lacks)) ? null : made.read.intent?.lacks;
-  const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : null;
-  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !rest.some((n) => n.includes(lacks)) ? [missing] : [])];
+  const it = made.read.intent;
+  const asks = asksOf(it?.text || '');
+  // Asked when, how long, what it costs or how to get there: that is what the answer gives.
+  const said = lacks || made.read.scope || cant || made.item || asks.first || asks.practical || it?.budget?.days ? [] : missedWords(it?.text, it?.unknown, true, lang);
+  const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : ONE_TOWN.has(made.read.shape) && said.length ? unknownNote({ unknown: said }, t) : null;
+  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !(lacks ? rest.some((n) => n.includes(lacks)) : rest.includes(unknownNote(made.read.intent, t))) ? [missing] : [])];
   return first.length ? { ...view, notes: [...first, ...rest] } : view;
 }
 
