@@ -21,6 +21,8 @@ A fault that is already live can be named in rules.yaml `known_states`, with
 the value it has today and an end date. The guard then lets that one rule pass,
 with a warning, while the value is no worse and the date has not passed; every
 other failure still refuses. The list may only shrink: see the comment there.
+A fall is never a known state, with one exception: the beds that box_stays.py
+--back put back, and only while every place carries exactly those (checksums).
 
 The staged tree has no app_data.json (stage-data.mjs cuts it into dest/
 shards), so steps 1 and 2 read public/, the tree this run's build staged
@@ -62,6 +64,8 @@ STAGED = APP / "dist-data"           # what scripts/r2/push-data.mjs uploads
 CONTRACT = APP / "scripts" / "ci" / "contract.mjs"
 MEASURED_RULE = "prices.accommodation_measured"
 SCRAPED_RULE = "prices.accommodation_scraped"      # refused here under the name of the measured rule: one fault
+STAYS_STATE = Path(os.environ.get("STAYS_STATE", ROOT / "cache" / "stays"))      # as in pipeline/stays/common.py
+WENT_BACK = "went_back.json"         # box_stays.py --back writes it, its next good publish takes it away
 SEEDS = ("beds", "dorm")
 
 
@@ -144,12 +148,25 @@ def bed_checks(label: str, data: dict, floor: float, invariants: list, now: date
     return failures, [{**w, "id": f"{label}.{w['id']}"} for w in iwarn]
 
 
-def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
+def beds_put_back(trees: list) -> str:
+    """The date of the kept bed build when all these places carry exactly its beds, else "".
+    box_stays.py --back writes the checksums (the way back after an app rollback, docs/owner/stays-box.md)."""
+    try:
+        kept = json.loads((STAYS_STATE / WENT_BACK).read_text(encoding="utf-8"))
+        marks, built = kept["marks"], str(kept["built"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+    br = _engine()._scorecard()._bed_rules()
+    return built if trees and all(t and br.same_beds(t, marks) for t in trees) else ""
+
+
+def known_states(failures: list, cfg: dict, today: date, put_back: str = "") -> tuple[list, list]:
     """(failures that still refuse, lines to print) after rules.yaml known_states.
 
     Only a value that breaks its floor or limit can be excused. A fall against
     the last good card (the drop gate) is news, not a known state, so it
-    refuses even when the value is above the recorded one.
+    refuses even when the value is above the recorded one. One fall is meant:
+    `put_back`, the measured beds after the old bed build was put back whole.
     """
     shares = {r["id"] for r in cfg["rules"]}
     left, lines = list(failures), []
@@ -166,16 +183,17 @@ def known_states(failures: list, cfg: dict, today: date) -> tuple[list, list]:
                 f["why"] += f"; its known state ended on {k['until']} ({k['owner_step']})"
             elif v is None or (v < v0 if rid in shares else v > v0):
                 f["why"] += f"; worse than the known state {fmt(v0)}"
-            elif delta is not None and -delta > cfg["drop_points"]:
+            elif delta is not None and -delta > cfg["drop_points"] and not (put_back and rid == MEASURED_RULE):
                 f["why"] += "; a known state does not cover a fall"
             else:
                 left.remove(f)
                 lines.append(f"WARNING, KNOWN STATE {f['id']}: {f['why']}. Let through until {k['until']} because it is "
-                             f"no worse than {fmt(v0)}, which is live already: {k['reason']} (owner step {k['owner_step']})")
+                             f"no worse than {fmt(v0)}, which is live already: {k['reason']} (owner step {k['owner_step']})"
+                             + (f". The fall is the bed build of {put_back}, put back on purpose" if delta is not None and put_back else ""))
     return left, lines
 
 
-def engine_known_only(out: Path, cfg: dict, today: date, since: float = 0.0) -> int:
+def engine_known_only(out: Path, cfg: dict, today: date, since: float = 0.0, public: Path = PUBLIC) -> int:
     """0 when every failure of the engine's last written result (out/panel.json) is a known state, else 1.
     A result written before `since` (epoch seconds) is another run's and says nothing.
     run_pipeline.py asks this after a red engine, so a fault that is live already does not stop the box's upload."""
@@ -191,7 +209,11 @@ def engine_known_only(out: Path, cfg: dict, today: date, since: float = 0.0) -> 
     # The engine does not check the beds.* states, so it cannot say that one of them passes by itself.
     rules = {r["id"] for r in cfg["rules"]}
     cfg = {**cfg, "known_states": [k for k in cfg.get("known_states") or [] if k["rule"] in rules]}
-    left, lines = known_states([{**f, "id": f"D2.{f['id']}"} for f in failures], cfg, today)
+    try:
+        put_back = beds_put_back([json.loads((public / "app_data.json").read_text(encoding="utf-8"))["destinations"]])
+    except (OSError, ValueError, KeyError):
+        put_back = ""
+    left, lines = known_states([{**f, "id": f"D2.{f['id']}"} for f in failures], cfg, today, put_back)
     for line in lines:
         print(f"  {line}")
     for f in left:
@@ -235,7 +257,7 @@ def main(argv=None) -> int:
         return 2
     now = datetime.now(timezone.utc)
     if a.engine_known_only:
-        return engine_known_only(Path(a.out), cfg, now.date(), a.since)
+        return engine_known_only(Path(a.out), cfg, now.date(), a.since, public)
     failures, warnings = [], []
     app_data = public / "app_data.json"
     if not app_data.is_file():
@@ -272,6 +294,7 @@ def main(argv=None) -> int:
     br = eng._scorecard()._bed_rules()
     trees = [("wire", wire)]
     rows = load_staged(staged)
+    put_back = beds_put_back([wire.get("destinations") or {}, *([] if rows is None else [rows])])
     if rows is None:
         print(f"  staged: no staged tree in {staged}, bed checks on the served wire only")
     else:
@@ -284,7 +307,7 @@ def main(argv=None) -> int:
         failures += f
         warnings += w
 
-    failures, known = known_states(failures, cfg, now.date())
+    failures, known = known_states(failures, cfg, now.date(), put_back)
     for w in warnings:
         print(f"  warn {w['id']}: {w['why']}")
     for line in known:

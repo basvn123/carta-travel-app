@@ -124,9 +124,9 @@ test('every screen that opens a bed price prints the word', () => {
     'lib/planPdf.js', 'lib/tripExport.js', 'lib/tripTotal.js']) assert.match(src(f), /stayIsGuess/, f);
   // The ready-made trip's beds are added up in stopBeds.js; the page prints its word.
   assert.match(src('browse/TripPage.jsx'), /stays\.guess \? t\('price\.bedGuessSub'/);
-  for (const f of ['components/PriceParts.jsx', 'browse/explore/HouseParts.jsx', 'lib/destinationPdf.js', 'browse/styles/sheet/placeDay.js',
+  for (const f of ['components/PriceParts.jsx', 'browse/explore/HouseParts.jsx', 'browse/styles/sheet/placeDay.js',
     'auth/mytrips/SavedTab.jsx', 'auth/mytrips/SharedList.jsx']) assert.match(src(f), /bedIsGuess/, f);
-  for (const f of ['browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx']) assert.match(src(f), /bedIsEstimate/, f);
+  for (const f of ['browse/styles/DayTiles.jsx', 'browse/styles/sheet/StylePane.jsx', 'lib/destinationPdf.js']) assert.match(src(f), /bedIsEstimate/, f);
 });
 
 test('a bed price resting on too few prices says estimate in the opened price, a measured one does not', async () => {

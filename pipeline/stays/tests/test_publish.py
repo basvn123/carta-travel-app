@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import apply_stays as A  # noqa: E402
 import build_stays as B  # noqa: E402
+from bed_rules import same_beds  # noqa: E402
 
 
 def build(tmp_path, passed=True):
@@ -124,7 +125,14 @@ class Remote:
         for name, folder in (("LIVE_R2", self.live), ("BAKED_R2", self.baked), ("KEPT_R2", tmp / "r2" / "kept")):
             monkeypatch.setattr(box_stays, name, str(folder))
         monkeypatch.setattr(box_stays, "run", self.rclone)
-        monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+        self.builds, self.breaks = 0, None
+
+        def make(*a, **k):
+            self.builds += 1
+            return type("R", (), {"returncode": 0})()
+        monkeypatch.setattr(box_stays.subprocess, "run", make)
+        monkeypatch.setattr(box_stays, "JOURNAL_SCRAPE", tmp / "journal")
+        monkeypatch.setattr(box_stays, "MASTER", tmp / "app_data.json")
         monkeypatch.setattr(A, "V", tmp / "v1")
         monkeypatch.setattr(A, "OVERRIDE", "")
         monkeypatch.setattr(A, "ROOT", tmp)
@@ -147,13 +155,19 @@ class Remote:
         monkeypatch.setattr(box_stays, "SITE", f"http://127.0.0.1:{self.server.server_port}/")
 
     def rclone(self, cmd, dry=False):
-        if cmd[1] == "sync":
+        if cmd[1] in ("sync", "copy"):
             src, dst = Path(cmd[2]), Path(cmd[3])
-            files = {f.name: f.read_bytes() for f in src.glob("*")} if src.exists() else {}
-            shutil.rmtree(dst, ignore_errors=True)
-            dst.mkdir(parents=True)
+            if not src.exists():
+                return 3                    # as rclone answers for a folder that is not there
+            files = {f.name: f.read_bytes() for f in sorted(src.glob("*")) if "--exclude" not in cmd or f.name != "manifest.json"}
+            if cmd[1] == "sync":
+                shutil.rmtree(dst, ignore_errors=True)
+            dst.mkdir(parents=True, exist_ok=True)
             for name, data in files.items():
                 (dst / name).write_bytes(data)
+                if self.breaks == str(dst):
+                    self.breaks = None
+                    return 1                # the line dropped after one file
         return 0
 
     @staticmethod
@@ -210,6 +224,70 @@ def test_a_new_price_method_waits_for_the_app_and_can_go_back(remote, monkeypatc
     with pytest.raises(SystemExit):          # and the next month does not undo it
         remote.call(monkeypatch)
     assert remote.price(remote.live) == 100
+    # The guard knows the old beds by their checksums, for as long as they are there.
+    marks = json.loads((remote.tmp / "went_back.json").read_text(encoding="utf-8"))
+    assert marks["built"] == "2026-11-03" and same_beds(now["destinations"], marks["marks"])
+    kept = {f.name: f.read_bytes() for f in (remote.tmp / "r2" / "kept").glob("*")}
+    remote.page = NEW_APP                    # forward again
+    remote.call(monkeypatch)
+    assert remote.price(remote.live) == 150 and remote.master() == 150 and not (remote.tmp / "went_back.json").exists()
+    assert {f.name: f.read_bytes() for f in (remote.tmp / "r2" / "kept").glob("*")} == kept
+
+
+def test_a_build_that_waits_for_the_app_is_not_made_again(remote, monkeypatch, capsys):
+    (remote.tmp / "journal").write_text("scraped", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        remote.call(monkeypatch)
+    assert remote.builds == 1 and "waits: the same command" in capsys.readouterr().out
+    remote.page = NEW_APP
+    remote.call(monkeypatch)
+    out = capsys.readouterr().out
+    assert remote.builds == 1 and remote.price(remote.live) == 150
+    assert "taken as it is" in out and "UTC, start: publish the country files" in out and "UTC, end: publish the country files, 0.0 minutes" in out
+    remote.call(monkeypatch)                 # published: the next run makes its own
+    assert remote.builds == 2
+
+
+@pytest.mark.parametrize("what", ["journal", "master", "live", "files", "age"])
+def test_a_waiting_build_is_made_again_when_anything_changed(remote, monkeypatch, what):
+    (remote.tmp / "journal").write_text("scraped", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        remote.call(monkeypatch)
+    checked = remote.tmp / "checked.json"
+    if what == "journal":
+        (remote.tmp / "journal").write_text("scraped more", encoding="utf-8")
+    elif what == "master":
+        A.MASTER.write_text(json.dumps(_master(n_measured=0, legacy=2)), encoding="utf-8")
+    elif what == "live":
+        remote.write(remote.live, 101, built="2026-11-04")
+    elif what == "files":
+        remote.write(remote.tmp / "v1", 151, built="2027-01-02", model=2)
+    else:
+        c = json.loads(checked.read_text(encoding="utf-8"))
+        checked.write_text(json.dumps({**c, "at": c["at"] - 25 * 3600}), encoding="utf-8")
+    remote.page = NEW_APP
+    remote.call(monkeypatch)
+    assert remote.builds == 2
+
+
+@pytest.mark.parametrize("a_day_later", [False, True])
+def test_an_upload_that_stops_halfway_leaves_the_kept_beds_alone(remote, monkeypatch, a_day_later):
+    first = {f.name: f.read_bytes() for f in remote.live.glob("*")}
+    remote.page, remote.breaks = NEW_APP, str(remote.live)
+    with pytest.raises(SystemExit) as e:
+        remote.call(monkeypatch)
+    assert "publish failed" in str(e.value) and remote.price(remote.live) == 150
+    # The manifest goes last, so a half upload still says it is the old build.
+    assert json.loads((remote.live / "manifest.json").read_text(encoding="utf-8"))["built"] == "2026-11-03"
+    if a_day_later:
+        (remote.tmp / "checked.json").unlink()
+    remote.call(monkeypatch)
+    assert remote.builds == (2 if a_day_later else 1)
+    kept = remote.tmp / "r2" / "kept"
+    assert {f.name: f.read_bytes() for f in kept.glob("*") if f.name != "master.blocks"} == first
+    remote.page = OLD_APP
+    remote.call(monkeypatch, "--back")
+    assert remote.price(remote.live) == 100 and remote.master() == 216
 
 
 def test_a_later_month_goes_out_and_a_silent_site_holds_only_a_new_method(remote, monkeypatch):
@@ -269,6 +347,7 @@ def test_box_stays_applies_to_the_master(tmp_path, monkeypatch):
     monkeypatch.setattr(box_stays, "PREV", tmp_path / "prev")
     monkeypatch.setattr(box_stays, "STATE", tmp_path)
     monkeypatch.setattr(box_stays, "run", lambda cmd, dry=False: 0)
+    monkeypatch.setattr(box_stays, "MASTER", master)
     monkeypatch.setattr(box_stays, "site_knows", lambda: 1)
     monkeypatch.setattr(box_stays.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
     monkeypatch.setattr(A, "V", v)

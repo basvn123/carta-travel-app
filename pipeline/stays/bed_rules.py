@@ -8,6 +8,8 @@ anyone noticing (`.work/2026-11-19-fix-data-w1/cause.md`).
 
 Pure and stdlib only, so the box, CI and the scorecard can import it by path.
 """
+import hashlib
+import json
 
 
 def _num(v):
@@ -33,6 +35,18 @@ def is_measured(acc):
     nothing but estimates has prices and no measured one, so it does not count (D10).
     """
     return is_scraped(acc) and bool(set(acc["beds"]) - set(acc.get("est") or ()))
+
+
+def fingerprint(acc):
+    """A checksum of what a bed block says about price. Not of its texts: the wire writes a neighbourhood's name a little differently."""
+    said = [acc.get("beds"), acc.get("month"), acc.get("q"), acc.get("captured"), sorted(acc.get("est") or [])]
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def same_beds(dests, marks):
+    """True when every place carries exactly the bed block that `marks` {place: fingerprint} names, and no other place has one."""
+    return bool(marks) and all(marks.get(i) == (fingerprint(d["accommodation"]) if d.get("accommodation") else None)
+                               for i, d in dests.items())
 
 
 def dorm_above_hotel3(beds):

@@ -328,6 +328,50 @@ def test_a_fall_against_the_last_card_is_never_a_known_state(guard):
     assert left == [f]
 
 
+@pytest.mark.parametrize("case, passes", [
+    ("exactly the kept beds", True), ("no marker", False), ("one price differs", False), ("one place more", False),
+    ("a place lost its beds", False), ("the staged tree differs", False), ("the known state is over", False)])
+def test_only_the_beds_that_were_put_back_may_fall(guard, tmp_path, monkeypatch, capsys, case, passes):
+    """The way back after an app rollback (box_stays.py --back): 87% measured was the last good run, 2% is what comes back."""
+    out = tmp_path / "out"
+    good = make_public(tmp_path / "good", measured=87)
+    known = [state(days=-1 if case == "the known state is over" else 30)]
+    cfg = rules(guard, tmp_path, known)
+
+    def engine(public, hours):          # apart in time, or the last good run is no baseline yet
+        at = (datetime.now(timezone.utc) + timedelta(hours=hours)).isoformat()
+        return guard._engine().main(["--public", str(public), "--now", at, "--rules", str(cfg), "--out", str(out), "--write", "--no-snapshot", "--no-validation"])
+    assert engine(good, -1) == 0
+    old = make_public(tmp_path / "old", measured=2)
+    dests = json.loads((old / "app_data.json").read_text(encoding="utf-8"))["destinations"]
+    br = guard._engine()._scorecard()._bed_rules()
+    monkeypatch.setattr(guard, "STAYS_STATE", tmp_path)
+    if case != "no marker":
+        (tmp_path / guard.WENT_BACK).write_text(json.dumps({"built": "2026-11-03", "marks": {
+            i: br.fingerprint(d["accommodation"]) for i, d in dests.items() if d.get("accommodation")}}), encoding="utf-8")
+    staged = make_staged(tmp_path / "staged", old, dorm_bad=1 if case == "the staged tree differs" else 0)
+    if case in ("one price differs", "one place more", "a place lost its beds"):
+        wire = json.loads((old / "app_data.json").read_text(encoding="utf-8"))
+        p = wire["destinations"]
+        if case == "one price differs":
+            p["p000"]["accommodation"]["beds"]["hotel3"] += 1
+        elif case == "one place more":
+            p["p050"]["accommodation"] = acc(50, dorm=30)
+        else:
+            p["p000"].pop("accommodation")
+        (old / "app_data.json").write_text(json.dumps(wire), encoding="utf-8")
+    rc = call(guard, tmp_path, old, staged, "--out", str(out), known=known)
+    said = capsys.readouterr().out
+    assert (rc == 0) is passes, said
+    assert ("put back on purpose" in said) is passes
+    # run_pipeline.py asks the same before it, about the engine's own result. It sees no staged tree.
+    assert engine(old, 1) == 1
+    known_only = guard.main(["--engine-known-only", "--rules", str(cfg), "--out", str(out), "--public", str(old)])
+    assert (known_only == 0) is (passes or case == "the staged tree differs")
+    assert engine(old, 2) == 1 and (guard.main(["--engine-known-only", "--rules", str(cfg), "--out", str(out), "--public", str(old)]) == 0
+                                 ) is (known_only == 0)          # and the week after says the same
+
+
 def test_a_known_state_that_is_over_says_so(guard, tmp_path, capsys):
     pub = make_public(tmp_path / "pub")
     assert call(guard, tmp_path, pub, known=[state()]) == 0
