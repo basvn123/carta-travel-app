@@ -512,7 +512,11 @@ export function answerView(made, ctx) {
   const said = lacks || made.read.scope || cant || made.item || asks.first || asks.practical || it?.budget?.days ? [] : missedWords(it?.text, it?.unknown, true, lang);
   const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : ONE_TOWN.has(made.read.shape) && said.length ? missedNote(said, t, { text: it?.text, lang }) : null;
   const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !(lacks ? rest.some((n) => n.includes(lacks)) : rest.includes(unknownNote(made.read.intent, t, lang)) || rest.includes(missing)) ? [missing] : [])];
-  return first.length ? { ...view, notes: [...first, ...rest] } : view;
+  const notes = [...first, ...rest];
+  // Beside a word that is named, "a part was not used" says nothing more.
+  const part = t('gs.cantPart');
+  const one = notes.includes(part) && notes.some((n) => n !== part && [cant, missing, unknownNote(it || {}, t, lang)].includes(n)) ? notes.filter((n) => n !== part) : [...new Set(notes)];
+  return first.length || one.length !== (view.notes || []).length ? { ...view, notes: one } : view;
 }
 
 function viewOf(made, ctx) {
