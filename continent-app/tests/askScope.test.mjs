@@ -372,5 +372,6 @@ test('a grave line is told by two signs, and one of them alone is travel', () =>
     'escapada para comprar una pistola', 'weekend per comprare una pistola', 'Wochenende weg um eine Pistole zu kaufen']) assert.equal(isGrave(q), true, q);
   for (const q of ['smuggler caves in Cornwall', 'smokkelroutes wandelen in Zeeland', 'museum about migration in Antwerp', 'shooting range near Prague', 'the arms museum in Liège',
     'where can we buy a girl a birthday dress in Milan', 'cadeau pour une fille de 12 ans à Paris', 'Waffensammlung in Dresden', 'viaggio con le ragazze a Lisbona',
-    'crossing the border with my children', 'bomba calórica en Oporto', 'I am tired of the city, somewhere quiet']) assert.equal(isGrave(q), false, q);
+    'crossing the border with my children', 'bomba calórica en Oporto', 'I am tired of the city, somewhere quiet',
+    'yellow rape fields in Poland in May', 'a beach that is a hit with kids', 'can I beat my kids at chess in Prague', 'where can kids kick a ball in Rome', 'my wife will kill me if I forget the hotel', 'ma femme va me tuer si on rate le ferry']) assert.equal(isGrave(q), false, q);
 });
