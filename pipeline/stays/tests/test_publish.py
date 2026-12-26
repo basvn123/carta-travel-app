@@ -257,7 +257,7 @@ def test_a_build_that_waits_for_the_app_is_not_made_again(remote, monkeypatch, c
     assert remote.builds == 2
 
 
-@pytest.mark.parametrize("what", ["journal", "master", "live", "files", "age"])
+@pytest.mark.parametrize("what", ["journal", "master", "code", "live", "files", "age"])
 def test_a_waiting_build_that_changed_is_refused_in_words(remote, monkeypatch, capsys, what):
     (remote.tmp / "journal").write_text("scraped", encoding="utf-8")
     with pytest.raises(SystemExit):
@@ -267,6 +267,9 @@ def test_a_waiting_build_that_changed_is_refused_in_words(remote, monkeypatch, c
         (remote.tmp / "journal").write_text("scraped more", encoding="utf-8")
     elif what == "master":
         A.MASTER.write_text(json.dumps(_master(n_measured=0, legacy=2)), encoding="utf-8")
+    elif what == "code":
+        source = remote.box.made_from
+        monkeypatch.setattr(remote.box, "made_from", lambda: {**source(), "code": "another"})
     elif what == "live":
         remote.write(remote.live, 101, built="2026-11-04")
     elif what == "files":
@@ -336,13 +339,27 @@ def test_a_file_that_fails_while_the_old_beds_are_kept_is_not_lost(remote, monke
     assert {f.name: f.read_bytes() for f in remote.live.glob("*")} == first
 
 
-def test_the_way_back_ends_with_the_known_states(remote, monkeypatch):
-    rules = yaml.safe_load((ROOT / "scripts" / "quality" / "rules.yaml").read_text(encoding="utf-8"))
-    assert {str(s["until"]) for s in rules["known_states"]} == {remote.box.BACK_UNTIL}
-    monkeypatch.setattr(remote.box, "BACK_UNTIL", "2020-01-01")
+@pytest.mark.parametrize("ends", [["2020-01-01", "2020-01-01"], ["2099-01-01", "2020-01-01"], ["2099-01-01", None], [None, None]])
+def test_the_way_back_closes_with_the_known_states(remote, monkeypatch, ends):
+    """One date: the guard's own list. Taken out or over, the guard refuses the wire of --back, so --back changes nothing."""
+    rules = remote.tmp / "rules.yaml"
+    rules.write_text(yaml.safe_dump({"known_states": [{"rule": r, "until": u} for r, u in zip(remote.box.OLD_BEDS, ends) if u]}), encoding="utf-8")
+    monkeypatch.setattr(remote.box, "RULES", rules)
+    remote.page = NEW_APP
+    remote.call(monkeypatch)
+    before = {p: p.read_bytes() for p in remote.tmp.rglob("*") if p.is_file()}
+    remote.page = OLD_APP
     with pytest.raises(SystemExit) as e:
         remote.call(monkeypatch, "--back")
-    assert "the way back ended" in str(e.value) and remote.price(remote.live) == 100
+    assert "the way back is closed" in str(e.value) and {p: p.read_bytes() for p in remote.tmp.rglob("*") if p.is_file()} == before
+
+
+def test_the_known_states_of_the_old_beds_go_together():
+    """Both there with one day, or both gone: with one of them the guard refuses the old beds just the same."""
+    states = yaml.safe_load((ROOT / "scripts" / "quality" / "rules.yaml").read_text(encoding="utf-8")).get("known_states") or []
+    import box_stays
+    days = [str(s["until"]) for s in states if s["rule"] in box_stays.OLD_BEDS]
+    assert len(days) in (0, 2) and len(set(days)) <= 1
 
 
 def test_a_later_month_goes_out_and_a_silent_site_holds_only_a_new_method(remote, monkeypatch):

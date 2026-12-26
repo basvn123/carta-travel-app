@@ -64,7 +64,8 @@ SITE = (os.environ.get("CARTA_APP_URL") or "https://www.carta-europetravel.com")
 PREV = STATE / "live_prev"
 V = OUT / "v1"
 CHECKED = "checked.json"                        # in STATE: a build that passed its gate, and what it was made from
-BACK_UNTIL = "2027-01-31"                      # the known states of scripts/quality/rules.yaml: after it the guard refuses the old beds
+RULES = ROOT / "scripts" / "quality" / "rules.yaml"
+OLD_BEDS = ("prices.accommodation_measured", "beds.dorm_above_hotel3")      # what the guard must let through for --back
 WENT_BACK = "went_back.json"                    # in STATE: the beds that --back put back, for scripts/quality/publish_guard.py
 REUSE_HOURS = 24
 HEADERS = ["--header-upload", "Content-Type: application/json",
@@ -173,11 +174,21 @@ def master_blocks(path):
             "stays": (data.get("meta") or {}).get("stays")}
 
 
+def old_beds_until():
+    """The last day the publish guard lets the old beds through (known_states in rules.yaml), "" when it does not."""
+    import yaml
+    states = {s["rule"]: str(s["until"]) for s in yaml.safe_load(RULES.read_text(encoding="utf-8")).get("known_states") or []}
+    return min(states.get(rule, "") for rule in OLD_BEDS)
+
+
 def back(dry):
     """What stood before the newest price method, back in both folders the app reads and in the box master."""
-    if f"{datetime.now(timezone.utc):%Y-%m-%d}" > BACK_UNTIL:
+    until = old_beds_until()
+    if f"{datetime.now(timezone.utc):%Y-%m-%d}" > until:
         # The country files would go back and the wire would not: two price methods on one page.
-        sys.exit(f"box_stays: the way back ended on {BACK_UNTIL}, the publish guard refuses the old beds since; nothing changed. Repair the app forward")
+        sys.exit("box_stays: the way back is closed, the publish guard refuses the old beds "
+                 f"({f'their known states ended on {until}' if until else 'their known states are no longer in rules.yaml'}); nothing changed. "
+                 "docs/owner/stays-box.md says how to open it again")
     import apply_stays
     kept = STATE / "live_kept"
     if run([RCLONE, "sync", KEPT_R2, str(kept)], dry):
