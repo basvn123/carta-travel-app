@@ -48,7 +48,7 @@ export function whoWord(t, who) {
 
 /** The figure on a style: who comes along, by the counts. */
 export const faceOf = (style) => (style?.who?.kind === 'group' ? 'group'
-  : kindOfCounts(style?.who?.adults || 1, style?.who?.kids || 0, style?.who?.babies || 0));
+  : kindOfCounts(style?.who?.adults || 1, style?.who?.kids || 0, style?.who?.babies || 0, style?.who?.teens || 0));
 export const whoClay = (kind) => clay(WHO_CLAY[kind] || 'couple');
 
 /** The clay thumb on the style's ground. */

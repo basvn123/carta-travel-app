@@ -4,6 +4,8 @@ import { clay } from '../../../components/ui/clay.js';
 import { useI18n } from '../../../i18n/index.jsx';
 import { notYet } from '../../../components/NotYet.jsx';
 import { formatMoney } from '../../../lib/money.js';
+import { isOn } from '../../../lib/flags.js';
+import { partsAfter } from '../../../lib/partyParts.js';
 import { rule } from '../../../lib/price/config.js';
 import { BUFFER_STEPS, SOUVENIR_MAX, SOUVENIR_STEPS, normalizeExtras } from '../../../lib/price/extras.js';
 import { offeredSleepGroups, optionsFor, sleepGroupOf, tierForGroup } from '../../../lib/sleepGroups.js';
@@ -33,13 +35,21 @@ export function WhoTab({ draft, set, name, onName, namePlaceholder, nameRef }) {
   const { t } = useI18n();
   const id = useId();
   const face = faceOf(draft);
-  const { adults, kids, babies } = draft.who;
-  const room = Math.max(0, LIMITS.max_seats - adults - kids - babies);
+  const { kids, babies } = draft.who;
+  // E2 (G-8): the draft counts teens inside the adults, the rows show them apart (partsAfter adds them back).
+  const withTeens = isOn('E2');
+  const teens = withTeens ? draft.who.teens || 0 : 0;
+  const adults = draft.who.adults - teens;
+  const room = Math.max(0, LIMITS.max_seats - draft.who.adults - kids - babies);
   const put = (patch) => set('priced', withParty(draft, patch));
   const pick = (k) => {
     if (k === face) return;
     const w = draftFromTemplate(k).who;
-    put({ adults: w.adults, kids: w.kids, babies: w.babies });
+    put({ adults: w.adults, kids: w.kids, babies: w.babies, teens: 0 });
+  };
+  const grown = (key, n) => {
+    const p = partsAfter({ adults, teens, children: kids, babies }, key, n, withTeens);
+    put({ adults: p.adults, teens: p.teens });
   };
   return (
     <>
@@ -61,7 +71,8 @@ export function WhoTab({ draft, set, name, onName, namePlaceholder, nameRef }) {
         </Radios>
       </Sec>
       <Sec full title={t('studio.howMany')}>
-        <StepRow icon="people" label={t('plan.adults')} value={adults} min={1} max={adults + room} onChange={(n) => put({ adults: n })} />
+        <StepRow icon="people" label={t('plan.adults')} note={withTeens ? t('plan.adultsOverSub') : null} value={adults} min={1} max={adults + room} onChange={(n) => grown('adults', n)} />
+        {withTeens && <StepRow icon="people" label={t('party.teens')} note={t('party.teensSub')} value={teens} max={teens + room} onChange={(n) => grown('teens', n)} />}
         <StepRow icon="kid" label={t('plan.children')} value={kids} max={kids + room} onChange={(n) => put({ kids: n })} />
         <StepRow icon="heart" label={t('plan.babies')} value={babies} max={Math.min(LIMITS.max_babies, babies + room)} onChange={(n) => put({ babies: n })} />
       </Sec>

@@ -3,7 +3,8 @@
 // never double. Run: npm test (continent-app/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { choicesFromStyle, draftFromTemplate, normalizeStyle } from '../src/lib/travelStyles.js';
+import { choicesFromStyle, choicesMatchStyle, draftFromTemplate, normalizeStyle } from '../src/lib/travelStyles.js';
+import { withFlags } from '../src/lib/flags.js';
 import {
   baseOf, draftOf, freeName, isAdapted, isDefault, pricedOf, restToStore, sameAnswers, withExplore, withParty, withPriority,
 } from '../src/browse/styles/sheet/sheetDraft.js';
@@ -41,6 +42,25 @@ test('the picture follows who comes', () => {
   assert.equal(kind({ adults: 4 }), 'friends');
   assert.equal(kind({ adults: 7 }), 'group');
   assert.equal(kind({ kids: 1 }), 'family');
+});
+
+test('E2: teens are set in the sheet, reach the prices and do not stay behind in the next style', () => {
+  withFlags({ E2: 'new' }, () => {
+    const teens = withParty(us, { adults: 4, teens: 2 });
+    assert.equal(teens.who.kind, 'family', 'two adults and two teens are a family, not friends');
+    const choices = pricedOf(teens);
+    assert.deepEqual([choices.group_size, choices.teens], [4, 2]);
+    assert.equal(draftOf(us, choices).who.teens, 2, 'the sheet reads back what it set');
+    assert.equal(isAdapted(us, choices), true);
+    assert.equal({ ...choices, ...choicesFromStyle(us) }.teens, 0, 'another style in use: its own teens, none');
+    assert.equal(withParty(teens, { adults: 2, teens: 0 }).who.kind, 'couple');
+    const { teens: _t, ...bare } = choicesFromStyle(us);
+    assert.equal(choicesMatchStyle(us, bare), true, 'choices saved before there were teens still match');
+  });
+  withFlags({ E2: 'old' }, () => {
+    assert.equal('teens' in pricedOf(us), false, 'old: nothing about teens is written');
+    assert.equal('teens' in withParty(us, { adults: 3, teens: undefined }).who, false);
+  });
 });
 
 test('what counts most brings its own trade-offs', () => {

@@ -50,7 +50,8 @@ export const sameAnswers = (a, b) => answers(a) === answers(b);
 /** Who comes along, with the picture that follows from the count. */
 export function withParty(draft, patch) {
   const who = { ...draft.who, ...patch };
-  return { ...draft, who: { ...who, kind: kindOfCounts(who.adults, who.kids, who.babies) } };
+  if (!who.teens) delete who.teens;
+  return { ...draft, who: { ...who, kind: kindOfCounts(who.adults, who.kids, who.babies, who.teens) } };
 }
 
 /** What counts most, its three trade-offs back to its own. */

@@ -6,12 +6,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { withFlags } from "../src/lib/flags.js";
 import { ferryLeftOut, shoreOf } from "../src/lib/price/ferry.js";
-import { planeRoutes } from "../src/lib/price/planeWay.js";
+import { planeRoutes, planeWay } from "../src/lib/price/planeWay.js";
 import { groundReturn, partyOf, wayFor } from "../src/lib/travelWay.js";
 import { wayRowsFor } from "../src/lib/settings/ways.js";
 import { priceFigure, priceSortValue } from "../src/lib/settings/prices.js";
 import { receiptLines, wayLegNote } from "../src/lib/price/priceSheet.js";
-import { waysThere } from "../src/browse/placeWays.js";
+import { cardHire, waysThere } from "../src/browse/placeWays.js";
 import { quoteTrip, tripLines } from "../src/lib/tripTotal.js";
 import { costTiles, tileNotYet } from "../src/lib/price/tiles.js";
 import { budgetCheck } from "../src/planner/flow/budget.js";
@@ -95,6 +95,18 @@ test("Hydra and Texel have a price again, marked, and it is the price to the sho
   assert.equal(texel.perPerson, helder.perPerson);
   assert.equal(NEW(() => rowOf("lyon", "car")).cost.way.ferry, undefined);
   assert.equal(OLD(() => rowOf("texel", "car")).cost.way.ferry, undefined, "the old path knows no mark");
+});
+
+test("behind a ferry no hire car is counted, also beside a typed fare: it may not cross", () => {
+  const needs = { ...DESTS.hydra, local_transport: { ...DESTS.hydra.local_transport, car_needed: true } };
+  const party = { seats: 2, babies: 0 };
+  NEW(() => {
+    const [route] = planeRoutes(needs, DESTS);
+    const way = planeWay(needs, { route, party, fare: 200 });
+    assert.deepEqual([way.perPerson, way.hire, way.ferry], [200, null, true]);
+    assert.ok(planeWay(needs, { route: { ...route, ferry: undefined }, party, fare: 200 }).hireShare > 0, "without the water it is");
+    assert.equal(cardHire({ dest: needs, allDests: DESTS, mode: "plane", party, nights: 7 }), 0);
+  });
 });
 
 test("a way that stops at the shore never beats a whole one", () => {

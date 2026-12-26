@@ -419,6 +419,8 @@ export function choicesFromStyle(style) {
     group_size: s.who.adults + s.who.kids,
     children: s.who.kids,
     babies: s.who.babies,
+    // E2 (G-8): said even when there are none, so the teens of the style before do not stay behind.
+    ...(isOn('E2') ? { teens: s.who.teens || 0 } : {}),
     stay_tier: s.stay,
     lifestyle: { ...s.lifestyle },
     transport_mode: s.way,
@@ -430,7 +432,7 @@ export function choicesFromStyle(style) {
  *  header can tell "With the kids" from "With the kids, changed". */
 export function choicesMatchStyle(style, choices = {}) {
   const want = choicesFromStyle(style);
-  const have = (k) => (k === 'lifestyle' ? { ...DEFAULT_LIFESTYLE, ...(choices[k] || {}) } : k === 'extras' ? normalizeExtras(choices[k]) : choices[k]);
+  const have = (k) => (k === 'lifestyle' ? { ...DEFAULT_LIFESTYLE, ...(choices[k] || {}) } : k === 'extras' ? normalizeExtras(choices[k]) : k === 'teens' ? choices[k] ?? want[k] : choices[k]);
   return Object.keys(want).every((k) => JSON.stringify(want[k]) === JSON.stringify(have(k)));
 }
 

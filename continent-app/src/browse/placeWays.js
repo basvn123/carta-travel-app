@@ -36,12 +36,13 @@ export { legDuration };
 /**
  * The hire car in the place card's total (E4c, D13), for the party: what the plane plate already holds, so the total and
  * the plate are one price. `row` is the plane way picked (waysThere), or null when the traveller typed a fare the sweep
- * has no flight for: the hire is then worked out for the stay. 0 by any other way, where no car is needed and with E4 at old.
+ * has no flight for: the hire is then worked out for the stay. 0 by any other way, where no car is needed, behind a ferry
+ * (planeWay) and with E4 at old.
  */
-export function cardHire({ dest, mode, row = null, party, nights, start = null } = {}) {
+export function cardHire({ dest, allDests = null, mode, row = null, party, nights, start = null } = {}) {
   if (!isOn('E4') || mode !== 'plane') return 0;
   if (row) return round2((row.hireShare || 0) * party.seats);
-  return hireFor(dest, nights, party.seats, start, party.babies)?.total || 0;
+  return planeRoutes(dest, allDests)[0]?.ferry ? 0 : hireFor(dest, nights, party.seats, start, party.babies)?.total || 0;
 }
 
 export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = null, home: homeIn = null, party = null, flights = null, request = null, bagKey } = {}) {

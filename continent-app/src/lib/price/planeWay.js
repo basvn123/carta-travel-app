@@ -97,7 +97,8 @@ export function planeWay(dest, { route, party, fare = null, nights = 7, start = 
   const seats = Math.max(1, party?.seats || 1);
   const babies = party?.babies || 0;
   const lapFee = round2((babies * BABY_LAP_FEE_LEG * 2) / seats);
-  const hire = hireFor(dest, nights, seats, start, babies);
+  // Behind a ferry no car is counted: whether a hired one may cross, or drive there at all (Hydra), is not known.
+  const hire = route.ferry ? null : hireFor(dest, nights, seats, start, babies);
   const hireShare = hire ? hire.per_person : 0;
   const noFare = !(fare > 0);
   return {

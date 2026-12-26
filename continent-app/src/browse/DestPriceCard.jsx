@@ -173,12 +173,12 @@ export function DestPriceCard({
   const noFerry = !flightOff && !!pickedWay?.ferry;
   // E4: no way there from the airports the traveller ticked: name the one near them that flies there, never nothing.
   const other = useOtherAirport({
-    wanted: isOn('E4') && !fare && !flightOff && (!rows.length || ways?.chosenMissing === 'plane'),
+    wanted: isOn('E4') && !fare && !flightOff && (rows.every((r) => r.ferry) || ways?.chosenMissing === 'plane'),
     dest, data: ctx?.data, home: homePoint({ drive_home: choices?.drive_home, origin: choices?.origin }, ctx?.data), request,
   });
   // E4c: the hire inside the plane plate is in the total too, also beside a typed fare (0 with E4 at old).
   const hire = cardHire({
-    dest, mode, row: pickedWay, nights, start: from,
+    dest, allDests: ctx?.data?.destinations, mode, row: pickedWay, nights, start: from,
     party: partyOf({ group_size: people, children: choices?.children, babies: choices?.babies }),
   });
   const price = React.useMemo(
@@ -525,6 +525,7 @@ export function DestPriceCard({
             <CostSum className="tcard-line is-total" label={t('place.total')} value={<Money value={price.total} />} live={false} />
             {/* T1075 (D10): a part with no figure yet says so in words; the
                 total above does not include it, and is never padded. */}
+            {noFerry && <CostRow tone="missing" className="tcard-line is-unmeasured" label={t('tf.slot.ferry')} value={<NotMeasuredValue />} />}
             {priceNotes(costRow).unmeasured.map((key) => (
               <CostRow key={key} tone="missing" className="tcard-line is-unmeasured"
                 label={t(`price.item.${key}`)} value={<NotMeasuredValue />} />

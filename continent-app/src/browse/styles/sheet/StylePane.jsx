@@ -89,8 +89,8 @@ export function StylePane({ at }) {
   const shown = useMemo(() => {
     const next = { ...live, ...mine.patch };
     const w = next.who;
-    const same = base && w.adults === base.who.adults && w.kids === base.who.kids && w.babies === base.who.babies;
-    return { ...next, who: { ...w, kind: same ? base.who.kind : kindOfCounts(w.adults, w.kids, w.babies) } };
+    const same = base && w.adults === base.who.adults && w.kids === base.who.kids && w.babies === base.who.babies && (w.teens || 0) === (base.who.teens || 0);
+    return { ...next, who: { ...w, kind: same ? base.who.kind : kindOfCounts(w.adults, w.kids, w.babies, w.teens) } };
   }, [live, mine, base]);
   const touchedRest = mine.touched.size > 0 && !sameAnswers({ ...(base || startStyle), ...mine.patch }, base || startStyle);
   const changed = base ? isAdapted(base, choices) || touchedRest : !sameAnswers(shown, startStyle);
