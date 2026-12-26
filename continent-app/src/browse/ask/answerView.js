@@ -501,9 +501,10 @@ export function answerView(made, ctx) {
   // A name nothing could read is said under every answer, in place of the other words that were missed.
   const cant = made.item ? null : unreadNote(made.read, t);
   const rest = (view.notes || []).filter((n) => !cant || n !== unknownNote(made.read.intent, t));
-  // A town's own answer says nothing of the market that was asked for, unless this does.
-  const market = made.read.intent?.market && !made.read.scope ? unknownNote({ unknown: [made.read.intent.market] }, t) : null;
-  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(market && !rest.some((n) => n.includes(made.read.intent.market)) ? [market] : [])];
+  // A town's own answer says nothing of the ice rink that was asked for, unless this does. "The opera of Paris" is a sight, and answered.
+  const lacks = made.read.scope || (made.read.unread || []).some((x) => x.includes(made.read.intent?.lacks)) || sights.some((x) => x.includes(made.read.intent?.lacks)) ? null : made.read.intent?.lacks;
+  const missing = lacks ? unknownNote({ unknown: [lacks] }, t) : null;
+  const first = [...slips, ...sights, ...(cant ? [cant] : []), ...(missing && !rest.some((n) => n.includes(lacks)) ? [missing] : [])];
   return first.length ? { ...view, notes: [...first, ...rest] } : view;
 }
 

@@ -142,6 +142,18 @@ test('a Christmas market is said to be nothing it can search for, in the words t
   assert.equal(read('kerstmarkt van Keulen', 'nl').intent.places.length, 1);
 });
 
+test('a wish nothing here holds data on is said, beside a town too, and a filter or a sight of ours is not', { skip }, () => {
+  for (const [lang, q, said] of [['en', 'vegan restaurants in Seville', 'vegan restaurants'], ['en', 'is there an outdoor ice rink in Bratislava in January?', 'ice rink'], ['nl', 'voetbalwedstrijd in Dortmund', 'voetbalwedstrijd'],
+    ['de', 'gibt es koschere Restaurants in Prag?', 'koschere Restaurants'], ['fr', 'laverie automatique \u00e0 Vienne', 'laverie automatique'], ['es', 'sitios halal en Lucerna', 'sitios halal'], ['it', 'una casa sull\'albero in Austria', 'casa sull\'albero']]) {
+    const v = shown(read(q, lang), lang);
+    assert.equal((v.notes || []).filter((n) => n.includes(said)).length, 1, `${q}: ${v.notes}`);
+  }
+  for (const [lang, q] of [['en', 'wine tasting in Tokaj'], ['en', 'Rome in May'], ['de', 'Hotel am Golf von Neapel'], ['en', 'beaches near Porto'], ['nl', 'kastelen in Schotland']]) assert.equal(read(q, lang).intent.lacks, undefined, q);
+  // A name that holds such a word is said whole, and once.
+  const v = shown(read('somewhere near Nuovo Cinema Paradiso'), 'en');
+  assert.equal((v.notes || []).filter((n) => /Cinema/.test(n)).length <= 1, true, String(v.notes));
+});
+
 test('Island is Iceland in German and any island in English', { skip }, () => {
   for (const q of ['Hotels in Island', 'Island im Juli', 'Wasserf\u00e4lle in Island']) assert.deepEqual([read(q, 'de').intent.facets.country, read(q, 'de').intent.facets.vibe], ['IS', undefined], q);
   assert.deepEqual([read('island in Greece').intent.facets.country, read('island in Greece').intent.facets.vibe], ['GR', 'island']);

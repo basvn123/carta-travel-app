@@ -31,6 +31,7 @@
  * when the question named no place the vocabulary knows, on the words left
  * unknown, and takes a confident link alone. Without ctx.link nothing changes.
  */
+import { unheld } from './notHeld.js';
 import { rule } from '../price/config.js';
 import {
   buildVocab, parseQuery, partsToFacets, budgetStep, words,
@@ -1193,6 +1194,13 @@ export function parseIntent(text, ctx) {
   const wishes = Object.keys(facets).length || places.length || compare.length || month || budget.days || budget.total || asks.vague || asks.list.includes('go');
   const onlyFrom = type === 'find' && !!budget.origin && !wishes && unknown.some((w) => w.length > 3 && !FILLER.has(w)) && !ANYWHERE.test(` ${toks.join(' ')} `);
 
+  // A wish nothing here holds data on (notHeld.js), unless its words are part of a place's name.
+  const wish = cues.market ? null : unheld(toks);
+  const named = wish && mentions.some((m) => m.i < wish.i + wish.n && wish.i < m.i + m.n);
+  // Food and nights out are filters of ours: "wine tasting" gets the towns for it.
+  const ours = wish && vocab.byKey.get(toks.slice(wish.i, wish.i + wish.n).join(' '))?.some((e) => e.kind === 'vibe' && ['food', 'nightlife'].includes(e.value));
+  const lacks = cues.market || (wish && !named && !ours ? asTyped(text, [toks.slice(wish.i, wish.i + wish.n).join(' ')]) || toks.slice(wish.i, wish.i + wish.n).join(' ') : null);
+
   return {
     type,
     facets,
@@ -1204,9 +1212,9 @@ export function parseIntent(text, ctx) {
     around: !!around,
     // "Somewhere nice": a wish with nothing to filter on.
     vague: asks.vague,
-    // Nothing here lists the markets: the phrase counts as not read, so the answer says it can't search for them.
-    unknown: cues.market ? [cues.market, ...unknown] : unknown,
-    ...(cues.market ? { market: cues.market } : {}),
+    // Nothing here lists a market or a football match: the phrase counts as not read, so the answer says it can't search for it.
+    unknown: lacks ? [lacks, ...unknown.filter((w) => !words(lacks).includes(w))] : unknown,
+    ...(lacks ? { lacks, market: !!cues.market } : {}),
     // The names it was read with, and the one word that is also a place and was read as the word ("motel one reading parkplatz").
     named: mentions.map((m) => toks.slice(m.i, m.i + m.n).join(' ')),
     ...(word ? { word } : {}),

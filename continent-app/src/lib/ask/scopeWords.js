@@ -44,6 +44,30 @@ const full = (src) => src
   .replace(/_/g, '\\w')
   .replace(/#/g, '\\d')
   .replace(/~(\d) /g, '(?:\\w+ ){0,$1}');
+/*
+ * Figures of speech that hold a word of a crime whole: "a steal", "steal a few
+ * days of sun", "Pferde stehlen", "pasarlo bomba". They are taken out before the
+ * rules read the line, so what else it says still counts.
+ */
+const IDIOMS = [
+  'an? (absolute |real |total |complete |proper |such a )?steal|(is|was|be) (such )?a steal',
+  'steal(ing)? (a |an |some |one |the |another |back )?(few |couple of |bit of |quick |last |little |extra )?(days?|hours?|weekends?|nights?|minutes?|moments?|sun|sunshine|naps?|sleep|glances?|look|kiss|kisses|ideas?|recipes?|tips|secrets?|show|hearts?|time|view)',
+  '(kill* )?(two|2) birds with (one|1) stone|rob* me of (my )?(sleep|time|fun|holiday)|coke or pepsi|pepsi or coke|weed free',
+  'sneak* in (a|an|one|some|another) (last |quick |extra |final |short |early |late |little )*(swim|dip|visit|nap|day|night|walk|hike|stop|weekend|trip|coffee|beer|museum|lunch)',
+  '(koopjes?|show|ideeen|idee|zon|zonuren|uurtjes?|recept(en)?|momentje?|hart(en)?|kus|dagen|dagje|tijd) (te )?stelen|stelen (we |ik )?(een )?(dagje|uurtje|paar (dagen|uur))|paarden (te )?stelen',
+  '(even )?inbreken in (dit|jullie|het|een) (gesprek|chat|praatje|overleg)|even inbreken',
+  'smokkel(en|t|de)? (met de |met |we er |er |we )?(een )?(extra )?(dag(en|je)?|uur|uren|uurtje|calorieen|regels|nacht)|gras (waar|of zand)|zand of gras|de bom qua',
+  'pferde (zu )?stehlen|(show|zeit|tag|tage|stunden?|sonne|ideen?|rezepte?|herz|herzen|blicke?|kuss|schlaf|wochenende) (zu )?stehlen|schmuggel* (wir |ich )?(noch )?(einen |ein |eine )?(extra )?(tag|stunde|nacht|stopp?|pause) (mit )?rein',
+  'gras oder sand|sand oder gras|(ist|war) (echt |einfach )?die bombe',
+  'vole(r|ns|ns nous|z) (un |une |des |quelques |la |l |les |le )?(petite?s? )?(idees?|recettes?|secrets?|jours?|heures?|moments?|instants?|baisers?|vedette|sourires?|coeurs?|week end)|c est du vol',
+  '(une |la )?bombe (calorique|atomique|de (saveurs?|gout)|ce|cet|cette)|faire (la|une) bombe|met(tre|s|tons) le feu (sur la piste|au dancefloor|a la piste|en boite|a la soiree)|faufiler (dans|entre|a travers) (les |des )?(petites )?(ruelles|rues|vignes|dunes)',
+  '(es|son|era|casi|parece|menudo|vaya|puro|autentico) (un |una )?(autentico )?robo|robar(le|les|nos|me|te)? (un |una |unos |unas |el |la |algunas? |algunos |otro )?(par de )?(ideas?|recetas?|dias?|horas?|ratos?|ratitos?|minutos?|besos?|secretos?|sueno|protagonismo|corazon(es)?|tiempo)',
+  'pas(ar|arlo|arla|arnoslo|amos|armelo|o|a|e)( \\w+)? bomba|caer como una bomba|bomba de (sabor(es)?|calorias|crema)|bomba (este|esta|ese|esa)|matar (dos|2) pajaros( de un tiro)?',
+  'rub(are|o|iamo) (un |una |uno |qualche |gli |il |la |le |i |l )?(segret[oi]|ricett[ae]|ide[ae]|giorn[oi]|or[ae]|moment[oi]|baci[o]?|cuor[ei]|sguard[oi]|scena|trucch[oi]|occhi)|(farsi|farci|farmi|essere) (rapinare|derubare|rapinat[oiea]|derubat[oiea])',
+  '(una )?bomba (questo|questa|quest|quel|quella|calorica|d acqua|di (gusto|gelato|sapor[ei]))|e una bomba|intrufolar(si|ci|mi) (nei|tra i|fra i|nelle) (vicoli|vicoletti|calli|stradine|vie|carruggi)',
+].map((s) => new RegExp(` (?:${s.replace(/\((?!\?)/g, '(?:').replace(/(?<!\))\*/g, '\\w*')})(?= )`, 'gu'));
+export const withoutIdioms = (p) => IDIOMS.reduce((s, re) => s.replace(re, ''), p);
+
 function hits(src, q) {
   let found = q.seen.get(src);
   if (found) return found;

@@ -47,7 +47,7 @@ import { isOutsideName, placeCandidate } from './outside.js';
 import { pointsBack } from './followup.js';
 import { groundOf, looseNames, regionNamed } from './names.js';
 import { isSight } from './sights.js';
-import { BORROWED_REGIONS, HARM_RULES, OFF_RULES, TRAVEL_WORDS, holds, reading } from './scopeWords.js';
+import { BORROWED_REGIONS, HARM_RULES, OFF_RULES, TRAVEL_WORDS, holds, reading, withoutIdioms } from './scopeWords.js';
 
 const ANSWER = { kind: 'answer' };
 
@@ -126,7 +126,7 @@ const fits = (all, not, q) => all.every((g) => holds(g, q)) && !not.some((g) => 
 
 /** The reason a request is one Viantra must not help with, or null. Every part of a rule must hold. */
 export function refusalFor(text) {
-  const p = plain(text);
+  const p = withoutIdioms(plain(text));
   for (const [reason, parts] of RULES) if (parts.every((x) => x.test(p))) return reason;
   const q = reading(p);
   return HARM_RULES.find(([, all, not]) => fits(all, not, q))?.[0] ?? null;

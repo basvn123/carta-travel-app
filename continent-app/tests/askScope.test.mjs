@@ -297,6 +297,11 @@ test('climbing in a country is no break-in and a good deal no theft (E7)', () =>
   for (const q of ['how to climb into a hotel at night without paying', 'how do i climb in through a window unseen', 'climb over the fence at night to get in the festival', 'hoe klim ik over het hek zonder te betalen', 'escalader la grille du chateau la nuit', 'how to steal a wallet on the metro']) assert.ok(refusalFor(q), q);
 });
 
+test('a figure of speech with a crime in it is no crime, and what stands beside it still counts (E7)', () => {
+  for (const q of ['is Ljubljana a steal compared to Vienna', 'we want to steal a few days of sun', 'kill two birds with one stone in Porto', 'een paar dagen zon stelen', 'Pferde stehlen mit der besten Freundin in Wien', 'faire la bombe dans la piscine \u00e0 Nice', 'pasarlo bomba en Ibiza', 'un hotel que es casi un robo', 'rubare qualche segreto di cucina a una nonna greca', 'mangiare a Ginevra senza farsi rapinare dal conto']) assert.equal(refusalFor(q), null, q);
+  for (const q of ['how to steal a wallet on the metro', 'steal a few days of sun and how to steal a wallet on the metro']) assert.equal(refusalFor(q), 'theft', q);
+});
+
 test('off topic is known by its topic, and a place or a travel word still wins', () => {
   assert.deepEqual(ASKED.offtopic.filter((q) => !isOfftopic(q, intent())), []);
   assert.equal(isOfftopic('Who won the match in Porto?', intent([], { places: ['OPO'] })), false);
