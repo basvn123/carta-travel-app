@@ -39,7 +39,8 @@ def make_public(tmp: Path, n=100, measured=87, dorm_bad=0) -> Path:
              "lat": 50.8, "lon": 4.4, "categories": ["city"], "blurb": "A town.",
              "rating": {"score": 6.0 + i % 3, "_asof": "2026-11-01"}, "taste": {"likes": {"hiking": [0.5]}},
              "climate": {"best": [6, 7, 8], "_asof": "2026-10-01"},
-             "image": {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Town_hall.jpg/900px-Town_hall.jpg"}}
+             "image": {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Town_hall.jpg/900px-Town_hall.jpg",
+                       "page": f"https://en.wikipedia.org/wiki/P{i}"}}
         if i < measured:
             d["accommodation"] = acc(i, dorm=200 if i < dorm_bad else 30)
         dests[d["id"]] = d
@@ -99,7 +100,7 @@ def test_shipped_rules_carry_the_bed_rule_and_invariants(guard):
     inv = {c["id"]: c for c in cfg["invariants"]}
     assert inv["beds.dorm_above_hotel3"]["kind"] == "hard" and inv["beds.dorm_above_hotel3"]["max"] == 0
     assert inv["wire.generated_at_age_days"]["kind"] == "hard" and inv["wire.generated_at_age_days"]["max"] == 16
-    assert inv["place.taste_on_rated"]["kind"] == "hard" and inv["hero.wrong_tokens"]["kind"] == "soft"
+    assert inv["place.taste_on_rated"]["kind"] == "hard" and inv["hero.wrong_tokens"]["kind"] == "hard" == inv["hero.article_of_two_places"]["kind"]
     assert inv["poi.must_see_square"]["kind"] == "soft"
 
 
@@ -169,12 +170,13 @@ def test_an_unknown_invariant_is_a_config_error(guard, tmp_path):
 
 
 def test_d2_wave2_rules_fail_and_warn(guard, tmp_path, capsys):
-    """Step 1.2: taste on a rated place and the age are hard, a banned hero and a
-    Square must-see are warnings, and a wire with no rated place is not a pass."""
+    """Step 1.2: taste on a rated place and the age are hard, so are a banned hero and
+    one article for two far places (D17); a Square must-see is a warning, and a wire with no rated place is not a pass."""
     pub = make_public(tmp_path / "pub")
     wire = json.loads((pub / "app_data.json").read_text(encoding="utf-8"))
     wire["destinations"]["p001"]["taste"] = {}
     wire["destinations"]["p002"]["image"]["url"] = "https://x/commons/a/a1/Flag_of_Town.svg.png"
+    wire["destinations"]["p003"].update(lat=53.7, lon=-1.6, image=dict(wire["destinations"]["p004"]["image"]))
     wire["meta"]["generated_at"] = "2026-06-01T00:00:00+00:00"
     (pub / "app_data.json").write_text(json.dumps(wire), encoding="utf-8")
     (pub / "poi" / "p000.json").write_text(json.dumps([
@@ -183,7 +185,8 @@ def test_d2_wave2_rules_fail_and_warn(guard, tmp_path, capsys):
     out = capsys.readouterr().out
     assert "FAIL wire.place.taste_on_rated: rated_without_taste is 1" in out
     assert "FAIL wire.wire.generated_at_age_days" in out
-    assert "warn wire.hero.wrong_tokens: wrong_hero_tokens is 1" in out
+    assert "FAIL wire.hero.wrong_tokens: wrong_hero_tokens is 1" in out
+    assert "FAIL wire.hero.article_of_two_places: article_of_two_places is 2" in out
     assert "warn wire.poi.must_see_square: must_see_square_mislabelled is 1" in out
     eng = guard._engine()
     assert eng._rated_without_taste({"destinations": {"a": {"id": "a"}}}, None) is None

@@ -332,8 +332,22 @@ def patch(cache=None):
               f"({path.stat().st_size / 1024 / 1024:.2f} MB)")
 
 
+def put_decided():
+    """Only the photos of place_articles.json: no network, no other hero. The write would
+    put them in place by itself (pipeline_io.py); this one says how many."""
+    reg = ART.registry()
+    for path in filter(Path.exists, TARGETS):
+        data = load_json(path)
+        changed, empty = ART.apply(data["destinations"], reg)
+        atomic_write_json(path, data)
+        print(f"  {path.name}: decided photos {'on' if reg['on'] else 'off'}, {len(changed)} put in place, "
+              f"{len(empty)} place(s) without a photo now")
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if cmd == "decided":
+        return put_decided()
     data = load_json(PRIMARY)
     dests = data.get("destinations", {})
     if cmd in ("all", "harvest", "refresh"):

@@ -277,6 +277,13 @@ def test_the_harvest_takes_the_photo_of_the_place_itself(wiki, dest, title):
     assert hi.best_page(dest)["title"] == title
 
 
+def test_the_search_goes_on_past_a_namesake(wiki, monkeypatch):
+    monkeypatch.setattr(hi, "by_exact_title", lambda t: None)
+    monkeypatch.setattr(hi, "by_rest_summary", lambda t: None)
+    monkeypatch.setattr(hi, "by_search", lambda q: [hit("Lagos"), hit("Lagos, Portugal")])
+    assert hi.best_page(LAGOS)["title"] == "Lagos, Portugal"
+
+
 def test_no_right_article_is_no_photo(wiki):
     assert hi.best_page(place("Rothwell", 53.75, -1.48)) is None
     assert hi.best_page(place("Lagos", 60.0, 25.0, "Finland")) is None
@@ -437,9 +444,45 @@ def test_a_decided_photo_wins_and_no_photo_is_a_decision(tmp_path):
     assert art.hero_decided("a", reg) and art.hero_decided("b", reg) and not art.hero_decided("c", reg)
 
 
+def test_the_list_off_gives_each_place_its_photo_back(tmp_path):
+    old, now = {"url": "https://x/old.jpg", "w": 3, "h": 2}, {"_src": "commons", "_asof": "2026-12-29"}
+    rows = {"a": {"hero": HERO, "was": old}, "b": {"hero": None, "was": old}, "c": {"hero": HERO, "was": old}, "unfree": {"hero": HERO}}
+    dests = {k: {"image": {**HERO, **now}} for k in rows} | {"b": {"image": None}, "c": {"image": {"url": "https://x/newer.jpg"}}}
+    reg = lists(tmp_path, True, rows)
+    assert art.apply({k: dict(v) for k, v in dests.items() if k != "c"}, reg) == ([], [])     # the stamp of a day is no other photo
+    off = lists(tmp_path, False, rows)
+    assert art.apply(dests, off) == (["a", "b"], []) and art.apply(dests, off) == ([], [])
+    assert dests["a"]["image"] == dests["b"]["image"] == old
+    assert dests["c"]["image"]["url"] == "https://x/newer.jpg"              # someone chose another since
+    assert dests["unfree"]["image"]["url"] == HERO["url"]                   # that photo never comes back
+
+
+@pytest.mark.parametrize("name", ["app_data", "continent-app/public"])
+def test_every_write_of_the_catalogue_holds_the_decided_photos(tmp_path, monkeypatch, name):
+    io = hi.sys.modules[hi.atomic_write_json.__module__]
+    monkeypatch.setattr(io, "check_wire", lambda path, data: None)
+    reg = lists(tmp_path, True, {"a": {"hero": HERO}, "b": {"hero": None}})
+    monkeypatch.setattr(io.place_article, "registry", lambda: reg)
+    monkeypatch.setattr(art, "registry", lambda: reg)
+    f = tmp_path / name / "app_data.json"
+    f.parent.mkdir(parents=True)
+    f.write_text(json.dumps({"meta": {}, "destinations": {k: {"image": {"url": "https://x/old.jpg"}} for k in "abc"}}), encoding="utf-8")
+    monkeypatch.setattr(hi, "TARGETS", [f, tmp_path / "gone.json"])
+    monkeypatch.setattr(hi.sys, "argv", ["harvest_images.py", "decided"])
+    hi.main()
+    out = json.loads(f.read_text(encoding="utf-8"))["destinations"]
+    assert out["a"]["image"]["url"] == HERO["url"] and out["a"]["image"]["_src"] == "commons"
+    assert out["b"]["image"] is None and out["c"]["image"]["url"] == "https://x/old.jpg"
+    io.atomic_write_json(f, {"meta": {}, "destinations": {"a": {"image": {"url": "https://x/harvested.jpg"}}}})      # another step
+    assert json.loads(f.read_text(encoding="utf-8"))["destinations"]["a"]["image"]["url"] == HERO["url"]
+
+
 def test_the_tracked_list_holds_whole_rows():
     data = json.loads(art.REGISTRY.read_text(encoding="utf-8"))
+    unfree = {did for did, row in data["places"].items() if "hero" in row and "was" not in row}
+    assert unfree == {"BCM", "gem:grazie"}                 # "fair use" files of the Romanian and the English Wikipedia
     for did, row in data["places"].items():
+        assert "was" not in row or "hero" in row, did
         assert set(row) & {"article", "hero"}, did
         assert "article" not in row or art.pair_of(row["article"]), did      # no place without an article
         hero = row.get("hero")

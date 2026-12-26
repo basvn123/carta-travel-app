@@ -113,8 +113,16 @@ def test_main_reads_a_manifest_dir(tmp_path, monkeypatch):
         "schema": dv.MANIFEST_SCHEMA, "ladder": dv.LADDER_V, "layer": "dest",
         "credits": [["CC BY-SA 4.0", "Someone"]], "files": files}), encoding="utf-8")
     monkeypatch.setenv("CARTA_DATA_ROOT", str(tmp_path))
+    decided = tmp_path / "place_articles.json"
+    monkeypatch.setattr(hl, "DECIDED", decided)
+    decided.write_text('{"places": {}}', encoding="utf-8")
     out = tmp_path / "heroLadder.json"
     assert hl.main(["--manifests", str(man), "--out", str(out)]) == 0
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["live"] is True and doc["titles"] == 2 and doc["derived"] == 2
     assert doc["missing"] == []
+    # a decided photograph is not on the wire yet when the app ships (D17)
+    decided.write_text(json.dumps({"places": {"a": {"hero": {"url": BRU.replace("Grand", "New")}, "was": {"url": BRU}}, "b": {"hero": None}}}), encoding="utf-8")
+    assert hl.main(["--manifests", str(man), "--out", str(out)]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["titles"] == 3 and doc["missing"] == [dv.sha1_of(dv.canonical_title(BRU.replace("Grand", "New")))[:12]]

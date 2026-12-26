@@ -1,5 +1,5 @@
 {
- "count": 97,
+ "count": 98,
  "aliases": {
   "poi_enrich": [
    "poi_images",
@@ -1115,6 +1115,20 @@
    ],
    "guard": "<fn _g>",
    "note": "NULL-RISK: patch nulls images for dests absent from the cache - guarded."
+  },
+  {
+   "key": "decided_photos",
+   "title": "Photos a person decided: in place, and no other photo touched (D17)",
+   "cadence": "weekly",
+   "writes_app_data": true,
+   "cmds": [
+    [
+     "<PY>",
+     "pipeline/harvest_images.py",
+     "decided"
+    ]
+   ],
+   "note": "photos/place_articles.json into the master and the served copy, no network, seconds. Every other write of those two files does the same (pipeline_io.py); this task is for a run that writes neither, because the wire is refused while a banned photo is on it (rules.yaml hero.wrong_tokens). The way back: \"on\": false in that list, then this task."
   },
   {
    "key": "hero_audit",

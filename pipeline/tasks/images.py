@@ -23,6 +23,19 @@ def hero_audit_dry(ctx):
 
 TASKS = [
     {
+        "key": "decided_photos",
+        "title": "Photos a person decided: in place, and no other photo touched (D17)",
+        "cadence": "weekly",
+        "writes_app_data": True,
+        "cmds": [[PY, "pipeline/harvest_images.py", "decided"]],
+        "note": ("photos/place_articles.json into the master and the served copy, "
+                 "no network, seconds. Every other write of those two files does the "
+                 "same (pipeline_io.py); this task is for a run that writes neither, "
+                 "because the wire is refused while a banned photo is on it "
+                 "(rules.yaml hero.wrong_tokens). The way back: \"on\": false in that "
+                 "list, then this task."),
+    },
+    {
         "key": "hero_audit",
         "title": "Hero image audit: flag maps/emblems/thumbnails, swap in photographs",
         "cadence": "monthly",

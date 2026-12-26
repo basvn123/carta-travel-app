@@ -16,8 +16,10 @@ An article counts for a place only when its Wikidata item
      lists that very thing. A constituency, a station or a wine never counts.
 What a person decided stands in place_articles.json and wins over the rule: the
 right article of a place, and for a repaired place its hero photo (null: there
-is no right photo, the app shows its own empty state). That list does nothing
-while its "on" is false.
+is no right photo, the app shows its own empty state). Every write of the master
+or the served wire puts those photos in place (pipeline_io.py), so no harvest or
+audit can bring a refused photo back. With "on" false nothing is decided, and a
+place that carries a decided photo gets the one it had before (`was`).
 
 Pure and stdlib, but for `facts`, which asks Wikipedia and Wikidata politely:
 one question at a time, `PAUSE_S` apart. A refusal ends the asking (`Refused`);
@@ -122,7 +124,8 @@ def why_not(dest, art):
 # ── what a person decided ───────────────────────────────────────────────────
 
 def registry(path=REGISTRY):
-    """{"on": bool, "places": {id: {"article": url, "hero": {...} or null}}}, each of the two only where it was decided."""
+    """{"on": bool, "places": {id: {"article": url, "hero": {...} or null, "was": {...}}}}: article and hero only
+    where decided, was (the photo before) only with a hero, and not where that photo may never be shown again."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return {"on": data.get("on") is True, "places": data.get("places") or {}}
 
@@ -238,16 +241,26 @@ def about(dest, urls, ask=ask):
 
 # ── the repaired heroes ─────────────────────────────────────────────────────
 
+def _bare(image):
+    """The photo without the stamp of the day it was written (provenance.py)."""
+    return {k: v for k, v in image.items() if k not in ("_src", "_asof")} if image else None
+
+
 def apply(dests, reg):
     """Put the decided hero on every place that has one, or take the photo away where the decision is "none".
+    While the list is off: give a place that carries its decided photo the one from before.
 
-    harvest_images.patch calls it last, because the harvest it writes from still holds the old
-    photo. -> (ids with another photo than before, ids without a photo now)"""
+    pipeline_io.atomic_write_json calls it on every write of the master and the served wire.
+    -> (ids with another photo than before, ids without a photo now)"""
     changed, empty = [], []
-    for did in reg["places"]:
-        row, dest = decided(did, reg), dests.get(did)
-        if row is None or dest is None or "hero" not in row or dest.get("image") == row["hero"]:
+    for did, row in reg["places"].items():
+        dest = dests.get(did)
+        if dest is None or "hero" not in row:
             continue
-        dest["image"] = dict(row["hero"]) if row["hero"] else None
-        (changed if row["hero"] else empty).append(did)
+        has = _bare(dest.get("image")) == _bare(row["hero"])
+        if has == reg["on"] or not (reg["on"] or "was" in row):
+            continue
+        new = row["hero"] if reg["on"] else row["was"]
+        dest["image"] = dict(new) if new else None
+        (changed if new else empty).append(did)
     return changed, empty

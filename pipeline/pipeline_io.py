@@ -28,9 +28,11 @@ import os
 try:                                   # flat import, as the pipeline scripts do
     import place_alias
     import provenance
+    from photos import place_article
     from wire_contract import check_wire
 except ImportError:                    # imported as pipeline.pipeline_io
     from . import place_alias, provenance
+    from .photos import place_article
     from .wire_contract import check_wire
 
 
@@ -53,11 +55,13 @@ def atomic_write_json(path, data, *, indent=1, ensure_ascii=False,
     sets ``meta.categories`` to the categories the destinations use
     (``sync_meta_categories``). It also takes the retired rows of
     ``place_alias`` out (D15), so no step can bring a second page of one
-    place back.
+    place back, and puts the photos a person decided in place (D17,
+    ``photos/place_articles.json``), so no step can bring a refused one back.
     """
     path = os.fspath(path)
     if provenance.is_stamped_path(path):
         place_alias.drop_retired(data)
+        place_article.apply(data.get("destinations") or {}, place_article.registry())
         provenance.stamp_payload(data)
         sync_meta_categories(data)
     check_wire(path, data)

@@ -566,6 +566,7 @@
       "source": "Wikipedia and Wikimedia Commons lead images",
       "tasks": [
         "images",
+        "decided_photos",
         "hero_audit"
       ],
       "artifact": "cache/wiki_images.json",

@@ -29,7 +29,10 @@ small enough to ship inside the app bundle:
               older revision)
 
 The published set is what the first screens draw: every destination hero
-(app_data.json) and every destination gallery photograph (dossier/*.json).
+(app_data.json) and every destination gallery photograph (dossier/*.json),
+with the photographs a person decided (place_articles.json, D17): they reach
+the wire after the app has shipped, and one without a copy must be known here
+before that, or its card first asks our CDN for a file that is not there.
 Keys are taken from the record's `url`, the same field the app reads, so the
 two sides can never key the same photograph differently.
 
@@ -59,6 +62,7 @@ ROOT = HERE.parents[1]
 SCHEMA = "carta.hero-ladder.v1"
 KEY_LEN = 12
 OUT = ROOT / "continent-app" / "src" / "lib" / "heroLadder.json"
+DECIDED = HERE / "place_articles.json"
 MAX_MISSING = 2500      # about 37 KB in the bundle; past it, join the wire
 WIRE_SETS = ("dest", "dossier")
 
@@ -99,6 +103,8 @@ def wire_images(pub, sets=WIRE_SETS):
                 img = (d or {}).get("image")
                 if isinstance(img, dict) and img.get("url"):
                     out.append(img)
+        rows = json.loads(DECIDED.read_text(encoding="utf-8"))["places"]
+        out += [r[k] for _id, r in sorted(rows.items()) for k in ("hero", "was") if r.get(k)]
     if "dossier" in sets:
         for f in sorted((pub / "dossier").glob("*.json")):
             try:

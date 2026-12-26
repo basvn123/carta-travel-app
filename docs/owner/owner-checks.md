@@ -73,6 +73,5 @@ Rows: 61 steps (15 numbered, 46 in the table), recounted by owner sweep round 2 
 | T1193-f | National networks (D-Netz, Sustrans NCN, SchweizMobil, Bicitalia) not loaded: `national.csv` loader is built and tested, data is an owner step after terms are read |  |
 | T1194-b | Copernicus sea temperature CSV not exported and T1097-a not run; sea layer has no real run |  |
 | T1200-a | Fire months use a dry-heat proxy until the owner supplies cache/fire_fwi.json from the CEMS fire danger reanalysis (licence wording unverified) |  |
-| T1198-f | (Nothing to do yet: these go into one list with the 111 places that had the article of something else, and you get the pictures old beside new.) Review the 42 heroes flagged on the whole list (Starmer portrait on Tiverton, Hythe, Rothwell; Flag of Europe on Eu; a grizzly on Fur) and approve or refuse the 12 ladder replacements before any --apply | 3 |
 | T1209-b | Look at the G14 home (?home=g14) on a real phone on a preview: the doors, the example card, the share button, and how quick it feels (INP is only meaningful there) | 2 |
 | W2-sw | Logic wave 2 J-16: the service worker stores one page copy per path. The worker file is a protected path and main changed it since your yes of 2026-11-23, so the change is not in. Five small steps in `docs/owner/w2-sw.md`. | |

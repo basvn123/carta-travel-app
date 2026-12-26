@@ -38,7 +38,7 @@ Exit code is 1 when any task or the ship failed, 2 when the concurrency guard ab
 | Group | Keys |
 |---|---|
 | Raw mirror, demand | `ingestion` (`python -m src.ingestion.run_all`), `demand_events` |
-| Rating spine | `fame`, `poi_significance`, `country_context`, `rating_v5_profile`, `hero_audit`, `image_audit` |
+| Rating spine | `fame`, `poi_significance`, `country_context`, `rating_v5_profile`, `decided_photos`, `hero_audit`, `image_audit` |
 | Coverage gaps | `coverage`, `register_intake`, `audit` |
 | Natural layers | `bathing_water`, `beaches`, `lakes`, `mountains`, `beach_context`, `peak_context`, `lake_detail` |
 | Trips, joins, regions | `trips`, `routes_attach`, `joins`, `regions` |
