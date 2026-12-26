@@ -225,6 +225,22 @@ def test_the_real_question_raises_when_the_answer_is_no_answer(monkeypatch, answ
     assert agent and "@" not in agent and "http" not in agent
 
 
+def test_a_moved_article_is_found_under_its_new_title():
+    def ask(url, params):
+        if "sparql" in url:
+            return {"results": {"bindings": []}}
+        return {"query": {"normalized": [{"from": "rye_town", "to": "Rye town"}],
+                          "redirects": [{"from": "Rye town", "to": "Rye, East Sussex"}],
+                          "pages": [{"title": "Rye, East Sussex", "coordinates": [{"lat": 50.95, "lon": 0.73}]}]}}
+    found = art.facts([("en", "rye_town")], ask)[("en", "rye_town")]
+    assert (found["title"], found["lat"], found["missing"]) == ("Rye, East Sussex", 50.95, False)
+
+
+def test_an_airport_counts_from_its_city_and_from_itself():
+    beauvais = {"city_lat": 48.857, "city_lon": 2.352, "lat": 49.454, "lon": 2.113}
+    assert art.km_from(beauvais, {"lat": 48.857, "lon": 2.352}) < 1 and art.km_from(beauvais, {"lat": 49.454, "lon": 2.113}) < 1
+
+
 def test_a_pause_after_every_question(monkeypatch):
     slept = []
     monkeypatch.setattr(art.urllib.request, "urlopen", lambda req, timeout: io.BytesIO(b'{"query": {}}'))
@@ -320,6 +336,39 @@ def test_a_refresh_loses_no_record_at_a_refusal(stored, tmp_path):
     assert out == before and asked == []                                    # without refresh nothing is asked
 
 
+def refused_429(req, timeout):
+    raise urllib.error.HTTPError(req.full_url, 429, "Too many requests", {}, None)
+
+
+@pytest.mark.parametrize("answer, tries", [
+    (refused_429, 1), (lambda req, timeout: io.BytesIO(b'{"error": {"code": "ratelimited"}}'), 1),
+    (lambda req, timeout: (_ for _ in ()).throw(TimeoutError("slow")), 1 + len(hi.BACKOFFS)),
+    (lambda req, timeout: io.BytesIO(b"<html>"), 1 + len(hi.BACKOFFS))])
+def test_a_refresh_that_gets_no_answer_loses_nothing(tmp_path, monkeypatch, answer, tries):
+    """The real best_page: a refusal of the harvest's own question is not "no photo" (judge 2)."""
+    before = {k: hit("Lagos") for k in "abc"}
+    f, asked = tmp_path / "stored.json", []
+    f.write_text(json.dumps(before), encoding="utf-8")
+    monkeypatch.setattr(hi, "CACHE", f)
+    monkeypatch.setattr(art, "registry", lambda: lists(tmp_path, False, {}))
+    monkeypatch.setattr(hi.time, "sleep", lambda s: None)
+    monkeypatch.setattr(hi.urllib.request, "urlopen", lambda req, timeout: asked.append(req.full_url) or answer(req, timeout))
+    assert hi.harvest({k: dict(LAGOS) for k in "abc"}, refresh=True) == before
+    assert json.loads(f.read_text(encoding="utf-8")) == before and len(asked) == tries
+
+
+@pytest.mark.parametrize("code, miss", [(404, True), (429, False), (503, False)])
+def test_only_a_page_that_is_not_there_is_a_miss(monkeypatch, code, miss):
+    def urlopen(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, code, "no", {}, None)
+    monkeypatch.setattr(hi.urllib.request, "urlopen", urlopen)
+    if miss:
+        assert hi.by_rest_summary("Nowhere") is None
+    else:
+        with pytest.raises(art.Refused):
+            hi.by_rest_summary("Lagos")
+
+
 def test_the_harvest_follows_the_list(stored, tmp_path):
     row = {"article": EN + "Eu,_Seine-Maritime"}
     out, asked = stored({}, dict.fromkeys("abcd"), lists(tmp_path, True, {"a": {"hero": None}, "b": row}))
@@ -338,7 +387,7 @@ def test_a_search_gives_its_best_five_first(monkeypatch):
     asked = []
     monkeypatch.setattr(hi, "fetch", lambda params: asked.append(params) or {"query": {"pages": [*pages, {"title": "c", "index": 3}]}})
     assert [h["title"] for h in hi.by_search("x")] == ["a", "b"] and asked[0]["gsrlimit"] == "5"
-    monkeypatch.setattr(hi, "fetch", lambda params: None)
+    monkeypatch.setattr(hi, "fetch", lambda params: {})
     assert hi.by_search("x") == []
 
 
@@ -515,9 +564,10 @@ def test_the_resolver_asks_the_rule_and_goes_on_to_the_next_route(resolver):
 
 
 def test_the_resolver_stops_at_a_refusal(resolver, capsys):
-    two = {"a": dict(LAGOS), "b": dict(LAGOS)}
-    assert resolver(two, World(no=2), by_title=["Lagos, Portugal"]) == {"a": "Lagos, Portugal"}
-    assert "STOPPED at 2 of 2" in capsys.readouterr().out
+    four, world, asked = {k: dict(LAGOS) for k in "abcd"}, World(no=2), []
+    assert resolver(four, lambda *q: asked.append(q) or world(*q), by_title=["Lagos, Portugal"]) == {"a": "Lagos, Portugal"}
+    assert "STOPPED at 2 of 4" in capsys.readouterr().out
+    assert len(asked) == 3                                                  # two for a, the refused one, no more
 
 
 # ── the hero audit ──────────────────────────────────────────────────────────

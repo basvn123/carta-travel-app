@@ -27,6 +27,7 @@ Run:  python harvest_images.py            # harvest then patch (resumes cache)
 
 Everything ASCII-clean (no emoji/dingbats) per project convention.
 """
+import http.client
 import json
 import re
 import sys
@@ -82,6 +83,8 @@ def load_json(path):
 
 
 def fetch(params):
+    """One question to Wikipedia. No answer raises ART.Refused and is never a miss: a 429, a 403 or an
+    error with status 200 at once, a slow or broken line after the tries in BACKOFFS (D17)."""
     url = API + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers=HEADERS)
     for i, back in enumerate([0] + BACKOFFS):
@@ -89,12 +92,14 @@ def fetch(params):
             time.sleep(back)
         try:
             with urllib.request.urlopen(req, timeout=25) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-            if i == len(BACKOFFS):
-                print(f"    ! give up: {e}")
-                return None
-    return None
+                data = json.loads(r.read().decode("utf-8"))
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            if i == len(BACKOFFS) or getattr(e, "code", None) in (403, 429):
+                raise ART.Refused(f"en.wikipedia.org: {e}") from e
+            continue
+        if data.get("error"):
+            raise ART.Refused(f"en.wikipedia.org: {data['error'].get('code') or 'error'}")
+        return data
 
 
 def _page_image(p):
@@ -120,8 +125,6 @@ def by_exact_title(title):
         "prop": "pageimages|info|pageprops", "inprop": "url",
         "piprop": "thumbnail|original", "pithumbsize": str(THUMB_PX),
     })
-    if not data:
-        return None
     pages = (data.get("query") or {}).get("pages") or []
     if not pages:
         return None
@@ -144,8 +147,10 @@ def by_rest_summary(title):
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
             data = json.loads(r.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
-        return None
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        if getattr(e, "code", None) == 404:       # there is no such page
+            return None
+        raise ART.Refused(f"en.wikipedia.org: {e}") from e
     if data.get("type") == "disambiguation":
         return None
     thumb = (data.get("thumbnail") or {}).get("source")
@@ -171,7 +176,7 @@ def by_search(query):
         "piprop": "thumbnail|original", "pithumbsize": str(THUMB_PX),
         "redirects": "1",
     })
-    pages = ((data or {}).get("query") or {}).get("pages") or []
+    pages = (data.get("query") or {}).get("pages") or []
     return [hit for hit in map(_page_image, sorted(pages, key=lambda p: p.get("index") or 0)) if hit]
 
 
@@ -242,7 +247,9 @@ def best_page(dest, row=None):
 def harvest(dests, refresh=False):
     """Ask for the places without a photo. `refresh` asks for the others again
     too, but not for the picks of audit_hero_images.py (no harvest can find
-    those again); an old record stands until its new one is in."""
+    those again). An old record stands until its place was asked: then the new
+    answer takes its place, also when no article about the place has a photo.
+    A refusal ends the run and changes nothing for the places not asked yet."""
     cache = load_json(CACHE) if CACHE.exists() else {}
     todo = [(i, d) for i, d in dests.items()
             if not cache.get(i) or (refresh and cache[i].get("source") != "commons_audit")]
