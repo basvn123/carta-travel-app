@@ -47,6 +47,8 @@ const LOOSE = set('on op auf sur su sull sulla dell to from aus um bei au depuis
 // Of these an "and" or an "or" has a place behind it only when one stands before it: "we willen weg en dachten".
 const JOINS = set('or oder ou o than dan als que and y e et und');
 const joins = (w, lang) => JOINS.has(w) || (lang === 'nl' && (w === 'en' || w === 'of'));
+// Behind one of these a name is a place, whatever follows it: "from Barclona Sants".
+const TO_PLACE = set('to from aus bei au depuis en a da per');
 const LONG = 7;
 const ARTICLE = set('the de het la le el il');
 
@@ -57,13 +59,18 @@ const capital = (w) => /^\p{Lu}\p{Ll}/u.test(w);
 export function nearNames(text, unknown, { guess = null, lang = 'en', isPlace = () => false } = {}) {
   const out = [];
   const add = (name, sure) => { if (fold(name).length >= MIN_COUNTRY && !out.some((x) => fold(x.name) === fold(name))) out.push({ name, sure }); };
-  if (guess) add(guess, true);
   const left = new Set((unknown || []).map(fold));
   const list = String(text || '').slice(0, 200).match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) || [];
+  // "Alessandra Amoroso" is somebody: a first name before a surname nothing knows is no misspelt Alessandria.
+  const firstName = (i) => {
+    const [before, w, next] = [list[i - 1] ? fold(list[i - 1]) : '', list[i], list[i + 1]];
+    return !!next && capital(w) && capital(next) && left.has(fold(next)) && !LEAD.has(before) && !TO_PLACE.has(before);
+  };
+  if (guess && !list.some((w, i) => fold(w) === fold(guess) && firstName(i))) add(guess, true);
   // Who writes names with a capital writes a misspelt one so too: "dachten aan Stockholm" holds no Drachten.
   const cased = lang !== 'de' && list.some((w, i) => i > 0 && capital(w));
   list.forEach((w, i) => {
-    if (!left.has(fold(w)) || /\d/.test(w)) return;
+    if (!left.has(fold(w)) || /\d/.test(w) || firstName(i)) return;
     const back = i > 1 && ARTICLE.has(fold(list[i - 1])) ? 2 : 1;
     const before = i > 0 ? fold(list[i - back]) : '';
     const up = capital(w) && i > 0;

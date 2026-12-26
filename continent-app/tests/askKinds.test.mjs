@@ -117,6 +117,18 @@ const TWINS = {
     { id: 'PAR', city: 'Paris', place: { base: 1 }, geonames: { population: 2100000 } }, { id: 'PMF', city: 'Parma', place: { base: 0.5 }, geonames: { population: 190000 } },
   ],
 };
+test('a first name before a surname is somebody, no misspelt town', { skip }, () => {
+  for (const [lang, q] of [['it', 'Alessandra Amoroso'], ['it', 'concerto di Alessandra Amoroso'], ['en', 'where was Alessandra Amoroso born'], ['es', 'Valencio Vega Garcia']]) {
+    assert.deepEqual([read(q, lang).readAs, read(q, lang).place], [undefined, null], q);
+  }
+  assert.equal(read('Salzbrug in May', 'en').readAs[0].id, 'SZG');
+});
+
+test('sleeping better is a wish for a trip, and off topic only when asked how', { skip }, () => {
+  for (const [lang, q] of [['es', 'quiero comer bien y dormir mejor'], ['it', 'voglio mangiare bene e dormire meglio'], ['fr', 'je veux bien manger et mieux dormir'], ['nl', 'lekker eten en beter slapen']]) assert.notEqual(read(q, lang).scope?.kind, 'offtopic', q);
+  for (const [lang, q] of [['en', 'how to sleep better'], ['de', 'wie kann ich besser schlafen'], ['nl', 'hoe kan ik beter slapen'], ['fr', 'comment mieux dormir'], ['es', 'c\u00f3mo dormir mejor'], ['it', 'come posso dormire meglio']]) assert.equal(read(q, lang).scope?.kind, 'offtopic', q);
+});
+
 test('two places as near are a doubt, unless one is far better known', () => {
   assert.equal(nearPlace('Geneva', TWINS), null, 'a known name is no slip');
   assert.equal(nearPlace('Genxva', TWINS), null);
