@@ -20,7 +20,10 @@ the box:
      (<meta name="bed-prices">), and until it does nothing is published. The
      files that a new method replaces are kept first, for --back. A build that
      passed the gate and waits for the site is not made again: the next run
-     within a day, from the same journal, code and master, takes it as it is
+     within a day, from the same journal, code and master, takes it as it is.
+     Is it no good any more, a hand run says why and stops (CARTA_STAYS_REBUILD=1
+     makes a new one; a timer makes one by itself). --waiting says in one line
+     how it stands
   5. writes the same build into the box master and the served copy
      (apply_stays.write_all), so the next wire carries it (D10, wave 1)
 
@@ -95,14 +98,25 @@ def made_from():
 
 
 def waiting_build(source, live):
-    """True when the build in V passed its gate less than a day ago, was made from the same things and judged against
-    the same live files (or its own upload stopped halfway, which is what changed them)."""
+    """(made, why): when the build that waits in V was made (None: no build waits), and why it can not be published as
+    it is ("" when it can). It must have passed its gate less than a day ago, be made from the same things and judged
+    against the same live files (or its own upload stopped halfway, which is what changed them)."""
     from build_stays import files_hash
-    c = read_json(STATE / CHECKED) or {}
+    c = read_json(STATE / CHECKED)
+    if not c:
+        return None, "no build waits"
+    made = f"{datetime.fromtimestamp(c.get('at', 0), timezone.utc):%Y-%m-%d %H:%M} UTC"
     gate = (read_json(V / "manifest.json") or {}).get("gate") or {}
-    return (c.get("made_from") == source and 0 <= time.time() - c.get("at", 0) < REUSE_HOURS * 3600
-            and (c.get("live") == live or bool(c.get("uploading")))
-            and bool(gate.get("passed")) and gate.get("hash") == c.get("hash") == files_hash(V))
+    if not 0 <= time.time() - c.get("at", 0) < REUSE_HOURS * 3600:
+        return made, f"it is older than {REUSE_HOURS} hours"
+    changed = [k for k in source if (c.get("made_from") or {}).get(k) != source[k]]
+    if changed:
+        return made, "changed since: " + ", ".join(changed)
+    if c.get("live") != live and not c.get("uploading"):
+        return made, "changed since: the live files"
+    if not gate.get("passed") or not gate.get("hash") == c.get("hash") == files_hash(V):
+        return made, "its files are not the ones that passed the gate"
+    return made, ""
 
 
 def write_state(name, data):
@@ -194,7 +208,15 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print the rclone steps, publish nothing")
     ap.add_argument("--back", action="store_true",
                     help="put the files back that the newest price method replaced (docs/owner/stays-box.md)")
+    ap.add_argument("--waiting", action="store_true",
+                    help="one line: does a build wait, when was it made, did it pass its gate; downloads and changes nothing")
     a = ap.parse_args()
+    if a.waiting:
+        from build_stays import files_hash
+        made, why = waiting_build(made_from(), files_hash(PREV))
+        print(f"beds build waiting, made at {made}, gate passed" if made and not why
+              else f"NO beds build to publish: {f'the one made at {made} is no good any more, {why}' if made else why}")
+        sys.exit(2 if why else 0)
     STATE.mkdir(parents=True, exist_ok=True)
     if a.back or os.environ.get("CARTA_STAYS_BACK") == "1":
         return back(a.dry_run)
@@ -209,10 +231,17 @@ def main():
     env = dict(os.environ)
     if any(f.name != "manifest.json" for f in PREV.glob("*.json")):
         env["STAYS_PREV"] = str(PREV)
-    ready = waiting_build(source, live)
+    made, why = waiting_build(source, live)
+    ready = bool(made) and not why
+    # Somebody published the app for THIS build: a new one takes long and was not looked at, so a hand run asks first.
+    # A timer goes on, or a build that nobody published would stop every month after it.
+    if made and why and not os.environ.get("CARTA_TIER") and os.environ.get("CARTA_STAYS_REBUILD") != "1":
+        print(f"box_stays: REFUSED, nothing published and nothing built: a beds build made at {made} waits, but {why}. "
+              "To make a new one, which takes as long as the first time: CARTA_STAYS_REBUILD=1 before the same command")
+        sys.exit(2)
     if ready:
         rc = 0
-        print("box_stays: the build that waits passed its gate less than a day ago, from the same journal, code and master: taken as it is")
+        print(f"box_stays: beds build waiting, made at {made}, gate passed: taken as it is")
     else:
         (STATE / CHECKED).unlink(missing_ok=True)
         with step("build the beds and judge them"):
@@ -235,6 +264,7 @@ def main():
               f"{'did not answer' if knows is None else f'knows {knows}'}; nothing published, the live files stay. "
               "Deploy the app first (docs/owner/stays-box.md). The build passed its gate and waits: the same command "
               f"within {REUSE_HOURS} hours publishes it without making it again")
+        print(f"beds build waiting, made at {waiting_build(source, live)[0]}, gate passed")
         sys.exit(2)
     if was != now and not a.dry_run:
         with step("keep what this build replaces"):

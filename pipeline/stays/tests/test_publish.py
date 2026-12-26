@@ -238,7 +238,13 @@ def test_a_build_that_waits_for_the_app_is_not_made_again(remote, monkeypatch, c
     (remote.tmp / "journal").write_text("scraped", encoding="utf-8")
     with pytest.raises(SystemExit):
         remote.call(monkeypatch)
-    assert remote.builds == 1 and "waits: the same command" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert remote.builds == 1 and "waits: the same command" in out
+    line = [x for x in out.splitlines() if x.startswith("beds build waiting, made at ") and x.endswith(", gate passed")]
+    assert len(line) == 1
+    with pytest.raises(SystemExit) as e:     # the same line later, on its own, without a download or a change
+        remote.call(monkeypatch, "--waiting")
+    assert e.value.code == 0 and capsys.readouterr().out.splitlines() == line and remote.builds == 1
     remote.page = NEW_APP
     remote.call(monkeypatch)
     out = capsys.readouterr().out
@@ -249,7 +255,7 @@ def test_a_build_that_waits_for_the_app_is_not_made_again(remote, monkeypatch, c
 
 
 @pytest.mark.parametrize("what", ["journal", "master", "live", "files", "age"])
-def test_a_waiting_build_is_made_again_when_anything_changed(remote, monkeypatch, what):
+def test_a_waiting_build_that_changed_is_refused_in_words(remote, monkeypatch, capsys, what):
     (remote.tmp / "journal").write_text("scraped", encoding="utf-8")
     with pytest.raises(SystemExit):
         remote.call(monkeypatch)
@@ -266,7 +272,19 @@ def test_a_waiting_build_is_made_again_when_anything_changed(remote, monkeypatch
         c = json.loads(checked.read_text(encoding="utf-8"))
         checked.write_text(json.dumps({**c, "at": c["at"] - 25 * 3600}), encoding="utf-8")
     remote.page = NEW_APP
-    remote.call(monkeypatch)
+    capsys.readouterr()
+    live = remote.price(remote.live)
+    with pytest.raises(SystemExit) as e:     # a hand run makes no new one in silence
+        remote.call(monkeypatch)
+    out = capsys.readouterr().out
+    assert e.value.code == 2 and remote.builds == 1 and remote.price(remote.live) == live
+    assert "REFUSED, nothing published" in out and "CARTA_STAYS_REBUILD=1" in out
+    assert {"age": "older than 24 hours", "files": "not the ones that passed", "live": "the live files"}.get(what, f"changed since: {what}") in out
+    with pytest.raises(SystemExit) as e:
+        remote.call(monkeypatch, "--waiting")
+    assert e.value.code == 2 and capsys.readouterr().out.startswith("NO beds build to publish: the one made at ")
+    monkeypatch.setenv(*(("CARTA_TIER", "monthly") if what == "age" else ("CARTA_STAYS_REBUILD", "1")))
+    remote.call(monkeypatch)                 # asked for, or a timer
     assert remote.builds == 2
 
 
@@ -296,6 +314,7 @@ def test_a_later_month_goes_out_and_a_silent_site_holds_only_a_new_method(remote
         remote.call(monkeypatch)
     assert remote.price(remote.live) == 100
     remote.write(remote.live, 140, built="2026-12-01", model=2)
+    monkeypatch.setenv("CARTA_TIER", "monthly")
     remote.call(monkeypatch)
     assert remote.price(remote.live) == 150
 

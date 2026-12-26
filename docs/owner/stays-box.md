@@ -26,15 +26,31 @@ If Booking is asked again: 74 places are then searched with a corrected text (`t
 
 The laptop scrape stays (owner, 2026-11-13): `CartaStaysBooking` and `CartaStaysHostelworld` run `scripts/stays_scrape.bat` hourly in March and September and upload the journal through wrangler, not with the box's key. Booking runs from the laptop only (it turns away datacenter addresses), never with proxies or by solving challenges (ROADMAP I16, T1052-a). Before March 2027 one question is open for Claude (ROADMAP I16): the box timer and the laptop task would both scrape Hostelworld and both upload to the same journal key, where the copy with more rows wins and the other's new rows are lost.
 
+## The release day: beds and photos in one go
+
+One deploy of the app, one short box run, one long one (agreed 2026-12-26). It starts after the weekly run of Monday 2026-12-28 has ended. On the box every command starts with `set -a; . ~/.config/carta/env; set +a`.
+
+| Step | What | Time | Stop here? |
+|---|---|---|---|
+| 0 | Monday's run has ended. Write down the id of the live deployment | | safe |
+| 1 | Merge the branch to `main` (CI green by name). Nothing live changes | 5 to 10 min | safe |
+| 2 | Step 1 at the top of this file, on the laptop: the December hostel run into the journal and up | not timed | safe |
+| 3 | Box, after a pull: `bash infra/hetzner/cax11/run_pipeline.sh -- --only stays`. It must end with `beds build waiting, made at ..., gate passed` | 10 min on the laptop, the box prints its own | safe, 24 hours |
+| 4 | Look: `~/venv/bin/python pipeline/stays/box_stays.py --waiting` says the same line. Then deploy the app, once | the usual deploy | no: go on to 5 at once |
+| 5 | Box: the same command as in 3. Beds in the app, and the decided photos on the cards by the same write. Then from any computer `node scripts/quality/beds_live.mjs` | 1 to 2 min on the laptop, plus the build and upload of the wire | safe |
+| 6 | Box: `... run_pipeline.sh -- --only decided_photos,dossier`: the place pages with the new photos. Then `node scripts/quality/photos_live.mjs` | 1.5 hours by the task table, most of it harvests | safe at any point: the old pages stay whole |
+
+Do not join 5 and 6: the country bed files go live inside the bed task and the catalogue at the end of the run, so cards and opened prices would disagree for as long as the pages take. `decided_photos` does not go before `stays` either: it changes the master, and then the waiting build is refused. The ways back are apart: below for the app and the beds, step 22 of `data-and-pipeline-runs.md` for the photos. The ready-made trips are not part of it (step 23 there).
+
 ## App before beds, and the way back
 
 Tested on 2026-12-26 on all 3,859 rows, with the app of `main` and the new app, each on the beds that are live and on the new ones (two people, three nights, with and without dates).
 
 **The new app on the old beds** (from the deploy until the bed run is through): nothing reads 0. 2,942 places have a price, without dates the same one at half of them; where it differs, a place without a home price now shows its hotel in place of a hostel room. 917 places say "Not available yet" in a trip and leave the list's price or name the private room: today they show a hostel room as a whole home, most of it a figure worked out for the country. 15 of the 100 most read are among them (Holt, Isle of Man, Ceuta, Jersey). With the new beds it is 394. So make the beds before the deploy and publish them right after it:
 
-1. **Before the deploy**, on the box: `set -a; . ~/.config/carta/env; set +a`, then `bash infra/hetzner/cax11/run_pipeline.sh -- --only stays`. It makes the beds and judges them, sees that the live site does not know the new prices yet, and stops there with "The build passed its gate and waits". Nothing changes for a traveller. The lines "start" and "end" say how long each part takes on the box (not known yet; on the laptop the build takes 10 minutes).
+1. **Before the deploy**, on the box: `set -a; . ~/.config/carta/env; set +a`, then `bash infra/hetzner/cax11/run_pipeline.sh -- --only stays`. It makes the beds and judges them, sees that the live site does not know the new prices yet, and stops there. Its last line is `beds build waiting, made at <time> UTC, gate passed`. Later, just before the deploy, `~/venv/bin/python pipeline/stays/box_stays.py --waiting` says the same line again when the build is still good (under 24 hours old, same journal, places, code and live files), or `NO beds build to publish` with the reason; it downloads and changes nothing. Nothing changes for a traveller. The lines "start" and "end" say how long each part takes on the box (not known yet; on the laptop the build takes 10 minutes).
 2. **The deploy**: the app alone, `node scripts/ship.mjs --live --app-only` from `main`.
-3. **At once after it**, within 24 hours of step 1: the same command as in step 1. It takes the build that waits as it is, so what is left is the publish, the wire and its upload. If the journal, the code, the master or the live files changed in between, it makes the beds again, which takes as long as in step 1.
+3. **At once after it**, within 24 hours of step 1: the same command as in step 1. It takes the build that waits as it is, so what is left is the publish, the wire and its upload. If the build is older than that, or the journal, the code, the master or the live files changed in between, it publishes nothing and builds nothing, and says why. `CARTA_STAYS_REBUILD=1` before the same command makes a new one, which takes as long as in step 1.
 4. **See that it worked**, from any computer with the repo: `node scripts/quality/beds_live.mjs`. It should say `beds live: OK, price method site 2, country files 2, wire 2; 3462 of 3846 places with a price; Stockholm, 3 nights for two: 522.72 euro` (the counts of the build of 2026-12-26; a newer scrape moves them a little).
 
 **The old app on the new beds** is what must not happen: homes 33% too dear (fees twice) and 599 places without a price. So after a rollback of the app the beds go back too, on the box, with one command:
