@@ -56,7 +56,7 @@ We are on Workers Paid. Amounts a month from Cloudflare's pages, read 2026-12-26
 
 ### Changing the switch
 
-For every value ("on", "known" or "off"): change `SWEEP_LATE` in `continent-app/workers/flight-sweep/wrangler.toml` and the same value in the test `the live setting is off` (`continent-app/tests/lateWeeks.test.mjs`), commit both to main, then deploy. Without the test main's checks go red; without the commit the next deploy from main puts the old value back without a word.
+For every value ("on", "known" or "off"): change `SWEEP_LATE` in `continent-app/workers/flight-sweep/wrangler.toml` and the same value in the test `the live setting is off` (`continent-app/tests/lateWeeks.test.mjs`), commit both to main and push, then deploy. Without the test main's checks go red; without the commit the next deploy from main puts the old value back without a word.
 
 ## The three numbers that decide
 
@@ -75,5 +75,5 @@ One of the three fails: back to today's plan.
 ## Way back
 
 - Set `SWEEP_LATE` to "off", as under "Changing the switch", and deploy the Worker. The next minute asks today's plan again; fares already found stay until they are too old.
-- The code (merge the branch with `--no-ff`, so there is one merge to take back): `git revert -m 1 <the merge of p15-logic4-lateweeks into main>`, then deploy the Worker and the app. One command, nothing else: the undo in the message of commit `6ea9691173` is wrong and would take out other people's work.
+- The code (merge the branch with `--no-ff`, so there is one merge to take back): first the switch to "off", committed, then `git revert -m 1 <the merge of p15-logic4-lateweeks into main>`, then deploy the Worker and the app. One command, nothing else: the undo in the message of commit `6ea9691173` is wrong and would take out other people's work.
 - The two tables may stay, unused. To remove them: `workers/flight-sweep/schema-down-2026-12-25.sql`, after the Worker and the app are deployed. That is one-way: what was learned is lost, no fare is.
