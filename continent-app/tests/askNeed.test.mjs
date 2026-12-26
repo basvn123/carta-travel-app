@@ -266,6 +266,8 @@ test('a place without a question is where somebody is, and only clear words chan
   assert.equal(whereIs("I'm scared he hit me in Prague", ctx), null);
   assert.equal(whereIs('I was in Prague when he hit me', ctx), null);
   assert.equal(whereIs("I'm in Prague", ctx), 'CZ');
+  assert.equal(whereIs("we're in Prague or already across the border, I don't know", ctx), null);
+  for (const [lang, q] of [['en', 'how long do ambulances take on a small island'], ['de', 'wie schnell ist die Bergrettung in Prag'], ['it', 'quanto ci mettono i soccorsi a Porto']]) assert.equal(readQuestion({ ...turn(q), after: { kind: 'danger', said: [] } }, { ...ctx, lang }).scope?.kind, 'need', q);
   assert.notEqual(readQuestion(turn("I'm in Prague"), ctx).scope?.kind, 'need');
 });
 
