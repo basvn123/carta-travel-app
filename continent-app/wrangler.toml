@@ -69,6 +69,13 @@ bucket_name = "carta-prerender"
 [ai]
 binding = "AI"
 
+# The sweep's own table (workers/flight-sweep), so that a traveller's live search that finds a
+# flight also puts it there (D10, functions/api/flights.js). Without it the search works the same.
+[[d1_databases]]
+binding = "SWEEP_DB"
+database_name = "carta_flights"
+database_id = "96e6ba1d-68de-4aab-9455-07bdda7cfb95"
+
 # Created 2026-10-22 (T565) as carta-ask.
 [[kv_namespaces]]
 binding = "ASK"

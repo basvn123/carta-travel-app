@@ -74,8 +74,9 @@ EUROPE = set(("AL AT BA BE BG CH CY CZ DE DK EE EL ES FI FO FR GI HR HU IE IS IT
               "LV MD ME MK MT NL NO PL PT RO RS SE SI SK TR UA UK XK").split())
 MIN_FLIGHTS = 4
 MIN_MONTHS = 2
-# D10: enough for any dense tier size the sweep can afford (it takes the head).
-RANK_TOP = 2000
+# D10: enough for the dense tier (it takes the head) and for weeks 27 to 45,
+# which go down the list as far as the searches reach: about 2,700 in a calm month.
+RANK_TOP = 5000
 R2_KEY = "carta/data/flights/_routes.json"
 SIZE_RANK = {"large_airport": 0, "medium_airport": 1, "small_airport": 2}
 

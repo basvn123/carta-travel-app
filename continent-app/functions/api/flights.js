@@ -20,6 +20,7 @@
  * Needs the nodejs_compat flag (wrangler.toml) and Workers Paid for CPU.
  */
 import { searchDay } from '../../workers/shared/flightSearch.mjs';
+import { keepFound } from '../../workers/shared/keepFare.mjs';
 import { fail, methodNotAllowed, createLimiter, overLimit, rateRefusal, parseFlightQuery } from '../_lib/guard.js';
 import { withTracking } from '../_lib/track.js';
 
@@ -66,6 +67,11 @@ async function handleGet({ request, env, waitUntil }) {
     },
   });
   waitUntil(cache.put(key, res.clone()));
+  // The sweep learns from it: a day it held as empty, or had stopped asking, is right from its next
+  // publish on (D10). A list Google had not finished may miss the cheapest, so it teaches nothing.
+  if (env.SWEEP_DB && r.flights.length && !r.partial) {
+    waitUntil(keepFound(env.SWEEP_DB, { o, d, date }, r.flights[0]).catch(() => {}));
+  }
   return res;
 }
 
