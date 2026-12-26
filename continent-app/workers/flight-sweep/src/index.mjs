@@ -18,6 +18,9 @@
  * D10 (2026-12-25): pages that keep coming back without Google's data are a
  * refusal too (shared/pageHealth.mjs); what the Worker and the box got per hour,
  * and an alarm, go to data/flights/_health.json for scripts/monitor/check.py.
+ * D10 (2026-12-25): the Worker counts which weekdays of a route keep coming back
+ * empty (late.mjs). With SWEEP_LATE "on" it asks those less, and weeks 27 to 45
+ * take the room, inside the same searches a day. DAY_STOP ends any day for good.
  * GET /status shows the last hour's counts. POST /ingest (T798) takes the
  * late tier's fares from the Hetzner box (ingest.mjs; secret INGEST_TOKEN).
  * T915: /ingest also takes found routes from the box's gap search, and two
@@ -29,13 +32,15 @@
  */
 import { searchDay } from '../../shared/flightSearch.mjs';
 import {
-  countsAsMiss, denseRoutes, flattenRoutes, jobsForMinute, oweLater, oweMinutes, owedJobs, pauseAfter, putOff, settleOwed, slotsAt,
+  countsAsMiss, denseRoutes, flattenRoutes, isoDay, jobsForMinute, oweLater, oweMinutes, owedJobs, pauseAfter, putOff, settleOwed, slotsAt,
   DORMANT_AFTER, FAR_WEEKS, MINUTE_CAP,
 } from './plan.mjs';
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
+import { lateFill, leftOut, teaches, weekdayNo, CREDIT_MAX, DAY_STOP, LATE_ROUTES } from './late.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, NONE_FLIGHT, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
 import { addHour, cleanCounts, cleanPause, count, isDead, noCounts, lowAlarm, refusing, refusingRuns, runsShare, seen, seenRun, sourceReport, unasked, RULE } from '../../shared/pageHealth.mjs';
+import { fareRow, lessonRow, wakeRow } from '../../shared/keepFare.mjs';
 import { brake, brakeCount, brakeReport, whole } from './brake.mjs';
 import { Q } from './queries.mjs';
 
@@ -84,9 +89,13 @@ async function healthOf(env, now) {
   const { alarm, ...pace } = brakeReport(await parsed(env, 'brake'), now);
   Object.assign(sources.worker, pace);
   if (!off) sources.worker.alarm.push(...alarm, ...lowAlarm('worker', await parsed(env, 'page_low'), now));
+  const day = await parsed(env, 'day');
+  if (day?.date === isoDay(now) && day.n >= DAY_STOP) sources.worker.alarm.push(`worker asked ${day.n} searches today and stopped until midnight UTC; no plan asks that many`);
   if (!sources.box.day.asked && !sources.box.paused && !sources.box.alarm.length) delete sources.box;
   return { v: 1, at: new Date(now).toISOString(), alarm: Object.values(sources).flatMap((s) => s.alarm), sources };
 }
+
+const LEAVES_OUT = new Set(['on', 'known']); // SWEEP_LATE, late.mjs
 
 async function pool(items, size, fn, stop) {
   const out = [];
@@ -115,16 +124,29 @@ export async function sweepMinute(env, now = Date.now()) {
   const dense = denseRoutes(list, data.rank, dormant);
   const jobsOf = (m) => jobsForMinute(list, data.airports, m * 60000, dormant, dense);
   const minute = Math.floor(now / 60000);
+  const today = isoDay(now);
+  const day = await parsed(env, 'day');
+  const askedToday = day?.date === today ? day.n : 0;
+  if (askedToday >= DAY_STOP) return { full: true };
   const byRuns = env.SWEEP_STOP === 'runs'; // the owner's choice, pageHealth.mjs
   let pace = await parsed(env, 'brake');
   const half = byRuns && pace?.until > 0;
-  const turn = jobsOf(minute);
-  const own = half ? turn.filter((j) => !putOff(j, minute)) : turn;
-  const spans = oweMinutes(JSON.parse((await state(env, 'owed')) || '[]'), Number(await state(env, 'swept_to')) || 0, minute);
+  // "known" leaves out what "on" does and adds no late week: the way to ask less.
+  const late = LEAVES_OUT.has(env.SWEEP_LATE) ? await knownEmpties(env) : null;
+  const leave = late ? (job) => leftOut(job, late, now) : () => null;
+  // An owed place is counted in the whole turn, so what is left out or put off never moves it.
+  const inTurn = jobsOf(minute);
+  const turn = inTurn.map((job, index) => ({ job, index })).filter((x) => !leave(x.job));
+  const own = half ? turn.filter((x) => !putOff(x.job, minute)) : turn;
+  const sweptTo = Number(await state(env, 'swept_to')) || 0;
+  const spans = oweMinutes(JSON.parse((await state(env, 'owed')) || '[]'), sweptTo, minute);
   // Nothing is made up at half pace, nor at night: the plan has no slot there because Google refuses us then (N6).
-  const room = !half && slotsAt(minute + 1) > slotsAt(minute) ? MINUTE_CAP - own.length : 0;
-  const extra = owedJobs(spans, jobsOf, now, room);
-  const jobs = [...own, ...extra.jobs.map((x) => x.job)];
+  const open = !half && slotsAt(minute + 1) > slotsAt(minute);
+  const extra = owedJobs(spans, jobsOf, now, open ? MINUTE_CAP - own.length : 0, leave);
+  const saved = env.SWEEP_LATE === 'on' && open ? (await parsed(env, 'late')) || {} : null;
+  const planned = own.length + extra.jobs.length;
+  const fill = saved ? lateFill(list, [...denseRoutes(list, data.rank, dormant, LATE_ROUTES)], saved, now, planned, askedToday + planned, leave) : { jobs: [] };
+  const jobs = [...own, ...extra.jobs, ...fill.jobs].map((x) => x.job);
 
   // T780: counted as results come in, so the first refusal stops the minute
   // (before, the count was taken after the pool and never stopped it).
@@ -151,15 +173,32 @@ export async function sweepMinute(env, now = Date.now()) {
   const dead = isDead(got);
   // A dead run found nothing out, so all of it is owed.
   const ran = dead ? 0 : stop < 0 ? jobs.length : stop;
-  let owed = settleOwed(spans, ran >= jobs.length ? extra.next
+  let owed = settleOwed(spans, ran >= planned ? extra.next
     : ran >= own.length ? [extra.jobs[ran - own.length].minute, extra.jobs[ran - own.length].index] : null);
-  // `ran` is a place in `own`, and at half pace that is not the minute's whole turn: then all of it is owed.
-  if (ran < own.length) owed.push([minute, minute, half ? 0 : ran]);
+  // A place in half a turn says nothing about the put-off searches before it, and a run that found nothing out has none: then all of it is owed.
+  if (ran < own.length) owed.push([minute, minute, half || !ran ? 0 : own[ran].index]);
   else if (own.length < turn.length) owed = oweLater(owed, minute);
   writes.push(setState(env, 'owed', JSON.stringify(owed)), setState(env, 'swept_to', minute));
+  writes.push(setState(env, 'day', JSON.stringify({ date: today, n: askedToday + got.asked })));
+  if (saved) {
+    const filled = Math.max(0, Math.min(fill.jobs.length, ran - planned));
+    const at = filled < fill.jobs.length ? fill.jobs[filled].at : fill.at;
+    // What was left out is free for the late weeks once its place is behind us; what comes after a cut is owed, and counts then.
+    const cut = ran < own.length ? (ran && own[ran].index - ran) : inTurn.length - turn.length;
+    const freed = cut + (ran >= planned ? extra.left : ran >= own.length ? extra.jobs[ran - own.length].left : 0);
+    writes.push(setState(env, 'late', JSON.stringify({ credit: Math.min(CREDIT_MAX, (saved.credit || 0) - filled + freed), at, since: fill.since })));
+  }
   const counts = { jobs: results.filter(Boolean).length, ok: 0, empty: 0, failed: 0, blocked };
+  const lessons = [];
+  const tested = { asked: 0, flew: 0 }; // known empties asked all the same, and how many had a flight
   jobs.forEach((j, k) => {
     const r = results[k];
+    const lesson = j.tier === 'find' ? null : teaches(r);
+    if (lesson !== null) lessons.push(lessonRow(env.DB, j, lesson));
+    if (lesson !== null && late && (late.get(j.o + j.d) || 0) >> weekdayNo(j.date) & 1) {
+      tested.asked += 1;
+      if (lesson) { tested.flew += 1; lessons.push(wakeRow(env.DB, j)); }
+    }
     // A page that was not normal is a refusal here too, said or not.
     if (!r || !r.ok) { if (r && !r.blocked) counts[r.normal === false ? 'blocked' : 'failed']++; return; }
     const best = r.flights[0];
@@ -177,14 +216,7 @@ export async function sweepMinute(env, now = Date.now()) {
       }
       return;
     }
-    writes.push(env.DB.prepare(
-      `INSERT INTO fares (origin, dest, date, price, airline, flight_no, dep, arr, stops, checked)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
-         flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
-         stops = excluded.stops, checked = excluded.checked`,
-    ).bind(j.o, j.d, j.date, best ? best.price : null, best?.airline ?? null, best ? best.flightNo ?? null : NONE_FLIGHT,
-      best?.dep ?? null, best?.arr ?? null, best?.stops ?? null, checked));
+    writes.push(fareRow(env.DB, { ...j, ...(best || { flightNo: NONE_FLIGHT }) }, checked));
     // One check per route per minute, however many of its days ran. A near
     // check can wake a route, never put it to sleep (countsAsMiss).
     const key = j.o + j.d;
@@ -230,9 +262,30 @@ export async function sweepMinute(env, now = Date.now()) {
   if (odd) writes.push(setState(env, 'odd_page', JSON.stringify({ at: new Date(now).toISOString(), reason: odd.reason, ...odd.odd, ofRun: `${got.refused}/${got.asked}` })));
   pace = brakeCount(pace, now, { asked: got.asked, dead, said: blocked >= BLOCKS_TO_PAUSE });
   writes.push(setState(env, 'brake', JSON.stringify(byRuns ? brake(pace, now) : whole(pace, now))));
+  if (tested.asked) {
+    const was = (await parsed(env, 'known_tested')) || { asked: 0, flew: 0, since: today };
+    writes.push(setState(env, 'known_tested', JSON.stringify({ ...was, asked: was.asked + tested.asked, flew: was.flew + tested.flew })));
+  }
   writes.push(setState(env, 'hours:worker', JSON.stringify(addHour(await parsed(env, 'hours:worker'), got, now))));
   for (let i = 0; i < writes.length; i += 90) await env.DB.batch(writes.slice(i, i + 90));
+  // Last, and never in the way of the fares above.
+  try {
+    if (lessons.length) await env.DB.batch(lessons);
+    if (day?.date !== today) await env.DB.batch([env.DB.prepare(Q.forgetKnown), env.DB.prepare(Q.learnKnown)]);
+  } catch (e) {
+    console.error(`flight-sweep: known empties not kept (${e.message})`);
+  }
   return counts;
+}
+
+/** 'BRUBCN' -> the weekdays that keep coming back empty; none when the table cannot be read. */
+async function knownEmpties(env) {
+  try {
+    return new Map((await env.DB.prepare(Q.known).all()).results.map((r) => [r.k, r.days]));
+  } catch (e) {
+    console.error(`flight-sweep: known empties not read (${e.message})`);
+    return new Map();
+  }
 }
 
 export async function publish(env, now = Date.now()) {
@@ -338,6 +391,9 @@ export default {
       publishedAt: Number(await state(env, 'published_at')) || null,
       health: await healthOf(env, Date.now()),
       oddPage: await parsed(env, 'odd_page'),
+      today: await parsed(env, 'day'),
+      // at / LATE_WEEKS is the number of routes this turn of weeks 27 to 45 has reached.
+      late: LEAVES_OUT.has(env.SWEEP_LATE) ? { ...(await parsed(env, 'late')), knownTested: await parsed(env, 'known_tested') } : null,
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
     };
     const answer = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });
@@ -374,13 +430,7 @@ async function ingest(request, env) {
   const checked = Math.floor(Date.now() / 1000);
   const writes = [];
   for (const r of cleaned.rows) {
-    writes.push(env.DB.prepare(
-      `INSERT INTO fares (origin, dest, date, price, airline, flight_no, dep, arr, stops, checked)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(origin, dest, date) DO UPDATE SET price = excluded.price, airline = excluded.airline,
-         flight_no = excluded.flight_no, dep = excluded.dep, arr = excluded.arr,
-         stops = excluded.stops, checked = excluded.checked`,
-    ).bind(r.o, r.d, r.date, r.price, r.airline, r.flightNo, r.dep, r.arr, r.stops, checked));
+    writes.push(fareRow(env.DB, r, checked));
     if (r.airline && r.airlineName) {
       writes.push(env.DB.prepare(`INSERT INTO airlines (code, name) VALUES (?, ?)
         ON CONFLICT(code) DO UPDATE SET name = excluded.name`).bind(r.airline, r.airlineName));
