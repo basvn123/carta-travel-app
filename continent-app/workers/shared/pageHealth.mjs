@@ -25,7 +25,7 @@
  *
  * Pure; the state is plain JSON, kept by the caller.
  */
-export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000, start: 5, runs: 15, warn: 0.25 };
+export const RULE = { run: 20, last: 60, share: 0.2, hours: 3, longMs: 8 * 3600000, start: 5, runs: 15, warn: 0.25, warnMs: 8 * 3600000 };
 const HOUR = 3600000;
 const KEEP_HOURS = 48;
 const DAY = 24 * HOUR;
@@ -66,8 +66,9 @@ export const refusingRuns = (runs) => {
   const share = runsShare(runs);
   return share !== null && share < RULE.share ? 'few-normal-pages' : null;
 };
-/** The warning before that stop: `low` is the last time the share was at or under RULE.warn, { at, share }. */
-export const lowAlarm = (name, low, now) => (low && now - low.at < RULE.hours * HOUR
+/** The warning before that stop: `low` is the last time the share was at or under RULE.warn, { at, share }.
+ * Said for 8 hours: GitHub really starts the monitor every 4 to 7. */
+export const lowAlarm = (name, low, now) => (low && now - low.at < RULE.warnMs
   ? [`${name} came close to a stop: ${Math.round(100 * low.share)}% normal pages over its last ${RULE.runs} runs at ${minute(low.at)} UTC, it stops under ${100 * RULE.share}%`] : []);
 export const isQuiet = (reason) => /-normal-pages$/.test(reason || '');
 

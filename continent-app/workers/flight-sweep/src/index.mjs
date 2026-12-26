@@ -235,9 +235,9 @@ export async function sweepMinute(env, now = Date.now()) {
   if (dead) pages = unasked(pages, jobs.length - results.filter(Boolean).length);
   let runs = seenRun(await parsed(env, 'page_runs'), got);
   const quiet = byRuns ? refusingRuns(runs) : refusing(pages);
-  const share = byRuns ? runsShare(runs) : null;
-  if (share !== null && share <= RULE.warn) writes.push(setState(env, 'page_low', JSON.stringify({ at: now, share })));
   const reason = blocked >= BLOCKS_TO_PAUSE ? results.find((r) => r && r.blocked).reason : quiet;
+  const share = byRuns && !reason ? runsShare(runs) : null;
+  if (share !== null && share <= RULE.warn) writes.push(setState(env, 'page_low', JSON.stringify({ at: now, share })));
   if (reason) {
     const last = await parsed(env, 'pause:worker');
     const pause = pauseAfter(reason, now, { until: pausedUntil, level: Number(await state(env, 'pause_level')) || 0, reason: last?.reason });

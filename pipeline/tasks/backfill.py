@@ -73,6 +73,8 @@ TASKS = [
         "cmds": [
             [PY, "pipeline/harvest_images.py", "harvest"],
             [PY, "pipeline/harvest_images.py", "patch"],
+            # patch writes every hero block afresh, without the photo's size.
+            [PY, "pipeline/apply_image_dims.py", "--offline"],
         ],
         "guard": guard_cache_covers("cache/wiki_images.json", 0.95),
         "note": "NULL-RISK: patch nulls images for dests absent from the cache - guarded.",

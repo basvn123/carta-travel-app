@@ -97,6 +97,16 @@ def test_every_outdoor_export_runs_with_the_pass_that_owns_its_page_fields():
                     assert flat.endswith(f"derive_outdoor_pages.py --layers {layer}"), task["key"]
 
 
+def test_a_task_that_writes_the_heroes_afresh_ends_with_their_sizes():
+    seen = []
+    for task in rp.TASKS:
+        cmds = [[str(c) for c in cmd[1:]] for cmd in task.get("cmds") or []]
+        if any(c[0].endswith(("audit_hero_images.py", "harvest_images.py")) and "patch" in c for c in cmds):
+            seen.append(task["key"])
+            assert cmds[-1] == ["pipeline/apply_image_dims.py", "--offline"], task["key"]
+    assert sorted(seen) == ["hero_audit", "images"]
+
+
 def test_the_ast_view_agrees_with_the_import():
     tree = task_source.task_tree(ROOT)
     node = tree.body[-1]

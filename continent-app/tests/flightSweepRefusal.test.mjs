@@ -258,6 +258,7 @@ test("by runs: one dead minute in three never stops the sweep, 15 dead ones do, 
   assert.ok(end.minutes <= 15 && end.asked <= 75, `${end.asked} asked in ${end.minutes} minutes`);
   assert.equal(JSON.parse(stateOf(db)["pause:worker"]).reason, "few-normal-pages");
   assert.deepEqual(JSON.parse(stateOf(db).page_runs), [], "judged afresh after the pause");
+  assert.equal(stateOf(db).page_low, undefined, "a stop is a stop, not a near miss");
 });
 
 test("by runs: a quarter normal pages or less is a warning in the health file, only with that rule", async () => {
