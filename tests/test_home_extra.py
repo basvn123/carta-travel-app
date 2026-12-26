@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "stays"))
 import apply_stays  # noqa: E402
 import home_extra  # noqa: E402
+import home_guess  # noqa: E402
 
 DESTS = [{"id": i, "iso2": "GB"} for i in ("home", "hotel", "dorm", "none", "LHR", "LGW")]
 
@@ -52,3 +53,24 @@ def test_the_airbnb_list_is_the_one_the_decision_names():
     assert len(prices) == 22 and carries == {"from": "airbnb", "charges": "out"}
     assert all(isinstance(v, int) and 30 <= v <= 300 for v in prices.values())
     assert {"LHR", "CDG", "FCO", "MXP", "VCE", "ARN", "OSL"} <= set(prices)
+
+
+def test_estimates_go_only_where_the_model_passed_and_nothing_else_stands():
+    d = {"lat": 50.0, "lon": 5.0, "place": {"class": "town"}}
+    ds = {cc: {**d, "iso2": cc} for cc in ("GB", "IT", "DE", "ES", "FR", "PT", "CH", "GR", "HR", "SE", "RO")}
+    ds.update(area={**d, "iso2": "GB", "place": {"class": "area"}}, hotel={**d, "iso2": "GB"}, airbnb={**d, "iso2": "IT"}, room={**d, "iso2": "IT"})
+    recs = {"hotel": {"beds": {"hotel4": 90}}, "airbnb": {"beds": {}, "guess": {"bnb_home": {"eur": 90, "from": "airbnb"}}},
+            "room": {"beds": {"private": 50}, "guess": {"bnb_home": {"eur": 70}}}}
+    assert home_guess.wanted(ds, recs) == ["DE", "GB", "IT", "room"]
+    price = {"GB": {"beds": {"bnb_home": {"2": 90}}, "src": {"bnb_home": {"n": 8}}},
+             "IT": {"beds": {"bnb_home": {"2": 90}}, "src": {"bnb_home": {"n": 7}}}, "gone": {"beds": {}}}
+    assert home_guess.learn_from(ds, price) == {"GB": 90}, "a price on few homes teaches nothing"
+
+
+def test_the_list_of_estimates_keeps_to_its_countries():
+    got = {name: (prices, carries) for name, prices, carries in home_extra.load()}
+    prices, carries = got["model"]
+    assert carries == {} and len(prices) > 100
+    assert not set(prices) & set(got["airbnb"][0])
+    assert all(isinstance(v, int) and 30 <= v <= 300 for v in prices.values())
+    assert not home_guess.GIVEN & {"ES", "FR", "PT", "CH", "GR", "HR", "SE", "RO"}
