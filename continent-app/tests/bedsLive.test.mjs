@@ -12,7 +12,7 @@ test('site, country files and wire of the new method: OK, with the count and the
   const r = says({ page: NEW, manifest: { model: 2, built: '2027-01-02T03:00:00Z' }, boot, rank: rank(true) });
   assert.deepEqual([r.ok, r.priced, r.all], [true, 1, 2]);          // Kiruna has no price; an airport row is no place
   assert.ok(Math.abs(r.stockholm - (3 * 131 + 65.5) * 1.14) < 0.05, String(r.stockholm));
-  assert.match(r.line, /^beds live: OK, .*1 of 2 places with a price; Stockholm, 3 nights for two: 522\.\d\d euro$/);
+  assert.match(r.line, /^beds live: OK, .*1 of 2 places with a price we found; Stockholm, 3 nights for two: 522\.\d\d euro$/);
 });
 
 test('one of the three still old: NOT TOGETHER', () => {

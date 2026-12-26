@@ -64,6 +64,7 @@ SITE = (os.environ.get("CARTA_APP_URL") or "https://www.carta-europetravel.com")
 PREV = STATE / "live_prev"
 V = OUT / "v1"
 CHECKED = "checked.json"                        # in STATE: a build that passed its gate, and what it was made from
+BACK_UNTIL = "2027-01-31"                      # the known states of scripts/quality/rules.yaml: after it the guard refuses the old beds
 WENT_BACK = "went_back.json"                    # in STATE: the beds that --back put back, for scripts/quality/publish_guard.py
 REUSE_HOURS = 24
 HEADERS = ["--header-upload", "Content-Type: application/json",
@@ -137,7 +138,9 @@ def keep_before_method():
         return
     if MASTER.exists():
         (PREV / BLOCKS).write_text(json.dumps(master_blocks(MASTER), ensure_ascii=False), encoding="utf-8")
-    if run([RCLONE, "sync", str(PREV), KEPT_R2]):
+    # The manifest last, as with the publish: it is what says "kept already", so it may only be there when all the rest is.
+    if (run([RCLONE, "copy", str(PREV), KEPT_R2, "--exclude", "manifest.json"])
+            or run([RCLONE, "sync", str(PREV), KEPT_R2])):
         sys.exit("box_stays: could not keep a copy of what this build replaces")
 
 
@@ -172,6 +175,9 @@ def master_blocks(path):
 
 def back(dry):
     """What stood before the newest price method, back in both folders the app reads and in the box master."""
+    if f"{datetime.now(timezone.utc):%Y-%m-%d}" > BACK_UNTIL:
+        # The country files would go back and the wire would not: two price methods on one page.
+        sys.exit(f"box_stays: the way back ended on {BACK_UNTIL}, the publish guard refuses the old beds since; nothing changed. Repair the app forward")
     import apply_stays
     kept = STATE / "live_kept"
     if run([RCLONE, "sync", KEPT_R2, str(kept)], dry):

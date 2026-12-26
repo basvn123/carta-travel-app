@@ -27,7 +27,7 @@ export function says({ page, manifest, boot, rank }) {
   const ok = site === files && files === wire;
   return { ok, site, files, wire, priced: priced.length, all: all.length, stockholm: stay?.accomTotal ?? null,
     line: `beds live: ${ok ? 'OK' : 'NOT TOGETHER'}, price method site ${site}, country files ${files} (built ${String(manifest.built).slice(0, 10)}), wire ${wire}; `
-      + `${priced.length} of ${all.length} places with a price; Stockholm, 3 nights for two: ${stay?.accomTotal > 0 ? `${stay.accomTotal.toFixed(2)} euro` : 'no price'}` };
+      + `${priced.length} of ${all.length} places with a price we found; Stockholm, 3 nights for two: ${stay?.accomTotal > 0 ? `${stay.accomTotal.toFixed(2)} euro` : 'no price'}` };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
